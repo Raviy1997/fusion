@@ -1,0 +1,55 @@
+// ** React Imports
+import { useState } from 'react'
+
+// ** MUI Imports
+import {
+    Box,
+    Card,
+    CardContent,
+    Grid,
+    Typography,
+    Checkbox,
+    FormGroup,
+    FormControlLabel,
+} from '@mui/material'
+
+
+const Notifications = () => {
+    return (
+        <div>
+            <Box sx={{ width: 'auto' }}>
+
+                <Card sx={{ padding: 0, boxShadow: 3, borderRadius: 2, width: '100%' }}>
+
+                    <CardContent>
+                        <Typography variant='h5' color='orange' sx={{ mb: 4 }}>
+                            TrayMinder Email Notifications
+                        </Typography>
+
+                        <Grid container spacing={3}>
+                            <Grid item xs={6}>
+                                <FormGroup row>
+                                    <FormControlLabel
+                                        label='Enable/Disable Email Notifications'
+                                        control={
+                                            <Checkbox
+                                                name='Enable/Disable Email Notifications'
+                                                sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
+                                            />
+                                        }
+                                    />
+                                </FormGroup>
+                            </Grid>
+
+                            <Grid item xs={6}>
+
+                            </Grid>
+                        </Grid>
+                    </CardContent>
+                </Card>
+            </Box>
+        </div>
+    )
+}
+
+export default Notifications

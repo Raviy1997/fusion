@@ -1,0 +1,306 @@
+// ** React Imports
+import { useState } from 'react'
+
+// ** MUI Imports
+import TabPanel from '@mui/lab/TabPanel'
+import TabContext from '@mui/lab/TabContext'
+import { styled } from '@mui/material/styles'
+import MuiTabList from '@mui/lab/TabList'
+import {
+    Box,
+    Button,
+    Card,
+    CardContent,
+    Grid,
+    TextField,
+    Typography,
+    Checkbox,
+    FormGroup,
+    FormControlLabel,
+    RadioGroup,
+    Radio,
+    FormControl,
+    FormLabel,
+    Tab,
+    CardHeader,
+    IconButton,
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    DialogActions,
+    MenuItem
+} from '@mui/material'
+
+import * as source from 'src/views/forms/form-elements/autocomplete/AutocompleteSourceCode'
+import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
+import { top100Films } from 'src/@fake-db/autocomplete'
+import CustomTextField from 'src/@core/components/mui/text-field'
+// ** Iconify Import
+import { Icon } from '@iconify/react'
+import { DataGrid } from '@mui/x-data-grid'
+import { rows } from 'src/@fake-db/table/static-data'
+import CustomChip from 'src/@core/components/mui/chip'
+import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
+
+
+const CustomCloseButton = styled(IconButton)(({ theme }) => ({
+    top: 0,
+    right: 0,
+    color: 'grey.500',
+    position: 'absolute',
+    boxShadow: theme.shadows[2],
+    transform: 'translate(10px, -10px)',
+    borderRadius: theme.shape.borderRadius,
+    backgroundColor: '#FFF',
+    transition: 'transform 0.25s ease-in-out, box-shadow 0.25s ease-in-out',
+    '&:hover': {
+        transform: 'translate(7px, -5px)',
+        backgroundColor: '#FFF'
+    }
+}))
+
+const ITEM_HEIGHT = 48
+const ITEM_PADDING_TOP = 8
+
+const MenuProps = {
+    PaperProps: {
+        style: {
+            width: 250,
+            maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP
+        }
+    }
+}
+
+const names = [
+    'Oliver Hansen',
+    'Van Henry',
+    'April Tucker',
+    'Ralph Hubbard',
+    'Omar Alexander',
+    'Carlos Abbott',
+    'Miriam Wagner',
+    'Bradley Wilkerson',
+    'Virginia Andrews',
+    'Kelly Snyder'
+]
+
+const PricingRule = () => {
+    const columns = [
+        {
+            flex: 0.275,
+            minWidth: 290,
+            field: 'full_name',
+            headerName: 'Group Name',
+            renderCell: params => {
+                const { row } = params
+
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        {/* {renderClient(params)} */}
+                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                {row.full_name}
+                            </Typography>
+                            <Typography noWrap variant='caption'>
+                                {row.email}
+                            </Typography>
+                        </Box>
+                    </Box>
+                )
+            }
+        },
+        {
+            flex: 0.125,
+            field: 'actions',
+            minWidth: 200,
+            headerName: 'Actions',
+            sortable: false,
+            renderCell: params => (
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+                    <IconButton
+                        onClick={handleClickOpen}
+                        sx={{
+                            color: 'orange',
+                            '&:hover': {
+                                backgroundColor: 'rgba(255, 165, 0, 0.2)',
+                            },
+                        }}
+                    >
+                        <Icon icon='mdi:square-edit-outline' width={20} height={20} />
+                    </IconButton>
+                    <IconButton onClick={() => { }} sx={{
+                        color: 'red', '&:hover': {
+                            backgroundColor: 'rgba(255, 0, 0, 0.1)',
+                        },
+                    }}>
+                        <Icon icon='mdi:delete-outline' width={20} height={20} />
+                    </IconButton>
+                </Box>
+            )
+        },
+
+    ]
+
+    const [data] = useState(rows)
+    const [searchText, setSearchText] = useState('')
+    const [filteredData, setFilteredData] = useState([])
+    const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 7 })
+    const [open, setOpen] = useState(false)
+    const [openAddRole, setOpenAddRole] = useState(false)
+    const handleClickOpen = () => setOpen(true)
+    const handleClose = () => setOpen(false)
+
+
+    const handleAddRoleClickOpen = () => setOpenAddRole(true)
+    const handleCloseAddRole = () => setOpenAddRole(false)
+
+
+    const [personName, setPersonName] = useState([])
+    const [personNameNative, setPersonNameNative] = useState([])
+
+    const handleChange = event => {
+        setPersonName(event.target.value)
+    }
+    return (
+        <>
+            <Card sx={{ padding: 0, width: 'auto' }}>
+                <CardContent>
+                    <Box>
+                        <Typography variant='h5' color='orange' sx={{ mb: 4 }}>
+                            Pricing Rule
+                        </Typography>
+
+
+                        <Grid container >
+                            <Grid item>
+                                <TextField
+                                    fullWidth
+                                    type="file"
+                                    helperText="Upload Current XLSX File"
+                                    InputLabelProps={{
+                                        shrink: true,
+                                    }}
+                                    variant="outlined"
+                                    margin="normal"
+                                />
+                                <Button variant="contained" color="warning" sx={{ mt: 2 }}>
+                                    Save
+                                </Button>
+                            </Grid>
+
+                        </Grid>
+
+                        <Typography sx={{ marginTop: '40px', marginBottom: '40px' }}><hr /></Typography>
+                    </Box>
+
+                    <Typography variant='h5' color='orange' sx={{ mb: 4 }}>
+                        Hospital Groups
+                    </Typography>
+
+                    <Typography variant='h5' color='orange' sx={{ textAlign: 'end', display: 'flex', justifyContent: 'end' }}>
+                        <Button variant='outlined'
+                            onClick={handleAddRoleClickOpen}
+                        >+ Add New Group</Button>
+
+                    </Typography>
+
+                    <DataGrid
+                        autoHeight
+                        columns={columns}
+                        pageSizeOptions={[7, 10, 25, 50]}
+                        paginationModel={paginationModel}
+                        slots={{ toolbar: QuickSearchToolbar }}
+                        onPaginationModelChange={setPaginationModel}
+                        rows={filteredData.length ? filteredData : data}
+                        slotProps={{
+                            baseButton: {
+                                variant: 'outlined'
+                            },
+                            toolbar: {
+                                value: searchText,
+                                clearSearch: () => handleSearch(''),
+                                onChange: event => handleSearch(event.target.value)
+                            }
+                        }}
+                    />
+                </CardContent>
+            </Card>
+
+            <Dialog
+                open={openAddRole}
+                onClose={handleCloseAddRole}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
+                    <Typography variant='h6' component='span' color="white">
+                        Add New Group
+                    </Typography>
+                    <CustomCloseButton aria-label='close' onClick={handleCloseAddRole}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+                <DialogContent >
+                    <CustomTextField
+                        fullWidth
+                        label='Group Name'
+                        name='Group Name'
+                        // value={formData.locationGroup}
+                        // onChange={handleChange}
+                        sx={{ mb: 4 }}
+                    />
+
+                </DialogContent>
+                <DialogActions >
+                    <Button onClick={handleCloseAddRole} variant='outlined'
+                    // sx={{ color: '#000', borderColor: '#000', '&:hover': { borderColor: '#000' } }}
+                    >Close</Button>
+                    <Button variant='contained' color='warning' onClick={handleCloseAddRole} >
+                        Save
+                    </Button>
+                </DialogActions >
+            </Dialog >
+
+
+
+
+
+            <Dialog
+                open={open}
+                onClose={handleClose}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
+                    <Typography variant='h6' component='span' color="white">
+                        Edit Group
+                    </Typography>
+                    <CustomCloseButton aria-label='close' onClick={handleClose}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+                <DialogContent >
+                    <CustomTextField
+                        fullWidth
+                        label='Group Name'
+                        name='Group Name'
+                        // value={formData.locationGroup}
+                        // onChange={handleChange}
+                        sx={{ mb: 4 }}
+                    />
+
+                </DialogContent>
+                <DialogActions >
+                    <Button onClick={handleCloseAddRole} variant='outlined'
+                    // sx={{ color: '#000', borderColor: '#000', '&:hover': { borderColor: '#000' } }}
+                    >Close</Button>
+                    <Button variant='contained' color='warning' onClick={handleCloseAddRole} >
+                        Save
+                    </Button>
+                </DialogActions >
+            </Dialog >
+        </>
+    )
+}
+
+export default PricingRule

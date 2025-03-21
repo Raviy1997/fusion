@@ -1,0 +1,194 @@
+// ** React Imports
+import { useState } from 'react'
+
+// ** MUI Imports
+import TabPanel from '@mui/lab/TabPanel'
+import TabContext from '@mui/lab/TabContext'
+import { styled } from '@mui/material/styles'
+import MuiTabList from '@mui/lab/TabList'
+import {
+  Box,
+  Button,
+  Card,
+  CardContent,
+  Grid,
+  TextField,
+  Typography,
+  Checkbox,
+  FormGroup,
+  FormControlLabel,
+  Tab,
+} from '@mui/material'
+
+// ** Iconify Import
+import { Icon } from '@iconify/react'
+import Trayminder from './components/Trayminder'
+import UserRoles from './components/UserRoles'
+import Head from 'next/head'
+import Forms from './components/Forms'
+import ResourceCenter from './components/ResourceCenter'
+import Regions from './components/Regions'
+import Users from './components/Users'
+import PricingRule from './components/PricingRule'
+import Sms from './components/Sms'
+import Announcement from './components/Announcement'
+import FusionAddress from './components/FusionAddress'
+import Notifications from './components/Notifications'
+import RoyaltyReports from './components/RoyaltyReports'
+import FeatureProducts from './components/FeatureProducts'
+
+
+
+// Styled TabList component
+const TabList = styled(MuiTabList)(({ theme }) => ({
+  borderRight: 0,
+  '&, & .MuiTabs-scroller': {
+    boxSizing: 'content-box',
+    padding: theme.spacing(1.25, 1.25, 2)
+  },
+  '& .MuiTabs-indicator': {
+    display: 'none'
+  },
+  '& .Mui-selected': {
+    boxShadow: theme.shadows[2],
+    backgroundColor: '#000',
+    color: '#fff !important'
+  },
+  '& .MuiTab-root': {
+    lineHeight: 1,
+    borderRadius: theme.shape.borderRadius,
+    justifyContent: 'flex-start',
+    '&:hover': {
+      color: 'theme.palette.primary.main'
+    }
+  }
+}))
+
+
+
+
+const SettingPage = () => {
+  // ** State
+  const [value, setValue] = useState('featuredProducts')
+
+  const handleChange = (event, newValue) => {
+    setValue(newValue)
+  }
+
+  const menuItems = [
+    { id: 'announcement', label: 'Announcement', icon: 'mdi:volume-high' },
+    { id: 'featuredProducts', label: 'Featured Products', icon: 'mdi:view-grid-outline' },
+    { id: 'fusionAddress', label: 'Fusion Address', icon: 'mdi:navigation-outline' },
+    { id: 'notifications', label: 'Notifications', icon: 'mdi:bell-outline' },
+    { id: 'pricingRule', label: 'Pricing Rule', icon: 'mdi:currency-usd' },
+    { id: 'regions', label: 'Regions', icon: 'mdi:map-marker-outline' },
+    { id: 'resourceCenter', label: 'Resource Center', icon: 'mdi:file-document-outline' },
+    { id: 'royaltyReports', label: 'Royalty Reports', icon: 'mdi:format-list-bulleted' },
+    { id: 'sms', label: 'SMS', icon: 'mdi:chat-outline' },
+    { id: 'forms', label: 'Forms', icon: 'mdi:cloud-arrow-up-outline' },
+    { id: 'trayMinder', label: 'TrayMinder', icon: 'mdi:lightning-bolt-outline' },
+    { id: 'userRoles', label: 'User Roles', icon: 'mdi:account-multiple-outline' },
+    { id: 'users', label: 'Users', icon: 'mdi:badge-account' }
+  ]
+
+  const escapeRegExp = value => {
+    return value.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&')
+  }
+  const handleSearch = searchValue => {
+    setSearchText(searchValue)
+    const searchRegex = new RegExp(escapeRegExp(searchValue), 'i')
+
+    const filteredRows = data.filter(row => {
+      return Object.keys(row).some(field => {
+        // @ts-ignore
+        return searchRegex.test(row[field].toString())
+      })
+    })
+    if (searchValue.length) {
+      setFilteredData(filteredRows)
+    } else {
+      setFilteredData([])
+    }
+  }
+
+
+  const tabContentMap = {
+    announcement: (<Announcement />),
+    featuredProducts: (<FeatureProducts />),
+    fusionAddress: (<FusionAddress />),
+    notifications: (<Notifications />),
+    pricingRule: (<PricingRule />),
+    regions: (<Regions />),
+    resourceCenter: (<ResourceCenter />),
+    royaltyReports: (<RoyaltyReports />),
+    sms: (<Sms />),
+    forms: (<Forms />),
+    trayMinder: (<Trayminder />),
+    userRoles: (<UserRoles />),
+    users: (<Users />)
+  }
+
+
+
+  return (
+    <>
+      <Head>
+        <title>{`General Settings - Dashboard`}</title>
+
+        <meta
+          name="description"
+          content={`General Settings - Fusion Orthopedics`}
+        />
+      </Head>
+
+      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+        <Typography variant='h2' sx={{ mb: 0.5 }}>
+          General Settings
+        </Typography>
+      </Box>
+
+      <TabContext value={value}>
+        <Box sx={{ display: 'flex' }}>
+          <TabList orientation='vertical' onChange={handleChange}
+            sx={{
+              '& .MuiTab-root': {
+                justifyContent: 'flex-start',
+                textTransform: 'none',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              },
+            }}
+
+          >
+            {menuItems.map((item) => (
+              <Tab
+                key={item.id}
+                value={item.id}
+                label={
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Icon icon={item.icon} width={20} height={20} />
+                    {item.label}
+                  </Box>
+                }
+                sx={{
+                  alignItems: 'flex-start',
+                }}
+              />
+            ))}
+          </TabList>
+
+          {menuItems.map((item) => (
+            <TabPanel key={item.id} value={item.id} sx={{ padding: 0, width: '100%' }} >
+              {tabContentMap[item.id] || <Typography>Content for {item.label}</Typography>}
+            </TabPanel>
+          ))}
+        </Box>
+      </TabContext>
+
+
+    </>
+  )
+}
+
+export default SettingPage

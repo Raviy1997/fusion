@@ -1,0 +1,397 @@
+import React, { useState } from 'react'
+import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, ListItemText, Dialog, DialogContent, DialogTitle, Grid, DialogActions } from '@mui/material'
+import { rows } from 'src/@fake-db/table/static-data'
+import { DataGrid } from '@mui/x-data-grid'
+import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
+import { Icon } from '@iconify/react'
+import { styled } from '@mui/material/styles'
+import CustomTextField from 'src/@core/components/mui/text-field'
+
+
+const ITEM_HEIGHT = 48
+const ITEM_PADDING_TOP = 8
+
+const MenuProps = {
+    PaperProps: {
+        style: {
+            width: 250,
+            maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP
+        }
+    }
+}
+
+const names = [
+    'Oliver Hansen',
+    'Van Henry',
+    'April Tucker',
+    'Ralph Hubbard',
+    'Omar Alexander',
+    'Carlos Abbott',
+    'Miriam Wagner',
+    'Bradley Wilkerson',
+    'Virginia Andrews',
+    'Kelly Snyder'
+]
+
+const CustomCloseButton = styled(IconButton)(({ theme }) => ({
+    top: 0,
+    right: 0,
+    color: 'grey.500',
+    position: 'absolute',
+    boxShadow: theme.shadows[2],
+    transform: 'translate(10px, -10px)',
+    borderRadius: theme.shape.borderRadius,
+    backgroundColor: '#FFF',
+    transition: 'transform 0.25s ease-in-out, box-shadow 0.25s ease-in-out',
+    '&:hover': {
+        transform: 'translate(7px, -5px)',
+        backgroundColor: '#FFF'
+    }
+}))
+
+const Mydistributors = () => {
+
+    const [anchorEl, setAnchorEl] = useState(null)
+
+    const handleClick = event => {
+        setAnchorEl(event.currentTarget)
+    }
+
+    const handleClose = () => {
+        setAnchorEl(null)
+    }
+
+
+    const [data] = useState(rows)
+    const [searchText, setSearchText] = useState('')
+    const [filteredData, setFilteredData] = useState([])
+    const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 7 })
+
+    const [personName, setPersonName] = useState([])
+
+    const handleChange = event => {
+        setPersonName(event.target.value)
+    }
+
+
+
+    const [openPhysicianModal, setOpenPhysicianModal] = useState(false)
+    const [openDeleteModal, setOpenDeleteModal] = useState(false)
+    const [openLogInModal, setOpenLogInModal] = useState(false)
+
+
+
+    const handleOpenPhysicianModal = () => setOpenPhysicianModal(true)
+    const handleClosePhysicianModal = () => setOpenPhysicianModal(false)
+
+    const handleOpenDeleteModal = () => {
+        setOpenDeleteModal(true)
+        setAnchorEl(null)
+    }
+    const handleCloseDeleteModal = () => setOpenDeleteModal(false)
+
+    const handleOpenLogInModal = () => {
+        setOpenLogInModal(true)
+        setAnchorEl(null)
+
+    }
+    const handleCloseLogInModal = () => setOpenLogInModal(false)
+
+
+
+
+    const columns = [
+        {
+            flex: 0.275,
+            minWidth: 290,
+            field: 'name',
+            headerName: 'Name',
+            renderCell: params => {
+                const { row } = params
+
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        {/* {renderClient(params)} */}
+                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                {row.full_name}
+                            </Typography>
+                            <Typography noWrap variant='caption'>
+                                {row.email}
+                            </Typography>
+                        </Box>
+                    </Box>
+                )
+            }
+        },
+        {
+            flex: 0.2,
+            minWidth: 120,
+            headerName: 'Role',
+            field: 'role',
+            valueGetter: params => new Date(params.value),
+            renderCell: params => (
+                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                    {params.row.start_date}
+                </Typography>
+            )
+        },
+
+
+        {
+            flex: 0.2,
+            minWidth: 110,
+            field: 'email',
+            headerName: 'Email',
+            renderCell: params => (
+                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                    {params.row.salary}
+                </Typography>
+            )
+        },
+        {
+            flex: 0.2,
+            minWidth: 110,
+            field: 'phone',
+            headerName: 'Phone #',
+            renderCell: params => (
+                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                    {params.row.salary}
+                </Typography>
+            )
+        },
+
+        {
+            flex: 0.125,
+            field: 'actions',
+            minWidth: 200,
+            headerName: '',
+            sortable: false,
+            renderCell: params => (
+                <>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+                        <Button variant='outlined'
+                            aria-haspopup='true' onClick={handleClick} aria-controls='customized-menu'
+                        >Actions
+                            <ListItemIcon>
+                                <Icon icon='mdi:chevron-down' fontSize={20} />
+                            </ListItemIcon>
+                        </Button>
+                    </Box>
+                    <Menu
+                        keepMounted
+                        elevation={0}
+                        anchorEl={anchorEl}
+                        onClose={handleClose}
+                        id='customized-menu'
+                        open={Boolean(anchorEl)}
+                        anchorOrigin={{
+                            vertical: 'bottom',
+                            horizontal: 'center'
+                        }}
+                        transformOrigin={{
+                            vertical: 'top',
+                            horizontal: 'center'
+                        }}
+                    >
+                        <MenuItem onClick={handleOpenLogInModal}>
+                            <ListItemIcon>
+                                <Icon icon='mdi:login' fontSize={20} />
+                            </ListItemIcon>
+                            <ListItemText primary='Log-in as' />
+                        </MenuItem>
+                        <MenuItem onClick={handleOpenDeleteModal}>
+                            <ListItemIcon>
+                                <Icon icon='mdi:trash-can-outline' fontSize={20} />
+                            </ListItemIcon>
+                            <ListItemText primary='Delete' />
+                        </MenuItem>
+
+                    </Menu>
+                </>
+            )
+        },
+
+    ]
+
+    const escapeRegExp = value => {
+        return value.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&')
+    }
+    const handleSearch = searchValue => {
+        setSearchText(searchValue)
+        const searchRegex = new RegExp(escapeRegExp(searchValue), 'i')
+
+        const filteredRows = data.filter(row => {
+            return Object.keys(row).some(field => {
+                return searchRegex.test(row[field].toString())
+            })
+        })
+        if (searchValue.length) {
+            setFilteredData(filteredRows)
+        } else {
+            setFilteredData([])
+        }
+    }
+
+
+
+    return (
+        <div>
+            <Typography sx={{ mb: 5 }}>
+                My Distributor | Add & Edit Members From Here
+            </Typography>
+
+            <Card sx={{ padding: 5 }}>
+                <Box display="flex" alignItems="center" justifyContent="space-between" sx={{ mb: 3 }}>
+                    <CustomTextField
+                        select
+                        fullWidth
+                        id="select-multiple-default"
+                        SelectProps={{
+                            MenuProps,
+                            value: personName.length > 0 ? personName : ["All Distributors, or select one from the list..."],
+                            onChange: handleChange,
+                        }}
+                        sx={{ maxWidth: 300 }}
+                    >
+                        <MenuItem value="All Distributors, or select one from the list...">All Distributors, or select one from the list...</MenuItem>
+                        {names.map((name) => (
+                            <MenuItem key={name} value={name}>
+                                {name}
+                            </MenuItem>
+                        ))}
+                    </CustomTextField>
+
+
+                    <Button variant="outlined" sx={{ height: 40, ml: 2 }} onClick={handleOpenPhysicianModal}>
+                        + Invite New Member
+                    </Button>
+                </Box>
+                <DataGrid
+                    autoHeight
+                    columns={columns}
+                    pageSizeOptions={[7, 10, 25, 50]}
+                    paginationModel={paginationModel}
+                    slots={{ toolbar: QuickSearchToolbar }}
+                    onPaginationModelChange={setPaginationModel}
+                    rows={filteredData.length ? filteredData : data}
+                    slotProps={{
+                        baseButton: {
+                            variant: 'outlined'
+                        },
+                        toolbar: {
+                            value: searchText,
+                            clearSearch: () => handleSearch(''),
+                            onChange: event => handleSearch(event.target.value)
+                        }
+                    }}
+                />
+            </Card>
+
+
+            <Dialog
+                open={openPhysicianModal}
+                onClose={handleClosePhysicianModal}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
+                    <Typography variant='h6' component='span' color="white">
+                        Invite New Member
+                    </Typography>
+                    <CustomCloseButton aria-label='close' onClick={handleClosePhysicianModal}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+                <DialogContent >
+
+                    <CustomTextField
+                        fullWidth
+                        label='Email'
+                        name='Email'
+                    // value={formData.locationGroup}
+                    // onChange={handleChange}
+                    />
+                    <Grid item xs={12} sm={10}>
+                        <Typography variant='body2' >
+                            Enter comma(,) separated emails if you want to invite multiple users.
+                        </Typography>
+                    </Grid>
+                </DialogContent>
+                <DialogActions >
+                    <Button onClick={handleClosePhysicianModal} variant='outlined'
+                    // sx={{ color: '#000', borderColor: '#000', '&:hover': { borderColor: '#000' } }}
+                    >Cancel</Button>
+                    <Button variant='contained' color='warning' onClick={handleClosePhysicianModal} >
+                        Invite
+                    </Button>
+                </DialogActions >
+            </Dialog>
+
+
+
+            <Dialog
+                open={openLogInModal}
+                onClose={handleCloseLogInModal}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
+                    <Typography variant='h6' component='span' color="white">
+                        Login as vijaygf@ghrix.com
+                    </Typography>
+                    <CustomCloseButton aria-label='close' onClick={handleCloseLogInModal}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+                <DialogContent >
+                    <Typography variant='body2' >
+                        Are you sure to login as vijaygf@ghrix.com?
+
+                    </Typography>
+                </DialogContent>
+                <DialogActions >
+                    <Button onClick={handleCloseLogInModal} variant='outlined'
+                    // sx={{ color: '#000', borderColor: '#000', '&:hover': { borderColor: '#000' } }}
+                    >No</Button>
+                    <Button variant='contained' color='warning' onClick={handleCloseLogInModal} >
+                        Yes
+                    </Button>
+                </DialogActions >
+            </Dialog>
+
+
+
+            <Dialog
+                open={openDeleteModal}
+                onClose={handleCloseDeleteModal}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
+                    <Typography variant='h6' component='span' color="white">
+                        Delete Distributor
+                    </Typography>
+                    <CustomCloseButton aria-label='close' onClick={handleCloseDeleteModal}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+                <DialogContent >
+                    <Typography variant='body2' >
+                        Are you sure to delete this distributor?
+                    </Typography>
+                </DialogContent>
+                <DialogActions >
+                    <Button onClick={handleCloseDeleteModal} variant='outlined'
+                    // sx={{ color: '#000', borderColor: '#000', '&:hover': { borderColor: '#000' } }}
+                    >No</Button>
+                    <Button variant='contained' color='warning' onClick={handleCloseDeleteModal} >
+                        Yes
+                    </Button>
+                </DialogActions >
+            </Dialog>
+        </div >
+    )
+}
+
+export default Mydistributors

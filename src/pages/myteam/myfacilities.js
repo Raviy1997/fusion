@@ -1,0 +1,272 @@
+import React, { useState } from 'react'
+import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, ListItemText } from '@mui/material'
+import { rows } from 'src/@fake-db/table/static-data'
+import { DataGrid } from '@mui/x-data-grid'
+import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
+import { Icon } from '@iconify/react'
+import { styled } from '@mui/material/styles'
+import CustomTextField from 'src/@core/components/mui/text-field'
+
+
+const MenuItemStyled = styled(MenuItem)(({ theme }) => ({
+    '&:hover .MuiBox-root, &:hover .MuiBox-root svg': {
+        color: theme.palette.primary.main
+    }
+}))
+
+const styles = {
+    px: 4,
+    py: 1.75,
+    width: '100%',
+    display: 'flex',
+    alignItems: 'center',
+    color: 'text.primary',
+    textDecoration: 'none',
+    '& svg': {
+        mr: 2.5,
+        fontSize: '1.5rem',
+        color: 'text.secondary'
+    }
+}
+
+
+const ITEM_HEIGHT = 48
+const ITEM_PADDING_TOP = 8
+
+const MenuProps = {
+    PaperProps: {
+        style: {
+            width: 250,
+            maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP
+        }
+    }
+}
+
+const names = [
+    'Oliver Hansen',
+    'Van Henry',
+    'April Tucker',
+    'Ralph Hubbard',
+    'Omar Alexander',
+    'Carlos Abbott',
+    'Miriam Wagner',
+    'Bradley Wilkerson',
+    'Virginia Andrews',
+    'Kelly Snyder'
+]
+
+
+const Myfacilities = () => {
+
+
+    const [anchorEl, setAnchorEl] = useState(null)
+
+    const handleClick = event => {
+        setAnchorEl(event.currentTarget)
+    }
+
+    const handleClose = () => {
+        setAnchorEl(null)
+    }
+
+
+    const [data] = useState(rows)
+    const [searchText, setSearchText] = useState('')
+    const [filteredData, setFilteredData] = useState([])
+    const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 7 })
+
+    const [personName, setPersonName] = useState([])
+    const [personNameNative, setPersonNameNative] = useState([])
+
+    const handleChange = event => {
+        setPersonName(event.target.value)
+    }
+
+    const columns = [
+        {
+            flex: 0.275,
+            minWidth: 290,
+            field: 'name',
+            headerName: 'Name',
+            renderCell: params => {
+                const { row } = params
+
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        {/* {renderClient(params)} */}
+                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                {row.full_name}
+                            </Typography>
+                            <Typography noWrap variant='caption'>
+                                {row.email}
+                            </Typography>
+                        </Box>
+                    </Box>
+                )
+            }
+        },
+        {
+            flex: 0.2,
+            type: 'role',
+            minWidth: 120,
+            headerName: 'Role',
+            field: 'role',
+            valueGetter: params => new Date(params.value),
+            renderCell: params => (
+                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                    {params.row.start_date}
+                </Typography>
+            )
+        },
+        {
+            flex: 0.2,
+            minWidth: 110,
+            field: 'email',
+            headerName: 'Email',
+            renderCell: params => (
+                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                    {params.row.salary}
+                </Typography>
+            )
+        },
+        {
+            flex: 0.2,
+            minWidth: 110,
+            field: 'phone',
+            headerName: 'Phone',
+            renderCell: params => (
+                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                    {params.row.salary}
+                </Typography>
+            )
+        },
+        {
+            flex: 0.125,
+            field: 'actions',
+            minWidth: 200,
+            headerName: '',
+            sortable: false,
+            renderCell: params => (
+                <>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+                        <Button variant='outlined'
+                            aria-haspopup='true' onClick={handleClick} aria-controls='customized-menu'
+                        >Actions
+                            <ListItemIcon>
+                                <Icon icon='mdi:chevron-down' fontSize={20} />
+                            </ListItemIcon>
+                        </Button>
+                    </Box>
+                    <Menu
+                        keepMounted
+                        elevation={0}
+                        anchorEl={anchorEl}
+                        onClose={handleClose}
+                        id='customized-menu'
+                        open={Boolean(anchorEl)}
+                        anchorOrigin={{
+                            vertical: 'bottom',
+                            horizontal: 'center'
+                        }}
+                        transformOrigin={{
+                            vertical: 'top',
+                            horizontal: 'center'
+                        }}
+                    >
+                        <MenuItem>
+                            <ListItemIcon>
+                                <Icon icon='mdi:pencil-outline' fontSize={20} />
+                            </ListItemIcon>
+                            <ListItemText primary='View / Edit' />
+                        </MenuItem>
+                        <MenuItem>
+                            <ListItemIcon>
+                                <Icon icon='mdi:trash-can-outline' fontSize={20} />
+                            </ListItemIcon>
+                            <ListItemText primary='Report Location Closed' />
+                        </MenuItem>
+
+                    </Menu>
+                </>
+            )
+        },
+
+    ]
+
+    const escapeRegExp = value => {
+        return value.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&')
+    }
+    const handleSearch = searchValue => {
+        setSearchText(searchValue)
+        const searchRegex = new RegExp(escapeRegExp(searchValue), 'i')
+
+        const filteredRows = data.filter(row => {
+            return Object.keys(row).some(field => {
+                return searchRegex.test(row[field].toString())
+            })
+        })
+        if (searchValue.length) {
+            setFilteredData(filteredRows)
+        } else {
+            setFilteredData([])
+        }
+    }
+
+    return (
+        <div>
+            <Typography sx={{ mb: 5 }}>
+                My Facilities | Add & Edit Facilities From Here
+            </Typography>
+
+            <Card sx={{ padding: 5 }}>
+                <Box display="flex" alignItems="center" justifyContent="space-between" sx={{ mb: 3 }}>
+                    <CustomTextField
+                        select
+                        fullWidth
+                        id="select-multiple-default"
+                        SelectProps={{
+                            MenuProps,
+                            value: personName.length > 0 ? personName : ["all"],
+                            onChange: handleChange,
+                        }}
+                        sx={{ maxWidth: 300 }}
+                    >
+                        <MenuItem value="all">View All</MenuItem>
+                        {names.map((name) => (
+                            <MenuItem key={name} value={name}>
+                                {name}
+                            </MenuItem>
+                        ))}
+                    </CustomTextField>
+
+
+                    <Button variant="outlined" sx={{ height: 40, ml: 2 }}>
+                        + Add New Facility
+                    </Button>
+                </Box>
+                <DataGrid
+                    autoHeight
+                    columns={columns}
+                    pageSizeOptions={[7, 10, 25, 50]}
+                    paginationModel={paginationModel}
+                    slots={{ toolbar: QuickSearchToolbar }}
+                    onPaginationModelChange={setPaginationModel}
+                    rows={filteredData.length ? filteredData : data}
+                    slotProps={{
+                        baseButton: {
+                            variant: 'outlined'
+                        },
+                        toolbar: {
+                            value: searchText,
+                            clearSearch: () => handleSearch(''),
+                            onChange: event => handleSearch(event.target.value)
+                        }
+                    }}
+                />
+            </Card>
+        </div >
+    )
+}
+
+export default Myfacilities
