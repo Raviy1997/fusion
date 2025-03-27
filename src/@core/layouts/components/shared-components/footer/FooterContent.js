@@ -30,7 +30,7 @@ const FooterContent = () => {
     <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
       <Typography sx={{ mr: 2, display: 'flex', color: 'text.secondary' }}>
         {`© ${new Date().getFullYear()} `}
-        <Typography sx={{ ml: 1 }} target='_blank' href='https://www.fusionorthopedics.com' component={StyledCompanyName}>
+        <Typography sx={{ ml: 1 }} target='_blank' href='https://www.fusionorthopedics.com' component={StyledCompanyName} color='#FDB615 !important'>
           Fusion Orthopedics
         </Typography>
         <Box component='span' sx={{ mx: 1 }}>
@@ -54,7 +54,7 @@ const FooterContent = () => {
             Documentation
           </Typography> */}
           <Typography target='_blank' component={LinkStyled} href='https://pixinvent.ticksy.com'>
-            Everything Better. <Icon icon='mdi:thumb-up-outline' fontSize={'25px'} />
+            Everything Better. <Icon icon='mdi:thumb-up-outline' color='#FDB615' fontSize={'25px'} />
           </Typography>
         </Box>
       )}

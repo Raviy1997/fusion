@@ -69,7 +69,7 @@ const TabList = styled(MuiTabList)(({ theme }) => ({
 
 const SettingPage = () => {
   // ** State
-  const [value, setValue] = useState('featuredProducts')
+  const [value, setValue] = useState('announcement')
 
   const handleChange = (event, newValue) => {
     setValue(newValue)

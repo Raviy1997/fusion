@@ -6,6 +6,10 @@ import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
 import { Icon } from '@iconify/react'
 import { styled } from '@mui/material/styles'
 import CustomTextField from 'src/@core/components/mui/text-field'
+import ReportLocation from './components/myFacilities.js/ReportLocation'
+import EditFacility from './components/myFacilities.js/EditFacility'
+import AddFacility from './components/myFacilities.js/AddFacility'
+import Head from 'next/head'
 
 
 const MenuItemStyled = styled(MenuItem)(({ theme }) => ({
@@ -77,6 +81,20 @@ const Myfacilities = () => {
 
     const [personName, setPersonName] = useState([])
     const [personNameNative, setPersonNameNative] = useState([])
+    const [openReportModal, setOpenReportModal] = useState(false)
+    const [openEditFacilityModal, setOpenEditFacilityModal] = useState(false)
+    const [openAddFacilityModal, setOpenAddFacilityModal] = useState(false)
+
+
+    const handleOpenReportModal = () => setOpenReportModal(true)
+    const handleCloseReportModal = () => setOpenReportModal(false)
+
+    const handleOpenEditFacilityModal = () => setOpenEditFacilityModal(true)
+    const handleCloseEditFacilityModal = () => setOpenEditFacilityModal(false)
+
+
+    const handleOpenAddFacilityModal = () => setOpenAddFacilityModal(true)
+    const handleCloseAddFacilityModal = () => setOpenAddFacilityModal(false)
 
     const handleChange = event => {
         setPersonName(event.target.value)
@@ -174,13 +192,13 @@ const Myfacilities = () => {
                             horizontal: 'center'
                         }}
                     >
-                        <MenuItem>
+                        <MenuItem onClick={handleOpenEditFacilityModal}>
                             <ListItemIcon>
                                 <Icon icon='mdi:pencil-outline' fontSize={20} />
                             </ListItemIcon>
                             <ListItemText primary='View / Edit' />
                         </MenuItem>
-                        <MenuItem>
+                        <MenuItem onClick={handleOpenReportModal}>
                             <ListItemIcon>
                                 <Icon icon='mdi:trash-can-outline' fontSize={20} />
                             </ListItemIcon>
@@ -215,6 +233,15 @@ const Myfacilities = () => {
 
     return (
         <div>
+
+            <Head>
+                <title>{`My Facilities - Fusion Orthopedics`}</title>
+
+                <meta
+                    name="myFacilities"
+                    content={`My Facilities - Fusion Orthopedics`}
+                />
+            </Head>
             <Typography sx={{ mb: 5 }}>
                 My Facilities | Add & Edit Facilities From Here
             </Typography>
@@ -241,7 +268,7 @@ const Myfacilities = () => {
                     </CustomTextField>
 
 
-                    <Button variant="outlined" sx={{ height: 40, ml: 2 }}>
+                    <Button variant="outlined" sx={{ height: 40, ml: 2 }} onClick={handleOpenAddFacilityModal}>
                         + Add New Facility
                     </Button>
                 </Box>
@@ -265,6 +292,13 @@ const Myfacilities = () => {
                     }}
                 />
             </Card>
+
+
+            <ReportLocation open={openReportModal} handleOpen={handleOpenReportModal} handleClose={handleCloseReportModal} />
+
+            <EditFacility open={openEditFacilityModal} handleOpen={handleOpenEditFacilityModal} handleClose={handleCloseEditFacilityModal} />
+
+            <AddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} />
         </div >
     )
 }
