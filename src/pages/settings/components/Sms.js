@@ -117,14 +117,14 @@ const Sms = () => {
                                     </RadioGroup>
                                 </FormControl>
                             </Box>
-                            <Button variant="contained" color="warning" sx={{ mt: 2 }}>
+                            <Button variant="contained" sx={{ mt: 2 }}>
                                 Send Message
                             </Button>
 
                         </Grid>
 
                         <Grid item xs={4} sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-start' }}>
-                            <Button variant="outlined" sx={{ borderColor: '#000', color: '#000' }}>
+                            <Button variant="outlined">
                                 Login to EZ Texting
                             </Button>
                         </Grid>

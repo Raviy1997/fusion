@@ -183,7 +183,7 @@ const PricingRule = () => {
                                     variant="outlined"
                                     margin="normal"
                                 />
-                                <Button variant="contained" color="warning" sx={{ mt: 2 }}>
+                                <Button variant="contained" sx={{ mt: 2 }}>
                                     Save
                                 </Button>
                             </Grid>

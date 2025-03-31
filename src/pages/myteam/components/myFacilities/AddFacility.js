@@ -144,7 +144,7 @@ const AddFacility = ({ open, handleOpen, handleClose }) => {
                 <DialogContent>
                     <TabContext value={value}>
                         <TabList
-                            onChange={handleChange}
+                            // onChange={handleChange}
                             aria-label="customized tabs example"
                             sx={{
                                 borderBottom: 1,

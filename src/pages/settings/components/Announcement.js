@@ -36,7 +36,7 @@ const Announcement = () => {
         <form onSubmit={handleSubmit}>
             <Card sx={{ padding: 0, boxShadow: 3, borderRadius: 2 }}>
                 <CardContent >
-                    <Typography variant='h5' color='orange' sx={{ mb: 4 }}>
+                    <Typography variant='h5' color='primary' sx={{ mb: 4 }}>
                         Announcement Details
                     </Typography>
                     <Grid container spacing={1}>
@@ -74,7 +74,7 @@ const Announcement = () => {
                                 sx={{ mb: 4 }}
                             />
 
-                            <Button type="submit" variant='contained' color='warning'>
+                            <Button type="submit" variant='contained'>
                                 Save Changes
                             </Button>
                         </Grid>

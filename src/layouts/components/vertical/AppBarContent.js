@@ -147,8 +147,9 @@ const AppBarContent = props => {
       <Box className='actions-right' sx={{ display: 'flex', alignItems: 'center' }}>
         <IconButton
           onClick={handleClick}
+          color='inherit'
         >
-          <Icon icon={isFullScreen ? 'mdi:fullscreen-exit' : 'mdi:fullscreen'} width={20} height={20} />
+          <Icon icon={isFullScreen ? 'mdi:fullscreen-exit' : 'mdi:fullscreen'} fontSize='22px' />
         </IconButton>
         {/* <LanguageDropdown settings={settings} saveSettings={saveSettings} /> */}
         <ModeToggler settings={settings} saveSettings={saveSettings} />

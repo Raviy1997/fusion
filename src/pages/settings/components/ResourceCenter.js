@@ -347,7 +347,7 @@ const ResourceCenter = () => {
                             Manage Document Folders
                         </Typography>
 
-                        <Typography variant='h5' color='orange' sx={{ textAlign: 'end' }}>
+                        <Typography variant='h5' sx={{ textAlign: 'end' }}>
                             <Button variant='contained'
                                 onClick={handleAddRoleClickOpen}
                             >+ Add Folder</Button>

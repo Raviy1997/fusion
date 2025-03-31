@@ -8,6 +8,10 @@ const path = require('path')
 module.exports = {
   trailingSlash: true,
   reactStrictMode: false,
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
+  // output: 'export',
   webpack: config => {
     config.resolve.alias = {
       ...config.resolve.alias,

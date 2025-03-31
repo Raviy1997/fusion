@@ -6,9 +6,9 @@ import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
 import { Icon } from '@iconify/react'
 import { styled } from '@mui/material/styles'
 import CustomTextField from 'src/@core/components/mui/text-field'
-import ReportLocation from './components/myFacilities.js/ReportLocation'
-import EditFacility from './components/myFacilities.js/EditFacility'
-import AddFacility from './components/myFacilities.js/AddFacility'
+import ReportLocation from './components/myFacilities/ReportLocation'
+import EditFacility from './components/myFacilities/EditFacility'
+import AddFacility from './components/myFacilities/AddFacility'
 import Head from 'next/head'
 
 
