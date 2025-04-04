@@ -98,18 +98,18 @@ const Trayminder = () => {
     return (
         <Card sx={{ padding: 0, width: '100%' }}>
             <CardContent>
-                <Typography variant='h5' color='orange' sx={{ mb: 4 }}>
+                <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#fdb615', }}>
                     TrayMinder
                 </Typography>
 
                 <Grid container spacing={2}>
-                    <Grid item xs={6} sm={6}>
+                    <Grid item xs={6} sm={8}>
                         <Typography variant="h6" gutterBottom>
                             My Trays | All Trays across my distributorship.
                         </Typography>
 
                     </Grid>
-                    <Grid item xs={6} sm={6}>
+                    <Grid item xs={6} sm={4}>
                         <CustomTextField
                             select
                             fullWidth
@@ -133,25 +133,28 @@ const Trayminder = () => {
                 </Grid>
 
 
-                <DataGrid
-                    autoHeight
-                    columns={columns}
-                    pageSizeOptions={[7, 10, 25, 50]}
-                    paginationModel={paginationModel}
-                    slots={{ toolbar: QuickSearchToolbar }}
-                    onPaginationModelChange={setPaginationModel}
-                    rows={filteredData.length ? filteredData : data}
-                    slotProps={{
-                        baseButton: {
-                            variant: 'outlined'
-                        },
-                        toolbar: {
-                            value: searchText,
-                            clearSearch: () => handleSearch(''),
-                            onChange: event => handleSearch(event.target.value)
-                        }
-                    }}
-                />
+
+                <Box className="cus-tabel-data">
+                    <DataGrid
+                        autoHeight
+                        columns={columns}
+                        pageSizeOptions={[7, 10, 25, 50]}
+                        paginationModel={paginationModel}
+                        slots={{ toolbar: QuickSearchToolbar }}
+                        onPaginationModelChange={setPaginationModel}
+                        rows={filteredData.length ? filteredData : data}
+                        slotProps={{
+                            baseButton: {
+                                variant: 'outlined'
+                            },
+                            toolbar: {
+                                value: searchText,
+                                clearSearch: () => handleSearch(''),
+                                onChange: event => handleSearch(event.target.value)
+                            }
+                        }}
+                    />
+                </Box>
             </CardContent>
         </Card>
     )

@@ -42,12 +42,12 @@ const FusionAddress = () => {
         <form onSubmit={handleSubmit}>
             <Card sx={{ padding: 0, boxShadow: 3, borderRadius: 2 }}>
                 <CardContent >
-                    <Typography variant='h5' color='orange' sx={{ mb: 4 }}>
+                    <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#FDB615', }}>
                         Fusion Address
                     </Typography>
 
                     <Grid container spacing={1}>
-                        <Grid item >
+                        <Grid item xs={12} sm={6} md={6} lg={5}>
                             <CustomTextField
                                 fullWidth
                                 label='Location Group'
@@ -112,7 +112,7 @@ const FusionAddress = () => {
                                 onChange={handleChange}
                                 sx={{ mb: 4 }}
                             />
-                            <Button type="submit" variant='contained'>
+                            <Button type="submit" variant='contained' color='warning'>
                                 Save Changes
                             </Button>
                         </Grid>
@@ -120,7 +120,7 @@ const FusionAddress = () => {
                     </Grid>
                 </CardContent>
             </Card>
-        </form>
+        </form >
     )
 }
 

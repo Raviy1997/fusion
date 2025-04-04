@@ -47,8 +47,9 @@ const FeatureProducts = () => {
                         justifyContent="space-between"
                         alignItems="center"
                         mb={2}
+                        className="general-title"
                     >
-                        <Typography variant="h4" color="orange">
+                        <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#FDB615', }}>
                             Featured Products
                         </Typography>
                         <Button
@@ -66,12 +67,12 @@ const FeatureProducts = () => {
                         </Button>
                     </Box>
                     <Box>
-                        <Grid container spacing={2}>
+                        <Grid container spacing={4}>
                             {/* Left Side: List */}
-                            <Grid item xs={12} sm={3} md={3} lg={3}>
+                            <Grid className="sidebar-shop-list" item xs={12} sm={12} md={4} lg={4}>
                                 <List component="nav" aria-label="main mailbox">
                                     <ListItem disablePadding>
-                                        <ListItemButton onClick={handleClick} sx={{ backgroundColor: '#E6E6E6' }}>
+                                        <ListItemButton onClick={handleClick} sx={{ backgroundColor: 'rgba(115, 103, 240, 0.08)' }}>
                                             <ListItemText primary="DYNABRIDGE" />
                                             <Icon icon={open ? 'tabler:chevron-up' : 'tabler:chevron-down'} />
                                         </ListItemButton>
@@ -104,10 +105,10 @@ const FeatureProducts = () => {
                             </Grid>
 
                             {/* Right Side: Selected Items */}
-                            <Grid item xs={12} sm={9} md={9} lg={9}>
+                            <Grid className="content-detached" item xs={12} sm={12} md={8} lg={8}>
                                 {selectedItems.length > 0 && (
                                     <>
-                                        <Typography variant="h6" color="orange" sx={{ mb: 1, fontSize: '14px' }}>
+                                        <Typography className="text-orange" variant='h5' sx={{ pb: 2, color: '#FDB615', }}>
                                             Selected Featured Products
                                         </Typography>
                                         <Typography sx={{ mt: 1, fontSize: '14px' }}>

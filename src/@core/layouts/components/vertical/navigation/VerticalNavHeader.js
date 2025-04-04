@@ -12,6 +12,7 @@ import Icon from 'src/@core/components/icon'
 
 // ** Configs
 import themeConfig from 'src/configs/themeConfig'
+import { Switch } from '@mui/material'
 
 // ** Styled Components
 const MenuHeaderWrapper = styled(Box)(({ theme }) => ({
@@ -75,7 +76,10 @@ const VerticalNavHeader = props => {
         userNavMenuBranding(props)
       ) : (
         <LinkStyled href='/'>
-          <svg width={34} viewBox='0 0 32 22' fill='none' xmlns='http://www.w3.org/2000/svg'>
+          <HeaderTitle className="fo-logo-ball" variant='div'>
+            <img src='https://myaccount.fusionorthopedics.com/static/assets/images/logo-fusion-ball-100x100.png' width={'40px'} />
+          </HeaderTitle>
+          {/* <svg width={34} viewBox='0 0 32 22' fill='none' xmlns='http://www.w3.org/2000/svg'>
             <path
               fillRule='evenodd'
               clipRule='evenodd'
@@ -102,9 +106,9 @@ const VerticalNavHeader = props => {
               fill={theme.palette.primary.main}
               d='M7.77295 16.3566L23.6563 0H32V6.88383C32 6.88383 31.8262 9.17836 30.6591 10.4057L19.7824 22H13.6938L7.77295 16.3566Z'
             />
-          </svg>
-          <HeaderTitle variant='h4' sx={{ ...menuCollapsedStyles, ...(navCollapsed && !navHover ? {} : { ml: 2.5 }) }}>
-            {themeConfig.templateName}
+          </svg> */}
+          <HeaderTitle className="fo-logo-full" variant='div' sx={{ ...menuCollapsedStyles, ...(navCollapsed && !navHover ? {} : { ml: 2.5 }) }}>
+            <img src='https://myaccount.fusionorthopedics.com/static/assets/images/Fusion_Color.png' width={'120px'} />
           </HeaderTitle>
         </LinkStyled>
       )}
@@ -119,23 +123,27 @@ const VerticalNavHeader = props => {
           <Icon icon='tabler:x' fontSize='1.25rem' />
         </IconButton>
       ) : userMenuLockedIcon === null && userMenuUnlockedIcon === null ? null : (
-        <IconButton
-          disableRipple
-          disableFocusRipple
-          onClick={() => saveSettings({ ...settings, navCollapsed: !navCollapsed })}
-          sx={{
-            p: 0,
-            color: 'text.primary',
-            backgroundColor: 'transparent !important',
-            '& svg': {
-              fontSize: '1.25rem',
-              ...menuCollapsedStyles,
-              transition: 'opacity .25s ease-in-out'
-            }
-          }}
-        >
-          {navCollapsed ? MenuUnlockedIcon() : MenuLockedIcon()}
-        </IconButton>
+        // <IconButton
+        //   disableRipple
+        //   disableFocusRipple
+        //   onClick={() => saveSettings({ ...settings, navCollapsed: !navCollapsed })}
+        //   sx={{
+        //     p: 0,
+        //     color: 'text.primary',
+        //     backgroundColor: 'transparent !important',
+        //     '& svg': {
+        //       fontSize: '1.25rem',
+        //       ...menuCollapsedStyles,
+        //       transition: 'opacity .25s ease-in-out'
+        //     }
+        //   }}
+        // >
+        //   {navCollapsed ? MenuUnlockedIcon() : MenuLockedIcon()}
+        // </IconButton>
+        <Switch
+          checked={!navCollapsed} // Invert the value so checked means expanded
+          onChange={() => saveSettings({ ...settings, navCollapsed: !navCollapsed })}
+        />
       )}
     </MenuHeaderWrapper>
   )

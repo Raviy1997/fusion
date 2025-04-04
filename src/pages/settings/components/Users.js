@@ -367,7 +367,7 @@ const Users = () => {
         {
             flex: 0.125,
             field: 'actions',
-            headerName: <Typography variant="h6" fontSize='12px'>Actions</Typography>,
+            headerName: 'Actions',
             sortable: false,
             renderCell: params => (
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
@@ -496,23 +496,31 @@ const Users = () => {
         <>
             <Card sx={{ padding: 0, width: 'auto' }}>
                 <CardContent>
-                    <Box>
-                        <Typography variant='h5' color='orange' sx={{ mb: 4 }}>
+                    <Box
+                        display="flex"
+                        justifyContent="space-between"
+                        mb={2}
+                        alignItems="center"
+                        className="general-title"
+                    >
+                        <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#fdb615', }}>
                             Manage Users
                         </Typography>
 
-                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-                            <Typography>
-                                Approval Requests
-                            </Typography>
-                            <Typography variant='h5' color='orange' >
-                                <Button variant='contained'
-                                    onClick={handleOpenAddCategory}
-                                >+ Invite New Member</Button>
+                        <Button variant='outlined'
+                            onClick={handleOpenAddCategory}
+                        >
+                            <Icon icon='mdi:plus'></Icon>
+                            Invite New Member
+                        </Button>
 
-                            </Typography>
-                        </Box>
+                    </Box>
 
+                    <Typography variant='h5' sx={{ pb: 2 }}>
+                        Approval Requests
+                    </Typography>
+
+                    <Box className="cus-tabel-data">
                         <DataGrid
                             autoHeight
                             columns={columns}
@@ -535,22 +543,27 @@ const Users = () => {
                         />
                         <Typography sx={{ marginTop: '40px', marginBottom: '40px' }}><hr /></Typography>
                     </Box>
-                    <Box>
-                        <Typography variant='h5' >
+
+
+                    <Box
+                        display="flex"
+                        justifyContent="space-between"
+                        alignItems="center"
+                        mb={2} className="general-title"
+                    >
+                        <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#fdb615', }}>
                             Users List
                         </Typography>
-                        <Typography variant='h5' color='orange' sx={{ textAlign: 'end' }}>
-                            <Button variant='contained'
-                                onClick={handleOpenAddForm}
-                            ><IconButton
-                                onClick={handleClickOpen}
-                                sx={{ padding: 0 }}
-                            >
-                                    <Icon icon='mdi:tray-arrow-down' width={20} height={20} />
-                                </IconButton> Export All Users</Button>
+                        <Button variant='outlined'
+                            onClick={handleClickOpen}
+                        >
 
-                        </Typography>
+                            <Icon icon='mdi:tray-arrow-down' width={20} height={20} />
+                            Export All Users
+                        </Button>
+                    </Box>
 
+                    <Box className="cus-tabel-data">
                         <DataGrid
                             autoHeight
                             columns={formColumns}

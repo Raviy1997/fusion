@@ -280,36 +280,46 @@ const UserRoles = () => {
         <>
             <Card sx={{ padding: 0, width: 'auto' }}>
                 <CardContent>
-                    <Typography variant='h5' color='orange' sx={{ mb: 4 }}>
-                        Manage User Roles
-                    </Typography>
+                    <Box
+                        display="flex"
+                        justifyContent="space-between"
+                        alignItems="center"
+                        mb={2}
+                        className="general-title"
+                    >
+                        <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#fdb615', }}>
+                            Manage User Roles
+                        </Typography>
 
-                    <Typography variant='h5' color='orange' sx={{ textAlign: 'end' }}>
                         <Button variant='contained'
                             onClick={handleAddRoleClickOpen}
-                        >+ Add</Button>
+                        >
+                            <Icon icon='mdi:plus'></Icon>
+                            Add
+                        </Button>
+                    </Box>
 
-                    </Typography>
-
-                    <DataGrid
-                        autoHeight
-                        columns={columns}
-                        pageSizeOptions={[7, 10, 25, 50]}
-                        paginationModel={paginationModel}
-                        slots={{ toolbar: QuickSearchToolbar }}
-                        onPaginationModelChange={setPaginationModel}
-                        rows={filteredData.length ? filteredData : data}
-                        slotProps={{
-                            baseButton: {
-                                variant: 'outlined'
-                            },
-                            toolbar: {
-                                value: searchText,
-                                clearSearch: () => handleSearch(''),
-                                onChange: event => handleSearch(event.target.value)
-                            }
-                        }}
-                    />
+                    <Box className="cus-tabel-data">
+                        <DataGrid
+                            autoHeight
+                            columns={columns}
+                            pageSizeOptions={[7, 10, 25, 50]}
+                            paginationModel={paginationModel}
+                            slots={{ toolbar: QuickSearchToolbar }}
+                            onPaginationModelChange={setPaginationModel}
+                            rows={filteredData.length ? filteredData : data}
+                            slotProps={{
+                                baseButton: {
+                                    variant: 'outlined'
+                                },
+                                toolbar: {
+                                    value: searchText,
+                                    clearSearch: () => handleSearch(''),
+                                    onChange: event => handleSearch(event.target.value)
+                                }
+                            }}
+                        />
+                    </Box>
                 </CardContent>
             </Card>
 

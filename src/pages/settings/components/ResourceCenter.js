@@ -342,18 +342,25 @@ const ResourceCenter = () => {
         <>
             <Card sx={{ padding: 0, width: 'auto' }}>
                 <CardContent>
-                    <Box>
-                        <Typography variant='h5' color='orange' sx={{ mb: 4 }}>
+                    <Box
+                        display="flex"
+                        justifyContent="space-between"
+                        alignItems="center"
+                        mb={2} className="general-title"
+                    >
+                        <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#fdb615', }}>
                             Manage Document Folders
                         </Typography>
+                        <Button variant='contained'
+                            onClick={handleAddRoleClickOpen}
+                        >
+                            <Icon icon='mdi:plus'></Icon>
+                            Add Folder
+                        </Button>
 
-                        <Typography variant='h5' sx={{ textAlign: 'end' }}>
-                            <Button variant='contained'
-                                onClick={handleAddRoleClickOpen}
-                            >+ Add Folder</Button>
+                    </Box>
 
-                        </Typography>
-
+                    <Box className="cus-tabel-data">
                         <DataGrid
                             autoHeight
                             columns={columns}
@@ -373,20 +380,27 @@ const ResourceCenter = () => {
                                 }
                             }}
                         />
-                        <Typography sx={{ marginTop: '40px', marginBottom: '40px' }}><hr /></Typography>
                     </Box>
-                    <Box>
-                        <Typography variant='h5' color='orange' sx={{ mb: 4 }}>
+                    <Typography sx={{ marginTop: '40px', marginBottom: '40px' }}><hr /></Typography>
+
+                    <Box
+                        display="flex"
+                        justifyContent="space-between"
+                        alignItems="center"
+                        mb={2} className="general-title"
+                    >
+
+                        <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#fdb615', }}>
                             Manage Documentations
                         </Typography>
-
-                        <Typography variant='h5' color='orange' sx={{ textAlign: 'end' }}>
-                            <Button variant='contained'
-                                onClick={handleAddDocument}
-                            >+ Add Document</Button>
-
-                        </Typography>
-
+                        <Button variant='contained'
+                            onClick={handleAddDocument}
+                        >
+                            <Icon icon='mdi:plus'></Icon>
+                            Add Document
+                        </Button>
+                    </Box>
+                    <Box className="cus-tabel-data">
                         <DataGrid
                             autoHeight
                             columns={formColumns}

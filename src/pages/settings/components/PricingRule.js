@@ -166,7 +166,7 @@ const PricingRule = () => {
             <Card sx={{ padding: 0, width: 'auto' }}>
                 <CardContent>
                     <Box>
-                        <Typography variant='h5' color='orange' sx={{ mb: 4 }}>
+                        <Typography className="text-orange" variant='h4' sx={{ color: '#fdb615', }}>
                             Pricing Rule
                         </Typography>
 
@@ -174,6 +174,7 @@ const PricingRule = () => {
                         <Grid container >
                             <Grid item>
                                 <TextField
+                                    className="custom-file-label"
                                     fullWidth
                                     type="file"
                                     helperText="Upload Current XLSX File"
@@ -183,46 +184,53 @@ const PricingRule = () => {
                                     variant="outlined"
                                     margin="normal"
                                 />
-                                <Button variant="contained" sx={{ mt: 2 }}>
+                                <Button variant="contained" color="warning" sx={{ mt: 2 }}>
                                     Save
                                 </Button>
                             </Grid>
 
                         </Grid>
 
-                        <Typography sx={{ marginTop: '40px', marginBottom: '40px' }}><hr /></Typography>
+                        <Typography sx={{ marginTop: '20px', marginBottom: '20px' }}><hr /></Typography>
                     </Box>
 
-                    <Typography variant='h5' color='orange' sx={{ mb: 4 }}>
-                        Hospital Groups
-                    </Typography>
-
-                    <Typography variant='h5' color='orange' sx={{ textAlign: 'end', display: 'flex', justifyContent: 'end' }}>
-                        <Button variant='outlined'
+                    <Box
+                        display="flex"
+                        justifyContent="space-between"
+                        alignItems="flex-start"
+                        mb={2} className="general-title"
+                    >
+                        <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#fdb615', }}>
+                            Hospital Groups
+                        </Typography>
+                        <Button variant='outlined' className="MuiButton-outlinedSecondary"
                             onClick={handleAddRoleClickOpen}
-                        >+ Add New Group</Button>
-
-                    </Typography>
-
-                    <DataGrid
-                        autoHeight
-                        columns={columns}
-                        pageSizeOptions={[7, 10, 25, 50]}
-                        paginationModel={paginationModel}
-                        slots={{ toolbar: QuickSearchToolbar }}
-                        onPaginationModelChange={setPaginationModel}
-                        rows={filteredData.length ? filteredData : data}
-                        slotProps={{
-                            baseButton: {
-                                variant: 'outlined'
-                            },
-                            toolbar: {
-                                value: searchText,
-                                clearSearch: () => handleSearch(''),
-                                onChange: event => handleSearch(event.target.value)
-                            }
-                        }}
-                    />
+                        >
+                            <Icon icon='mdi:plus'></Icon>
+                            Add New Group
+                        </Button>
+                    </Box>
+                    <Box className="cus-tabel-data">
+                        <DataGrid
+                            autoHeight
+                            columns={columns}
+                            pageSizeOptions={[7, 10, 25, 50]}
+                            paginationModel={paginationModel}
+                            slots={{ toolbar: QuickSearchToolbar }}
+                            onPaginationModelChange={setPaginationModel}
+                            rows={filteredData.length ? filteredData : data}
+                            slotProps={{
+                                baseButton: {
+                                    variant: 'outlined'
+                                },
+                                toolbar: {
+                                    value: searchText,
+                                    clearSearch: () => handleSearch(''),
+                                    onChange: event => handleSearch(event.target.value)
+                                }
+                            }}
+                        />
+                    </Box>
                 </CardContent>
             </Card>
 
@@ -233,7 +241,7 @@ const PricingRule = () => {
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
             >
                 <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
-                    <Typography variant='h6' component='span' color="white">
+                    <Typography variant='h4' component='span' color="white">
                         Add New Group
                     </Typography>
                     <CustomCloseButton aria-label='close' onClick={handleCloseAddRole}>

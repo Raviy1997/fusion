@@ -19,13 +19,13 @@ const RoyaltyReports = () => {
             <Box sx={{ flex: 1, p: 3 }}>
                 <Card sx={{ padding: 0, boxShadow: 3, borderRadius: 2 }}>
                     <CardContent>
-                        <Typography variant='h5' color='orange' sx={{ mb: 4 }}>
+                        <Typography className="text-orange" variant='h4' sx={{ color: '#fdb615', }}>
                             Royalty Report
                         </Typography>
-
                         <Grid container spacing={3}>
                             <Grid item xs={6}>
                                 <TextField
+                                    className="custom-file-label"
                                     fullWidth
                                     type="file"
                                     helperText="Upload Current XLSX File"
@@ -35,19 +35,18 @@ const RoyaltyReports = () => {
                                     variant="outlined"
                                     margin="normal"
                                 />
-                                <Button variant="contained" sx={{ mt: 2 }}>
+                                <Button variant="contained" color="warning" sx={{ mt: 2 }}>
                                     Save
                                 </Button>
                             </Grid>
 
                             <Grid item xs={6}>
-
                             </Grid>
                         </Grid>
                     </CardContent>
                 </Card>
             </Box>
-        </div>
+        </div >
     )
 }
 

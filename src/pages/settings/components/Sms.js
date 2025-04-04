@@ -29,9 +29,19 @@ const Sms = () => {
             <Card sx={{ padding: 0, boxShadow: 3, borderRadius: 2, width: 'auto' }}>
 
                 <CardContent>
-                    <Typography variant='h5' color='orange' sx={{ mb: 4 }}>
-                        Message Details
-                    </Typography>
+                    <Box
+                        display="flex"
+                        justifyContent="space-between"
+                        alignItems="center"
+                        mb={2} className="general-title"
+                    >
+                        <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#fdb615', }}>
+                            Message Details
+                        </Typography>
+                        <Button variant="outlined" sx={{ borderColor: '#000', color: '#000' }}>
+                            Login to EZ Texting
+                        </Button>
+                    </Box>
 
                     <Grid container spacing={5}>
                         <Grid item xs={8}>
@@ -88,20 +98,21 @@ const Sms = () => {
                                 <FormLabel component='legend'>Upload Media Here
                                 </FormLabel>
                                 <TextField
+                                    className="custom-file-label"
                                     fullWidth
                                     type="file"
+                                    helperText="Upload Current XLSX File"
                                     InputLabelProps={{
                                         shrink: true,
                                     }}
                                     variant="outlined"
-                                    sx={{ mb: 4 }}
+                                    sx={{ mb: 2 }}
                                 />
-
                                 <FormControl>
                                     <FormLabel component='legend'>Schedule
                                     </FormLabel>
                                     <RadioGroup row defaultValue='female' aria-label='gender' name='customized-radios'>
-                                        <Box sx={{ display: 'flex', flexDirection: 'column', }}>
+                                        <Box className="cus-radiobtn" sx={{ display: 'flex', flexDirection: 'column', }}>
                                             <FormControlLabel value='sendNow' control={<Radio />}
                                                 sx={{
                                                     '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
@@ -117,15 +128,8 @@ const Sms = () => {
                                     </RadioGroup>
                                 </FormControl>
                             </Box>
-                            <Button variant="contained" sx={{ mt: 2 }}>
+                            <Button variant="contained" color="warning" sx={{ mt: 4 }}>
                                 Send Message
-                            </Button>
-
-                        </Grid>
-
-                        <Grid item xs={4} sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-start' }}>
-                            <Button variant="outlined">
-                                Login to EZ Texting
                             </Button>
                         </Grid>
                     </Grid>

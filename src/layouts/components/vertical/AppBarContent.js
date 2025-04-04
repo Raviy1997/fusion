@@ -16,6 +16,7 @@ import ShortcutsDropdown from 'src/@core/layouts/components/shared-components/Sh
 // ** Hook Import
 import { useAuth } from 'src/hooks/useAuth'
 import { useState } from 'react'
+import { Typography } from '@mui/material'
 
 const notifications = [
   {
@@ -142,10 +143,22 @@ const AppBarContent = props => {
             <Icon fontSize='1.5rem' icon='tabler:menu-2' />
           </IconButton>
         ) : null}
-        {auth.user && <Autocomplete hidden={hidden} settings={settings} />}
+        {/* {auth.user && <Autocomplete hidden={hidden} settings={settings} />} */}
+        <Box className="fo-announcement-text" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4 }}>
+          <Typography className="fo-announcement-text-title" fontSize={'16.8px'}>
+            <IconButton>
+              <Icon icon="mdi:bell-outline"></Icon>
+            </IconButton>
+            Fusion National Sales Meeting in Phoenix, AZ!
+          </Typography>
+          <Typography className="fo-announcement-text-light" fontSize={'14px'} color='secondary'>
+            RSVP Today for Jan 27-28 or Feb 3-4
+          </Typography>
+        </Box>
       </Box>
       <Box className='actions-right' sx={{ display: 'flex', alignItems: 'center' }}>
         <IconButton
+          className="full-screen-icon"
           onClick={handleClick}
           color='inherit'
         >

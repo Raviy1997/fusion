@@ -1,5 +1,6 @@
 const typography = {
   fontFamily: [
+    'Hind',
     'Public Sans',
     'sans-serif',
     '-apple-system',

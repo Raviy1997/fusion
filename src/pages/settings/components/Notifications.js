@@ -22,7 +22,7 @@ const Notifications = () => {
                 <Card sx={{ padding: 0, boxShadow: 3, borderRadius: 2, width: '100%' }}>
 
                     <CardContent>
-                        <Typography variant='h5' color='orange' sx={{ mb: 4 }}>
+                        <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#fdb615', }}>
                             TrayMinder Email Notifications
                         </Typography>
 

@@ -333,18 +333,25 @@ const Forms = () => {
         <>
             <Card sx={{ padding: 0, width: 'auto' }}>
                 <CardContent>
-                    <Box>
-                        <Typography variant='h5' color='orange' sx={{ mb: 4 }}>
+                    <Box
+                        display="flex"
+                        justifyContent="space-between"
+                        alignItems="center"
+                        mb={2}
+                        className="general-title"
+                    >
+                        <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#fdb615', }}>
                             Manage Form Categories
                         </Typography>
+                        <Button variant='contained'
+                            onClick={handleOpenAddCategory}
+                        >
+                            <Icon icon='mdi:plus'></Icon>
+                            Add Category
+                        </Button>
+                    </Box>
 
-                        <Typography variant='h5' color='orange' sx={{ textAlign: 'end' }}>
-                            <Button variant='contained'
-                                onClick={handleOpenAddCategory}
-                            >+ Add Category</Button>
-
-                        </Typography>
-
+                    <Box className="cus-tabel-data">
                         <DataGrid
                             autoHeight
                             columns={columns}
@@ -364,20 +371,27 @@ const Forms = () => {
                                 }
                             }}
                         />
-                        <Typography sx={{ marginTop: '40px', marginBottom: '40px' }}><hr /></Typography>
                     </Box>
-                    <>
-                        <Typography variant='h5' color='orange' sx={{ mb: 4 }}>
+                    <Typography sx={{ marginTop: '40px', marginBottom: '40px' }}><hr /></Typography>
+                    <Box
+                        display="flex"
+                        justifyContent="space-between"
+                        alignItems="center"
+                        mb={2}
+                        className="general-title"
+                    >
+                        <Typography variant='h4' color='orange' sx={{ mb: 4 }}>
                             Manage Forms
                         </Typography>
+                        <Button variant='contained'
+                            onClick={handleOpenAddForm}
+                        >
+                            <Icon icon='mdi:plus'></Icon>
+                            Add Form
+                        </Button>
+                    </Box>
 
-                        <Typography variant='h5' color='orange' sx={{ textAlign: 'end' }}>
-                            <Button variant='contained'
-                                onClick={handleOpenAddForm}
-                            >+ Add Form</Button>
-
-                        </Typography>
-
+                    <Box className="cus-tabel-data">
                         <DataGrid
                             autoHeight
                             columns={formColumns}
@@ -399,7 +413,7 @@ const Forms = () => {
                                 }
                             }}
                         />
-                    </>
+                    </Box>
                 </CardContent>
             </Card >
 

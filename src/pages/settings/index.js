@@ -142,14 +142,14 @@ const SettingPage = () => {
       </Head>
 
       <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-        <Typography variant='h2' sx={{ mb: 0.5 }}>
+        <Typography className="content-header-title" variant='h2' sx={{ pb: 4 }}>
           General Settings
         </Typography>
       </Box>
 
       <TabContext value={value}>
-        <Box sx={{ display: 'flex' }}>
-          <TabList orientation='vertical' onChange={handleChange}
+        <Box className="adminSetting" sx={{ display: 'flex' }}>
+          <TabList className="setting_sidebar" orientation='vertical' onChange={handleChange}
             sx={{
               '& .MuiTab-root': {
                 justifyContent: 'flex-start',
@@ -179,7 +179,7 @@ const SettingPage = () => {
           </TabList>
 
           {menuItems.map((item) => (
-            <TabPanel key={item.id} value={item.id} sx={{ padding: 0, width: '100%' }} >
+            <TabPanel className="account-content-panel" key={item.id} value={item.id} sx={{ padding: 0, width: '100%' }} >
               {tabContentMap[item.id] || <Typography>Content for {item.label}</Typography>}
             </TabPanel>
           ))}

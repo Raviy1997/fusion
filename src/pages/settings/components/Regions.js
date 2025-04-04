@@ -168,39 +168,51 @@ const Regions = () => {
         <>
             <Card sx={{ padding: 0, width: 'auto' }}>
                 <CardContent>
-                    <Typography variant='h5' color='orange' sx={{ mb: 4 }}>
-                        Region Lists
-                    </Typography>
+                    <Box
+                        display="flex"
+                        justifyContent="space-between"
+                        alignItems="flex-start"
+                        className="general-title"
+                    >
+                        <Typography className="text-orange" variant='h4' sx={{ color: '#fdb615', }}>
+                            Region Lists
+                        </Typography>
 
-                    <Typography variant='h5' color='orange' sx={{ textAlign: 'end', display: 'flex', flexDirection: 'column', gap: 2, }}>
-                        <Button variant='outlined'
-                            onClick={handleAddRoleClickOpen}
-                        >+ Add New Region</Button>
-
-                        <Button variant='outlined'
-                            onClick={handleAddRoleClickOpen}
-                        >+ Export All Regions</Button>
-                    </Typography>
-
-                    <DataGrid
-                        autoHeight
-                        columns={columns}
-                        pageSizeOptions={[7, 10, 25, 50]}
-                        paginationModel={paginationModel}
-                        slots={{ toolbar: QuickSearchToolbar }}
-                        onPaginationModelChange={setPaginationModel}
-                        rows={filteredData.length ? filteredData : data}
-                        slotProps={{
-                            baseButton: {
-                                variant: 'outlined'
-                            },
-                            toolbar: {
-                                value: searchText,
-                                clearSearch: () => handleSearch(''),
-                                onChange: event => handleSearch(event.target.value)
-                            }
-                        }}
-                    />
+                        <Typography className="group-btn" variant='div' color='orange' sx={{ textAlign: 'end', alignItems: 'flex-end', display: 'flex', flexDirection: 'column', gap: 2, }}>
+                            <Button variant='outlined' className="MuiButton-outlinedSecondary"
+                                onClick={handleAddRoleClickOpen}
+                            >
+                                <Icon icon='mdi:plus'></Icon>
+                                Add New Region
+                            </Button>
+                            <Button variant='outlined' className="MuiButton-outlinedSecondary"
+                                onClick={handleAddRoleClickOpen}
+                            >
+                                <Icon icon='mdi:tray-arrow-down'></Icon>
+                                Export All Regions</Button>
+                        </Typography>
+                    </Box>
+                    <Box className="cus-tabel-data">
+                        <DataGrid
+                            autoHeight
+                            columns={columns}
+                            pageSizeOptions={[7, 10, 25, 50]}
+                            paginationModel={paginationModel}
+                            slots={{ toolbar: QuickSearchToolbar }}
+                            onPaginationModelChange={setPaginationModel}
+                            rows={filteredData.length ? filteredData : data}
+                            slotProps={{
+                                baseButton: {
+                                    variant: 'outlined'
+                                },
+                                toolbar: {
+                                    value: searchText,
+                                    clearSearch: () => handleSearch(''),
+                                    onChange: event => handleSearch(event.target.value)
+                                }
+                            }}
+                        />
+                    </Box>
                 </CardContent>
             </Card>
 
