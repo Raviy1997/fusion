@@ -10,7 +10,7 @@ import NotificationDropdown from 'src/@core/layouts/components/shared-components
 import ShortcutsDropdown from 'src/@core/layouts/components/shared-components/ShortcutsDropdown'
 
 // ** Hook Import
-import { useAuth } from 'src/hooks/useAuth'
+import { useAuth } from 'src/hooks/authentication/useAuth'
 
 const notifications = [
   {

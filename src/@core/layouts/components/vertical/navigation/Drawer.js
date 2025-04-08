@@ -33,7 +33,8 @@ const Drawer = props => {
     navMenuProps,
     setNavVisible,
     collapsedNavWidth,
-    navigationBorderWidth
+    navigationBorderWidth,
+    isActive
   } = props
 
   // ** Vars
@@ -82,7 +83,7 @@ const Drawer = props => {
 
   return (
     <SwipeableDrawer
-      className='layout-vertical-nav'
+      className={`layout-vertical-nav ${isActive ? 'drawer-expanded' : ''}`}
       variant={hidden ? 'temporary' : 'permanent'}
       {...(hidden ? { ...MobileDrawerProps } : { ...DesktopDrawerProps })}
       PaperProps={{

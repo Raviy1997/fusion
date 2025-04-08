@@ -335,7 +335,7 @@ body .nav-items .vertical-sidebar .MuiListItemButton-root.active svg {
   text-transform: uppercase;
 }
 .vertical-sidebar span.MuiTypography-caption {
-  padding: 5px 15px 5px 15px;
+  padding: 5px 10px 5px 10px;
 }
 
 #__next .vertical-sidebar .MuiCollapse-wrapper .MuiTypography-body1 {
@@ -343,20 +343,6 @@ body .nav-items .vertical-sidebar .MuiListItemButton-root.active svg {
   font-weight: 400;
 }
 
-.layout-vertical-nav.css-lbheh4-MuiDrawer-docked .MuiTypography-body1,
-.layout-vertical-nav.css-lbheh4-MuiDrawer-docked .menu-title-sec,
-.layout-vertical-nav.css-lbheh4-MuiDrawer-docked:hover .menu-title-sec-icon,
-.layout-vertical-nav.css-11ui1ji-MuiDrawer-docked .menu-title-sec-icon {
-  display: none;
-}
-
-.layout-vertical-nav:hover .MuiTypography-body1,
-.layout-vertical-nav.css-lbheh4-MuiDrawer-docked:hover .menu-title-sec {
-  display: block;
-}
-.layout-vertical-nav.css-lbheh4-MuiDrawer-docked .MuiListItemButton-root .MuiBox-root svg {
-  opacity: 0;
-}
 .layout-vertical-nav:hover .MuiListItemButton-root .MuiBox-root svg {
   opacity: 1;
 }
@@ -389,6 +375,23 @@ body .MuiButtonBase-root.MuiMenuItem-root:hover .MuiBox-root,
 body .MuiButtonBase-root.MuiMenuItem-root:hover .MuiBox-root svg {
   color: #fff;
   background: #fdb615;
+}
+
+.layout-vertical-nav:hover .menu-title-sec-icon,
+.layout-vertical-nav .MuiListItemButton-root .MuiBox-root svg.iconify,
+.layout-vertical-nav .MuiTypography-body1,
+.layout-vertical-nav.drawer-expanded .menu-title-sec-icon,
+.layout-vertical-nav .menu-title-sec {
+  display: none;
+}
+
+.layout-vertical-nav:hover .MuiTypography-body1,
+.layout-vertical-nav:hover .menu-title-sec,
+.layout-vertical-nav.drawer-expanded .menu-title-sec,
+.layout-vertical-nav.drawer-expanded .MuiTypography-body1,
+.layout-vertical-nav:hover .MuiListItemButton-root .MuiBox-root svg.iconify,
+.layout-vertical-nav.drawer-expanded .MuiListItemButton-root .MuiBox-root svg.iconify {
+  display: block;
 }
 
 /***************************************************************Navitems***********************************************************/

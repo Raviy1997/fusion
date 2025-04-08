@@ -1,18 +1,25 @@
 // ** React Imports
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // ** MUI Imports
 import {
     Button,
     Card,
     CardContent,
+    CircularProgress,
     Grid,
     Typography,
 } from '@mui/material'
 import CustomTextField from 'src/@core/components/mui/text-field'
+import { announcementAuth } from 'src/hooks/settings/announcement'
 
 
 const Announcement = () => {
+    const announcement = announcementAuth()
+
+    const data = announcement?.announcement
+    const loader = announcement.loading
+
     const [formData, setFormData] = useState({
         title: '',
         titleLink: '',
@@ -20,16 +27,52 @@ const Announcement = () => {
         descriptionLink: ''
     });
 
+    const [initialFormData, setInitialFormData] = useState(null)
+
+    useEffect(() => {
+        announcement.fetchAnnouncement()
+    }, [])
+
+    useEffect(() => {
+        if (!announcement.loading && data) {
+            const updatedData = {
+                title: data.title || '',
+                titleLink: data.title_link || '',
+                description: data.description || '',
+                descriptionLink: data.description_link || ''
+            }
+
+            setFormData(updatedData)
+            setInitialFormData(updatedData)
+        }
+    }, [data, announcement.loading])
+
     const handleChange = (event) => {
         setFormData({
             ...formData,
             [event.target.name]: event.target.value
-        });
+        })
     }
 
-    const handleSubmit = (event) => {
-        event.preventDefault();
-        console.log(formData);
+    const handleSubmit = async (event) => {
+        event.preventDefault()
+
+        const payload = {
+            title: formData.title,
+            title_link: formData.titleLink,
+            description: formData.description,
+            description_link: formData.descriptionLink
+        }
+
+        const res = await announcement.updateAnnouncement(payload)
+
+        if (res.messageCode === 200) {
+            announcement.fetchAnnouncement()
+        }
+    }
+
+    const isFormChanged = () => {
+        return JSON.stringify(formData) !== JSON.stringify(initialFormData)
     }
 
     return (
@@ -74,7 +117,7 @@ const Announcement = () => {
                                 sx={{ mb: 4 }}
                             />
 
-                            <Button type="submit" variant='contained' color='warning'>
+                            <Button type="submit" variant='contained' color='warning' disabled={loader || !isFormChanged()}>
                                 Save Changes
                             </Button>
                         </Grid>

@@ -34,7 +34,7 @@ import GuestGuard from 'src/@core/components/auth/GuestGuard'
 import Spinner from 'src/@core/components/spinner'
 
 // ** Contexts
-import { AuthProvider } from 'src/context/AuthContext'
+import { AuthProvider } from 'src/context/authentication/AuthContext'
 import { SettingsConsumer, SettingsProvider } from 'src/@core/context/settingsContext'
 
 // ** Styled Components
@@ -57,6 +57,7 @@ import '../../styles/custom.css'
 
 // ** Global css styles
 import '../../styles/globals.css'
+import AppProvider from 'src/context/AppProvider'
 
 
 const clientSideEmotionCache = createEmotionCache()
@@ -111,7 +112,7 @@ const App = props => {
           <meta name='viewport' content='initial-scale=1, width=device-width' />
         </Head>
 
-        <AuthProvider>
+        <AppProvider>
           <SettingsProvider {...(setConfig ? { pageSettings: setConfig() } : {})}>
             <SettingsConsumer>
               {({ settings }) => {
@@ -130,7 +131,7 @@ const App = props => {
               }}
             </SettingsConsumer>
           </SettingsProvider>
-        </AuthProvider>
+        </AppProvider>
       </CacheProvider>
     </Provider>
   )

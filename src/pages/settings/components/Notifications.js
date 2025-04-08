@@ -1,5 +1,5 @@
 // ** React Imports
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // ** MUI Imports
 import {
@@ -12,9 +12,47 @@ import {
     FormGroup,
     FormControlLabel,
 } from '@mui/material'
+import { notification } from 'src/hooks/settings/notification'
 
 
 const Notifications = () => {
+    const emailNotification = notification()
+    const data = emailNotification?.notification
+
+    const [isChecked, setIsChecked] = useState(false)
+
+    const handleCheckboxChange = async (event) => {
+        const checked = event.target.checked
+
+        const payload = {
+            is_active: checked ? '1' : '0'
+        }
+
+        const res = await emailNotification.saveNotification(payload)
+        if (res.messageCode === 200) {
+            if (typeof res.data?.notificationStatus !== 'undefined') {
+                setIsChecked(res.data.notificationStatus === 1)
+            } else {
+                setIsChecked(checked)
+            }
+        } else {
+            setIsChecked(!checked)
+        }
+
+    }
+
+    useEffect(() => {
+        emailNotification.fetchNotification()
+    }, [])
+
+    useEffect(() => {
+        if (data && typeof data.notificationStatus !== 'undefined') {
+            setIsChecked(data.notificationStatus === 1)
+        }
+    }, [data])
+
+
+
     return (
         <div>
             <Box sx={{ width: 'auto' }}>
@@ -33,7 +71,9 @@ const Notifications = () => {
                                         label='Enable/Disable Email Notifications'
                                         control={
                                             <Checkbox
-                                                name='Enable/Disable Email Notifications'
+                                                name='emailNotifications'
+                                                checked={isChecked}
+                                                onChange={handleCheckboxChange}
                                                 sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
                                             />
                                         }

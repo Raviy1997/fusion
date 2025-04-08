@@ -58,6 +58,7 @@ const Navigation = props => {
   const [navHover, setNavHover] = useState(false)
   const [groupActive, setGroupActive] = useState([])
   const [currentActiveGroup, setCurrentActiveGroup] = useState([])
+  const [isActive, setIsActive] = useState(true)
 
   // ** Ref
   const shadowRef = useRef(null)
@@ -116,8 +117,10 @@ const Navigation = props => {
 
   return (
     <ThemeProvider theme={darkTheme}>
-      <Drawer {...props} navHover={navHover} setNavHover={setNavHover} navigationBorderWidth={navigationBorderWidth}>
-        <VerticalNavHeader {...props} navHover={navHover} />
+      <Drawer {...props} navHover={navHover} setNavHover={setNavHover} navigationBorderWidth={navigationBorderWidth}
+        isActive={isActive}
+      >
+        <VerticalNavHeader {...props} navHover={navHover} setIsActive={setIsActive} />
         {beforeNavMenuContent && beforeVerticalNavMenuContentPosition === 'fixed'
           ? beforeNavMenuContent(navMenuContentProps)
           : null}
