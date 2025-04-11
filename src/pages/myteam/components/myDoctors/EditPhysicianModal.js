@@ -59,14 +59,14 @@ const EditPhysicianModal = ({ open, handleClose }) => {
             >
                 <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
                     <Typography variant='h6' component='span' color="white">
-                        Edit Physician
+                        Add New Physician
                     </Typography>
                     <CustomCloseButton aria-label='close' onClick={handleClose}>
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
                 <DialogContent >
-                    <Typography variant="h6" fontWeight="bold" sx={{ mb: 3 }}>
+                    <Typography variant="h6" sx={{ mb: 1, fontWeight: 400, fontSize: 14 }}>
                         Physician Name
                     </Typography>
 
@@ -79,35 +79,22 @@ const EditPhysicianModal = ({ open, handleClose }) => {
                         </Grid>
                     </Grid>
 
-                    <Grid item xs={12} sm={10} mt={1}>
-                        <Typography variant="body2" color="textSecondary">
+                    <Grid item xs={12} sm={10} mt={1} mb={4}>
+                        <Typography variant="div" color="textSecondary">
                             <Icon icon="mdi:alert-octagon-outline" style={{ marginRight: 5 }} />
                             Please avoid adding titles i.e: Dr, DR., Doctor, Doc etc. Should be just first name and last name.
                         </Typography>
                     </Grid>
 
-                    <Typography variant="h6" fontWeight="bold" mt={2} sx={{ mb: 3 }}>
-                        Phone
-                    </Typography>
-                    <CustomTextField fullWidth name="phone" />
+                    <CustomTextField fullWidth name="phone" label='Phone' sx={{ mb: 4 }} />
 
-                    <Typography variant="h6" fontWeight="bold" mt={2} sx={{ mb: 3 }}>
-                        Email
-                    </Typography>
-                    <CustomTextField fullWidth placeholder="Enter email" name="email" />
+                    <CustomTextField fullWidth placeholder="Enter email" name="email" label='Email' sx={{ mb: 4 }} />
 
-                    <Typography variant="h6" fontWeight="bold" mt={2} sx={{ mb: 3 }}>
-                        Address
-                    </Typography>
-                    <CustomTextField fullWidth placeholder="Enter address" name="address" />
+                    <CustomTextField fullWidth placeholder="Enter address" name="address" label='Address' sx={{ mb: 4 }} />
                 </DialogContent>
                 <DialogActions >
-                    <Button onClick={handleClose} variant='outlined'
-                    // sx={{ color: '#000', borderColor: '#000', '&:hover': { borderColor: '#000' } }}
-                    >Cancel</Button>
-                    <Button variant='contained' color='warning' onClick={handleClose} >
-                        Save
-                    </Button>
+                    <Button onClick={handleClose} variant='outlined'>Cancel</Button>
+                    <Button variant='contained' color='warning' onClick={handleClose}>Save</Button>
                 </DialogActions >
             </Dialog>
         </div>

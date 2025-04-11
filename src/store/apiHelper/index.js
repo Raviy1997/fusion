@@ -6,7 +6,7 @@ export const apiRequest = async ({
     method = 'GET',
     data = null,
     token = null,
-    headers = {}
+    headers = {},
 }) => {
     try {
         const isFormData = data instanceof FormData

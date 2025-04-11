@@ -1,32 +1,3 @@
-// // ** Custom Menu Components
-// import VerticalNavLink from './VerticalNavLink'
-// import VerticalNavGroup from './VerticalNavGroup'
-// import VerticalNavSectionTitle from './VerticalNavSectionTitle'
-
-// const resolveNavItemComponent = item => {
-//   if (item.sectionTitle) return VerticalNavSectionTitle
-//   if (item.children) return VerticalNavGroup
-
-//   return VerticalNavLink
-// }
-
-// const VerticalNavItems = props => {
-//   // ** Props
-//   const { verticalNavItems } = props
-
-//   const RenderMenuItems = verticalNavItems?.map((item, index) => {
-//     const TagName = resolveNavItemComponent(item)
-
-//     return <TagName {...props} key={index} item={item} />
-//   })
-//   return <>{RenderMenuItems}</>
-// }
-
-// export default VerticalNavItems
-
-
-
-
 import { useEffect, Fragment } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
@@ -37,10 +8,8 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import Typography from '@mui/material/Typography';
 import Collapse from '@mui/material/Collapse';
 import Box from '@mui/material/Box';
-import Divider from '@mui/material/Divider';
 import Icon from 'src/@core/components/icon';
-import themeConfig from 'src/configs/themeConfig';
-import UserIcon from 'src/layouts/components/UserIcon';
+import { IconButton } from '@mui/material';
 
 const menuData = [
   {
@@ -307,14 +276,14 @@ const menuPath = {
     { name: "TrayMinder", path: "/trayMinder/" }
   ],
   "Sales Orders": [
-    { name: "Saved Orders", path: "/sales/createSalesOrder/" },
-    { name: "Submitted Orders", path: "/sales/savedOrders/" },
-    { name: "Create New Order", path: "/sales/submittedOrders/" }
+    { name: "Saved Orders", path: "/sales/savedOrders/" },
+    { name: "Submitted Orders", path: "/sales/submittedOrders/" },
+    { name: "Create New Order", path: "/sales/createSalesOrder/" }
   ],
   "Inventory Orders": [
-    { name: "Saved Orders", path: "/inventory/createInventoryOrder/" },
-    { name: "Submitted Orders", path: "/inventory/savedOrders/" },
-    { name: "Create New Order", path: "/inventory/submittedOrders/" }
+    { name: "Saved Orders", path: "/inventory/savedOrders/" },
+    { name: "Submitted Orders", path: "/inventory/submittedOrders/" },
+    { name: "Create New Order", path: "/inventory/createInventoryOrder/" }
   ],
   "Sales": [
     { name: "Commission Summary", path: "/report/sales/salesCommissionSummary/" },
@@ -400,7 +369,6 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
   useEffect(() => {
     if (settings.navCollapsed) setGroupActive([]);
   }, [settings.navCollapsed]);
-
   return (
     <Box className="vertical-sidebar">
       {menuData.map((section) => {
@@ -410,17 +378,22 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
 
         return (
           <Fragment key={section.sectionID}>
+            {/* Section Title */}
             {hasSubMenus && (
               <ListItem>
                 <Link href={section.path || "#"} passHref legacyBehavior>
-                  <Box className='navigation-title'>
-                    <Typography className="menu-title-sec-icon" variant="caption"
-                      sx={{ pl: 2, pt: 2, color: "text.secondary", textAlign: "left", width: "100%", cursor: "pointer" }}>
+                  <Box className="navigation-title">
+                    <Typography
+                      className="menu-title-sec-icon"
+                      variant="caption"
+                      sx={{ pl: 2, pt: 2, color: "text.secondary", width: "100%" }}
+                    >
                       <Icon icon="mdi:dots-horizontal" fontSize="1.25rem" />
                     </Typography>
-                    <Typography className="menu-title-sec"
+                    <Typography
+                      className="menu-title-sec"
                       variant="caption"
-                      sx={{ pl: 2, pt: 2, color: "text.secondary", textAlign: "left", width: "100%", cursor: "pointer" }}
+                      sx={{ pl: 2, pt: 2, color: "text.secondary", width: "100%" }}
                     >
                       {section.menuSection}
                     </Typography>
@@ -429,20 +402,16 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
               </ListItem>
             )}
 
+            {/* Menu Items */}
             {section.menu.map((menuItem) => {
               const currentPath = normalizePath(router.pathname);
-
               const menuPaths = menuPath[menuItem.main_menu_name] || [];
-
               const topLevelPath = menuPaths.find(p => p.name === menuItem.main_menu_name)?.path || "#";
-
               const isActive = topLevelPath && currentPath.startsWith(normalizePath(topLevelPath));
-
               const hasActiveChild = menuItem.menu_items.some((subItem) => {
                 const subPath = menuPaths.find(p => p.name === subItem.menu_item_name)?.path;
                 return subPath && currentPath.startsWith(normalizePath(subPath));
               });
-
               const shouldExpand = groupActive.includes(menuItem.main_menu_name) || hasActiveChild;
 
               return (
@@ -479,7 +448,6 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
                         {menuItem.menu_items.map((subItem) => {
                           const subPath = menuPaths.find(p => p.name === subItem.menu_item_name)?.path || "#";
                           const isSubActive = currentPath.startsWith(normalizePath(subPath));
-
                           return (
                             <ListItem disablePadding key={subItem.menu_item_id}>
                               <MenuNavLink
@@ -511,8 +479,45 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
           </Fragment>
         );
       })}
+
+      {/* === Add the button here === */}
+      <Box
+        sx={{
+          mt: 4,
+          px: 2,
+          pb: 2,
+          textAlign: 'center'
+        }}
+      >
+        <Link href="/training-portal" passHref legacyBehavior>
+          <Box className="training-portal" sx={{
+
+            border: '1px solid',
+            px: 3,
+            py: 2,
+            mt: 6,
+            fontWeight: 600,
+            textTransform: 'capitalize',
+            display: 'inline-block',
+            cursor: 'pointer',
+            '&:hover': {
+              backgroundColor: 'rgba(30, 30, 30, 0.08)',
+            },
+          }}>
+            <IconButton>
+              <Icon icon='mdi:lifebuoy'></Icon>
+            </IconButton>
+
+            <Typography sx={{ fontSize: '15px' }}
+              component="a"
+            >
+              Training portal
+            </Typography>
+          </Box>
+        </Link>
+      </Box>
     </Box>
   );
-};
+}
 
 export default VerticalNavItems;

@@ -7,11 +7,11 @@ import { Icon } from '@iconify/react'
 import { styled } from '@mui/material/styles'
 import Head from 'next/head'
 
-const dataGridStyles = {
-    '& .MuiDataGrid-columnHeaderTitle': {
-        textTransform: 'capitalize'
-    },
-}
+// const dataGridStyles = {
+//     '& .MuiDataGrid-columnHeaderTitle': {
+//         textTransform: 'uppercase'
+//     },
+// }
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
@@ -288,51 +288,57 @@ const index = () => {
                     content={`TrayMinder - Fusion Orthopedics`}
                 />
             </Head>
-            <Typography sx={{ mb: 5 }}>
-                TrayMinder | Overview of all trays in my distributorship
-
-            </Typography>
+            <Box className="general-header-title">
+                <Typography className="content-header-title" variant='h2' sx={{ pb: 2 }}>
+                    TrayMinder <small>Overview of all trays in my distributorship</small>
+                </Typography>
+            </Box>
 
             <Card sx={{ padding: 5 }}>
-                <Typography>My Distributor's Trays
+                <Box className="general-tabel-header" display="flex" alignItems="center" justifyContent="space-between" sx={{ mb: 3 }}>
+                    <Typography className="text-orange" variant='h4' sx={{ mb: 2, color: '#FDB615' }}>My Distributor's Trays
+                        <Tooltip title="All Trays across my distributorship" arrow placement="top-start">
+                            <IconButton>
+                                <Icon icon='mdi:information'></Icon>
+                            </IconButton>
+                        </Tooltip>
+                    </Typography>
+                </Box>
 
-                    <Tooltip title="All Trays across my distributorship" arrow placement="top-start">
-                        <IconButton>
-                            <Icon icon='mdi:information'></Icon>
-                        </IconButton>
-                    </Tooltip>
-                </Typography>
-
-                <DataGrid
-                    autoHeight
-                    columns={columns}
-                    pageSizeOptions={[7, 10, 25, 50]}
-                    paginationModel={paginationModel}
-                    slots={{ toolbar: QuickSearchToolbar }}
-                    onPaginationModelChange={setPaginationModel}
-                    rows={filteredData.length ? filteredData : data}
-                    slotProps={{
-                        baseButton: {
-                            variant: 'outlined'
-                        },
-                        toolbar: {
-                            value: searchText,
-                            clearSearch: () => handleSearch(''),
-                            onChange: event => handleSearch(event.target.value)
-                        }
-                    }}
-                    sx={dataGridStyles}
-                />
+                <Box className="cus-tabel-data">
+                    <DataGrid
+                        autoHeight
+                        columns={columns}
+                        pageSizeOptions={[7, 10, 25, 50]}
+                        paginationModel={paginationModel}
+                        slots={{ toolbar: QuickSearchToolbar }}
+                        onPaginationModelChange={setPaginationModel}
+                        rows={filteredData.length ? filteredData : data}
+                        slotProps={{
+                            baseButton: {
+                                variant: 'outlined'
+                            },
+                            toolbar: {
+                                value: searchText,
+                                clearSearch: () => handleSearch(''),
+                                onChange: event => handleSearch(event.target.value)
+                            }
+                        }}
+                    // sx={dataGridStyles}
+                    />
+                </Box>
             </Card>
 
             <Dialog
                 open={trayDetailsModal}
+                className='lg-modal-popup'
                 onClose={handleCloseTrayDetailsModal}
                 maxWidth='md'
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
             >
                 <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
+
                     <Typography variant='h6' component='span' color="white">
                         Tray Details
                     </Typography>
@@ -341,8 +347,10 @@ const index = () => {
                     </CustomCloseButton>
                 </DialogTitle>
                 <DialogContent sx={{ padding: 3 }}>
-                    <Box>
-                        <Typography variant='h5'>Base Tray</Typography>
+                    <Box className="general-tabel-header" display="flex" alignItems="center" justifyContent="space-between" sx={{ mb: 3 }}>
+                        <Typography className="text-orange" variant='h4' sx={{ mb: 2, color: '#FDB615' }}>Base Tray</Typography>
+                    </Box>
+                    <Box className="cus-tabel-data">
                         <DataGrid
                             autoHeight
                             columns={baseTrayColumns}
@@ -362,17 +370,18 @@ const index = () => {
                                 }
                             }}
                             sx={{
-                                ...dataGridStyles,
+                                // ...dataGridStyles,
                                 '& .MuiDataGrid-footerContainer': {
                                     display: 'none'
                                 }
                             }}
                         />
                     </Box>
-                    <Divider sx={{ mt: 3, mb: 3 }} />
-                    <Box>
-                        <Typography variant='h5'>Image Archive</Typography>
-
+                    <Divider sx={{ mt: 6, mb: 6 }} />
+                    <Box className="general-tabel-header" display="flex" alignItems="center" justifyContent="space-between" sx={{ mb: 3 }}>
+                        <Typography className="text-orange" variant='h4' sx={{ mb: 2, color: '#FDB615' }}>Image Archive</Typography>
+                    </Box>
+                    <Box className="cus-tabel-data">
                         <DataGrid
                             autoHeight
                             columns={imageArchiveColumns}
@@ -391,14 +400,15 @@ const index = () => {
                                     onChange: event => handleSearch(event.target.value)
                                 }
                             }}
-                            sx={dataGridStyles}
+                        // sx={dataGridStyles}
                         />
                     </Box>
-                    <Divider sx={{ mt: 3, mb: 3 }} />
+                    <Divider sx={{ mt: 6, mb: 6 }} />
 
-                    <Box>
-                        <Typography variant='h5'>Notes</Typography>
-
+                    <Box className="general-tabel-header" display="flex" alignItems="center" justifyContent="space-between" sx={{ mb: 3 }}>
+                        <Typography className="text-orange" variant='h4' sx={{ mb: 2, color: '#FDB615' }}>Notes</Typography>
+                    </Box>
+                    <Box className="cus-tabel-data">
                         <DataGrid
                             autoHeight
                             columns={notesColumns}
@@ -417,7 +427,7 @@ const index = () => {
                                     onChange: event => handleSearch(event.target.value)
                                 }
                             }}
-                            sx={dataGridStyles}
+                        // sx={dataGridStyles}
                         />
                     </Box>
                 </DialogContent>

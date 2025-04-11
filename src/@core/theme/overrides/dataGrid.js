@@ -38,7 +38,7 @@ const DataGrid = () => {
         columnHeaderTitle: ({ theme }) => ({
           fontWeight: 500,
           letterSpacing: '1px',
-          textTransform: 'uppercase',
+          textTransform: 'capitalize',
           fontSize: theme.typography.body2.fontSize
         }),
         columnSeparator: ({ theme }) => ({

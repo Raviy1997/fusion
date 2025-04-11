@@ -7,6 +7,7 @@ import { useRouter } from 'next/router'
 // ** Config
 import { apiRequest } from 'src/store/apiHelper'
 import settingsConfig from 'src/configs/settings'
+import toast from 'react-hot-toast';
 
 // ** Defaults
 const defaultProvider = {
@@ -59,12 +60,13 @@ const FusionAddressProvider = ({ children }) => {
                 }
             })
             setFusionAddress(response.data)
+            toast.success(response.message)
             return response
         } catch (error) {
             console.error('Error updating Fusion Address:', error)
-            throw error
-        } finally {
             setLoading(false)
+            toast.error(response.message)
+            throw error
         }
     }
 

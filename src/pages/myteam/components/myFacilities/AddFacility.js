@@ -128,6 +128,7 @@ const AddFacility = ({ open, handleOpen, handleClose }) => {
         <div>
             <Dialog
                 open={open}
+                className="lg-modal-popup"
                 onClose={handleClose}
                 maxWidth='md'
                 aria-labelledby='customized-dialog-title'
@@ -146,13 +147,14 @@ const AddFacility = ({ open, handleOpen, handleClose }) => {
                         <TabList
                             // onChange={handleChange}
                             aria-label="customized tabs example"
+                            className="forms-facility-tab"
                             sx={{
                                 borderBottom: 1,
                                 borderColor: 'divider',
                                 '& .MuiTabs-indicator': { display: 'none' },
                                 '& .MuiTab-root': {
                                     textTransform: 'none',
-                                    fontWeight: 'bold',
+                                    fontWeight: '400',
                                     color: '#000',
                                     '&.Mui-selected': {
                                         backgroundColor: '#FFB300',
@@ -167,334 +169,364 @@ const AddFacility = ({ open, handleOpen, handleClose }) => {
                             <Tab value="3" label="Facility Pricing" />
                         </TabList>
                         <TabPanel value="1">
-                            <Typography variant='h4' sx={{ mb: 3 }}>Facility name</Typography>
-                            <Box sx={{ display: 'flex', mb: 4 }}>
-                                <CustomTextField fullWidth label="Name" name="Name " />
+                            <Box sx={{ mb: 6 }}>
+                                <Typography variant='h5' sx={{ mb: 3, fontWeight: 400 }}>Facility name</Typography>
+                                <CustomTextField fullWidth label="Name" name="Name " sx={{ mb: 4 }} />
+                            </Box>
+                            <Box sx={{ mb: 6 }}>
+                                <Typography variant='h5' sx={{ mb: 3, fontWeight: 400 }}>Facility Contact</Typography>
+                                <Grid container rowSpacing={2} columnSpacing={{ xs: 1, sm: 2, md: 3 }}>
+                                    <Grid item xs={12} sm={6} mb={2}>
+                                        <CustomTextField fullWidth label="Full Name" name="fullName" />
+                                    </Grid>
+                                    <Grid item xs={12} sm={6} mb={2}>
+                                        <CustomTextField fullWidth label="Email (Send Invoice To:)" name="email" />
+                                    </Grid>
+                                    <Grid item xs={12} sm={6} mb={2}>
+                                        <CustomTextField fullWidth label="Phone" name="phone" />
+                                    </Grid>
+                                    <Grid item xs={12} sm={6} mb={2}>
+                                        <CustomTextField fullWidth label="Fax" name="fax" />
+                                    </Grid>
+                                </Grid>
+                                <Grid item xs={12} sm={6} mb={3} mt={3}>
+                                    <FormGroup row>
+                                        <FormControlLabel
+                                            label='Define an alternative email address for emailing the Sales Order Form to'
+                                            control={
+                                                <Checkbox
+                                                    name='Define an alternative email address for emailing the Sales Order Form to'
+                                                    sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
+                                                    onChange={handleCheckboxChange}
+                                                />
+                                            }
+                                        />
+
+                                    </FormGroup>
+                                    {showAlternateEmail && (
+                                        <Grid container spacing={2} mt={1} mb={3}>
+                                            <Grid item xs={12}>
+                                                <CustomTextField fullWidth label="Alternative Email" name="alternateEmail" />
+                                            </Grid>
+                                        </Grid>
+                                    )}
+                                </Grid>
+                            </Box>
+                            <Box sx={{ mb: 6 }}>
+                                <Typography variant='h5' sx={{ mb: 3, fontWeight: 400 }}>Facility Region </Typography>
+                                <Grid container rowSpacing={2} columnSpacing={{ xs: 1, sm: 2, md: 3 }}>
+                                    <Grid item xs={12} sm={6} mb={2}>
+                                        {/* <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                                <CustomTextField
+                                    select
+                                    fullWidth
+                                    label='Select Facility Region'
+                                    id='select-multiple-default'
+                                    SelectProps={{ MenuProps, value: personName, onChange: e => handleChange(e) }}
+                                    sx={{ mb: 4 }}
+                                >
+                                    {names.map(name => (
+                                        <MenuItem key={name} value={name}>
+                                            {name}
+                                        </MenuItem>
+                                    ))}
+                                </CustomTextField>
+                                <Tooltip title="You may only add facilities to the region selected. To add facilities outside this region please email orders@fusionorthopedics.com.">
+                                    <IconButton>
+                                        <Icon icon='mdi:information' />
+                                    </IconButton>
+                                </Tooltip>
+                            </Box> */}
+
+
+                                        <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                                            <Typography variant='h6' sx={{ fontWeight: 400, fontSize: 14 }}>
+                                                Select Facility Region
+                                            </Typography>
+                                            <Tooltip title='You may only add facilities to the region selected. To add facilities outside this region please email orders@fusionorthopedics.com' arrow placement="top">
+                                                <IconButton size="small" sx={{ ml: 1 }}>
+                                                    <Icon icon='mdi:information' />
+                                                </IconButton>
+                                            </Tooltip>
+                                        </Box>
+
+                                        <CustomTextField
+                                            select
+                                            fullWidth
+                                            label=""
+                                            id='select-multiple-default'
+                                            SelectProps={{ MenuProps, value: personName, onChange: e => handleChange(e) }}
+                                        >
+                                            {names.map(name => (
+                                                <MenuItem key={name} value={name}>
+                                                    {name}
+                                                </MenuItem>
+                                            ))}
+                                        </CustomTextField>
+                                    </Grid>
+
+                                </Grid>
                             </Box>
 
-                            <Typography variant='h4' sx={{ mb: 3 }}>Facility Contact</Typography>
-                            <Grid container rowSpacing={2} columnSpacing={{ xs: 1, sm: 2, md: 3 }}>
-                                <Grid item xs={6} mb={3}>
-                                    <CustomTextField fullWidth label="Full Name" name="fullName" />
-                                </Grid>
-                                <Grid item xs={6} mb={3}>
-                                    <CustomTextField fullWidth label="Email (Send Invoice To:)" name="email" />
-                                </Grid>
-                                <Grid item xs={6} mb={3}>
-                                    <CustomTextField fullWidth label="Phone" name="phone" />
-                                </Grid>
-                                <Grid item xs={6} mb={3}>
-                                    <CustomTextField fullWidth label="Fax" name="fax" />
-                                </Grid>
-                            </Grid>
-                            <Grid item xs={6} mb={3} mt={3}>
-                                <FormGroup row>
-                                    <FormControlLabel
-                                        label='Define an alternative email address for emailing the Sales Order Form to'
-                                        control={
-                                            <Checkbox
-                                                name='Define an alternative email address for emailing the Sales Order Form to'
-                                                sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
-                                                onChange={handleCheckboxChange}
-                                            />
-                                        }
-                                    />
-                                </FormGroup>
-                                {showAlternateEmail && (
-                                    <Grid container spacing={2} mt={1} mb={3}>
-                                        <Grid item xs={12}>
-                                            <CustomTextField fullWidth label="Alternative Email" name="alternateEmail" />
-                                        </Grid>
-                                    </Grid>
-                                )}
-                            </Grid>
 
-                            <Typography variant='h4' sx={{ mb: 3 }}>Facility Region </Typography>
-                            <Grid container rowSpacing={2} columnSpacing={{ xs: 1, sm: 2, md: 3 }}>
-                                <Grid item xs={6} mb={3}>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-                                        <Typography fontSize='13px'>
-                                            Select Facility Region
-                                        </Typography>
-                                        <Tooltip title='You may only add facilities to the region selected. To add facilities outside this region please email orders@fusionorthopedics.com' arrow placement="top">
-                                            <IconButton size="small" sx={{ ml: 1 }}>
-                                                <Icon icon='mdi:information' />
+                        </TabPanel>
+                        <TabPanel value="2">
+                            <Box sx={{ mb: 6 }}>
+                                <Typography variant='h5' sx={{ mb: 3, fontWeight: 400 }}>Facility Address</Typography>
+                                <Grid container spacing={2}>
+                                    {/* Address Name */}
+                                    <Grid item xs={12} sm={6} mb={2}>
+                                        <CustomTextField fullWidth label="Address Name" name="addressName" />
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={6} mb={2}>
+                                        <CustomTextField fullWidth label="Name" name="name" />
+                                    </Grid>
+
+                                    <Grid item xs={12} mb={2}>
+                                        <CustomTextField fullWidth label="Street Address" name="streetAddress" />
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={3} mb={2}>
+                                        <CustomTextField fullWidth label="City" name="city" />
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={3} mb={2}>
+                                        <CustomTextField
+                                            select
+                                            fullWidth
+                                            label="State"
+                                            id='select-multiple-default'
+                                            SelectProps={{ MenuProps, value: personName, onChange: e => handleChange(e) }}
+                                        >
+                                            {names.map(name => (
+                                                <MenuItem key={name} value={name}>
+                                                    {name}
+                                                </MenuItem>
+                                            ))}
+                                        </CustomTextField>
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={3} mb={2}>
+                                        <CustomTextField fullWidth label="Zip" name="zip" />
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={3} mb={2}>
+                                        <CustomTextField
+                                            select
+                                            fullWidth
+                                            label="Country"
+                                            id='select-multiple-default'
+                                            SelectProps={{ MenuProps, value: personName, onChange: e => handleChange(e) }}
+                                        >
+                                            {names.map(name => (
+                                                <MenuItem key={name} value={name}>
+                                                    {name}
+                                                </MenuItem>
+                                            ))}
+                                        </CustomTextField>
+                                    </Grid>
+                                </Grid>
+                            </Box>
+                            <Box sx={{ mb: 6 }}>
+                                <Typography variant='h5' sx={{ mb: 3, fontWeight: 400 }}>
+                                    Bill To Address
+                                </Typography>
+
+                                <Grid container spacing={2}>
+                                    <Grid item xs={12}>
+                                        <FormControlLabel
+                                            control={<Checkbox name="sameAsFacilityAddress" />}
+                                            label="Same as Facility Address"
+                                        />
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={6} mb={2}>
+                                        <CustomTextField fullWidth label="Address Name" name="billToAddressName" />
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={6} mb={2}>
+                                        <CustomTextField fullWidth label="Name" name="billToName" />
+                                    </Grid>
+
+                                    <Grid item xs={12} mb={2}>
+                                        <CustomTextField fullWidth label="Street Address" name="billToStreetAddress" />
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={3} mb={2}>
+                                        <CustomTextField fullWidth label="City" name="billToCity" />
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={3} mb={2}>
+                                        <CustomTextField
+                                            select
+                                            fullWidth
+                                            label="State"
+                                            name="billToState"
+                                            id='select-multiple-default'
+                                            SelectProps={{ MenuProps, value: personName, onChange: e => handleChange(e) }}
+                                        >
+                                            {names.map(name => (
+                                                <MenuItem key={name} value={name}>
+                                                    {name}
+                                                </MenuItem>
+                                            ))}
+                                        </CustomTextField>
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={3} mb={2}>
+                                        <CustomTextField fullWidth label="Zip" name="billToZip" />
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={3} mb={2}>
+                                        <CustomTextField
+                                            select
+                                            fullWidth
+                                            label="Country"
+                                            name="billToCountry"
+                                            id='select-multiple-default'
+                                            SelectProps={{ MenuProps, value: personName, onChange: e => handleChange(e) }}
+                                        >
+                                            {names.map(name => (
+                                                <MenuItem key={name} value={name}>
+                                                    {name}
+                                                </MenuItem>
+                                            ))}
+                                        </CustomTextField>
+                                    </Grid>
+                                </Grid>
+                            </Box>
+                            <Box sx={{ mb: 6 }}>
+                                <Typography variant='h5' sx={{ mb: 3, fontWeight: 400 }}>
+                                    Ship To Address
+                                </Typography>
+
+                                <Grid container spacing={2}>
+                                    <Grid item xs={12}>
+                                        <FormControlLabel
+                                            control={<Checkbox name="sameAsFacilityAddressShipTo" />}
+                                            label="Same as Facility Address"
+                                        />
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={6} mb={2}>
+                                        <CustomTextField fullWidth label="Address Name" name="shipToAddressName" />
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={6} mb={2}>
+                                        <CustomTextField fullWidth label="Name" name="shipToName" />
+                                    </Grid>
+
+                                    <Grid item xs={12} mb={2}>
+                                        <CustomTextField fullWidth label="Street Address" name="shipToStreetAddress" />
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={3} mb={2} >
+                                        <CustomTextField fullWidth label="City" name="shipToCity" />
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={3} mb={2}>
+                                        <CustomTextField
+                                            select
+                                            fullWidth
+                                            label="State"
+                                            name="shipToState"
+                                            id='select-multiple-default'
+                                            SelectProps={{ MenuProps, value: personName, onChange: e => handleChange(e) }}
+                                        >
+                                            {names.map(name => (
+                                                <MenuItem key={name} value={name}>
+                                                    {name}
+                                                </MenuItem>
+                                            ))}
+                                        </CustomTextField>
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={3} mb={2}>
+                                        <CustomTextField fullWidth label="Zip" name="shipToZip" />
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={3} mb={2}>
+                                        <CustomTextField
+                                            select
+                                            fullWidth
+                                            label="Country"
+                                            name="shipToCountry"
+                                            id='select-multiple-default'
+                                            SelectProps={{ MenuProps, value: personName, onChange: e => handleChange(e) }}
+                                        >
+                                            {names.map(name => (
+                                                <MenuItem key={name} value={name}>
+                                                    {name}
+                                                </MenuItem>
+                                            ))}
+                                        </CustomTextField>
+                                    </Grid>
+                                </Grid>
+                            </Box>
+                        </TabPanel>
+                        <TabPanel value="3">
+                            <Box sx={{ mb: 6 }}>
+                                <Typography variant="h5" sx={{ mt: 5, mb: 2 }}>
+                                    Assign pricing to this facility
+                                </Typography>
+
+                                <Typography variant="body2" sx={{ mb: 2 }}>
+                                    If you are unsure of the pricing, select none for now.
+                                </Typography>
+
+                                <Grid container spacing={2}>
+                                    {/* Pricing Options */}
+                                    <Grid item xs={12}>
+                                        <FormControl component="fieldset">
+                                            <RadioGroup name="pricingOptions">
+                                                <FormControlLabel
+                                                    value="none"
+                                                    control={<Radio />}
+                                                    label="None - List Pricing"
+                                                />
+                                                <FormControlLabel
+                                                    value="consignment"
+                                                    control={<Radio />}
+                                                    label="Fusion - Consignment Pricing"
+                                                />
+                                                <FormControlLabel
+                                                    value="contracted"
+                                                    control={<Radio />}
+                                                    label="Fusion - Contracted Pricing"
+                                                />
+                                                <FormControlLabel
+                                                    value="hospital"
+                                                    control={<Radio />}
+                                                    label="Fusion - Hospital Group Affiliation"
+                                                />
+                                                <FormControlLabel
+                                                    value="custom"
+                                                    control={<Radio />}
+                                                    label="Custom - I will upload a new price file"
+                                                />
+                                            </RadioGroup>
+                                        </FormControl>
+                                    </Grid>
+                                    <Box>
+                                        <FormControlLabel
+                                            control={<Checkbox />}
+                                            label="Lock pricing for this facility"
+                                        />
+                                        <Tooltip title="This will prevent reps from being able to edit pricing. The pricing of all parts will be locked to the assignment above. This will only lock the pricing for this facility.">
+                                            <IconButton size="small">
+                                                <Icon icon="mdi:information" />
                                             </IconButton>
                                         </Tooltip>
                                     </Box>
-
-                                    <CustomTextField
-                                        select
-                                        fullWidth
-                                        label=""
-                                        id='select-multiple-default'
-                                        SelectProps={{ MenuProps, value: personName, onChange: e => handleChange(e) }}
-                                    >
-                                        {names.map(name => (
-                                            <MenuItem key={name} value={name}>
-                                                {name}
-                                            </MenuItem>
-                                        ))}
-                                    </CustomTextField>
+                                    <Grid item xs={12}>
+                                        <Typography variant="body2">
+                                            <strong>Note:</strong> Our accounts team will receive a request, and they will check and update the facility details.
+                                            As the process would take some time, kindly be patient.
+                                        </Typography>
+                                    </Grid>
                                 </Grid>
-
-                            </Grid>
-                        </TabPanel>
-                        <TabPanel value="2">
-                            <Typography variant='h4' sx={{ mb: 3 }}>Facility Address</Typography>
-                            <Grid container spacing={3}>
-                                {/* Address Name */}
-                                <Grid item xs={6}>
-                                    <CustomTextField fullWidth label="Address Name" name="addressName" />
-                                </Grid>
-
-                                <Grid item xs={6}>
-                                    <CustomTextField fullWidth label="Name" name="name" />
-                                </Grid>
-
-                                <Grid item xs={12}>
-                                    <CustomTextField fullWidth label="Street Address" name="streetAddress" />
-                                </Grid>
-
-                                <Grid item xs={3}>
-                                    <CustomTextField fullWidth label="City" name="city" />
-                                </Grid>
-
-                                <Grid item xs={3}>
-                                    <CustomTextField
-                                        select
-                                        fullWidth
-                                        label="State"
-                                        id='select-multiple-default'
-                                        SelectProps={{ MenuProps, value: personName, onChange: e => handleChange(e) }}
-                                    >
-                                        {names.map(name => (
-                                            <MenuItem key={name} value={name}>
-                                                {name}
-                                            </MenuItem>
-                                        ))}
-                                    </CustomTextField>
-                                </Grid>
-
-                                <Grid item xs={3}>
-                                    <CustomTextField fullWidth label="Zip" name="zip" />
-                                </Grid>
-
-                                <Grid item xs={3}>
-                                    <CustomTextField
-                                        select
-                                        fullWidth
-                                        label="Country"
-                                        id='select-multiple-default'
-                                        SelectProps={{ MenuProps, value: personName, onChange: e => handleChange(e) }}
-                                    >
-                                        {names.map(name => (
-                                            <MenuItem key={name} value={name}>
-                                                {name}
-                                            </MenuItem>
-                                        ))}
-                                    </CustomTextField>
-                                </Grid>
-                            </Grid>
-                            <Typography variant="h4" sx={{ mt: 5, mb: 3 }}>
-                                Bill To Address
-                            </Typography>
-
-                            <Grid container spacing={3}>
-                                <Grid item xs={12}>
-                                    <FormControlLabel
-                                        control={<Checkbox name="sameAsFacilityAddress" />}
-                                        label="Same as Facility Address"
-                                    />
-                                </Grid>
-
-                                <Grid item xs={6}>
-                                    <CustomTextField fullWidth label="Address Name" name="billToAddressName" />
-                                </Grid>
-
-                                <Grid item xs={6}>
-                                    <CustomTextField fullWidth label="Name" name="billToName" />
-                                </Grid>
-
-                                <Grid item xs={12}>
-                                    <CustomTextField fullWidth label="Street Address" name="billToStreetAddress" />
-                                </Grid>
-
-                                <Grid item xs={3}>
-                                    <CustomTextField fullWidth label="City" name="billToCity" />
-                                </Grid>
-
-                                <Grid item xs={3}>
-
-                                    <CustomTextField
-                                        select
-                                        fullWidth
-                                        label="State"
-                                        name="billToState"
-                                        id='select-multiple-default'
-                                        SelectProps={{ MenuProps, value: personName, onChange: e => handleChange(e) }}
-                                    >
-                                        {names.map(name => (
-                                            <MenuItem key={name} value={name}>
-                                                {name}
-                                            </MenuItem>
-                                        ))}
-                                    </CustomTextField>
-                                </Grid>
-
-                                <Grid item xs={3}>
-                                    <CustomTextField fullWidth label="Zip" name="billToZip" />
-                                </Grid>
-
-                                <Grid item xs={3}>
-
-                                    <CustomTextField
-                                        select
-                                        fullWidth
-                                        label="Country"
-                                        name="billToCountry"
-                                        id='select-multiple-default'
-                                        SelectProps={{ MenuProps, value: personName, onChange: e => handleChange(e) }}
-                                    >
-                                        {names.map(name => (
-                                            <MenuItem key={name} value={name}>
-                                                {name}
-                                            </MenuItem>
-                                        ))}
-                                    </CustomTextField>
-                                </Grid>
-                            </Grid>
-
-                            <Typography variant="h4" sx={{ mt: 5, mb: 3 }}>
-                                Ship To Address
-                            </Typography>
-
-                            <Grid container spacing={3}>
-                                <Grid item xs={12}>
-                                    <FormControlLabel
-                                        control={<Checkbox name="sameAsFacilityAddressShipTo" />}
-                                        label="Same as Facility Address"
-                                    />
-                                </Grid>
-
-                                <Grid item xs={6}>
-                                    <CustomTextField fullWidth label="Address Name" name="shipToAddressName" />
-                                </Grid>
-
-                                <Grid item xs={6}>
-                                    <CustomTextField fullWidth label="Name" name="shipToName" />
-                                </Grid>
-
-                                <Grid item xs={12}>
-                                    <CustomTextField fullWidth label="Street Address" name="shipToStreetAddress" />
-                                </Grid>
-
-                                <Grid item xs={3}>
-                                    <CustomTextField fullWidth label="City" name="shipToCity" />
-                                </Grid>
-
-                                <Grid item xs={3}>
-
-                                    <CustomTextField
-                                        select
-                                        fullWidth
-                                        label="State"
-                                        name="shipToState"
-                                        id='select-multiple-default'
-                                        SelectProps={{ MenuProps, value: personName, onChange: e => handleChange(e) }}
-                                    >
-                                        {names.map(name => (
-                                            <MenuItem key={name} value={name}>
-                                                {name}
-                                            </MenuItem>
-                                        ))}
-                                    </CustomTextField>
-                                </Grid>
-
-                                <Grid item xs={3}>
-                                    <CustomTextField fullWidth label="Zip" name="shipToZip" />
-                                </Grid>
-
-                                <Grid item xs={3}>
-
-                                    <CustomTextField
-                                        select
-                                        fullWidth
-                                        label="Country"
-                                        name="shipToCountry"
-                                        id='select-multiple-default'
-                                        SelectProps={{ MenuProps, value: personName, onChange: e => handleChange(e) }}
-                                    >
-                                        {names.map(name => (
-                                            <MenuItem key={name} value={name}>
-                                                {name}
-                                            </MenuItem>
-                                        ))}
-                                    </CustomTextField>
-                                </Grid>
-                            </Grid>
-                        </TabPanel>
-                        <TabPanel value="3">
-                            <Typography variant="h5" sx={{ mt: 5, mb: 2 }}>
-                                Assign pricing to this facility
-                            </Typography>
-
-                            <Typography variant="body2" sx={{ mb: 2 }}>
-                                If you are unsure of the pricing, select none for now.
-                            </Typography>
-
-                            <Grid container spacing={2}>
-                                {/* Pricing Options */}
-                                <Grid item xs={12}>
-                                    <FormControl component="fieldset">
-                                        <RadioGroup name="pricingOptions">
-                                            <FormControlLabel
-                                                value="none"
-                                                control={<Radio />}
-                                                label="None - List Pricing"
-                                            />
-                                            <FormControlLabel
-                                                value="consignment"
-                                                control={<Radio />}
-                                                label="Fusion - Consignment Pricing"
-                                            />
-                                            <FormControlLabel
-                                                value="contracted"
-                                                control={<Radio />}
-                                                label="Fusion - Contracted Pricing"
-                                            />
-                                            <FormControlLabel
-                                                value="hospital"
-                                                control={<Radio />}
-                                                label="Fusion - Hospital Group Affiliation"
-                                            />
-                                            <FormControlLabel
-                                                value="custom"
-                                                control={<Radio />}
-                                                label="Custom - I will upload a new price file"
-                                            />
-                                        </RadioGroup>
-                                    </FormControl>
-                                </Grid>
-                                <Box>
-                                    <FormControlLabel
-                                        control={<Checkbox />}
-                                        label="Lock pricing for this facility"
-                                    />
-                                    <Tooltip title="This will prevent reps from being able to edit pricing. The pricing of all parts will be locked to the assignment above. This will only lock the pricing for this facility.">
-                                        <IconButton size="small">
-                                            <Icon icon="mdi:information" />
-                                        </IconButton>
-                                    </Tooltip>
-                                </Box>
-                                <Grid item xs={12}>
-                                    <Typography variant="body2">
-                                        <strong>Note:</strong> Our accounts team will receive a request, and they will check and update the facility details.
-                                        As the process would take some time, kindly be patient.
-                                    </Typography>
-                                </Grid>
-                            </Grid>
-
+                            </Box>
                         </TabPanel>
                     </TabContext>
                 </DialogContent>

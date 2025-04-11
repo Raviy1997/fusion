@@ -5,18 +5,36 @@ import { AuthProvider } from './authentication/AuthContext'
 import { AnnouncementProvider } from './settings/AnnouncementContext'
 import { FusionAddressProvider } from './settings/FusionAddressContext'
 import { NotificationProvider } from './settings/NotificationContext'
+import { FeaturedProductsProvider } from './settings/FeatureProductsContext'
+import { HospitalGroupProvider } from './settings/HospitalGroupContext'
+import { SpinnerProvider } from './SpinnerContext'
+import { RoyaltyReportProvider } from './settings/RoyaltyReportContext'
+import { TrayMinderProvider } from './trayMinder/TrayMinderContext'
+import { RegionProvider } from './settings/RegionContext'
 
 const AppProvider = ({ children }) => {
     return (
-        <AuthProvider>
-            <AnnouncementProvider>
-                <FusionAddressProvider>
-                    <NotificationProvider>
-                        {children}
-                    </NotificationProvider>
-                </FusionAddressProvider>
-            </AnnouncementProvider>
-        </AuthProvider >
+        <SpinnerProvider>
+            <AuthProvider>
+                <AnnouncementProvider>
+                    <FusionAddressProvider>
+                        <NotificationProvider>
+                            <FeaturedProductsProvider>
+                                <HospitalGroupProvider>
+                                    <RoyaltyReportProvider>
+                                        <TrayMinderProvider>
+                                            <RegionProvider>
+                                                {children}
+                                            </RegionProvider>
+                                        </TrayMinderProvider>
+                                    </RoyaltyReportProvider>
+                                </HospitalGroupProvider>
+                            </FeaturedProductsProvider>
+                        </NotificationProvider>
+                    </FusionAddressProvider>
+                </AnnouncementProvider>
+            </AuthProvider >
+        </SpinnerProvider>
     )
 }
 

@@ -266,71 +266,79 @@ const Mydoctors = () => {
 
     return (
         <div>
-            <Typography sx={{ mb: 5 }}>
-                My Doctors | Add & Edit Doctors From Here
-            </Typography>
+            <Box className="general-header-title">
 
-            <Card sx={{ padding: 5 }}>
-                <Box display="flex" alignItems="center" justifyContent="space-between" sx={{ mb: 3 }}>
-                    <CustomTextField
-                        select
-                        fullWidth
-                        id="select-multiple-default"
-                        SelectProps={{
-                            MenuProps,
-                            value: personName.length > 0 ? personName : ["All Distributors, or select one from the list..."],
-                            onChange: handleChange,
-                        }}
-                        sx={{ maxWidth: 300 }}
-                    >
-                        <MenuItem value="All Distributors, or select one from the list...">All Distributors, or select one from the list...</MenuItem>
-                        {names.map((name) => (
-                            <MenuItem key={name} value={name}>
-                                {name}
-                            </MenuItem>
-                        ))}
-                    </CustomTextField>
+                <Typography className="content-header-title" variant='h2' sx={{ pb: 2 }}>
 
+                    My Distributor <small>Add & Edit Doctors From Here</small>
 
-                    <Button variant="outlined" sx={{ height: 40, ml: 2 }} onClick={handleOpenPhysicianModal}>
-                        + Add New Physician
-                    </Button>
-                </Box>
-                <DataGrid
-                    autoHeight
-                    columns={columns}
-                    pageSizeOptions={[7, 10, 25, 50]}
-                    paginationModel={paginationModel}
-                    slots={{ toolbar: QuickSearchToolbar }}
-                    onPaginationModelChange={setPaginationModel}
-                    rows={filteredData.length ? filteredData : data}
-                    slotProps={{
-                        baseButton: {
-                            variant: 'outlined'
-                        },
-                        toolbar: {
-                            value: searchText,
-                            clearSearch: () => handleSearch(''),
-                            onChange: event => handleSearch(event.target.value)
-                        }
-                    }}
-                />
-            </Card>
+                </Typography>
+
+                <Card sx={{ padding: 5 }}>
+                    <Box className="general-tabel-header" display="flex" alignItems="center" justifyContent="space-between" sx={{ mb: 7 }}>
+                        <CustomTextField
+                            select
+                            fullWidth
+                            id="select-multiple-default"
+                            SelectProps={{
+                                MenuProps,
+                                value: personName.length > 0 ? personName : ["All Distributors, or select one from the list..."],
+                                onChange: handleChange,
+                            }}
+                            sx={{ maxWidth: 300 }}
+                        >
+                            <MenuItem value="All Distributors, or select one from the list...">All Distributors, or select one from the list...</MenuItem>
+                            {names.map((name) => (
+                                <MenuItem key={name} value={name}>
+                                    {name}
+                                </MenuItem>
+                            ))}
+                        </CustomTextField>
 
 
+                        <Button variant="outlined" sx={{ height: 40, ml: 2 }} onClick={handleOpenPhysicianModal}>
+                            <Icon icon='mdi:plus'></Icon> Add New Physician
+                        </Button>
+                    </Box>
+                    <Box className="cus-tabel-data">
+                        <DataGrid
+                            autoHeight
+                            columns={columns}
+                            pageSizeOptions={[7, 10, 25, 50]}
+                            paginationModel={paginationModel}
+                            slots={{ toolbar: QuickSearchToolbar }}
+                            onPaginationModelChange={setPaginationModel}
+                            rows={filteredData.length ? filteredData : data}
+                            slotProps={{
+                                baseButton: {
+                                    variant: 'outlined'
+                                },
+                                toolbar: {
+                                    value: searchText,
+                                    clearSearch: () => handleSearch(''),
+                                    onChange: event => handleSearch(event.target.value)
+                                }
+                            }}
+                        />
+                    </Box>
+
+                </Card>
 
 
 
-            <AddPhysicianModal open={openPhysicianModal} handleOpen={handleOpenPhysicianModal} handleClose={handleClosePhysicianModal} />
 
-            <EditPhysicianModal open={openEditPhysicianModal} handleOpen={handleOpenEditPhysicianModal} handleClose={handleCloseEditPhysicianModal} />
 
-            <EditVisibilityModal open={openEditVisibilityModal} handleOpen={handleOpenEditVisibilityModal} handleClose={handleCloseEditVisibilityModal} />
+                <AddPhysicianModal open={openPhysicianModal} handleOpen={handleOpenPhysicianModal} handleClose={handleClosePhysicianModal} />
 
-            <MergeWithModal open={openMergeWithModal} handleOpen={handleOpenMergeModal} handleClose={handleCloseMergeModal} />
+                <EditPhysicianModal open={openEditPhysicianModal} handleOpen={handleOpenEditPhysicianModal} handleClose={handleCloseEditPhysicianModal} />
 
-            <DeleteDoctorModal open={openDeleteDoctorModal} handleOpen={handleOpenDeleteDoctorModal} handleClose={handleCloseDeleteDoctorModal} />
+                <EditVisibilityModal open={openEditVisibilityModal} handleOpen={handleOpenEditVisibilityModal} handleClose={handleCloseEditVisibilityModal} />
 
+                <MergeWithModal open={openMergeWithModal} handleOpen={handleOpenMergeModal} handleClose={handleCloseMergeModal} />
+
+                <DeleteDoctorModal open={openDeleteDoctorModal} handleOpen={handleOpenDeleteDoctorModal} handleClose={handleCloseDeleteDoctorModal} />
+
+            </Box>
 
         </div >
     )

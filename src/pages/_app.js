@@ -59,7 +59,6 @@ import '../../styles/custom.css'
 import '../../styles/globals.css'
 import AppProvider from 'src/context/AppProvider'
 
-
 const clientSideEmotionCache = createEmotionCache()
 
 // ** Pace Loader

@@ -20,6 +20,7 @@ import { useAuth } from 'src/hooks/authentication/useAuth'
 
 // ** Util Import
 import getHomeRoute from 'src/layouts/components/acl/getHomeRoute'
+import { useSpinner } from 'src/context/SpinnerContext'
 
 const AclGuard = props => {
   // ** Props
@@ -62,8 +63,33 @@ const AclGuard = props => {
     if (router.route === '/') {
       return <Spinner />
     }
+    const GlobalSpinner = () => {
+      const { loading } = useSpinner()
+      if (!loading) return null
 
-    return <AbilityContext.Provider value={ability}>{children}</AbilityContext.Provider>
+      return loading ? (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100%',
+          zIndex: 9999,
+          backgroundColor: 'rgba(255, 255, 255, 0.6)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center'
+        }}>
+          <Spinner />
+        </div>
+      ) : null
+    }
+
+
+    return <AbilityContext.Provider value={ability}>
+      <GlobalSpinner />
+      {children}
+    </AbilityContext.Provider>
   }
 
   // Render Not Authorized component if the current user has limited access

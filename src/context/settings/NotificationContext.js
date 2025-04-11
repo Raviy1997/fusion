@@ -7,6 +7,8 @@ import { useRouter } from 'next/router'
 // ** Config
 import { apiRequest } from 'src/store/apiHelper'
 import settingsConfig from 'src/configs/settings'
+import toast from 'react-hot-toast';
+
 
 // ** Defaults
 const defaultProvider = {
@@ -60,9 +62,12 @@ const NotificationProvider = ({ children }) => {
             })
 
             setNotification(response.data)
+            toast.success(response.message)
             return response
         } catch (error) {
             console.error('Error saving Notification:', error)
+            toast.error(response.message)
+
             throw error
         } finally {
             setLoading(false)

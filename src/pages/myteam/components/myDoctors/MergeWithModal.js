@@ -295,6 +295,7 @@ const MergeWithModal = ({ open, handleOpen, handleClose }) => {
     return (
         <div>
             <Dialog
+                className="lg-modal-popup"
                 open={open}
                 onClose={handleClose}
                 aria-labelledby='customized-dialog-title'
@@ -313,54 +314,57 @@ const MergeWithModal = ({ open, handleOpen, handleClose }) => {
                         Already Merged Doctors
                     </Typography>
 
+                    <Box className="cus-tabel-data">
+                        <DataGrid
+                            autoHeight
+                            columns={columns}
+                            pageSizeOptions={[7, 10, 25, 50]}
+                            paginationModel={paginationModel}
+                            slots={{ toolbar: QuickSearchToolbar, footer: () => <CustomFooter totalRecords={filteredData.length || data.length} /> }}
+                            onPaginationModelChange={setPaginationModel}
+                            rows={filteredData.length ? filteredData : data}
+                            slotProps={{
+                                baseButton: {
+                                    variant: 'outlined'
+                                },
+                                toolbar: {
+                                    value: searchText,
+                                    clearSearch: () => handleSearch(''),
+                                    onChange: event => handleSearch(event.target.value)
+                                }
+                            }}
 
-                    <DataGrid
-                        autoHeight
-                        columns={columns}
-                        pageSizeOptions={[7, 10, 25, 50]}
-                        paginationModel={paginationModel}
-                        slots={{ toolbar: QuickSearchToolbar, footer: () => <CustomFooter totalRecords={filteredData.length || data.length} /> }}
-                        onPaginationModelChange={setPaginationModel}
-                        rows={filteredData.length ? filteredData : data}
-                        slotProps={{
-                            baseButton: {
-                                variant: 'outlined'
-                            },
-                            toolbar: {
-                                value: searchText,
-                                clearSearch: () => handleSearch(''),
-                                onChange: event => handleSearch(event.target.value)
-                            }
-                        }}
-                    />
+                        />
+                    </Box>
                     <Typography sx={{ marginTop: '40px', marginBottom: '40px' }}><hr /></Typography>
                     <Typography variant='h5' color='orange' sx={{ mb: 4 }}>
                         Merge Doctors
 
                     </Typography>
 
-
-                    <DataGrid
-                        autoHeight
-                        columns={formColumns}
-                        pageSizeOptions={[7, 10, 25, 50]}
-                        paginationModel={paginationModel}
-                        slots={{
-                            toolbar: QuickSearchToolbar, footer: () => <CustomFooter totalRecords={filteredData.length || data.length} />
-                        }}
-                        onPaginationModelChange={setPaginationModel}
-                        rows={filteredData.length ? filteredData : data}
-                        slotProps={{
-                            baseButton: {
-                                variant: 'outlined'
-                            },
-                            toolbar: {
-                                value: searchText,
-                                clearSearch: () => handleSearch(''),
-                                onChange: event => handleSearch(event.target.value)
-                            }
-                        }}
-                    />
+                    <Box className="cus-tabel-data">
+                        <DataGrid
+                            autoHeight
+                            columns={formColumns}
+                            pageSizeOptions={[7, 10, 25, 50]}
+                            paginationModel={paginationModel}
+                            slots={{
+                                toolbar: QuickSearchToolbar, footer: () => <CustomFooter totalRecords={filteredData.length || data.length} />
+                            }}
+                            onPaginationModelChange={setPaginationModel}
+                            rows={filteredData.length ? filteredData : data}
+                            slotProps={{
+                                baseButton: {
+                                    variant: 'outlined'
+                                },
+                                toolbar: {
+                                    value: searchText,
+                                    clearSearch: () => handleSearch(''),
+                                    onChange: event => handleSearch(event.target.value)
+                                }
+                            }}
+                        />
+                    </Box>
                 </DialogContent>
                 <DialogActions >
                     <Button onClick={handleClose} variant='outlined'

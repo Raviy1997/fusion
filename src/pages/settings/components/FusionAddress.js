@@ -1,182 +1,11 @@
-// // ** React Imports
-// import { useEffect, useState } from 'react'
-
-// // ** MUI Imports
-// import {
-//     Button,
-//     Card,
-//     CardContent,
-//     CircularProgress,
-//     Grid,
-//     Typography,
-// } from '@mui/material'
-
-// import CustomTextField from 'src/@core/components/mui/text-field'
-// import { fusionAddress } from 'src/hooks/settings/fusionAddress'
-
-
-// const FusionAddress = () => {
-//     const address = fusionAddress()
-
-//     const data = address?.fusionAddress
-//     const loader = address.loading
-
-//     console.log(data, loader)
-
-//     const [formData, setFormData] = useState({
-//         locationGroup: '',
-//         addressName: '',
-//         address: '',
-//         city: '',
-//         state: '',
-//         zip: '',
-//         country: '',
-//         fax: ''
-//     });
-
-//     const handleChange = (event) => {
-//         setFormData({
-//             ...formData,
-//             [event.target.name]: event.target.value
-//         });
-//         console.log(event.target.value);
-//     }
-
-//     const handleSubmit = async (event) => {
-//         event.preventDefault();
-
-//         const payload = {
-//             location_group: formData.locationGroup,
-//             address_name: formData.addressName,
-//             address: formData.address,
-//             city: formData.city,
-//             state: formData.state,
-//             zip_code: formData.zip,
-//             country: formData.country,
-//             fax: formData.fax
-//         }
-
-//         const res = await address.saveFusionAddress(payload)
-//         if (res.messageCode === 200) {
-//             // address.fetchFusionAddress()
-//         }
-//     }
-
-//     useEffect(() => {
-//         if (data) {
-//             setFormData({
-//                 locationGroup: data.location_group || '',
-//                 addressName: data.address_name || '',
-//                 address: data.address || '',
-//                 city: data.city || '',
-//                 state: data.state || '',
-//                 zip: data.zip_code || '',
-//                 country: data.country || '',
-//                 fax: data.fax || ''
-//             })
-//         }
-//     }, [data])
-
-//     useEffect(() => {
-//         address.fetchFusionAddress()
-//     }, [])
-
-//     return (
-//         <form onSubmit={handleSubmit}>
-//             <Card sx={{ padding: 0, boxShadow: 3, borderRadius: 2 }}>
-//                 <CardContent >
-//                     <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#FDB615', }}>
-//                         Fusion Address
-//                     </Typography>
-
-//                     <Grid container spacing={1}>
-//                         <Grid item xs={12} sm={6} md={6} lg={5}>
-//                             <CustomTextField
-//                                 fullWidth
-//                                 label='Location Group'
-//                                 name='locationGroup'
-//                                 value={formData.locationGroup}
-//                                 onChange={handleChange}
-//                                 sx={{ mb: 4 }}
-//                             />
-//                             <CustomTextField
-//                                 fullWidth
-//                                 label='Address Name'
-//                                 name='addressName'
-//                                 value={formData.addressName}
-//                                 onChange={handleChange}
-//                                 sx={{ mb: 4 }}
-//                             />
-//                             <CustomTextField
-//                                 fullWidth
-//                                 label='Address'
-//                                 name='address'
-//                                 value={formData.address}
-//                                 onChange={handleChange}
-//                                 sx={{ mb: 4 }}
-//                             />
-//                             <CustomTextField
-//                                 fullWidth
-//                                 label='City'
-//                                 name='city'
-//                                 value={formData.city}
-//                                 onChange={handleChange}
-//                                 sx={{ mb: 4 }}
-//                             />
-//                             <CustomTextField
-//                                 fullWidth
-//                                 label='State'
-//                                 name='state'
-//                                 value={formData.state}
-//                                 onChange={handleChange}
-//                                 sx={{ mb: 4 }}
-//                             />
-//                             <CustomTextField
-//                                 fullWidth
-//                                 label='Zip'
-//                                 name='zip'
-//                                 value={formData.zip}
-//                                 onChange={handleChange}
-//                                 sx={{ mb: 4 }}
-//                             />
-//                             <CustomTextField
-//                                 fullWidth
-//                                 label='Country'
-//                                 name='country'
-//                                 value={formData.country}
-//                                 onChange={handleChange}
-//                                 sx={{ mb: 4 }}
-//                             />
-//                             <CustomTextField
-//                                 fullWidth
-//                                 label='Fax'
-//                                 name='fax'
-//                                 value={formData.fax}
-//                                 onChange={handleChange}
-//                                 sx={{ mb: 4 }}
-//                             />
-//                             <Button type="submit" variant='contained' color='warning' disabled={loader} >
-//                                 Save Changes
-//                             </Button>
-//                         </Grid>
-
-//                     </Grid>
-//                 </CardContent>
-//             </Card>
-//         </form >
-//     )
-// }
-
-// export default FusionAddress
-
-// ** React Imports
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 // ** MUI Imports
 import {
     Button,
     Card,
     CardContent,
+    CircularProgress,
     Grid,
     Typography,
 } from '@mui/material'
@@ -184,35 +13,53 @@ import {
 import CustomTextField from 'src/@core/components/mui/text-field'
 import { fusionAddress } from 'src/hooks/settings/fusionAddress'
 
-const FusionAddress = () => {
-    const address = fusionAddress()
+// ** React Hook Form + Yup
+import * as yup from 'yup'
+import { useForm, Controller } from 'react-hook-form'
+import { yupResolver } from '@hookform/resolvers/yup'
+import Spinner from 'src/@core/components/spinner'
+import { useSpinner } from 'src/context/SpinnerContext'
 
+const schema = yup.object().shape({
+    locationGroup: yup.string().required('Location Group is required'),
+    addressName: yup.string().required('Address Name is required'),
+    address: yup.string().required('Address is required'),
+    city: yup.string().required('City is required'),
+    state: yup.string().required('State is required'),
+    zip: yup.string().required('Zip is required').matches(/^\d+$/, 'Zip must be a number'),
+    country: yup.string().required('Country is required'),
+    fax: yup.string().required('Fax is required').matches(/^\d+$/, 'Fax must be a number')
+})
+
+const FusionAddress = (props) => {
+    console.log(props)
+    const address = fusionAddress()
+    const { setLoading } = useSpinner()
     const data = address?.fusionAddress
     const loader = address.loading
 
-    const [formData, setFormData] = useState({
-        locationGroup: '',
-        addressName: '',
-        address: '',
-        city: '',
-        state: '',
-        zip: '',
-        country: '',
-        fax: ''
+
+
+    const {
+        control,
+        handleSubmit,
+        reset,
+        formState: { errors, isDirty }
+    } = useForm({
+        resolver: yupResolver(schema),
+        defaultValues: {
+            locationGroup: '',
+            addressName: '',
+            address: '',
+            city: '',
+            state: '',
+            zip: '',
+            country: '',
+            fax: ''
+        }
     })
 
-    const [initialFormData, setInitialFormData] = useState(null)
-
-    const handleChange = (event) => {
-        setFormData({
-            ...formData,
-            [event.target.name]: event.target.value
-        })
-    }
-
-    const handleSubmit = async (event) => {
-        event.preventDefault()
-
+    const onSubmit = async (formData) => {
         const payload = {
             location_group: formData.locationGroup,
             address_name: formData.addressName,
@@ -230,17 +77,13 @@ const FusionAddress = () => {
         }
     }
 
-    const isFormChanged = () => {
-        return JSON.stringify(formData) !== JSON.stringify(initialFormData)
-    }
-
     useEffect(() => {
         address.fetchFusionAddress()
     }, [])
 
     useEffect(() => {
         if (data) {
-            const fetchedData = {
+            reset({
                 locationGroup: data.location_group || '',
                 addressName: data.address_name || '',
                 address: data.address || '',
@@ -249,15 +92,17 @@ const FusionAddress = () => {
                 zip: data.zip_code || '',
                 country: data.country || '',
                 fax: data.fax || ''
-            }
-
-            setFormData(fetchedData)
-            setInitialFormData(fetchedData)
+            })
         }
-    }, [data])
+    }, [data, reset])
+
+    useEffect(() => {
+        setLoading(address.loading)
+    }, [address.loading, setLoading])
 
     return (
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit(onSubmit)}>
+
             <Card sx={{ padding: 0, boxShadow: 3, borderRadius: 2 }}>
                 <CardContent>
                     <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#FDB615' }}>
@@ -266,75 +111,138 @@ const FusionAddress = () => {
 
                     <Grid container spacing={1}>
                         <Grid item xs={12} sm={6} md={6} lg={5}>
-                            <CustomTextField
-                                fullWidth
-                                label='Location Group'
-                                name='locationGroup'
-                                value={formData.locationGroup}
-                                onChange={handleChange}
-                                sx={{ mb: 4 }}
+                            <Controller
+                                name="locationGroup"
+                                control={control}
+                                render={({ field }) => (
+                                    <CustomTextField
+                                        {...field}
+                                        fullWidth
+                                        label='Location Group'
+                                        sx={{ mb: 4 }}
+                                        className={errors.locationGroup ? 'error-field' : ''}
+                                        error={!!errors.locationGroup}
+                                        helperText={errors.locationGroup?.message}
+
+                                    />
+                                )}
                             />
-                            <CustomTextField
-                                fullWidth
-                                label='Address Name'
-                                name='addressName'
-                                value={formData.addressName}
-                                onChange={handleChange}
-                                sx={{ mb: 4 }}
+
+                            <Controller
+                                name="addressName"
+                                control={control}
+                                render={({ field }) => (
+                                    <CustomTextField
+                                        {...field}
+                                        fullWidth
+                                        label='Address Name'
+                                        sx={{ mb: 4 }}
+                                        className={errors.addressName ? 'error-field' : ''}
+                                        error={!!errors.addressName}
+                                        helperText={errors.addressName?.message}
+
+                                    />
+                                )}
                             />
-                            <CustomTextField
-                                fullWidth
-                                label='Address'
-                                name='address'
-                                value={formData.address}
-                                onChange={handleChange}
-                                sx={{ mb: 4 }}
+
+                            <Controller
+                                name="address"
+                                control={control}
+                                render={({ field }) => (
+                                    <CustomTextField
+                                        {...field}
+                                        fullWidth
+                                        label='Address'
+                                        sx={{ mb: 4 }}
+                                        className={errors.address ? 'error-field' : ''}
+                                        error={!!errors.address}
+                                        helperText={errors.address?.message}
+                                    />
+                                )}
                             />
-                            <CustomTextField
-                                fullWidth
-                                label='City'
-                                name='city'
-                                value={formData.city}
-                                onChange={handleChange}
-                                sx={{ mb: 4 }}
+                            <Controller
+                                name="city"
+                                control={control}
+                                render={({ field }) => (
+                                    <CustomTextField
+                                        {...field}
+                                        fullWidth
+                                        label='City'
+                                        sx={{ mb: 4 }}
+                                        className={errors.city ? 'error-field' : ''}
+                                        error={!!errors.city}
+                                        helperText={errors.city?.message}
+                                    />
+                                )}
                             />
-                            <CustomTextField
-                                fullWidth
-                                label='State'
-                                name='state'
-                                value={formData.state}
-                                onChange={handleChange}
-                                sx={{ mb: 4 }}
+                            <Controller
+                                name="state"
+                                control={control}
+                                render={({ field }) => (
+                                    <CustomTextField
+                                        {...field}
+                                        fullWidth
+                                        label='State'
+                                        sx={{ mb: 4 }}
+                                        className={errors.state ? 'error-field' : ''}
+                                        error={!!errors.state}
+                                        helperText={errors.state?.message}
+                                    />
+
+                                )}
                             />
-                            <CustomTextField
-                                fullWidth
-                                label='Zip'
-                                name='zip'
-                                value={formData.zip}
-                                onChange={handleChange}
-                                sx={{ mb: 4 }}
+                            <Controller
+                                name="zip"
+                                control={control}
+                                render={({ field }) => (
+                                    <CustomTextField
+                                        {...field}
+                                        fullWidth
+                                        label='Zip'
+                                        sx={{ mb: 4 }}
+                                        className={errors.zip ? 'error-field' : ''}
+                                        error={!!errors.zip}
+                                        helperText={errors.zip?.message}
+                                    />
+                                )}
                             />
-                            <CustomTextField
-                                fullWidth
-                                label='Country'
-                                name='country'
-                                value={formData.country}
-                                onChange={handleChange}
-                                sx={{ mb: 4 }}
+
+                            <Controller
+                                name="country"
+                                control={control}
+                                render={({ field }) => (
+                                    <CustomTextField
+                                        {...field}
+                                        fullWidth
+                                        label='Country'
+                                        sx={{ mb: 4 }}
+                                        className={errors.country ? 'error-field' : ''}
+                                        error={!!errors.country}
+                                        helperText={errors.country?.message}
+                                    />
+                                )}
                             />
-                            <CustomTextField
-                                fullWidth
-                                label='Fax'
-                                name='fax'
-                                value={formData.fax}
-                                onChange={handleChange}
-                                sx={{ mb: 4 }}
+                            <Controller
+                                name="fax"
+                                control={control}
+                                render={({ field }) => (
+                                    <CustomTextField
+                                        {...field}
+                                        fullWidth
+                                        label='Fax'
+                                        sx={{ mb: 4 }}
+                                        className={errors.fax ? 'error-field' : ''}
+                                        error={!!errors.fax}
+                                        helperText={errors.fax?.message}
+                                    />
+
+                                )}
                             />
                             <Button
                                 type='submit'
                                 variant='contained'
                                 color='warning'
-                                disabled={loader || !isFormChanged()}
+                                disabled={loader || !isDirty}
                             >
                                 Save Changes
                             </Button>

@@ -8,6 +8,7 @@ import { useRouter } from 'next/router'
 import { apiRequest } from 'src/store/apiHelper'
 
 import settingsConfig from 'src/configs/settings'
+import toast from 'react-hot-toast';
 
 
 // ** Defaults
@@ -60,9 +61,12 @@ const AnnouncementProvider = ({ children }) => {
                 }
             })
             setAnnouncement(response.data)
+            toast.success(response.message)
             return response
         } catch (error) {
             console.error('Error updating announcement:', error)
+            toast.error(response.message)
+
             throw error
         }
     }

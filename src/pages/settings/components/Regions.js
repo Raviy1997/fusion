@@ -1,5 +1,5 @@
 // ** React Imports
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 // ** MUI Imports
 import TabPanel from '@mui/lab/TabPanel'
@@ -30,6 +30,13 @@ import { DataGrid } from '@mui/x-data-grid'
 import { rows } from 'src/@fake-db/table/static-data'
 import CustomChip from 'src/@core/components/mui/chip'
 import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
+
+import * as yup from 'yup'
+import { useForm, Controller } from 'react-hook-form'
+import { yupResolver } from '@hookform/resolvers/yup'
+import { useSpinner } from 'src/context/SpinnerContext'
+import { locationGroup } from 'src/hooks/trayMinder/trayMinderLocationGroup'
+import { regions } from 'src/hooks/settings/regions'
 
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
@@ -72,6 +79,12 @@ const names = [
     'Virginia Andrews',
     'Kelly Snyder'
 ]
+
+const schema = yup.object().shape({
+    name: yup.string().required('Name is required'),
+    portalLink: yup.string().url('Enter a valid URL').required('Training portal link is required'),
+    distributors: yup.array().min(1, 'Please select at least one distributor'),
+})
 
 
 const Regions = () => {
@@ -132,18 +145,21 @@ const Regions = () => {
                     >
                         <Icon icon='mdi:square-edit-outline' width={20} height={20} />
                     </IconButton>
-                    <IconButton onClick={() => { }} sx={{
+                    <IconButton onClick={handleClickDeleteOpen} sx={{
                         color: 'red', '&:hover': {
                             backgroundColor: 'rgba(255, 0, 0, 0.1)',
                         },
                     }}>
                         <Icon icon='mdi:delete-outline' width={20} height={20} />
                     </IconButton>
-                </Box>
+                </Box >
             )
         },
 
     ]
+
+    const groupData = locationGroup()
+    const regionList = regions()
 
     const [data] = useState(rows)
     const [searchText, setSearchText] = useState('')
@@ -151,19 +167,68 @@ const Regions = () => {
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 7 })
     const [open, setOpen] = useState(false)
     const [openAddRole, setOpenAddRole] = useState(false)
+    const [openDeleteRegion, setOpenDeleteRegion] = useState(false)
+    const [openExportAllRegions, setOpenExportAllRegions] = useState(false)
+
     const handleClickOpen = () => setOpen(true)
     const handleClose = () => setOpen(false)
 
+    const handleClickDeleteOpen = () => setOpenDeleteRegion(true)
+    const handleClickDeleteClose = () => setOpenDeleteRegion(false)
+
+
+    const handleClickExportOpen = () => setOpenExportAllRegions(true)
+    const handleClickExportClose = () => setOpenExportAllRegions(false)
+
+    const defaultDistributor = {
+        locationGroup: 'All distributors, select one from the list',
+        value: 'all',
+    }
+
+    const {
+        control,
+        handleSubmit,
+        setValue,
+        register,
+        formState: { errors },
+        reset
+    } = useForm({
+        resolver: yupResolver(schema),
+        defaultValues: {
+            name: '',
+            portalLink: '',
+            distributors: [defaultDistributor]
+        }
+    })
+
+    const onSubmit = (data) => {
+        console.log('Form Data:', data)
+        const formattedData = {
+            region_name: data.name,
+            tp_link: data.portalLink,
+            distributor_lg_name_lg_id: data.distributors
+        }
+        regionList.addRegion(formattedData)
+
+        reset()
+        handleCloseAddRole()
+    }
+
+    useEffect(() => {
+        groupData.fetchTrayMinders()
+    }, [])
 
     const handleAddRoleClickOpen = () => setOpenAddRole(true)
     const handleCloseAddRole = () => setOpenAddRole(false)
 
-
-    const [personName, setPersonName] = useState([])
-
-    const handleChange = event => {
-        setPersonName(event.target.value)
+    const handleSearch = value => {
+        setSearchText(value)
+        const filtered = data.filter(row =>
+            row.group_name.toLowerCase().includes(value.toLowerCase())
+        )
+        setFilteredData(filtered)
     }
+
     return (
         <>
             <Card sx={{ padding: 0, width: 'auto' }}>
@@ -186,7 +251,7 @@ const Regions = () => {
                                 Add New Region
                             </Button>
                             <Button variant='outlined' className="MuiButton-outlinedSecondary"
-                                onClick={handleAddRoleClickOpen}
+                                onClick={handleClickExportOpen}
                             >
                                 <Icon icon='mdi:tray-arrow-down'></Icon>
                                 Export All Regions</Button>
@@ -230,50 +295,99 @@ const Regions = () => {
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
-                <DialogContent >
-                    <CustomTextField
-                        fullWidth
-                        label='Name'
-                        name='Name'
-                        // value={formData.locationGroup}
-                        // onChange={handleChange}
-                        sx={{ mb: 4 }}
-                    />
-                    <CustomTextField
-                        fullWidth
-                        label='Traning Portal Link'
-                        name='Traning Portal Link'
-                        // value={formData.locationGroup}
-                        // onChange={handleChange}
-                        sx={{ mb: 4 }}
-                    />
 
-                    <CustomTextField
-                        select
-                        fullWidth
-                        label='Distributors'
-                        id='select-multiple-default'
-                        SelectProps={{ MenuProps, multiple: true, value: personName, onChange: e => handleChange(e) }}
-                    >
-                        {names.map(name => (
-                            <MenuItem key={name} value={name}>
-                                {name}
-                            </MenuItem>
-                        ))}
-                    </CustomTextField>
-                </DialogContent>
-                <DialogActions >
-                    <Button onClick={handleCloseAddRole} variant='outlined'
-                    // sx={{ color: '#000', borderColor: '#000', '&:hover': { borderColor: '#000' } }}
-                    >Close</Button>
-                    <Button variant='contained' color='warning' onClick={handleCloseAddRole} >
-                        Save
-                    </Button>
-                </DialogActions >
+                <form onSubmit={handleSubmit(onSubmit)} noValidate>
+                    <DialogContent >
+                        <CustomTextField
+                            fullWidth
+                            label='Name'
+                            {...register('name')}
+                            error={!!errors.name}
+                            helperText={errors.name?.message}
+                            sx={{ mb: 4 }}
+                        />
+
+                        <CustomTextField
+                            fullWidth
+                            label='Training Portal Link'
+                            {...register('portalLink')}
+                            error={!!errors.portalLink}
+                            helperText={errors.portalLink?.message}
+                            sx={{ mb: 4 }}
+                        />
+
+                        {/* <Controller
+                            name='distributors'
+                            control={control}
+                            render={({ field }) => (
+                                <CustomAutocomplete
+                                    multiple
+                                    sx={{ width: '100%', mb: 4 }}
+                                    options={top100Films}
+                                    filterSelectedOptions
+                                    getOptionLabel={option => option.title || ''}
+                                    value={field.value}
+                                    onChange={(_, newValue) => field.onChange(newValue)}
+                                    renderInput={params => (
+                                        <CustomTextField
+                                            {...params}
+                                            // placeholder='Select from the list...'
+                                            error={!!errors.distributors}
+                                            helperText={errors.distributors?.message}
+                                        />
+                                    )}
+                                />
+                            )}
+                        /> */}
+
+                        <Controller
+                            name='distributors'
+                            control={control}
+                            render={({ field }) => {
+                                const optionsWithDefault = useMemo(() => {
+                                    return [defaultDistributor, ...top100Films]
+                                }, [top100Films])
+
+                                const handleChange = (_, newValue) => {
+                                    const selectedDefault = newValue?.some(opt => opt?.isDefault)
+
+                                    if (selectedDefault) {
+                                        field.onChange([defaultDistributor])
+                                    } else {
+                                        const filtered = newValue?.filter(opt => !opt?.isDefault) || []
+                                        field.onChange(filtered)
+                                    }
+                                }
+
+                                return (
+                                    <CustomAutocomplete
+                                        multiple
+                                        sx={{ width: '100%', mb: 4 }}
+                                        options={optionsWithDefault}
+                                        filterSelectedOptions
+                                        getOptionLabel={option => option.locationGroup || option.title || ''}
+                                        value={field.value}
+                                        onChange={handleChange}
+                                        renderInput={params => (
+                                            <CustomTextField
+                                                {...params}
+                                                label="Distributors"
+                                                error={!!errors.distributors}
+                                                helperText={errors.distributors?.message}
+                                            />
+                                        )}
+                                    />
+                                )
+                            }}
+                        />
+                    </DialogContent>
+
+                    <DialogActions >
+                        <Button onClick={handleCloseAddRole} variant='outlined'>Close</Button>
+                        <Button variant='contained' color='warning' type='submit'>Save</Button>
+                    </DialogActions >
+                </form>
             </Dialog >
-
-
-
 
 
             <Dialog
@@ -290,47 +404,129 @@ const Regions = () => {
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
-                <DialogContent >
-                    <CustomTextField
-                        fullWidth
-                        label='Name'
-                        name='Name'
-                        // value={formData.locationGroup}
-                        // onChange={handleChange}
-                        sx={{ mb: 4 }}
-                    />
-                    <CustomTextField
-                        fullWidth
-                        label='Traning Portal Link'
-                        name='Traning Portal Link'
-                        // value={formData.locationGroup}
-                        // onChange={handleChange}
-                        sx={{ mb: 4 }}
-                    />
+                <form onSubmit={handleSubmit(onSubmit)} noValidate>
+                    <DialogContent >
+                        <CustomTextField
+                            fullWidth
+                            label='Name'
+                            {...register('name')}
+                            error={!!errors.name}
+                            helperText={errors.name?.message}
+                            sx={{ mb: 4 }}
+                        />
 
-                    <CustomTextField
-                        select
-                        fullWidth
-                        label='Distributors'
-                        id='select-multiple-default'
-                        SelectProps={{ MenuProps, multiple: true, value: personName, onChange: e => handleChange(e) }}
-                    >
-                        {names.map(name => (
-                            <MenuItem key={name} value={name}>
-                                {name}
-                            </MenuItem>
-                        ))}
-                    </CustomTextField>
-                </DialogContent>
-                <DialogActions >
-                    <Button onClick={handleCloseAddRole} variant='outlined'
-                    // sx={{ color: '#000', borderColor: '#000', '&:hover': { borderColor: '#000' } }}
-                    >Close</Button>
-                    <Button variant='contained' color='warning' onClick={handleCloseAddRole} >
-                        Save
-                    </Button>
-                </DialogActions >
+                        <CustomTextField
+                            fullWidth
+                            label='Training Portal Link'
+                            {...register('portalLink')}
+                            error={!!errors.portalLink}
+                            helperText={errors.portalLink?.message}
+                            sx={{ mb: 4 }}
+                        />
+
+                        <Controller
+                            name='distributors'
+                            control={control}
+                            render={({ field }) => {
+                                const optionsWithDefault = useMemo(() => {
+                                    return [defaultDistributor, ...top100Films]
+                                }, [top100Films])
+
+                                const handleChange = (_, newValue) => {
+                                    const selectedDefault = newValue?.some(opt => opt?.isDefault)
+
+                                    if (selectedDefault) {
+                                        field.onChange([defaultDistributor])
+                                    } else {
+                                        const filtered = newValue?.filter(opt => !opt?.isDefault) || []
+                                        field.onChange(filtered)
+                                    }
+                                }
+
+                                return (
+                                    <CustomAutocomplete
+                                        multiple
+                                        sx={{ width: '100%', mb: 4 }}
+                                        options={optionsWithDefault}
+                                        filterSelectedOptions
+                                        getOptionLabel={option => option.locationGroup || option.title || ''}
+                                        value={field.value}
+                                        onChange={handleChange}
+                                        renderInput={params => (
+                                            <CustomTextField
+                                                {...params}
+                                                label="Distributors"
+                                                error={!!errors.distributors}
+                                                helperText={errors.distributors?.message}
+                                            />
+                                        )}
+                                    />
+                                )
+                            }}
+                        />
+                    </DialogContent>
+
+                    <DialogActions >
+                        <Button onClick={handleCloseAddRole} variant='outlined'>Close</Button>
+                        <Button variant='contained' color='warning' type='submit'>Save</Button>
+                    </DialogActions >
+                </form>
             </Dialog >
+
+
+            <Dialog
+                open={openDeleteRegion}
+                onClose={handleClickDeleteClose}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
+                    <Typography variant='h6' component='span' color="white">
+                        Delete Region
+                    </Typography>
+                    <CustomCloseButton aria-label='close' onClick={handleClickDeleteClose}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+
+                <form onSubmit={handleSubmit(onSubmit)} noValidate>
+                    <DialogContent >
+                        <Typography>Are you sure to delete this region ?</Typography>
+                    </DialogContent>
+                    <DialogActions >
+                        <Button onClick={handleClickDeleteClose} variant='outlined'>No</Button>
+                        <Button variant='contained' color='warning' type='submit'>Yes</Button>
+                    </DialogActions >
+                </form>
+            </Dialog >
+
+
+            <Dialog
+                open={openExportAllRegions}
+                onClose={handleClickExportClose}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
+                    <Typography variant='h6' component='span' color="white">
+                        Export All Regions
+                    </Typography>
+                    <CustomCloseButton aria-label='close' onClick={handleClickExportClose}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+
+                <form onSubmit={handleSubmit(onSubmit)} noValidate>
+                    <DialogContent >
+                        <Typography>Are you sure to export all regions ?</Typography>
+                    </DialogContent>
+                    <DialogActions >
+                        <Button onClick={handleClickExportClose} variant='outlined'>No</Button>
+                        <Button variant='contained' color='warning' type='submit'>Yes</Button>
+                    </DialogActions >
+                </form>
+            </Dialog >
+
         </>
     )
 }

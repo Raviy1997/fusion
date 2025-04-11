@@ -9,11 +9,11 @@ import EditItemsModal from './components/savedOrdersModal/EditItemsModal'
 import EditOrderModal from './components/savedOrdersModal/EditOrderModal'
 
 
-const dataGridStyles = {
-    '& .MuiDataGrid-columnHeaderTitle': {
-        textTransform: 'capitalize'
-    }
-}
+// const dataGridStyles = {
+//     '& .MuiDataGrid-columnHeaderTitle': {
+//         textTransform: 'uppercase'
+//     }
+// }
 
 
 const savedOrders = () => {
@@ -166,30 +166,43 @@ const savedOrders = () => {
         <div>
             <Card sx={{ padding: 0, width: 'auto' }}>
                 <CardContent>
-                    <Typography variant='h5' sx={{ mb: 4 }}>
-                        Saved Orders
-                    </Typography>
 
-                    <DataGrid
-                        autoHeight
-                        columns={columns}
-                        pageSizeOptions={[7, 10, 25, 50]}
-                        paginationModel={paginationModel}
-                        slots={{ toolbar: QuickSearchToolbar }}
-                        onPaginationModelChange={setPaginationModel}
-                        rows={filteredData.length ? filteredData : data}
-                        slotProps={{
-                            baseButton: {
-                                variant: 'outlined'
-                            },
-                            toolbar: {
-                                value: searchText,
-                                clearSearch: () => handleSearch(''),
-                                onChange: event => handleSearch(event.target.value)
-                            }
-                        }}
-                        sx={dataGridStyles}
-                    />
+                    <Box
+                        display="flex"
+                        justifyContent="space-between"
+                        alignItems="center"
+                        mb={2} className="general-title"
+                    >
+                        <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#fdb615', }}>
+                            Saved Orders
+                        </Typography>
+
+                    </Box>
+
+
+
+                    <Box className="cus-tabel-data">
+                        <DataGrid
+                            autoHeight
+                            columns={columns}
+                            pageSizeOptions={[7, 10, 25, 50]}
+                            paginationModel={paginationModel}
+                            slots={{ toolbar: QuickSearchToolbar }}
+                            onPaginationModelChange={setPaginationModel}
+                            rows={filteredData.length ? filteredData : data}
+                            slotProps={{
+                                baseButton: {
+                                    variant: 'outlined'
+                                },
+                                toolbar: {
+                                    value: searchText,
+                                    clearSearch: () => handleSearch(''),
+                                    onChange: event => handleSearch(event.target.value)
+                                }
+                            }}
+                        // sx={dataGridStyles}
+                        />
+                    </Box>
                 </CardContent>
             </Card>
 

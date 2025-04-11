@@ -1,5 +1,5 @@
 // ** React Imports
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // ** MUI Imports
 import {
@@ -11,37 +11,105 @@ import {
     ListItemButton,
     ListItem,
     Collapse,
-    ListItemIcon,
     ListItemText,
     Grid,
     Checkbox,
     Button
 } from '@mui/material'
 import Icon from 'src/@core/components/icon'
-
-
+import { featuredProducts } from 'src/hooks/settings/featuredProducts'
+import { useSpinner } from 'src/context/SpinnerContext'
 
 const FeatureProducts = () => {
-    const [open, setOpen] = useState(false)
+    const products = featuredProducts()
+    const { setLoading } = useSpinner()
 
-    const [selectedItems, setSelectedItems] = useState([]);
+    const productsData = products.featuredProducts
+    const activeProducts = productsData?.active_featured_Products
 
-    const handleClick = () => {
-        setOpen(!open);
-    };
+    const [expandedMenu, setExpandedMenu] = useState(null)
+    const [selectedItems, setSelectedItems] = useState([])
 
-    const handleToggle = (item) => {
-        setSelectedItems((prev) =>
-            prev.includes(item)
-                ? prev.filter((i) => i !== item)
-                : [...prev, item]
-        );
-    };
+    const getFullPath = (item, parent = null) => {
+        return parent ? `${parent} > ${item}` : `${item} > ${item}`
+    }
+
+    useEffect(() => {
+        setLoading(products.loading)
+    }, [products.loading, setLoading])
+
+
+    useEffect(() => {
+        products.fetchFeaturedProducts()
+    }, [])
+
+    console.log(products)
+
+    useEffect(() => {
+        if (activeProducts) {
+            const active = activeProducts.flatMap(item => {
+                if (item.submenu) {
+                    return item.submenu
+                        .split(',')
+                        .map(sub => `${item.menu} > ${sub.trim()}`)
+                } else {
+                    return [`${item.menu} > ${item.menu}`]
+                }
+            })
+            setSelectedItems(active)
+        }
+    }, [activeProducts])
+
+
+    const handleMenuToggle = (menuItem) => {
+        setExpandedMenu(prev => (prev === menuItem ? null : menuItem))
+    }
+
+    const handleToggle = async (item, parent = null) => {
+        const fullPath = getFullPath(item, parent)
+        const isChecked = !selectedItems.includes(fullPath)
+
+        setSelectedItems(prev =>
+            isChecked ? [...prev, fullPath] : prev.filter(i => i !== fullPath)
+        )
+
+        const payload = new URLSearchParams()
+        payload.append('product_category', parent || item)
+        payload.append('product_name', item.split(' > ').pop())
+        payload.append('is_active', isChecked ? 1 : 0)
+
+        const payloadObj = Object.fromEntries(payload.entries())
+
+        const res = await products.saveFeaturedProducts(payloadObj)
+        if (res.messageCode === 200) {
+            products.fetchFeaturedProducts()
+        }
+    }
+
+    const renderItems = (items, parent = '') => {
+        return items.map((item) => {
+            const fullPath = getFullPath(item.name, parent)
+
+            return (
+                <Box key={fullPath} sx={{ pl: 4 }}>
+                    <ListItem disablePadding>
+                        <Checkbox
+                            checked={selectedItems.includes(fullPath)}
+                            onChange={() => handleToggle(item.name, parent)}
+                        />
+                        <ListItemButton>
+                            <ListItemText primary={item.name} />
+                        </ListItemButton>
+                    </ListItem>
+                </Box>
+            )
+        })
+    }
 
     return (
         <div>
             <Card>
-                <CardContent >
+                <CardContent>
                     <Box
                         display="flex"
                         justifyContent="space-between"
@@ -49,7 +117,7 @@ const FeatureProducts = () => {
                         mb={2}
                         className="general-title"
                     >
-                        <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#FDB615', }}>
+                        <Typography className="text-orange" variant="h4" sx={{ pb: 2, color: '#FDB615' }}>
                             Featured Products
                         </Typography>
                         <Button
@@ -66,63 +134,93 @@ const FeatureProducts = () => {
                             Sync Product Tree
                         </Button>
                     </Box>
+
                     <Box>
                         <Grid container spacing={4}>
-                            {/* Left Side: List */}
+                            {/* Sidebar Tree */}
                             <Grid className="sidebar-shop-list" item xs={12} sm={12} md={4} lg={4}>
                                 <List component="nav" aria-label="main mailbox">
-                                    <ListItem disablePadding>
-                                        <ListItemButton onClick={handleClick} sx={{ backgroundColor: 'rgba(115, 103, 240, 0.08)' }}>
-                                            <ListItemText primary="DYNABRIDGE" />
-                                            <Icon icon={open ? 'tabler:chevron-up' : 'tabler:chevron-down'} />
-                                        </ListItemButton>
-                                    </ListItem>
-                                    <Collapse in={open} timeout="auto" unmountOnExit>
-                                        <List component="div" disablePadding>
-                                            {[
-                                                'Drills',
-                                                'Staple Instrument Kits',
-                                                'Style A Staples',
-                                                'Style B Staples',
-                                                'Tamps',
-                                                'Targeting Rods',
-                                                'Tray Based Inserters',
-                                                'YOCO Blade'
-                                            ].map((item) => (
-                                                <ListItem key={item} disablePadding>
-                                                    <Checkbox
-                                                        checked={selectedItems.includes(item)}
-                                                        onChange={() => handleToggle(item)}
-                                                    />
-                                                    <ListItemButton sx={{ pl: 4 }}>
-                                                        <ListItemText primary={item} />
-                                                    </ListItemButton>
+                                    {productsData?.product_tree?.map((product) => {
+                                        const hasChildren = product.items && product.items.length > 0
+                                        const menuKey = product.menu_item
+
+                                        return (
+                                            <Box key={menuKey}>
+                                                <ListItem disablePadding>
+                                                    {hasChildren ? (
+                                                        <ListItemButton
+                                                            onClick={() => handleMenuToggle(menuKey)}
+                                                            sx={{ backgroundColor: 'rgba(115, 103, 240, 0.08)' }}
+                                                        >
+                                                            <ListItemText primary={menuKey.toUpperCase()} />
+                                                            <Icon icon={expandedMenu === menuKey ? 'tabler:chevron-up' : 'tabler:chevron-down'} />
+                                                        </ListItemButton>
+                                                    ) : (
+                                                        <>
+                                                            <Checkbox
+                                                                checked={
+                                                                    selectedItems.includes(getFullPath(menuKey)) ||
+                                                                    selectedItems.includes(`${menuKey} > ${menuKey}`)
+                                                                }
+                                                                onChange={() => handleToggle(menuKey)}
+                                                            />
+                                                            <ListItemButton>
+                                                                <ListItemText primary={menuKey.toUpperCase()} />
+                                                            </ListItemButton>
+                                                        </>
+                                                    )}
                                                 </ListItem>
-                                            ))}
-                                        </List>
-                                    </Collapse>
+
+                                                {hasChildren && (
+                                                    <Collapse in={expandedMenu === menuKey} timeout="auto" unmountOnExit>
+                                                        <List component="div" disablePadding>
+                                                            {renderItems(product?.items, menuKey)}
+                                                        </List>
+                                                    </Collapse>
+                                                )}
+                                            </Box>
+                                        )
+                                    })}
                                 </List>
                             </Grid>
 
-                            {/* Right Side: Selected Items */}
+                            {/* Right Side: Selected Products */}
                             <Grid className="content-detached" item xs={12} sm={12} md={8} lg={8}>
-                                {selectedItems.length > 0 && (
+                                {selectedItems?.length > 0 && (
                                     <>
-                                        <Typography className="text-orange" variant='h5' sx={{ pb: 2, color: '#FDB615', }}>
+                                        <Typography
+                                            className="text-orange"
+                                            variant="h5"
+                                            sx={{ pb: 2, color: '#FDB615' }}
+                                        >
                                             Selected Featured Products
                                         </Typography>
-                                        <Typography sx={{ mt: 1, fontSize: '14px' }}>
-                                            <b>DynaBridge</b> &gt;{' '}
-                                            {selectedItems.join(', ')}
-                                        </Typography>
+
+                                        <Box>
+                                            {Object.entries(
+                                                selectedItems.reduce((acc, item) => {
+                                                    const parts = item.split(' > ')
+                                                    const category = parts[0]
+                                                    const name = parts[1] || parts[0]
+
+                                                    if (!acc[category]) acc[category] = new Set()
+                                                    acc[category].add(name)
+
+                                                    return acc
+                                                }, {})
+                                            ).map(([category, items]) => (
+                                                <Typography key={category} sx={{ mt: 1, fontSize: '14px' }}>
+                                                    <strong>{category}</strong>
+                                                    {items.size > 0 && ` > ${Array.from(items).join(', ')}`}
+                                                </Typography>
+                                            ))}
+
+                                        </Box>
                                     </>
                                 )}
                             </Grid>
                         </Grid>
                     </Box>
-
-
-
                 </CardContent>
             </Card>
         </div>
@@ -130,3 +228,4 @@ const FeatureProducts = () => {
 }
 
 export default FeatureProducts
+

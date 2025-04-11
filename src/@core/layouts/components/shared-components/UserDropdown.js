@@ -80,8 +80,14 @@ const UserDropdown = props => {
     handleDropdownClose()
   }
 
+  const user = JSON.parse(localStorage.getItem('userData'))
+
   return (
     <Fragment>
+      <Box sx={{ display: 'flex', flexDirection: 'column', }}>
+        <Typography>{user?.userFullName}</Typography>
+        <Typography>{user?.role}</Typography>
+      </Box>
       <Badge
         overlap='circular'
         onClick={handleDropdownOpen}

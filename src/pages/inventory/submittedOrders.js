@@ -15,11 +15,11 @@ import CustomTextField from 'src/@core/components/mui/text-field'
 import "react-datepicker/dist/react-datepicker.css";
 import ViewDetailsModal from './components/submittedOrdersModal/ViewDetailsModal'
 
-const dataGridStyles = {
-    '& .MuiDataGrid-columnHeaderTitle': {
-        textTransform: 'capitalize'
-    }
-}
+// const dataGridStyles = {
+//     '& .MuiDataGrid-columnHeaderTitle': {
+//         textTransform: 'uppercase'
+//     }
+// }
 
 
 
@@ -170,13 +170,16 @@ const submittedOrders = () => {
         <div>
             <Card sx={{ padding: 0, width: 'auto' }}>
                 <CardContent>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-
-                        <Typography variant='h5' sx={{ mb: 4 }}>
+                    <Box
+                        display="flex"
+                        justifyContent="space-between"
+                        alignItems="center"
+                        mb={2} className="general-title"
+                    >
+                        <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#fdb615', }}>
                             Submitted Orders
                         </Typography>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-
+                        <Box>
                             <DatePicker
                                 selectsRange
                                 fullWidth
@@ -191,26 +194,30 @@ const submittedOrders = () => {
                             />
                         </Box>
                     </Box>
-                    <DataGrid
-                        autoHeight
-                        columns={columns}
-                        pageSizeOptions={[7, 10, 25, 50]}
-                        paginationModel={paginationModel}
-                        slots={{ toolbar: QuickSearchToolbar }}
-                        onPaginationModelChange={setPaginationModel}
-                        rows={filteredData.length ? filteredData : data}
-                        slotProps={{
-                            baseButton: {
-                                variant: 'outlined'
-                            },
-                            toolbar: {
-                                value: searchText,
-                                clearSearch: () => handleSearch(''),
-                                onChange: event => handleSearch(event.target.value)
-                            }
-                        }}
-                        sx={dataGridStyles}
-                    />
+
+
+                    <Box className="cus-tabel-data">
+                        <DataGrid
+                            autoHeight
+                            columns={columns}
+                            pageSizeOptions={[7, 10, 25, 50]}
+                            paginationModel={paginationModel}
+                            slots={{ toolbar: QuickSearchToolbar }}
+                            onPaginationModelChange={setPaginationModel}
+                            rows={filteredData.length ? filteredData : data}
+                            slotProps={{
+                                baseButton: {
+                                    variant: 'outlined'
+                                },
+                                toolbar: {
+                                    value: searchText,
+                                    clearSearch: () => handleSearch(''),
+                                    onChange: event => handleSearch(event.target.value)
+                                }
+                            }}
+                        // sx={dataGridStyles}
+                        />
+                    </Box>
                 </CardContent>
             </Card>
 

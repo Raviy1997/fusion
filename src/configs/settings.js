@@ -4,5 +4,15 @@ export default {
     getFusionAddress: '/settings/fusion-address/',
     saveFusionAddress: '/settings/fusion-address/',
     getNotification: '/settings/notifications/',
-    saveNotification: '/settings/notifications/'
+    saveNotification: '/settings/notifications/',
+    getFeaturedProducts: '/settings/featured-products/',
+    saveFeaturedProducts: '/settings/featured-products/',
+    getHospitalGroups: '/settings/hospital-group/',
+    saveHospitalGroup: '/settings/hospital-group/',
+    updateHospitalGroup: '/settings/hospital-group/',
+    uploadPricingRule: '/settings/pricing-rule/',
+    royaltyReport: '/settings/update-royalty-report/',
+    trayMinderList: '/settings/tray-minders/',
+    addRegion: '/settings/add-region/',
+    updateRegion: '/settings/add-region/',
 }

@@ -20,6 +20,7 @@ import {
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 import { top100Films } from 'src/@fake-db/autocomplete'
 import CustomTextField from 'src/@core/components/mui/text-field'
+import Link from 'next/link'
 
 
 
@@ -38,9 +39,13 @@ const Sms = () => {
                         <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#fdb615', }}>
                             Message Details
                         </Typography>
-                        <Button variant="outlined" sx={{ borderColor: '#000', color: '#000' }}>
-                            Login to EZ Texting
-                        </Button>
+                        <Link href="https://spa.eztexting.com/dashboard" passHref legacyBehavior>
+                            <a target="_blank" rel="noopener noreferrer">
+                                <Button variant="outlined" sx={{ borderColor: '#000', color: '#000' }}>
+                                    Login to EZ Texting
+                                </Button>
+                            </a>
+                        </Link>
                     </Box>
 
                     <Grid container spacing={5}>

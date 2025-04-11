@@ -242,12 +242,15 @@ const Myfacilities = () => {
                     content={`My Facilities - Fusion Orthopedics`}
                 />
             </Head>
-            <Typography sx={{ mb: 5 }}>
-                My Facilities | Add & Edit Facilities From Here
-            </Typography>
+            <Box className="general-header-title">
+                <Typography className="content-header-title" variant='h2' sx={{ pb: 2 }}>
+                    My Distributor <small>Add & Edit Facilities From Here</small>
+                </Typography>
+            </Box>
+
 
             <Card sx={{ padding: 5 }}>
-                <Box display="flex" alignItems="center" justifyContent="space-between" sx={{ mb: 3 }}>
+                <Box className="general-tabel-header" display="flex" alignItems="center" justifyContent="space-between" sx={{ mb: 7 }}>
                     <CustomTextField
                         select
                         fullWidth
@@ -269,28 +272,31 @@ const Myfacilities = () => {
 
 
                     <Button variant="outlined" sx={{ height: 40, ml: 2 }} onClick={handleOpenAddFacilityModal}>
-                        + Add New Facility
+                        <Icon icon='mdi:plus'></Icon> Add New Facility
                     </Button>
                 </Box>
-                <DataGrid
-                    autoHeight
-                    columns={columns}
-                    pageSizeOptions={[7, 10, 25, 50]}
-                    paginationModel={paginationModel}
-                    slots={{ toolbar: QuickSearchToolbar }}
-                    onPaginationModelChange={setPaginationModel}
-                    rows={filteredData.length ? filteredData : data}
-                    slotProps={{
-                        baseButton: {
-                            variant: 'outlined'
-                        },
-                        toolbar: {
-                            value: searchText,
-                            clearSearch: () => handleSearch(''),
-                            onChange: event => handleSearch(event.target.value)
-                        }
-                    }}
-                />
+
+                <Box className="cus-tabel-data">
+                    <DataGrid
+                        autoHeight
+                        columns={columns}
+                        pageSizeOptions={[7, 10, 25, 50]}
+                        paginationModel={paginationModel}
+                        slots={{ toolbar: QuickSearchToolbar }}
+                        onPaginationModelChange={setPaginationModel}
+                        rows={filteredData.length ? filteredData : data}
+                        slotProps={{
+                            baseButton: {
+                                variant: 'outlined'
+                            },
+                            toolbar: {
+                                value: searchText,
+                                clearSearch: () => handleSearch(''),
+                                onChange: event => handleSearch(event.target.value)
+                            }
+                        }}
+                    />
+                </Box>
             </Card>
 
 

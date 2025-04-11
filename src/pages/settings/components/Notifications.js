@@ -13,10 +13,12 @@ import {
     FormControlLabel,
 } from '@mui/material'
 import { notification } from 'src/hooks/settings/notification'
+import { useSpinner } from 'src/context/SpinnerContext'
 
 
 const Notifications = () => {
     const emailNotification = notification()
+    const { setLoading } = useSpinner()
     const data = emailNotification?.notification
 
     const [isChecked, setIsChecked] = useState(false)
@@ -44,6 +46,11 @@ const Notifications = () => {
     useEffect(() => {
         emailNotification.fetchNotification()
     }, [])
+
+    useEffect(() => {
+        setLoading(emailNotification.loading)
+    }, [emailNotification.loading, setLoading])
+
 
     useEffect(() => {
         if (data && typeof data.notificationStatus !== 'undefined') {

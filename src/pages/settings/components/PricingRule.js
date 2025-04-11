@@ -1,11 +1,8 @@
 // ** React Imports
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 // ** MUI Imports
-import TabPanel from '@mui/lab/TabPanel'
-import TabContext from '@mui/lab/TabContext'
 import { styled } from '@mui/material/styles'
-import MuiTabList from '@mui/lab/TabList'
 import {
     Box,
     Button,
@@ -14,15 +11,6 @@ import {
     Grid,
     TextField,
     Typography,
-    Checkbox,
-    FormGroup,
-    FormControlLabel,
-    RadioGroup,
-    Radio,
-    FormControl,
-    FormLabel,
-    Tab,
-    CardHeader,
     IconButton,
     Dialog,
     DialogTitle,
@@ -31,16 +19,32 @@ import {
     MenuItem
 } from '@mui/material'
 
-import * as source from 'src/views/forms/form-elements/autocomplete/AutocompleteSourceCode'
-import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
-import { top100Films } from 'src/@fake-db/autocomplete'
 import CustomTextField from 'src/@core/components/mui/text-field'
 // ** Iconify Import
 import { Icon } from '@iconify/react'
 import { DataGrid } from '@mui/x-data-grid'
-import { rows } from 'src/@fake-db/table/static-data'
-import CustomChip from 'src/@core/components/mui/chip'
 import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
+import { hospitalGroup } from 'src/hooks/settings/hospitalGroup'
+
+import * as yup from 'yup'
+import { useForm, Controller } from 'react-hook-form'
+import { yupResolver } from '@hookform/resolvers/yup'
+import { useSpinner } from 'src/context/SpinnerContext'
+
+
+
+const groupSchema = yup.object().shape({
+    groupName: yup.string().required('Group name is required'),
+})
+
+const pricingRuleSchema = yup.object().shape({
+    file: yup
+        .mixed()
+        .required('File is required')
+        .test('fileType', 'Only .xlsx files are accepted', value =>
+            value && value.name?.endsWith('.xlsx')
+        )
+})
 
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
@@ -89,25 +93,13 @@ const PricingRule = () => {
         {
             flex: 0.275,
             minWidth: 290,
-            field: 'full_name',
+            field: 'group_name',
             headerName: 'Group Name',
-            renderCell: params => {
-                const { row } = params
-
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.full_name}
-                            </Typography>
-                            <Typography noWrap variant='caption'>
-                                {row.email}
-                            </Typography>
-                        </Box>
-                    </Box>
-                )
-            }
+            renderCell: params => (
+                <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                    {params.row.group_name}
+                </Typography>
+            )
         },
         {
             flex: 0.125,
@@ -116,51 +108,155 @@ const PricingRule = () => {
             headerName: 'Actions',
             sortable: false,
             renderCell: params => (
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+                <Box sx={{ display: 'flex', gap: 2 }}>
                     <IconButton
-                        onClick={handleClickOpen}
+                        onClick={() => handleEdit(params.row)}
                         sx={{
                             color: 'orange',
-                            '&:hover': {
-                                backgroundColor: 'rgba(255, 165, 0, 0.2)',
-                            },
+                            '&:hover': { backgroundColor: 'rgba(255, 165, 0, 0.2)' }
                         }}
                     >
                         <Icon icon='mdi:square-edit-outline' width={20} height={20} />
                     </IconButton>
-                    <IconButton onClick={() => { }} sx={{
-                        color: 'red', '&:hover': {
-                            backgroundColor: 'rgba(255, 0, 0, 0.1)',
-                        },
-                    }}>
+                    <IconButton
+                        onClick={() => { }}
+                        sx={{
+                            color: 'red',
+                            '&:hover': { backgroundColor: 'rgba(255, 0, 0, 0.1)' }
+                        }}
+                    >
                         <Icon icon='mdi:delete-outline' width={20} height={20} />
                     </IconButton>
                 </Box>
             )
-        },
-
+        }
     ]
 
-    const [data] = useState(rows)
+    const groups = hospitalGroup()
+    const { setLoading } = useSpinner()
+
+
+    useEffect(() => {
+        groups.fetchHospitalGroups()
+    }, [])
+
+    useEffect(() => {
+        setLoading(groups.loading)
+    }, [groups.loading, setLoading])
+
+    const tableData = groups.hospitalGroups.pricingGroupList || []
+    const data = tableData.map(row => ({ ...row, id: row.groupID }))
+
+    const handleSearch = value => {
+        setSearchText(value)
+        const filtered = data.filter(row =>
+            row.group_name.toLowerCase().includes(value.toLowerCase())
+        )
+        setFilteredData(filtered)
+    }
+
+    const {
+        control: groupControl,
+        handleSubmit: handleGroupSubmit,
+        setValue: setGroupValue,
+        formState: { errors: groupErrors },
+        reset,
+    } = useForm({
+        resolver: yupResolver(groupSchema),
+        defaultValues: {
+            groupName: '',
+            groupID: null
+        }
+    })
+
+    const {
+        control: pricingControl,
+        handleSubmit: handlePricingSubmit,
+        formState: { errors: pricingErrors },
+        reset: pricingReset
+    } = useForm({
+        resolver: yupResolver(pricingRuleSchema),
+        defaultValues: {
+            file: null
+        }
+    })
+
+
     const [searchText, setSearchText] = useState('')
     const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 7 })
     const [open, setOpen] = useState(false)
+
     const [openAddRole, setOpenAddRole] = useState(false)
-    const handleClickOpen = () => setOpen(true)
-    const handleClose = () => setOpen(false)
+    const [editRow, setEditRow] = useState(null)
+    const [selectedFile, setSelectedFile] = useState(null)
+    const [fileError, setFileError] = useState('')
+    console.log(searchText, "searchText")
 
-
-    const handleAddRoleClickOpen = () => setOpenAddRole(true)
-    const handleCloseAddRole = () => setOpenAddRole(false)
-
-
-    const [personName, setPersonName] = useState([])
-    const [personNameNative, setPersonNameNative] = useState([])
-
-    const handleChange = event => {
-        setPersonName(event.target.value)
+    const handleAddRoleClickOpen = () => {
+        reset()
+        setOpenAddRole(true)
     }
+
+    const handleCloseAddRole = () => {
+        reset()
+        setOpenAddRole(false)
+    }
+
+    const handleEdit = row => {
+        setGroupValue('groupName', row.group_name)
+        setGroupValue('groupID', row.groupID)
+        setEditRow(row)
+        setOpen(true)
+    }
+    const handleClose = () => {
+        reset()
+        setOpen(false)
+    }
+
+    const onSubmitAdd = async (data) => {
+        console.log('Add Group Data:', data)
+
+        const response = await groups.createHospitalGroup(data.groupName)
+        if (response.messageCode === 200) {
+            groups.fetchHospitalGroups()
+            handleCloseAddRole()
+        }
+    }
+
+    const onSubmitEdit = async (formData) => {
+        const payloadData = {
+            groupID: editRow?.groupID,
+            groupName: formData.groupName
+        }
+
+
+        const response = await groups.updateHospitalGroup(payloadData)
+        if (response.messageCode === 200) {
+            groups.fetchHospitalGroups()
+            handleClose()
+        }
+    }
+
+    const fileInputRef = useRef(null)
+
+    const onSubmitUploadPricingRule = async (data) => {
+        console.log(data)
+        console.log('Upload File Data:', data)
+
+        const response = await groups.uploadPricingRule(data)
+        if (response.messageCode === 200) {
+            pricingReset()
+            if (fileInputRef.current) {
+                fileInputRef.current.value = null
+            }
+            setSelectedFile(null)
+            console.log('File uploaded successfully')
+        }
+    }
+
+
+
     return (
         <>
             <Card sx={{ padding: 0, width: 'auto' }}>
@@ -170,26 +266,57 @@ const PricingRule = () => {
                             Pricing Rule
                         </Typography>
 
+                        <form onSubmit={handlePricingSubmit(onSubmitUploadPricingRule)}>
+                            <Grid container>
+                                <Grid item xs={6}>
+                                    <Controller
+                                        name="file"
+                                        control={pricingControl}
+                                        rules={{
+                                            required: 'Please select a valid .xlsx file'
+                                        }}
+                                        render={({ field: { onChange, ref } }) => (
+                                            <TextField
+                                                fullWidth
+                                                className="custom-file-label"
+                                                type="file"
+                                                error={!!pricingErrors.file}
+                                                helperText={pricingErrors.file?.message || 'Upload Current XLSX File'}
+                                                InputLabelProps={{
+                                                    shrink: true,
+                                                }}
+                                                inputProps={{
+                                                    accept: '.xlsx'
+                                                }}
+                                                inputRef={fileInputRef}
+                                                onChange={e => {
+                                                    const file = e.target.files[0]
+                                                    onChange(file)
+                                                    setSelectedFile(file)
+                                                }}
+                                                variant="outlined"
+                                                margin="normal"
+                                                rules={{
+                                                    required: 'Please select a valid .xlsx file'
+                                                }}
+                                            />
+                                        )}
+                                    />
+                                    <Button
+                                        type="submit"
+                                        variant="contained"
+                                        color="warning"
+                                        sx={{ mt: 2 }}
+                                    >
+                                        Save
+                                    </Button>
+                                </Grid>
 
-                        <Grid container >
-                            <Grid item>
-                                <TextField
-                                    className="custom-file-label"
-                                    fullWidth
-                                    type="file"
-                                    helperText="Upload Current XLSX File"
-                                    InputLabelProps={{
-                                        shrink: true,
-                                    }}
-                                    variant="outlined"
-                                    margin="normal"
-                                />
-                                <Button variant="contained" color="warning" sx={{ mt: 2 }}>
-                                    Save
-                                </Button>
+                                <Grid item xs={12}>
+
+                                </Grid>
                             </Grid>
-
-                        </Grid>
+                        </form>
 
                         <Typography sx={{ marginTop: '20px', marginBottom: '20px' }}><hr /></Typography>
                     </Box>
@@ -211,18 +338,74 @@ const PricingRule = () => {
                         </Button>
                     </Box>
                     <Box className="cus-tabel-data">
+                        {/* <DataGrid
+                            autoHeight
+                            columns={columns}
+                            pageSizeOptions={[7, 10, 25, 50]}
+                            paginationModel={paginationModel}
+                            slots={{
+                                toolbar: QuickSearchToolbar,
+                                noRowsOverlay: () => (
+                                    <Box
+                                        sx={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            height: 150,
+                                            width: '100%',
+                                            color: 'text.secondary',
+                                            fontSize: '1rem'
+                                        }}
+                                    >
+                                        {searchText ? 'No matching data found' : 'No data available'}
+                                    </Box>
+                                )
+                            }}
+                            onPaginationModelChange={setPaginationModel}
+                            rows={filteredData.length ? filteredData : data}
+                            getRowId={row => row.groupID}
+                            localeText={{
+                                noRowsLabel: searchText ? 'No matching data found' : 'No data available',
+                            }}
+                            slotProps={{
+                                baseButton: { variant: 'outlined' },
+                                toolbar: {
+                                    value: searchText,
+                                    clearSearch: () => handleSearch(''),
+                                    onChange: event => handleSearch(event.target.value)
+                                }
+                            }}
+                        /> */}
+
                         <DataGrid
                             autoHeight
                             columns={columns}
                             pageSizeOptions={[7, 10, 25, 50]}
                             paginationModel={paginationModel}
-                            slots={{ toolbar: QuickSearchToolbar }}
                             onPaginationModelChange={setPaginationModel}
-                            rows={filteredData.length ? filteredData : data}
+                            rows={searchText ? filteredData : data}
+                            getRowId={row => row.groupID}
+                            slots={{
+                                toolbar: QuickSearchToolbar,
+                                noRowsOverlay: () => (
+                                    <Box
+                                        sx={{
+                                            display: 'flex',
+                                            // alignItems: 'center',
+                                            justifyContent: 'center',
+                                            // height: 150,
+                                            // width: '100%',
+                                            color: 'text.secondary',
+                                            // fontSize: '1rem'
+                                            padding: '5px'
+                                        }}
+                                    >
+                                        {searchText ? <Typography className='no-data-table'>No data available</Typography> : <Typography className='no-data-table'>No data available</Typography>}
+                                    </Box>
+                                )
+                            }}
                             slotProps={{
-                                baseButton: {
-                                    variant: 'outlined'
-                                },
+                                baseButton: { variant: 'outlined' },
                                 toolbar: {
                                     value: searchText,
                                     clearSearch: () => handleSearch(''),
@@ -230,9 +413,11 @@ const PricingRule = () => {
                                 }
                             }}
                         />
+
                     </Box>
-                </CardContent>
-            </Card>
+                </CardContent >
+            </Card >
+
 
             <Dialog
                 open={openAddRole}
@@ -249,28 +434,26 @@ const PricingRule = () => {
                     </CustomCloseButton>
                 </DialogTitle>
                 <DialogContent >
-                    <CustomTextField
-                        fullWidth
-                        label='Group Name'
-                        name='Group Name'
-                        // value={formData.locationGroup}
-                        // onChange={handleChange}
-                        sx={{ mb: 4 }}
+                    <Controller
+                        name='groupName'
+                        control={groupControl}
+                        render={({ field }) => (
+                            <CustomTextField
+                                {...field}
+                                fullWidth
+                                label='Group Name'
+                                error={!!groupErrors.groupName}
+                                helperText={groupErrors.groupName?.message}
+                                sx={{ mb: 4 }}
+                            />
+                        )}
                     />
-
                 </DialogContent>
-                <DialogActions >
-                    <Button onClick={handleCloseAddRole} variant='outlined'
-                    // sx={{ color: '#000', borderColor: '#000', '&:hover': { borderColor: '#000' } }}
-                    >Close</Button>
-                    <Button variant='contained' color='warning' onClick={handleCloseAddRole} >
-                        Save
-                    </Button>
-                </DialogActions >
+                <DialogActions>
+                    <Button onClick={handleCloseAddRole} variant='outlined'>Close</Button>
+                    <Button variant='contained' color='warning' onClick={handleGroupSubmit(onSubmitAdd)}>Save</Button>
+                </DialogActions>
             </Dialog >
-
-
-
 
 
             <Dialog
@@ -288,24 +471,25 @@ const PricingRule = () => {
                     </CustomCloseButton>
                 </DialogTitle>
                 <DialogContent >
-                    <CustomTextField
-                        fullWidth
-                        label='Group Name'
-                        name='Group Name'
-                        // value={formData.locationGroup}
-                        // onChange={handleChange}
-                        sx={{ mb: 4 }}
+                    <Controller
+                        name='groupName'
+                        control={groupControl}
+                        render={({ field }) => (
+                            <CustomTextField
+                                {...field}
+                                fullWidth
+                                label='Group Name'
+                                error={!!groupErrors.groupName}
+                                helperText={groupErrors.groupName?.message}
+                                sx={{ mb: 4 }}
+                            />
+                        )}
                     />
-
                 </DialogContent>
-                <DialogActions >
-                    <Button onClick={handleCloseAddRole} variant='outlined'
-                    // sx={{ color: '#000', borderColor: '#000', '&:hover': { borderColor: '#000' } }}
-                    >Close</Button>
-                    <Button variant='contained' color='warning' onClick={handleCloseAddRole} >
-                        Save
-                    </Button>
-                </DialogActions >
+                <DialogActions>
+                    <Button onClick={handleClose} variant='outlined'>Close</Button>
+                    <Button variant='contained' color='warning' onClick={handleGroupSubmit(onSubmitEdit)}>Save</Button>
+                </DialogActions>
             </Dialog >
         </>
     )
