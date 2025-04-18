@@ -36,6 +36,7 @@ import FusionAddress from './components/FusionAddress'
 import Notifications from './components/Notifications'
 import RoyaltyReports from './components/RoyaltyReports'
 import FeatureProducts from './components/FeatureProducts'
+import LMRFeedback from './components/LMRFeedback'
 
 
 
@@ -78,14 +79,15 @@ const SettingPage = () => {
   const menuItems = [
     { id: 'announcement', label: 'Announcement', icon: 'mdi:volume-high' },
     { id: 'featuredProducts', label: 'Featured Products', icon: 'mdi:view-grid-outline' },
+    { id: 'forms', label: 'Forms', icon: 'mdi:cloud-arrow-up-outline' },
     { id: 'fusionAddress', label: 'Fusion Address', icon: 'mdi:navigation-outline' },
+    { id: 'lmrFeedback', label: 'LMR Feedback', icon: 'mdi:star-half-full' },
     { id: 'notifications', label: 'Notifications', icon: 'mdi:bell-outline' },
     { id: 'pricingRule', label: 'Pricing Rule', icon: 'mdi:currency-usd' },
     { id: 'regions', label: 'Regions', icon: 'mdi:map-marker-outline' },
     { id: 'resourceCenter', label: 'Resource Center', icon: 'mdi:file-document-outline' },
     { id: 'royaltyReports', label: 'Royalty Reports', icon: 'mdi:format-list-bulleted' },
     { id: 'sms', label: 'SMS', icon: 'mdi:chat-outline' },
-    { id: 'forms', label: 'Forms', icon: 'mdi:cloud-arrow-up-outline' },
     { id: 'trayMinder', label: 'TrayMinder', icon: 'mdi:lightning-bolt-outline' },
     { id: 'userRoles', label: 'User Roles', icon: 'mdi:account-multiple-outline' },
     { id: 'users', label: 'Users', icon: 'mdi:badge-account' }
@@ -116,6 +118,7 @@ const SettingPage = () => {
     announcement: (<Announcement />),
     featuredProducts: (<FeatureProducts />),
     fusionAddress: (<FusionAddress />),
+    lmrFeedback: (<LMRFeedback />),
     notifications: (<Notifications />),
     pricingRule: (<PricingRule />),
     regions: (<Regions />),

@@ -16,7 +16,8 @@ import {
     DialogTitle,
     DialogContent,
     DialogActions,
-    MenuItem
+    MenuItem,
+    Menu
 } from '@mui/material'
 
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -109,25 +110,16 @@ const PricingRule = () => {
             sortable: false,
             renderCell: params => (
                 <Box sx={{ display: 'flex', gap: 2 }}>
-                    <IconButton
-                        onClick={() => handleEdit(params.row)}
-                        sx={{
-                            color: 'orange',
-                            '&:hover': { backgroundColor: 'rgba(255, 165, 0, 0.2)' }
-                        }}
+                    <Button
+                        aria-controls='simple-menu'
+                        aria-haspopup='true'
+                        onClick={(e) => handleClick(e, params.row)}
                     >
-                        <Icon icon='mdi:square-edit-outline' width={20} height={20} />
-                    </IconButton>
-                    <IconButton
-                        onClick={() => { }}
-                        sx={{
-                            color: 'red',
-                            '&:hover': { backgroundColor: 'rgba(255, 0, 0, 0.1)' }
-                        }}
-                    >
-                        <Icon icon='mdi:delete-outline' width={20} height={20} />
-                    </IconButton>
+                        <Icon icon='mdi:dots-vertical' width={20} height={20} />
+                    </Button>
+
                 </Box>
+
             )
         }
     ]
@@ -190,8 +182,20 @@ const PricingRule = () => {
     const [openAddRole, setOpenAddRole] = useState(false)
     const [editRow, setEditRow] = useState(null)
     const [selectedFile, setSelectedFile] = useState(null)
-    const [fileError, setFileError] = useState('')
-    console.log(searchText, "searchText")
+    const [anchorEl, setAnchorEl] = useState(null)
+    const [selectedRow, setSelectedRow] = useState(null)
+    const [openDeleteGroup, setOpenDeleteGroup] = useState(false)
+
+
+    const handleClick = (event, row) => {
+        event.stopPropagation()
+        setAnchorEl(event.currentTarget)
+        setSelectedRow(row)
+    }
+
+    const handleMenuClose = () => {
+        setAnchorEl(null)
+    }
 
     const handleAddRoleClickOpen = () => {
         reset()
@@ -255,6 +259,25 @@ const PricingRule = () => {
         }
     }
 
+    const handleClickDeleteOpen = () => {
+        setOpenDeleteGroup(true)
+    }
+
+    const handleClickDeleteClose = () => {
+        setOpenDeleteGroup(false)
+
+    }
+
+    const handleConfirmDelete = async () => {
+        const id = selectedRow?.groupID
+        if (!id) return
+
+        const res = await groups.deleteHospitalGroup(id)
+        if (res?.messageCode === 200) {
+            setOpenDeleteGroup(false)
+            handleClose()
+        }
+    }
 
 
     return (
@@ -338,45 +361,6 @@ const PricingRule = () => {
                         </Button>
                     </Box>
                     <Box className="cus-tabel-data">
-                        {/* <DataGrid
-                            autoHeight
-                            columns={columns}
-                            pageSizeOptions={[7, 10, 25, 50]}
-                            paginationModel={paginationModel}
-                            slots={{
-                                toolbar: QuickSearchToolbar,
-                                noRowsOverlay: () => (
-                                    <Box
-                                        sx={{
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            height: 150,
-                                            width: '100%',
-                                            color: 'text.secondary',
-                                            fontSize: '1rem'
-                                        }}
-                                    >
-                                        {searchText ? 'No matching data found' : 'No data available'}
-                                    </Box>
-                                )
-                            }}
-                            onPaginationModelChange={setPaginationModel}
-                            rows={filteredData.length ? filteredData : data}
-                            getRowId={row => row.groupID}
-                            localeText={{
-                                noRowsLabel: searchText ? 'No matching data found' : 'No data available',
-                            }}
-                            slotProps={{
-                                baseButton: { variant: 'outlined' },
-                                toolbar: {
-                                    value: searchText,
-                                    clearSearch: () => handleSearch(''),
-                                    onChange: event => handleSearch(event.target.value)
-                                }
-                            }}
-                        /> */}
-
                         <DataGrid
                             autoHeight
                             columns={columns}
@@ -391,12 +375,8 @@ const PricingRule = () => {
                                     <Box
                                         sx={{
                                             display: 'flex',
-                                            // alignItems: 'center',
                                             justifyContent: 'center',
-                                            // height: 150,
-                                            // width: '100%',
                                             color: 'text.secondary',
-                                            // fontSize: '1rem'
                                             padding: '5px'
                                         }}
                                     >
@@ -413,6 +393,29 @@ const PricingRule = () => {
                                 }
                             }}
                         />
+                        <Menu
+                            id='simple-menu'
+                            anchorEl={anchorEl}
+                            open={Boolean(anchorEl)}
+                            onClose={handleMenuClose}
+                        >
+                            <MenuItem
+                                onClick={() => {
+                                    handleEdit(selectedRow)
+                                    handleMenuClose()
+                                }}
+                            >
+                                View / Edit
+                            </MenuItem>
+                            <MenuItem
+                                onClick={() => {
+                                    handleClickDeleteOpen(selectedRow)
+                                    handleMenuClose()
+                                }}
+                            >
+                                Delete
+                            </MenuItem>
+                        </Menu>
 
                     </Box>
                 </CardContent >
@@ -491,6 +494,32 @@ const PricingRule = () => {
                     <Button variant='contained' color='warning' onClick={handleGroupSubmit(onSubmitEdit)}>Save</Button>
                 </DialogActions>
             </Dialog >
+
+
+            <Dialog
+                open={openDeleteGroup}
+                onClose={handleClickDeleteClose}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
+                    <Typography variant='h6' component='span' color="white">
+                        Delete Group
+                    </Typography>
+                    <CustomCloseButton aria-label='close' onClick={handleClickDeleteClose}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+                <DialogContent >
+                    <Typography>Are you sure to delete this group ?</Typography>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={handleClickDeleteClose} variant='outlined'>No</Button>
+                    <Button variant='contained' color='warning' onClick={handleConfirmDelete}>
+                        Yes
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </>
     )
 }

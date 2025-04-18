@@ -14,100 +14,106 @@ const createSalesOrder = () => {
 
     return (
         <div>
-            <Typography variant='h5' sx={{ mb: 4 }}>
-                Create Sales Order | New sales order to bill facility
-            </Typography>
 
-            <Box sx={{ display: 'flex', gap: 2, justifyContent: 'space-between', padding: 3, }}>
+            <Box className="general-header-title">
+                <Typography className="content-header-title" variant='h2' sx={{ pb: 3 }}>
+                    Create Sales Order <small>New sales order to bill facility</small>
+                </Typography>
+            </Box>
 
+
+            <Box className="create-order-data" sx={{ display: 'flex', gap: 7, justifyContent: 'space-between', padding: 3, }}>
                 <Card sx={{ flex: 1, padding: 2 }}>
                     <CardContent>
-                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <Typography variant='h5' >
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                            <Typography variant='h4' sx={{ pb: 3 }}>
                                 Select Facility
                             </Typography>
                             <Box onClick={handleOpenAddFacilityModal} sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
-                                <IconButton>
+                                <IconButton sx={{ padding: 0, marginRight: 1 }}>
                                     <Icon icon="mdi:plus-circle-outline"></Icon>
                                 </IconButton>
-                                <Typography variant='h6'>Add Facility</Typography>
+                                <Typography variant='div' sx={{ mb: 0 }}>Add Facility</Typography>
                             </Box>
                         </Box>
-                        <TextField
-                            fullWidth
-                            placeholder="Search by Part # or Description"
-                            variant="outlined"
-                            InputProps={{
-                                endAdornment: (
-                                    <InputAdornment position="end">
-                                        <IconButton>
-                                            <Icon icon="mdi:search"></Icon>
-                                        </IconButton>
-                                    </InputAdornment>
-                                ),
-                            }}
-                        />
+                        <Box className="fus-search-sec" sx={{ pb: 6 }}>
+                            <TextField
+                                className="fus-search-field"
+                                placeholder="Search by Part # or Description"
+                                variant="outlined"
+                                InputProps={{
+                                    endAdornment: (
+                                        <InputAdornment position="end">
+                                            <IconButton color='inherit'>
+                                                <Icon icon="mdi:search"></Icon>
+                                            </IconButton>
+                                        </InputAdornment>
+                                    ),
+                                }}
+                            />
+                        </Box>
 
 
-
-                        <Typography variant='h5' sx={{ mb: 4, mt: 4 }}>
+                        <Typography variant='h4' sx={{ pb: 3 }}>
                             Search & Add Items
                         </Typography>
-
-                        <TextField
-                            fullWidth
-                            placeholder="Search by Part # or Description"
-                            variant="outlined"
-                            InputProps={{
-                                endAdornment: (
-                                    <InputAdornment position="end">
-                                        <IconButton>
-                                            <Icon icon="mdi:search"></Icon>
-                                        </IconButton>
-                                    </InputAdornment>
-                                ),
-                            }}
-                        />
+                        <Box className="fus-search-sec" sx={{ pb: 6 }}>
+                            <TextField
+                                className="fus-search-field"
+                                placeholder="Search by Part # or Description"
+                                variant="outlined"
+                                InputProps={{
+                                    endAdornment: (
+                                        <InputAdornment position="end">
+                                            <IconButton color='inherit'>
+                                                <Icon icon="mdi:search"></Icon>
+                                            </IconButton>
+                                        </InputAdornment>
+                                    ),
+                                }}
+                            />
+                        </Box>
                     </CardContent>
                 </Card>
 
                 <Card sx={{ flex: 1.5, padding: 2 }}>
                     <CardContent>
-                        <Typography variant="h6" sx={{ mb: 2 }}>
+                        <Typography variant='h4' sx={{ pb: 3 }}>
                             Sales Order Items
                         </Typography>
                         <Box
+                            className="data-table"
                             sx={{
                                 display: 'flex',
                                 flexDirection: 'column',
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 bgcolor: 'background.paper',
-                                p: 2,
-                                borderRadius: 1,
+                                p: 1,
+                                mb: 8,
+                                borderRadius: 2,
                                 minHeight: 50,
                             }}
                         >
-                            <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                <Icon icon="mdi:alert-circle-outline" fontSize="small" />
+                            <Typography variant="body1" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                 Items haven't been added yet!
                             </Typography>
                         </Box>
 
                         <Divider />
-                        <Box sx={{ display: 'flex', gap: 2, mt: 2, justifyContent: 'space-between' }}>
+                        <Box className="price-detail-cart" sx={{ display: 'flex', gap: 2, mt: 2, justifyContent: 'space-between' }}>
 
-                            <Typography variant="h6" sx={{ mt: 2, fontWeight: 'bold' }}>
+                            <Typography variant="h5" sx={{ mt: 2, fontWeight: 'bold' }}>
                                 Subtotal
                             </Typography>
 
-                            <Typography variant="h6" sx={{ color: 'text.primary', fontWeight: 'bold' }}>
+                            <Typography variant="h5" sx={{ color: 'text.primary', fontWeight: 'bold' }}>
                                 $0.00
                             </Typography>
 
                         </Box>
 
-                        <Box sx={{ display: 'flex', gap: 2, mt: 2, justifyContent: 'space-between' }}>
+                        <Box className="full-width-btn" sx={{ display: 'flex', gap: 2, mt: 2, justifyContent: 'space-between' }}>
                             <Button variant="outlined" fullWidth startIcon={<Icon icon="mdi:backspace-outline" />} disabled>
                                 Clear Cart
                             </Button>

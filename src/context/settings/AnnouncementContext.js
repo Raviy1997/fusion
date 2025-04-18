@@ -65,7 +65,7 @@ const AnnouncementProvider = ({ children }) => {
             return response
         } catch (error) {
             console.error('Error updating announcement:', error)
-            toast.error(response.message)
+            toast.error(error.response?.data?.message)
 
             throw error
         }

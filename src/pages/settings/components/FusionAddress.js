@@ -28,7 +28,8 @@ const schema = yup.object().shape({
     state: yup.string().required('State is required'),
     zip: yup.string().required('Zip is required').matches(/^\d+$/, 'Zip must be a number'),
     country: yup.string().required('Country is required'),
-    fax: yup.string().required('Fax is required').matches(/^\d+$/, 'Fax must be a number')
+    fax: yup.string().required('Fax is required')
+        .matches(/^1\(\d{3}\)\d{3}-\d{4}$/, 'Fax must be in the format 1(xxx)xxx-xxxx')
 })
 
 const FusionAddress = (props) => {

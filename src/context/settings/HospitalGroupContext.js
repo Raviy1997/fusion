@@ -14,6 +14,7 @@ const defaultProvider = {
     createHospitalGroup: () => Promise.resolve(),
     updateHospitalGroup: () => Promise.resolve(),
     uploadPricingRule: () => Promise.resolve(),
+    deleteHospitalGroup: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -59,7 +60,7 @@ const HospitalGroupProvider = ({ children }) => {
             return response
         } catch (error) {
             setLoading(false)
-            toast.error(response.message)
+            toast.error(error.response?.data?.message)
             console.error('Error creating hospital group:', error)
             throw error
         }
@@ -87,7 +88,7 @@ const HospitalGroupProvider = ({ children }) => {
             console.error('Error updating hospital group:', error)
             setLoading(false)
 
-            toast.error(response.message)
+            toast.error(error.response?.data?.message)
 
             throw error
         }
@@ -116,10 +117,37 @@ const HospitalGroupProvider = ({ children }) => {
             console.error('Error uploading pricing rule:', error)
             setLoading(false)
 
-            toast.error(response.message)
+            toast.error(error.response?.data?.message)
             throw error
         }
     }
+
+    const deleteHospitalGroup = async (groupID) => {
+        setLoading(true)
+        try {
+            const form = new FormData()
+            form.append('groupID', groupID)
+
+            const response = await apiRequest({
+                url: settingsConfig.deleteHospitalGroup,
+                method: 'DELETE',
+                token,
+                data: form
+            })
+
+            toast.success(response.message)
+            fetchHospitalGroups()
+            return response
+        } catch (error) {
+            console.error('Error deleting hospital group:', error)
+            toast.error(error?.response?.data?.message || 'Failed to delete hospital group')
+            throw error
+        } finally {
+            setLoading(false)
+        }
+    }
+
+
 
     const values = {
         hospitalGroups,
@@ -128,6 +156,7 @@ const HospitalGroupProvider = ({ children }) => {
         createHospitalGroup,
         updateHospitalGroup,
         uploadPricingRule,
+        deleteHospitalGroup,
         setLoading
     }
 

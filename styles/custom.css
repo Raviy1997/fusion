@@ -66,10 +66,6 @@ body header .MuiToolbar-root {
   font-size: 14px;
 }
 
-.content-header-title {
-  padding-left: 14px;
-}
-
 .text-orange {
   color: #fdb615;
 }
@@ -117,6 +113,53 @@ body .primary {
   color: #fff;
   box-shadow: 0 8px 25px -8px #fdb615;
 }
+body .cus-secondary-redbtn button.MuiButton-outlined {
+  border: 1px solid #ea5455;
+  color: #ea5455;
+}
+
+body .cus-secondary-redbtn button.MuiButton-outlined:hover {
+  border: 1px solid #ea5455;
+  background: #ea5455;
+  box-shadow: 0 8px 25px -8px #ea5455;
+}
+
+body .cus-secondary-redbtn button.MuiButton-contained {
+  border: 1px solid #ea5455;
+  background: #ea5455;
+}
+body .cus-secondary-redbtn button.MuiButton-contained:hover {
+  border: 1px solid #ea5455;
+  color: #ea5455;
+}
+
+body button.cus-secondary-redclose {
+  color: red;
+}
+
+body .cus-secondary-greenbtn button.MuiButton-outlined {
+  border: 1px solid #1f9d57;
+  color: #1f9d57;
+}
+
+body .cus-secondary-greenbtn button.MuiButton-outlined:hover {
+  border: 1px solid #1f9d57;
+  background: #1f9d57;
+  box-shadow: 0 8px 25px -8px #1f9d57;
+}
+
+body .cus-secondary-greenbtn button.MuiButton-contained {
+  border: 1px solid #1f9d57;
+  background: #1f9d57;
+}
+body .cus-secondary-greenbtn button.MuiButton-contained:hover {
+  border: 1px solid #1f9d57;
+  color: #1f9d57;
+}
+
+body button.cus-secondary-greenclose {
+  color: #1f9d57;
+}
 
 #__next .MuiButton-containedPrimary svg path {
   fill: #fffbff;
@@ -155,10 +198,11 @@ body .btn-outline-warning:active {
   color: #ffffff;
 }
 body button.MuiButton-root {
-  padding: 10px 28px;
+  padding: 10px 22px;
   font-size: 14px;
   font-weight: 400;
   line-height: 1.5;
+  min-width: 80px;
 }
 
 body button.MuiButton-root svg.iconify {
@@ -184,6 +228,7 @@ body button.MuiButton-root .MuiListItemIcon-root {
 #__next .MuiButton-outlinedPrimary:hover svg {
   color: #fff;
 }
+
 #__next label,
 body .MuiFormLabel-root {
   font-size: 12.9px;
@@ -276,6 +321,14 @@ body #__next .layout-footer a.MuiTypography-body1:hover {
 }
 
 /***************************************************************Navitems***********************************************************/
+.user-pofile .user-name {
+  text-align: end;
+  min-width: 115px;
+}
+
+.user-pofile .user-name p {
+  line-height: 1;
+}
 
 body .MuiTypography-caption {
   font-size: 14.19px;
@@ -446,18 +499,38 @@ body .setting_sidebar .MuiTabs-scroller {
   position: relative;
   top: -4px;
   margin-right: 5px;
+  transition: 0.5s;
 }
 #__next .adminSetting .content-detached {
   padding-left: 60px;
   margin-top: 5px;
 }
-
-.sidebar-shop-list .MuiCollapse-root {
-  background-color: rgba(115, 103, 240, 0.04);
+.sidebar-shop-list li.MuiListItem-root {
+  padding-left: 35px;
+}
+body .sidebar-shop-list .MuiCollapse-root .MuiListItemButton-root:hover span.MuiTypography-root:before {
+  margin-right: 14px;
+  transition: 0.5s;
 }
 
-.sidebar-shop-list .MuiCollapse-root li.MuiListItem-root:hover {
-  background-color: rgba(115, 103, 240, 0.08);
+.sidebar-shop-list .MuiButtonBase-root.MuiListItemButton-root:hover,
+.sidebar-shop-list .MuiButtonBase-root.MuiListItemButton-root:focus {
+  background-color: rgb(41 79 99 / 5%);
+  color: #495d62;
+  border-color: rgb(41 79 99 / 5%);
+}
+
+.sidebar-shop-list span.MuiCheckbox-root {
+  position: absolute;
+  left: -10px;
+}
+
+.sidebar-shop-list .MuiCollapse-root .MuiBox-root {
+  padding-left: 0;
+}
+body .sidebar-shop-list .MuiCollapse-root .MuiListItemButton-root {
+  background: rgb(41 79 99 / 1%);
+  border-bottom-color: rgb(41 79 99 / 1%);
 }
 
 .sidebar-shop-list .MuiButtonBase-root:hover span.MuiTypography-root {
@@ -563,7 +636,6 @@ body .custom-file-label .Mui-focused {
 }
 
 .cus-tabel-data .MuiBox-root {
-  gap: 0;
   padding-left: 0;
   padding-right: 0;
 }
@@ -571,7 +643,7 @@ body .custom-file-label .Mui-focused {
 .cus-tabel-data .MuiTablePagination-select {
   display: flex;
   align-items: center;
-  justify-content: center;
+  font-size: 14px;
 }
 
 .cus-tabel-data .MuiTablePagination-selectLabel,
@@ -581,14 +653,112 @@ body .custom-file-label .Mui-focused {
   font-size: 14px;
   font-weight: 400;
 }
+body .MuiTablePagination-toolbar .MuiTablePagination-selectLabel,
+body .MuiTablePagination-toolbar .MuiInputBase-root,
+body .MuiTablePagination-toolbar .MuiTablePagination-displayedRows,
+body .MuiTablePagination-toolbar .MuiTablePagination-actions {
+  min-height: 40px;
+  vertical-align: middle;
+  display: inline-flex !important;
+  align-items: center;
+}
 
+body .MuiTablePagination-toolbar .MuiInputBase-root {
+  border: 1px solid #d9d9d9 !important;
+  line-height: normal;
+}
+.actions-btn button.MuiButtonBase-root {
+  padding: 0;
+  min-width: 30px;
+  min-height: 30px;
+  align-items: center;
+  justify-content: center;
+}
+
+body .actions-btn button.MuiButton-root svg.iconify {
+  margin: 0;
+}
+body .MuiButtonBase-root.MuiCheckbox-root {
+  padding: 4px;
+}
+.MuiFormGroup-root label.MuiFormControlLabel-root {
+  margin-left: -5px;
+}
 /***************************************************************Account settings***********************************************************/
 
 /***************************************************************MuiDialog***********************************************************/
 
+.addNote label {
+  text-overflow: unset;
+  min-width: 80px;
+  white-space: nowrap;
+  background-color: #ededed;
+  padding: 8px 10px;
+  height: 36px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0 !important;
+  line-height: 0 !important;
+}
+
+.addNote .MuiInputBase-root.MuiFilledInput-root,
+.addNote .MuiInputBase-root.MuiFilledInput-root:focus,
+.addNote .MuiInputBase-root.MuiFilledInput-root:focus-visible {
+  outline: 0;
+  border-radius: 0 !important;
+  border: 0;
+  box-shadow: 0 0 0 !important;
+}
+
+.addNote {
+  max-width: 380px;
+  width: 100%;
+  border-radius: 5px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+
+.addNote button.MuiButtonBase-root.MuiButton-root {
+  border-radius: 0;
+  height: 36px;
+  padding: 10px !important;
+  min-width: -moz-fit-content;
+  min-width: fit-content;
+  width: fit-content;
+  margin: 0;
+}
+
+.salesOrderNumber .MuiFormControl-root {
+  position: relative;
+}
+.salesOrderNumber .MuiInputBase-root.MuiFilledInput-root {
+  padding-left: 40px;
+}
+.salesOrderNumber .MuiFormControl-root label.MuiFormLabel-root {
+  position: absolute;
+  background-color: #ededed;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 5px 0 0 5px;
+  padding: 6px 6px;
+  min-width: 40px;
+  min-height: 40px;
+  font-size: 16px !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0;
+  font-weight: 500;
+}
 .MuiDialog-container .MuiTypography-body1 {
   margin: 10px 0;
   font-size: 16px;
+}
+.pdf-field a {
+  color: inherit;
+  text-decoration: none;
+  font-size: 14px;
 }
 
 body .MuiDialog-container .MuiButton-containedPrimary,
@@ -644,9 +814,7 @@ body .MuiDialog-container .MuiFormLabel-root {
 .MuiDialog-container #customized-dialog-title {
   border-radius: 12px 12px 0 0px;
 }
-.MuiDialogContent-root .MuiTypography-body2 {
-  font-size: 14px;
-}
+
 body .MuiDialogContent-root .MuiDataGrid-row:hover {
   background: transparent;
 }
@@ -654,12 +822,14 @@ body .MuiDialogContent-root .MuiDataGrid-row:hover {
 body .MuiAutocomplete-root {
   width: 100%;
 }
-
+bodt .MuiFormGroup-root label.MuiFormControlLabel-root {
+  margin-left: -5px;
+}
 .MuiFormControlLabel-root .MuiFormControlLabel-label {
   margin: 0;
   font-size: 14px;
-  line-height: normal;
-  padding: 2px;
+  padding: 3px 2px 0;
+  line-height: 1;
 }
 .forms-facility-tab .MuiButtonBase-root {
   min-height: 45px;
@@ -749,6 +919,9 @@ body #__next .general-tabel-header .MuiSelect-select {
 .MuiInputBase-input::placeholder {
   opacity: 0.5 !important;
 }
+body .product-grid-sec .sidebar-shop-list li.MuiListItem-root {
+  padding-left: 0px;
+}
 
 .fus-product-title {
   overflow: hidden;
@@ -796,7 +969,8 @@ body .poduct-action {
 }
 
 .sidebar-shop-list .MuiButtonBase-root.MuiListItemButton-root {
-  background: #fdb6150f;
+  background: transparent;
+  border-bottom: 1px solid #eee;
 }
 
 .sidebar-shop-list .MuiButtonBase-root.MuiListItemButton-root svg.iconify.iconify--tabler {
@@ -886,8 +1060,19 @@ body .inventory-product-list {
 }
 
 /*********************************************************reports-page***************************************************/
+.price-detail-cart .MuiTypography-root {
+  font-weight: 700 !important;
+  opacity: 0.6;
+}
+.data-table {
+  box-shadow: rgba(0, 0, 0, 0.05) 0 4px 20px 0;
+  cursor: pointer;
+  -webkit-transition: all 0.3s ease;
+  transition: all 0.3s ease;
+}
 
-body .reports-block .MuiFormLabel-root {
+body .reports-block .MuiFormLabel-root,
+body .reset-password .MuiFormLabel-root {
   font-size: 18px !important;
   margin-bottom: 8px;
 }
@@ -912,11 +1097,55 @@ body .reports-block .MuiBox-root {
 
 /*********************************************************reports-page***************************************************/
 
+/*********************************************************login-page***************************************************/
+
+body #__next .MuiTypography-root.display-4 {
+  font-size: 49px;
+  font-weight: 600;
+}
+
+.inner-content .col-6 {
+  max-width: 50%;
+  width: 50%;
+}
+
+.inner-content {
+  display: flex;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 25px 0 rgba(0, 0, 0, 0.1);
+  -webkit-transition: all 0.3s ease-in-out;
+  transition: all 0.3s ease-in-out;
+  overflow: hidden;
+}
+
+.info-account {
+  height: 100vh;
+  position: relative;
+  padding: 50px 10px;
+}
+/*********************************************************login-page***************************************************/
+
 @media (min-width: 0px) and (max-width: 567px) {
   .cus-tabel-data .MuiTablePagination-spacer {
     display: none;
   }
-
+  .cus-tabel-data .MuiFormControl-root .MuiInputBase-root {
+    width: 100%;
+  }
+  body .MuiGrid-root.reports-block .MuiBox-root {
+    padding: 10px;
+  }
+  .user-pofile .user-name {
+    display: none;
+  }
+  .inner-content .col-6 {
+    width: 100%;
+    max-width: 100%;
+  }
   .cus-tabel-data .MuiTablePagination-toolbar {
     justify-content: center;
   }
@@ -958,10 +1187,6 @@ body .reports-block .MuiBox-root {
     clear: both;
   }
 
-  body .MuiDialogActions-root {
-    align-items: center;
-    justify-content: center;
-  }
   body .MuiDataGrid-footerContainer {
     display: block;
   }
@@ -987,15 +1212,38 @@ body .reports-block .MuiBox-root {
   }
   .general-title .group-btn {
     align-items: flex-start;
+    width: 100%;
   }
   body .fo-announcement-text {
     display: none;
   }
+  .create-order-data {
+    flex-direction: column;
+  }
+  body .full-width-btn {
+    flex-direction: column;
+  }
+
+  body .full-width-btn button.MuiButtonBase-root {
+    width: 100%;
+  }
+  .fus-search-sec .fus-search-field {
+    width: 100%;
+    min-width: 100%;
+  }
 }
 
 @media (min-width: 0px) and (max-width: 991px) {
+  body .MuiTablePagination-toolbar .MuiTablePagination-selectLabel {
+    display: none !important;
+  }
+
   #__next .adminSetting .content-detached {
     padding-left: 20px;
+  }
+  body button.MuiButton-root {
+    padding: 10px 15px !important;
+    font-size: 12px !important;
   }
 
   header.layout-navbar .full-screen-icon {
@@ -1004,13 +1252,42 @@ body .reports-block .MuiBox-root {
   body .poduct-action button.MuiButtonBase-root {
     font-size: 10px;
   }
+  body .mob-hidden {
+    display: none;
+  }
+
+  body .inventory-product-list {
+    flex-direction: column;
+    display: flex !important;
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .inventory-product-list .item-content {
+    text-align: center;
+  }
+
+  .incremen-decrement-block {
+    margin: auto;
+    left: 0;
+  }
+}
+@media (min-width: 568px) and (max-width: 767px) {
+  body .inner-content {
+    position: static;
+    transform: none;
+  }
+  .info-account {
+    overflow-x: scroll;
+  }
 }
 
 @media (min-width: 568px) and (max-width: 991px) {
   .product-grid-sec .sidebar-left {
     position: absolute;
     width: 230px;
-    top: 0;
+    top: 8px;
   }
 
   .product-grid-sec .product-grid-block {
@@ -1044,7 +1321,7 @@ body .reports-block .MuiBox-root {
   .product-grid-sec .sidebar-left {
     position: absolute;
     width: 300px;
-    top: 0;
+    top: 8px;
   }
 
   .product-grid-sec .product-grid-block {

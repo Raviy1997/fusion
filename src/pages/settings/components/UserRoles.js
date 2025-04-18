@@ -1255,7 +1255,7 @@ const UserRoles = () => {
                     </CustomCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography>
+                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>
                         Are you sure to delete this role?
                     </Typography>
 

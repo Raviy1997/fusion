@@ -1,5 +1,5 @@
 import React, { useState, forwardRef } from 'react'
-import { Box, Button, Card, Checkbox, FormControlLabel, FormGroup, MenuItem, Typography } from '@mui/material'
+import { Box, Button, Card, Checkbox, Grid, FormControlLabel, FormGroup, MenuItem, Typography } from '@mui/material'
 import Head from 'next/head'
 import CustomTextField from 'src/@core/components/mui/text-field'
 import format from 'date-fns/format'
@@ -88,120 +88,117 @@ const salesCommissionSummary = () => {
                     content={`Sales Commission Summary - Fusion Orthopedics`}
                 />
             </Head>
-            <Typography sx={{ mb: 5 }}>
-                Sales Commission Summary | Generate summary below
-            </Typography>
+            <Box className="general-header-title">
+                <Typography className="content-header-title" variant='h2' sx={{ pb: 2 }}>
+                    Sales Commission Summary <small>Generate summary below</small>
+                </Typography>
+            </Box>
 
-            <Box
-                sx={{
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center'
-                }}
-            >
 
-                <Card sx={{ padding: 5, display: 'flex', }}>
-                    <Box display="flex" flexDirection="column" >
-                        <CustomTextField
-                            select
-                            fullWidth
-                            label="Distributor"
-                            id='select-multiple-default'
-                            SelectProps={{ MenuProps, multiple: true, value: personName, onChange: e => handleChange(e) }}
-                            sx={{ mb: 3 }}
-                        >
-                            <MenuItem value="choose">
-                                Choose...
-                            </MenuItem>
-                            {names.map(name => (
-                                <MenuItem key={name} value={name}>
-                                    {name}
+            <Grid className="reports-block" container spacing={1}>
+                <Grid item xs={12} sm={8} md={8} lg={6} sx={{ margin: '0 auto' }}>
+                    <Card sx={{ padding: 5 }}>
+                        <Box display="flex" flexDirection="column" >
+                            <CustomTextField
+                                select
+                                fullWidth
+                                label="Distributor"
+                                id='select-multiple-default'
+                                SelectProps={{ MenuProps, multiple: true, value: personName, onChange: e => handleChange(e) }}
+                                sx={{ mb: 6 }}
+                            >
+                                <MenuItem value="choose">
+                                    Choose...
                                 </MenuItem>
-                            ))}
-                        </CustomTextField>
+                                {names.map(name => (
+                                    <MenuItem key={name} value={name}>
+                                        {name}
+                                    </MenuItem>
+                                ))}
+                            </CustomTextField>
 
-                        <CustomTextField
-                            select
-                            fullWidth
-                            label="Salesperson"
-                            id='select-multiple-default'
-                            SelectProps={{ MenuProps, multiple: true, value: personName, onChange: e => handleChange(e) }}
-                            sx={{ mb: 3 }}
-                        >
-                            <MenuItem value="choose">
-                                Choose...
-                            </MenuItem>
-                            {names.map(name => (
-                                <MenuItem key={name} value={name}>
-                                    {name}
+                            <CustomTextField
+                                select
+                                fullWidth
+                                label="Salesperson"
+                                id='select-multiple-default'
+                                SelectProps={{ MenuProps, multiple: true, value: personName, onChange: e => handleChange(e) }}
+                                sx={{ mb: 6 }}
+                            >
+                                <MenuItem value="choose">
+                                    Choose...
                                 </MenuItem>
-                            ))}
-                        </CustomTextField>
+                                {names.map(name => (
+                                    <MenuItem key={name} value={name}>
+                                        {name}
+                                    </MenuItem>
+                                ))}
+                            </CustomTextField>
 
-                        <CustomTextField
-                            select
-                            fullWidth
-                            label="Facility"
-                            id='select-multiple-default'
-                            SelectProps={{ MenuProps, multiple: true, value: personName, onChange: e => handleChange(e) }}
-                            sx={{ mb: 3 }}
-                        >
-                            <MenuItem value="choose">
-                                Choose...
-                            </MenuItem>
-                            {names.map(name => (
-                                <MenuItem key={name} value={name}>
-                                    {name}
+                            <CustomTextField
+                                select
+                                fullWidth
+                                label="Facility"
+                                id='select-multiple-default'
+                                SelectProps={{ MenuProps, multiple: true, value: personName, onChange: e => handleChange(e) }}
+                                sx={{ mb: 6 }}
+                            >
+                                <MenuItem value="choose">
+                                    Choose...
                                 </MenuItem>
-                            ))}
-                        </CustomTextField>
+                                {names.map(name => (
+                                    <MenuItem key={name} value={name}>
+                                        {name}
+                                    </MenuItem>
+                                ))}
+                            </CustomTextField>
 
-                        <CustomTextField
-                            select
-                            fullWidth
-                            label="Physician"
-                            id='select-multiple-default'
-                            SelectProps={{ MenuProps, multiple: true, value: personName, onChange: e => handleChange(e) }}
-                            sx={{ mb: 3 }}
-                        >
-                            <MenuItem value="choose">
-                                Choose...
-                            </MenuItem>
-                            {names.map(name => (
-                                <MenuItem key={name} value={name}>
-                                    {name}
+                            <CustomTextField
+                                select
+                                fullWidth
+                                label="Physician"
+                                id='select-multiple-default'
+                                SelectProps={{ MenuProps, multiple: true, value: personName, onChange: e => handleChange(e) }}
+                                sx={{ mb: 6 }}
+                            >
+                                <MenuItem value="choose">
+                                    Choose...
                                 </MenuItem>
-                            ))}
-                        </CustomTextField>
+                                {names.map(name => (
+                                    <MenuItem key={name} value={name}>
+                                        {name}
+                                    </MenuItem>
+                                ))}
+                            </CustomTextField>
 
-                        <DatePicker
-                            selectsRange
-                            fullWidth
-                            monthsShown={2}
-                            endDate={endDateRange}
-                            selected={startDateRange}
-                            startDate={startDateRange}
-                            shouldCloseOnSelect={false}
-                            id='date-range-picker-months'
-                            onChange={handleOnChangeRange}
-                            customInput={<CustomInput label='Date Range' end={endDateRange} start={startDateRange} />}
-                        />
-
-                        <FormGroup>
-                            <FormControlLabel
-                                label='Hide line items'
-                                control={
-                                    <Checkbox
-                                        name='Hide line items'
-                                        sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
-                                    />
-                                }
+                            <DatePicker
+                                selectsRange
+                                fullWidth
+                                monthsShown={2}
+                                endDate={endDateRange}
+                                selected={startDateRange}
+                                startDate={startDateRange}
+                                shouldCloseOnSelect={false}
+                                id='date-range-picker-months'
+                                onChange={handleOnChangeRange}
+                                customInput={<CustomInput label='Date Range' end={endDateRange} start={startDateRange} />}
                             />
-                        </FormGroup>
-                        <Button variant="contained" color="primary" sx={{ mt: 3 }}>Run Report</Button>
-                    </Box>
-                </Card>
-            </Box >
+
+                            <FormGroup sx={{ mt: 3 }}>
+                                <FormControlLabel
+                                    label='Hide line items'
+                                    control={
+                                        <Checkbox
+                                            name='Hide line items'
+                                            sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
+                                        />
+                                    }
+                                />
+                            </FormGroup>
+                            <Button variant="contained" color="primary" sx={{ mt: 3 }}>Run Report</Button>
+                        </Box>
+                    </Card>
+                </Grid></Grid>
 
         </div >
     )

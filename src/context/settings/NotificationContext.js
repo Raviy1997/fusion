@@ -66,8 +66,7 @@ const NotificationProvider = ({ children }) => {
             return response
         } catch (error) {
             console.error('Error saving Notification:', error)
-            toast.error(response.message)
-
+            toast.error(error.response?.data?.message)
             throw error
         } finally {
             setLoading(false)

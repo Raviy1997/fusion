@@ -1,11 +1,8 @@
 // ** React Imports
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // ** MUI Imports
-import TabPanel from '@mui/lab/TabPanel'
-import TabContext from '@mui/lab/TabContext'
 import { styled } from '@mui/material/styles'
-import MuiTabList from '@mui/lab/TabList'
 import {
     Box,
     Button,
@@ -17,18 +14,15 @@ import {
     DialogTitle,
     DialogContent,
     DialogActions,
-    MenuItem
+    MenuItem,
+    Menu
 } from '@mui/material'
 
-import * as source from 'src/views/forms/form-elements/autocomplete/AutocompleteSourceCode'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
-import { top100Films } from 'src/@fake-db/autocomplete'
 import CustomTextField from 'src/@core/components/mui/text-field'
 // ** Iconify Import
 import { Icon } from '@iconify/react'
 import { DataGrid } from '@mui/x-data-grid'
-import { rows } from 'src/@fake-db/table/static-data'
-import CustomChip from 'src/@core/components/mui/chip'
 import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
 
 import * as yup from 'yup'
@@ -58,33 +52,33 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
 const ITEM_HEIGHT = 48
 const ITEM_PADDING_TOP = 8
 
-const MenuProps = {
-    PaperProps: {
-        style: {
-            width: 250,
-            maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP
-        }
-    }
-}
-
-const names = [
-    'Oliver Hansen',
-    'Van Henry',
-    'April Tucker',
-    'Ralph Hubbard',
-    'Omar Alexander',
-    'Carlos Abbott',
-    'Miriam Wagner',
-    'Bradley Wilkerson',
-    'Virginia Andrews',
-    'Kelly Snyder'
-]
 
 const schema = yup.object().shape({
     name: yup.string().required('Name is required'),
-    portalLink: yup.string().url('Enter a valid URL').required('Training portal link is required'),
-    distributors: yup.array().min(1, 'Please select at least one distributor'),
+    portalLink: yup
+        .string()
+        .url('Enter a valid URL')
+        .required('Training portal link is required'),
+    distributors: yup
+        .array()
+        .of(
+            yup.object({
+                LocationGroupID: yup.string().required(),
+                LocationGroupName: yup.string().required()
+            })
+        )
+        .test('valid-distributors', 'Please select at least one distributor', function (value) {
+            if (!Array.isArray(value) || value.length === 0) return false;
+
+            if (value.length === 1 && value[0].LocationGroupID === "0") {
+                return true;
+            }
+
+            const filtered = value.filter(opt => opt.LocationGroupID !== "0");
+            return filtered.length > 0;
+        })
 })
+
 
 
 const Regions = () => {
@@ -92,40 +86,37 @@ const Regions = () => {
         {
             flex: 0.275,
             minWidth: 290,
-            field: 'full_name',
+            field: 'region_name',
             headerName: 'Region Name',
             renderCell: params => {
-                const { row } = params
+                const { region_name } = params.row;
 
                 return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.full_name}
-                            </Typography>
-                            <Typography noWrap variant='caption'>
-                                {row.email}
-                            </Typography>
-                        </Box>
+                    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                        <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                            {region_name}
+                        </Typography>
                     </Box>
-                )
+                );
             }
         },
         {
-            flex: 0.2,
-            type: 'date',
-            minWidth: 120,
-            headerName: 'Training Protal URL',
-            field: 'start_date',
-            valueGetter: params => new Date(params.value),
+            flex: 0.4,
+            minWidth: 250,
+            headerName: 'Training Portal URL',
+            field: 'training_portal_url',
             renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.start_date}
+                <Typography
+                    variant='body2'
+                    component="a"
+                    href={params.row.training_portal_url}
+                    target="_blank"
+                    sx={{ color: 'primary.main', textDecoration: 'underline' }}
+                >
+                    {params.row.training_portal_url}
                 </Typography>
             )
         },
-
         {
             flex: 0.125,
             field: 'actions',
@@ -133,45 +124,52 @@ const Regions = () => {
             headerName: 'Actions',
             sortable: false,
             renderCell: params => (
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-                    <IconButton
-                        onClick={handleClickOpen}
-                        sx={{
-                            color: 'orange',
-                            '&:hover': {
-                                backgroundColor: 'rgba(255, 165, 0, 0.2)',
-                            },
-                        }}
+                <Box className="actions-btn" sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+                    <Button
+                        aria-controls='simple-menu'
+                        aria-haspopup='true'
+                        onClick={(e) => handleClick(e, params.row)}
                     >
-                        <Icon icon='mdi:square-edit-outline' width={20} height={20} />
-                    </IconButton>
-                    <IconButton onClick={handleClickDeleteOpen} sx={{
-                        color: 'red', '&:hover': {
-                            backgroundColor: 'rgba(255, 0, 0, 0.1)',
-                        },
-                    }}>
-                        <Icon icon='mdi:delete-outline' width={20} height={20} />
-                    </IconButton>
-                </Box >
+                        <Icon icon='mdi:dots-vertical' width={20} height={20} />
+                    </Button>
+                </Box>
             )
-        },
+        }
+    ];
 
-    ]
 
     const groupData = locationGroup()
     const regionList = regions()
+    const { setLoading } = useSpinner()
 
-    const [data] = useState(rows)
+
+    useEffect(() => {
+        groupData.fetchTrayMinders()
+        regionList.fetchRegions()
+    }, [])
+    console.log(groupData.loading, regionList.loading)
+
+    useEffect(() => {
+        setLoading(groupData.loading || regionList.loading);
+    }, [groupData.loading, regionList.loading, setLoading]);
+
+
+
     const [searchText, setSearchText] = useState('')
     const [filteredData, setFilteredData] = useState([])
-    const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 7 })
-    const [open, setOpen] = useState(false)
+    const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
+    const [openEdit, setOpenEdit] = useState(false)
     const [openAddRole, setOpenAddRole] = useState(false)
     const [openDeleteRegion, setOpenDeleteRegion] = useState(false)
     const [openExportAllRegions, setOpenExportAllRegions] = useState(false)
+    const [anchorEl, setAnchorEl] = useState(null)
+    const [selectedRow, setSelectedRow] = useState(null)
 
-    const handleClickOpen = () => setOpen(true)
-    const handleClose = () => setOpen(false)
+
+    const handleEditClose = () => {
+        reset()
+        setOpenEdit(false)
+    }
 
     const handleClickDeleteOpen = () => setOpenDeleteRegion(true)
     const handleClickDeleteClose = () => setOpenDeleteRegion(false)
@@ -180,10 +178,29 @@ const Regions = () => {
     const handleClickExportOpen = () => setOpenExportAllRegions(true)
     const handleClickExportClose = () => setOpenExportAllRegions(false)
 
-    const defaultDistributor = {
-        locationGroup: 'All distributors, select one from the list',
-        value: 'all',
+
+    const handleClick = (event, row) => {
+        event.stopPropagation()
+        setAnchorEl(event.currentTarget)
+        setSelectedRow(row)
     }
+
+    const handleMenuClose = () => {
+        setAnchorEl(null)
+    }
+
+
+    const locationGroupsData = groupData?.trayMinders?.location_groups || [];
+    const regionsData = regionList?.trayMinders?.data || [];
+
+    const defaultOption = {
+        LocationGroupID: "0",
+        LocationGroupName: "All distributors, select one from the list",
+        isDefault: true,
+    };
+
+    const updatedLocationGroupsData = [defaultOption, ...locationGroupsData];
+
 
     const {
         control,
@@ -197,35 +214,106 @@ const Regions = () => {
         defaultValues: {
             name: '',
             portalLink: '',
-            distributors: [defaultDistributor]
+            distributors: [defaultOption]
         }
     })
 
-    const onSubmit = (data) => {
-        console.log('Form Data:', data)
+    const onSubmit = async (data) => {
+        let selectedDistributors = data.distributors;
+
+        const isOnlyDefaultSelected =
+            selectedDistributors.length === 1 &&
+            selectedDistributors[0]?.LocationGroupID === "0";
+
+        if (isOnlyDefaultSelected) {
+            selectedDistributors = locationGroupsData;
+        }
+
         const formattedData = {
             region_name: data.name,
             tp_link: data.portalLink,
-            distributor_lg_name_lg_id: data.distributors
+            distributor_lg_name_lg_id: selectedDistributors
         }
-        regionList.addRegion(formattedData)
 
-        reset()
-        handleCloseAddRole()
+        const res = await regionList.addRegion(formattedData)
+        if (res.messageCode === 200) {
+            reset()
+            handleCloseAddRole()
+            regionList.fetchRegions()
+        }
     }
 
-    useEffect(() => {
-        groupData.fetchTrayMinders()
-    }, [])
+
+
+    const handleEdit = (row) => {
+        const distributorIDs = row.distributors.map(id => id.toString())
+
+        const matchedDistributors = updatedLocationGroupsData.filter(opt =>
+            distributorIDs.includes(opt.LocationGroupID.toString())
+        )
+        setValue('name', row.region_name)
+        setValue('portalLink', row.training_portal_url)
+        setValue('distributors', matchedDistributors.length > 0 ? matchedDistributors : [defaultOption])
+
+        setOpenEdit(true)
+    }
+
+    const handleEditRegionSubmit = async (data) => {
+        let selectedDistributors = data.distributors;
+
+        const isOnlyDefaultSelected =
+            selectedDistributors.length === 1 &&
+            selectedDistributors[0]?.LocationGroupID === "0";
+
+        if (isOnlyDefaultSelected) {
+            selectedDistributors = locationGroupsData;
+        }
+
+        const formattedData = {
+            region_id: selectedRow?.regionID,
+            region_name: data.name,
+            tp_link: data.portalLink,
+            distributor_lg_name_lg_id: selectedDistributors
+        }
+        console.log(formattedData)
+        const res = await regionList.updateRegion(formattedData)
+        if (res.messageCode === 200) {
+            reset()
+            handleEditClose()
+            regionList.fetchRegions()
+        }
+    }
+
+
+    const handleDeleteRegionSubmit = async (e) => {
+        e.preventDefault()
+
+        if (selectedRow?.regionID) {
+            const res = await regionList.deleteRegion(selectedRow.regionID)
+            if (res.messageCode === 200) {
+                handleClickDeleteClose()
+                setSelectedRow(null)
+                regionList.fetchRegions()
+            }
+        }
+    }
+
+
 
     const handleAddRoleClickOpen = () => setOpenAddRole(true)
     const handleCloseAddRole = () => setOpenAddRole(false)
 
-    const handleSearch = value => {
+    const handleSearch = (value) => {
         setSearchText(value)
-        const filtered = data.filter(row =>
-            row.group_name.toLowerCase().includes(value.toLowerCase())
-        )
+        const trimmedValue = value.trim().toLowerCase()
+
+        const filtered = regionsData.filter(row => {
+            return (
+                row.region_name?.toLowerCase().includes(trimmedValue) ||
+                row.training_portal_url?.toLowerCase().includes(trimmedValue) ||
+                row.regionID?.toString().includes(trimmedValue)
+            )
+        })
         setFilteredData(filtered)
     }
 
@@ -258,25 +346,59 @@ const Regions = () => {
                         </Typography>
                     </Box>
                     <Box className="cus-tabel-data">
+
                         <DataGrid
                             autoHeight
                             columns={columns}
-                            pageSizeOptions={[7, 10, 25, 50]}
+                            rows={searchText ? filteredData : regionsData}
+                            getRowId={(row) => row.regionID}
+                            pageSizeOptions={[10, 25, 50]}
                             paginationModel={paginationModel}
-                            slots={{ toolbar: QuickSearchToolbar }}
                             onPaginationModelChange={setPaginationModel}
-                            rows={filteredData.length ? filteredData : data}
+                            slots={{
+                                toolbar: QuickSearchToolbar,
+                                noRowsOverlay: () => (
+                                    <Box
+                                        sx={{
+                                            display: 'flex',
+                                            justifyContent: 'center',
+                                            color: 'text.secondary',
+                                            padding: '5px'
+                                        }}
+                                    >
+                                        {searchText ? <Typography className='no-data-table'>No data available</Typography> : <Typography className='no-data-table'>No data available</Typography>}
+                                    </Box>
+                                )
+                            }}
                             slotProps={{
-                                baseButton: {
-                                    variant: 'outlined'
-                                },
+                                baseButton: { variant: 'outlined' },
                                 toolbar: {
                                     value: searchText,
                                     clearSearch: () => handleSearch(''),
-                                    onChange: event => handleSearch(event.target.value)
+                                    onChange: (event) => handleSearch(event.target.value)
                                 }
                             }}
                         />
+
+                        <Menu
+                            id='simple-menu'
+                            anchorEl={anchorEl}
+                            open={Boolean(anchorEl)}
+                            onClose={handleMenuClose}
+                        >
+                            <MenuItem onClick={() => {
+                                handleEdit(selectedRow)
+                                handleMenuClose()
+                            }}>
+                                View / Edit
+                            </MenuItem>
+                            <MenuItem onClick={() => {
+                                handleClickDeleteOpen()
+                                handleMenuClose()
+                            }}>
+                                Delete
+                            </MenuItem>
+                        </Menu>
                     </Box>
                 </CardContent>
             </Card>
@@ -297,7 +419,8 @@ const Regions = () => {
                 </DialogTitle>
 
                 <form onSubmit={handleSubmit(onSubmit)} noValidate>
-                    <DialogContent >
+                    <DialogContent>
+
                         <CustomTextField
                             fullWidth
                             label='Name'
@@ -316,59 +439,37 @@ const Regions = () => {
                             sx={{ mb: 4 }}
                         />
 
-                        {/* <Controller
-                            name='distributors'
-                            control={control}
-                            render={({ field }) => (
-                                <CustomAutocomplete
-                                    multiple
-                                    sx={{ width: '100%', mb: 4 }}
-                                    options={top100Films}
-                                    filterSelectedOptions
-                                    getOptionLabel={option => option.title || ''}
-                                    value={field.value}
-                                    onChange={(_, newValue) => field.onChange(newValue)}
-                                    renderInput={params => (
-                                        <CustomTextField
-                                            {...params}
-                                            // placeholder='Select from the list...'
-                                            error={!!errors.distributors}
-                                            helperText={errors.distributors?.message}
-                                        />
-                                    )}
-                                />
-                            )}
-                        /> */}
-
                         <Controller
-                            name='distributors'
+                            name="distributors"
                             control={control}
                             render={({ field }) => {
-                                const optionsWithDefault = useMemo(() => {
-                                    return [defaultDistributor, ...top100Films]
-                                }, [top100Films])
+                                const defaultOption = updatedLocationGroupsData.find(opt => opt.isDefault);
 
-                                const handleChange = (_, newValue) => {
-                                    const selectedDefault = newValue?.some(opt => opt?.isDefault)
+                                const handleChange = (_, newValue = []) => {
+                                    const justSelected = newValue.at(-1);
 
-                                    if (selectedDefault) {
-                                        field.onChange([defaultDistributor])
-                                    } else {
-                                        const filtered = newValue?.filter(opt => !opt?.isDefault) || []
-                                        field.onChange(filtered)
+                                    if (justSelected?.isDefault) {
+                                        field.onChange([defaultOption]);
+                                        return;
                                     }
-                                }
+
+                                    const filtered = newValue.filter(opt => !opt?.isDefault);
+                                    field.onChange(filtered);
+                                };
+
+                                const value = field.value || [];
 
                                 return (
                                     <CustomAutocomplete
                                         multiple
+                                        options={updatedLocationGroupsData}
+                                        filterSelectedOptions={false}
                                         sx={{ width: '100%', mb: 4 }}
-                                        options={optionsWithDefault}
-                                        filterSelectedOptions
-                                        getOptionLabel={option => option.locationGroup || option.title || ''}
-                                        value={field.value}
+                                        getOptionLabel={(option) => option?.LocationGroupName || option.label || ''}
+                                        value={value}
                                         onChange={handleChange}
-                                        renderInput={params => (
+                                        isOptionEqualToValue={(option, value) => option.LocationGroupID === value.LocationGroupID}
+                                        renderInput={(params) => (
                                             <CustomTextField
                                                 {...params}
                                                 label="Distributors"
@@ -377,7 +478,7 @@ const Regions = () => {
                                             />
                                         )}
                                     />
-                                )
+                                );
                             }}
                         />
                     </DialogContent>
@@ -391,8 +492,8 @@ const Regions = () => {
 
 
             <Dialog
-                open={open}
-                onClose={handleClose}
+                open={openEdit}
+                onClose={handleEditClose}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
             >
@@ -400,11 +501,12 @@ const Regions = () => {
                     <Typography variant='h6' component='span' color="white">
                         Edit Region
                     </Typography>
-                    <CustomCloseButton aria-label='close' onClick={handleClose}>
+                    <CustomCloseButton aria-label='close' onClick={handleEditClose}>
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
-                <form onSubmit={handleSubmit(onSubmit)} noValidate>
+
+                <form onSubmit={handleSubmit(handleEditRegionSubmit)} noValidate>
                     <DialogContent >
                         <CustomTextField
                             fullWidth
@@ -425,34 +527,36 @@ const Regions = () => {
                         />
 
                         <Controller
-                            name='distributors'
+                            name="distributors"
                             control={control}
                             render={({ field }) => {
-                                const optionsWithDefault = useMemo(() => {
-                                    return [defaultDistributor, ...top100Films]
-                                }, [top100Films])
+                                const defaultOption = updatedLocationGroupsData.find(opt => opt.isDefault);
 
-                                const handleChange = (_, newValue) => {
-                                    const selectedDefault = newValue?.some(opt => opt?.isDefault)
+                                const handleChange = (_, newValue = []) => {
+                                    const justSelected = newValue.at(-1);
 
-                                    if (selectedDefault) {
-                                        field.onChange([defaultDistributor])
-                                    } else {
-                                        const filtered = newValue?.filter(opt => !opt?.isDefault) || []
-                                        field.onChange(filtered)
+                                    if (justSelected?.isDefault) {
+                                        field.onChange([defaultOption]);
+                                        return;
                                     }
-                                }
+
+                                    const filtered = newValue.filter(opt => !opt?.isDefault);
+                                    field.onChange(filtered);
+                                };
+
+                                const value = field.value || [];
 
                                 return (
                                     <CustomAutocomplete
                                         multiple
+                                        options={updatedLocationGroupsData}
+                                        filterSelectedOptions={false}
                                         sx={{ width: '100%', mb: 4 }}
-                                        options={optionsWithDefault}
-                                        filterSelectedOptions
-                                        getOptionLabel={option => option.locationGroup || option.title || ''}
-                                        value={field.value}
+                                        getOptionLabel={(option) => option?.LocationGroupName || option.label || ''}
+                                        value={value}
                                         onChange={handleChange}
-                                        renderInput={params => (
+                                        isOptionEqualToValue={(option, value) => option.LocationGroupID === value.LocationGroupID}
+                                        renderInput={(params) => (
                                             <CustomTextField
                                                 {...params}
                                                 label="Distributors"
@@ -461,13 +565,13 @@ const Regions = () => {
                                             />
                                         )}
                                     />
-                                )
+                                );
                             }}
                         />
                     </DialogContent>
 
                     <DialogActions >
-                        <Button onClick={handleCloseAddRole} variant='outlined'>Close</Button>
+                        <Button onClick={handleEditClose} variant='outlined'>Close</Button>
                         <Button variant='contained' color='warning' type='submit'>Save</Button>
                     </DialogActions >
                 </form>
@@ -489,7 +593,7 @@ const Regions = () => {
                     </CustomCloseButton>
                 </DialogTitle>
 
-                <form onSubmit={handleSubmit(onSubmit)} noValidate>
+                <form onSubmit={handleDeleteRegionSubmit} noValidate>
                     <DialogContent >
                         <Typography>Are you sure to delete this region ?</Typography>
                     </DialogContent>

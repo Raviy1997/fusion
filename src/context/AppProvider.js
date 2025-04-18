@@ -11,6 +11,10 @@ import { SpinnerProvider } from './SpinnerContext'
 import { RoyaltyReportProvider } from './settings/RoyaltyReportContext'
 import { TrayMinderProvider } from './trayMinder/TrayMinderContext'
 import { RegionProvider } from './settings/RegionContext'
+import { ResourceCenterProvider } from './settings/ResourceCenterContext'
+import { SmsProvider } from './settings/SmsContext'
+import { FormsProvider } from './settings/FormsContext'
+import { LMRFeedbackProvider } from './settings/LMRFeedbackContext'
 
 const AppProvider = ({ children }) => {
     return (
@@ -24,7 +28,15 @@ const AppProvider = ({ children }) => {
                                     <RoyaltyReportProvider>
                                         <TrayMinderProvider>
                                             <RegionProvider>
-                                                {children}
+                                                <ResourceCenterProvider>
+                                                    <SmsProvider>
+                                                        <FormsProvider>
+                                                            <LMRFeedbackProvider>
+                                                                {children}
+                                                            </LMRFeedbackProvider>
+                                                        </FormsProvider>
+                                                    </SmsProvider>
+                                                </ResourceCenterProvider>
                                             </RegionProvider>
                                         </TrayMinderProvider>
                                     </RoyaltyReportProvider>

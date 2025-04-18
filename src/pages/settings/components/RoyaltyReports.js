@@ -91,7 +91,7 @@ const RoyaltyReports = () => {
                                                 className="custom-file-label"
                                                 type="file"
                                                 error={!!pricingErrors.file}
-                                                helperText={pricingErrors.file?.message || 'Upload Current XLSX File'}
+                                                helperText={pricingErrors.file?.message}
                                                 InputLabelProps={{
                                                     shrink: true,
                                                 }}

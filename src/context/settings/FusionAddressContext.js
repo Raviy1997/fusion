@@ -65,7 +65,7 @@ const FusionAddressProvider = ({ children }) => {
         } catch (error) {
             console.error('Error updating Fusion Address:', error)
             setLoading(false)
-            toast.error(response.message)
+            toast.error(error.response?.data?.message)
             throw error
         }
     }

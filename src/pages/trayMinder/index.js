@@ -1,12 +1,12 @@
 import React, { useState } from 'react'
-import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, ListItemText, Tooltip, Dialog, DialogTitle, DialogContent, Divider, DialogActions, Grid, TextField } from '@mui/material'
+import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, FormGroup, FormControlLabel, ListItemIcon, ListItemText, Tooltip, Dialog, DialogTitle, DialogContent, Divider, DialogActions, Grid, TextField } from '@mui/material'
 import { rows } from 'src/@fake-db/table/static-data'
 import { DataGrid } from '@mui/x-data-grid'
 import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
 import { Icon } from '@iconify/react'
 import { styled } from '@mui/material/styles'
 import Head from 'next/head'
-
+import CustomTextField from 'src/@core/components/mui/text-field'
 // const dataGridStyles = {
 //     '& .MuiDataGrid-columnHeaderTitle': {
 //         textTransform: 'uppercase'
@@ -171,8 +171,8 @@ const index = () => {
             field: 'action',
             valueGetter: params => new Date(params.value),
             renderCell: params => (
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-                    <Button variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={handleClick}>
+                <Box className="actions-btn" sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+                    <Button aria-controls='simple-menu' aria-haspopup='true' onClick={handleClick}>
                         <Icon icon='mdi:dots-vertical' width={20} height={20} />
                     </Button>
                     <Menu id='simple-menu' anchorEl={anchorEl} onClose={handleClose} open={Boolean(anchorEl)}>
@@ -407,6 +407,27 @@ const index = () => {
 
                     <Box className="general-tabel-header" display="flex" alignItems="center" justifyContent="space-between" sx={{ mb: 3 }}>
                         <Typography className="text-orange" variant='h4' sx={{ mb: 2, color: '#FDB615' }}>Notes</Typography>
+
+                        <Box className="addNote" display="flex" flexDirection="row" sx={{ mb: 3 }}>
+
+                            <CustomTextField
+                                fullWidth
+                                label="Add Note"
+                                id='addNote'
+                                sx={{
+                                    display: 'flex',
+                                    flexDirection: 'row', border: '0', boxShadow: '0 0 0',
+                                }}
+                            >
+                            </CustomTextField>
+
+                            <Button variant="contained" color="primary" sx={{
+                                borderRadius: '0',
+                                height: '36px',
+                                padding: 2,
+                                minWidth: 'fit-content'
+                            }}>Save</Button>
+                        </Box>
                     </Box>
                     <Box className="cus-tabel-data">
                         <DataGrid
@@ -460,6 +481,7 @@ const index = () => {
                         <Grid item xs={12}>
                             <TextField
                                 fullWidth
+                                className="custom-file-label"
                                 type="file"
                                 helperText=""
                                 InputLabelProps={{
@@ -476,12 +498,10 @@ const index = () => {
                         </Grid>
                     </Grid>
                 </DialogContent>
-                <DialogActions >
 
-                    <DialogActions >
-                        <Button variant='outlined' >Cancel</Button>
-                        <Button variant='contained'>Save</Button>
-                    </DialogActions >
+                <DialogActions sx={{ borderTop: '1px solid rgba(0, 0, 0, 0.05)', pt: 4 }} >
+                    <Button variant='outlined' >Cancel</Button>
+                    <Button variant='contained'>Save</Button>
                 </DialogActions >
             </Dialog>
 

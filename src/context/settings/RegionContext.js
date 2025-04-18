@@ -12,6 +12,7 @@ const defaultProvider = {
     trayMinders: [],
     fetchRegions: () => Promise.resolve(),
     addRegion: () => Promise.resolve(),
+    updateRegion: () => Promise.resolve(),
     deleteRegion: () => Promise.resolve(),
     setLoading: () => { }
 }
@@ -28,7 +29,7 @@ const RegionProvider = ({ children }) => {
         setLoading(true)
         try {
             const response = await apiRequest({
-                url: settingsConfig.trayMinderList,
+                url: settingsConfig.getRegion,
                 method: 'GET',
                 token
             })
@@ -43,33 +44,84 @@ const RegionProvider = ({ children }) => {
     }
 
     const addRegion = async (payload) => {
-        console.log(payload)
-        // setLoading(true)
-        // try {
-        //     const response = await apiRequest({
-        //         url: settingsConfig.addRegion,
-        //         method: 'POST',
-        //         token,
-        //         data: payload
-        //     })
-        //     toast.success('Region added successfully')
-        //     return response
-        // } catch (error) {
-        //     console.error('Error adding region:', error)
-        //     toast.error('Failed to add region')
-        // } finally {
-        //     setLoading(false)
-        // }
+        setLoading(true)
+        const formBody = new URLSearchParams();
+        formBody.append('region_name', payload.region_name);
+        formBody.append('tp_link', payload.tp_link);
+        formBody.append(
+            'distributor_lg_name_lg_id',
+            JSON.stringify(payload.distributor_lg_name_lg_id)
+        );
+
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.addRegion,
+                method: 'POST',
+                token,
+                data: formBody,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            })
+            setLoading(false)
+            toast.success('Region added successfully')
+            return response
+        } catch (error) {
+            console.error('Error adding region:', error)
+            toast.error('Failed to add region')
+        } finally {
+            setLoading(false)
+        }
     }
 
-    const deleteRegion = async (regionID) => {
+    const updateRegion = async (payload) => {
         setLoading(true)
+        const formBody = new URLSearchParams();
+        formBody.append('region_id', payload.region_id);
+        formBody.append('region_name', payload.region_name);
+        formBody.append('tp_link', payload.tp_link);
+        formBody.append(
+            'distributor_lg_name_lg_id',
+            JSON.stringify(payload.distributor_lg_name_lg_id)
+        );
+
         try {
             const response = await apiRequest({
                 url: settingsConfig.updateRegion,
+                method: 'PUT',
+                token,
+                data: formBody,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            })
+            setLoading(false)
+            toast.success('Region added successfully')
+            return response
+        } catch (error) {
+            console.error('Error adding region:', error)
+            toast.error('Failed to add region')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const deleteRegion = async (regionID) => {
+        console.log(regionID)
+        setLoading(true)
+        const formBody = new URLSearchParams();
+        formBody.append('regionID', regionID);
+
+
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.deleteRegion,
                 method: 'DELETE',
                 token,
-                data: new URLSearchParams({ regionID })
+                data: formBody,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
             })
             toast.success('Region deleted successfully')
             return response
@@ -86,6 +138,7 @@ const RegionProvider = ({ children }) => {
         trayMinders,
         fetchRegions,
         addRegion,
+        updateRegion,
         deleteRegion,
         setLoading
     }

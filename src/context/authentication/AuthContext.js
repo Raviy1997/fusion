@@ -71,6 +71,19 @@ const AuthProvider = ({ children }) => {
       localStorage.setItem(authConfig.storageTokenKeyName, access_token)
       localStorage.setItem('userData', JSON.stringify(userData))
 
+
+      const sessionProfile = {
+        userFullName: userData.userFullName,
+        role: userData.role,
+        fishbowl_sys_id: userData.fishbowl_sys_id,
+        fishbowl_connection_token: userData.fishbowl_connection_token,
+        usersession: userData.fishbowl_sys_id
+      }
+
+      sessionStorage.setItem('sessionUserData', JSON.stringify(sessionProfile))
+
+
+
       setUser(userData)
 
       const returnUrl = router.query.returnUrl

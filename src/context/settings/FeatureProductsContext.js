@@ -63,7 +63,7 @@ const FeaturedProductsProvider = ({ children }) => {
         } catch (error) {
             console.error('Error updating featured products:', error)
             setLoading(false)
-            toast.error(response.message)
+            toast.error(error.response?.data?.message)
             throw error
         }
     }

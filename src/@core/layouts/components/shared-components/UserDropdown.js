@@ -84,27 +84,29 @@ const UserDropdown = props => {
 
   return (
     <Fragment>
-      <Box sx={{ display: 'flex', flexDirection: 'column', }}>
-        <Typography>{user?.userFullName}</Typography>
-        <Typography>{user?.role}</Typography>
-      </Box>
-      <Badge
-        overlap='circular'
-        onClick={handleDropdownOpen}
-        sx={{ ml: 2, cursor: 'pointer' }}
-        badgeContent={<BadgeContentSpan />}
-        anchorOrigin={{
-          vertical: 'bottom',
-          horizontal: 'right'
-        }}
-      >
-        <Avatar
-          alt='John Doe'
-          src='/images/avatars/1.png'
+      <Box className="user-pofile" sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
+        <Box className="user-name" sx={{ paddingRight: 2 }}>
+          <Typography sx={{ fontWeight: 700, fontSize: 16 }}>{user?.userFullName}</Typography>
+          <Typography>{user?.role}</Typography>
+        </Box>
+        <Badge
+          overlap='circular'
           onClick={handleDropdownOpen}
-          sx={{ width: 38, height: 38 }}
-        />
-      </Badge>
+          sx={{ ml: 2, cursor: 'pointer' }}
+          badgeContent={<BadgeContentSpan />}
+          anchorOrigin={{
+            vertical: 'bottom',
+            horizontal: 'right'
+          }}
+        >
+          <Avatar
+            alt='John Doe'
+            src='/images/avatars/1.png'
+            onClick={handleDropdownOpen}
+            sx={{ width: 38, height: 38 }}
+          />
+        </Badge>
+      </Box>
       <Menu
         anchorEl={anchorEl}
         open={Boolean(anchorEl)}
