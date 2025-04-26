@@ -49,6 +49,7 @@ export default {
     getResourceCenterFolders: '/settings/add-dcumentation-folder/',
     saveResourceCenterFolder: '/settings/add-dcumentation-folder/',
     updateResourceCenterFolder: '/settings/add-dcumentation-folder/',
+    deleteFolder: '/settings/add-dcumentation-folder/',
 
     getDocuments: '/settings/add-document/',
     saveAndUpdateDocument: '/settings/add-document/',
@@ -66,12 +67,38 @@ export default {
     getFormCategory: '/settings/add-form-category/',
     saveFormCategory: '/settings/add-form-category/',
     updateFormCategory: '/settings/add-form-category/',
+    deleteFormCategory: '/settings/add-form-category/',
 
     getForms: '/settings/add-form/',
     saveAndUpdateForm: '/settings/add-form/',
+    deleteForm: '/settings/add-form/',
 
 
     // LMR Feedback URLs
     getLmrFeedback: '/settings/lmr-feedback/',
+    deleteLMRFeedback: '/settings/lmr-feedback/',
 
+    // User Role URLs
+    getRoles: '/settings/add-role/',
+    getRoleMenu: '/settings/role-menu/',
+    saveAndUpdateRole: '/settings/add-role/',
+
+
+
+    // User URLs
+    getUsersForApproval: '/settings/user-approval/',
+    submiteUserApproval: '/settings/user-approval/',
+
+    getApprovedUsers: '/settings/approved-user-list/',
+    inviteUser: '/settings/check-user-invitation/',
+
+    resetPassword: '/settings/reset-password/',
+    activeAndDeactivate: '/settings/user-action/',
+    loginAsUser: '/settings/user-action/login-as/',
+    updateUser: '/settings/user-action/edit-user/',
+
+
+
+    // MY TEAM URLs
+    getMyFacilities: '/myteam/myfacilities/',
 }

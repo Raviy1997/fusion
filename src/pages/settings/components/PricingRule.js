@@ -31,6 +31,7 @@ import * as yup from 'yup'
 import { useForm, Controller } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import { useSpinner } from 'src/context/SpinnerContext'
+import { CustomFooter } from 'src/@core/layouts/utils'
 
 
 
@@ -371,6 +372,13 @@ const PricingRule = () => {
                             getRowId={row => row.groupID}
                             slots={{
                                 toolbar: QuickSearchToolbar,
+                                footer: () => (
+                                    <CustomFooter
+                                        totalRecords={
+                                            searchText ? filteredData?.length : data?.length
+                                        }
+                                    />
+                                ),
                                 noRowsOverlay: () => (
                                     <Box
                                         sx={{

@@ -26,6 +26,7 @@ import { DataGrid, GridFooterContainer, GridPagination } from '@mui/x-data-grid'
 import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
 import { useSpinner } from 'src/context/SpinnerContext'
 import { feedback } from 'src/hooks/settings/lmrFeedback'
+import { CustomFooter } from 'src/@core/layouts/utils'
 
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
@@ -189,35 +190,18 @@ const LMRFeedback = () => {
     const handleClickDeleteClose = () => setOpenDeleteRegion(false)
 
     const handleDeleteRegionSubmit = async (e) => {
-        // e.preventDefault()
+        e.preventDefault()
 
-        // if (selectedRow?.regionID) {
-        //     const res = await regionList.deleteRegion(selectedRow.regionID)
-        //     if (res.messageCode === 200) {
-        //         handleClickDeleteClose()
-        //         setSelectedRow(null)
-        //         regionList.fetchRegions()
-        //     }
-        // }
+        if (selectedRow?.id) {
+            const res = await lmrFeedback.deleteLMRFeedback(selectedRow.id)
+            if (res.messageCode === 200) {
+                setSelectedRow(null)
+                handleClickDeleteClose()
+            }
+        }
     }
 
 
-    const CustomFooter = ({ totalRecords }) => (
-        <GridFooterContainer>
-            <Box
-                sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    marginRight: '16px',
-                }}
-            >
-                <Typography variant="body2">
-                    Total {totalRecords} records
-                </Typography>
-            </Box>
-            <GridPagination />
-        </GridFooterContainer>
-    );
 
 
     const handleClick = (event, row) => {
@@ -346,16 +330,17 @@ const LMRFeedback = () => {
 
 
             <Dialog
+                className="lg-modal-popup"
                 open={openFeedbackPreview}
                 onClose={handleClickFeedbackClose}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
             >
-                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#1F9D57" }}>
                     <Typography variant='h6' component='span' color="white">
                         LMR Feedback Preview
                     </Typography>
-                    <CustomCloseButton aria-label='close' onClick={handleClickFeedbackClose}>
+                    <CustomCloseButton className='cus-secondary-greenclose' aria-label='close' onClick={handleClickFeedbackClose}>
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
@@ -363,27 +348,28 @@ const LMRFeedback = () => {
 
 
                 <DialogContent>
-                    <Typography>Please provide feedback for the following LMR product(s)</Typography>
+                    <Typography variant='h4'>Please provide feedback for the following LMR product(s)</Typography>
                     <Typography>{selectedRow?.products_used}</Typography>
 
-                    <Typography sx={{ mt: 4 }}>Rate the doctor's satisfaction with the LMR product(s)</Typography>
+                    <Typography variant='h4' sx={{ mt: 4 }}>Rate the doctor's satisfaction with the LMR product(s)</Typography>
 
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 2 }}>
+                    <Box className='lmr-satisfaction' sx={{ display: 'flex', justifyContent: 'space-between', mt: 7, mb: 7 }}>
                         {satisfactionOptions.map(option => (
-                            <Box key={option} sx={{ textAlign: 'center' }}>
+                            <Box key={option} sx={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                                 <Icon
                                     icon="mdi:circle"
                                     color={selectedRow?.doctor_satisfaction === option ? "orange" : "lightgray"}
                                     width={24}
                                     height={24}
                                 />
-                                <Typography variant="caption">{option}</Typography>
+                                <Typography variant="caption" sx={{ color: '#000 !important' }}>{option}</Typography>
                             </Box>
                         ))}
                     </Box>
 
-                    <Typography sx={{ mt: 4 }}>Comments</Typography>
+                    <Typography >Comments</Typography>
                     <TextField
+                        className="lmr-feedback"
                         fullWidth
                         multiline
                         value={selectedRow?.comments || ''}
@@ -401,20 +387,20 @@ const LMRFeedback = () => {
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
             >
-                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#EA5455" }}>
                     <Typography variant='h6' component='span' color="white">
-                        Delete Region
+                        Delete LMR Feedback
                     </Typography>
-                    <CustomCloseButton aria-label='close' onClick={handleClickDeleteClose}>
+                    <CustomCloseButton className='cus-secondary-redclose' aria-label='close' onClick={handleClickDeleteClose}>
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
 
                 <form onSubmit={handleDeleteRegionSubmit} noValidate>
                     <DialogContent >
-                        <Typography>Are you sure to delete this region ?</Typography>
+                        <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>Are you sure to delete this feedback ?</Typography>
                     </DialogContent>
-                    <DialogActions >
+                    <DialogActions className='cus-secondary-redbtn'>
                         <Button onClick={handleClickDeleteClose} variant='outlined'>No</Button>
                         <Button variant='contained' color='warning' type='submit'>Yes</Button>
                     </DialogActions >

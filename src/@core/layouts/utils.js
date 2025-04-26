@@ -1,3 +1,6 @@
+import { Box, Typography } from "@mui/material"
+import { GridFooterContainer, GridPagination } from "@mui/x-data-grid"
+
 /**
  * Check for URL queries as well for matching
  * Current URL & Item Path
@@ -68,3 +71,22 @@ export const removeChildren = (children, openGroup, currentActiveGroup) => {
     }
   })
 }
+
+
+export const CustomFooter = ({ totalRecords }) => (
+  <GridFooterContainer>
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        marginRight: '16px',
+      }}
+    >
+      <Typography variant="body2">
+        Total {totalRecords} records
+      </Typography>
+    </Box>
+    <GridPagination />
+  </GridFooterContainer>
+);
+

@@ -1,4 +1,4 @@
-import { useEffect, Fragment } from 'react';
+import { useEffect, Fragment, useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import { styled } from '@mui/material/styles';
@@ -10,246 +10,247 @@ import Collapse from '@mui/material/Collapse';
 import Box from '@mui/material/Box';
 import Icon from 'src/@core/components/icon';
 import { IconButton } from '@mui/material';
+import { useAuth } from 'src/hooks/authentication/useAuth';
 
-const menuData = [
-  {
-    "menu": [
-      {
-        "isActive": 0,
-        "menu_items": [],
-        "main_menu_id": 1,
-        "main_menu_name": "Dashboard"
-      }
-    ],
-    "sectionID": 1,
-    "menuSection": "Dashboard"
-  },
-  {
-    "menu": [
-      {
-        "isActive": 0,
-        "menu_items": [],
-        "main_menu_id": 2,
-        "main_menu_name": "Products",
-        // "path": '/products/'
+// const menuData = [
+//   {
+//     "menu": [
+//       {
+//         "isActive": 0,
+//         "menu_items": [],
+//         "main_menu_id": 1,
+//         "main_menu_name": "Dashboard"
+//       }
+//     ],
+//     "sectionID": 1,
+//     "menuSection": "Dashboard"
+//   },
+//   {
+//     "menu": [
+//       {
+//         "isActive": 0,
+//         "menu_items": [],
+//         "main_menu_id": 2,
+//         "main_menu_name": "Products",
+//         // "path": '/products/'
 
-      }
-    ],
-    "sectionID": 2,
-    "menuSection": "Products"
-  },
-  {
-    "menu": [
-      {
-        "isActive": 0,
-        "menu_items": [],
-        "main_menu_id": 14,
-        "main_menu_name": "TrayMinder",
-        // "path": '/trayMinder/'
+//       }
+//     ],
+//     "sectionID": 2,
+//     "menuSection": "Products"
+//   },
+//   {
+//     "menu": [
+//       {
+//         "isActive": 0,
+//         "menu_items": [],
+//         "main_menu_id": 14,
+//         "main_menu_name": "TrayMinder",
+//         // "path": '/trayMinder/'
 
-      }
-    ],
-    "sectionID": 7,
-    "menuSection": "TrayMinder"
-  },
-  {
-    "menu": [
-      {
-        "isActive": 0,
-        "menu_items": [
-          {
-            "isActive": 0,
-            "menu_item_id": 1,
-            "menu_item_name": "Saved Orders",
-            // "path": '/sales/createSalesOrder/'
-          },
-          {
-            "isActive": 0,
-            "menu_item_id": 2,
-            "menu_item_name": "Submitted Orders",
-            // "path": '/sales/savedOrders/'
-          },
-          {
-            "isActive": 0,
-            "menu_item_id": 13,
-            "menu_item_name": "Create New Order",
-            // "path": '/sales/submittedOrders/'
-          },
-          {
-            "isActive": 0,
-            "menu_item_id": 17,
-            "menu_item_name": "Override Requests",
-            "path": '#'
-          }
-        ],
-        "main_menu_id": 5,
-        "main_menu_name": "Sales Orders"
-      },
-      {
-        "isActive": 0,
-        "menu_items": [
-          {
-            "isActive": 0,
-            "menu_item_id": 3,
-            "menu_item_name": "Saved Orders",
-            // "path": '/inventory/createInventoryOrder/'
+//       }
+//     ],
+//     "sectionID": 7,
+//     "menuSection": "TrayMinder"
+//   },
+//   {
+//     "menu": [
+//       {
+//         "isActive": 0,
+//         "menu_items": [
+//           {
+//             "isActive": 0,
+//             "menu_item_id": 1,
+//             "menu_item_name": "Saved Orders",
+//             // "path": '/sales/createSalesOrder/'
+//           },
+//           {
+//             "isActive": 0,
+//             "menu_item_id": 2,
+//             "menu_item_name": "Submitted Orders",
+//             // "path": '/sales/savedOrders/'
+//           },
+//           {
+//             "isActive": 0,
+//             "menu_item_id": 13,
+//             "menu_item_name": "Create New Order",
+//             // "path": '/sales/submittedOrders/'
+//           },
+//           {
+//             "isActive": 0,
+//             "menu_item_id": 17,
+//             "menu_item_name": "Override Requests",
+//             "path": '#'
+//           }
+//         ],
+//         "main_menu_id": 5,
+//         "main_menu_name": "Sales Orders"
+//       },
+//       {
+//         "isActive": 0,
+//         "menu_items": [
+//           {
+//             "isActive": 0,
+//             "menu_item_id": 3,
+//             "menu_item_name": "Saved Orders",
+//             // "path": '/inventory/createInventoryOrder/'
 
-          },
-          {
-            "isActive": 0,
-            "menu_item_id": 4,
-            "menu_item_name": "Submitted Orders",
-            // "path": '/inventory/savedOrders/'
-          },
-          {
-            "isActive": 0,
-            "menu_item_id": 14,
-            "menu_item_name": "Create New Order",
-            // "path": '/inventory/submittedOrders/'
-          }
-        ],
-        "main_menu_id": 6,
-        "main_menu_name": "Inventory Orders"
-      }
-    ],
-    "sectionID": 9,
-    "menuSection": "Orders"
-  },
-  {
-    "menu": [
-      {
-        "isActive": 0,
-        "menu_items": [
-          {
-            "isActive": 0,
-            "menu_item_id": 5,
-            "menu_item_name": "Commission Summary",
-            // "path": '/report/sales/salesCommissionSummary/'
+//           },
+//           {
+//             "isActive": 0,
+//             "menu_item_id": 4,
+//             "menu_item_name": "Submitted Orders",
+//             // "path": '/inventory/savedOrders/'
+//           },
+//           {
+//             "isActive": 0,
+//             "menu_item_id": 14,
+//             "menu_item_name": "Create New Order",
+//             // "path": '/inventory/submittedOrders/'
+//           }
+//         ],
+//         "main_menu_id": 6,
+//         "main_menu_name": "Inventory Orders"
+//       }
+//     ],
+//     "sectionID": 9,
+//     "menuSection": "Orders"
+//   },
+//   {
+//     "menu": [
+//       {
+//         "isActive": 0,
+//         "menu_items": [
+//           {
+//             "isActive": 0,
+//             "menu_item_id": 5,
+//             "menu_item_name": "Commission Summary",
+//             // "path": '/report/sales/salesCommissionSummary/'
 
-          },
-          {
-            "isActive": 0,
-            "menu_item_id": 6,
-            "menu_item_name": "Order Summary",
-            // "path": '/report/sales/salesOrderSummary/'
-          },
-          {
-            "isActive": 0,
-            "menu_item_id": 16,
-            "menu_item_name": "Itemized Sales",
-            "path": '#'
-          }
-        ],
-        "main_menu_id": 7,
-        "main_menu_name": "Sales"
-      },
-      {
-        "isActive": 0,
-        "menu_items": [
-          {
-            "isActive": 0,
-            "menu_item_id": 7,
-            "menu_item_name": "Available For Sale",
-            // "path": '/report/inventory/availableForSale/',
-          }
-        ],
-        "main_menu_id": 8,
-        "main_menu_name": "Inventory"
-      },
-      {
-        "isActive": 0,
-        "menu_items": [
-          {
-            "isActive": 0,
-            "menu_item_id": 8,
-            "menu_item_name": "Sales Order With Prcing",
-            // "path": '/report/miscellaneous/salesOrderWithPricing/'
-          },
-          {
-            "isActive": 0,
-            "menu_item_id": 9,
-            "menu_item_name": "Sales Order Without Prcing",
-            // "path": '/report/miscellaneous/salesOrderWithoutPricing/'
-          },
-          {
-            "isActive": 0,
-            "menu_item_id": 15,
-            "menu_item_name": "Royalty Report",
-            // "path": '/report/miscellaneous/royaltyReport/'
-          }
-        ],
-        "main_menu_id": 9,
-        "main_menu_name": "Miscellaneous"
-      },
-      {
-        "isActive": 0,
-        "menu_items": [],
-        "main_menu_id": 99,
-        "main_menu_name": "Doctor Trends"
-      }
-    ],
-    "sectionID": 4,
-    "menuSection": "Reports"
-  },
+//           },
+//           {
+//             "isActive": 0,
+//             "menu_item_id": 6,
+//             "menu_item_name": "Order Summary",
+//             // "path": '/report/sales/salesOrderSummary/'
+//           },
+//           {
+//             "isActive": 0,
+//             "menu_item_id": 16,
+//             "menu_item_name": "Itemized Sales",
+//             "path": '#'
+//           }
+//         ],
+//         "main_menu_id": 7,
+//         "main_menu_name": "Sales"
+//       },
+//       {
+//         "isActive": 0,
+//         "menu_items": [
+//           {
+//             "isActive": 0,
+//             "menu_item_id": 7,
+//             "menu_item_name": "Available For Sale",
+//             // "path": '/report/inventory/availableForSale/',
+//           }
+//         ],
+//         "main_menu_id": 8,
+//         "main_menu_name": "Inventory"
+//       },
+//       {
+//         "isActive": 0,
+//         "menu_items": [
+//           {
+//             "isActive": 0,
+//             "menu_item_id": 8,
+//             "menu_item_name": "Sales Order With Prcing",
+//             // "path": '/report/miscellaneous/salesOrderWithPricing/'
+//           },
+//           {
+//             "isActive": 0,
+//             "menu_item_id": 9,
+//             "menu_item_name": "Sales Order Without Prcing",
+//             // "path": '/report/miscellaneous/salesOrderWithoutPricing/'
+//           },
+//           {
+//             "isActive": 0,
+//             "menu_item_id": 15,
+//             "menu_item_name": "Royalty Report",
+//             // "path": '/report/miscellaneous/royaltyReport/'
+//           }
+//         ],
+//         "main_menu_id": 9,
+//         "main_menu_name": "Miscellaneous"
+//       },
+//       {
+//         "isActive": 0,
+//         "menu_items": [],
+//         "main_menu_id": 99,
+//         "main_menu_name": "Doctor Trends"
+//       }
+//     ],
+//     "sectionID": 4,
+//     "menuSection": "Reports"
+//   },
 
-  {
-    "menu": [
-      {
-        "isActive": 0,
-        "menu_items": [
-          {
-            "isActive": 0,
-            "menu_item_id": 10,
-            "menu_item_name": "My Distributor",
-            // "path": '/myteam/mydistributors/',
-          },
-          {
-            "isActive": 0,
-            "menu_item_id": 11,
-            "menu_item_name": "My Physicians",
-            // "path": '/myteam/mydoctors/'
+//   {
+//     "menu": [
+//       {
+//         "isActive": 0,
+//         "menu_items": [
+//           {
+//             "isActive": 0,
+//             "menu_item_id": 10,
+//             "menu_item_name": "My Distributor",
+//             // "path": '/myteam/mydistributors/',
+//           },
+//           {
+//             "isActive": 0,
+//             "menu_item_id": 11,
+//             "menu_item_name": "My Physicians",
+//             // "path": '/myteam/mydoctors/'
 
-          },
-          {
-            "isActive": 0,
-            "menu_item_id": 12,
-            "menu_item_name": "My Facilities",
-            // "path": '/myteam/myfacilities/'
+//           },
+//           {
+//             "isActive": 0,
+//             "menu_item_id": 12,
+//             "menu_item_name": "My Facilities",
+//             // "path": '/myteam/myfacilities/'
 
-          }
-        ],
-        "main_menu_id": 10,
-        "main_menu_name": "My Team"
-      },
-      {
-        "isActive": 0,
-        "menu_items": [],
-        "main_menu_id": 11,
-        "main_menu_name": "Forms",
-        // "path": '/forms/'
+//           }
+//         ],
+//         "main_menu_id": 10,
+//         "main_menu_name": "My Team"
+//       },
+//       {
+//         "isActive": 0,
+//         "menu_items": [],
+//         "main_menu_id": 11,
+//         "main_menu_name": "Forms",
+//         // "path": '/forms/'
 
-      },
-      {
-        "isActive": 0,
-        "menu_items": [],
-        "main_menu_id": 12,
-        "main_menu_name": "Resource Center",
-        // "path": '/resourceCenter/'
+//       },
+//       {
+//         "isActive": 0,
+//         "menu_items": [],
+//         "main_menu_id": 12,
+//         "main_menu_name": "Resource Center",
+//         // "path": '/resourceCenter/'
 
-      }
-    ],
-    "sectionID": 5,
-    "menuSection": "Other"
-  },
+//       }
+//     ],
+//     "sectionID": 5,
+//     "menuSection": "Other"
+//   },
 
 
-  {
-    "menu": [],
-    "sectionID": 8,
-    "menuSection": "Reports"
-  },
+//   {
+//     "menu": [],
+//     "sectionID": 8,
+//     "menuSection": "Reports"
+//   },
 
-]
+// ]
 
 const menuIcons = {
   "Dashboard": "mdi:home-outline",
@@ -339,6 +340,8 @@ const MenuNavLink = styled(ListItemButton)(({ theme }) => ({
 const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
   const router = useRouter();
 
+  const userData = useAuth()
+
   // const handleGroupClick = (title, path) => {
   //   setGroupActive(prev =>
   //     prev.includes(title) ? prev.filter(item => item !== title) : [...prev, title]
@@ -349,8 +352,13 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
   //   }
   // };
 
+
+
+  const menuData = userData?.user?.roleMenu || [];
+  const customMenuAccess = userData?.user?.custom_menu_accessibility || null;
+
+
   const handleGroupClick = (title, path, hasSubMenuItems) => {
-    console.log(hasSubMenuItems, "hasss")
     setGroupActive(prev => {
       if (prev.includes(title)) {
         return [];
@@ -369,9 +377,13 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
   useEffect(() => {
     if (settings.navCollapsed) setGroupActive([]);
   }, [settings.navCollapsed]);
+
+
   return (
     <Box className="vertical-sidebar">
-      {menuData.map((section) => {
+
+      {/* filter the data and dont return the training portal */}
+      {menuData.filter((item) => item.menuSection !== 'Training Portal').map((section) => {
         if (section.menu.length === 0) return null;
 
         const hasSubMenus = section.menu.some((menuItem) => menuItem.menu_items.length > 0);
@@ -480,42 +492,43 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
         );
       })}
 
-      {/* === Add the button here === */}
-      <Box
-        sx={{
-          mt: 4,
-          px: 2,
-          pb: 2,
-          textAlign: 'center'
-        }}
-      >
-        <Link href="/training-portal" passHref legacyBehavior>
-          <Box className="training-portal" sx={{
+      {menuData.some(item => item.menuSection === 'Training Portal' && item.sectionID === 6) && (
+        <Box
+          sx={{
+            mt: 4,
+            px: 2,
+            pb: 2,
+            textAlign: 'center'
+          }}
+        >
+          <Link href="/training-portal" passHref legacyBehavior>
+            <Box className="training-portal" sx={{
 
-            border: '1px solid',
-            px: 3,
-            py: 2,
-            mt: 6,
-            fontWeight: 600,
-            textTransform: 'capitalize',
-            display: 'inline-block',
-            cursor: 'pointer',
-            '&:hover': {
-              backgroundColor: 'rgba(30, 30, 30, 0.08)',
-            },
-          }}>
-            <IconButton>
-              <Icon icon='mdi:lifebuoy'></Icon>
-            </IconButton>
+              border: '1px solid',
+              px: 3,
+              py: 2,
+              mt: 6,
+              fontWeight: 600,
+              textTransform: 'capitalize',
+              display: 'inline-block',
+              cursor: 'pointer',
+              '&:hover': {
+                backgroundColor: 'rgba(30, 30, 30, 0.08)',
+              },
+            }}>
+              <IconButton>
+                <Icon icon='mdi:lifebuoy'></Icon>
+              </IconButton>
 
-            <Typography sx={{ fontSize: '15px' }}
-              component="a"
-            >
-              Training portal
-            </Typography>
-          </Box>
-        </Link>
-      </Box>
+              <Typography sx={{ fontSize: '15px' }}
+                component="a"
+              >
+                Training portal
+              </Typography>
+            </Box>
+          </Link>
+        </Box>
+      )}
     </Box>
   );
 }

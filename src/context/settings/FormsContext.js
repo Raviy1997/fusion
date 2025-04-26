@@ -20,6 +20,8 @@ const defaultProvider = {
     fetchForms: () => Promise.resolve(),
     createForm: () => Promise.resolve(),
     updateForm: () => Promise.resolve(),
+    deleteFormCategory: () => Promise.resolve(),
+    deleteForm: () => Promise.resolve(),
 
     // fetchDocumentRolesAndIndividuals: () => Promise.resolve(),
 
@@ -176,25 +178,25 @@ const FormsProvider = ({ children }) => {
 
 
     const createForm = async ({ name, radioValue, url, embedCode, category, toRoles, includeIndividuals }) => {
-        console.log('createForm', { name, radioValue, url, embedCode, category, toRoles, includeIndividuals })
         setLoading(true);
         try {
             const formData = new URLSearchParams();
 
             formData.append('form_name', name);
-            formData.append('add_submission_url_type', radioValue === 'url' ? 'URL' : 'EMBED');
+            formData.append('add_submission_url_type', radioValue === 'url' ? 'URL' : 'embed_code');
             // formData.append('url', radioValue === 'url' ? url : embedCode);
-            if (radioValue === 'url') {
-                formData.append('form_url', url);
-            } else {
-                formData.append('embed_code', embedCode);
-            }
+            // if (radioValue === 'url') {
+            //     formData.append('form_url', url);
+            // } else {
+            //     formData.append('embed_code', embedCode);
+            // }
+            formData.append('form_url', radioValue === 'url' ? url : null);
+            formData.append('embed_code', radioValue === 'embed_code' ? embedCode : null);
 
             formData.append('form_categoryID', category);
             formData.append('form_cat_user_roles_id', JSON.stringify(toRoles));
             formData.append('individualList', JSON.stringify(includeIndividuals));
 
-            console.log([...formData.entries()], "formData Entries");
 
             const response = await apiRequest({
                 url: settingsConfig.saveAndUpdateForm,
@@ -218,8 +220,7 @@ const FormsProvider = ({ children }) => {
     };
 
 
-    const updateForm = async ({ formID, name, radioValue, url, embedCode, icon, folder, toRoles, includeIndividuals }) => {
-        console.log('updateForm', { formID, name, radioValue, url, embedCode, icon, folder, toRoles, includeIndividuals });
+    const updateForm = async ({ formID, name, radioValue, url, embedCode, category, toRoles, includeIndividuals }) => {
         setLoading(true);
         try {
             const formData = new URLSearchParams();
@@ -227,19 +228,21 @@ const FormsProvider = ({ children }) => {
             formData.append('form_name', name);
             formData.append('add_submission_url_type', radioValue === 'url' ? 'URL' : 'EMBED');
 
-            if (radioValue === 'url') {
-                formData.append('form_url', url);
-            } else {
-                formData.append('embed_code', embedCode);
-            }
+            // if (radioValue === 'url') {
+            //     formData.append('form_url', url);
+            // } else {
+            //     formData.append('embed_code', embedCode);
+            // }
 
-            formData.append('icon', icon || '');
-            formData.append('form_categoryID', folder);
+            formData.append('form_url', radioValue === 'url' ? url : null);
+            formData.append('embed_code', radioValue === 'embedCode' ? embedCode : null);
+
+            // formData.append('icon', icon || '');
+            formData.append('form_categoryID', category);
             formData.append('form_cat_user_roles_id', JSON.stringify(toRoles));
             formData.append('individualList', JSON.stringify(includeIndividuals));
             formData.append('formID', formID);
 
-            console.log([...formData.entries()], "formData Entries");
 
             const response = await apiRequest({
                 url: settingsConfig.saveAndUpdateForm,
@@ -262,6 +265,65 @@ const FormsProvider = ({ children }) => {
         }
     };
 
+    const deleteFormCategory = async (formCategoryID) => {
+        setLoading(true);
+        const formBody = new URLSearchParams();
+        formBody.append('form_categoryID', formCategoryID);
+
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.deleteFormCategory,
+                method: 'DELETE',
+                token,
+                data: formBody,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            })
+            if (response?.messageType === 'warning') {
+                toast.error(response?.message)
+            }
+            else {
+                toast.success(response?.message)
+            }
+            fetchFormsCategory()
+            return response
+        } catch (error) {
+            console.error('Error deleting region:', error)
+            toast.error(error?.response?.data?.message)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const deleteForm = async (formID) => {
+        console.log(formID)
+        setLoading(true)
+        const formBody = new URLSearchParams();
+        formBody.append('formID', formID);
+
+
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.deleteForm,
+                method: 'DELETE',
+                token,
+                data: formBody,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            })
+            toast.success(response?.message)
+            fetchForms()
+            return response
+        } catch (error) {
+            console.error('Error deleting region:', error)
+            toast.error(error?.response?.data?.message)
+        } finally {
+            setLoading(false)
+        }
+    }
+
 
 
     const values = {
@@ -277,6 +339,8 @@ const FormsProvider = ({ children }) => {
         fetchForms,
         createForm,
         updateForm,
+        deleteFormCategory,
+        deleteForm,
         // fetchDocumentRolesAndIndividuals,
         setLoading
     }

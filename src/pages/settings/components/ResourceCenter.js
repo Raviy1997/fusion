@@ -48,6 +48,7 @@ import * as yup from 'yup'
 import { useForm, Controller } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import Link from 'next/link'
+import { CustomFooter } from 'src/@core/layouts/utils'
 
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
@@ -210,7 +211,7 @@ const ResourceCenter = () => {
                         <Icon icon='mdi:square-edit-outline' width={20} height={20} />
                     </IconButton>
                     <IconButton
-                        onClick={handleClickOpenRemoveFolder}
+                        onClick={() => handleClickOpenRemoveFolder(params.row)}
                         sx={{
                             color: 'red',
                             '&:hover': { backgroundColor: 'rgba(255, 0, 0, 0.1)' },
@@ -320,7 +321,7 @@ const ResourceCenter = () => {
                         <Icon icon='mdi:square-edit-outline' width={20} height={20} />
                     </IconButton>
                     <IconButton
-                        onClick={handleClickOpenRemoveDocument}
+                        onClick={() => handleClickOpenRemoveDocument(params.row)}
                         sx={{
                             color: 'red',
                             '&:hover': {
@@ -430,15 +431,42 @@ const ResourceCenter = () => {
     const [editingFolder, setEditingFolder] = useState(null)
     const [editingDocument, setEditingDocument] = useState(null)
 
-
     const [openRemoveFolder, setOpenRemoveFolder] = useState(false)
-    const handleClickOpenRemoveFolder = () => setOpenRemoveFolder(true)
-    const handleClickCloseRemoveFolder = () => setOpenRemoveFolder(false)
-
     const [openRemoveDocument, setOpenRemoveDocument] = useState(false)
-    const handleClickOpenRemoveDocument = () => setOpenRemoveDocument(true)
-    const handleClickCloseRemoveDocument = () => setOpenRemoveDocument(false)
 
+
+    const handleClickOpenRemoveFolder = (row) => {
+        setEditingFolder(row)
+        setOpenRemoveFolder(true)
+    }
+    const handleClickCloseRemoveFolder = () => {
+        setEditingFolder(null)
+        setOpenRemoveFolder(false)
+    }
+
+    const handleClickOpenRemoveDocument = (row) => {
+        setEditingDocument(row)
+        setOpenRemoveDocument(true)
+    }
+    const handleClickCloseRemoveDocument = (row) => {
+        setEditingDocument(row)
+        setOpenRemoveDocument(false)
+    }
+
+
+    const handleConfirmDeleteFormCategory = async () => {
+        if (editingFolder) {
+            await resources.deleteFolder(editingFolder.id);
+            handleClickCloseRemoveFolder();
+        }
+    };
+
+    const handleConfirmDeleteForm = async () => {
+        if (editingDocument) {
+            await resources.deleteDocument(editingDocument?.documentID);
+            handleClickCloseRemoveDocument();
+        }
+    };
 
 
 
@@ -495,10 +523,8 @@ const ResourceCenter = () => {
             handleCloseDocument()
         }
     }
-    console.log(editingDocument, "editingDocument")
 
     const onSubmitEditDocument = async (data) => {
-        console.log(data, "openEditDocument")
         let selectedRoles = data.toRoles;
 
         const isOnlyDefaultSelected =
@@ -521,7 +547,7 @@ const ResourceCenter = () => {
             toRoles: selectedRoles,
             includeIndividuals: data.includeIndividuals
         }
-        console.log(payloadData, "payload")
+
         const res = await resources.updateDocument(payloadData)
         if (res.messageCode === 200) {
             handleCloseEditDocument()
@@ -624,23 +650,6 @@ const ResourceCenter = () => {
     }
 
 
-    const CustomFooter = ({ totalRecords }) => (
-        <GridFooterContainer>
-            <Box
-                sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    marginRight: '16px',
-                }}
-            >
-                <Typography variant="body2">
-                    Total {totalRecords} records
-                </Typography>
-            </Box>
-            <GridPagination />
-        </GridFooterContainer>
-    );
-
 
     const handleEditFolderSubmit = async (data) => {
         if (!editingFolder) return
@@ -661,7 +670,6 @@ const ResourceCenter = () => {
 
     const handleEditDocument = (rowData) => {
         setOpenEditDocument(true);
-        console.log(rowData, "rowData222")
         setValueDocument('name', rowData.documentName || '');
         setValueDocument('radioValue', rowData.url ? 'url' : 'embedCode');
         setValueDocument('url', rowData.url || '');
@@ -1690,7 +1698,7 @@ const ResourceCenter = () => {
 
                 <DialogActions className="cus-secondary-redbtn" >
                     <Button onClick={handleClickCloseRemoveFolder} variant='outlined'>Cancel</Button>
-                    <Button variant='contained' color='warning' type='submit'>Yes</Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={handleConfirmDeleteFormCategory}>Yes</Button>
                 </DialogActions >
             </Dialog >
 
@@ -1719,7 +1727,7 @@ const ResourceCenter = () => {
 
                 <DialogActions className="cus-secondary-redbtn" >
                     <Button onClick={handleClickCloseRemoveDocument} variant='outlined'>Cancel</Button>
-                    <Button variant='contained' color='warning' type='submit'>Proceed</Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={handleConfirmDeleteForm}>Proceed</Button>
                 </DialogActions >
             </Dialog >
         </>

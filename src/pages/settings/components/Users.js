@@ -1,5 +1,5 @@
 // ** React Imports
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 // ** MUI Imports
 import { styled } from '@mui/material/styles'
@@ -23,7 +23,12 @@ import {
     Paper,
     FormGroup,
     Checkbox,
-    FormControlLabel
+    FormControlLabel,
+    TextField,
+    Chip,
+    FormLabel,
+    RadioGroup,
+    Radio,
 } from '@mui/material'
 
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -37,10 +42,117 @@ import OutlinedInput from '@mui/material/OutlinedInput';
 import FormHelperText from '@mui/material/FormHelperText';
 import InputAdornment from '@mui/material/InputAdornment'
 import MuiFormControlLabel from '@mui/material/FormControlLabel'
+import { format } from 'date-fns'
+
 
 // ** Third Party Imports
 import * as yup from 'yup'
 import { useForm, Controller } from 'react-hook-form'
+import { yupResolver } from '@hookform/resolvers/yup'
+import { useUsers } from 'src/hooks/settings/users'
+import { useSpinner } from 'src/context/SpinnerContext'
+import { CustomFooter } from 'src/@core/layouts/utils'
+import Link from 'next/link'
+import { sms } from 'src/hooks/settings/sms'
+import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
+import { userRoles } from 'src/hooks/settings/userRole'
+import { useMyFacilities } from 'src/hooks/myTeam/myFacilities'
+
+
+const schema = yup.object().shape({
+    email: yup.string().email('Invalid email').required('Email is required'),
+    first_name: yup.string().required('First Name is required'),
+    last_name: yup.string().required('Last Name is required'),
+    phone: yup
+        .string()
+        .matches(/^\d{10}$/, 'Phone number must be 10 digits')
+        .required('Phone is required'),
+    talentLMS_password: yup.string().required('TalentLMS Password is required'),
+    primary_address: yup.string().required('Primary Address is required'),
+    primary_city: yup.string().required('Primary City is required'),
+    primary_state: yup.string().required('Primary State is required'),
+    primary_zip: yup.string().required('Primary Zip is required'),
+    roles: yup
+        .object({
+            roleName: yup.string().required('Role is required'),
+            roleID: yup.number().required('Role ID is required'),
+        })
+        .nullable()
+        .typeError('Select a role')
+        .required('Select a role'),
+    inRegions: yup
+        .object({
+            regionName: yup.string().required('Region is required'),
+            regionID: yup.number().required('Region ID is required'),
+        })
+        .nullable()
+        .typeError('Select a region')
+        .required('Select a region'),
+
+})
+
+const userSchema = yup.object().shape({
+    email: yup.string().email('Enter a valid email').required('Email is required'),
+    first_name: yup.string().required('First Name is required'),
+    last_name: yup.string().required('Last Name is required'),
+    phone: yup
+        .string()
+        // .matches(/^\d{10}$/, 'Phone number must be 10 digits')
+        .required('Phone is required'),
+    talentLMS_password: yup.string().required('TalentLMS Password is required'),
+    ssn: yup.string().required('SSN is required'),
+    primary_address: yup.string().required('Primary Address is required'),
+    primary_city: yup.string().required('Primary City is required'),
+    primary_state: yup.string().required('Primary State is required'),
+    primary_zip: yup.string().required('Primary Zip is required'),
+    roles: yup
+        .object({
+            roleName: yup.string().required('Role is required'),
+            roleID: yup.number().required('Role ID is required'),
+        })
+        .nullable()
+        .typeError('Select a role')
+        .required('Select a role'),
+    inRegions: yup
+        .object({
+            regionName: yup.string().required('Region is required'),
+            regionID: yup.number().required('Region ID is required'),
+        })
+        .nullable()
+        .typeError('Select a region')
+        .required('Select a region'),
+
+
+});
+
+
+const userInviteSchema = yup.object().shape({
+    email: yup.string().email('Enter a valid email').required('Email is required'),
+    roles: yup
+        .object({
+            roleName: yup.string().required('Role is required'),
+            roleID: yup.number().required('Role ID is required'),
+        })
+        .nullable()
+        .typeError('Select a role')
+        .required('Select a role'),
+});
+
+const resetPasswordSchema = yup.object().shape({
+    newPassword: yup.string().required('New password is required').min(6, 'At least 6 characters'),
+    confirmPassword: yup
+        .string()
+        .required('Please confirm your password')
+        .oneOf([yup.ref('newPassword'), null], 'Passwords does not match')
+})
+
+const shippingSchema = yup.object().shape({
+    shipping_address: yup.string().required('Shipping Address is required'),
+    shipping_city: yup.string().required('Shipping City is required'),
+    shipping_state: yup.string().required('Shipping State is required'),
+    shipping_zip: yup.string().required('Shipping Zip is required'),
+})
+
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
@@ -98,12 +210,8 @@ const Users = () => {
 
                 return (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.full_name}
-                            </Typography>
-                            <Typography noWrap variant='caption'>
                                 {row.email}
                             </Typography>
                         </Box>
@@ -120,13 +228,9 @@ const Users = () => {
 
                 return (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.full_name}
-                            </Typography>
-                            <Typography noWrap variant='caption'>
-                                {row.email}
+                                {row.first_name}
                             </Typography>
                         </Box>
                     </Box>
@@ -142,14 +246,11 @@ const Users = () => {
 
                 return (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.full_name}
+                                {row.last_name}
                             </Typography>
-                            <Typography noWrap variant='caption'>
-                                {row.email}
-                            </Typography>
+
                         </Box>
                     </Box>
                 )
@@ -164,13 +265,9 @@ const Users = () => {
 
                 return (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.full_name}
-                            </Typography>
-                            <Typography noWrap variant='caption'>
-                                {row.email}
+                                {row.iam}
                             </Typography>
                         </Box>
                     </Box>
@@ -186,13 +283,9 @@ const Users = () => {
 
                 return (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.full_name}
-                            </Typography>
-                            <Typography noWrap variant='caption'>
-                                {row.email}
+                                {row.registered_date ? format(new Date(row.registered_date), 'MM/dd/yyyy') : ''}
                             </Typography>
                         </Box>
                     </Box>
@@ -207,7 +300,7 @@ const Users = () => {
             renderCell: params => (
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
                     <IconButton
-                        onClick={handleClickOpenAccountApproval}
+                        onClick={() => handleClickOpenAccountApproval(params.row)}
                         sx={{
                             color: 'orange',
                             '&:hover': {
@@ -226,20 +319,16 @@ const Users = () => {
 
     const formColumns = [
         {
-            flex: 0.275,
-            field: 'full_name',
+            flex: 0.350,
+            field: 'email',
             headerName: 'Email',
             renderCell: params => {
                 const { row } = params
 
                 return (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.full_name}
-                            </Typography>
-                            <Typography noWrap variant='caption'>
                                 {row.email}
                             </Typography>
                         </Box>
@@ -248,7 +337,7 @@ const Users = () => {
             }
         },
         {
-            flex: 0.275,
+            flex: 0.18,
             field: 'first_name',
             headerName: 'First Name',
             renderCell: params => {
@@ -256,13 +345,9 @@ const Users = () => {
 
                 return (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.full_name}
-                            </Typography>
-                            <Typography noWrap variant='caption'>
-                                {row.email}
+                                {row.first_name}
                             </Typography>
                         </Box>
                     </Box>
@@ -270,7 +355,7 @@ const Users = () => {
             }
         },
         {
-            flex: 0.275,
+            flex: 0.19,
             field: 'last_name',
             headerName: 'Last Name',
             renderCell: params => {
@@ -278,13 +363,9 @@ const Users = () => {
 
                 return (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.full_name}
-                            </Typography>
-                            <Typography noWrap variant='caption'>
-                                {row.email}
+                                {row.last_name}
                             </Typography>
                         </Box>
                     </Box>
@@ -299,20 +380,16 @@ const Users = () => {
 
                 return (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.full_name}
-                            </Typography>
-                            <Typography noWrap variant='caption'>
-                                {row.email}
+                                {row.default_lg_name}
                             </Typography>
                         </Box>
                     </Box>
                 )
             }
         }, {
-            flex: 0.275,
+            flex: 0.210,
             field: 'role',
             headerName: 'Role',
             renderCell: params => {
@@ -320,13 +397,9 @@ const Users = () => {
 
                 return (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.full_name}
-                            </Typography>
-                            <Typography noWrap variant='caption'>
-                                {row.email}
+                                {row.iam}
                             </Typography>
                         </Box>
                     </Box>
@@ -334,7 +407,7 @@ const Users = () => {
             }
         },
         {
-            flex: 0.275,
+            flex: 0.150,
             field: 'status',
             headerName: 'Status',
             renderCell: params => {
@@ -342,12 +415,124 @@ const Users = () => {
 
                 return (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.full_name}
+                                {row.is_active === 1 ? <Chip label='Active' color='success' /> : <Chip label='In-active' color='error' />}
+
                             </Typography>
-                            <Typography noWrap variant='caption'>
+                        </Box>
+                    </Box>
+                )
+            }
+        },
+        {
+            flex: 0.190,
+            field: 'last_activity',
+            headerName: 'Last Activity',
+            renderCell: params => {
+                const { row } = params
+
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                {row.last_activity}
+                            </Typography>
+                        </Box>
+                    </Box>
+                )
+            }
+        },
+        {
+            flex: 0.150,
+            field: 'actions',
+            headerName: 'Actions',
+            sortable: false,
+            renderCell: params => {
+                const row = params.row
+                const isMenuOpen = Boolean(anchorEl) && selectedRow?.userID === row.userID
+
+                return (
+                    <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+                        <IconButton onClick={(event) => handleClick(event, row)}>
+                            <Icon icon='mdi:dots-vertical' width={20} height={20} />
+                        </IconButton>
+
+                        <Menu
+                            keepMounted
+                            elevation={4}
+                            anchorEl={anchorEl}
+                            id='customized-menu'
+                            onClose={handleCloseMenu}
+                            open={isMenuOpen}
+                            anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+                            transformOrigin={{ vertical: 'top', horizontal: 'center' }}
+                        >
+                            {row.is_active === 1
+                                ? [
+                                    <MenuItem key='edit' onClick={() => { handleClickOpenEditUser(row); handleCloseMenu(); }}>
+                                        <ListItemIcon>
+                                            <Icon icon='mdi:square-edit-outline' fontSize={20} />
+                                        </ListItemIcon>
+                                        <ListItemText primary='View/Edit' />
+                                    </MenuItem>,
+                                    <MenuItem key='deactivate' onClick={() => { handleClickOpenDeactivate(row); handleCloseMenu(); }}>
+                                        <ListItemIcon>
+                                            <Icon icon='mdi:account-remove-outline' fontSize={20} />
+                                        </ListItemIcon>
+                                        <ListItemText primary='Deactivate' />
+                                    </MenuItem>,
+                                    <MenuItem key='reset' onClick={() => { handleClickOpenResetPassword(row); handleCloseMenu(); }}>
+                                        <ListItemIcon>
+                                            <Icon icon='mdi:lock-outline' fontSize={20} />
+                                        </ListItemIcon>
+                                        <ListItemText primary='Reset Password' />
+                                    </MenuItem>,
+                                    <MenuItem key='login' onClick={() => { handleClickOpenLogin(row); handleCloseMenu(); }}>
+                                        <ListItemIcon>
+                                            <Icon icon='mdi:login' fontSize={20} />
+                                        </ListItemIcon>
+                                        <ListItemText primary='Log-in as' />
+                                    </MenuItem>,
+                                ]
+                                : [
+                                    <MenuItem key='activate' onClick={() => { handleClickOpenDeactivate(row); handleCloseMenu(); }}>
+                                        <ListItemIcon>
+                                            <Icon icon='mdi:restore' fontSize={20} />
+                                        </ListItemIcon>
+                                        <ListItemText primary='Activate' />
+                                    </MenuItem>,
+                                    <MenuItem key='delete' onClick={() => { handleCloseMenu(); }}>
+                                        <ListItemIcon>
+                                            <Icon icon='mdi:trash' fontSize={20} />
+                                        </ListItemIcon>
+                                        <ListItemText primary='Delete' />
+                                    </MenuItem>,
+                                ]
+                            }
+                        </Menu>
+                    </Box>
+                )
+            }
+
+
+        }
+
+    ]
+
+    const activityLogColumns = [
+        {
+            flex: 0.275,
+            field: 'user',
+            headerName: 'User',
+            minWidth: '200px',
+            renderCell: params => {
+                const { row } = params
+
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
                                 {row.email}
                             </Typography>
                         </Box>
@@ -357,20 +542,16 @@ const Users = () => {
         },
         {
             flex: 0.275,
-            field: 'last_activity',
-            headerName: 'Last Activity',
+            field: 'url_name',
+            headerName: 'URL Name',
             renderCell: params => {
                 const { row } = params
 
                 return (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.full_name}
-                            </Typography>
-                            <Typography noWrap variant='caption'>
-                                {row.email}
+                                {row.first_name}
                             </Typography>
                         </Box>
                     </Box>
@@ -378,88 +559,86 @@ const Users = () => {
             }
         },
         {
-            flex: 0.125,
-            field: 'actions',
-            headerName: 'Actions',
-            sortable: false,
-            renderCell: params => (
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-                    <IconButton
-                        onClick={handleClick}
-                    >
-                        <Icon icon='mdi:dots-vertical' width={20} height={20} />
-                    </IconButton>
-                    <Menu
-                        keepMounted
-                        elevation={0}
-                        anchorEl={anchorEl}
-                        id='customized-menu'
-                        onClose={handleCloseMenu}
-                        open={Boolean(anchorEl)}
-                        anchorOrigin={{
-                            vertical: 'bottom',
-                            horizontal: 'center'
-                        }}
-                        transformOrigin={{
-                            vertical: 'top',
-                            horizontal: 'center'
-                        }}
-                    >
-                        <MenuItem onClick={handleClickOpenEditUser}>
-                            <ListItemIcon>
-                                <Icon icon='mdi:square-edit-outline' fontSize={20} />
-                            </ListItemIcon>
-                            <ListItemText primary='View/Edit' />
-                        </MenuItem>
-                        <MenuItem onClick={handleClickOpenDeactivate}>
-                            <ListItemIcon>
-                                <Icon icon='mdi:account-remove-outline' fontSize={20} />
-                            </ListItemIcon>
-                            <ListItemText primary='Deactivate' />
-                        </MenuItem>
-                        <MenuItem onClick={handleClickOpenResetPassword}>
-                            <ListItemIcon>
-                                <Icon icon='mdi:lock-outline' fontSize={20} />
-                            </ListItemIcon>
-                            <ListItemText primary='Reset Password' />
-                        </MenuItem>
-                        <MenuItem onClick={handleClickOpenLogin}>
-                            <ListItemIcon>
-                                <Icon icon='mdi:login' fontSize={20} />
-                            </ListItemIcon>
-                            <ListItemText primary='Log-in as' />
-                        </MenuItem>
-                    </Menu>
-                </Box>
-            )
+            flex: 0.275,
+            field: 'data_time',
+            headerName: 'Date and Time',
+            renderCell: params => {
+                const { row } = params
+
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                {row.first_name}
+                            </Typography>
+                        </Box>
+                    </Box>
+                )
+            }
         },
 
     ]
 
 
-    const [data] = useState(rows)
+    const usersData = useUsers()
+    const smsData = sms()
+    const roles = userRoles()
+    const myFacilities = useMyFacilities()
+
+    const { setLoading } = useSpinner()
+
+    useEffect(() => {
+        usersData.fetchUsersForApproval()
+        smsData.fetchSMSData()
+        usersData.fetchApprovedUsers()
+        myFacilities.fetchMyFacilities()
+    }, [])
+
+    useEffect(() => {
+        const isLoading = usersData.loading || smsData.loading || roles.loading;
+        setLoading(isLoading);
+    }, [usersData.loading, smsData.loading, roles.loading]);
+
+
+
+    const userApproval = usersData?.usersForApproval?.data || []
+    const visibilityRoleData = smsData?.sms?.data?.visibilityRole || []
+    const regionData = smsData?.sms?.data?.regionList || []
+    const approvedUsers = usersData?.approvedUsers?.data || []
+    const facilities = myFacilities?.myFacilities?.facilities || []
+
     const [searchText, setSearchText] = useState('')
     const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
+    const [approvedUsersPaginationModel, setApprovedUsersPaginationModel] = useState({ page: 0, pageSize: 10 })
     const [open, setOpen] = useState(false)
     const [openAddCategory, setOpenAddCategory] = useState(false)
     const [openAddForm, setOpenAddForm] = useState(false)
-    const [radioValue, setRadioValue] = useState('url');
+    const [radioValue, setRadioValue] = useState('url')
+    const [approvalStatus, setApprovalStatus] = useState(null);
+    const [updatedUserRolesData, setUpdatedUserRolesData] = useState([])
+    const [showSSN, setShowSSN] = useState(false)
+    const [selectedUser, setSelectedUser] = useState(null)
+    const [openDeactivate, setOpenDeactivate] = useState(false)
 
+    const [userApprovalData, setUserApprovalData] = useState(null)
 
     const [openExportUser, setOpenExportUser] = useState(false)
     const handleClickOpenExportUser = () => setOpenExportUser(true)
     const handleClickCloseExportUser = () => setOpenExportUser(false)
-
 
     const handleClickOpen = () => setOpen(true)
     const handleClose = () => setOpen(false)
 
 
     const handleOpenAddCategory = () => setOpenAddCategory(true)
-    const handleCloseAddRole = () => setOpenAddCategory(false)
 
+    const handleCloseAddRole = () => {
+        resetUserInvite(null)
+        setOpenAddCategory(false)
+    }
 
+    console.log(updatedUserRolesData, "updatedUserRolesData")
     const handleOpenAddForm = () => setOpenAddForm(true)
     const handleCloseAddForm = () => setOpenAddForm(false)
 
@@ -468,83 +647,295 @@ const Users = () => {
     };
     const [anchorEl, setAnchorEl] = useState(null)
 
-    const handleClick = event => {
+    const handleClick = (event, row) => {
         setAnchorEl(event.currentTarget)
+        setSelectedRow(row);
     }
 
     const handleCloseMenu = () => {
+        setSelectedRow(null);
         setAnchorEl(null)
     }
 
-    const CustomFooter = ({ totalRecords }) => (
-        <GridFooterContainer>
-            <Box
-                sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    marginRight: '16px',
-                }}
-            >
-                <Typography variant="body2">
-                    Total {totalRecords} records
-                </Typography>
-            </Box>
-            <GridPagination />
-        </GridFooterContainer>
-    );
-
     const [personName, setPersonName] = useState([])
-    const [personNameNative, setPersonNameNative] = useState([])
 
     const handleChange = event => {
         setPersonName(event.target.value)
     }
 
-    const handleChangeMultipleNative = event => {
-        const { options } = event.target
-        const value = []
-        for (let i = 0, l = options.length; i < l; i += 1) {
-            if (options[i].selected) {
-                value.push(options[i].value)
-            }
-        }
-        setPersonNameNative(value)
+
+
+    const handleClickOpenDeactivate = (user) => {
+        setAnchorEl(null)
+        setSelectedUser(user)
+        setOpenDeactivate(true)
+    }
+
+    const handleClickCloseDeactivate = () => {
+        setSelectedUser(null)
+        setOpenDeactivate(false)
     }
 
 
-    const [openDeactivate, setOpenDeactivate] = useState(false)
-    const handleClickOpenDeactivate = () => setOpenDeactivate(true)
-    const handleClickCloseDeactivate = () => setOpenDeactivate(false)
-
-
     const [openLogin, setOpenLogin] = useState(false)
-    const handleClickOpenLogin = () => setOpenLogin(true)
-    const handleClickCloseLogin = () => setOpenLogin(false)
+    const handleClickOpenLogin = (user) => {
+        setAnchorEl(null)
+        setSelectedUser(user)
+        setOpenLogin(true)
+    }
+    const handleClickCloseLogin = () => {
+        setSelectedUser(null)
+        setOpenLogin(false)
+    }
 
 
     const [openResetPassword, setOpenResetPassword] = useState(false)
-    const handleClickOpenResetPassword = () => setOpenResetPassword(true)
-    const handleClickCloseResetPassword = () => setOpenResetPassword(false)
+    const handleClickOpenResetPassword = (user) => {
+        setAnchorEl(null)
+        setSelectedUser(user)
+        setOpenResetPassword(true)
+
+    }
+    const handleClickCloseResetPassword = () => {
+        resetPasswordForm()
+        setSelectedUser(null)
+        setOpenResetPassword(false)
+    }
 
     const [openAccountApproval, setOpenAccountApproval] = useState(false)
-    const handleClickOpenAccountApproval = () => setOpenAccountApproval(true)
-    const handleClickCloseAccountApproval = () => setOpenAccountApproval(false)
+
+
+    const handleClickOpenAccountApproval = (rowData) => {
+        if (!visibilityRoleData.length) return;
+
+        const defaultRole = visibilityRoleData.find(role => role.roleName === rowData.iam);
+
+        const formData = {
+            ...rowData,
+            roles: defaultRole || null,
+        };
+
+        reset(formData);
+        setUserApprovalData(formData);
+        setOpenAccountApproval(true);
+    };
+
+
+    const handleClickCloseAccountApproval = () => {
+        setUserApprovalData(null)
+        setApprovalStatus(null);
+        reset()
+        setOpenAccountApproval(false)
+    }
 
 
     const [openEditUser, setOpenEditUser] = useState(false)
-    const handleClickOpenEditUser = () => setOpenEditUser(true)
-    const handleClickCloseEditUser = () => setOpenEditUser(false)
+    const [selectedRow, setSelectedRow] = useState(null);
+    const [registeredDate, setRegisteredDate] = useState(null)
+    const [lastLoginActivity, setLastLoginActivity] = useState(null)
+    const [userId, setUserId] = useState(null)
 
+    const [openShippingAddress, setOpenShippingAddress] = useState(false)
+    const handleClickOpenShippingAddress = () => setOpenShippingAddress(true)
+
+    const handleClickCloseShippingAddress = () => {
+        const hasAddress =
+            shippingAddress.address &&
+            shippingAddress.city &&
+            shippingAddress.state &&
+            shippingAddress.zip;
+
+        if (!hasAddress) {
+            resetShippingAddressForm({
+                shipping_address: '',
+                shipping_city: '',
+                shipping_state: '',
+                shipping_zip: ''
+            });
+            setValueEdit('ship_radio', 'Yes');
+        }
+        setOpenShippingAddress(false);
+    };
+
+    const handleSwitchToYes = () => {
+        resetShippingAddressForm({
+            shipping_address: '',
+            shipping_city: '',
+            shipping_state: '',
+            shipping_zip: ''
+        });
+        setShippingAddress({ address: '', city: '', state: '', zip: '' });
+        setShowEditButton(false);
+        setValueEdit('ship_radio', 'Yes');
+        setOpenShippingAddress(false);
+    };
+
+
+    const [showEditButton, setShowEditButton] = useState(false)
+    const [shippingAddress, setShippingAddress] = useState({
+        address: '',
+        city: '',
+        state: '',
+        zip: ''
+    });
+
+
+
+    const handleClickOpenEditUser = async (rowData) => {
+
+        console.log(rowData.custom_menu_accessibility, "rowdarta")
+
+        if (!rowData) return;
+        setAnchorEl(null);
+        setSelectedRow(null);
+        setRegisteredDate(rowData?.registeredDate)
+        setLastLoginActivity(rowData?.last_activity)
+        setUserId(rowData?.userID)
+
+        const roleData = visibilityRoleData.find(role => role.roleName === rowData.iam);
+
+        const res = await roles.getRoleMenuDetails(roleData?.roleID);
+
+        if (res.messageCode === 200) {
+
+            const defaultRole = visibilityRoleData.find(role => role.roleName === rowData.iam);
+            const regionDataObj = regionData.find(region => region.regionName === rowData.regionName);
+
+            const storedCustomMenu = typeof rowData?.custom_menu_accessibility === 'string'
+                ? JSON.parse(rowData.custom_menu_accessibility)
+                : rowData.custom_menu_accessibility || [];
+
+            if (rowData?.custom_menu_accessibility !== null) {
+                setUpdatedUserRolesData(storedCustomMenu);
+            } else {
+                setUpdatedUserRolesData(res.data);
+            }
+
+
+            const formData = {
+                ...rowData,
+                roles: defaultRole || null,
+                inRegions: regionDataObj || null,
+                general_menu_accessibility: JSON.parse(rowData?.general_menu_accessibility || '[]'),
+                ship_radio: rowData?.ship_radio || 'Yes',
+                primary_area: rowData?.primary_distribution_service_area || '',
+                secondary_area: rowData?.secondary_distribution_service_area || '',
+                legal_name: rowData?.distributor || '',
+                job_title: rowData?.jobTitle || '',
+
+            };
+
+            console.log("formData", formData)
+
+            resetEdit(formData)
+            setOpenEditUser(true)
+        }
+    };
+
+
+
+    const handleClickCloseEditUser = () => {
+        resetEdit(null)
+        setOpenEditUser(false)
+    }
 
 
     const {
         control,
-        setError,
         handleSubmit,
+        setValue,
+        reset,
         formState: { errors }
     } = useForm({
-        mode: 'onBlur',
+        resolver: yupResolver(schema),
+        defaultValues: {
+            email: '',
+            first_name: '',
+            last_name: '',
+            phone: '',
+            talentLMS_password: '',
+            primary_address: '',
+            primary_city: '',
+            primary_state: '',
+            primary_zip: '',
+            roles: null,
+            my_region: null,
+        }
+    });
+
+
+    const {
+        control: controlEdit,
+        handleSubmit: handleSubmitEdit,
+        setValue: setValueEdit,
+        reset: resetEdit,
+        register: registerEdit,
+        formState: { errors: errorsEdit }
+    } = useForm({
+        resolver: yupResolver(userSchema),
+        defaultValues: {
+            email: '',
+            first_name: '',
+            last_name: '',
+            phone: '',
+            talentLMS_password: '',
+            ssn: '',
+            primary_address: '',
+            primary_city: '',
+            primary_state: '',
+            primary_zip: '',
+            jobTitle: '',
+            roles: null,
+            my_region: null,
+            ship_radio: 'Yes',
+
+        }
+    });
+
+    const {
+        control: controlUserInvite,
+        handleSubmit: handleSubmitUserInvite,
+        setValue: setValueUserInvite,
+        reset: resetUserInvite,
+        formState: { errors: errorsUserInvite }
+    } = useForm({
+        resolver: yupResolver(userInviteSchema),
+        defaultValues: {
+            email: '',
+            roles: null,
+        }
+    });
+
+
+    const {
+        handleSubmit: handleSubmitResetPassword,
+        control: resetPasswordControl,
+        formState: { errors: errorsResetPassword },
+        reset: resetPasswordForm
+    } = useForm({
+        defaultValues: {
+            newPassword: '',
+            confirmPassword: ''
+        },
+        resolver: yupResolver(resetPasswordSchema)
     })
+
+    const {
+        handleSubmit: handleSubmitShippingAddress,
+        control: shippingAddressControl,
+        formState: { errors: errorsShippingAddress },
+        reset: resetShippingAddressForm
+    } = useForm({
+        defaultValues: {
+            shipping_address: '',
+            shipping_city: '',
+            shipping_state: '',
+            shipping_zip: ''
+        },
+        resolver: yupResolver(shippingSchema)
+    })
+
+
 
     const Item = styled(Paper)(({ theme }) => ({
         backgroundColor: '#fff',
@@ -553,6 +944,248 @@ const Users = () => {
         textAlign: 'center',
         color: (theme.vars ?? theme).palette.text.secondary
     }));
+
+
+    const onSubmitShippingAdress = async (data) => {
+        const newAddress = {
+            address: data.shipping_address || '',
+            city: data.shipping_city || '',
+            state: data.shipping_state || '',
+            zip: data.shipping_zip || '',
+        };
+        setShippingAddress(newAddress);
+
+        const hasAddress =
+            newAddress.address &&
+            newAddress.city &&
+            newAddress.state &&
+            newAddress.zip;
+
+        setShowEditButton(hasAddress);
+
+        setValueEdit('ship_radio', hasAddress ? 'No' : 'Yes');
+        setOpenShippingAddress(false);
+    };
+
+    const onSubmit = async (data) => {
+        const payload = {
+            ...data,
+            is_approved: approvalStatus,
+            roleID: data.roles?.roleID,
+            my_region: data.inRegions?.regionID,
+            my_role: data.roles?.roleName
+        }
+
+        const res = await usersData.submitUserApproval(payload)
+        if (res?.messageCode === 200) {
+            handleClickCloseAccountApproval()
+        }
+    };
+
+
+    const handleSearch = (searchTerm) => {
+        setSearchText(searchTerm);
+
+        if (searchTerm.trim() === '') {
+            setFilteredData([]);
+            return;
+        }
+
+        const lowercasedTerm = searchTerm.toLowerCase();
+
+        const filtered = approvedUsers.filter(user => {
+            return (
+                user?.first_name?.toLowerCase().includes(lowercasedTerm) ||
+                user?.email?.toLowerCase().includes(lowercasedTerm)
+            );
+        });
+
+        setFilteredData(filtered);
+    };
+
+    // const handleChangeUserRoles = (sectionIndex, menuIndex, menuItemIndex, type) => {
+    //     setUpdatedUserRolesData(prevData => {
+    //         const updatedData = [...prevData];
+
+    //         if (type === "mainMenu") {
+    //             updatedData[sectionIndex].menu[menuIndex].isActive = updatedData[sectionIndex].menu[menuIndex].isActive ? 0 : 1;
+    //         } else if (type === "menuItem") {
+    //             updatedData[sectionIndex].menu[menuIndex].menu_items[menuItemIndex].isActive =
+    //                 updatedData[sectionIndex].menu[menuIndex].menu_items[menuItemIndex].isActive ? 0 : 1;
+    //         }
+
+    //         return updatedData;
+    //     });
+    // };
+
+    const handleChangeUserRoles = (sectionIndex, menuIndex, menuItemIndex, type) => {
+        setUpdatedUserRolesData(prevData => {
+            const updatedData = prevData.map((section, sIndex) => {
+                if (sIndex !== sectionIndex) return section;
+
+                const updatedSection = {
+                    ...section, menu: section.menu.map((menu, mIndex) => {
+                        if (mIndex !== menuIndex) return menu;
+
+                        if (type === "mainMenu") {
+                            return { ...menu, isActive: menu.isActive ? 0 : 1 };
+                        } else if (type === "menuItem") {
+                            return {
+                                ...menu,
+                                menu_items: menu.menu_items.map((item, iIndex) => {
+                                    if (iIndex !== menuItemIndex) return item;
+                                    return { ...item, isActive: item.isActive ? 0 : 1 };
+                                })
+                            };
+                        }
+                        return menu;
+                    })
+                };
+
+                return updatedSection;
+            });
+
+            return updatedData;
+        });
+    };
+
+
+
+
+    const checkboxOptions = [
+        'Announcement',
+        'Featured Products',
+        'Forms',
+        'Fusion Address',
+        'LMR Feedback',
+        'Notifications',
+        'Pricing Rule',
+        'Regions',
+        'Resource Center',
+        'Royalty Report',
+        'SMS',
+        'TrayMinder',
+        'User Roles',
+        'Users'
+    ];
+
+    const onsubmitEditUser = async (data) => {
+        console.log("Form submitted data:", data);
+
+        const updatedRegion = data.inRegions || {};
+
+        const updatedRole = data.roles?.roleName || "";
+        const { address, city, state, zip } = shippingAddress;
+        // const facility = Array.isArray(data.facilityVisibility) && data.facilityVisibility.length
+        //     ? data.facilityVisibility[0]
+        // : {};
+
+        const facility = data.facilityVisibility || {};
+
+        const updatedData = {
+            ...data,
+            phone_number: data.phone,
+            city: data.primary_city,
+            state: data.primary_state,
+            zip: data.primary_zip,
+            legal_name: data.legal_name,
+            primary_area: data.primary_area,
+            secondary_area: data.secondary_area,
+            job_title: data.job_title,
+            myRegion: updatedRegion.regionID ?? data.regionID,
+            general_settings: data.general_menu_accessibility,
+            ship_primary_address: address,
+
+            ship_city: city,
+            ship_state: state,
+            ship_zip: zip,
+            items: updatedUserRolesData,
+            regionID: updatedRegion.regionID ?? data.regionID,
+            regionName: updatedRegion.regionName ?? data.regionName,
+            dist_or_salesrep: updatedRole,
+
+            facility_name: facility.name || "",
+            facility_phone: facility.phone || "",
+            facility_street: facility.street || "",
+            facility_city: facility.city || "",
+            facility_state: facility.state || "",
+            facility_zip: facility.zipcode || "",
+            facility_country: facility.country || "",
+            userID: userId
+
+        };
+
+        // console.log("Updated data:", updatedData);
+
+        const res = await usersData.updateUser(updatedData)
+        if (res?.messageCode === 200) {
+            setUserId(null)
+            handleClickCloseEditUser()
+        }
+    };
+
+
+    const sendUserInvite = async (data) => {
+        const payload = {
+            to_email: data.email,
+            roleID: data.roles?.roleID
+        }
+
+        const res = await usersData.inviteUser(payload)
+        if (res.messageCode === 200) {
+            handleCloseAddRole()
+        }
+    }
+
+    const onSubmitResetPassword = async (data) => {
+        const res = await usersData.resetPassword(selectedUser?.username, data.newPassword)
+        if (res.messageCode === 200) {
+            handleClickCloseResetPassword()
+        }
+    }
+
+    const handleUserStatusChange = async () => {
+        if (!selectedUser) return
+
+        const action = selectedUser.is_active ? 0 : 1
+        const res = await usersData.userAction(selectedUser.username, action)
+
+        if (res.messageCode === 200) {
+            handleClickCloseDeactivate()
+        }
+    }
+
+
+    const handleConfirmLoginAs = async () => {
+        if (!selectedUser?.username) return
+
+        await usersData.loginAsUser(selectedUser.username)
+        setOpenLogin(false)
+
+    }
+
+
+    const users = [
+        { id: 1, name: 'Alice', email: 'alice@example.com', role: 'Admin' },
+        { id: 2, name: 'Bob', email: 'bob@example.com', role: 'Editor' },
+        { id: 3, name: 'Charlie', email: 'charlie@example.com', role: 'Viewer' }
+    ]
+
+    const exportUsersToCSV = () => {
+        const csvHeader = 'ID,Name,Email,Role\n'
+        const csvRows = users.map(user => `${user.id},${user.name},${user.email},${user.role}`).join('\n')
+        const csvData = csvHeader + csvRows
+
+        const blob = new Blob([csvData], { type: 'text/csv' })
+        const url = URL.createObjectURL(blob)
+
+        const a = document.createElement('a')
+        a.href = url
+        a.download = 'users_list.csv'
+        a.click()
+        URL.revokeObjectURL(url)
+    }
+
 
     return (
         <>
@@ -588,24 +1221,33 @@ const Users = () => {
                             columns={columns}
                             pageSizeOptions={[7, 10, 25, 50]}
                             paginationModel={paginationModel}
-                            slots={{ footer: () => <CustomFooter totalRecords={filteredData.length || data.length} /> }}
-                            onPaginationModelChange={setPaginationModel}
-                            rows={filteredData.length ? filteredData : data}
-                            slotProps={{
-                                baseButton: {
-                                    variant: 'outlined',
-                                },
-                                toolbar: {
-                                    value: searchText,
-                                    clearSearch: () => handleSearch(''),
-                                    onChange: event => handleSearch(event.target.value),
-
-                                }
+                            slots={{
+                                footer: () => (
+                                    <CustomFooter totalRecords={userApproval?.length} />
+                                ),
+                                noRowsOverlay: () => (
+                                    <Box
+                                        sx={{
+                                            display: 'flex',
+                                            justifyContent: 'center',
+                                            alignItems: 'center',
+                                            height: '100%',
+                                            color: 'text.secondary',
+                                            p: 2
+                                        }}
+                                    >
+                                        <Typography className='no-data-table'>
+                                            {'No data available'}
+                                        </Typography>
+                                    </Box>
+                                )
                             }}
+                            onPaginationModelChange={setPaginationModel}
+                            rows={userApproval}
+                            getRowId={row => row?.userID}
                         />
                         <Typography sx={{ marginTop: '40px', marginBottom: '40px' }}><hr /></Typography>
                     </Box>
-
 
                     <Box
                         display="flex"
@@ -629,13 +1271,34 @@ const Users = () => {
                         <DataGrid
                             autoHeight
                             columns={formColumns}
-                            pageSizeOptions={[7, 10, 25, 50]}
-                            paginationModel={paginationModel}
+                            pageSizeOptions={[10, 25, 50, 100]}
+                            paginationModel={approvedUsersPaginationModel}
                             slots={{
-                                toolbar: QuickSearchToolbar, footer: () => <CustomFooter totalRecords={filteredData.length || data.length} />
+                                toolbar: QuickSearchToolbar,
+                                footer: () => (
+                                    <CustomFooter totalRecords={filteredData.length || approvedUsers.length} />
+
+                                ),
+                                noRowsOverlay: () => (
+                                    <Box
+                                        sx={{
+                                            display: 'flex',
+                                            justifyContent: 'center',
+                                            alignItems: 'center',
+                                            height: '100%',
+                                            color: 'text.secondary',
+                                            p: 2
+                                        }}
+                                    >
+                                        <Typography className='no-data-table'>
+                                            {searchText ? 'No matching records found.' : 'No data available'}
+                                        </Typography>
+                                    </Box>
+                                )
                             }}
-                            onPaginationModelChange={setPaginationModel}
-                            rows={filteredData.length ? filteredData : data}
+                            onPaginationModelChange={setApprovedUsersPaginationModel}
+                            rows={searchText ? filteredData : approvedUsers}
+                            getRowId={(row) => row.userID}
                             slotProps={{
                                 baseButton: {
                                     variant: 'outlined'
@@ -647,10 +1310,13 @@ const Users = () => {
                                 }
                             }}
                         />
+
                     </Box>
                 </CardContent>
             </Card >
 
+
+            {/* INVITE NEW MEMBER */}
             <Dialog
                 open={openAddCategory}
                 onClose={handleCloseAddRole}
@@ -665,263 +1331,194 @@ const Users = () => {
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
-                <DialogContent >
+                <form onSubmit={handleSubmitUserInvite(sendUserInvite)}>
+                    <DialogContent>
 
-                    <CustomTextField
-                        select
-                        fullWidth
-                        label='Role'
-                        id='select-multiple-default'
-                        SelectProps={{ MenuProps, multiple: true, value: personName, onChange: e => handleChange(e) }}
-                        sx={{ mb: 4 }}
-                    >
-                        <MenuItem value="choose" disabled>
-                            Choose...
-                        </MenuItem>
-                        {names.map(name => (
-                            <MenuItem key={name} value={name}>
-                                {name}
-                            </MenuItem>
-                        ))}
-                    </CustomTextField>
+                        {/* Role Autocomplete */}
+                        <Controller
+                            name='roles'
+                            control={controlUserInvite}
+                            render={({ field }) => {
+                                const handleChange = (_, newValue) => {
+                                    field.onChange(newValue);
+                                };
+                                const value = field.value || null;
 
-                    <CustomTextField
-                        fullWidth
-                        label='Email'
-                        name='Email'
-                    // value={formData.locationGroup}
-                    // onChange={handleChange}
-                    />
-                    <Grid item xs={12} sm={10}>
-                        <Typography variant='body2' >
-                            Enter comma(,) separated emails if you want to invite multiple users.
-                        </Typography>
-                    </Grid>
-                </DialogContent>
-                <DialogActions >
-                    <Button onClick={handleCloseAddRole} variant='outlined'
-                    // sx={{ color: '#000', borderColor: '#000', '&:hover': { borderColor: '#000' } }}
-                    >Cancel</Button>
-                    <Button variant='contained' color='warning' onClick={handleCloseAddRole} >
-                        Save
-                    </Button>
-                </DialogActions >
+                                return (
+                                    <CustomAutocomplete
+                                        options={visibilityRoleData}
+                                        filterSelectedOptions={false}
+                                        sx={{ width: '100%', mb: 4 }}
+                                        getOptionLabel={(option) => option?.roleName || option.label || ''}
+                                        value={value}
+                                        onChange={handleChange}
+                                        isOptionEqualToValue={(option, value) => option?.roleID === value?.roleID}
+                                        renderInput={(params) => (
+                                            <CustomTextField
+                                                {...params}
+                                                label='Roles'
+                                                error={!!errorsUserInvite.roles}
+                                                helperText={errorsUserInvite.roles?.message}
+                                            />
+                                        )}
+                                    />
+                                );
+                            }}
+                        />
+
+                        {/* Email Field */}
+                        <Controller
+                            name='email'
+                            control={controlUserInvite}
+                            render={({ field }) => (
+                                <CustomTextField
+                                    fullWidth
+                                    label='Email'
+                                    {...field}
+                                    error={!!errorsUserInvite.email}
+                                    helperText={errorsUserInvite.email?.message}
+                                />
+                            )}
+                        />
+
+                        <Grid item xs={12} sm={10}>
+                            <Typography variant='body2'>
+                                {/* Enter comma(,) separated emails if you want to invite multiple users. */}
+                            </Typography>
+                        </Grid>
+                    </DialogContent>
+
+                    <DialogActions>
+                        <Button onClick={handleCloseAddRole} variant='outlined'>
+                            Cancel
+                        </Button>
+                        <Button type='submit' variant='contained' color='warning'>
+                            Save
+                        </Button>
+                    </DialogActions>
+                </form>
             </Dialog>
 
 
-
-            <Dialog
-                open={open}
-                onClose={handleClose}
-                aria-labelledby='customized-dialog-title'
-                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
-            >
-                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
-                    <Typography variant='h6' component='span' color="white">
-                        Edit Form Category
-                    </Typography>
-                    <CustomCloseButton aria-label='close' onClick={handleClose}>
-                        <Icon icon='tabler:x' fontSize='1.25rem' />
-                    </CustomCloseButton>
-                </DialogTitle>
-                <DialogContent >
-                    <CustomTextField
-                        fullWidth
-                        label='Name'
-                        name='Name'
-                        // value={formData.locationGroup}
-                        // onChange={handleChange}
-                        sx={{ mb: 4 }}
-                    />
-                    <Typography sx={{ mb: 4 }}>
-                        Visibility
-                    </Typography>
-                    <CustomTextField
-                        select
-                        fullWidth
-                        label='To Role(s)'
-                        id='select-multiple-default'
-                        SelectProps={{ MenuProps, multiple: true, value: personName, onChange: e => handleChange(e) }}
-                        sx={{ mb: 4 }}
-                    >
-                        {names.map(name => (
-                            <MenuItem key={name} value={name}>
-                                {name}
-                            </MenuItem>
-                        ))}
-                    </CustomTextField>
-                    <CustomTextField
-                        select
-                        fullWidth
-                        label='Include Individual(s)'
-                        id='select-multiple-default'
-                        SelectProps={{ MenuProps, multiple: true, value: personName, onChange: e => handleChange(e) }}
-                    >
-                        {names.map(name => (
-                            <MenuItem key={name} value={name}>
-                                {name}
-                            </MenuItem>
-                        ))}
-                    </CustomTextField>
-
-                </DialogContent>
-                <DialogActions >
-                    <Button onClick={handleCloseAddRole} variant='outlined'
-                    // sx={{ color: '#000', borderColor: '#000', '&:hover': { borderColor: '#000' } }}
-                    >Cancel</Button>
-                    <Button variant='contained' color='warning' onClick={handleCloseAddRole} >
-                        Save
-                    </Button>
-                </DialogActions >
-            </Dialog >
-
-
-
-
-            <Dialog
-                open={openAddForm}
-                onClose={handleCloseAddForm}
-                aria-labelledby='customized-dialog-title'
-                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
-            >
-                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
-                    <Typography variant='h6' component='span' color="white">
-                        Export All Users
-                    </Typography>
-                    <CustomCloseButton aria-label='close' onClick={handleCloseAddForm}>
-                        <Icon icon='tabler:x' fontSize='1.25rem' />
-                    </CustomCloseButton>
-                </DialogTitle>
-                <DialogContent >
-
-                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>Are you sure to export all users ?</Typography>
-                </DialogContent>
-                <DialogActions >
-                    <Button onClick={handleCloseAddForm} variant='outlined'
-                    // sx={{ color: '#000', borderColor: '#000', '&:hover': { borderColor: '#000' } }}
-                    >No</Button>
-                    <Button variant='contained' color='warning' onClick={handleCloseAddForm} >
-                        Yes
-                    </Button>
-                </DialogActions >
-            </Dialog>
-
-
+            {/* ACTIVATE/DEACTIVATE USER */}
             <Dialog
                 open={openDeactivate}
                 onClose={handleClickCloseDeactivate}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
             >
-                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#EA5455 ", }}>
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#EA5455" }}>
                     <Typography variant='h6' component='span' color="white">
-                        Deactivate Sales Person
+                        {selectedUser?.is_active ? 'Deactivate Sales Person' : 'Activate Sales Person'}
                     </Typography>
                     <CustomCloseButton className="cus-secondary-redclose" aria-label='close' onClick={handleClickCloseDeactivate}>
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
-                <DialogContent >
-                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>Are you sure to deactivate this Sales Person?</Typography>
+                <DialogContent>
+                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>
+                        Are you sure you want to {selectedUser?.is_active ? 'deactivate' : 'activate'} this Sales Person?
+                    </Typography>
                 </DialogContent>
-                <DialogActions className="cus-secondary-redbtn" >
+                <DialogActions className="cus-secondary-redbtn">
                     <Button onClick={handleClickCloseDeactivate} variant='outlined'>No</Button>
-                    <Button variant='contained' color='warning' type='submit'>Yes</Button>
-                </DialogActions >
-            </Dialog >
+                    <Button variant='contained' color='warning' onClick={handleUserStatusChange}>Yes</Button>
+                </DialogActions>
+            </Dialog>
 
 
+
+            {/* LOGIN AS */}
             <Dialog
                 open={openLogin}
                 onClose={handleClickCloseLogin}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
             >
-                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#1F9D57 ", }}>
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#1F9D57 " }}>
                     <Typography variant='h6' component='span' color="white">
-                        Login as 122surajkashyap@gmail.com?
+                        Login as {selectedUser?.email}?
                     </Typography>
                     <CustomCloseButton className="cus-secondary-greenclose" aria-label='close' onClick={handleClickCloseLogin}>
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
-                <DialogContent >
-                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>Are you sure to login as 122surajkashyap@gmail.com?
+                <DialogContent>
+                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>
+                        Are you sure to login as {selectedUser?.email}?
                     </Typography>
                 </DialogContent>
-                <DialogActions className="cus-secondary-greenbtn" >
+                <DialogActions className="cus-secondary-greenbtn">
                     <Button onClick={handleClickCloseLogin} variant='outlined'>No</Button>
-                    <Button variant='contained' color='warning' type='submit'>Yes</Button>
-                </DialogActions >
-            </Dialog >
+                    <Button variant='contained' color='warning' type='button' onClick={handleConfirmLoginAs}>
+                        Yes
+                    </Button>
+                </DialogActions>
+            </Dialog>
 
 
 
+            {/* RESET PASSWORD */}
             <Dialog
                 open={openResetPassword}
-                onClose={handleClickCloseResetPassword}
+                onClose={() => {
+                    handleClickCloseResetPassword()
+                    reset()
+                }}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
             >
                 <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#fdb615" }}>
-                    <Typography variant='h6' component='span' color="white">
-                        Reset Password
-                    </Typography>
+                    <Typography variant='h6' component='span' color="white">Reset Password</Typography>
                     <CustomCloseButton aria-label='close' onClick={handleClickCloseResetPassword}>
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
+
                 <DialogContent className="reset-password">
-                    <form noValidate autoComplete='off'>
+                    <form onSubmit={handleSubmitResetPassword(onSubmitResetPassword)} noValidate autoComplete='off'>
                         <Box sx={{ mb: 7 }}>
                             <Controller
-                                name='New Password'
-                                control={control}
-                                rules={{ required: true }}
-                                render={({ field: { value, onChange, onBlur } }) => (
+                                name='newPassword'
+                                control={resetPasswordControl}
+                                render={({ field }) => (
                                     <CustomTextField
                                         fullWidth
-                                        autoFocus
                                         label='New Password'
-                                        value={value}
-                                        onBlur={onBlur}
-                                        onChange={onChange}
-                                        // placeholder='admin@vuexy.com'
-                                        error={Boolean(errors.userName)}
-                                        {...(errors.userName && { helperText: errors.userName.message })}
+                                        type='password'
+                                        {...field}
+                                        error={!!errorsResetPassword.newPassword}
+                                        helperText={errorsResetPassword.newPassword?.message}
                                     />
                                 )}
                             />
                         </Box>
                         <Box sx={{ mb: 5 }}>
                             <Controller
-                                name='Verify Password'
-                                control={control}
-                                rules={{ required: true }}
-                                render={({ field: { value, onChange, onBlur } }) => (
+                                name='confirmPassword'
+                                control={resetPasswordControl}
+                                render={({ field }) => (
                                     <CustomTextField
                                         fullWidth
-                                        autoFocus
                                         label='Verify Password'
-                                        value={value}
-                                        onBlur={onBlur}
-                                        onChange={onChange}
-                                        // placeholder='admin@vuexy.com'
-                                        error={Boolean(errors.userName)}
-                                        {...(errors.userName && { helperText: errors.userName.message })}
+                                        type='password'
+                                        {...field}
+                                        error={!!errorsResetPassword.confirmPassword}
+                                        helperText={errorsResetPassword.confirmPassword?.message}
                                     />
                                 )}
                             />
                         </Box>
+                        <DialogActions>
+                            <Button onClick={handleClickCloseResetPassword} variant='outlined'>No</Button>
+                            <Button variant='contained' color='warning' type='submit'>Yes</Button>
+                        </DialogActions>
                     </form>
                 </DialogContent>
-                <DialogActions>
-                    <Button onClick={handleClickCloseResetPassword} variant='outlined'>No</Button>
-                    <Button variant='contained' color='warning' type='submit'>Yes</Button>
-                </DialogActions >
-            </Dialog >
+            </Dialog>
 
 
+            {/* EDIT USER */}
             <Dialog
                 className="lg-modal-popup"
                 open={openEditUser}
@@ -937,65 +1534,37 @@ const Users = () => {
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
-                <DialogContent >
-                    <form noValidate autoComplete='off'>
+                <form onSubmit={handleSubmitEdit(onsubmitEditUser)} noValidate>
+                    <DialogContent >
                         <Grid container spacing={5}>
                             <Grid item xs={12} sm={6} md={6}>
                                 <Controller
-                                    name='Email'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
+                                    name="email"
+                                    control={controlEdit}
+                                    render={({ field }) => (
                                         <CustomTextField
                                             fullWidth
-                                            autoFocus
-                                            label='Email'
-                                            value={value}
-                                            onBlur={onBlur}
-                                            onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
+                                            label="Email"
+                                            {...field}
+                                            error={Boolean(errorsEdit.email)}
+                                            helperText={errorsEdit.email?.message}
                                         />
                                     )}
                                 />
+
                             </Grid>
+
                             <Grid item xs={12} sm={6} md={6}>
                                 <Controller
-                                    name='Full Name'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
+                                    name="first_name"
+                                    control={controlEdit}
+                                    render={({ field }) => (
                                         <CustomTextField
                                             fullWidth
-                                            autoFocus
-                                            label='Full Name'
-                                            value={value}
-                                            onBlur={onBlur}
-                                            onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
-                                        />
-                                    )}
-                                />
-                            </Grid>
-                            <Grid item xs={12} sm={6} md={6}>
-                                <Controller
-                                    name='Last Name'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            autoFocus
-                                            label='Last Name'
-                                            value={value}
-                                            onBlur={onBlur}
-                                            onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
+                                            label="First Name"
+                                            {...field}
+                                            error={Boolean(errorsEdit.first_name)}
+                                            helperText={errorsEdit.first_name?.message}
                                         />
                                     )}
                                 />
@@ -1003,242 +1572,486 @@ const Users = () => {
 
                             <Grid item xs={12} sm={6} md={6}>
                                 <Controller
-                                    name='Phone Number'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
+                                    name="last_name"
+                                    control={controlEdit}
+                                    render={({ field }) => (
                                         <CustomTextField
                                             fullWidth
-                                            autoFocus
-                                            label='Phone Number'
-                                            value={value}
-                                            onBlur={onBlur}
-                                            onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
+                                            label="Last Name"
+                                            {...field}
+                                            error={Boolean(errorsEdit.last_name)}
+                                            helperText={errorsEdit.last_name?.message}
                                         />
                                     )}
                                 />
                             </Grid>
-                            <Grid item xs={12} sm={6} md={4}>
+
+                            <Grid item xs={12} sm={6} md={6}>
                                 <Controller
-                                    name='TalentLMS Password'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
+                                    name="phone"
+                                    control={controlEdit}
+                                    render={({ field }) => (
                                         <CustomTextField
                                             fullWidth
-                                            autoFocus
-                                            label='TalentLMS Password'
-                                            value={value}
-                                            onBlur={onBlur}
-                                            onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
+                                            label="Phone Number"
+                                            {...field}
+                                            error={Boolean(errorsEdit.phone)}
+                                            helperText={errorsEdit.phone?.message}
                                         />
                                     )}
                                 />
                             </Grid>
+
                             <Grid item xs={12} sm={6} md={4}>
                                 <Controller
-                                    name='SSN'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
+                                    name="talentLMS_password"
+                                    control={controlEdit}
+                                    render={({ field }) => (
                                         <CustomTextField
                                             fullWidth
-                                            autoFocus
-                                            label='SSN (#)'
-                                            value={value}
-                                            onBlur={onBlur}
-                                            onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
+                                            label="TalentLMS Password"
+                                            {...field}
+                                            error={Boolean(errorsEdit.talentLMS_password)}
+                                            helperText={errorsEdit.talentLMS_password?.message}
                                         />
                                     )}
                                 />
                             </Grid>
+
                             <Grid item xs={12} sm={6} md={4}>
                                 <Controller
-                                    name='Primary Address'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
+                                    name="ssn"
+                                    control={controlEdit}
+                                    render={({ field }) => (
                                         <CustomTextField
                                             fullWidth
-                                            autoFocus
-                                            label='Primary Address'
-                                            value={value}
-                                            onBlur={onBlur}
-                                            onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
+                                            label="SSN (#)"
+                                            {...field}
+                                            type={showSSN ? 'text' : 'password'}
+                                            error={Boolean(errorsEdit.ssn)}
+                                            helperText={errorsEdit.ssn?.message}
+                                            InputProps={{
+                                                endAdornment: (
+                                                    <InputAdornment position="end">
+                                                        <IconButton onClick={() => setShowSSN(prev => !prev)} edge="end">
+                                                            {showSSN ? <Icon icon="mdi:eye-outline" /> : <Icon icon="mdi:eye-off-outline" />}
+                                                        </IconButton>
+                                                    </InputAdornment>
+                                                )
+                                            }}
+                                        />
+                                    )}
+                                />
+
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={4}>
+                                <Controller
+                                    name="primary_address"
+                                    control={controlEdit}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            fullWidth
+                                            label="Primary Address"
+                                            {...field}
+                                            error={Boolean(errorsEdit.primary_address)}
+                                            helperText={errorsEdit.primary_address?.message}
                                         />
                                     )}
                                 />
                             </Grid>
+
                             <Grid item xs={12} sm={6} md={4}>
                                 <Controller
-                                    name='City'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
+                                    name="primary_city"
+                                    control={controlEdit}
+                                    render={({ field }) => (
                                         <CustomTextField
                                             fullWidth
-                                            autoFocus
-                                            label='City'
-                                            value={value}
-                                            onBlur={onBlur}
-                                            onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
+                                            label="City"
+                                            {...field}
+                                            error={Boolean(errorsEdit.primary_city)}
+                                            helperText={errorsEdit.primary_city?.message}
                                         />
                                     )}
                                 />
                             </Grid>
+
                             <Grid item xs={12} sm={6} md={4}>
                                 <Controller
-                                    name='State'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
+                                    name="primary_state"
+                                    control={controlEdit}
+                                    render={({ field }) => (
                                         <CustomTextField
                                             fullWidth
-                                            autoFocus
-                                            label='State)'
-                                            value={value}
-                                            onBlur={onBlur}
-                                            onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
+                                            label="State"
+                                            {...field}
+                                            error={Boolean(errorsEdit.primary_state)}
+                                            helperText={errorsEdit.primary_state?.message}
                                         />
                                     )}
                                 />
                             </Grid>
+
                             <Grid item xs={12} sm={6} md={4}>
                                 <Controller
-                                    name='Zip'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
+                                    name="primary_zip"
+                                    control={controlEdit}
+                                    render={({ field }) => (
                                         <CustomTextField
                                             fullWidth
-                                            autoFocus
-                                            label='Zip'
-                                            value={value}
-                                            onBlur={onBlur}
-                                            onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
+                                            label="Zip"
+                                            {...field}
+                                            error={Boolean(errorsEdit.primary_zip)}
+                                            helperText={errorsEdit.primary_zip?.message}
+                                        />
+                                    )}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={12} md={12}>
+                                <Controller
+                                    name="roles"
+                                    control={controlEdit}
+                                    render={({ field }) => {
+                                        const handleChange = (_, newValue) => {
+                                            field.onChange(newValue ?? null);
+                                        };
+
+                                        const value = field.value || null;
+
+                                        return (
+                                            <CustomAutocomplete
+                                                options={visibilityRoleData}
+                                                filterSelectedOptions={false}
+                                                sx={{ width: '100%', mb: 4 }}
+                                                getOptionLabel={(option) => option?.roleName || ''}
+                                                value={value}
+                                                onChange={handleChange}
+                                                isOptionEqualToValue={(option, value) =>
+                                                    option?.roleID === value?.roleID
+                                                }
+                                                renderInput={(params) => (
+                                                    <CustomTextField
+                                                        {...params}
+                                                        label="I am a"
+                                                        error={!!errors.roles}
+                                                        helperText={errors.roles?.message || errors.roles?.roleName?.message}
+                                                    />
+                                                )}
+                                            />
+                                        );
+                                    }}
+                                />
+
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={6}>
+                                <Controller
+                                    name='job_title'
+                                    control={controlEdit}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            fullWidth
+                                            label="Job Title"
+                                            {...field}
+                                            error={Boolean(errorsEdit.job_title)}
+                                            helperText={errorsEdit.job_title?.message}
+                                        />
+                                    )}
+                                />
+
+                            </Grid>
+
+
+                            <Grid item xs={12} sm={6} md={6}>
+                                <Controller
+                                    name='legal_name'
+                                    control={controlEdit}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            fullWidth
+                                            label="Distributor (Legal Name or DBA)"
+                                            {...field}
                                         />
                                     )}
                                 />
                             </Grid>
                             <Grid item xs={12} sm={6} md={6}>
-                                <CustomTextField
-                                    select
+                                <Typography variant='h6'>Ship Inventory to the same Address previous?</Typography>
+                                <Controller
+                                    name="ship_radio"
+                                    control={controlEdit}
+                                    render={({ field }) => (
+                                        <FormControl>
+                                            <RadioGroup
+                                                row
+                                                value={field.value}
+                                                onChange={field.onChange}
+                                            >
+                                                <Box className="cus-radiobtn" sx={{ display: 'flex', gap: 2 }}>
+                                                    <FormControlLabel
+                                                        onClick={handleSwitchToYes}
+                                                        value="Yes"
+                                                        control={<Radio />}
+                                                        label="Yes"
+                                                        sx={{
+                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
+                                                            '& svg': { height: 20, width: 20 }
+                                                        }}
+                                                    />
+                                                    <FormControlLabel
+                                                        onClick={handleClickOpenShippingAddress}
+                                                        value="No"
+                                                        control={<Radio />}
+                                                        label="No"
+                                                        sx={{
+                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
+                                                            '& svg': { height: 20, width: 20 }
+                                                        }}
+                                                    />
+
+                                                    {showEditButton && (
+                                                        <IconButton
+                                                            onClick={handleClickOpenShippingAddress}
+                                                            sx={{
+                                                                background: '#FDB615',
+                                                                color: '#fff',
+                                                                padding: '3px',
+                                                                width: '22px',
+                                                                height: '22px',
+                                                                margin: '4px'
+                                                            }}
+                                                        >
+                                                            <Icon icon="mdi:circle-edit-outline" />
+                                                        </IconButton>
+                                                    )}
+                                                </Box>
+                                            </RadioGroup>
+                                            {errorsEdit.ship_radio && (
+                                                <p style={{ color: 'red', fontSize: '0.75rem' }}>
+                                                    {errorsEdit.ship_radio.message}
+                                                </p>
+                                            )}
+                                        </FormControl>
+                                    )}
+                                />
+
+                            </Grid>
+                            <Grid item xs={12} sm={6} md={6}>
+                                <Controller
+                                    name='primary_area'
+                                    control={controlEdit}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            fullWidth
+                                            label="Primary Distribution Service Area"
+                                            {...field}
+                                        />
+                                    )}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={6}>
+                                <Controller
+                                    name='secondary_area'
+                                    control={controlEdit}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            fullWidth
+                                            label="Secondary Distribution Service Area"
+                                            {...field}
+                                        />
+                                    )}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={6}>
+                                <Controller
+                                    name='primary_surgeons'
+                                    control={controlEdit}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            fullWidth
+                                            label="Primary Surgeons You Currently Service"
+                                            {...field}
+                                        />
+                                    )}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={6}>
+                                <Controller
+                                    name='prospective_surgeons'
+                                    control={controlEdit}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            fullWidth
+                                            label="Prospective Surgeons To Service"
+                                            {...field}
+                                        />
+                                    )}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={6}>
+                                <Controller
+                                    name='ein'
+                                    control={controlEdit}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            fullWidth
+                                            label="EIN (#) -or- SSN (#)"
+                                            {...field}
+                                        />
+                                    )}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={6}>
+                                <label>Please Upload your W9 here</label>
+                                <TextField
                                     fullWidth
-                                    label='I am a'
-                                    id='select-multiple-default'
-                                    SelectProps={{ MenuProps, multiple: true, value: personName, onChange: e => handleChange(e) }}
-                                    sx={{ mb: 4 }}
-                                >
-                                    <MenuItem value="choose" disabled>
-                                        Choose...
-                                    </MenuItem>
-                                    {names.map(name => (
-                                        <MenuItem key={name} value={name}>
-                                            {name}
-                                        </MenuItem>
-                                    ))}
-                                </CustomTextField>
-                            </Grid>
+                                    className="custom-file-label"
+                                    type="file"
+                                    InputLabelProps={{
+                                        shrink: true,
+                                    }}
 
-
-                            <Grid item xs={12} sm={6} md={6}>
-                                <Controller
-                                    name='Job Title'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            autoFocus
-                                            label='Job Title'
-                                            value={value}
-                                            onBlur={onBlur}
-                                            onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
-                                        />
-                                    )}
                                 />
+                                <label>You may download a
+                                    <a class="text-orange" href="https://fusionorthopedics.com/wp-content/uploads/2018/12/Generic-W9-Form.pdf" target="_blank"> W9 Form</a>
+                                </label>
                             </Grid>
 
                             <Grid item xs={12} sm={6} md={6}>
+                                {/* <Controller
+                                    name="facilityVisibility"
+                                    control={controlEdit}
+                                    render={({ field }) => {
+                                        const handleChange = (_, newValue = []) => {
+                                            const filtered = newValue.filter(opt => !opt?.isDefault);
+                                            field.onChange(filtered.length > 0 ? filtered : []);
+                                        };
+
+
+                                        const value = field.value || [];
+
+                                        return (
+                                            <CustomAutocomplete
+                                                multiple
+                                                options={facilities}
+                                                filterSelectedOptions={false}
+                                                sx={{ width: '100%', mb: 4 }}
+                                                getOptionLabel={(option) => option?.state || ''}
+                                                value={value}
+                                                onChange={handleChange}
+                                                isOptionEqualToValue={(option, value) =>
+                                                    option?.name === value?.name
+                                                }
+                                                renderInput={(params) => (
+                                                    <CustomTextField
+                                                        {...params}
+                                                        label="Facility Visibility"
+                                                    />
+                                                )}
+                                            />
+                                        );
+                                    }}
+                                /> */}
                                 <Controller
-                                    name='Facility Visibility'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            autoFocus
-                                            label='Facility Visibility'
-                                            value={value}
-                                            onBlur={onBlur}
-                                            onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
-                                        />
-                                    )}
+                                    name="facilityVisibility"
+                                    control={controlEdit}
+                                    render={({ field }) => {
+                                        const handleChange = (_, newValue) => {
+                                            if (newValue && newValue.isDefault) {
+                                                field.onChange(null);
+                                            } else {
+                                                field.onChange(newValue);
+                                            }
+                                        };
+
+                                        const value = field.value || null;
+
+                                        return (
+                                            <CustomAutocomplete
+                                                multiple={false}
+                                                options={facilities}
+                                                filterSelectedOptions={false}
+                                                sx={{ width: '100%', mb: 4 }}
+                                                getOptionLabel={(option) => option?.state || ''}
+                                                value={value}
+                                                onChange={handleChange}
+                                                isOptionEqualToValue={(option, value) =>
+                                                    option?.name === value?.name
+                                                }
+                                                renderInput={(params) => (
+                                                    <CustomTextField
+                                                        {...params}
+                                                        label="Facility Visibility"
+                                                    />
+                                                )}
+                                            />
+                                        );
+                                    }}
                                 />
+
                             </Grid>
 
                             <Grid item xs={12} sm={6} md={6}>
-                                <CustomTextField
-                                    select
-                                    fullWidth
-                                    label='My region is'
-                                    id='select-multiple-default'
-                                    SelectProps={{ MenuProps, multiple: true, value: personName, onChange: e => handleChange(e) }}
-                                    sx={{ mb: 4 }}
-                                >
-                                    <MenuItem value="choose" disabled>
-                                        Choose...
-                                    </MenuItem>
-                                    {names.map(name => (
-                                        <MenuItem key={name} value={name}>
-                                            {name}
-                                        </MenuItem>
-                                    ))}
-                                </CustomTextField>
+
+                                <Grid item xs={12} sm={6} md={6}>
+                                    <Controller
+                                        name="inRegions"
+                                        control={controlEdit}
+                                        render={({ field }) => {
+                                            const handleChange = (_, newValue) => {
+                                                const updatedRegion = newValue ? {
+                                                    regionID: newValue.regionID,
+                                                    regionName: newValue.regionName
+                                                } : null;
+                                                field.onChange(updatedRegion);
+                                            };
+
+                                            return (
+                                                <CustomAutocomplete
+                                                    options={regionData}
+                                                    value={field.value ?? null}
+                                                    onChange={handleChange}
+                                                    getOptionLabel={(option) => option?.regionName || ''}
+                                                    isOptionEqualToValue={(option, value) => option.regionID === value?.regionID}
+                                                    filterSelectedOptions
+                                                    disableClearable={false}
+                                                    renderInput={(params) => (
+                                                        <CustomTextField
+                                                            {...params}
+                                                            label="In Region"
+                                                            error={!!errorsEdit.inRegions}
+                                                            helperText={
+                                                                errorsEdit.inRegions?.message ||
+                                                                errorsEdit.inRegions?.regionName?.message
+                                                            }
+                                                        />
+                                                    )}
+                                                />
+                                            );
+                                        }}
+                                    />
+                                </Grid>
+
                             </Grid>
                             <Grid item xs={12} sm={12} md={12}>
                                 <Controller
                                     name='Additional Doctor Visibility'
                                     control={control}
                                     rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
+                                    render={({ field, value }) => (
                                         <CustomTextField
                                             fullWidth
-                                            autoFocus
                                             label='Additional Doctor Visibility'
                                             value={value}
-                                            onBlur={onBlur}
-                                            onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
+                                        // placeholder='admin@vuexy.com'
+                                        // {...(errors.userName && { helperText: errors.userName.message })}
                                         />
                                     )}
                                 />
@@ -1249,371 +2062,60 @@ const Users = () => {
                                     Choose User Accessibility
                                 </Typography>
                                 <FormGroup>
-                                    <FormControlLabel
-                                        label='Dashboard'
-                                        control={
-                                            <Checkbox
-                                                name='Dashboard'
-                                                sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' }, '& svg': { height: 20, width: 20 } }}
-                                            />
-                                        }
-                                    />
-                                    <FormControlLabel
-                                        label='Products'
-                                        control={
-                                            <Checkbox
-                                                name='Products'
-                                                sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' }, '& svg': { height: 20, width: 20 } }}
-                                            />
-                                        }
-                                    />
-                                    <FormControlLabel
-                                        label='TrayMinder'
-                                        control={
-                                            <Checkbox
-                                                name='TrayMinder'
-                                                sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' }, '& svg': { height: 20, width: 20 } }}
-                                            />
-                                        }
-                                    />
+                                    {updatedUserRolesData.sort((a, b) => a.sortID - b.sortID).map((section, sectionIndex) => (
+                                        <Box key={section.sectionID} sx={{ mb: 2 }}>
+                                            {(section.menuSection === 'Orders' || section.menuSection === 'Reports' || section.menuSection === 'Other' || section.menuSection === 'Training Portal') && (
+                                                <Typography color="orange" gutterBottom sx={{ marginBottom: 0 }}>
+                                                    {section.menuSection}
+                                                </Typography>
+                                            )}
 
-                                    <FormControlLabel
-                                        label="Sales Orders"
-                                        control={
-                                            <Checkbox
-                                                name="Sales Orders"
-                                                sx={{
-                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                    '& svg': { height: 20, width: 20 }
-                                                }}
-                                            />
-                                        }
-                                    />
-                                    <Box sx={{ display: 'flex', flexDirection: 'column', pl: 6 }}>
-                                        <FormControlLabel
-                                            label="Saved Orders"
-                                            control={
-                                                <Checkbox
-                                                    name="Saved Orders"
-                                                    sx={{
-                                                        '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                        '& svg': { height: 20, width: 20 }
-                                                    }}
-                                                />
-                                            }
-                                        />
-                                        <FormControlLabel
-                                            label="Submitted Orders"
-                                            control={
-                                                <Checkbox
-                                                    name="Submitted Orders"
-                                                    sx={{
-                                                        '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                        '& svg': { height: 20, width: 20 }
-                                                    }}
-                                                />
-                                            }
-                                        />
-                                        <FormControlLabel
-                                            label="Create New Order"
-                                            control={
-                                                <Checkbox
-                                                    name="Create New Order"
-                                                    sx={{
-                                                        '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                        '& svg': { height: 20, width: 20 }
-                                                    }}
-                                                />
-                                            }
-                                        />
-                                        <FormControlLabel
-                                            label="Override Requests"
-                                            control={
-                                                <Checkbox
-                                                    name="Override Requests"
-                                                    sx={{
-                                                        '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                        '& svg': { height: 20, width: 20 }
-                                                    }}
-                                                />
-                                            }
-                                        />
-                                    </Box>
+                                            <FormGroup>
+                                                {section.menu
+                                                    .filter(mainMenu => mainMenu.main_menu_name !== 'Submissions' && mainMenu.main_menu_name !== 'Documentation')
+                                                    .map((menu, menuIndex) => (
+                                                        <Box key={menu.main_menu_id}>
+                                                            <FormControlLabel
+                                                                label={menu.main_menu_name}
+                                                                control={
+                                                                    <Checkbox
+                                                                        checked={menu.isActive === 1}
+                                                                        onChange={() => handleChangeUserRoles(sectionIndex, menuIndex, null, "mainMenu")}
+                                                                        sx={{
+                                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
+                                                                            '& svg': { height: 20, width: 20 }
+                                                                        }}
+                                                                    />
+                                                                }
+                                                            />
 
-                                    <FormControlLabel
-                                        label="Inventory Orders"
-                                        control={
-                                            <Checkbox
-                                                name="Inventory Orders"
-                                                sx={{
-                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                    '& svg': { height: 20, width: 20 }
-                                                }}
-                                            />
-                                        }
-                                    />
-                                    <Box sx={{ display: 'flex', flexDirection: 'column', pl: 6 }}>
-                                        <FormControlLabel
-                                            label="Saved Orders"
-                                            control={
-                                                <Checkbox
-                                                    name="Saved Orders"
-                                                    sx={{
-                                                        '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                        '& svg': { height: 20, width: 20 }
-                                                    }}
-                                                />
-                                            }
-                                        />
-                                        <FormControlLabel
-                                            label="Submitted Orders"
-                                            control={
-                                                <Checkbox
-                                                    name="Submitted Orders"
-                                                    sx={{
-                                                        '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                        '& svg': { height: 20, width: 20 }
-                                                    }}
-                                                />
-                                            }
-                                        />
-                                        <FormControlLabel
-                                            label="Create New Order"
-                                            control={
-                                                <Checkbox
-                                                    name="Create New Order"
-                                                    sx={{
-                                                        '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                        '& svg': { height: 20, width: 20 }
-                                                    }}
-                                                />
-                                            }
-                                        />
-                                    </Box>
-                                    <FormControlLabel
-                                        label="Sales"
-                                        control={
-                                            <Checkbox
-                                                name="Sales"
-                                                sx={{
-                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                    '& svg': { height: 20, width: 20 }
-                                                }}
-                                            />
-                                        }
-                                    />
-                                    <Box sx={{ display: 'flex', flexDirection: 'column', pl: 6 }}>
-                                        <FormControlLabel
-                                            label="Commission Summary"
-                                            control={
-                                                <Checkbox
-                                                    name="Commission Summary"
-                                                    sx={{
-                                                        '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                        '& svg': { height: 20, width: 20 }
-                                                    }}
-                                                />
-                                            }
-                                        />
-                                        <FormControlLabel
-                                            label="Order Summary"
-                                            control={
-                                                <Checkbox
-                                                    name="Order Summary"
-                                                    sx={{
-                                                        '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                        '& svg': { height: 20, width: 20 }
-                                                    }}
-                                                />
-                                            }
-                                        />
-                                        <FormControlLabel
-                                            label="Itemized Sales"
-                                            control={
-                                                <Checkbox
-                                                    name="Itemized Sales"
-                                                    sx={{
-                                                        '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                        '& svg': { height: 20, width: 20 }
-                                                    }}
-                                                />
-                                            }
-                                        />
-                                    </Box>
-                                    <FormControlLabel
-                                        label="Inventory"
-                                        control={
-                                            <Checkbox
-                                                name="Inventory"
-                                                sx={{
-                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                    '& svg': { height: 20, width: 20 }
-                                                }}
-                                            />
-                                        }
-                                    />
-                                    <Box sx={{ display: 'flex', flexDirection: 'column', pl: 6 }}>
-                                        <FormControlLabel
-                                            label="Available For Sale"
-                                            control={
-                                                <Checkbox
-                                                    name="Available For Sale"
-                                                    sx={{
-                                                        '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                        '& svg': { height: 20, width: 20 }
-                                                    }}
-                                                />
-                                            }
-                                        />
-                                    </Box>
-                                    <FormControlLabel
-                                        label="Miscellaneous"
-                                        control={
-                                            <Checkbox
-                                                name="Miscellaneous"
-                                                sx={{
-                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                    '& svg': { height: 20, width: 20 }
-                                                }}
-                                            />
-                                        }
-                                    />
-                                    <Box sx={{ display: 'flex', flexDirection: 'column', pl: 6 }}>
-                                        <FormControlLabel
-                                            label="Sales Order With Prcing"
-                                            control={
-                                                <Checkbox
-                                                    name="Sales Order With Prcing"
-                                                    sx={{
-                                                        '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                        '& svg': { height: 20, width: 20 }
-                                                    }}
-                                                />
-                                            }
-                                        />
-                                        <FormControlLabel
-                                            label="Sales Order Without Prcing"
-                                            control={
-                                                <Checkbox
-                                                    name="Sales Order Without Prcing"
-                                                    sx={{
-                                                        '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                        '& svg': { height: 20, width: 20 }
-                                                    }}
-                                                />
-                                            }
-                                        />
-                                        <FormControlLabel
-                                            label="Royalty Report"
-                                            control={
-                                                <Checkbox
-                                                    name="Royalty Report"
-                                                    sx={{
-                                                        '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                        '& svg': { height: 20, width: 20 }
-                                                    }}
-                                                />
-                                            }
-                                        />
-                                    </Box>
-                                    <FormControlLabel
-                                        label="Doctor Trends"
-                                        control={
-                                            <Checkbox
-                                                name="Doctor Trends"
-                                                sx={{
-                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                    '& svg': { height: 20, width: 20 }
-                                                }}
-                                            />
-                                        }
-                                    />
-                                    <FormControlLabel
-                                        label="My Team"
-                                        control={
-                                            <Checkbox
-                                                name="My Team"
-                                                sx={{
-                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                    '& svg': { height: 20, width: 20 }
-                                                }}
-                                            />
-                                        }
-                                    />
-                                    <Box sx={{ display: 'flex', flexDirection: 'column', pl: 6 }}>
-                                        <FormControlLabel
-                                            label="My Distributor"
-                                            control={
-                                                <Checkbox
-                                                    name="My Distributor"
-                                                    sx={{
-                                                        '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                        '& svg': { height: 20, width: 20 }
-                                                    }}
-                                                />
-                                            }
-                                        />
-                                        <FormControlLabel
-                                            label="My Physicians"
-                                            control={
-                                                <Checkbox
-                                                    name="My Physicians"
-                                                    sx={{
-                                                        '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                        '& svg': { height: 20, width: 20 }
-                                                    }}
-                                                />
-                                            }
-                                        />
-                                        <FormControlLabel
-                                            label="My Facilities"
-                                            control={
-                                                <Checkbox
-                                                    name="My Facilities"
-                                                    sx={{
-                                                        '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                        '& svg': { height: 20, width: 20 }
-                                                    }}
-                                                />
-                                            }
-                                        />
-                                    </Box>
-                                    <FormControlLabel
-                                        label="Forms"
-                                        control={
-                                            <Checkbox
-                                                name="Forms"
-                                                sx={{
-                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                    '& svg': { height: 20, width: 20 }
-                                                }}
-                                            />
-                                        }
-                                    />
-                                    <FormControlLabel
-                                        label="Resource Center"
-                                        control={
-                                            <Checkbox
-                                                name="Resource Center"
-                                                sx={{
-                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                    '& svg': { height: 20, width: 20 }
-                                                }}
-                                            />
-                                        }
-                                    />
-                                    <FormControlLabel
-                                        label="Training Portal"
-                                        control={
-                                            <Checkbox
-                                                name="Training Portal"
-                                                sx={{
-                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                    '& svg': { height: 20, width: 20 }
-                                                }}
-                                            />
-                                        }
-                                    />
+                                                            {menu.menu_items.length > 0 && (
+                                                                <Box sx={{ display: 'flex', flexDirection: 'column', pl: 6 }}>
+                                                                    {menu.menu_items.map((item, itemIndex) => (
+                                                                        <FormControlLabel
+                                                                            key={item.menu_item_id}
+                                                                            label={item.menu_item_name}
+                                                                            control={
+                                                                                <Checkbox
+                                                                                    checked={item.isActive === 1}
+                                                                                    onChange={() => handleChangeUserRoles(sectionIndex, menuIndex, itemIndex, "menuItem")}
+                                                                                    sx={{
+                                                                                        '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
+                                                                                        '& svg': { height: 20, width: 20 }
+                                                                                    }}
+                                                                                />
+                                                                            }
+                                                                        />
+                                                                    ))}
+                                                                </Box>
+                                                            )}
+                                                        </Box>
+                                                    ))}
+                                            </FormGroup>
+                                        </Box>
+                                    ))}
+
+
                                 </FormGroup>
                             </Grid>
                             <Grid item xs={12} sm={6} md={6}>
@@ -1621,248 +2123,115 @@ const Users = () => {
                                     Choose General Admin Settings
                                 </Typography>
                                 <FormGroup>
-                                    <FormControlLabel
-                                        label='Announcement'
-                                        control={
-                                            <Checkbox
-                                                name='Announcement'
-                                                sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' }, '& svg': { height: 20, width: 20 } }}
-                                            />
-                                        }
-                                    />
-                                    <FormControlLabel
-                                        label='Featured Products'
-                                        control={
-                                            <Checkbox
-                                                name='Featured Products'
-                                                sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' }, '& svg': { height: 20, width: 20 } }}
-                                            />
-                                        }
-                                    />
-                                    <FormControlLabel
-                                        label='Forms'
-                                        control={
-                                            <Checkbox
-                                                name='Forms'
-                                                sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' }, '& svg': { height: 20, width: 20 } }}
-                                            />
-                                        }
-                                    />
-
-                                    <FormControlLabel
-                                        label="Fusion Address"
-                                        control={
-                                            <Checkbox
-                                                name="Fusion Address"
-                                                sx={{
-                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                    '& svg': { height: 20, width: 20 }
-                                                }}
-                                            />
-                                        }
-                                    />
-
-                                    <FormControlLabel
-                                        label="LMR Feedback"
-                                        control={
-                                            <Checkbox
-                                                name="LMR Feedback"
-                                                sx={{
-                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                    '& svg': { height: 20, width: 20 }
-                                                }}
-                                            />
-                                        }
-                                    />
-                                    <FormControlLabel
-                                        label="Notifications"
-                                        control={
-                                            <Checkbox
-                                                name="Notifications"
-                                                sx={{
-                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                    '& svg': { height: 20, width: 20 }
-                                                }}
-                                            />
-                                        }
-                                    />
-                                    <FormControlLabel
-                                        label="Pricing Rule"
-                                        control={
-                                            <Checkbox
-                                                name="Pricing Rule"
-                                                sx={{
-                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                    '& svg': { height: 20, width: 20 }
-                                                }}
-                                            />
-                                        }
-                                    />
-                                    <FormControlLabel
-                                        label="Regions"
-                                        control={
-                                            <Checkbox
-                                                name="Regions"
-                                                sx={{
-                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                    '& svg': { height: 20, width: 20 }
-                                                }}
-                                            />
-                                        }
-                                    />
-
-                                    <FormControlLabel
-                                        label="Resource Center"
-                                        control={
-                                            <Checkbox
-                                                name="Resource Center"
-                                                sx={{
-                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                    '& svg': { height: 20, width: 20 }
-                                                }}
-                                            />
-                                        }
-                                    />
-                                    <FormControlLabel
-                                        label="Royalty Report"
-                                        control={
-                                            <Checkbox
-                                                name="Royalty Report"
-                                                sx={{
-                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                    '& svg': { height: 20, width: 20 }
-                                                }}
-                                            />
-                                        }
-                                    />
-                                    <FormControlLabel
-                                        label="SMS"
-                                        control={
-                                            <Checkbox
-                                                name="SMS"
-                                                sx={{
-                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                    '& svg': { height: 20, width: 20 }
-                                                }}
-                                            />
-                                        }
-                                    />
-                                    <FormControlLabel
-                                        label="TrayMinder"
-                                        control={
-                                            <Checkbox
-                                                name="TrayMinder"
-                                                sx={{
-                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                    '& svg': { height: 20, width: 20 }
-                                                }}
-                                            />
-                                        }
-                                    />
-                                    <FormControlLabel
-                                        label="User Roles"
-                                        control={
-                                            <Checkbox
-                                                name="User Roles"
-                                                sx={{
-                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                    '& svg': { height: 20, width: 20 }
-                                                }}
-                                            />
-                                        }
-                                    />
-                                    <FormControlLabel
-                                        label="Users"
-                                        control={
-                                            <Checkbox
-                                                name="Users"
-                                                sx={{
-                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                    '& svg': { height: 20, width: 20 }
-                                                }}
-                                            />
-                                        }
-                                    />
-
+                                    {checkboxOptions.map((label) => (
+                                        <FormControlLabel
+                                            key={label}
+                                            control={
+                                                <Controller
+                                                    name="general_menu_accessibility"
+                                                    control={controlEdit}
+                                                    defaultValue={[]}
+                                                    render={({ field }) => (
+                                                        <Checkbox
+                                                            checked={field.value?.includes(label)}
+                                                            onChange={(e) => {
+                                                                const isChecked = e.target.checked;
+                                                                const newValue = isChecked
+                                                                    ? [...field.value, label]
+                                                                    : field.value.filter((val) => val !== label);
+                                                                field.onChange(newValue);
+                                                            }}
+                                                            sx={{
+                                                                '& .MuiSvgIcon-root': { color: 'black' },
+                                                                '& svg': { height: 20, width: 20 },
+                                                            }}
+                                                        />
+                                                    )}
+                                                />
+                                            }
+                                            label={label}
+                                        />
+                                    ))}
                                 </FormGroup>
                             </Grid>
 
                         </Grid>
-                    </form>
 
-                    <Box
-                        display="flex"
-                        justifyContent="space-between"
-                        alignItems="center"
-                        mb={2} className="general-title" sx={{ mt: 5 }}
-                    >
-                        <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#fdb615', }}>
-                            Activity Log
-                        </Typography>
-                    </Box>
-
-                    <Box className="cus-tabel-data" sx={{ mb: 3 }}>
-                        <DataGrid
-                            autoHeight
-                            columns={columns}
-                            pageSizeOptions={[7, 10, 25, 50]}
-                            paginationModel={paginationModel}
-                            slots={{ toolbar: QuickSearchToolbar }}
-                            onPaginationModelChange={setPaginationModel}
-                            rows={0}
-                            slotProps={{
-                                baseButton: {
-                                    variant: 'outlined'
-                                },
-                                toolbar: {
-                                    value: searchText,
-                                    clearSearch: () => handleSearch(''),
-                                    onChange: event => handleSearch(event.target.value)
-                                }
-                            }}
-                        />
-                    </Box>
-                    <Box>
-
-                        <Button variant='contained'
-                        > Download Activity Log
-                        </Button>
-                    </Box>
-
-
-                </DialogContent>
-                <DialogActions sx={{ borderTop: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }} >
-                    <Grid container spacing={5} sx={{
-                        alignItems: 'center'
-                    }}>
-                        <Grid item xs={12} md={4}>
-                            <Typography variant='div' sx={{ pb: 2, fontWeight: '600', fontSize: '14px' }}>
-                                Date Registered : 12/26/2023
+                        <Box
+                            display="flex"
+                            justifyContent="space-between"
+                            alignItems="center"
+                            mb={2} className="general-title" sx={{ mt: 5 }}
+                        >
+                            <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#fdb615', }}>
+                                Activity Log
                             </Typography>
-                        </Grid>
-                        <Grid item xs={12} md={4}>
-                            <Typography variant='div' sx={{ pb: 2, fontWeight: '600', fontSize: '14px' }}>
-                                Last Login : Mar 10, 2025, 10:43 PM
-                            </Typography>
-                        </Grid>
-                        <Grid item xs={12} md={4} sx={{ textAlign: 'end' }} >
+                        </Box>
+
+                        <Box className="cus-tabel-data" sx={{ mb: 3 }}>
+                            <DataGrid
+                                autoHeight
+                                columns={activityLogColumns}
+                                pageSizeOptions={[10, 25, 50]}
+                                paginationModel={paginationModel}
+                                slots={{ toolbar: QuickSearchToolbar }}
+                                onPaginationModelChange={setPaginationModel}
+                                rows={0}
+                                slotProps={{
+                                    baseButton: {
+                                        variant: 'outlined'
+                                    },
+                                    toolbar: {
+                                        value: searchText,
+                                        clearSearch: () => handleSearch(''),
+                                        onChange: event => handleSearch(event.target.value)
+                                    }
+                                }}
+                            />
+                        </Box>
+                        <Box>
+
                             <Button variant='contained'
-                            > Save
+                            > Download Activity Log
                             </Button>
+                        </Box>
+
+
+                    </DialogContent>
+                    <DialogActions sx={{ borderTop: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }} >
+                        <Grid container spacing={5} sx={{
+                            alignItems: 'center'
+                        }}>
+                            <Grid item xs={12} md={4}>
+                                <Typography variant='div' sx={{ pb: 2, fontWeight: '600', fontSize: '14px' }}>
+                                    Date Registered : {registeredDate ? format(new Date(registeredDate), 'MM/dd/yyyy') : '-'}
+                                </Typography>
+                            </Grid>
+                            <Grid item xs={12} md={4}>
+                                <Typography variant='div' sx={{ pb: 2, fontWeight: '600', fontSize: '14px' }}>
+                                    {/* Last Login : Mar 10, 2025, 10:43 PM {lastLoginActivity ? format(new Date(lastLoginActivity), 'MM/dd/yyyy ') : ''} */}
+                                    Last Login : {lastLoginActivity ? format(new Date(lastLoginActivity), 'MM/dd/yyyy ') : '-'}
+                                </Typography>
+                            </Grid>
+                            <Grid item xs={12} md={4} sx={{ textAlign: 'end' }} >
+                                <Button variant='contained' type='submit'>Save</Button>
+                            </Grid>
                         </Grid>
-                    </Grid>
-                </DialogActions >
+                    </DialogActions >
+                </form>
+
             </Dialog >
 
 
 
-
-            <Dialog
+            {/* ACCOUNT APPROVAL */}
+            <Dialog Dialog
                 className="lg-modal-popup"
                 open={openAccountApproval}
                 onClose={handleClickCloseAccountApproval}
                 aria-labelledby='customized-dialog-title'
-                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }
+                }
             >
                 <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#1F9D57 ", }}>
                     <Typography variant='h6' component='span' color="white">
@@ -1872,398 +2241,412 @@ const Users = () => {
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
-                <DialogContent >
-                    <Typography variant='div' sx={{ fontSize: 16, pt: 3, pb: 5, display: 'block' }}>
-                        Would you like to approve this account?
-                    </Typography>
+                <form onSubmit={handleSubmit(onSubmit)} noValidate>
+                    <DialogContent >
+                        <Typography variant='div' sx={{ fontSize: 16, pt: 3, pb: 5, display: 'block' }}>
+                            Would you like to approve this account?
+                        </Typography>
 
-                    <form noValidate autoComplete='off'>
                         <Grid container spacing={5}>
                             <Grid item xs={12} sm={6} md={4}>
                                 <Controller
-                                    name='Full Name'
+                                    name='first_name'
                                     control={control}
                                     rules={{ required: true }}
                                     render={({ field: { value, onChange, onBlur } }) => (
+
                                         <CustomTextField
                                             fullWidth
                                             autoFocus
-                                            label='Full Name'
+                                            label='First Name'
                                             value={value}
-                                            onBlur={onBlur}
                                             onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
+                                            error={Boolean(errors.first_name)}
+                                            helperText={errors.first_name?.message}
+                                            sx={{ mb: 4 }}
                                         />
                                     )}
                                 />
+
+
                             </Grid>
+
+
+
                             <Grid item xs={12} sm={6} md={4}>
                                 <Controller
-                                    name='Last Name'
+                                    name='last_name'
                                     control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
+                                    rules={{ required: 'Last Name is required' }}
+                                    render={({ field }) => (
                                         <CustomTextField
                                             fullWidth
-                                            autoFocus
                                             label='Last Name'
-                                            value={value}
-                                            onBlur={onBlur}
-                                            onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
+                                            {...field}
+                                            error={Boolean(errors.last_name)}
+                                            helperText={errors.last_name?.message}
                                         />
                                     )}
                                 />
                             </Grid>
                             <Grid item xs={12} sm={6} md={4}>
                                 <Controller
-                                    name='Email'
+                                    name="email"
                                     control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
+                                    defaultValue=""
+                                    rules={{ required: 'Email is required' }}
+                                    render={({ field }) => (
                                         <CustomTextField
                                             fullWidth
-                                            autoFocus
-                                            label='Email'
-                                            value={value}
-                                            onBlur={onBlur}
-                                            onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
+                                            label="Email"
+                                            {...field}
+                                            disabled
+                                            error={Boolean(errors.email)}
+                                            helperText={errors.email?.message}
                                         />
                                     )}
                                 />
-                            </Grid>
-                            <Grid item xs={12} sm={6} md={4}>
-                                <Controller
-                                    name='Phone'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            autoFocus
-                                            label='Phone'
-                                            value={value}
-                                            onBlur={onBlur}
-                                            onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
-                                        />
-                                    )}
-                                />
-                            </Grid>
-                            <Grid item xs={12} sm={6} md={4}>
-                                <Controller
-                                    name='SSN'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            autoFocus
-                                            label='SSN (#)'
-                                            value={value}
-                                            onBlur={onBlur}
-                                            onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
-                                        />
-                                    )}
-                                />
-                            </Grid>
-                            <Grid item xs={12} sm={6} md={4}>
-                                <Controller
-                                    name='Primary Address'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            autoFocus
-                                            label='Primary Address'
-                                            value={value}
-                                            onBlur={onBlur}
-                                            onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
-                                        />
-                                    )}
-                                />
-                            </Grid>
-                            <Grid item xs={12} sm={6} md={4}>
-                                <Controller
-                                    name='City'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            autoFocus
-                                            label='City'
-                                            value={value}
-                                            onBlur={onBlur}
-                                            onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
-                                        />
-                                    )}
-                                />
-                            </Grid>
-                            <Grid item xs={12} sm={6} md={4}>
-                                <Controller
-                                    name='State'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            autoFocus
-                                            label='State)'
-                                            value={value}
-                                            onBlur={onBlur}
-                                            onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
-                                        />
-                                    )}
-                                />
-                            </Grid>
-                            <Grid item xs={12} sm={6} md={4}>
-                                <Controller
-                                    name='Zip'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            autoFocus
-                                            label='Zip'
-                                            value={value}
-                                            onBlur={onBlur}
-                                            onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
-                                        />
-                                    )}
-                                />
-                            </Grid>
-                            <Grid item xs={12} sm={6} md={4}>
-                                <CustomTextField
-                                    select
-                                    fullWidth
-                                    label='Role'
-                                    id='select-multiple-default'
-                                    SelectProps={{ MenuProps, multiple: true, value: personName, onChange: e => handleChange(e) }}
-                                    sx={{ mb: 4 }}
-                                >
-                                    <MenuItem value="choose" disabled>
-                                        Choose...
-                                    </MenuItem>
-                                    {names.map(name => (
-                                        <MenuItem key={name} value={name}>
-                                            {name}
-                                        </MenuItem>
-                                    ))}
-                                </CustomTextField>
                             </Grid>
 
                             <Grid item xs={12} sm={6} md={4}>
                                 <Controller
-                                    name='Distributor'
+                                    name='phone'
+                                    control={control}
+                                    rules={{ required: 'Phone Number is required' }}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            fullWidth
+                                            label='Phone Number'
+                                            {...field}
+                                            error={Boolean(errors.phone)}
+                                            helperText={errors.phone?.message}
+                                        />
+                                    )}
+                                />
+                            </Grid>
+
+
+                            <Grid item xs={12} sm={6} md={4}>
+                                <Controller
+                                    name='ssn'
+                                    control={control}
+                                    rules={{ required: 'SSN is required' }}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            fullWidth
+                                            label='SSN (#)'
+                                            {...field}
+                                            error={Boolean(errors.ssn)}
+                                            helperText={errors.ssn?.message}
+                                        />
+                                    )}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={4}>
+                                <Controller
+                                    name='primary_address'
+                                    control={control}
+                                    rules={{ required: 'Primary Address is required' }}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            fullWidth
+                                            label='Primary Address'
+                                            {...field}
+                                            error={Boolean(errors.primary_address)}
+                                            helperText={errors.primary_address?.message}
+                                        />
+                                    )}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={4}>
+                                <Controller
+                                    name='primary_city'
+                                    control={control}
+                                    rules={{ required: 'City is required' }}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            fullWidth
+                                            label='City'
+                                            {...field}
+                                            error={Boolean(errors.primary_city)}
+                                            helperText={errors.primary_city?.message}
+                                        />
+                                    )}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={4}>
+                                <Controller
+                                    name='primary_state'
+                                    control={control}
+                                    rules={{ required: 'State is required' }}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            fullWidth
+                                            label='State'
+                                            {...field}
+                                            error={Boolean(errors.primary_state)}
+                                            helperText={errors.primary_state?.message}
+                                        />
+                                    )}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={4}>
+                                <Controller
+                                    name='primary_zip'
+                                    control={control}
+                                    rules={{ required: 'Zip is required' }}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            fullWidth
+                                            label='Zip'
+                                            {...field}
+                                            error={Boolean(errors.primary_zip)}
+                                            helperText={errors.primary_zip?.message}
+                                        />
+                                    )}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={4}>
+                                {/* <Controller
+                                    name="roles"
+                                    control={control}
+                                    render={({ field }) => {
+                                        const handleChange = (_, newValue) => {
+                                            field.onChange(newValue ?? null);
+                                        };
+
+                                        const value = field.value || null;
+
+                                        return (
+                                            <CustomAutocomplete
+                                                options={visibilityRoleData}
+                                                filterSelectedOptions={false}
+                                                sx={{ width: '100%', mb: 4 }}
+                                                getOptionLabel={(option) => option?.roleName || option.label || ''}
+                                                value={value}
+                                                onChange={handleChange}
+                                                isOptionEqualToValue={(option, value) => {
+                                                    return option?.roleID === value?.roleID && option?.roleName === value?.roleName;
+                                                }}
+                                                renderInput={(params) => (
+                                                    <CustomTextField
+                                                        {...params}
+                                                        label="Roles"
+                                                        error={!!errors.roles}
+                                                        helperText={errors.roles?.message || errors.roles?.roleName?.message}
+                                                    />
+                                                )}
+                                            />
+                                        );
+                                    }}
+                                /> */}
+
+                                <Controller
+                                    name="roles"
+                                    control={control}
+                                    render={({ field }) => {
+                                        const handleChange = (_, newValue) => {
+                                            field.onChange(newValue ?? null);
+                                        };
+
+                                        const value = field.value || null;
+
+                                        return (
+                                            <CustomAutocomplete
+                                                options={visibilityRoleData}
+                                                filterSelectedOptions={false}
+                                                sx={{ width: '100%', mb: 4 }}
+                                                getOptionLabel={(option) => option?.roleName || ''}
+                                                value={value}
+                                                onChange={handleChange}
+                                                isOptionEqualToValue={(option, value) =>
+                                                    option?.roleID === value?.roleID
+                                                }
+                                                renderInput={(params) => (
+                                                    <CustomTextField
+                                                        {...params}
+                                                        label="Roles"
+                                                        error={!!errors.roles}
+                                                        helperText={errors.roles?.message || errors.roles?.roleName?.message}
+                                                    />
+                                                )}
+                                            />
+                                        );
+                                    }}
+                                />
+
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={4}>
+                                <Controller
+                                    name='distributor'
                                     control={control}
                                     rules={{ required: true }}
                                     render={({ field: { value, onChange, onBlur } }) => (
                                         <CustomTextField
                                             fullWidth
-                                            autoFocus
                                             label='Distributor (Legal Name or DBA)'
                                             value={value}
-                                            onBlur={onBlur}
                                             onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
+                                            error={Boolean(errors.distributor)}
+                                            {...(errors.distributor && { helperText: errors.distributor.message })}
                                         />
                                     )}
                                 />
                             </Grid>
+
                             <Grid item xs={12} sm={6} md={4}>
                                 <Controller
-                                    name='Shipping Address'
+                                    name='shipping_address'
                                     control={control}
                                     rules={{ required: true }}
                                     render={({ field: { value, onChange, onBlur } }) => (
                                         <CustomTextField
                                             fullWidth
-                                            autoFocus
                                             label='Shipping Address'
                                             value={value}
-                                            onBlur={onBlur}
                                             onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
-                                        />
-                                    )}
-                                />
-                            </Grid>
-                            <Grid item xs={12} sm={6} md={4}>
-                                <Controller
-                                    name='City'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            autoFocus
-                                            label='City'
-                                            value={value}
-                                            onBlur={onBlur}
-                                            onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
-                                        />
-                                    )}
-                                />
-                            </Grid>
-                            <Grid item xs={12} sm={6} md={4}>
-                                <Controller
-                                    name='State'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            autoFocus
-                                            label='State)'
-                                            value={value}
-                                            onBlur={onBlur}
-                                            onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
-                                        />
-                                    )}
-                                />
-                            </Grid>
-                            <Grid item xs={12} sm={6} md={4}>
-                                <Controller
-                                    name='Zip'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            autoFocus
-                                            label='Zip'
-                                            value={value}
-                                            onBlur={onBlur}
-                                            onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
+                                            error={Boolean(errors.shipping_address)}
+                                            {...(errors.shipping_address && { helperText: errors.shipping_address.message })}
                                         />
                                     )}
                                 />
                             </Grid>
 
-
                             <Grid item xs={12} sm={6} md={4}>
                                 <Controller
-                                    name='Primary Distribution Service Area'
+                                    name='shipping_city'
                                     control={control}
                                     rules={{ required: true }}
                                     render={({ field: { value, onChange, onBlur } }) => (
                                         <CustomTextField
                                             fullWidth
-                                            autoFocus
+                                            label='Shipping City'
+                                            value={value}
+                                            onChange={onChange}
+                                            error={Boolean(errors.shipping_city)}
+                                            {...(errors.shipping_city && { helperText: errors.shipping_city.message })}
+                                        />
+                                    )}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={4}>
+                                <Controller
+                                    name='shipping_state'
+                                    control={control}
+                                    rules={{ required: true }}
+                                    render={({ field: { value, onChange, onBlur } }) => (
+                                        <CustomTextField
+                                            fullWidth
+                                            label='Shipping State'
+                                            value={value}
+                                            onChange={onChange}
+                                            error={Boolean(errors.shipping_state)}
+                                            {...(errors.shipping_state && { helperText: errors.shipping_state.message })}
+                                        />
+                                    )}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={4}>
+                                <Controller
+                                    name='shipping_zip'
+                                    control={control}
+                                    rules={{ required: true }}
+                                    render={({ field: { value, onChange, onBlur } }) => (
+                                        <CustomTextField
+                                            fullWidth
+                                            label='Shipping Zip'
+                                            value={value}
+                                            onChange={onChange}
+                                            error={Boolean(errors.shipping_zip)}
+                                            {...(errors.shipping_zip && { helperText: errors.shipping_zip.message })}
+                                        />
+                                    )}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={4}>
+                                <Controller
+                                    name='primary_distribution_service_area'
+                                    control={control}
+                                    rules={{ required: true }}
+                                    render={({ field: { value, onChange, onBlur } }) => (
+                                        <CustomTextField
+                                            fullWidth
                                             label='Primary Distribution Service Area'
                                             value={value}
-                                            onBlur={onBlur}
                                             onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
+                                            error={Boolean(errors.primary_distribution_service_area)}
+                                            {...(errors.primary_distribution_service_area && { helperText: errors.primary_distribution_service_area.message })}
                                         />
                                     )}
                                 />
                             </Grid>
+
                             <Grid item xs={12} sm={6} md={4}>
                                 <Controller
-                                    name='Secondary Distribution Service Area'
+                                    name='secondary_distribution_service_area'
                                     control={control}
                                     rules={{ required: true }}
                                     render={({ field: { value, onChange, onBlur } }) => (
                                         <CustomTextField
                                             fullWidth
-                                            autoFocus
                                             label='Secondary Distribution Service Area'
                                             value={value}
-                                            onBlur={onBlur}
                                             onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
+                                            error={Boolean(errors.secondary_distribution_service_area)}
+                                            {...(errors.secondary_distribution_service_area && { helperText: errors.secondary_distribution_service_area.message })}
                                         />
                                     )}
                                 />
                             </Grid>
+
                             <Grid item xs={12} sm={6} md={4}>
                                 <Controller
-                                    name='Primary Surgeons You Currently Service'
+                                    name='primary_surgeons'
                                     control={control}
                                     rules={{ required: true }}
                                     render={({ field: { value, onChange, onBlur } }) => (
                                         <CustomTextField
                                             fullWidth
-                                            autoFocus
                                             label='Primary Surgeons You Currently Service'
                                             value={value}
-                                            onBlur={onBlur}
                                             onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
+                                            error={Boolean(errors.primary_surgeons)}
+                                            {...(errors.primary_surgeons && { helperText: errors.primary_surgeons.message })}
                                         />
                                     )}
                                 />
                             </Grid>
+
                             <Grid item xs={12} sm={6} md={4}>
                                 <Controller
-                                    name='Prospective Surgeons To Service'
+                                    name='prospective_surgeons'
                                     control={control}
                                     rules={{ required: true }}
                                     render={({ field: { value, onChange, onBlur } }) => (
                                         <CustomTextField
                                             fullWidth
-                                            autoFocus
                                             label='Prospective Surgeons To Service'
                                             value={value}
-                                            onBlur={onBlur}
                                             onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
+                                            error={Boolean(errors.prospective_surgeons)}
+                                            {...(errors.prospective_surgeons && { helperText: errors.prospective_surgeons.message })}
                                         />
                                     )}
                                 />
                             </Grid>
+
                             <Grid item xs={12} sm={6} md={4}>
                                 <Controller
-                                    name='EIN'
+                                    name='ein'
                                     control={control}
                                     rules={{ required: true }}
                                     render={({ field: { value, onChange, onBlur } }) => (
@@ -2272,18 +2655,17 @@ const Users = () => {
                                             autoFocus
                                             label='EIN (#) -or- SSN (#)'
                                             value={value}
-                                            onBlur={onBlur}
                                             onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
+                                            error={Boolean(errors.ein)}
+                                            helperText={errors.ein?.message}
                                         />
                                     )}
                                 />
                             </Grid>
+
                             <Grid item xs={12} sm={6} md={4}>
                                 <Controller
-                                    name='Job Title'
+                                    name='jobTitle'
                                     control={control}
                                     rules={{ required: true }}
                                     render={({ field: { value, onChange, onBlur } }) => (
@@ -2292,26 +2674,33 @@ const Users = () => {
                                             autoFocus
                                             label='Job Title'
                                             value={value}
-                                            onBlur={onBlur}
                                             onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
+                                            error={Boolean(errors.jobTitle)}
+                                            helperText={errors.jobTitle?.message}
                                         />
                                     )}
                                 />
                             </Grid>
+
                             <Grid item xs={12} sm={6} md={4}>
                                 <Box className="pdf-file" sx={{ display: 'flex', flexDirection: 'column' }}>
                                     <label>W9</label>
                                     <Box className="pdf-field">
-                                        <a href="http://68.183.16.42:8765/media/w9/downloads__vijay_1.pdf" target="_blank" id="aprv_w9">downloads__vijay_1.pdf</a>
+                                        {userApprovalData?.w9_pdf ? (
+                                            <Link href={userApprovalData?.w9_pdf} target="_blank" rel="noopener noreferrer" id="aprv_w9">
+                                                {userApprovalData?.w9_pdf.split('/').pop()}
+                                            </Link>
+                                        ) : (
+                                            <Typography variant="body2" color="text.secondary">No W9 uploaded</Typography>
+                                        )}
                                     </Box>
                                 </Box>
                             </Grid>
+
+
                             <Grid item xs={12} sm={6} md={4}>
                                 <Controller
-                                    name='Date Registered'
+                                    name='registered_date'
                                     control={control}
                                     rules={{ required: true }}
                                     render={({ field: { value, onChange, onBlur } }) => (
@@ -2319,58 +2708,71 @@ const Users = () => {
                                             fullWidth
                                             autoFocus
                                             label='Date Registered'
-                                            value={value}
-                                            onBlur={onBlur}
+                                            value={value ? format(new Date(value), 'MM/dd/yyyy') : ''}
                                             onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
+                                            error={Boolean(errors.dateRegistered)}
+                                            helperText={errors.dateRegistered?.message}
+                                            disabled
                                         />
                                     )}
                                 />
                             </Grid>
+
                             <Grid item xs={12} sm={6} md={4}>
                                 <Controller
-                                    name='TalentLMS Password'
+                                    name='talentLMS_password'
                                     control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
+                                    rules={{ required: 'TalentLMS Password is required' }}
+                                    render={({ field }) => (
                                         <CustomTextField
                                             fullWidth
-                                            autoFocus
                                             label='TalentLMS Password'
-                                            value={value}
-                                            onBlur={onBlur}
-                                            onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
+                                            {...field}
+                                            error={Boolean(errors.talentLMS_password)}
+                                            helperText={errors.talentLMS_password?.message}
                                         />
                                     )}
                                 />
                             </Grid>
-                            <Grid item xs={12} sm={6} md={4}>
-                                <CustomTextField
-                                    select
-                                    fullWidth
-                                    label='My region is'
-                                    id='select-multiple-default'
-                                    SelectProps={{ MenuProps, multiple: true, value: personName, onChange: e => handleChange(e) }}
-                                    sx={{ mb: 4 }}
-                                >
-                                    <MenuItem value="choose" disabled>
-                                        Choose...
-                                    </MenuItem>
-                                    {names.map(name => (
-                                        <MenuItem key={name} value={name}>
-                                            {name}
-                                        </MenuItem>
-                                    ))}
-                                </CustomTextField>
-                            </Grid>
+
                             <Grid item xs={12} sm={6} md={4}>
                                 <Controller
-                                    name='Invited By'
+                                    name="inRegions"
+                                    control={control}
+                                    render={({ field }) => {
+                                        const handleChange = (_, newValue) => {
+                                            field.onChange(newValue ?? null);
+                                        };
+
+                                        const value = field.value ?? null;
+
+                                        return (
+                                            <CustomAutocomplete
+                                                options={regionData}
+                                                filterSelectedOptions={false}
+                                                sx={{ width: '100%', mb: 4 }}
+                                                getOptionLabel={(option) => option?.regionName || option.label || ''}
+                                                value={value}
+                                                onChange={handleChange}
+                                                isOptionEqualToValue={(option, value) => option.regionID === value.regionID}
+                                                renderInput={(params) => (
+                                                    <CustomTextField
+                                                        {...params}
+                                                        label="In Region"
+                                                        error={!!errors.inRegions}
+                                                        helperText={errors.inRegions?.regionName?.message}
+                                                    />
+                                                )}
+                                            />
+                                        );
+                                    }}
+                                />
+
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={4}>
+                                <Controller
+                                    name='invited_by'
                                     control={control}
                                     rules={{ required: true }}
                                     render={({ field: { value, onChange, onBlur } }) => (
@@ -2379,11 +2781,10 @@ const Users = () => {
                                             autoFocus
                                             label='Invited By'
                                             value={value}
-                                            onBlur={onBlur}
                                             onChange={onChange}
-                                            // placeholder='admin@vuexy.com'
-                                            error={Boolean(errors.userName)}
-                                            {...(errors.userName && { helperText: errors.userName.message })}
+                                            error={Boolean(errors.invitedBy)}
+                                            helperText={errors.invitedBy?.message}
+                                            disabled
                                         />
                                     )}
                                 />
@@ -2391,21 +2792,43 @@ const Users = () => {
 
                         </Grid>
 
-                    </form>
-                </DialogContent>
-                <DialogActions className="cus-secondary-greenbtn" sx={{ borderTop: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }} >
-                    <Button onClick={handleClickCloseAccountApproval} variant='outlined'>No</Button>
-                    <Button variant='contained' color='warning' type='submit'>Yes</Button>
-                </DialogActions >
+                    </DialogContent>
+                    <DialogActions className="cus-secondary-greenbtn" sx={{ borderTop: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }} >
+                        <DialogActions
+                            className="cus-secondary-greenbtn"
+                            sx={{ borderTop: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}
+                        >
+                            <Button
+                                variant='contained'
+                                color='warning'
+                                type='submit'
+                                onClick={() => setApprovalStatus('Yes')}
+                            >
+                                Approval
+                            </Button>
+
+                            <Button
+                                onClick={() => {
+                                    setApprovalStatus('No');
+                                    handleSubmit(onSubmit)();
+                                }}
+                                variant='outlined'
+                            >
+                                Reject
+                            </Button>
+                        </DialogActions>
+                    </DialogActions >
+                </form>
             </Dialog >
 
 
-
-            <Dialog
+            {/* EXPORT ALL USERS */}
+            < Dialog
                 open={openExportUser}
                 onClose={handleClickCloseExportUser}
                 aria-labelledby='customized-dialog-title'
-                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }
+                }
             >
                 <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#fdb615" }}>
                     <Typography variant='h6' component='span' color="white">
@@ -2422,11 +2845,108 @@ const Users = () => {
 
                 <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 4 }}>
                     <Button onClick={handleClickCloseExportUser} variant='outlined'>No</Button>
-                    <Button variant='contained' color='warning' type='submit'>Yes</Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={() => {
+                        exportUsersToCSV()
+                        handleClickCloseExportUser()
+                    }}>Yes</Button>
                 </DialogActions >
             </Dialog >
 
+            {/* SHIPPING ADDRESS  */}
+            <Dialog
+                open={openShippingAddress}
+                onClose={handleClickCloseShippingAddress}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#F8F8F8", }}>
+                    <Typography variant='h6' component='span' >
+                        Shipping Address
+                    </Typography>
+                    <CustomCloseButton aria-label='close' onClick={handleClickCloseShippingAddress}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+                <form onSubmit={handleSubmitShippingAddress(onSubmitShippingAdress)}>
 
+                    <DialogContent>
+                        <Grid container spacing={5}>
+                            <Grid item xs={12}>
+                                <Controller
+                                    name="shipping_address"
+                                    control={shippingAddressControl}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            {...field}
+                                            fullWidth
+                                            label="Primary Address"
+                                            placeholder="Office Address"
+                                            error={!!errorsShippingAddress.shipping_address}
+                                            helperText={errorsShippingAddress.shipping_address?.message}
+                                        />
+                                    )}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={4}>
+                                <Controller
+                                    name="shipping_city"
+                                    control={shippingAddressControl}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            {...field}
+                                            fullWidth
+                                            label="City"
+                                            error={!!errorsShippingAddress.shipping_city}
+                                            helperText={errorsShippingAddress.shipping_city?.message}
+                                        />
+                                    )}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={4}>
+                                <Controller
+                                    name="shipping_state"
+                                    control={shippingAddressControl}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            {...field}
+                                            fullWidth
+                                            label="State"
+                                            error={!!errorsShippingAddress.shipping_state}
+                                            helperText={errorsShippingAddress.shipping_state?.message}
+                                        />
+                                    )}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={4}>
+                                <Controller
+                                    name="shipping_zip"
+                                    control={shippingAddressControl}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            {...field}
+                                            fullWidth
+                                            label="Zip"
+                                            error={!!errorsShippingAddress.shipping_zip}
+                                            helperText={errorsShippingAddress.shipping_zip?.message}
+                                        />
+                                    )}
+                                />
+                            </Grid>
+                        </Grid>
+                    </DialogContent>
+                    <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }} >
+                        <Button
+                            variant="contained"
+                            type='submit'
+                        >
+                            Use This Address
+                        </Button>
+                    </DialogActions >
+                </form>
+            </Dialog >
         </>
     )
 }

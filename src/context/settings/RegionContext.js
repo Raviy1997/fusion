@@ -37,7 +37,7 @@ const RegionProvider = ({ children }) => {
             return response
         } catch (error) {
             console.error('Error fetching tray minders:', error)
-            toast.error('Failed to fetch tray minders')
+            toast.error(error?.response?.data?.message)
         } finally {
             setLoading(false)
         }
@@ -64,11 +64,12 @@ const RegionProvider = ({ children }) => {
                 }
             })
             setLoading(false)
-            toast.success('Region added successfully')
+            toast.success(response?.message)
+            fetchRegions()
             return response
         } catch (error) {
             console.error('Error adding region:', error)
-            toast.error('Failed to add region')
+            toast.error(error?.response?.data?.message)
         } finally {
             setLoading(false)
         }
@@ -96,18 +97,18 @@ const RegionProvider = ({ children }) => {
                 }
             })
             setLoading(false)
-            toast.success('Region added successfully')
+            toast.success(response?.message)
+            fetchRegions()
             return response
         } catch (error) {
             console.error('Error adding region:', error)
-            toast.error('Failed to add region')
+            toast.error(error?.response?.data?.message)
         } finally {
             setLoading(false)
         }
     }
 
     const deleteRegion = async (regionID) => {
-        console.log(regionID)
         setLoading(true)
         const formBody = new URLSearchParams();
         formBody.append('regionID', regionID);
@@ -123,11 +124,12 @@ const RegionProvider = ({ children }) => {
                     'Content-Type': 'application/x-www-form-urlencoded'
                 }
             })
-            toast.success('Region deleted successfully')
+            toast.success(response?.message)
+            fetchRegions()
             return response
         } catch (error) {
             console.error('Error deleting region:', error)
-            toast.error('Failed to delete region')
+            toast.error(error?.response?.data?.message)
         } finally {
             setLoading(false)
         }

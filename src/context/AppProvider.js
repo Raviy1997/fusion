@@ -15,6 +15,9 @@ import { ResourceCenterProvider } from './settings/ResourceCenterContext'
 import { SmsProvider } from './settings/SmsContext'
 import { FormsProvider } from './settings/FormsContext'
 import { LMRFeedbackProvider } from './settings/LMRFeedbackContext'
+import { UserRoleProvider } from './settings/UserRoleContext'
+import { UsersProvider } from './settings/UsersContext'
+import { MyFacilitiesProvider } from './myTeam/MyFacilities'
 
 const AppProvider = ({ children }) => {
     return (
@@ -32,7 +35,13 @@ const AppProvider = ({ children }) => {
                                                     <SmsProvider>
                                                         <FormsProvider>
                                                             <LMRFeedbackProvider>
-                                                                {children}
+                                                                <UserRoleProvider>
+                                                                    <UsersProvider>
+                                                                        <MyFacilitiesProvider>
+                                                                            {children}
+                                                                        </MyFacilitiesProvider>
+                                                                    </UsersProvider>
+                                                                </UserRoleProvider>
                                                             </LMRFeedbackProvider>
                                                         </FormsProvider>
                                                     </SmsProvider>

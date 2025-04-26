@@ -1,5 +1,5 @@
 // ** React Imports
-import { useState, Fragment } from 'react'
+import { useState, Fragment, useEffect } from 'react'
 
 // ** Next Import
 import { useRouter } from 'next/router'
@@ -19,6 +19,7 @@ import Icon from 'src/@core/components/icon'
 
 // ** Context
 import { useAuth } from 'src/hooks/authentication/useAuth'
+import { useUsers } from 'src/hooks/settings/users'
 
 // ** Styled Components
 const BadgeContentSpan = styled('span')(({ theme }) => ({
@@ -44,7 +45,8 @@ const UserDropdown = props => {
 
   // ** Hooks
   const router = useRouter()
-  const { logout } = useAuth()
+  const { user } = useAuth()
+  const { isImpersonating, previousUserData, revertImpersonation, logout } = useUsers()
 
   // ** Vars
   const { direction } = settings
@@ -54,10 +56,10 @@ const UserDropdown = props => {
   }
 
   const handleDropdownClose = url => {
+    setAnchorEl(null)
     if (url) {
       router.push(url)
     }
-    setAnchorEl(null)
   }
 
   const styles = {
@@ -80,15 +82,42 @@ const UserDropdown = props => {
     handleDropdownClose()
   }
 
-  const user = JSON.parse(localStorage.getItem('userData'))
-
   return (
     <Fragment>
       <Box className="user-pofile" sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
-        <Box className="user-name" sx={{ paddingRight: 2 }}>
+        {/* <Box className="user-name" sx={{ paddingRight: 2 }}>
+          {previousUserData && (
+            <Typography sx={{ fontWeight: 700, fontSize: 16 }}>
+              {previousUserData?.userFullName} &nbsp;
+              <span style={{ fontWeight: 400 }}>Logged-in as</span>
+            </Typography>
+          )}
           <Typography sx={{ fontWeight: 700, fontSize: 16 }}>{user?.userFullName}</Typography>
           <Typography>{user?.role}</Typography>
+        </Box> */}
+
+        <Box sx={{ pr: 2, textAlign: 'right', display: 'flex', flexDirection: 'column' }}>
+          {isImpersonating && previousUserData && (
+            <Box>
+              <Typography sx={{ fontWeight: 700, fontSize: 16 }}>
+                {previousUserData.userFullName}
+              </Typography>
+              <Typography sx={{ fontSize: 13 }}>
+                {previousUserData.role}
+              </Typography>
+              <Typography sx={{ fontSize: 14, fontWeight: 500, mt: 0.5 }}>
+                Logged-in as
+              </Typography>
+            </Box>
+          )}
+          <Typography sx={{ fontWeight: 700, fontSize: 14 }}>
+            {user?.userFullName}
+          </Typography>
+          <Typography sx={{ fontSize: 13 }}>
+            {user?.role}
+          </Typography>
         </Box>
+
         <Badge
           overlap='circular'
           onClick={handleDropdownOpen}
@@ -110,7 +139,7 @@ const UserDropdown = props => {
       <Menu
         anchorEl={anchorEl}
         open={Boolean(anchorEl)}
-        onClose={() => handleDropdownClose()}
+        onClose={handleDropdownClose}
         sx={{ '& .MuiMenu-paper': { width: 230, mt: 4.75 } }}
         anchorOrigin={{ vertical: 'bottom', horizontal: direction === 'ltr' ? 'right' : 'left' }}
         transformOrigin={{ vertical: 'top', horizontal: direction === 'ltr' ? 'right' : 'left' }}

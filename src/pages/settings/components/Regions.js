@@ -31,6 +31,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { useSpinner } from 'src/context/SpinnerContext'
 import { locationGroup } from 'src/hooks/trayMinder/trayMinderLocationGroup'
 import { regions } from 'src/hooks/settings/regions'
+import { CustomFooter } from 'src/@core/layouts/utils'
 
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
@@ -239,7 +240,6 @@ const Regions = () => {
         if (res.messageCode === 200) {
             reset()
             handleCloseAddRole()
-            regionList.fetchRegions()
         }
     }
 
@@ -280,7 +280,6 @@ const Regions = () => {
         if (res.messageCode === 200) {
             reset()
             handleEditClose()
-            regionList.fetchRegions()
         }
     }
 
@@ -293,7 +292,6 @@ const Regions = () => {
             if (res.messageCode === 200) {
                 handleClickDeleteClose()
                 setSelectedRow(null)
-                regionList.fetchRegions()
             }
         }
     }
@@ -357,6 +355,13 @@ const Regions = () => {
                             onPaginationModelChange={setPaginationModel}
                             slots={{
                                 toolbar: QuickSearchToolbar,
+                                footer: () => (
+                                    <CustomFooter
+                                        totalRecords={
+                                            searchText ? filteredData?.length : regionsData?.length
+                                        }
+                                    />
+                                ),
                                 noRowsOverlay: () => (
                                     <Box
                                         sx={{

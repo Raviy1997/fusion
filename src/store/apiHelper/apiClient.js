@@ -9,9 +9,11 @@ const apiClient = axios.create({
 
 apiClient.interceptors.request.use(
     config => {
-        const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
-        if (token) {
-            config.headers.Authorization = `Bearer ${token}`
+        if (!config.headers['Authorization']) {
+            const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
+            if (token) {
+                config.headers['Authorization'] = `Bearer ${token}`
+            }
         }
         return config
     },

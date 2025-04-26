@@ -16,6 +16,7 @@ const defaultProvider = {
     feedback: null,
     loading: true,
     fetchFeedback: () => { },
+    deleteLMRFeedback: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -43,12 +44,40 @@ const LMRFeedbackProvider = ({ children }) => {
         setLoading(false)
     }
 
+    const deleteLMRFeedback = async (feedbackID) => {
+        setLoading(true)
+        const formBody = new URLSearchParams();
+        formBody.append('lmr-feedback-id', feedbackID);
+
+
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.deleteLMRFeedback,
+                method: 'DELETE',
+                token,
+                data: formBody,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            })
+            toast.success(response?.message)
+            fetchFeedback()
+            return response
+        } catch (error) {
+            console.error('Error deleting region:', error)
+            toast.error(error?.response?.data?.message)
+        } finally {
+            setLoading(false)
+        }
+    }
+
 
 
     const values = {
         feedback,
         loading,
         fetchFeedback,
+        deleteLMRFeedback,
         setLoading
     }
 

@@ -1,10 +1,19 @@
 import { Icon } from '@iconify/react'
-import { Box, Button, Card, CardContent, IconButton, Menu, MenuItem, Typography } from '@mui/material'
+import {
+    Box, Button, Card, CardContent,
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    DialogActions,
+    ListItemIcon,
+    ListItemText,
+    IconButton, Menu, MenuItem, Typography
+} from '@mui/material'
 import { DataGrid } from '@mui/x-data-grid'
 import React, { useState } from 'react'
 import { rows } from 'src/@fake-db/table/static-data'
 import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
-
+import { styled } from '@mui/material/styles'
 
 // const dataGridStyles = {
 //     '& .MuiDataGrid-columnHeaderTitle': {
@@ -23,6 +32,22 @@ const savedOrders = () => {
         setAnchorEl(null)
     }
 
+
+    const CustomCloseButton = styled(IconButton)(({ theme }) => ({
+        top: 0,
+        right: 0,
+        color: 'grey.500',
+        position: 'absolute',
+        boxShadow: theme.shadows[2],
+        transform: 'translate(10px, -10px)',
+        borderRadius: theme.shape.borderRadius,
+        backgroundColor: '#FFF',
+        transition: 'transform 0.25s ease-in-out, box-shadow 0.25s ease-in-out',
+        '&:hover': {
+            transform: 'translate(7px, -5px)',
+            backgroundColor: '#FFF'
+        }
+    }))
 
     const columns = [
         {
@@ -123,21 +148,36 @@ const savedOrders = () => {
             sortable: false,
             renderCell: params => (
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-                    <Button variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={handleClick}>
-                        Actions
-                        <Icon icon='mdi:chevron-down' width={20} height={20} />
-                    </Button>
+                    <Box className="sales-action">
+                        <Button className="left-btn" variant='contained' onClick={handleClickOpenSalesReview} >
+                            <Icon icon='mdi:plus-circle-outline' width={20} height={20} />
+                            Review
+                        </Button>
+                        <Button className="right-btn" variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={handleClick}>
+                            <Icon icon='mdi:chevron-down' width={20} height={20} />
+                        </Button>
+                    </Box>
+
                     <Menu id='simple-menu' anchorEl={anchorEl} onClose={handleClose} open={Boolean(anchorEl)}>
                         <MenuItem onClick={handleOpenEditItemsModal}>
-                            <Icon icon='mdi:pencil-outline' />
-                            Edit Items
+                            <ListItemIcon>
+                                <Icon icon='mdi:pencil-outline' fontSize={20} />
+                            </ListItemIcon>
+                            <ListItemText primary='Edit Items' />
+
                         </MenuItem>
                         <MenuItem onClick={handleOpenEditOrderModal}>
-                            <Icon icon='mdi:pencil-outline' />
-                            Edit Order</MenuItem>
+                            <ListItemIcon>
+                                <Icon icon='mdi:pencil-outline' fontSize={20} />
+                            </ListItemIcon>
+                            <ListItemText primary=' Edit Order' />
+                        </MenuItem>
                         <MenuItem onClick={handleOpenDeleteOrderModal}>
-                            <Icon icon='mdi:trash-can-outline' />
-                            Delete</MenuItem>
+                            <ListItemIcon>
+                                <Icon icon='mdi:trash-can-outline' fontSize={20} />
+                            </ListItemIcon>
+                            <ListItemText primary=' Delete' />
+                        </MenuItem>
                     </Menu>
 
                 </Box>
@@ -166,6 +206,14 @@ const savedOrders = () => {
 
     const handleOpenEditOrderModal = () => setOpenEditOrderModal(true)
     const handleCloseEditOrderModal = () => setOpenEditOrderModal(false)
+
+
+
+    const [openSalesReview, setOpenSalesReview] = useState(false)
+    const handleClickOpenSalesReview = () => setOpenSalesReview(true)
+    const handleClickCloseSalesReview = () => setOpenSalesReview(false)
+
+
 
 
     return (
@@ -209,6 +257,32 @@ const savedOrders = () => {
                     </Box>
                 </CardContent>
             </Card>
+
+
+            <Dialog
+                open={openSalesReview}
+                onClose={handleClickCloseSalesReview}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#1F9D57" }}>
+                    <Typography variant='h6' component='span' color="white">
+                        Add PO Number
+                    </Typography>
+                    <CustomCloseButton className="cus-secondary-greenclose" aria-label='close' onClick={handleClickCloseSalesReview}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+                <DialogContent >
+                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>Do you want to open this Sales Order to make changes and/or add PO?
+                    </Typography>
+                </DialogContent>
+
+                <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 4 }}>
+                    <Button onClick={handleClickCloseSalesReview} variant='outlined'>No</Button>
+                    <Button variant='contained' color='warning' type='submit'>Yes</Button>
+                </DialogActions >
+            </Dialog >
 
         </div>
     )

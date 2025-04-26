@@ -10,6 +10,7 @@ import axios from 'axios'
 // ** Config
 import authConfig from 'src/configs/auth'
 import { apiRequest } from 'src/store/apiHelper'
+import { fetchUserProfile } from './utils/authHelpers'
 
 // ** Defaults
 const defaultProvider = {
@@ -18,13 +19,13 @@ const defaultProvider = {
   setUser: () => null,
   setLoading: () => Boolean,
   login: () => Promise.resolve(),
-  logout: () => Promise.resolve()
+  // logout: () => Promise.resolve()
 }
 const AuthContext = createContext(defaultProvider)
 
 const AuthProvider = ({ children }) => {
   // ** States
-  const [user, setUser] = useState(defaultProvider.user)
+  const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(defaultProvider.loading)
 
   // ** Hooks
@@ -43,8 +44,10 @@ const AuthProvider = ({ children }) => {
       const form = new URLSearchParams()
       form.append('username', params.username)
       form.append('password', params.password)
-      form.append('client_id', 'EDmB74tmEaHiAYryI9r5fmzQxVcZASTHOX4XTlFX')
-      form.append('client_secret', 'GGErMACHJmQitl8muNdm5tc0LEcIUSp38SSKI148dEcLME6MSY4rpTYAgdvdvarUpjlhbBD3N229xe8UUbzrnYvnd1mXXdOmYEm2FA6UimBVYLlDGyhRMt2Rzo2OiYML')
+      form.append('client_id', process.env.NEXT_PUBLIC_CLIENT_ID)
+
+      form.append('client_secret', process.env.NEXT_PUBLIC_CLIENT_SECRET)
+
       form.append('grant_type', 'password')
 
       const response = await apiRequest({
@@ -58,15 +61,8 @@ const AuthProvider = ({ children }) => {
 
       const { access_token, refresh_token } = response
 
-      const profile = await apiRequest({
-        url: authConfig.meEndpoint,
-        method: 'GET',
-        token: access_token
-      })
+      const userData = await fetchUserProfile(access_token)
 
-      const userData = {
-        ...profile.data,
-      }
 
       localStorage.setItem(authConfig.storageTokenKeyName, access_token)
       localStorage.setItem('userData', JSON.stringify(userData))
@@ -95,12 +91,6 @@ const AuthProvider = ({ children }) => {
     }
   }
 
-  const handleLogout = () => {
-    setUser(null)
-    localStorage.removeItem('userData')
-    localStorage.removeItem('accessToken')
-    router.push('/login')
-  }
 
   const values = {
     user,
@@ -108,7 +98,7 @@ const AuthProvider = ({ children }) => {
     setUser,
     setLoading,
     login: handleLogin,
-    logout: handleLogout
+    // logout: handleLogout
   }
 
   return <AuthContext.Provider value={values}>{children}</AuthContext.Provider>

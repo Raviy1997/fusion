@@ -48,6 +48,7 @@ import * as yup from 'yup'
 import { useForm, Controller } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import Link from 'next/link'
+import { CustomFooter } from 'src/@core/layouts/utils'
 
 
 
@@ -213,7 +214,7 @@ const Forms = () => {
                     </IconButton>
                     <IconButton
                         // onClick={() => handleDelete(params.row)}
-                        onClick={handleClickOpenDeleteFormCategory}
+                        onClick={() => handleClickOpenDeleteFormCategory(params.row)}
                         sx={{
                             color: 'red',
                             '&:hover': { backgroundColor: 'rgba(255, 0, 0, 0.1)' },
@@ -235,7 +236,7 @@ const Forms = () => {
             headerName: 'Name',
             renderCell: params => (
                 <Typography noWrap variant='body2' sx={{ fontWeight: 600 }}>
-                    {params.row.form_name}
+                    {params.row.type_form_name}
                 </Typography>
             )
         },
@@ -246,7 +247,7 @@ const Forms = () => {
             headerName: 'Category',
             renderCell: params => (
                 <Typography noWrap variant='body2'>
-                    {params.row.type_form_name}
+                    {params.row.form_category_name}
                 </Typography>
             )
         },
@@ -257,7 +258,7 @@ const Forms = () => {
             headerName: 'isActive',
             renderCell: params => (
                 <Typography noWrap variant='body2'>
-                    {params.row.is_active === 1 ? 'True' : 'False'}
+                    {params.row.isActive === 1 ? 'True' : 'False'}
                 </Typography>
             )
         },
@@ -281,8 +282,7 @@ const Forms = () => {
                         <Icon icon='mdi:square-edit-outline' width={20} height={20} />
                     </IconButton>
                     <IconButton
-                        onClick={handleClickOpenDeleteSubmissionForm}
-
+                        onClick={() => handleClickOpenDeleteSubmissionForm(params.row)}
                         sx={{
                             color: 'red',
                             '&:hover': {
@@ -393,12 +393,29 @@ const Forms = () => {
     const [editingForm, setEditingForm] = useState(null)
 
     const [openDeleteFormCategory, setOpenDeleteFormCategory] = useState(false)
-    const handleClickOpenDeleteFormCategory = () => setOpenDeleteFormCategory(true)
-    const handleClickCloseDeleteFormCategory = () => setOpenDeleteFormCategory(false)
-
     const [openDeleteSubmissionForm, setOpenDeleteSubmissionForm] = useState(false)
-    const handleClickOpenDeleteSubmissionForm = () => setOpenDeleteSubmissionForm(true)
-    const handleClickCloseDeleteSubmissionForm = () => setOpenDeleteSubmissionForm(false)
+
+    // const handleClickOpenDeleteFormCategory = () => setOpenDeleteFormCategory(true)
+
+    const handleClickOpenDeleteFormCategory = (row) => {
+        setEditingFormCategory(row);
+        setOpenDeleteFormCategory(true);
+    };
+
+    const handleClickCloseDeleteFormCategory = () => {
+        setEditingFormCategory(null)
+        setOpenDeleteFormCategory(false)
+    }
+
+
+    const handleClickOpenDeleteSubmissionForm = (row) => {
+        setEditingFormCategory(row)
+        setOpenDeleteSubmissionForm(true)
+    }
+    const handleClickCloseDeleteSubmissionForm = () => {
+        setEditingFormCategory(null)
+        setOpenDeleteSubmissionForm(false)
+    }
 
 
     const onSubmit = async (data) => {
@@ -426,7 +443,6 @@ const Forms = () => {
     }
 
     const onSubmitForm = async (data) => {
-        console.log(data, "data")
         let selectedRoles = data.toRoles;
 
         const isOnlyDefaultSelected =
@@ -449,14 +465,14 @@ const Forms = () => {
             includeIndividuals: data.includeIndividuals
         }
 
-        console.log(payloadData, "payloadData")
         const res = await formsData.createForm(payloadData)
         if (res.messageCode === 200) {
             handleCloseDocument()
         }
     }
 
-    const onSubmitEditDocument = async (data) => {
+
+    const onSubmitEditForm = async (data) => {
         let selectedRoles = data.toRoles;
 
         const isOnlyDefaultSelected =
@@ -466,21 +482,18 @@ const Forms = () => {
         if (isOnlyDefaultSelected) {
             selectedRoles = visibilityRoleData;
         }
-
-
         const payloadData = {
-            documentID: editingForm?.documentID,
+            formID: editingForm?.typeformID,
             name: data.name,
             radioValue: data.radioValue,
             url: data.url,
             embedCode: data.embedCode,
             // icon: data.icon?.[0] || '',
-            folder: data.folder?.[0] || '',
+            category: data.category[0] || '',
             toRoles: selectedRoles,
             includeIndividuals: data.includeIndividuals
         }
-        console.log(payloadData, "payload")
-        const res = await formsData.updateDocument(payloadData)
+        const res = await formsData.updateForm(payloadData)
         if (res.messageCode === 200) {
             handleCloseEditDocument()
         }
@@ -493,8 +506,6 @@ const Forms = () => {
         activeRoles: formCategory.activeRoles.map(role => role.roleName).join(', '),
         activeIndividual: formCategory.activeIndividual.map(ind => ind.salesPeopleName).join(', ')
     }))
-
-
 
 
     const handleClickOpenEditFormCategory = (row) => {
@@ -519,7 +530,6 @@ const Forms = () => {
         setOpen(false)
         reset()
         setEditingFormCategory(null)
-        setEditingForm(null)
     }
 
 
@@ -530,14 +540,33 @@ const Forms = () => {
     const handleAddDocument = () => setOpenAddDocument(true)
     const handleCloseDocument = () => {
         resetDocument()
+        setEditingForm(null)
         setOpenAddDocument(false)
     }
 
 
     const handleCloseEditDocument = () => {
         resetDocument()
+        setEditingForm(null)
         setOpenEditDocument(false)
     }
+
+    const handleConfirmDeleteFormCategory = async () => {
+        if (editingFormCategory) {
+            await formsData.deleteFormCategory(editingFormCategory.id);
+            handleClickCloseDeleteFormCategory();
+        }
+    };
+
+    const handleConfirmDeleteForm = async () => {
+        if (editingFormCategory) {
+            await formsData.deleteForm(editingFormCategory.typeformID);
+            handleClickCloseDeleteSubmissionForm();
+        }
+    };
+
+
+
 
     const [personName, setPersonName] = useState([])
     const [personNameNative, setPersonNameNative] = useState([])
@@ -583,23 +612,6 @@ const Forms = () => {
     }
 
 
-    const CustomFooter = ({ totalRecords }) => (
-        <GridFooterContainer>
-            <Box
-                sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    marginRight: '16px',
-                }}
-            >
-                <Typography variant="body2">
-                    Total {totalRecords} records
-                </Typography>
-            </Box>
-            <GridPagination />
-        </GridFooterContainer>
-    );
-
 
     const handleEditFolderSubmit = async (data) => {
         if (!editingFormCategory) return
@@ -620,13 +632,13 @@ const Forms = () => {
 
     const handleEditDocument = (rowData) => {
         setOpenEditDocument(true);
-        setValueDocument('name', rowData.documentName || '');
-        setValueDocument('radioValue', rowData.url ? 'url' : 'embedCode');
-        setValueDocument('url', rowData.url || '');
-        setValueDocument('embedCode', rowData.embed_code || '');
-        setValueDocument('icon', rowData.icon ? [rowData.icon] : []);
+        setValueDocument('name', rowData.type_form_name || '');
+        setValueDocument('radioValue', rowData.type_form_url ? 'url' : 'embedCode');
+        setValueDocument('url', rowData.type_form_url || '');
+        setValueDocument('embedCode', rowData.type_form_embed_code || '');
+        // setValueDocument('icon', rowData.icon ? [rowData.icon] : []);
 
-        setValueDocument('folder', rowData.documenation_folder_category_ID ? [rowData.documenation_folder_category_ID] : []);
+        setValueDocument('category', rowData.type_form_categoryID ? [rowData.type_form_categoryID] : []);
 
 
         setValueDocument('toRoles', rowData.activeRoles || []);
@@ -760,7 +772,7 @@ const Forms = () => {
                             }}
                             onPaginationModelChange={setPaginationDocumentModel}
                             rows={formSearchText ? formFilteredData : formsArray}
-                            getRowId={row => row?.form_ID}
+                            getRowId={row => row?.typeformID}
                             slotProps={{
                                 baseButton: { variant: 'outlined' },
                                 toolbar: {
@@ -1286,7 +1298,7 @@ const Forms = () => {
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
-                <form onSubmit={handleSubmitDocument(onSubmitEditDocument)} noValidate>
+                <form onSubmit={handleSubmitDocument(onSubmitEditForm)} noValidate>
                     <DialogContent>
                         <CustomTextField
                             fullWidth
@@ -1433,9 +1445,8 @@ const Forms = () => {
                                 );
                             }}
                         /> */}
-
                         <Controller
-                            name="folder"
+                            name="category"
                             control={documentControl}
                             render={({ field }) => {
                                 const handleChange = (event) => {
@@ -1447,37 +1458,37 @@ const Forms = () => {
                                     }
                                 };
 
-                                const getSelectedFolderName = (selectedId) => {
+                                const getSelectedCategoryName = (selectedId) => {
                                     if (!selectedId) {
-                                        return "-- Select Folder --";
+                                        return "-- Select Category --";
                                     }
-                                    const selectedFolder = formsCategoryArray.find(folder => folder.documenation_folder_category_ID === selectedId);
-                                    return selectedFolder ? selectedFolder.folderName : "-- Select Folder --";
+                                    const selectedFormCategory = formsCategoryArray.find(formCategory => formCategory.formID === selectedId);
+                                    return selectedFormCategory ? selectedFormCategory.formName : "-- Select Category --";
                                 };
 
                                 return (
                                     <CustomTextField
                                         select
                                         fullWidth
-                                        label="Folder"
+                                        label="Category"
                                         SelectProps={{
                                             MenuProps,
                                             displayEmpty: true,
-                                            renderValue: (selected) => getSelectedFolderName(selected),
+                                            renderValue: (selected) => getSelectedCategoryName(selected),
                                         }}
                                         sx={{ mb: 4 }}
-                                        error={!!documentErrors.folder}
-                                        helperText={documentErrors.folder?.message}
+                                        error={!!documentErrors.category}
+                                        helperText={documentErrors.category?.message}
                                         value={field.value.length > 0 ? field.value[0] : ""}
                                         onChange={handleChange}
                                     >
                                         <MenuItem value="">
-                                            -- Select Folder --
+                                            -- Select Category --
                                         </MenuItem>
 
-                                        {formsCategoryArray.map(folder => (
-                                            <MenuItem key={folder.documenation_folder_category_ID} value={folder.documenation_folder_category_ID}>
-                                                {folder.folderName}
+                                        {formsCategoryArray.map(formCategory => (
+                                            <MenuItem key={formCategory.formID} value={formCategory.formID}>
+                                                {formCategory.formName}
                                             </MenuItem>
                                         ))}
                                     </CustomTextField>
@@ -1597,7 +1608,7 @@ const Forms = () => {
                 </DialogContent>
                 <DialogActions className="cus-secondary-redbtn" >
                     <Button onClick={handleClickCloseDeleteFormCategory} variant='outlined'>No</Button>
-                    <Button variant='contained' color='warning' type='submit'>Yes</Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={handleConfirmDeleteFormCategory} >Yes</Button>
                 </DialogActions >
             </Dialog >
 
@@ -1623,7 +1634,7 @@ const Forms = () => {
                 </DialogContent>
                 <DialogActions className="cus-secondary-redbtn" >
                     <Button onClick={handleClickCloseDeleteSubmissionForm} variant='outlined'>Cancel</Button>
-                    <Button variant='contained' color='warning' type='submit'>Proceed</Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={handleConfirmDeleteForm}>Proceed</Button>
                 </DialogActions >
             </Dialog >
 

@@ -20,6 +20,8 @@ const defaultProvider = {
     fetchDocumemts: () => Promise.resolve(),
     createDocument: () => Promise.resolve(),
     updateDocument: () => Promise.resolve(),
+    deleteFolder: () => Promise.resolve(),
+    deleteDocument: () => Promise.resolve(),
 
     // fetchDocumentRolesAndIndividuals: () => Promise.resolve(),
 
@@ -176,7 +178,6 @@ const ResourceCenterProvider = ({ children }) => {
 
 
     const createDocument = async ({ name, radioValue, url, embedCode, icon, folder, toRoles, includeIndividuals }) => {
-        console.log('createDocument', { name, radioValue, url, embedCode, icon, folder, toRoles, includeIndividuals })
         setLoading(true);
         try {
             const formData = new URLSearchParams();
@@ -194,7 +195,6 @@ const ResourceCenterProvider = ({ children }) => {
             formData.append('documenation_folder_category_ID', folder);
             formData.append('doc_cat_user_roles_id', JSON.stringify(toRoles));
             formData.append('individualList', JSON.stringify(includeIndividuals));
-            console.log(formData, "formdata")
             const response = await apiRequest({
                 url: settingsConfig.saveAndUpdateDocument,
                 method: 'POST',
@@ -218,7 +218,6 @@ const ResourceCenterProvider = ({ children }) => {
 
 
     const updateDocument = async ({ documentID, name, radioValue, url, embedCode, icon, folder, toRoles, includeIndividuals }) => {
-        console.log('updateDocument', { documentID, name, radioValue, url, embedCode, icon, folder, toRoles, includeIndividuals });
         setLoading(true);
         try {
             const formData = new URLSearchParams();
@@ -238,7 +237,6 @@ const ResourceCenterProvider = ({ children }) => {
             formData.append('individualList', JSON.stringify(includeIndividuals));
             formData.append('documentID', documentID);
 
-            console.log([...formData.entries()], "formData Entries");
 
             const response = await apiRequest({
                 url: settingsConfig.saveAndUpdateDocument,
@@ -262,6 +260,66 @@ const ResourceCenterProvider = ({ children }) => {
     };
 
 
+    const deleteFolder = async (docCategoryID) => {
+        setLoading(true);
+        const formBody = new URLSearchParams();
+        formBody.append('doc_cat_id', docCategoryID);
+
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.deleteFolder,
+                method: 'DELETE',
+                token,
+                data: formBody,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            })
+            if (response?.messageType === 'warning') {
+                toast.error(response?.message)
+            }
+            else {
+                toast.success(response?.message)
+            }
+            fetchFolders()
+            return response
+        } catch (error) {
+            console.error('Error deleting region:', error)
+            toast.error(error?.response?.data?.message)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const deleteDocument = async (documentID) => {
+        setLoading(true)
+        const formBody = new URLSearchParams();
+        formBody.append('documentID', documentID);
+
+
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.deleteDocument,
+                method: 'DELETE',
+                token,
+                data: formBody,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            })
+            toast.success(response?.message)
+            fetchDocumemts()
+            return response
+        } catch (error) {
+            console.error('Error deleting region:', error)
+            toast.error(error?.response?.data?.message)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+
+
 
     const values = {
         loading,
@@ -276,6 +334,9 @@ const ResourceCenterProvider = ({ children }) => {
         fetchDocumemts,
         createDocument,
         updateDocument,
+        deleteFolder,
+        deleteDocument,
+
         // fetchDocumentRolesAndIndividuals,
         setLoading
     }
