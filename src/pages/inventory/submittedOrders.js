@@ -1,5 +1,7 @@
 import { Icon } from '@iconify/react'
-import { Box, Button, Card, CardContent, IconButton, Menu, MenuItem, Typography } from '@mui/material'
+import { Box, Button, Card, CardContent, IconButton, Menu, MenuItem,
+    ListItemIcon,
+    ListItemText, Typography } from '@mui/material'
 import { DataGrid } from '@mui/x-data-grid'
 import React, { forwardRef, useState } from 'react'
 import { rows } from 'src/@fake-db/table/static-data'
@@ -140,10 +142,15 @@ const submittedOrders = () => {
                     </Button>
                     <Menu id='simple-menu' anchorEl={anchorEl} onClose={handleClose} open={Boolean(anchorEl)}>
                         <MenuItem onClick={handleOpenViewDetailsModal}>
-                            <Icon icon='mdi:truck-outline' />
-                            View Details
-                        </MenuItem>
+                       <ListItemIcon>
+                               <Icon icon='mdi:truck-outline' fontSize={20} />
+                           </ListItemIcon>
+                          <ListItemText primary=' View Details' />
+                          </MenuItem>
+
                     </Menu>
+
+
 
                 </Box>
             )

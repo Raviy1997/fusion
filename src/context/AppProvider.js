@@ -18,6 +18,7 @@ import { LMRFeedbackProvider } from './settings/LMRFeedbackContext'
 import { UserRoleProvider } from './settings/UserRoleContext'
 import { UsersProvider } from './settings/UsersContext'
 import { MyFacilitiesProvider } from './myTeam/MyFacilities'
+import { CartProvider } from './CartContext'
 
 const AppProvider = ({ children }) => {
     return (
@@ -38,7 +39,9 @@ const AppProvider = ({ children }) => {
                                                                 <UserRoleProvider>
                                                                     <UsersProvider>
                                                                         <MyFacilitiesProvider>
-                                                                            {children}
+                                                                            <CartProvider>
+                                                                                {children}
+                                                                            </CartProvider>
                                                                         </MyFacilitiesProvider>
                                                                     </UsersProvider>
                                                                 </UserRoleProvider>

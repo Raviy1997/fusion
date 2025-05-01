@@ -1,0 +1,244 @@
+import React, { useEffect, useState } from 'react'
+import {
+    Box, Button, Card, CardContent, Divider, IconButton, InputAdornment,
+    Dialog,
+    DialogTitle,
+    Grid,
+    DialogContent,
+    DialogActions, TextField, Typography
+} from '@mui/material'
+import { Icon } from '@iconify/react'
+import CustomTextField from 'src/@core/components/mui/text-field'
+import { styled } from '@mui/material/styles'
+import { featuredProducts } from 'src/hooks/settings/featuredProducts'
+import { useCart } from 'src/context/CartContext'
+
+const CustomCloseButton = styled(IconButton)(({ theme }) => ({
+    top: 0,
+    right: 0,
+    color: 'grey.500',
+    position: 'absolute',
+    boxShadow: theme.shadows[2],
+    transform: 'translate(10px, -10px)',
+    borderRadius: theme.shape.borderRadius,
+    backgroundColor: '#FFF',
+    transition: 'transform 0.25s ease-in-out, box-shadow 0.25s ease-in-out',
+    '&:hover': {
+        transform: 'translate(7px, -5px)',
+        backgroundColor: '#FFF'
+    }
+}))
+
+const AddItemModal = ({ open, handleClose, productDetails }) => {
+    const product = featuredProducts()
+    const { handleAddToCartWithTracking } = useCart();
+
+
+    const [price, setPrice] = useState('0.00')
+    const [quantity, setQuantity] = useState(1)
+    const [lot, setLot] = useState('')
+
+    const handleIncrement = () => setQuantity(prev => prev + 1)
+
+    const handleDecrement = () => {
+        if (quantity > 1) setQuantity(prev => prev - 1)
+    }
+
+
+    useEffect(() => {
+        if (productDetails?.product?.best_price) {
+            setPrice(Number(productDetails.product.best_price).toFixed(2))
+        }
+    }, [productDetails])
+
+
+    const handleAdd = async () => {
+        const productData = productDetails?.product;
+
+        const updatedData = {
+            cart_type: 'invoice',
+            product_type: 'Normal',
+            item_type: 'Normal',
+            partId: productData?.partId,
+            product_number: productData?.num,
+            product_name: productData?.description,
+            upc: productData?.upc,
+            qty: quantity || 1,
+            unit_price: price,
+            availability: productData?.availability || '',
+            uom: productData?.uom || '',
+            lot_num: lot || '',
+            note: '',
+            total_price: price * quantity,
+            default_unit_price: productData?.best_price || price,
+            product_image: productData?.image || '',
+        };
+
+        console.log('Sending to cart:', updatedData);
+        const res = await product.addToCartProduct(updatedData)
+        if (res.messageCode === 200) {
+            handleClose()
+            setLot('')
+            setPrice('0.00')
+            setQuantity(1)
+            handleAddToCartWithTracking(updatedData);
+        }
+    };
+
+
+    return (
+        <div>
+
+            <Dialog
+                className="lg-modal-popup"
+                open={open}
+                onClose={handleClose}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#1f9d57", }}>
+                    <Typography variant='h6' component='span' color="white">
+                        Add Item
+                    </Typography>
+                    <CustomCloseButton className="cus-secondary-greenclose" aria-label='close' onClick={handleClose}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+
+                <DialogContent >
+
+                    <Grid container spacing={5} className="productInfoSec" sx={{ flexWrap: 'wrap' }}>
+                        <Grid item className='productInfo'>
+                            <Typography variant='h4' sx={{ color: '#fdb615', mb: 2 }}>{productDetails?.product?.description}  </Typography>
+                            <Typography variant='h6' sx={{ opacity: 0.4, mb: 2 }}>{productDetails?.product?.num}</Typography>
+                            <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: '#fdb615', mb: 2 }}>${Number(productDetails?.product?.best_price).toFixed(2)}</Typography>
+
+                            <Box className="product-image" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around', gap: 4, pt: 5, pb: 5 }}>
+                                <img src={
+                                    productDetails?.product?.image
+                                        ? `data:image/jpeg;base64,${productDetails?.product?.image}`
+                                        : '/images/products/image-placeholder-icon.png'
+                                } alt="Product" width="100%" />
+                            </Box>
+
+                        </Grid>
+                        <Grid item className='productInfo'>
+
+                            <Typography variant='h4' sx={{ mb: 2 }}>UPC:{productDetails?.product?.upc}</Typography>
+                            <Typography variant='h6' sx={{ mb: 7, color: '#28C76F' }}>  Availability: {Object.keys(productDetails?.total || {}).length > 0 ? productDetails.total.avl_for_sale : 0}
+                            </Typography>
+
+                            <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
+                                Unit Price
+                            </Typography>
+                            <Box className="unitPrice" sx={{ mb: 5 }}>
+                                {/* <Icon icon='mdi:currency-usd' fontSize={20} /> */}
+                                {/* <CustomTextField
+                                    fullWidth
+                                    value={price}
+                                    onChange={(e) => {
+                                        const val = e.target.value
+
+                                        if (val === '' || /^[0-9]*\.?[0-9]*$/.test(val)) {
+                                            setPrice(val)
+                                        }
+                                    }}
+                                    inputProps={{
+                                        inputMode: 'decimal',
+                                        step: '0.01',
+                                        min: '0'
+                                    }}
+                                /> */}
+                                <CustomTextField
+                                    fullWidth
+                                    value={price}
+                                    onChange={(e) => {
+                                        const val = e.target.value
+                                        if (!isNaN(Number(val))) {
+                                            setPrice(val)
+                                        }
+                                    }}
+                                    InputProps={{
+                                        startAdornment: (
+                                            <InputAdornment position="start" sx={{ alignSelf: 'flex-start', pt: '10px' }}>
+                                                <Icon icon='mdi:currency-usd' fontSize={20} color="#673ab7" />
+                                            </InputAdornment>
+                                        ),
+                                        inputMode: 'decimal'
+                                    }}
+                                    inputProps={{
+                                        step: '0.01',
+                                        min: '0',
+                                        style: { paddingLeft: '10px' }
+                                    }}
+                                />
+
+                            </Box>
+
+                            <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
+                                Quantity
+                            </Typography>
+                            <Box className="incremen-decrement-block" sx={{ display: 'flex', alignItems: 'center', mt: 1 }}>
+                                <IconButton
+                                    className="increment-sign"
+                                    size="small"
+                                    onClick={handleDecrement}
+                                    disabled={quantity === 1}
+                                    sx={{ color: quantity === 1 ? 'grey.400' : 'error.main' }}
+                                >
+                                    <Icon icon="mdi:minus-thick" />
+                                </IconButton>
+
+                                <Typography className="inc-dec-valu" variant="body1" sx={{ mx: 1 }}>
+                                    {quantity}
+                                </Typography>
+
+                                <IconButton
+                                    className="decrement-sign"
+                                    size="small"
+                                    onClick={handleIncrement}
+                                    color="primary"
+                                >
+                                    <Icon icon="mdi:plus-thick" />
+                                </IconButton>
+                            </Box>
+
+                            <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
+                                Lot #
+                            </Typography>
+                            <Box className="lot" sx={{ mb: 5 }} >
+                                <CustomTextField
+                                    value={lot}
+                                    onChange={(e) => setLot(e.target.value)}
+                                    fullWidth
+                                    InputProps={{
+                                        startAdornment: (
+                                            <InputAdornment position="start" sx={{ alignSelf: 'flex-start', pt: '10px' }}>
+                                                <Icon icon='mdi:truck' fontSize={20} color="#673ab7" />
+                                            </InputAdornment>
+                                        ),
+                                    }}
+                                    inputProps={{
+                                        min: '0',
+                                        style: { paddingLeft: '20px' }
+                                    }}
+                                />
+                            </Box>
+                            <Box>
+                                <></>
+                            </Box>
+                        </Grid>
+                    </Grid>
+
+                </DialogContent>
+                <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }} >
+                    <Button variant='contained' color='warning' type='submit' onClick={handleAdd}> Add </Button>
+                </DialogActions >
+            </Dialog >
+
+
+        </div >
+    )
+}
+
+export default AddItemModal

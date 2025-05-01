@@ -1,5 +1,8 @@
 import { Icon } from '@iconify/react'
-import { Box, Button, Card, CardContent, IconButton, Menu, MenuItem, Typography } from '@mui/material'
+import { Box, Button, Card, CardContent, IconButton, Menu, MenuItem, Typography,
+    ListItemIcon,
+    ListItemText
+ } from '@mui/material'
 import { DataGrid } from '@mui/x-data-grid'
 import React, { useState } from 'react'
 import { rows } from 'src/@fake-db/table/static-data'
@@ -122,16 +125,26 @@ const savedOrders = () => {
                         <Icon icon='mdi:chevron-down' width={20} height={20} />
                     </Button>
                     <Menu id='simple-menu' anchorEl={anchorEl} onClose={handleClose} open={Boolean(anchorEl)}>
-                        <MenuItem onClick={handleOpenEditItemsModal}>
-                            <Icon icon='mdi:pencil-outline' />
-                            Edit Items
-                        </MenuItem>
-                        <MenuItem onClick={handleOpenEditOrderModal}>
-                            <Icon icon='mdi:pencil-outline' />
-                            Edit Order</MenuItem>
-                        <MenuItem onClick={handleOpenDeleteOrderModal}>
-                            <Icon icon='mdi:trash-can-outline' />
-                            Delete</MenuItem>
+                    <MenuItem onClick={handleOpenEditItemsModal}>
+                       <ListItemIcon>
+                               <Icon icon='mdi:pencil-outline' fontSize={20} />
+                           </ListItemIcon>
+                           <ListItemText primary='Edit Items' />
+                          </MenuItem>
+
+                          <MenuItem onClick={handleOpenEditOrderModal}>
+                       <ListItemIcon>
+                               <Icon icon='mdi:pencil-outline' fontSize={20} />
+                           </ListItemIcon>
+                           <ListItemText primary='Edit Order' />
+                          </MenuItem>
+
+                          <MenuItem onClick={handleOpenDeleteOrderModal}>
+                        <ListItemIcon>
+                                <Icon icon='mdi:trash-can-outline' fontSize={20} />
+                            </ListItemIcon>
+                           <ListItemText primary='Delete' />
+                           </MenuItem>
                     </Menu>
 
                 </Box>

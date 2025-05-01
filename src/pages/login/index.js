@@ -121,7 +121,7 @@ const LoginPage = () => {
     control,
     setError,
     handleSubmit,
-    formState: { errors }
+    formState: { errors, isSubmitting }
   } = useForm({
     defaultValues,
     mode: 'onBlur',
@@ -235,8 +235,23 @@ const LoginPage = () => {
                   Forgot Password?
                 </Typography>
               </Box>
-              <Button fullWidth type='submit' variant='contained' sx={{ mb: 4 }}>
+              {/* <Button fullWidth type='submit' variant='contained' sx={{ mb: 4 }}>
                 Login
+              </Button> */}
+              <Button
+                fullWidth
+                type='submit'
+                variant='contained'
+                disabled={isSubmitting}
+                sx={{
+                  mb: 4,
+                  cursor: isSubmitting
+                    ? 'not-allowed'
+                    : 'pointer',
+                  opacity: isSubmitting ? 0.6 : 1
+                }}
+              >
+                {isSubmitting ? 'Logging in…' : 'Login'}
               </Button>
               <Box sx={{ display: 'flex', flexWrap: 'wrap', minHeight: '40px', fontSize: '16px' }}>
                 <Typography sx={{ color: 'text.secondary', mr: 2, fontSize: '14px' }}>Not registered yet?</Typography>
@@ -246,7 +261,7 @@ const LoginPage = () => {
               </Box>
 
               <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', mt: 10 }}>
-                <Typography sx={{ fontSize: '14px' }} >© 2025 <a class="text-orange text-bold-800 grey darken-2" href="#">Fusion Orthopedics</a> All rights reserved.</Typography>
+                <Typography sx={{ fontSize: '14px' }} >© 2025 <a className="text-orange text-bold-800 grey darken-2" href="#">Fusion Orthopedics</a> All rights reserved.</Typography>
               </Box>
             </form>
           </Box>

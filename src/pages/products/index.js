@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 // ** MUI Imports
 import {
     Card,
@@ -22,31 +22,179 @@ import {
 import { Icon } from '@iconify/react'
 import Head from 'next/head'
 import themeConfig from 'src/configs/themeConfig'
+import { featuredProducts } from 'src/hooks/settings/featuredProducts'
+import { useSpinner } from 'src/context/SpinnerContext'
+import AddItemModal from '../sales/components/AddItemModal'
+import DetailItemModal from '../sales/components/DetailItemModal'
+import { useCart } from 'src/context/CartContext'
+import toast from 'react-hot-toast';
 
 
 const index = () => {
-    const [open, setOpen] = useState(true)
 
-    const [selectedItems, setSelectedItems] = useState([]);
+    const productsArray = featuredProducts()
+    const { setLoading } = useSpinner()
+    const { addedProducts, handleAddToCartWithTracking } = useCart();
 
-    const handleClick = () => {
-        setOpen(!open);
+    useEffect(() => {
+        setLoading(productsArray.loading)
+    }, [productsArray.loading, setLoading])
+
+
+    useEffect(() => {
+        productsArray.fetchProducts()
+    }, [])
+
+
+    const productsData = productsArray?.products?.product_tree || []
+    const productTreeItems = productsArray?.products?.product_tree_items || []
+    const searchProductList = productsArray?.products?.product_list || []
+    const defaultProductList = productsArray?.products?.default_product_list || []
+    const productsListWithPartNumbers = productsArray?.productsWithPartNumbers?.products || []
+
+
+    useEffect(() => {
+        if (defaultProductList.length > 0) {
+            productsArray.fetchProductsByPartNumbers(defaultProductList)
+        }
+    }, [defaultProductList])
+
+
+    const [expandedMenus, setExpandedMenus] = useState([])
+    const [topLevelExpanded, setTopLevelExpanded] = useState([])
+    const [searchTerm, setSearchTerm] = useState('');
+    const [filteredProducts, setFilteredProducts] = useState([]);
+    const [productDetails, setProductDetails] = useState(null);
+
+
+    const [openAddItem, setOpenAddItem] = useState(false)
+    const handleClickOpenAddItem = () => setOpenAddItem(true)
+    const handleClickCloseAddItem = () => setOpenAddItem(false)
+
+
+    const [openDetailItem, setOpenDetailItem] = useState(false)
+    const handleClickOpenDetailItem = () => setOpenDetailItem(true)
+
+    const handleClickCloseDetailItem = () => {
+        setOpenDetailItem(false)
+        setProductDetails(null)
+    }
+
+    const handleSearchChange = (e) => {
+        const value = e.target.value;
+        setSearchTerm(value);
+
+        if (value.trim() === '') {
+            setFilteredProducts([]);
+            return;
+        }
+
+        const filtered = searchProductList.filter(item =>
+            item.toLowerCase().includes(value.toLowerCase())
+        );
+
+        setFilteredProducts(filtered);
     };
 
-    const products = [
-        { id: 1, name: "9mm Implant Instrument Kit (Sterile)", price: "$980.00", code: "CD-DB-0909-SA", img: "https://demos.pixinvent.com/vuexy-nextjs-admin-template/demo-1/images/pages/google-home.png" },
-        { id: 2, name: "11mm Implant Instrument Kit (Sterile)", price: "$980.00", code: "CD-DB-1111-SA", img: "https://demos.pixinvent.com/vuexy-nextjs-admin-template/demo-1/images/pages/google-home.png" },
-        { id: 3, name: "13mm Implant Instrument Kit (Sterile)", price: "$980.00", code: "CD-DB-1313-SA", img: "https://demos.pixinvent.com/vuexy-nextjs-admin-template/demo-1/images/pages/google-home.png" },
 
-        { id: 2, name: "11mm Implant Instrument Kit (Sterile)", price: "$980.00", code: "CD-DB-1111-SA", img: "https://demos.pixinvent.com/vuexy-nextjs-admin-template/demo-1/images/pages/google-home.png" },
-        { id: 3, name: "13mm Implant Instrument Kit (Sterile)", price: "$980.00", code: "CD-DB-1313-SA", img: "https://demos.pixinvent.com/vuexy-nextjs-admin-template/demo-1/images/pages/google-home.png" },
+    const getFullPath = (item, parent = null) => {
+        return parent ? `${parent} > ${item}` : `${item} > ${item}`
+    }
 
-        { id: 2, name: "11mm Implant Instrument Kit (Sterile)", price: "$980.00", code: "CD-DB-1111-SA", img: "https://demos.pixinvent.com/vuexy-nextjs-admin-template/demo-1/images/pages/google-home.png" },
-        { id: 3, name: "13mm Implant Instrument Kit (Sterile)", price: "$980.00", code: "CD-DB-1313-SA", img: "https://demos.pixinvent.com/vuexy-nextjs-admin-template/demo-1/images/pages/google-home.png" },
+    const handleTopLevelToggle = (menuItem) => {
+        const cleanItem = String(menuItem).trim()
+        setTopLevelExpanded(prev => (prev === cleanItem ? null : cleanItem))
+    }
 
-        { id: 2, name: "11mm Implant Instrument Kit (Sterile)", price: "$980.00", code: "CD-DB-1111-SA", img: "https://demos.pixinvent.com/vuexy-nextjs-admin-template/demo-1/images/pages/google-home.png" },
-        { id: 3, name: "13mm Implant Instrument Kit (Sterile)", price: "$980.00", code: "CD-DB-1313-SA", img: "https://demos.pixinvent.com/vuexy-nextjs-admin-template/demo-1/images/pages/google-home.png" }
-    ];
+
+    const handleMenuToggle = (key) => {
+        setExpandedMenus((prev) =>
+            prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
+        )
+    }
+
+    const GetProductList = (productNumber) => {
+        productsArray.fetchProductsByPartNumbers(productNumber)
+    }
+
+    const findProductMatch = (pathArray) => {
+        const joinedName = pathArray.join('').replace(/\s/g, '')
+        return productTreeItems.find((p) => p.name === joinedName)
+    }
+
+    const renderItems = (items, path = []) => {
+        return items.map((item) => {
+            const hasChildren = item.items && item.items.length > 0
+            const newPath = [...path, item.name]
+            const matchedProduct = findProductMatch(newPath)
+
+            return (
+                <Box key={newPath.join('-')}>
+                    <ListItem disablePadding>
+                        {hasChildren ? (
+                            <ListItemButton
+                                onClick={() => handleMenuToggle(newPath.join('-'))}
+                                sx={{ pl: path.length * 2, backgroundColor: 'rgba(115, 103, 240, 0.04)' }}
+                            >
+                                <ListItemText primary={`${item.name} ${matchedProduct ? `(${matchedProduct?.totalItems})` : ''}`} />
+                                <Icon icon={expandedMenus.includes(newPath.join('-')) ? 'tabler:chevron-up' : 'tabler:chevron-down'} />
+                            </ListItemButton>
+                        ) : (
+                            <ListItemButton
+                                onClick={() => matchedProduct && GetProductList(matchedProduct?.number)}
+                                sx={{ pl: path.length * 2 }}
+                            >
+                                <ListItemText primary={`${item.name} ${matchedProduct ? `(${matchedProduct?.totalItems})` : ''}`} />
+                            </ListItemButton>
+                        )}
+                    </ListItem>
+
+                    {hasChildren && (
+                        <Collapse in={expandedMenus.includes(newPath.join('-'))} timeout="auto" unmountOnExit>
+                            <List disablePadding>{renderItems(item.items, newPath)}</List>
+                        </Collapse>
+                    )}
+                </Box>
+            )
+        })
+    }
+
+
+    const handleToSalesOrder = async (partNumber, partId) => {
+        const isAlreadyAdded = addedProducts.some(p => parseInt(p.partId) === parseInt(partId));
+
+        if (isAlreadyAdded) {
+            toast.error(`Duplicate Item Detected. <br /> Item already added into the cart`);
+            return;
+        }
+
+
+        const res = await productsArray.fetchProductInformation(partNumber)
+        if (res.messageCode === 200) {
+            handleClickOpenAddItem()
+            setProductDetails(res?.data)
+        }
+    }
+
+    const handleToInventoryOrder = async (partNumber) => {
+        const updatedData = {
+            cart_type: 'cart',
+            product_number: partNumber
+        }
+        const res = await productsArray.addToCartProduct(updatedData)
+        if (res.messageCode === 200) {
+
+            // handleAddToCartWithTracking(updatedData);
+        }
+    }
+
+    const handleProductDetail = async (partNumber) => {
+        const res = await productsArray.fetchProductInformation(partNumber)
+        if (res.messageCode === 200) {
+            handleClickOpenDetailItem()
+            setProductDetails(res?.data)
+        }
+    }
 
     return (
         <>
@@ -64,65 +212,138 @@ const index = () => {
                 </Typography>
             </Box>
 
-            <Box className="fus-search-sec" sx={{ pb: 6 }}>
-                <TextField
-                    className="fus-search-field"
-                    placeholder="Search by Part # or Description"
-                    variant="outlined"
-                    InputProps={{
-                        endAdornment: (
-                            <InputAdornment position="end">
-                                <IconButton color='inherit'>
-                                    <Icon icon="mdi:search"></Icon>
-                                </IconButton>
-                            </InputAdornment>
-                        ),
-                    }}
-                />
-            </Box>
+            <Grid container spacing={7}>
+                <Grid item xs={12} sm={12} md={5} lg={5} sx={{ pb: 6 }}>
+                    <Box className="fus-search-sec" sx={{ position: 'relative' }}>
+                        <TextField
+                            fullWidth
+                            className="fus-search-field"
+                            placeholder="Search by Part # or Description"
+                            variant="outlined"
+                            value={searchTerm}
+                            onChange={handleSearchChange}
+                            InputProps={{
+                                endAdornment: (
+                                    <InputAdornment position="end">
+                                        <IconButton color="inherit">
+                                            <Icon icon="mdi:search" />
+                                        </IconButton>
+                                    </InputAdornment>
+                                ),
+                            }}
+                        />
+
+                        {filteredProducts.length > 0 && (
+                            <Box
+                                sx={{
+                                    position: 'absolute',
+                                    top: '100%',
+                                    left: 0,
+                                    width: '100%',
+                                    maxHeight: 420,
+                                    overflowY: 'auto',
+                                    backgroundColor: '#fff',
+                                    border: '1px solid #d4d4d4',
+                                    boxShadow: 3,
+                                    zIndex: 10,
+                                    mt: 1,
+                                    borderRadius: 1,
+                                }}
+                            >
+                                {filteredProducts.map((item, index) => (
+
+                                    <Box
+                                        key={index}
+                                        sx={{
+                                            px: 3,
+                                            py: 3,
+                                            borderBottom: '1px solid #d4d4d4',
+                                            cursor: 'pointer',
+                                            '&:hover': {
+                                                backgroundColor: '#e9e9e9',
+                                            },
+                                        }}
+                                        onClick={() => {
+                                            setSearchTerm(item);
+                                            setFilteredProducts([]);
+
+                                            const partNumber = item.split(' - ')[0]?.trim();
+
+                                            if (partNumber) {
+                                                productsArray.fetchProductsByPartNumbers([partNumber]);
+                                            } else if (defaultProductList.length > 0) {
+                                                productsArray.fetchProductsByPartNumbers(defaultProductList);
+                                            }
+                                        }}
+                                    >
+                                        {item}
+                                    </Box>))}
+                            </Box>
+                        )}
+                    </Box>
+                </Grid>
+            </Grid >
 
             <Box className="product-grid-sec" sx={{ flexGrow: 1, padding: 2 }}>
                 <Grid container spacing={7} >
                     {/* Left Section - Category List */}
                     <Grid item xs={12} sm={12} md={12} lg={12}>
+
                         <Card className="sidebar-left" sx={{ mb: 5 }} >
                             <CardContent>
                                 <List className="product-sidebar sidebar-shop-list" component="nav" aria-label="main mailbox">
-                                    <ListItem disablePadding>
-                                        <ListItemButton onClick={handleClick} sx={{ backgroundColor: '#f6f6f6' }}>
-                                            <ListItemText primary="DYNABRIDGE" />
-                                            <Icon icon={open ? 'tabler:chevron-up' : 'tabler:chevron-down'} />
-                                        </ListItemButton>
-                                    </ListItem>
+                                    {productsData?.map((product) => {
+                                        const hasChildren = product?.items && product?.items.length > 0
+                                        const path = [product?.menu_item]
+                                        const matchedProduct = findProductMatch(path)
 
-                                    <Collapse in={open} timeout="auto" unmountOnExit>
-                                        <List component="div" disablePadding>
-                                            {[
-                                                'Drills',
-                                                'Staple Instrument Kits',
-                                                'Style A Staples',
-                                                'Style B Staples',
-                                                'Tamps',
-                                                'Targeting Rods',
-                                                'Tray Based Inserters',
-                                                'YOCO Blade'
-                                            ].map((item) => (
-                                                <ListItem key={item} disablePadding>
-                                                    <ListItemButton sx={{ pl: 4 }}>
-                                                        <ListItemText primary={item} />
-                                                    </ListItemButton>
+                                        const key = String(product?.menu_item).trim()
+                                        const isExpanded = topLevelExpanded === key
+
+                                        return (
+                                            <Box key={key}>
+                                                <ListItem disablePadding>
+                                                    {hasChildren ? (
+                                                        <ListItemButton
+                                                            onClick={() => handleTopLevelToggle(key)}
+                                                            sx={{ backgroundColor: 'rgba(115, 103, 240, 0.08)' }}
+                                                        >
+                                                            <ListItemText
+                                                                primary={`${product?.menu_item} ${matchedProduct ? `(${matchedProduct?.totalItems})` : ''}`}
+                                                            />
+                                                            <Icon icon={isExpanded ? 'tabler:chevron-up' : 'tabler:chevron-down'} />
+                                                        </ListItemButton>
+                                                    ) : (
+                                                        <ListItemButton
+                                                            onClick={() =>
+                                                                matchedProduct && GetProductList(matchedProduct?.number)
+                                                            }
+                                                        >
+                                                            <ListItemText
+                                                                primary={`${product?.menu_item} ${matchedProduct ? `(${matchedProduct?.totalItems})` : ''}`}
+                                                            />
+                                                        </ListItemButton>
+                                                    )}
                                                 </ListItem>
-                                            ))}
-                                        </List>
-                                    </Collapse>
+
+                                                {hasChildren && (
+                                                    <Collapse in={isExpanded} timeout="auto" unmountOnExit>
+                                                        <List disablePadding>{renderItems(product?.items, path)}</List>
+                                                    </Collapse>
+                                                )}
+                                            </Box>
+                                        )
+                                    })}
+
+
                                 </List>
                             </CardContent>
 
                         </Card>
                         {/* Right Section - Product List */}
                         < Grid container className="product-grid-block" spacing={7}>
-                            {products.map((product) => (
-                                <Grid className="product-item" item key={product.id}>
+                            {productsListWithPartNumbers.map((product) => (
+                                <Grid className="product-item" item key={product?.id}>
                                     <Card
                                         sx={{
                                             display: 'flex',
@@ -134,26 +355,31 @@ const index = () => {
                                         <CardContent sx={{ textAlign: 'center' }}>
                                             <Box display="flex" justifyContent="center" mb={2}>
                                                 <img
-                                                    src={product.img}
-                                                    alt={product.name}
+                                                    src={
+                                                        product?.imageThumbnail
+                                                            ? `data:image/jpeg;base64,${product?.imageThumbnail}`
+                                                            : '/images/products/image-placeholder-icon.png'
+                                                    }
+                                                    alt={product?.name}
                                                     style={{ maxHeight: 180, objectFit: 'contain' }}
                                                 />
+
                                             </Box>
                                             <Box sx={{ textAlign: 'left' }}>
                                                 <Typography className="fus-product-price" variant="div" sx={{ fontWeight: '700', fontSize: 14 }}>
-                                                    {product.price}
+                                                    $ {product?.price}
                                                 </Typography>
-                                                <Typography className="fus-product-title" variant="body1" sx={{ mt: 3, fontWeight: '600', fontSize: 16 }}>
-                                                    {product.name}
+                                                <Typography className="fus-product-title" variant="body1" sx={{ mt: 3, fontWeight: '600', fontSize: 16 }} onClick={() => handleProductDetail(product?.partNum)}>
+                                                    {product?.description}
                                                 </Typography>
                                                 <Typography className="fus-product-code" variant="div" sx={{ fontWeight: '400', fontSize: 12 }}>
-                                                    {product.code}
+                                                    {product?.partNum}
                                                 </Typography>
                                             </Box>
                                         </CardContent>
                                         <CardActions className="poduct-action" sx={{ px: 2, pb: 2, pt: 0, }}>
-                                            <Button className="primary-btn" fullWidth sx={{ backgroundColor: '#fdb615', color: '#fff', fontSize: '10px' }}>+ TO SALES ORDER</Button>
-                                            <Button className="secondary-btn" fullWidth sx={{ backgroundColor: '#F6F6F6', color: '#000', fontSize: '10px' }}>+ TO INVENTORY ORDER</Button>
+                                            <Button className="primary-btn" fullWidth sx={{ backgroundColor: '#fdb615', color: '#fff', fontSize: '10px' }} onClick={() => handleToSalesOrder(product?.partNum, product?.partId)}>+ TO SALES ORDER</Button>
+                                            <Button className="secondary-btn" fullWidth sx={{ backgroundColor: '#F6F6F6', color: '#000', fontSize: '10px' }} onClick={() => handleToInventoryOrder(product?.partNum)}>+ TO INVENTORY ORDER</Button>
                                         </CardActions>
                                     </Card>
                                 </Grid>
@@ -162,6 +388,9 @@ const index = () => {
                     </Grid>
                 </Grid>
             </Box>
+
+            <AddItemModal open={openAddItem} handleOpen={handleClickOpenAddItem} handleClose={handleClickCloseAddItem} productDetails={productDetails} />
+            <DetailItemModal open={openDetailItem} handleOpen={handleClickOpenDetailItem} handleClose={handleClickCloseDetailItem} productDetails={productDetails} />
         </>
     )
 }

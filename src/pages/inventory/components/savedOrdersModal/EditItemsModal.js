@@ -31,18 +31,18 @@ const EditItemsModal = ({ open, handleOpen, handleClose }) => {
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
             >
-                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#1f9d57" }}>
                     <Typography variant='h6' component='span' color="white">
                         Edit Items
                     </Typography>
-                    <CustomCloseButton aria-label='close' onClick={handleClose}>
+                    <CustomCloseButton className="cus-secondary-greenclose" aria-label='close' onClick={handleClose}>
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography>Do you want to open and edit this inventory order ?</Typography>
+                <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>Do you want to open and edit this inventory order ?</Typography>
                 </DialogContent>
-                <DialogActions >
+                <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
                     <Button onClick={handleClose} variant='contained'
                     // sx={{ color: '#000', borderColor: '#000', '&:hover': { borderColor: '#000' } }}
                     >Yes</Button>

@@ -1,5 +1,5 @@
 // ** React Imports
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 // ** MUI Imports
 import TabPanel from '@mui/lab/TabPanel'
@@ -37,6 +37,7 @@ import Notifications from './components/Notifications'
 import RoyaltyReports from './components/RoyaltyReports'
 import FeatureProducts from './components/FeatureProducts'
 import LMRFeedback from './components/LMRFeedback'
+import { useAuth } from 'src/hooks/authentication/useAuth'
 
 
 
@@ -70,11 +71,19 @@ const TabList = styled(MuiTabList)(({ theme }) => ({
 
 const SettingPage = () => {
   // ** State
-  const [value, setValue] = useState('announcement')
+
 
   const handleChange = (event, newValue) => {
     setValue(newValue)
   }
+
+  const userData = useAuth()
+
+  const menuData = userData?.user?.roleMenu || [];
+  const customSettingsAccesss = JSON.parse(userData?.user?.general_menu_accessibility) || null;
+
+  const [settingsValue, setSettingsValue] = useState('');
+
 
   const menuItems = [
     { id: 'announcement', label: 'Announcement', icon: 'mdi:volume-high' },
@@ -102,7 +111,6 @@ const SettingPage = () => {
 
     const filteredRows = data.filter(row => {
       return Object.keys(row).some(field => {
-        // @ts-ignore
         return searchRegex.test(row[field].toString())
       })
     })
@@ -130,6 +138,24 @@ const SettingPage = () => {
     userRoles: (<UserRoles />),
     users: (<Users />)
   }
+
+
+  const filteredMenuItems = !customSettingsAccesss ? menuItems : menuItems.filter(item => customSettingsAccesss.includes(item.label));
+
+  const [value, setValue] = useState('');
+  const [prevMenu, setPrevMenu] = useState([]);
+
+  useEffect(() => {
+    const isMenuChanged = JSON.stringify(prevMenu) !== JSON.stringify(filteredMenuItems);
+
+    if (filteredMenuItems.length > 0 && isMenuChanged) {
+      setValue(filteredMenuItems[0].id);
+      setSettingsValue(filteredMenuItems[0].id);
+      setPrevMenu(filteredMenuItems);
+    }
+  }, [filteredMenuItems]);
+
+
 
 
 
@@ -164,7 +190,7 @@ const SettingPage = () => {
             }}
 
           >
-            {menuItems.map((item) => (
+            {filteredMenuItems.length > 0 ? filteredMenuItems.map((item) => (
               <Tab
                 key={item.id}
                 value={item.id}
@@ -178,14 +204,14 @@ const SettingPage = () => {
                   alignItems: 'flex-start',
                 }}
               />
-            ))}
+            )) : ''}
           </TabList>
 
-          {menuItems.map((item) => (
+          {filteredMenuItems.length > 0 ? filteredMenuItems.map((item) => (
             <TabPanel className="account-content-panel" key={item.id} value={item.id} sx={{ padding: 0, width: '100%' }} >
               {tabContentMap[item.id] || <Typography>Content for {item.label}</Typography>}
             </TabPanel>
-          ))}
+          )) : ''}
         </Box>
       </TabContext>
 

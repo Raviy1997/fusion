@@ -20,6 +20,14 @@ export default {
     getFeaturedProducts: '/settings/featured-products/',
     saveFeaturedProducts: '/settings/featured-products/',
 
+    getProducts: '/products/',
+    getProductsWithPartNumbers: '/products/',
+    getProductInfo: '/products/info/',
+
+    addToCartProduct: '/add-to-cart/',
+
+
+
 
     // Pricing Rule URLs
     getHospitalGroups: '/settings/hospital-group/',

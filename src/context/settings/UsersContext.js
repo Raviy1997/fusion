@@ -67,8 +67,10 @@ const UsersProvider = ({ children }) => {
                 token
             })
             setUsersForApproval(response)
+            setLoading(false)
             return response
         } catch (error) {
+            setLoading(false)
             console.error('Error fetching users approval data:', error)
             toast.error(error.response?.data?.message || 'Failed to fetch users approval data')
             throw error
@@ -98,8 +100,8 @@ const UsersProvider = ({ children }) => {
             })
 
             toast.success(response?.message || 'User approval submitted successfully')
-            fetchUsersForApproval()
-            fetchApprovedUsers()
+            await fetchUsersForApproval();
+            await fetchApprovedUsers();
             return response
         } catch (error) {
             console.error('User approval submission error:', error)
@@ -120,7 +122,7 @@ const UsersProvider = ({ children }) => {
                 method: 'GET',
                 token
             })
-            setApprovedUsers(response)
+            setApprovedUsers(response?.data)
             return response
         } catch (error) {
             console.error('Error fetching users data:', error)
@@ -255,10 +257,13 @@ const UsersProvider = ({ children }) => {
             setUser(newUserData)
             setPreviousUserData(JSON.parse(currentUserData))
             setIsImpersonating(true)
+            setLoading(false)
 
 
             return response
         } catch (error) {
+            setLoading(false)
+
             toast.error(error.response?.data?.message || 'Login as user failed')
             throw error
         } finally {
@@ -344,6 +349,7 @@ const UsersProvider = ({ children }) => {
         payload.append('facility_zip', data.facility_zip || '')
         payload.append('facility_country', data.facility_country || '')
         payload.append('facility_class_id', data.facility_class_id || '')
+        // payload.append('facility_name', JSON.stringify(data.facilityVisibility) || '')
         payload.append('myRegion', data.myRegion || '')
         payload.append('general_settings', JSON.stringify(data.general_settings || []))
         payload.append('ship_primary_address', data.ship_primary_address || '')

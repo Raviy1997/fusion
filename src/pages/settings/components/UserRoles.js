@@ -192,8 +192,8 @@ const UserRoles = () => {
     };
 
     const handleEditClose = () => {
+        // reset();
         setOpenEditRole(false);
-        setSelectedRole(null);
     };
     const handleCloseDeleteRole = () => setDeleteRole(false)
 
@@ -247,6 +247,26 @@ const UserRoles = () => {
     };
 
 
+    useEffect(() => {
+        if (!openAddRole) {
+            reset({
+                role: '',
+                description: ''
+            });
+        }
+    }, [openAddRole, reset]);
+
+
+    useEffect(() => {
+        if (!openEditRole) {
+            reset({
+                role: '',
+                description: ''
+            });
+        }
+    }, [openEditRole, reset]);
+
+
     const handleChange = (sectionIndex, menuIndex, menuItemIndex, type) => {
         setUpdatedUserRolesData(prevData => {
             const updatedData = [...prevData];
@@ -286,7 +306,12 @@ const UserRoles = () => {
 
         const res = await roles.updateRole(payload)
         if (res.messageCode === 200) {
-            handleEditClose()
+            setOpenEditRole(false);
+            setSelectedRole(null);
+
+            setTimeout(() => {
+                reset();
+            }, 300);
         }
     }
 

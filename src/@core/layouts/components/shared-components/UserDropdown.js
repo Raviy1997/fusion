@@ -46,6 +46,10 @@ const UserDropdown = props => {
   // ** Hooks
   const router = useRouter()
   const { user } = useAuth()
+
+  const menuData = user?.roleMenu || [];
+  const customSettingsAccesss = user?.general_menu_accessibility ? JSON.parse(user.general_menu_accessibility) : null;
+
   const { isImpersonating, previousUserData, revertImpersonation, logout } = useUsers()
 
   // ** Vars
@@ -96,27 +100,48 @@ const UserDropdown = props => {
           <Typography>{user?.role}</Typography>
         </Box> */}
 
-        <Box sx={{ pr: 2, textAlign: 'right', display: 'flex', flexDirection: 'column' }}>
+        {/* <Box sx={{ display: 'flex', gap: '10px' }}>
           {isImpersonating && previousUserData && (
-            <Box>
-              <Typography sx={{ fontWeight: 700, fontSize: 16 }}>
-                {previousUserData.userFullName}
-              </Typography>
-              <Typography sx={{ fontSize: 13 }}>
-                {previousUserData.role}
-              </Typography>
-              <Typography sx={{ fontSize: 14, fontWeight: 500, mt: 0.5 }}>
-                Logged-in as
-              </Typography>
-            </Box>
+            <Typography className="username" sx={{ fontWeight: 600, fontSize: 15, textAlign: 'right' }}>
+              {previousUserData?.userFullName} <small sx={{ fontSize: 12 }}> {previousUserData?.role}</small>
+            </Typography>
           )}
-          <Typography sx={{ fontWeight: 700, fontSize: 14 }}>
-            {user?.userFullName}
+          <Typography className="username" sx={{ fontSize: 15, fontWeight: 400, textAlign: 'right' }}>
+            {isImpersonating && previousUserData && (
+              'Logged-in as')}  <small sx={{ fontSize: 12 }}> {user?.userFullName} <span className='userRole'>{user?.role} </span></small>
           </Typography>
-          <Typography sx={{ fontSize: 13 }}>
-            {user?.role}
-          </Typography>
+
+        </Box> */}
+        <Box sx={{ display: 'flex', gap: '10px', alignItems: 'center', justifyContent: 'flex-end' }}>
+          {isImpersonating && previousUserData ? (
+            <>
+              <Typography className="username" sx={{ fontWeight: 600, fontSize: 15, textAlign: 'right' }}>
+                {previousUserData?.userFullName}{' '}
+                <Box className="userRole" component="span" sx={{ fontSize: 13, fontWeight: 400 }}>
+                  {previousUserData?.role}
+                </Box>
+              </Typography>
+
+              <Typography className="username" sx={{ fontSize: 15, fontWeight: 400, textAlign: 'right' }}>
+                Logged-in as{' '}
+                <Box className="userName" component="span" sx={{ fontSize: 13, fontWeight: 400 }}>
+                  {user?.userFullName}{' '}
+                  {/* <Box component="span" className="userRole" sx={{ fontSize: 13, fontWeight: 400 }}>
+                    {user?.role}
+                  </Box> */}
+                </Box>
+              </Typography>
+            </>
+          ) : (
+            <Typography className="username" sx={{ fontWeight: 600, fontSize: 15, textAlign: 'right' }}>
+              {user?.userFullName}{' '}
+              <Box className="userRole" component="span" sx={{ fontSize: 13, fontWeight: 400 }}>
+                {user?.role}
+              </Box>
+            </Typography>
+          )}
         </Box>
+
 
         <Badge
           overlap='circular'
@@ -148,13 +173,15 @@ const UserDropdown = props => {
         id='customized-menu'
         MenuListProps={{ autoFocusItem: false }}
       >
-        <MenuItemStyled sx={{ p: 0 }} onClick={() => handleDropdownClose('/settings/')}>
-          <Box sx={styles}>
-            <Icon icon='tabler:settings' />
-            Settings
-          </Box>
-        </MenuItemStyled>
-        <Divider sx={{ my: theme => `${theme.spacing(2)} !important` }} />
+        {customSettingsAccesss.length > 0 && [
+          <MenuItemStyled sx={{ p: 0 }} onClick={() => handleDropdownClose('/settings/')}>
+            <Box sx={styles}>
+              <Icon icon='tabler:settings' />
+              Settings
+            </Box>
+          </MenuItemStyled>,
+          <Divider sx={{ my: theme => `${theme.spacing(2)} !important` }} />
+        ]}
         <MenuItemStyled sx={{ p: 0 }} onClick={handleLogout}>
           <Box sx={styles}>
             <Icon icon='tabler:logout' />

@@ -14,9 +14,18 @@ import toast from 'react-hot-toast';
 // ** Defaults
 const defaultProvider = {
     featuredProducts: [],
+    products: null,
+    productsWithPartNumbers: null,
+    productInfo: null,
+    addedProducts: [],
     loading: true,
     fetchFeaturedProducts: () => { },
     saveFeaturedProducts: () => Promise.resolve(),
+    fetchProducts: () => Promise.resolve(),
+    fetchProductsByPartNumbers: () => Promise.resolve(),
+    fetchProductInformation: () => Promise.resolve(),
+    addToCartProduct: () => Promise.resolve(),
+    handleAddToCartWithTracking: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -24,7 +33,12 @@ const FeaturedProductsContext = createContext(defaultProvider)
 
 const FeaturedProductsProvider = ({ children }) => {
     const [featuredProducts, setFeaturedProducts] = useState([])
+    const [products, setProducts] = useState(null)
+    const [productsWithPartNumbers, setProductsWithPartNumbers] = useState(null)
+    const [productInfo, setProductInfo] = useState(null)
     const [loading, setLoading] = useState(true)
+    const [addedProducts, setAddedProducts] = useState([]);
+
 
     const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
 
@@ -68,11 +82,178 @@ const FeaturedProductsProvider = ({ children }) => {
         }
     }
 
+    const fetchProducts = async () => {
+        setLoading(true)
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.getProducts,
+                method: 'GET',
+                token
+            })
+            setProducts(response)
+        } catch (error) {
+            console.error('Error fetching featured products:', error)
+        }
+        setLoading(false)
+    }
+
+
+    const fetchProductsByPartNumbers = async (partNumbers = []) => {
+        if (!partNumbers.length) return
+
+        setLoading(true)
+        try {
+            const encodedPartNumbers = `part_numbers=${encodeURIComponent(JSON.stringify(partNumbers))}`
+
+            const response = await apiRequest({
+                url: settingsConfig.getProductsWithPartNumbers,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: encodedPartNumbers
+            })
+
+            setProductsWithPartNumbers(response)
+            setLoading(false)
+
+            return response
+        } catch (error) {
+            console.error('Error fetching products by part numbers:', error)
+            setLoading(false)
+            toast.error(error.response?.data?.message)
+            throw error
+        }
+    }
+
+    const fetchProductInformation = async (partNumber) => {
+        setLoading(true);
+        try {
+            const urlEncodedData = new URLSearchParams();
+            urlEncodedData.append('product_number', partNumber);
+            urlEncodedData.append('customer_name', '');
+
+            const response = await apiRequest({
+                url: settingsConfig.getProductInfo,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: urlEncodedData.toString()
+            });
+
+            setProductInfo(response);
+            setLoading(false);
+            return response;
+        } catch (error) {
+            console.error('Error fetching products by part numbers:', error);
+            setLoading(false);
+            toast.error(error.response?.data?.message || 'Something went wrong');
+            throw error;
+        }
+    };
+
+    const addToCartProduct = async (productData) => {
+        setLoading(true);
+        try {
+            const { cart_type, product_type, item_type, partId, product_number, product_name, upc, qty, unit_price, availability, uom, lot_num, note, total_price, default_unit_price, product_image } = productData;
+
+            const formData = new URLSearchParams();
+
+            formData.append('cart_type', cart_type);
+
+            if (cart_type === 'cart') {
+                formData.append('product_number', product_number);
+                // Send rest of the fields empty
+                formData.append('product_type', '');
+                formData.append('item_type', '');
+                formData.append('partId', '');
+                formData.append('product_name', '');
+                formData.append('upc', '');
+                formData.append('qty', '');
+                formData.append('unit_price', '');
+                formData.append('availability', '');
+                formData.append('uom', '');
+                formData.append('lot_num', '');
+                formData.append('note', '');
+                formData.append('total_price', '');
+                formData.append('default_unit_price', '');
+                formData.append('product_image', '');
+            } else {
+                formData.append('product_type', product_type);
+                formData.append('item_type', item_type);
+                formData.append('partId', partId);
+                formData.append('product_number', product_number);
+                formData.append('product_name', product_name);
+                formData.append('upc', upc);
+                formData.append('qty', qty);
+                formData.append('unit_price', unit_price);
+                formData.append('availability', availability);
+                formData.append('uom', uom);
+                formData.append('lot_num', lot_num);
+                formData.append('note', note);
+                formData.append('total_price', total_price);
+                formData.append('default_unit_price', default_unit_price);
+                formData.append('product_image', product_image);
+            }
+
+
+            const response = await apiRequest({
+                url: settingsConfig.addToCartProduct,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            });
+
+            setProductInfo(response);
+            setLoading(false);
+            return response;
+        } catch (error) {
+            console.error('Error adding product to cart:', error);
+            setLoading(false);
+            toast.error(error.response?.data?.message || 'Something went wrong');
+            throw error;
+        }
+    };
+
+    const handleAddToCartWithTracking = async (productData) => {
+        const isAlreadyAdded = addedProducts.some(item => item.partId === productData.partId);
+
+        if (isAlreadyAdded) {
+            toast.info("Item already added to Sales Order");
+            return;
+        }
+
+        // try {
+        //     const response = await addToCartProduct(productData);
+        //     if (response?.messageCode === 200) {
+        //         setAddedProducts(prev => [...prev, productData]);
+        //         toast.success("Item added to Sales Order");
+        //     }
+        // } catch (error) {
+        //     // Error is already handled inside addToCartProduct
+        // }
+    };
+
+
     const values = {
         featuredProducts,
+        products,
+        productsWithPartNumbers,
+        productInfo,
         loading,
         fetchFeaturedProducts,
         saveFeaturedProducts,
+        fetchProducts,
+        fetchProductsByPartNumbers,
+        fetchProductInformation,
+        addToCartProduct,
+        handleAddToCartWithTracking,
         setLoading
     }
 

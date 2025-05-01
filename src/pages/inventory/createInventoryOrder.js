@@ -1,7 +1,7 @@
 import React from 'react'
 import { Box, Button, Card, CardContent, IconButton, InputAdornment, TextField, Typography } from '@mui/material'
 import { Icon } from '@iconify/react'
-
+import Grid from '@mui/material/Grid';
 const createInventoryOrder = () => {
     return (
         <div>
@@ -11,9 +11,9 @@ const createInventoryOrder = () => {
                 </Typography>
             </Box>
 
-
-            <Box sx={{ display: 'flex', gap: 7, justifyContent: 'space-between' }}>
-
+            <Box>
+                 <Grid container spacing={10}>
+                 <Grid item xs={12} sm={5} lg={5}>
                 <Card sx={{ flex: 1, padding: 2 }}>
                     <CardContent>
 
@@ -40,21 +40,22 @@ const createInventoryOrder = () => {
                         </Box>
                     </CardContent>
                 </Card>
-
+             </Grid>
+             <Grid item xs={12} sm={7} lg={7}>
                 <Card sx={{ flex: 1.5, padding: 2 }}>
                     <CardContent>
                         <Typography variant='h4' sx={{ pb: 3 }}>
                             Inventory Request Items
                         </Typography>
 
-                        <Box sx={{ display: 'flex', gap: 2, mb: 2, justifyContent: 'space-between' }}>
+                        <Box className=" InventoryRequest" sx={{ display: 'flex', gap: 2, mb: 2, justifyContent: 'space-between' }}>
                             <Button variant="outlined" startIcon={
 
                                 <Icon icon="mdi:backspace-outline"></Icon>
                             } disabled>
                                 Clear Cart
                             </Button>
-                            <Button variant="outlined" startIcon={
+                            <Button  className="hidden-btn" variant="outlined" startIcon={
                                 <Icon icon="mdi:content-save-outline"></Icon>} disabled>
                                 Save Progress
                             </Button>
@@ -106,6 +107,8 @@ const createInventoryOrder = () => {
                         </Card>
                     </CardContent>
                 </Card>
+                </Grid>
+                </Grid>
             </Box>
         </div >
     )

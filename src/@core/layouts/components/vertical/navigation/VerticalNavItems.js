@@ -261,7 +261,7 @@ const menuIcons = {
   "Sales": "mdi:shopping",
   "Inventory": "mdi:package-variant-closed",
   "Miscellaneous": "mdi:lightning-bolt-outline",
-  "Doctor Trends": "mdi:pulse",
+  "DoctorTrends": "mdi:pulse",
   "My Team": "mdi:account-multiple-outline",
   "Forms": "mdi:cloud-arrow-up-outline",
   "Resource Center": "mdi:file-outline"
@@ -279,7 +279,8 @@ const menuPath = {
   "Sales Orders": [
     { name: "Saved Orders", path: "/sales/savedOrders/" },
     { name: "Submitted Orders", path: "/sales/submittedOrders/" },
-    { name: "Create New Order", path: "/sales/createSalesOrder/" }
+    { name: "Create New Order", path: "/sales/createSalesOrder/" },
+    { name: "Override Requests", path: "/sales/overrideRequests/" }
   ],
   "Inventory Orders": [
     { name: "Saved Orders", path: "/inventory/savedOrders/" },
@@ -378,15 +379,17 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
     if (settings.navCollapsed) setGroupActive([]);
   }, [settings.navCollapsed]);
 
+  const sourceMenu = customMenuAccess ?? menuData;
+  const showAll = !customMenuAccess;
 
+  const filterActive = (items) => showAll ? items : items.filter(item => item.isActive === 1);
   return (
     <Box className="vertical-sidebar">
 
-      {/* filter the data and dont return the training portal */}
-      {menuData.filter((item) => item.menuSection !== 'Training Portal').map((section) => {
+      {sourceMenu.filter((item) => item.menuSection !== 'Training Portal').map((section) => {
         if (section.menu.length === 0) return null;
 
-        const hasSubMenus = section.menu.some((menuItem) => menuItem.menu_items.length > 0);
+        const hasSubMenus = filterActive(section.menu).some((menuItem) => menuItem.menu_items.length > 0);
 
         return (
           <Fragment key={section.sectionID}>
@@ -415,7 +418,9 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
             )}
 
             {/* Menu Items */}
-            {section.menu.map((menuItem) => {
+            {/* {section.menu.filter(menuItem => menuItem.isActive === 1).map((menuItem) => { */}
+
+            {filterActive(section.menu).map((menuItem) => {
               const currentPath = normalizePath(router.pathname);
               const menuPaths = menuPath[menuItem.main_menu_name] || [];
               const topLevelPath = menuPaths.find(p => p.name === menuItem.main_menu_name)?.path || "#";
@@ -457,7 +462,9 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
 
                     {menuItem.menu_items.length > 0 && (
                       <Collapse in={shouldExpand}>
-                        {menuItem.menu_items.map((subItem) => {
+                        {/* {menuItem.menu_items.filter(subItem => subItem.isActive === 1).map((subItem) => { */}
+
+                        {filterActive(menuItem.menu_items).map((subItem) => {
                           const subPath = menuPaths.find(p => p.name === subItem.menu_item_name)?.path || "#";
                           const isSubActive = currentPath.startsWith(normalizePath(subPath));
                           return (
@@ -492,7 +499,7 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
         );
       })}
 
-      {menuData.some(item => item.menuSection === 'Training Portal' && item.sectionID === 6) && (
+      {sourceMenu.filter(item => item.menu.some(m => m.isActive === 1)).some(item => item.menuSection === 'Training Portal' && item.sectionID === 6) && (
         <Box
           sx={{
             mt: 4,

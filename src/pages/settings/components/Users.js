@@ -588,24 +588,86 @@ const Users = () => {
     const { setLoading } = useSpinner()
 
     useEffect(() => {
-        usersData.fetchUsersForApproval()
+        // usersData.fetchUsersForApproval()
         smsData.fetchSMSData()
         usersData.fetchApprovedUsers()
         myFacilities.fetchMyFacilities()
     }, [])
 
     useEffect(() => {
-        const isLoading = usersData.loading || smsData.loading || roles.loading;
+        const isLoading = smsData.loading || roles.loading;
         setLoading(isLoading);
-    }, [usersData.loading, smsData.loading, roles.loading]);
+    }, [smsData.loading, roles.loading]);
 
 
 
     const userApproval = usersData?.usersForApproval?.data || []
     const visibilityRoleData = smsData?.sms?.data?.visibilityRole || []
     const regionData = smsData?.sms?.data?.regionList || []
-    const approvedUsers = usersData?.approvedUsers?.data || []
-    const facilities = myFacilities?.myFacilities?.facilities || []
+    const approvedUsers = usersData?.approvedUsers || []
+    const facilities = myFacilities?.myFacilities?.fullqbclass_list || []
+    const doctors = [
+        {
+            "id": 1,
+            "name": "JAKE SMITH"
+        },
+        {
+            "id": 2,
+            "name": "HARRY POTTER"
+        },
+        {
+            "id": 19,
+            "name": "MARK JONES"
+        },
+        {
+            "id": 38,
+            "name": "NEW PHYSICIAN"
+        },
+        {
+            "id": 42,
+            "name": "JAMES  "
+        },
+        {
+            "id": 44,
+            "name": "TEST REGIONAL2"
+        },
+        {
+            "id": 46,
+            "name": "DISTRIBUTOR USER"
+        },
+        {
+            "id": 55,
+            "name": "NEXT LOCATION"
+        },
+        {
+            "id": 57,
+            "name": "BEN WEHRLI"
+        },
+        {
+            "id": 58,
+            "name": "SPENCER NIEMANN"
+        },
+        {
+            "id": 60,
+            "name": "RANDALL BECKMAN"
+        },
+        {
+            "id": 66,
+            "name": "KEVIN VARNER"
+        },
+        {
+            "id": 67,
+            "name": "DISTRIBUTOR USER"
+        },
+        {
+            "id": 68,
+            "name": "MARK HENRY"
+        },
+        {
+            "id": 69,
+            "name": "MIKE LACEY"
+        }
+    ]
 
     const [searchText, setSearchText] = useState('')
     const [filteredData, setFilteredData] = useState([])
@@ -620,6 +682,7 @@ const Users = () => {
     const [showSSN, setShowSSN] = useState(false)
     const [selectedUser, setSelectedUser] = useState(null)
     const [openDeactivate, setOpenDeactivate] = useState(false)
+    const [hideFacilityFields, setHideFacilityFields] = useState(false)
 
     const [userApprovalData, setUserApprovalData] = useState(null)
 
@@ -630,7 +693,6 @@ const Users = () => {
     const handleClickOpen = () => setOpen(true)
     const handleClose = () => setOpen(false)
 
-
     const handleOpenAddCategory = () => setOpenAddCategory(true)
 
     const handleCloseAddRole = () => {
@@ -638,7 +700,6 @@ const Users = () => {
         setOpenAddCategory(false)
     }
 
-    console.log(updatedUserRolesData, "updatedUserRolesData")
     const handleOpenAddForm = () => setOpenAddForm(true)
     const handleCloseAddForm = () => setOpenAddForm(false)
 
@@ -783,7 +844,7 @@ const Users = () => {
 
     const handleClickOpenEditUser = async (rowData) => {
 
-        console.log(rowData.custom_menu_accessibility, "rowdarta")
+        console.log(rowData, "rowdarta")
 
         if (!rowData) return;
         setAnchorEl(null);
@@ -791,6 +852,7 @@ const Users = () => {
         setRegisteredDate(rowData?.registeredDate)
         setLastLoginActivity(rowData?.last_activity)
         setUserId(rowData?.userID)
+
 
         const roleData = visibilityRoleData.find(role => role.roleName === rowData.iam);
 
@@ -811,6 +873,9 @@ const Users = () => {
                 setUpdatedUserRolesData(res.data);
             }
 
+            if (defaultRole === 'Facility ') {
+                setHideFacilityFields(true)
+            }
 
             const formData = {
                 ...rowData,
@@ -822,6 +887,17 @@ const Users = () => {
                 secondary_area: rowData?.secondary_distribution_service_area || '',
                 legal_name: rowData?.distributor || '',
                 job_title: rowData?.jobTitle || '',
+                facilityVisibility: facilities?.filter(facility => facility.id === rowData?.facility_class_id) || [],
+                additionalDoctorVisibility: doctors?.filter(doctor => doctor.id === parseInt(rowData?.custom_doctor)) || [],
+                facilityName: rowData?.facility_locations.facility_name || '',
+                facilityPhone: rowData?.facility_locations.facility_phone || '',
+                facilityState: rowData?.facility_locations.facility_state || '',
+                facilityCity: rowData?.facility_locations.facility_city || '',
+                facilityStreet: rowData?.facility_locations.facility_street || '',
+                facilityZip: rowData?.facility_locations.facility_zip || '',
+                facilityCountry: rowData?.facility_locations.facility_country || '',
+
+
 
             };
 
@@ -1080,7 +1156,6 @@ const Users = () => {
         //     ? data.facilityVisibility[0]
         // : {};
 
-        const facility = data.facilityVisibility || {};
 
         const updatedData = {
             ...data,
@@ -1103,19 +1178,20 @@ const Users = () => {
             regionID: updatedRegion.regionID ?? data.regionID,
             regionName: updatedRegion.regionName ?? data.regionName,
             dist_or_salesrep: updatedRole,
-
-            facility_name: facility.name || "",
-            facility_phone: facility.phone || "",
-            facility_street: facility.street || "",
-            facility_city: facility.city || "",
-            facility_state: facility.state || "",
-            facility_zip: facility.zipcode || "",
-            facility_country: facility.country || "",
+            facility_class_id: data.facilityVisibility[0]?.id,
+            custom_doctor: data.additionalDoctorVisibility[0]?.id,
+            facility_name: data.facilityName || "",
+            facility_phone: data.facilityPhone || "",
+            facility_street: data.facilityStreet || "",
+            facility_city: data.facilityCity || "",
+            facility_state: data.facilityState || "",
+            facility_zip: data.facilityZip || "",
+            facility_country: data.facilityCountry || "",
             userID: userId
 
         };
 
-        // console.log("Updated data:", updatedData);
+        console.log("Updated data:", updatedData);
 
         const res = await usersData.updateUser(updatedData)
         if (res?.messageCode === 200) {
@@ -1745,6 +1821,128 @@ const Users = () => {
                                 />
 
                             </Grid>
+                            {hideFacilityFields &&
+                                (
+                                    <>
+                                        <Grid item xs={12} sm={6} md={6}>
+                                            <Controller
+                                                name='facilityName'
+                                                control={controlEdit}
+                                                render={({ field }) => (
+                                                    <CustomTextField
+                                                        fullWidth
+                                                        label="Facility Name"
+                                                        {...field}
+                                                        error={Boolean(errorsEdit.facilityName)}
+                                                        helperText={errorsEdit.facilityName?.message}
+                                                    />
+                                                )}
+                                            />
+
+                                        </Grid>
+
+                                        <Grid item xs={12} sm={6} md={6}>
+                                            <Controller
+                                                name='facilityPhone'
+                                                control={controlEdit}
+                                                render={({ field }) => (
+                                                    <CustomTextField
+                                                        fullWidth
+                                                        label="Facility Phone #"
+                                                        {...field}
+                                                        error={Boolean(errorsEdit.facilityPhone)}
+                                                        helperText={errorsEdit.facilityPhone?.message}
+                                                    />
+                                                )}
+                                            />
+
+                                        </Grid>
+
+                                        <Grid item xs={12} sm={6} md={6}>
+                                            <Controller
+                                                name='facilityStreet'
+                                                control={controlEdit}
+                                                render={({ field }) => (
+                                                    <CustomTextField
+                                                        fullWidth
+                                                        label="Street"
+                                                        {...field}
+                                                        error={Boolean(errorsEdit.facilityStreet)}
+                                                        helperText={errorsEdit.facilityStreet?.message}
+                                                    />
+                                                )}
+                                            />
+
+                                        </Grid>
+
+                                        <Grid item xs={12} sm={6} md={6}>
+                                            <Controller
+                                                name='facilityCity'
+                                                control={controlEdit}
+                                                render={({ field }) => (
+                                                    <CustomTextField
+                                                        fullWidth
+                                                        label="City"
+                                                        {...field}
+                                                        error={Boolean(errorsEdit.facilityCity)}
+                                                        helperText={errorsEdit.facilityCity?.message}
+                                                    />
+                                                )}
+                                            />
+
+                                        </Grid>
+
+                                        <Grid item xs={12} sm={6} md={4}>
+                                            <Controller
+                                                name='facilityState'
+                                                control={controlEdit}
+                                                render={({ field }) => (
+                                                    <CustomTextField
+                                                        fullWidth
+                                                        label="State"
+                                                        {...field}
+                                                        error={Boolean(errorsEdit.facilityState)}
+                                                        helperText={errorsEdit.facilityState?.message}
+                                                    />
+                                                )}
+                                            />
+
+                                        </Grid>
+                                        <Grid item xs={12} sm={6} md={4}>
+                                            <Controller
+                                                name='facilityZip'
+                                                control={controlEdit}
+                                                render={({ field }) => (
+                                                    <CustomTextField
+                                                        fullWidth
+                                                        label="Zip"
+                                                        {...field}
+                                                        error={Boolean(errorsEdit.facilityZip)}
+                                                        helperText={errorsEdit.facilityZip?.message}
+                                                    />
+                                                )}
+                                            />
+
+                                        </Grid>
+                                        <Grid item xs={12} sm={6} md={4}>
+                                            <Controller
+                                                name='facilityCountry'
+                                                control={controlEdit}
+                                                render={({ field }) => (
+                                                    <CustomTextField
+                                                        fullWidth
+                                                        label="Country"
+                                                        {...field}
+                                                        error={Boolean(errorsEdit.facilityZip)}
+                                                        helperText={errorsEdit.facilityZip?.message}
+                                                    />
+                                                )}
+                                            />
+
+                                        </Grid>
+                                    </>
+                                )
+                            }
 
                             <Grid item xs={12} sm={6} md={6}>
                                 <Controller
@@ -1920,12 +2118,12 @@ const Users = () => {
 
                                 />
                                 <label>You may download a
-                                    <a class="text-orange" href="https://fusionorthopedics.com/wp-content/uploads/2018/12/Generic-W9-Form.pdf" target="_blank"> W9 Form</a>
+                                    <a className="text-orange" href="https://fusionorthopedics.com/wp-content/uploads/2018/12/Generic-W9-Form.pdf" target="_blank"> W9 Form</a>
                                 </label>
                             </Grid>
 
                             <Grid item xs={12} sm={6} md={6}>
-                                {/* <Controller
+                                <Controller
                                     name="facilityVisibility"
                                     control={controlEdit}
                                     render={({ field }) => {
@@ -1943,11 +2141,11 @@ const Users = () => {
                                                 options={facilities}
                                                 filterSelectedOptions={false}
                                                 sx={{ width: '100%', mb: 4 }}
-                                                getOptionLabel={(option) => option?.state || ''}
+                                                getOptionLabel={(option) => option?.name || ''}
                                                 value={value}
                                                 onChange={handleChange}
                                                 isOptionEqualToValue={(option, value) =>
-                                                    option?.name === value?.name
+                                                    option?.id === value?.id
                                                 }
                                                 renderInput={(params) => (
                                                     <CustomTextField
@@ -1958,8 +2156,8 @@ const Users = () => {
                                             />
                                         );
                                     }}
-                                /> */}
-                                <Controller
+                                />
+                                {/* <Controller
                                     name="facilityVisibility"
                                     control={controlEdit}
                                     render={({ field }) => {
@@ -1975,11 +2173,11 @@ const Users = () => {
 
                                         return (
                                             <CustomAutocomplete
-                                                multiple={false}
+                                                multiple={true}
                                                 options={facilities}
                                                 filterSelectedOptions={false}
                                                 sx={{ width: '100%', mb: 4 }}
-                                                getOptionLabel={(option) => option?.state || ''}
+                                                getOptionLabel={(option) => option?.name || ''}
                                                 value={value}
                                                 onChange={handleChange}
                                                 isOptionEqualToValue={(option, value) =>
@@ -1994,7 +2192,7 @@ const Users = () => {
                                             />
                                         );
                                     }}
-                                />
+                                /> */}
 
                             </Grid>
 
@@ -2042,7 +2240,45 @@ const Users = () => {
                             </Grid>
                             <Grid item xs={12} sm={12} md={12}>
                                 <Controller
-                                    name='Additional Doctor Visibility'
+                                    name="additionalDoctorVisibility"
+                                    control={controlEdit}
+                                    render={({ field }) => {
+                                        const handleChange = (_, newValue = []) => {
+                                            field.onChange(newValue.length > 0 ? newValue : []);
+                                        };
+
+                                        const value = field.value || [];
+
+                                        return (
+                                            <CustomAutocomplete
+                                                multiple
+                                                options={doctors}
+                                                filterSelectedOptions={false}
+                                                sx={{ width: '100%', mb: 4 }}
+                                                getOptionLabel={(option) => option?.name || ''}
+                                                value={value}
+                                                onChange={handleChange}
+                                                isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                                                renderInput={(params) => (
+                                                    <CustomTextField
+                                                        {...params}
+                                                        label="Additional Doctor Visibility"
+                                                        error={!!errorsEdit.additionalDoctorVisibility}
+                                                        helperText={
+                                                            errorsEdit.additionalDoctorVisibility?.message ||
+                                                            errorsEdit.additionalDoctorVisibility?.name?.message
+                                                        }
+                                                    />
+                                                )}
+                                            />
+                                        );
+                                    }}
+                                />
+
+
+
+                                {/* <Controller
+                                    name='additionalDoctorVisibility'
                                     control={control}
                                     rules={{ required: true }}
                                     render={({ field, value }) => (
@@ -2054,7 +2290,7 @@ const Users = () => {
                                         // {...(errors.userName && { helperText: errors.userName.message })}
                                         />
                                     )}
-                                />
+                                /> */}
                             </Grid>
 
                             <Grid item xs={12} sm={6} md={6}>
@@ -2062,7 +2298,7 @@ const Users = () => {
                                     Choose User Accessibility
                                 </Typography>
                                 <FormGroup>
-                                    {updatedUserRolesData.sort((a, b) => a.sortID - b.sortID).map((section, sectionIndex) => (
+                                    {/* {updatedUserRolesData.sort((a, b) => a.sortID - b.sortID).map((section, sectionIndex) => (
                                         <Box key={section.sectionID} sx={{ mb: 2 }}>
                                             {(section.menuSection === 'Orders' || section.menuSection === 'Reports' || section.menuSection === 'Other' || section.menuSection === 'Training Portal') && (
                                                 <Typography color="orange" gutterBottom sx={{ marginBottom: 0 }}>
@@ -2113,7 +2349,67 @@ const Users = () => {
                                                     ))}
                                             </FormGroup>
                                         </Box>
-                                    ))}
+                                    ))} */}
+                                    {updatedUserRolesData
+                                        .sort((a, b) => a.sortID - b.sortID)
+                                        .map((section, sectionIndex) => (
+                                            <Box key={section.sectionID} sx={{ mb: 2 }}>
+                                                {(section.menuSection === 'Orders' || section.menuSection === 'Reports' || section.menuSection === 'Other' || section.menuSection === 'Training Portal') && (
+                                                    <Typography color="orange" gutterBottom sx={{ marginBottom: 0 }}>
+                                                        {section.menuSection}
+                                                    </Typography>
+                                                )}
+
+                                                <FormGroup>
+                                                    {section.menu
+                                                        // .filter(mainMenu => mainMenu.main_menu_name !== 'Submissions' && mainMenu.main_menu_name !== 'Documentation')
+                                                        .map((menu, menuIndex) => (
+                                                            <Box key={menu.main_menu_id}>
+                                                                <FormControlLabel
+                                                                    label={menu.main_menu_name}
+                                                                    control={
+                                                                        <Checkbox
+                                                                            checked={menu.isActive === 1}
+                                                                            onChange={() => handleChangeUserRoles(sectionIndex, menuIndex, null, "mainMenu")}
+                                                                            sx={{
+                                                                                '& .MuiSvgIcon-root': {
+                                                                                    color: menu.isActive === 1 ? 'black' : 'gray',
+                                                                                    borderColor: 'black'
+                                                                                },
+                                                                                '& svg': { height: 20, width: 20 }
+                                                                            }}
+                                                                        />
+                                                                    }
+                                                                />
+
+                                                                {menu.menu_items.length > 0 && (
+                                                                    <Box sx={{ display: 'flex', flexDirection: 'column', pl: 6 }}>
+                                                                        {menu.menu_items.map((item, itemIndex) => (
+                                                                            <FormControlLabel
+                                                                                key={item.menu_item_id}
+                                                                                label={item.menu_item_name}
+                                                                                control={
+                                                                                    <Checkbox
+                                                                                        checked={item.isActive === 1}
+                                                                                        onChange={() => handleChangeUserRoles(sectionIndex, menuIndex, itemIndex, "menuItem")}
+                                                                                        sx={{
+                                                                                            '& .MuiSvgIcon-root': {
+                                                                                                color: item.isActive === 1 ? 'black' : 'gray',
+                                                                                                borderColor: 'black'
+                                                                                            },
+                                                                                            '& svg': { height: 20, width: 20 }
+                                                                                        }}
+                                                                                    />
+                                                                                }
+                                                                            />
+                                                                        ))}
+                                                                    </Box>
+                                                                )}
+                                                            </Box>
+                                                        ))}
+                                                </FormGroup>
+                                            </Box>
+                                        ))}
 
 
                                 </FormGroup>

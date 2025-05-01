@@ -44,7 +44,6 @@ const Announcement = () => {
             descriptionLink: ''
         }
     })
-
     const data = announcement?.announcement
     const loader = announcement.loading
 

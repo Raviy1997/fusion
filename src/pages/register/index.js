@@ -1,5 +1,5 @@
 // ** React Imports
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 
 // ** MUI Imports
 
@@ -41,13 +41,17 @@ import IconButton from '@mui/material/IconButton'
 import MuiStep from '@mui/material/Step'
 import InputAdornment from '@mui/material/InputAdornment'
 import CardContent from '@mui/material/CardContent'
-import { Checkbox, FormControl, FormControlLabel, FormGroup, FormLabel, Radio, RadioGroup, TextField } from '@mui/material'
+import { Checkbox, FormControl, FormControlLabel, FormGroup, FormHelperText, FormLabel, Radio, RadioGroup, TextField } from '@mui/material'
 
 
 
 import * as yup from 'yup'
 import { useForm, Controller } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
+import { useUsers } from 'src/hooks/settings/users'
+import { useAuth } from 'src/hooks/authentication/useAuth'
+import { useSpinner } from 'src/context/SpinnerContext'
+import { useRouter } from 'next/router'
 
 
 
@@ -77,6 +81,27 @@ const stepThreeSchema = yup.object().shape({
     prospectiveSurgeons: yup.string().required('Prospective Surgeons is required'),
 
 })
+
+const stepFourSchema = yup.object().shape({
+    privacyPolicy: yup
+        .boolean()
+        .oneOf([true], 'You must accept the Privacy Policy')
+        .required('You must accept the Privacy Policy'),
+    termsAndConditions: yup
+        .boolean()
+        .oneOf([true], 'You must accept the Terms & Conditions')
+        .required('You must accept the Terms & Conditions')
+});
+
+
+const shippingSchema = yup.object().shape({
+    shipping_address: yup.string().required('Shipping Address is required'),
+    shipping_city: yup.string().required('Shipping City is required'),
+    shipping_state: yup.string().required('Shipping State is required'),
+    shipping_zip: yup.string().required('Shipping Zip is required'),
+})
+
+
 
 const steps = [
     {
@@ -165,7 +190,6 @@ const RegisterPage = () => {
     const [lastName, setLastName] = useState('')
     const [facebook, setFacebook] = useState('')
     const [linkedIn, setLinkedIn] = useState('')
-    const [firstName, setFirstName] = useState('')
     const [activeStep, setActiveStep] = useState(0)
     const [language, setLanguage] = useState([])
 
@@ -198,7 +222,6 @@ const RegisterPage = () => {
         setFacebook('')
         setLinkedIn('')
         setLanguage([])
-        setFirstName('')
         setActiveStep(0)
         setState({ ...state, password: '', password2: '' })
     }
@@ -232,13 +255,33 @@ const RegisterPage = () => {
                 return stepOneSchema
             case 1:
                 return stepTwoSchema
-            case 3:
+            case 2:
                 return stepThreeSchema
+            case 3:
+                return stepFourSchema
             default:
                 return yup.object().shape({})
         }
     }
 
+    const auth = useAuth()
+    const router = useRouter()
+
+    const { setLoading } = useSpinner()
+
+    useEffect(() => {
+        setLoading(auth.loading);
+    }, [auth.loading,]);
+
+
+    const [role, setUserRole] = useState('')
+    console.log(role, "role")
+
+
+    useEffect(() => {
+        setUserRole(auth?.userRole?.userinfo || '')
+        console.log(auth?.userRole?.userinfo, "role")
+    }, [auth?.userRole?.userinfo])
 
     const getStepContent = step => {
         switch (step) {
@@ -253,6 +296,7 @@ const RegisterPage = () => {
                                     <CustomTextField
                                         {...field}
                                         fullWidth
+                                        onBlur={handleNameChange}
                                         label="First Name"
                                         placeholder="John"
                                         error={!!errors.firstName}
@@ -270,6 +314,7 @@ const RegisterPage = () => {
                                     <CustomTextField
                                         {...field}
                                         fullWidth
+                                        onBlur={handleNameChange}
                                         label="Last Name"
                                         placeholder="Doe"
                                         error={!!errors.lastName}
@@ -283,12 +328,36 @@ const RegisterPage = () => {
                             <Controller
                                 name="email"
                                 control={control}
-                                render={({ field }) => (
+                                //     render={({ field }) => (
+                                //         <CustomTextField
+                                //             {...field}
+                                //             fullWidth
+                                //             label="Email"
+                                //             placeholder="johndoe@gmail.com"
+                                //             error={Boolean(errors.email)}
+                                //             helperText={errors.email?.message}
+                                //         />
+                                //     )}
+                                // />
+                                render={({ field: { onChange, onBlur, value, ...rest } }) => (
                                     <CustomTextField
-                                        {...field}
+                                        {...rest}
                                         fullWidth
                                         label="Email"
                                         placeholder="johndoe@gmail.com"
+                                        value={value}
+                                        onChange={(e) => {
+                                            onChange(e);
+                                        }}
+                                        onBlur={async (e) => {
+                                            onBlur();
+
+                                            if (e.target.value) {
+                                                await auth.validateUser(null, e.target.value, (error) => {
+                                                    console.error('Validation API error:', error);
+                                                });
+                                            }
+                                        }}
                                         error={Boolean(errors.email)}
                                         helperText={errors.email?.message}
                                     />
@@ -373,6 +442,11 @@ const RegisterPage = () => {
                                         label="Phone Number"
                                         error={!!errors.phoneNumber}
                                         helperText={errors.phoneNumber?.message}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            const numericValue = value.replace(/\D/g, '');
+                                            field.onChange(numericValue);
+                                        }}
                                     />
                                 )}
                             />
@@ -382,6 +456,8 @@ const RegisterPage = () => {
                             <CustomTextField
                                 fullWidth
                                 label='SSN (#)'
+                                name="ssn"
+                                placeholder="SSN"
                             />
                         </Grid>
                         <Grid item xs={12} sm={12}>
@@ -432,21 +508,24 @@ const RegisterPage = () => {
                             />
                         </Grid>
                         <Grid item xs={12} sm={4}>
-                            <Grid item xs={12} sm={4}>
-                                <Controller
-                                    name="zip"
-                                    control={control}
-                                    render={({ field }) => (
-                                        <CustomTextField
-                                            {...field}
-                                            fullWidth
-                                            label="Zip"
-                                            error={!!errors.zip}
-                                            helperText={errors.zip?.message}
-                                        />
-                                    )}
-                                />
-                            </Grid>
+                            <Controller
+                                name="zip"
+                                control={control}
+                                render={({ field }) => (
+                                    <CustomTextField
+                                        {...field}
+                                        fullWidth
+                                        label="Zip"
+                                        error={!!errors.zip}
+                                        helperText={errors.zip?.message}
+                                        onChange={(e) => {
+                                            const value = e.target.value;
+                                            const numericValue = value.replace(/\D/g, '');
+                                            field.onChange(numericValue);
+                                        }}
+                                    />
+                                )}
+                            />
                         </Grid>
 
                     </Fragment>
@@ -460,26 +539,13 @@ const RegisterPage = () => {
                                 fullWidth
                                 label="I am a"
                                 id='select-multiple-default'
-
+                                value={role.roleName}
+                                disabled
                             >
-
+                                <MenuItem value={role.roleName}>{role.roleName}</MenuItem>
                             </CustomTextField>
                         </Grid>
                         <Grid item xs={12} sm={6}>
-                            {/* <Controller
-                                name="distributorName"
-                                control={control}
-                                render={({ field }) => (
-                                    <CustomTextField
-                                        {...field}
-                                        fullWidth
-                                        label="Distributor (Legal Name or DBA)"
-                                        error={!!errors.distributorName}
-                                        helperText={errors.distributorName?.message}
-                                    />
-                                )}
-                            /> */}
-
                             <Controller
                                 name="distributorName"
                                 control={control}
@@ -488,9 +554,8 @@ const RegisterPage = () => {
                                         {...field}
                                         fullWidth
                                         label="Distributor (Legal Name or DBA)"
-                                        // placeholder="johndoe@gmail.com"
-                                        error={Boolean(errors.email)}
-                                        helperText={errors.email?.message}
+                                        error={Boolean(errors.distributorName)}
+                                        helperText={errors.distributorName?.message}
                                     />
                                 )}
                             />
@@ -500,7 +565,7 @@ const RegisterPage = () => {
                                 <FormLabel component="legend">Ship Inventory to the same Address previous?</FormLabel>
                                 <RadioGroup row>
                                     <Box className="cus-radiobtn" sx={{ display: 'flex', flexDirection: 'row', gap: 5 }}>
-                                        <FormControlLabel
+                                        {/* <FormControlLabel
                                             value="Yes"
                                             control={<Radio />}
                                             label="Yes"
@@ -527,8 +592,64 @@ const RegisterPage = () => {
                                             height: '22px', margin: '4px'
                                         }}>
                                             <Icon icon="mdi:circle-edit-outline" />
-                                        </IconButton>
+                                        </IconButton> */}
+                                        <Controller
+                                            name="ship_radio"
+                                            control={control}
+                                            render={({ field }) => (
+                                                <FormControl>
+                                                    <RadioGroup
+                                                        row
+                                                        value={field.value}
+                                                        onChange={field.onChange}
+                                                    >
+                                                        <Box className="cus-radiobtn" sx={{ display: 'flex', gap: 2 }}>
+                                                            <FormControlLabel
+                                                                onClick={handleSwitchToYes}
+                                                                value="Yes"
+                                                                control={<Radio />}
+                                                                label="Yes"
+                                                                sx={{
+                                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
+                                                                    '& svg': { height: 20, width: 20 }
+                                                                }}
+                                                            />
+                                                            <FormControlLabel
+                                                                onClick={handleClickOpenShippingAddress}
+                                                                value="No"
+                                                                control={<Radio />}
+                                                                label="No"
+                                                                sx={{
+                                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
+                                                                    '& svg': { height: 20, width: 20 }
+                                                                }}
+                                                            />
 
+                                                            {showEditButton && (
+                                                                <IconButton
+                                                                    onClick={handleClickOpenShippingAddress}
+                                                                    sx={{
+                                                                        background: '#FDB615',
+                                                                        color: '#fff',
+                                                                        padding: '3px',
+                                                                        width: '22px',
+                                                                        height: '22px',
+                                                                        margin: '4px'
+                                                                    }}
+                                                                >
+                                                                    <Icon icon="mdi:circle-edit-outline" />
+                                                                </IconButton>
+                                                            )}
+                                                        </Box>
+                                                    </RadioGroup>
+                                                    {setError.ship_radio && (
+                                                        <p style={{ color: 'red', fontSize: '0.75rem' }}>
+                                                            {setError.ship_radio.message}
+                                                        </p>
+                                                    )}
+                                                </FormControl>
+                                            )}
+                                        />
                                     </Box>
                                 </RadioGroup>
                             </FormControl>
@@ -586,7 +707,7 @@ const RegisterPage = () => {
                                 )}
                             />
                         </Grid>
-                        <Grid item xs={12} sm={6}>
+                        {/* <Grid item xs={12} sm={6}>
                             <CustomTextField
                                 fullWidth
                                 label='EIN (#) -or- SSN (#)'
@@ -606,7 +727,7 @@ const RegisterPage = () => {
                             <label>You may download a <br />
                                 <a class="text-orange" href="https://fusionorthopedics.com/wp-content/uploads/2018/12/Generic-W9-Form.pdf" target="_blank"> W9 Form</a>
                             </label>
-                        </Grid>
+                        </Grid> */}
 
                     </Fragment>
                 )
@@ -616,41 +737,87 @@ const RegisterPage = () => {
                     <Fragment key={step}>
                         <Grid item xs={12} sm={12}>
                             <FormGroup row sx={{ mb: 3, display: 'block', width: '100%' }}>
-                                <FormControlLabel
-                                    label='Please confirm that you agree to our Privacy Policy'
-                                    control={
-                                        <Checkbox
-                                            name='Please confirm that you agree to our Privacy Policy'
-                                            sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
-
-                                        />
-                                    }
+                                <Controller
+                                    name="privacyPolicy"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <FormControl error={Boolean(errors.privacyPolicy)}>
+                                            <FormControlLabel
+                                                control={
+                                                    <Checkbox
+                                                        {...field}
+                                                        checked={!!field.value}
+                                                        sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
+                                                    />
+                                                }
+                                                label="Please confirm that you agree to our Privacy Policy"
+                                            />
+                                            <FormHelperText sx={{ fontSize: '11.35px' }}>
+                                                {errors.privacyPolicy?.message}
+                                            </FormHelperText>
+                                        </FormControl>
+                                    )}
                                 />
                             </FormGroup>
+
                             <Button onClick={handleClickOpenPrivacyPolicy}>Show Privacy Policy</Button>
                         </Grid>
+
                         <Grid item xs={12} sm={12}>
                             <FormGroup row sx={{ mt: 3, mb: 3, display: 'block', width: '100%' }}>
-                                <FormControlLabel
-                                    label='Please confirm that you agree to our Terms & Conditions'
-                                    control={
-                                        <Checkbox
-                                            name='Please confirm that you agree to our Terms & Conditions'
-                                            sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
-                                        />
-                                    }
+                                <Controller
+                                    name="termsAndConditions"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <FormControl error={Boolean(errors.termsAndConditions)}>
+                                            <FormControlLabel
+                                                control={
+                                                    <Checkbox
+                                                        {...field}
+                                                        checked={!!field.value}
+                                                        sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
+                                                    />
+                                                }
+                                                label="Please confirm that you agree to our Terms & Conditions"
+                                            />
+                                            <FormHelperText sx={{ fontSize: '11.35px' }}>
+                                                {errors.termsAndConditions?.message}
+                                            </FormHelperText>
+                                        </FormControl>
+                                    )}
                                 />
                             </FormGroup>
+
                             <Button onClick={handleClickOpenTermsCondtitions}>Show Terms & Conditions</Button>
                         </Grid>
-
-                    </Fragment>
+                    </Fragment >
                 )
             default:
                 return 'Unknown Step'
         }
     }
 
+    const handleSwitchToYes = () => {
+        resetShippingAddressForm({
+            shipping_address: '',
+            shipping_city: '',
+            shipping_state: '',
+            shipping_zip: ''
+        });
+        setShippingAddress({ address: '', city: '', state: '', zip: '' });
+        setShowEditButton(false);
+        setValue('ship_radio', 'Yes');
+        setOpenShippingAddress(false);
+    };
+
+
+    const [showEditButton, setShowEditButton] = useState(false)
+    const [shippingAddress, setShippingAddress] = useState({
+        address: '',
+        city: '',
+        state: '',
+        zip: ''
+    });
     const handleNextStep = async () => {
         let fieldsToValidate = [];
 
@@ -659,63 +826,59 @@ const RegisterPage = () => {
         } else if (activeStep === 1) {
             fieldsToValidate = ['phoneNumber', 'primaryAddress', 'city', 'state', 'zip'];  // Step 2
         } else if (activeStep === 2) {
-            fieldsToValidate = ['distributorName', 'primaryServiceArea', 'primarySurgeons', 'prospectiveSurgeons'];  // Step 3
+            fieldsToValidate = ['distributorName', 'primaryServiceArea', 'primarySurgeons', 'prospectiveSurgeons'];
+        } else if (activeStep === 3) {
+            fieldsToValidate = ['privacyPolicy', 'termsAndConditions'];
         }
+
 
         const isStepValid = await trigger(fieldsToValidate);
 
-        // Log errors after validation to check if any errors are being captured
         console.log("Validation result for step:", isStepValid);
-        console.log("Validation errors:", errors);  // Log the errors object to see the state of errors
+        console.log("Validation errors:", errors);
 
         if (isStepValid) {
-            setActiveStep((prev) => prev + 1);  // Proceed to the next step if validation passes
+            setActiveStep((prev) => prev + 1);
         } else {
             console.log('Step validation failed');
         }
     };
     console.log(activeStep, "dsds")
 
+    const handleRegisterClick = async () => {
+        const { privacyPolicy, termsAndConditions } = getValues();
 
-    // const renderContent = () => {
-    //     if (activeStep === steps.length) {
-    //         return (
-    //             <>
-    //                 <Typography variant='h3' sx={{ mb: 1.5, textAlign: 'center' }}>
-    //                     All steps are completed!
-    //                 </Typography>
-    //                 <Typography></Typography>
-    //                 <Box sx={{ mt: 4, display: 'flex', justifyContent: 'center' }}>
-    //                     <Button variant='contained' onClick={handleReset}>
-    //                         Reset
-    //                     </Button>
-    //                 </Box>
-    //             </>
-    //         )
-    //     } else {
-    //         return (
-    //             <form onSubmit={handleSubmit(onSubmit)}>
-    //                 <Grid container spacing={5}>
-    //                     {getStepContent(activeStep)}
-    //                     <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'space-between' }}>
-    //                         <Button variant="contained" disabled={activeStep === 0} onClick={handleBack}>
-    //                             <Icon icon="mdi:arrow-left" />
-    //                             Previous
-    //                         </Button>
+        const checkboxes = [
+            { name: 'privacyPolicy', message: 'You must accept the Privacy Policy' },
+            { name: 'termsAndConditions', message: 'You must accept the Terms & Conditions' },
+        ];
 
-    //                         <Button
-    //                             variant="contained"
-    //                             type={activeStep === steps.length - 1 ? 'submit' : 'button'}
-    //                             onClick={activeStep === steps.length - 1 ? undefined : handleNextStep}
-    //                         >
-    //                             {activeStep === steps.length - 1 ? 'Register' : <>Next <Icon icon="mdi:arrow-right" /></>}
-    //                         </Button>
-    //                     </Grid>
-    //                 </Grid>
-    //             </form>
-    //         )
-    //     }
-    // }
+        let hasError = false;
+
+        checkboxes.forEach((checkbox) => {
+            if (!getValues(checkbox.name)) {
+                setError(checkbox.name, {
+                    type: 'manual',
+                    message: checkbox.message,
+                });
+                hasError = true;
+            } else {
+                clearErrors(checkbox.name);
+            }
+        });
+
+        if (!hasError) {
+            handleSubmit(onSubmit)();
+        } else {
+            console.log('Validation failed');
+        }
+    };
+
+
+
+
+
+
 
     const renderContent = () => {
         if (activeStep === steps.length) {
@@ -736,20 +899,43 @@ const RegisterPage = () => {
             return (
                 <form onSubmit={handleSubmit(onSubmit)}>
                     <Grid container spacing={5}>
-                        {getStepContent(activeStep)}  {/* Ensure you're rendering the right step content */}
+                        {getStepContent(activeStep)}
                         <Grid item xs={12} sx={{ display: 'flex', justifyContent: 'space-between' }}>
                             <Button variant="contained" disabled={activeStep === 0} onClick={handleBack}>
                                 <Icon icon="mdi:arrow-left" />
                                 Previous
                             </Button>
 
-                            <Button
+                            {/* <Button
                                 variant="contained"
                                 type={activeStep === steps.length - 1 ? 'submit' : 'button'}
                                 onClick={activeStep === steps.length - 1 ? undefined : handleNextStep}
                             >
                                 {activeStep === steps.length - 1 ? 'Register' : <>Next <Icon icon="mdi:arrow-right" /></>}
-                            </Button>
+                            </Button> */}
+                            {activeStep === steps.length - 1 ? (
+                                <Button
+                                    variant="contained"
+                                    type="button"
+                                    onClick={handleRegisterClick}
+                                    disabled={isSubmitting}
+                                    sx={{
+                                        cursor: isSubmitting ? 'not-allowed' : 'pointer',
+                                        opacity: isSubmitting ? 0.6 : 1
+                                    }}
+                                >
+                                    {isSubmitting ? 'Registering…' : 'Register'}
+                                </Button>
+                            ) : (
+                                <Button
+                                    variant="contained"
+                                    type="button"
+                                    onClick={handleNextStep}
+                                >
+                                    Next <Icon icon="mdi:arrow-right" />
+                                </Button>
+                            )}
+
                         </Grid>
                     </Grid>
                 </form>
@@ -770,15 +956,36 @@ const RegisterPage = () => {
 
     const [openShippingAddress, setOpenShippingAddress] = useState(false)
     const handleClickOpenShippingAddress = () => setOpenShippingAddress(true)
-    const handleClickCloseShippingAddress = () => setOpenShippingAddress(false)
+    const handleClickCloseShippingAddress = () => {
+        const hasAddress =
+            shippingAddress.address &&
+            shippingAddress.city &&
+            shippingAddress.state &&
+            shippingAddress.zip;
 
+        if (!hasAddress) {
+            resetShippingAddressForm({
+                shipping_address: '',
+                shipping_city: '',
+                shipping_state: '',
+                shipping_zip: ''
+            });
+            setValue('ship_radio', 'Yes');
+        }
+        setOpenShippingAddress(false);
+    };
 
     const {
         control,
         handleSubmit,
         setValue,
-        formState: { errors },
-        trigger
+        watch,
+        setError,
+        reset,
+        formState: { errors, isSubmitting },
+        trigger,
+        getValues,
+        clearErrors
     } = useForm({
         resolver: yupResolver(getSchemaForStep(activeStep)),
         mode: 'onBlur',
@@ -787,13 +994,105 @@ const RegisterPage = () => {
             lastName: '',
             email: '',
             password: '',
-            password2: ''
+            password2: '',
+            ship_radio: 'Yes'
         }
     })
 
-    const onSubmit = data => {
-        handleNext()
+    const first_name = watch('firstName');
+    const last_name = watch('lastName');
+
+    const handleNameChange = async () => {
+        const username = `${first_name || ''} ${last_name || ''}`.trim();
+
+        if (first_name && last_name) {
+            try {
+                const res = await auth.validateUser(username, '')
+                console.log(res, "res")
+                if (res.messageCode === 200 && res.messageType === 'success') {
+                    setValue('email', '');
+                }
+            } catch (error) {
+                console.error('Error in validating username:', error);
+            }
+        }
+    };
+
+    const handleEmailChange = async (e) => {
+        const email = e.target.value;
+
+        if (email && email.length > 3) {
+            try {
+                await auth.validateUser('', email, (error) => {
+                    console.error('Validation API error:', error);
+                });
+            } catch (error) {
+                console.error('Error in validating email:', error);
+            }
+        }
+    };
+
+
+
+
+    const {
+        handleSubmit: handleSubmitShippingAddress,
+        control: shippingAddressControl,
+        formState: { errors: errorsShippingAddress },
+        reset: resetShippingAddressForm
+    } = useForm({
+        defaultValues: {
+            shipping_address: '',
+            shipping_city: '',
+            shipping_state: '',
+            shipping_zip: ''
+        },
+        resolver: yupResolver(shippingSchema)
+    })
+
+
+
+    const onSubmit = async (data) => {
+        console.log(data, "data")
+        // handleNext()
+        const updatedData = {
+            ...data,
+            roleID: role.roleID,
+            ship_primary_address: shippingAddress.address,
+            ship_city: shippingAddress.city,
+            ship_state: shippingAddress.state,
+            ship_zip: shippingAddress.zip,
+        }
+
+        console.log(updatedData, "updted")
+        const res = await auth.registerUser(updatedData)
+        console.log(res, "res")
+        if (res.messageCode === 200 && res.messageType === "success") {
+            router.push('/login')
+        }
     }
+
+
+    const onSubmitShippingAdress = async (data) => {
+        const newAddress = {
+            address: data.shipping_address || '',
+            city: data.shipping_city || '',
+            state: data.shipping_state || '',
+            zip: data.shipping_zip || '',
+        };
+        setShippingAddress(newAddress);
+
+        const hasAddress =
+            newAddress.address &&
+            newAddress.city &&
+            newAddress.state &&
+            newAddress.zip;
+
+        setShowEditButton(hasAddress);
+
+        setValue('ship_radio', hasAddress ? 'No' : 'Yes');
+        setOpenShippingAddress(false);
+    };
 
 
     return (
@@ -1091,40 +1390,90 @@ const RegisterPage = () => {
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
+                <form onSubmit={handleSubmitShippingAddress(onSubmitShippingAdress)}>
 
-                <DialogContent >
-                    <Grid container spacing={5}>
-                        <Grid item xs={12} sm={12}>
-                            <CustomTextField
-                                fullWidth
-                                label='Primary Address'
-                                placeholder='Office Address'
-                            />
-                        </Grid>
+                    <DialogContent>
+                        <Grid container spacing={5}>
+                            <Grid item xs={12}>
+                                <Controller
+                                    name="shipping_address"
+                                    control={shippingAddressControl}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            {...field}
+                                            fullWidth
+                                            label="Primary Address"
+                                            placeholder="Office Address"
+                                            error={!!errorsShippingAddress.shipping_address}
+                                            helperText={errorsShippingAddress.shipping_address?.message}
+                                        />
+                                    )}
+                                />
+                            </Grid>
 
-                        <Grid item xs={12} sm={4}>
-                            <CustomTextField
-                                fullWidth
-                                label='City'
-                            />
+                            <Grid item xs={12} sm={4}>
+                                <Controller
+                                    name="shipping_city"
+                                    control={shippingAddressControl}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            {...field}
+                                            fullWidth
+                                            label="City"
+                                            error={!!errorsShippingAddress.shipping_city}
+                                            helperText={errorsShippingAddress.shipping_city?.message}
+                                        />
+                                    )}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={4}>
+                                <Controller
+                                    name="shipping_state"
+                                    control={shippingAddressControl}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            {...field}
+                                            fullWidth
+                                            label="State"
+                                            error={!!errorsShippingAddress.shipping_state}
+                                            helperText={errorsShippingAddress.shipping_state?.message}
+                                        />
+                                    )}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={4}>
+                                <Controller
+                                    name="shipping_zip"
+                                    control={shippingAddressControl}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            {...field}
+                                            fullWidth
+                                            label="Zip"
+                                            error={!!errorsShippingAddress.shipping_zip}
+                                            helperText={errorsShippingAddress.shipping_zip?.message}
+                                            onChange={(e) => {
+                                                const value = e.target.value;
+                                                const numericValue = value.replace(/\D/g, '');
+                                                field.onChange(numericValue);
+                                            }}
+                                        />
+                                    )}
+                                />
+                            </Grid>
                         </Grid>
-                        <Grid item xs={12} sm={4}>
-                            <CustomTextField
-                                fullWidth
-                                label='State'
-                            />
-                        </Grid>
-                        <Grid item xs={12} sm={4}>
-                            <CustomTextField
-                                fullWidth
-                                label='Zip'
-                            />
-                        </Grid>
-                    </Grid>
-                </DialogContent>
-                <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }} >
-                    <Button variant='contained'>Use This Address</Button>
-                </DialogActions >
+                    </DialogContent>
+                    <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }} >
+                        <Button
+                            variant="contained"
+                            type='submit'
+                        >
+                            Use This Address
+                        </Button>
+                    </DialogActions >
+                </form>
             </Dialog >
         </>
 

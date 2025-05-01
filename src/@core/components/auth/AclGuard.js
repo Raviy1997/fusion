@@ -22,6 +22,76 @@ import { useAuth } from 'src/hooks/authentication/useAuth'
 import getHomeRoute from 'src/layouts/components/acl/getHomeRoute'
 import { useSpinner } from 'src/context/SpinnerContext'
 
+
+
+
+
+const menuPath = {
+  Products: [{ name: 'Products', path: '/products/' }],
+  TrayMinder: [{ name: 'TrayMinder', path: '/trayMinder/' }],
+  'Sales Orders': [
+    { name: 'Saved Orders', path: '/sales/savedOrders/' },
+    { name: 'Submitted Orders', path: '/sales/submittedOrders/' },
+    { name: 'Create New Order', path: '/sales/createSalesOrder/' },
+    { name: "Override Requests", path: "/sales/overrideRequests/" }
+  ],
+  'Inventory Orders': [
+    { name: 'Saved Orders', path: '/inventory/savedOrders/' },
+    { name: 'Submitted Orders', path: '/inventory/submittedOrders/' },
+    { name: 'Create New Order', path: '/inventory/createInventoryOrder/' }
+  ],
+  Sales: [
+    { name: 'Commission Summary', path: '/report/sales/salesCommissionSummary/' },
+    { name: 'Order Summary', path: '/report/sales/salesOrderSummary/' }
+  ],
+  Inventory: [
+    { name: 'Available For Sale', path: '/report/inventory/availableForSale/' }
+  ],
+  Miscellaneous: [
+    { name: 'Sales Order With Prcing', path: '/report/miscellaneous/salesOrderWithPricing/' },
+    { name: 'Sales Order Without Prcing', path: '/report/miscellaneous/salesOrderWithoutPricing/' },
+    { name: 'Royalty Report', path: '/report/miscellaneous/royaltyReport/' }
+  ],
+  'My Team': [
+    { name: 'My Distributor', path: '/myteam/mydistributors/' },
+    { name: 'My Physicians', path: '/myteam/mydoctors/' },
+    { name: 'My Facilities', path: '/myteam/myfacilities/' }
+  ],
+  Forms: [{ name: 'Forms', path: '/forms/' }],
+  'Resource Center': [{ name: 'Resource Center', path: '/resourceCenter/' }]
+}
+
+const getAllowedPaths = sourceMenu => {
+  const paths = []
+
+  sourceMenu?.forEach(section => {
+    section.menu?.forEach(menu => {
+      const staticMenus = menuPath[menu.main_menu_name]
+
+      if (menu.isActive === 1) {
+        if (menu.menu_items.length === 0) {
+          if (staticMenus?.[0]?.path) {
+            paths.push(staticMenus[0].path)
+          }
+        } else {
+          menu.menu_items.forEach(item => {
+            if (item.isActive === 1) {
+              const matched = staticMenus?.find(m => m.name === item.menu_item_name)
+              if (matched?.path) {
+                paths.push(matched.path)
+              }
+            }
+          })
+        }
+      }
+    })
+  })
+
+  return paths
+}
+
+
+
 const AclGuard = props => {
   // ** Props
   const { aclAbilities, children, guestGuard = false, authGuard = true } = props
@@ -39,7 +109,6 @@ const AclGuard = props => {
     }
   }, [auth.user, guestGuard, router])
 
-  // User is logged in, build ability for the user based on his role
   if (auth.user && !ability) {
     ability = buildAbilityFor(auth.user.role, aclAbilities.subject)
     if (router.route === '/') {
@@ -47,19 +116,52 @@ const AclGuard = props => {
     }
   }
 
-  // If guest guard or no guard is true or any error page
   if (guestGuard || router.route === '/404' || router.route === '/500' || !authGuard) {
-    // If user is logged in and his ability is built
     if (auth.user && ability) {
       return <AbilityContext.Provider value={ability}>{children}</AbilityContext.Provider>
     } else {
-      // If user is not logged in (render pages like login, register etc..)
       return <>{children}</>
     }
   }
 
-  // Check the access of current user and render pages
   if (ability && auth.user && ability.can(aclAbilities.action, aclAbilities.subject)) {
+
+    const allowedPaths = getAllowedPaths(auth.user?.custom_menu_accessibility || [])
+    const restrictedPaths = Object.values(menuPath).flat().map(item => item.path.replace(/\/$/, ''))
+    const allowedPathsNormalized = allowedPaths.map(p => p.replace(/\/$/, ''))
+    const currentPath = router.pathname
+
+    const rawGeneralAccess = auth?.user?.general_menu_accessibility
+    let generalAccess = []
+
+    if (typeof rawGeneralAccess === 'string') {
+      try {
+        const parsed = JSON.parse(rawGeneralAccess)
+        if (Array.isArray(parsed)) generalAccess = parsed
+      } catch (e) {
+        generalAccess = []
+      }
+    } else if (Array.isArray(rawGeneralAccess)) {
+      generalAccess = rawGeneralAccess
+    }
+
+    const isSettingsRoute = currentPath === '/settings'
+    const canAccessSettings = generalAccess.length > 0
+    const restrictSettings = isSettingsRoute && !canAccessSettings
+
+    const isRestrictedPage = restrictedPaths.some(path => currentPath.startsWith(path))
+    const hasAccess = isSettingsRoute ? canAccessSettings : allowedPathsNormalized.some(path => currentPath.startsWith(path))
+
+
+
+    if ((isRestrictedPage && !hasAccess) || restrictSettings) {
+      return (
+        <BlankLayout>
+          <NotAuthorized />
+        </BlankLayout>
+      )
+    }
+
     if (router.route === '/') {
       return <Spinner />
     }
@@ -93,11 +195,21 @@ const AclGuard = props => {
   }
 
   // Render Not Authorized component if the current user has limited access
-  return (
-    <BlankLayout>
-      <NotAuthorized />
-    </BlankLayout>
-  )
+  // const restrictedPaths = Object.values(menuPath).flat().map(item => item.path)
+
+  // const isRestrictedPage = restrictedPaths.some(path => router.pathname.startsWith(path))
+  // const hasAccess = allowedPaths.some(path => router.pathname.startsWith(path))
+
+
+  // if (isRestrictedPage && !hasAccess) {
+  //   return (
+  //     <BlankLayout>
+  //       <NotAuthorized />
+  //     </BlankLayout>
+  //   )
+  // }
+
+
 }
 
 export default AclGuard

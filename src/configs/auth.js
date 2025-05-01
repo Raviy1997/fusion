@@ -1,7 +1,9 @@
 export default {
   meEndpoint: '/after-login/',
   loginEndpoint: '/o/token/',
-  registerEndpoint: '/jwt/register',
+  registerEndpoint: '/register/',
   storageTokenKeyName: 'accessToken',
-  onTokenExpiration: 'refreshToken'
+  onTokenExpiration: 'refreshToken',
+  validateUserEndpoint: '/validate-user/',
+
 }

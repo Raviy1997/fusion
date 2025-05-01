@@ -11,14 +11,19 @@ import axios from 'axios'
 import authConfig from 'src/configs/auth'
 import { apiRequest } from 'src/store/apiHelper'
 import { fetchUserProfile } from './utils/authHelpers'
+import toast from 'react-hot-toast';
 
 // ** Defaults
 const defaultProvider = {
   user: null,
   loading: true,
   setUser: () => null,
+  setUserRole: () => null,
+  userRole: null,
   setLoading: () => Boolean,
   login: () => Promise.resolve(),
+  validateUser: () => Promise.resolve(),
+  registerUser: () => Promise.resolve(),
   // logout: () => Promise.resolve()
 }
 const AuthContext = createContext(defaultProvider)
@@ -26,6 +31,7 @@ const AuthContext = createContext(defaultProvider)
 const AuthProvider = ({ children }) => {
   // ** States
   const [user, setUser] = useState(null)
+  const [userRole, setUserRole] = useState(null)
   const [loading, setLoading] = useState(defaultProvider.loading)
 
   // ** Hooks
@@ -85,11 +91,100 @@ const AuthProvider = ({ children }) => {
       const returnUrl = router.query.returnUrl
       const redirectURL = returnUrl && returnUrl !== '/' ? returnUrl : '/'
       router.replace(redirectURL)
-
+      toast.success("Welcome back !")
     } catch (error) {
+      toast.error(error.response?.data?.message)
       if (errorCallback) errorCallback(error)
     }
   }
+
+  const validateUser = async (username, email, errorCallback) => {
+    // setLoading(true)
+    try {
+      const form = new URLSearchParams()
+      form.append('email', email)
+      form.append('username', username || '')
+
+      const response = await apiRequest({
+        url: authConfig.validateUserEndpoint,
+        method: 'POST',
+        data: form,
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        }
+      })
+      if (response.messageCode === 400) {
+        setUserRole(null)
+        toast.error(response.message)
+      }
+      setUserRole(response.data)
+      return response
+    } catch (error) {
+      if (errorCallback) errorCallback(error)
+      else console.error(error)
+    }
+    // finally {
+    //   setLoading(false)
+    // }
+  }
+
+  const registerUser = async (formData, errorCallback) => {
+    console.log(formData, "fromdataa")
+    try {
+      const form = new URLSearchParams()
+      form.append('username', formData.firstName + formData.lastName);
+      form.append('email', formData.email);
+      form.append('first_name', formData.firstName);
+      form.append('last_name', formData.lastName);
+      form.append('ssn', '');
+      form.append('phone_number', formData.phoneNumber);
+      form.append('primary_address', formData.primaryAddress);
+      form.append('city', formData.city);
+      form.append('zip', formData.zip);
+      form.append('dist_or_salesrep', formData.distributorName);
+      form.append('ship_radio', formData.ship_radio);
+      form.append('primary_area', formData.primaryServiceArea);
+      form.append('primary_surgeons', formData.primarySurgeons);
+      form.append('prospective_surgeons', formData.prospectiveSurgeons);
+      form.append('facility_name', formData.facilityName || '');
+      form.append('facility_phone', formData.facilityPhone || '');
+      form.append('facility_street', formData.facilityStreet || '');
+      form.append('facility_city', formData.facilityCity || '');
+      form.append('facility_state', formData.facilityState || '');
+      form.append('facility_zip', formData.facilityZip || '');
+      form.append('ein', formData.ein || '');
+      form.append('file', formData.file || '');
+      form.append('ship_primary_address', formData.ship_primary_address);
+      form.append('ship_city', formData.ship_city);
+      form.append('ship_state', formData.ship_state);
+      form.append('ship_zip', formData.ship_zip);
+      form.append('job_title', formData.job_title || '');
+      form.append('check_privacy_policy', formData.privacyPolicy ? 'true' : 'false');
+      form.append('check_terms_conditions', formData.termsAndConditions ? 'true' : 'false');
+      form.append('confirm_password', formData.password);
+      form.append('state', formData.state);
+      form.append('legal_name', formData.legalName || '');
+      form.append('secondary_area', formData.secondaryArea || '');
+      form.append('facility_country', formData.facilityCountry || '');
+      form.append('roleID', formData.roleID || '');
+
+      const response = await apiRequest({
+        url: authConfig.registerEndpoint,
+        method: 'POST',
+        data: form,
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded'
+        }
+      })
+      toast.success(response.message)
+      return response
+    } catch (error) {
+      toast.error(error.response?.data?.message)
+      if (errorCallback) errorCallback(error)
+      else console.error(error)
+    }
+  }
+
 
 
   const values = {
@@ -98,6 +193,9 @@ const AuthProvider = ({ children }) => {
     setUser,
     setLoading,
     login: handleLogin,
+    validateUser: validateUser,
+    registerUser,
+    userRole,
     // logout: handleLogout
   }
 

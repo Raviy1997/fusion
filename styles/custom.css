@@ -329,7 +329,10 @@ body #__next .layout-footer a.MuiTypography-body1:hover {
 .user-pofile .user-name p {
   line-height: 1;
 }
-
+.fo-announcement-text a {
+  color: inherit;
+  text-decoration: none;
+}
 body .MuiTypography-caption {
   font-size: 14.19px;
   font-family: 'Montserrat', sans-serif;
@@ -466,6 +469,24 @@ body .MuiButtonBase-root.MuiMenuItem-root:hover .MuiBox-root svg {
   display: block;
 }
 
+.user-pofile .MuiTypography-root small {
+  display: block;
+}
+.user-pofile .MuiTypography-root {
+  letter-spacing: normal;
+  line-height: 1.2;
+}
+.user-pofile .userRole {
+  display: block;
+}
+.user-pofile span.userName {
+  display: block;
+}
+
+.user-pofile span.userName .userRole {
+  display: inline;
+}
+
 /***************************************************************Navitems***********************************************************/
 
 /***************************************************************Account-settings***********************************************************/
@@ -494,6 +515,7 @@ body .setting_sidebar .MuiTabs-scroller {
 
 .sidebar-shop-list span.MuiTypography-root {
   font-weight: 600;
+  text-transform: uppercase;
 }
 
 .sidebar-shop-list .MuiCollapse-root span.MuiTypography-root:before {
@@ -575,13 +597,18 @@ body .MuiDataGrid-columnHeaderTitle {
   font-size: 12px;
   text-transform: uppercase;
 }
-
+.MuiMenuItem-root a {
+  text-decoration: none;
+}
 body #__next .MuiInputBase-input {
   padding: 10px 10px;
 }
 
+body .MuiInputBase-root.Mui-error {
+  border: 1px solid #ea5455 !important;
+}
 body #__next .MuiInputBase-colorPrimary {
-  /* border: 1px solid #d9d9d9; */
+  border: 1px solid #d9d9d9;
 }
 
 body #__next .MuiInputBase-input::placeholder {
@@ -696,7 +723,90 @@ body .select-location {
   border-bottom: 1px solid #f8f7fa;
   margin-bottom: 15px;
 }
+.product-info .product-image,
+.product-info .product-content,
+.product-info .action.MuiBox {
+  width: 33.33%;
+}
 
+.unitPrice,
+.lot {
+  position: relative;
+}
+
+.unitPrice svg.iconify,
+.lot svg.iconify {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 10px;
+  opacity: 0.4;
+}
+.unitPrice:hover svg.iconify,
+.lot:hover svg.iconify {
+  opacity: 1;
+}
+
+.unitPrice .MuiFilledInput-root input,
+.lot .MuiFilledInput-root input {
+  padding-left: 40px !important;
+}
+.product-info .product-image img {
+  margin: 0 auto;
+}
+.MuiDialogContent-root .productInfo {
+  width: 50%;
+}
+.MuiDialogContent-root .product-image {
+  min-height: 250px;
+}
+.productInfo .incremen-decrement-block {
+  margin: 0;
+  left: 15px;
+}
+
+body .productInfo .product-info {
+  width: 500px;
+  margin-right: auto;
+}
+body .productInfo .data-table {
+  overflow-x: overlay;
+}
+.fus-search-sec .MuiFormControl-root {
+  min-width: 100%;
+}
+
+.fus-search-sec .MuiFormControl-root .MuiInputBase-root {
+  background: #fff;
+}
+
+nav.MuiList-root.product-sidebar.sidebar-shop-list {
+  height: 450px;
+  overflow-x: overlay;
+}
+/* width */
+.product-sidebar.sidebar-shop-list::-webkit-scrollbar {
+  width: 5px;
+}
+/* Track */
+.product-sidebar.sidebar-shop-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Handle */
+.product-sidebar.sidebar-shop-list::-webkit-scrollbar-thumb {
+  border-radius: 33px;
+  background: transparent;
+}
+
+/* Handle on hover */
+.product-sidebar.sidebar-shop-list::-webkit-scrollbar-thumb:hover {
+  background: #aaa;
+}
+
+.product-sidebar.sidebar-shop-list:hover::-webkit-scrollbar-thumb {
+  background: #d3d0d7;
+}
 /***************************************************************Account settings***********************************************************/
 
 /***************************************************************MuiDialog***********************************************************/
@@ -848,7 +958,7 @@ body .MuiDialog-container .MuiFormLabel-root {
   border-radius: 12px;
 }
 .lg-modal-popup .MuiDialog-container .MuiPaper-root {
-  max-width: 800px;
+  max-width: 1000px;
 }
 
 .MuiDialog-container #customized-dialog-title {
@@ -962,6 +1072,10 @@ body #__next .general-tabel-header .MuiSelect-select {
 body .product-grid-sec .sidebar-shop-list li.MuiListItem-root {
   padding-left: 0px;
 }
+.sidebar-shop-list .MuiCollapse-root span.MuiTypography-root {
+  text-transform: capitalize;
+  opacity: 0.7;
+}
 
 .fus-product-title {
   overflow: hidden;
@@ -1042,10 +1156,10 @@ body .inventory-product-list {
   box-shadow: 0 0 0;
 }
 
-.inventory-product-list .increment-sign,
-.inventory-product-list .decrement-sign,
-.inventory-product-list .increment-sign:hover,
-.inventory-product-list .decrement-sign:hover {
+body .increment-sign,
+body .decrement-sign,
+body .increment-sign:hover,
+body .decrement-sign:hover {
   background: #fdb615;
   color: #fff;
   border-radius: 5px;
@@ -1059,9 +1173,10 @@ body .inventory-product-list {
 .inventory-product-list .item-content {
   border-right: 1px solid #dae1e7;
 }
-.inventory-product-list .inc-dec-valu {
+body .inc-dec-valu {
   text-align: center;
   line-height: normal;
+  margin: 0 !important;
 }
 .incremen-decrement-block .product-action {
   height: 100%;
@@ -1241,7 +1356,91 @@ div#__next .register-stepper {
 
 /*********************************************************login-page***************************************************/
 
+/*********************************************************Pdf***************************************************/
+
+.pdfSec table {
+  width: 100%;
+  box-sizing: border-box;
+  border-collapse: collapse;
+}
+
+.pdfSec th,
+.pdfSec td {
+  padding: 10px;
+}
+
+.pdfSec p {
+  margin: 0;
+}
+
+.pdfSec .border {
+  border: 1px solid #f0f0f0;
+}
+.pdfSec .signature {
+  min-height: 60px;
+}
+
+.pdfSec .alignTop {
+  vertical-align: baseline;
+}
+
+.pdfSec .textCenter {
+  text-align: center;
+}
+.pdfSec .address {
+  max-width: 170px;
+  margin-left: auto;
+}
+
+/*********************************************************Pdf***************************************************/
+
+.overrideRequest .input-group {
+  -webkit-box-align: stretch;
+  -webkit-align-items: stretch;
+  -ms-flex-align: stretch;
+  align-items: stretch;
+  display: flex;
+}
+
+.overrideRequest .MuiFormControl-root {
+  margin-bottom: 0;
+  min-width: 100px;
+}
+
+.overrideRequest .input-group-prepend {
+  background-color: #ededed;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 5px;
+  padding: 0 13px;
+  margin-right: -6px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.overrideRequest td,
+.overrideRequest th {
+  text-align: left;
+  padding: 15px;
+  font-size: 14px;
+}
+
+.overrideRequest {
+  border-top: 1px solid #f2f2f2;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.overrideRequest tbody tr:nth-of-type(odd) {
+  background: rgba(34, 41, 47, 0.05);
+}
+
 @media (min-width: 0px) and (max-width: 567px) {
+  .MuiDialogContent-root .productInfo {
+    width: 100%;
+    min-width: 100%;
+  }
   .cus-tabel-data .MuiTablePagination-spacer {
     display: none;
   }
@@ -1337,6 +1536,7 @@ div#__next .register-stepper {
   body .fo-announcement-text {
     display: none;
   }
+
   .create-order-data {
     flex-direction: column;
   }
@@ -1354,6 +1554,12 @@ div#__next .register-stepper {
 }
 
 @media (min-width: 0px) and (max-width: 991px) {
+  .user-pofile .username {
+    display: none;
+  }
+  .InventoryRequest .hidden-btn {
+    display: none;
+  }
   body #__next .MuiTypography-root.display-4 {
     font-size: 32px;
   }
@@ -1442,6 +1648,9 @@ div#__next .register-stepper {
   .register-bloc-img {
     display: none;
   }
+  .user-pofile .username {
+    display: none;
+  }
 }
 
 @media (min-width: 1025px) and (max-width: 1200px) {
@@ -1474,7 +1683,7 @@ div#__next .register-stepper {
 
   .cus-tabel-data .MuiBox-root .MuiInputBase-root.MuiFilledInput-root {
     width: 100%;
-    min-width: 300px;
+    min-width: 410px;
   }
 
   .product-grid-sec .sidebar-left {

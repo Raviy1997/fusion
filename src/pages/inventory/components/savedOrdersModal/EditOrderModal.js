@@ -39,9 +39,9 @@ const EditOrderModal = ({ open, handleOpen, handleClose }) => {
                     </CustomCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography>Do you want to open this inventory Order to make changes?</Typography>
+                <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>Do you want to open this inventory Order to make changes?</Typography>
                 </DialogContent>
-                <DialogActions >
+                <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
                     <Button onClick={handleClose} variant='contained'
                     // sx={{ color: '#000', borderColor: '#000', '&:hover': { borderColor: '#000' } }}
                     >Yes</Button>

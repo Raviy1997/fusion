@@ -25,28 +25,33 @@ const ViewDetailsModal = ({ open, handleClose }) => {
     return (
         <div>
             <Dialog
+            className="lg-modal-popup"
                 open={open}
                 onClose={handleClose}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
             >
-                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: " #1f9d57", }}>
                     <Typography variant='h6' component='span' color="white">
                         Shipment #
                     </Typography>
-                    <CustomCloseButton aria-label='close' onClick={handleClose}>
+                    <CustomCloseButton className="cus-secondary-greenclose" aria-label='close' onClick={handleClose}>
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
                 <DialogContent sx={{ padding: 3 }}>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', flexWrap:'wrap',mb: 2 }}>
                         <Box>
                             <Typography variant="body2" sx={{ fontWeight: 'bold' }}>Order Number</Typography>
-                            <Typography>SP-186</Typography>
+                            <Typography sx={{ mt: 5}}>SP-186</Typography>
+                            <Typography variant="body2" sx={{ fontWeight: 'bold' }}>Tracking #</Typography>
+                            <Typography sx={{ color: '#f39c12', mb: 5 }}>Coming soon</Typography>
                         </Box>
                         <Box>
                             <Typography variant="body2" sx={{ fontWeight: 'bold' }}>Status</Typography>
-                            <Typography>Entered</Typography>
+                            <Typography sx={{mt: 5 }}>Entered</Typography>
+                            <Typography variant="body2" sx={{ fontWeight: 'bold' }}>Created Date</Typography>
+                            <Typography sx={{mb: 5 }}>03/06/2025</Typography>
                         </Box>
                         <Box>
                             <Typography variant="body2" sx={{ fontWeight: 'bold' }}>Ship To</Typography>
@@ -54,17 +59,6 @@ const ViewDetailsModal = ({ open, handleClose }) => {
                             <Typography>1800 N Highway 96</Typography>
                             <Typography>Lavaca, Arkansas 72941</Typography>
                             <Typography>UNITED STATES</Typography>
-                        </Box>
-                    </Box>
-
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                        <Box>
-                            <Typography variant="body2" sx={{ fontWeight: 'bold' }}>Tracking #</Typography>
-                            <Typography sx={{ color: '#f39c12', mt: 1 }}>Coming soon</Typography>
-                        </Box>
-                        <Box>
-                            <Typography variant="body2" sx={{ fontWeight: 'bold' }}>Created Date</Typography>
-                            <Typography>03/06/2025</Typography>
                         </Box>
                     </Box>
 

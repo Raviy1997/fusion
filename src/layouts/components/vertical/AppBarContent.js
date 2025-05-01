@@ -15,8 +15,11 @@ import ShortcutsDropdown from 'src/@core/layouts/components/shared-components/Sh
 
 // ** Hook Import
 import { useAuth } from 'src/hooks/authentication/useAuth'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Typography } from '@mui/material'
+import { useSpinner } from 'src/context/SpinnerContext'
+import { announcementAuth } from 'src/hooks/settings/announcement'
+import Link from 'next/link'
 
 const notifications = [
   {
@@ -120,6 +123,8 @@ const AppBarContent = props => {
 
   // ** Hook
   const auth = useAuth()
+  const announcement = announcementAuth()
+  const { setLoading } = useSpinner()
 
   const [isFullScreen, setIsFullScreen] = useState(false);
 
@@ -135,6 +140,13 @@ const AppBarContent = props => {
     }
   }
 
+  useEffect(() => {
+    announcement.fetchAnnouncement()
+  }, [])
+
+  const announcementData = announcement?.announcement
+
+
   return (
     <Box sx={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
       <Box className='actions-left' sx={{ mr: 2, display: 'flex', alignItems: 'center' }}>
@@ -149,10 +161,29 @@ const AppBarContent = props => {
             <IconButton>
               <Icon icon="mdi:bell-outline"></Icon>
             </IconButton>
-            Fusion National Sales Meeting in Phoenix, AZ!
+
+            <Link
+              href={announcementData?.title_link || '#'}
+              underline="none"
+              sx={{ color: 'inherit', textDecoration: 'none' }}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {announcementData?.title}
+            </Link>
+
           </Typography>
           <Typography className="fo-announcement-text-light" fontSize={'14px'} color='secondary'>
-            RSVP Today for Jan 27-28 or Feb 3-4
+            <Link
+              href={announcementData?.description_link || '#'}
+              underline="none"
+              sx={{ color: 'inherit', textDecoration: 'none' }}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {announcementData?.description}
+            </Link>
+
           </Typography>
         </Box>
       </Box>
@@ -174,7 +205,7 @@ const AppBarContent = props => {
           </>
         )}
       </Box>
-    </Box>
+    </Box >
   )
 }
 
