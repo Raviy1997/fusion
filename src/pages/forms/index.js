@@ -18,6 +18,7 @@ const index = () => {
     const formsData = forms()
     const { setLoading } = useSpinner()
     const [selectedCategory, setSelectedCategory] = useState(null)
+    const [embedForm, setEmbedForm] = useState(null)
 
 
     useEffect(() => {
@@ -30,7 +31,7 @@ const index = () => {
     }, [formsData.loading, setLoading]);
 
     const formsArray = formsData?.forms?.data?.typeformList || []
-
+    console.log(formsArray, "formsArray")
     const uniqueCategories = useMemo(() => {
         const map = new Map()
         formsArray.forEach(f => {
@@ -49,6 +50,26 @@ const index = () => {
     const isCategoryView = selectedCategory === null
 
 
+    useEffect(() => {
+        if (embedForm) {
+            const container = document.getElementById('embed-container')
+            if (!container) return
+
+            const scripts = container.getElementsByTagName('script')
+            for (let i = 0; i < scripts.length; i++) {
+                const oldScript = scripts[i]
+                const newScript = document.createElement('script')
+                if (oldScript.src) {
+                    newScript.src = oldScript.src
+                } else {
+                    newScript.text = oldScript.innerHTML
+                }
+                oldScript.parentNode.replaceChild(newScript, oldScript)
+            }
+        }
+    }, [embedForm])
+
+
     return (
         <>
             <Head>
@@ -64,65 +85,131 @@ const index = () => {
                     Forms <small>Form submissions and requests</small>
                 </Typography>
             </Box>
-            <div>
-                <Grid container spacing={6}>
-                    {!isCategoryView && (
+            <Box>
+
+                {!embedForm && (
+                    <Box>
+                        <Grid container spacing={6}>
+                            {!isCategoryView && (
+                                <Grid item xs={12}>
+                                    <Button
+                                        variant="outlined"
+                                        onClick={() => {
+                                            setSelectedCategory(null)
+                                            setEmbedForm(null)
+                                        }}
+                                    >
+                                        ← Back
+                                    </Button>
+                                </Grid>
+                            )}
+
+                            {(isCategoryView ? uniqueCategories : selectedForms).map((item, idx) => (
+                                <Grid item xs={6} sm={4} md={3} key={idx}>
+                                    <Card
+                                        sx={{
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            alignItems: 'center',
+                                            p: 2,
+                                            boxShadow: 3,
+                                        }}
+                                    >
+                                        <IconButton sx={{ color: '#f7a847', fontSize: 50 }}>
+                                            <Icon icon={isCategoryView ? 'mdi:folder-outline' : 'mdi:file-outline'} />
+                                        </IconButton>
+
+                                        <CardContent sx={{ textAlign: 'center', width: '100%' }}>
+                                            <Typography component="div" sx={{ fontSize: 15, textTransform: 'capitalize' }}>
+                                                {isCategoryView ? item.form_category_name : item.type_form_name}
+                                            </Typography>
+
+                                            <Divider sx={{ my: 7, width: '90%', mx: 'auto' }} />
+
+                                            {isCategoryView ? (
+                                                <Button
+                                                    variant="contained"
+                                                    sx={{ backgroundColor: '#f7a847' }}
+                                                    onClick={() => {
+                                                        setSelectedCategory(item.form_category_name)
+                                                        setEmbedForm(null)
+                                                    }}
+                                                >
+                                                    View
+                                                </Button>
+                                            ) : (
+                                                <Button
+                                                    variant="contained"
+                                                    sx={{ backgroundColor: '#f7a847' }}
+                                                    href={item.type_form_url || undefined}
+                                                    target={item.type_form_url ? '_blank' : undefined}
+                                                    onClick={e => {
+                                                        if (!item.type_form_url && item.type_form_embed_code) {
+                                                            e.preventDefault()
+                                                            setEmbedForm(item.type_form_embed_code)
+                                                        }
+                                                    }}
+                                                >
+                                                    {item.type_form_url
+                                                        ? 'Open'
+                                                        : item.type_form_embed_code
+                                                            ? 'Submit Form'
+                                                            : 'Unavailable'}
+                                                </Button>
+                                            )}
+                                        </CardContent>
+                                    </Card>
+                                </Grid>
+                            ))}
+                        </Grid>
+                    </Box>
+                )}
+
+                {embedForm && (
+                    <Grid container spacing={6}>
                         <Grid item xs={12}>
-                            <Button variant="outlined" onClick={() => setSelectedCategory(null)}>
+                            <Button variant="outlined" onClick={() => setEmbedForm(null)} sx={{ mb: 2 }}>
                                 ← Back
                             </Button>
                         </Grid>
-                    )}
 
-                    {(isCategoryView ? uniqueCategories : selectedForms).map((item, idx) => (
-                        <Grid item xs={6} sm={4} md={3} key={idx}>
-                            <Card sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', p: 2, boxShadow: 3 }}>
-                                <IconButton sx={{ color: '#f7a847', fontSize: 50 }}>
-                                    <Icon icon={isCategoryView ? 'mdi:folder-outline' : 'mdi:file-outline'} />
-                                </IconButton>
+                        <Grid item xs={12} >
+                            <Card
+                                sx={{
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    alignItems: 'center',
+                                    p: 2,
+                                    boxShadow: 3,
+                                }}
+                            >
 
-                                <CardContent sx={{ textAlign: 'center', width: '100%' }}>
-                                    <Typography variant="div" sx={{ fontSize: 15, textTransform: 'capitalize' }}>
-                                        {isCategoryView
-                                            ? item.form_category_name
-                                            : item.type_form_name
-                                        }
-                                    </Typography>
+                                <Box
+                                    sx={{
+                                        textAlign: 'center',
+                                        width: '100%',
+                                        height: '100%',
+                                        '& > div': {
+                                            width: '100%',
+                                            minHeight: '600px',
+                                            height: '100%',
+                                        },
+                                        '& iframe': {
+                                            width: '100%',
+                                            minHeight: '600px',
+                                            border: 'none',
+                                        },
+                                    }}
+                                    id="embed-container"
+                                    dangerouslySetInnerHTML={{ __html: embedForm }}
+                                />
 
-                                    <Divider sx={{ my: 7, width: '90%', mx: 'auto' }} />
 
-                                    {isCategoryView ? (
-                                        <Button
-                                            variant="contained"
-                                            sx={{ backgroundColor: '#f7a847' }}
-                                            onClick={() => setSelectedCategory(item.form_category_name)}
-                                        >
-                                            View
-                                        </Button>
-                                    ) : (
-                                        <Button
-                                            variant="contained"
-                                            sx={{ backgroundColor: '#f7a847' }}
-                                            href={item.type_form_url || undefined}
-                                            target={item.type_form_url ? '_blank' : undefined}
-                                            onClick={e => {
-                                                if (!item.type_form_url) {
-                                                    e.preventDefault()
-                                                    console.log('Would open embed:', item.type_form_embed_code)
-                                                }
-                                            }}
-                                        >
-                                            {item.type_form_url ? 'Open' : 'Embed'}
-                                        </Button>
-                                    )}
-                                </CardContent>
                             </Card>
-
-
                         </Grid>
-                    ))}
-                </Grid>
-            </div>
+                    </Grid>
+                )}
+            </Box >
         </>
     )
 }

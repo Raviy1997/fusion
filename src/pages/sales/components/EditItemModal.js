@@ -48,7 +48,7 @@ const EditItemModal = ({ open, handleClose }) => {
                     </CustomCloseButton>
                 </DialogTitle>
 
-                <DialogContent >
+                <DialogContent className='p-30' sx={{ width: '95%', my: '20px', mx: 'auto' }}>
 
                     <Grid container spacing={5} className="productInfoSec" sx={{ flexWrap: 'wrap' }}>
                         <Grid item className='productInfo'>

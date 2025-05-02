@@ -749,7 +749,7 @@ body .select-location {
 
 .unitPrice .MuiFilledInput-root input,
 .lot .MuiFilledInput-root input {
-  padding-left: 40px !important;
+  padding-left: 15px !important;
 }
 .product-info .product-image img {
   margin: 0 auto;
@@ -758,7 +758,7 @@ body .select-location {
   width: 50%;
 }
 .MuiDialogContent-root .product-image {
-  min-height: 250px;
+  min-height: 170px;
 }
 .productInfo .incremen-decrement-block {
   margin: 0;
@@ -776,13 +776,11 @@ body .productInfo .data-table {
   min-width: 100%;
 }
 
-.fus-search-sec .MuiFormControl-root .MuiInputBase-root {
-  background: #fff;
-}
-
 nav.MuiList-root.product-sidebar.sidebar-shop-list {
-  height: 450px;
+  height: 70vh;
+  padding-top: 0;
   overflow-x: overlay;
+  padding-right: 0;
 }
 /* width */
 .product-sidebar.sidebar-shop-list::-webkit-scrollbar {
@@ -803,10 +801,13 @@ nav.MuiList-root.product-sidebar.sidebar-shop-list {
 .product-sidebar.sidebar-shop-list::-webkit-scrollbar-thumb:hover {
   background: #aaa;
 }
-
+.product-grid-block .product-item .MuiCardContent-root .fus-product-title:hover {
+  color: #fdb615;
+}
 .product-sidebar.sidebar-shop-list:hover::-webkit-scrollbar-thumb {
   background: #d3d0d7;
 }
+
 /***************************************************************Account settings***********************************************************/
 
 /***************************************************************MuiDialog***********************************************************/
@@ -1082,6 +1083,7 @@ body .product-grid-sec .sidebar-shop-list li.MuiListItem-root {
   white-space: nowrap;
   text-overflow: ellipsis;
   opacity: 0.8;
+  cursor: pointer;
 }
 
 .fus-product-price {
@@ -1160,8 +1162,8 @@ body .increment-sign,
 body .decrement-sign,
 body .increment-sign:hover,
 body .decrement-sign:hover {
-  background: #fdb615;
-  color: #fff;
+  background: #fdb615 !important;
+  color: #fff !important;
   border-radius: 5px;
   font-size: 12px;
 }
@@ -1622,7 +1624,7 @@ div#__next .register-stepper {
   .product-grid-sec .sidebar-left {
     position: absolute;
     width: 230px;
-    top: 8px;
+    top: 25px;
   }
 
   .product-grid-sec .product-grid-block {
@@ -1642,6 +1644,9 @@ div#__next .register-stepper {
     display: flex;
     align-items: center;
   }
+  .product-grid-sec {
+    min-height: 80vh;
+  }
 }
 
 @media (min-width: 992px) and (max-width: 1024px) {
@@ -1660,6 +1665,12 @@ div#__next .register-stepper {
 }
 
 @media (min-width: 992px) and (max-width: 10000px) {
+  .product-grid-sec {
+    min-height: 80vh;
+  }
+  .layout-content-wrapper {
+    padding-left: 10px;
+  }
   div#__next .register-stepper {
     padding: 20px 0px 20px 20px;
   }
@@ -1689,7 +1700,7 @@ div#__next .register-stepper {
   .product-grid-sec .sidebar-left {
     position: absolute;
     width: 300px;
-    top: 8px;
+    top: 25px;
   }
 
   .product-grid-sec .product-grid-block {

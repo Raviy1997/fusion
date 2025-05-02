@@ -44,33 +44,33 @@ const DetailItemModal = ({ open, handleClose, productDetails }) => {
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
             >
-                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#1f9d57", }}>
-                    <Typography variant='h6' component='span' color="white">
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#F8F8F8", }}>
+                    <Typography variant='h6' component='span'>
                         Product Details
                     </Typography>
-                    <CustomCloseButton className="cus-secondary-greenclose" aria-label='close' onClick={handleClose}>
+                    <CustomCloseButton aria-label='close' onClick={handleClose}>
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
 
-                <DialogContent >
+                <DialogContent className='m-30' sx={{ width: '95%', my: '20px', mx: 'auto' }}>
 
-                    <Grid container spacing={5} className="productInfoSec" sx={{ flexWrap: 'wrap' }}>
-                        <Grid item className='productInfo'>
+                    <Grid container spacing={10} className="productInfoSec" sx={{ flexWrap: 'wrap' }}>
+                        <Grid item className='productInfo' xs={12} md={6} sm={6} lg={4}>
                             <Typography variant='h4' sx={{ color: '#fdb615', mb: 2 }}>{productDetails?.product?.description}  </Typography>
                             <Typography variant='h6' sx={{ opacity: 0.4, mb: 2 }}>{productDetails?.product?.num}</Typography>
                             <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: '#fdb615', mb: 2 }}>${Number(productDetails?.product?.best_price).toFixed(2)}</Typography>
 
-                            <Box className="product-image" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around', gap: 4, pt: 5, pb: 5 }}>
+                            <Box className="product-image" sx={{ border: '1px solid #FDB615', borderRadius: 1, mt: 3, display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around', gap: 4, px: 3, pb: 3 }}>
                                 <img src={
                                     productDetails?.product?.image
                                         ? `data:image/jpeg;base64,${productDetails?.product?.image}`
                                         : '/images/products/image-placeholder-icon.png'
-                                } alt="Product" width="100%" />
+                                } alt="Product" width="50%" />
                             </Box>
 
                         </Grid>
-                        <Grid item className='productInfo'>
+                        <Grid item className='productInfo' xs={12} md={6} sm={6} lg={8}>
 
                             <Typography variant='h4' sx={{ mb: 2 }}>UPC:{productDetails?.product?.upc}</Typography>
                             <Typography variant='h6' sx={{ mb: 7, color: '#28C76F' }}> Availability: {Object.keys(productDetails?.total || {}).length > 0 ? productDetails.total.avl_for_sale : 0}</Typography>
@@ -83,23 +83,23 @@ const DetailItemModal = ({ open, handleClose, productDetails }) => {
                                             Inventory Lookup
                                         </Typography>
 
-                                        <Table size="small" sx={{ border: '1px solid #ccc', mb: 2 }}>
+                                        <Table size="small" sx={{ borderTop: '1px solid #F8F8F8', mb: 2 }}>
                                             <TableHead>
                                                 <TableRow>
-                                                    <TableCell><strong>Group</strong></TableCell>
-                                                    <TableCell><strong>Avl for Sale</strong></TableCell>
+                                                    <TableCell sx={{ borderBottom: '1px solid #F8F8F8', px: 5, py: 2 }}><strong>Group</strong></TableCell>
+                                                    <TableCell sx={{ borderBottom: '1px solid #F8F8F8', px: 5, py: 2 }}><strong>Avl for Sale</strong></TableCell>
                                                 </TableRow>
                                             </TableHead>
                                             <TableBody>
                                                 {inventory?.map((item, index) => (
                                                     <TableRow key={index}>
-                                                        <TableCell>{item?.locationGroupName}</TableCell>
-                                                        <TableCell>{item?.avl_for_sale}</TableCell>
+                                                        <TableCell sx={{ fontSize: 12, fontWeight: 600, px: 5, py: 2, borderBottom: '1px solid #F8F8F8' }}>{item?.locationGroupName}</TableCell>
+                                                        <TableCell sx={{ fontSize: 12, px: 5, py: 2, borderBottom: '1px solid #F8F8F8' }}>{item?.avl_for_sale}</TableCell>
                                                     </TableRow>
                                                 ))}
                                                 <TableRow>
-                                                    <TableCell><strong>Total</strong></TableCell>
-                                                    <TableCell><strong>{productDetails?.total?.avl_for_sale}</strong></TableCell>
+                                                    <TableCell sx={{ fontSize: 12, fontWeight: 600, px: 5, py: 2, borderBottom: '1px solid #F8F8F8' }}>Total</TableCell>
+                                                    <TableCell sx={{ fontSize: 12, px: 5, py: 2, borderBottom: '1px solid #F8F8F8' }}>{productDetails?.total?.avl_for_sale}</TableCell>
                                                 </TableRow>
 
 
@@ -115,7 +115,7 @@ const DetailItemModal = ({ open, handleClose, productDetails }) => {
 
             </Dialog >
 
-        </div>
+        </div >
     )
 }
 

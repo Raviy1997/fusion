@@ -164,7 +164,11 @@ const index = () => {
         const isAlreadyAdded = addedProducts.some(p => parseInt(p.partId) === parseInt(partId));
 
         if (isAlreadyAdded) {
-            toast.error(`Duplicate Item Detected. <br /> Item already added into the cart`);
+            toast.error(
+                <>
+                    Duplicate Item Detected. <br /> Item already added into the cart.
+                </>
+            );
             return;
         }
 
@@ -246,8 +250,6 @@ const index = () => {
                                     border: '1px solid #d4d4d4',
                                     boxShadow: 3,
                                     zIndex: 10,
-                                    mt: 1,
-                                    borderRadius: 1,
                                 }}
                             >
                                 {filteredProducts.map((item, index) => (
@@ -284,7 +286,7 @@ const index = () => {
                 </Grid>
             </Grid >
 
-            <Box className="product-grid-sec" sx={{ flexGrow: 1, padding: 2 }}>
+            <Box className="product-grid-sec" sx={{ flexGrow: 1, mt: 4 }}>
                 <Grid container spacing={7} >
                     {/* Left Section - Category List */}
                     <Grid item xs={12} sm={12} md={12} lg={12}>

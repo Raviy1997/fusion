@@ -105,7 +105,7 @@ const AddItemModal = ({ open, handleClose, productDetails }) => {
                     </CustomCloseButton>
                 </DialogTitle>
 
-                <DialogContent >
+                <DialogContent className='p-30' sx={{ width: '95%', my: '20px', mx: 'auto' }}>
 
                     <Grid container spacing={5} className="productInfoSec" sx={{ flexWrap: 'wrap' }}>
                         <Grid item className='productInfo'>
@@ -113,7 +113,7 @@ const AddItemModal = ({ open, handleClose, productDetails }) => {
                             <Typography variant='h6' sx={{ opacity: 0.4, mb: 2 }}>{productDetails?.product?.num}</Typography>
                             <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: '#fdb615', mb: 2 }}>${Number(productDetails?.product?.best_price).toFixed(2)}</Typography>
 
-                            <Box className="product-image" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around', gap: 4, pt: 5, pb: 5 }}>
+                            <Box className="product-image" sx={{ width: '80%', display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around', gap: 4, pt: 5, pb: 5 }}>
                                 <img src={
                                     productDetails?.product?.image
                                         ? `data:image/jpeg;base64,${productDetails?.product?.image}`
@@ -160,7 +160,7 @@ const AddItemModal = ({ open, handleClose, productDetails }) => {
                                     }}
                                     InputProps={{
                                         startAdornment: (
-                                            <InputAdornment position="start" sx={{ alignSelf: 'flex-start', pt: '10px' }}>
+                                            <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
                                                 <Icon icon='mdi:currency-usd' fontSize={20} color="#673ab7" />
                                             </InputAdornment>
                                         ),
@@ -169,7 +169,6 @@ const AddItemModal = ({ open, handleClose, productDetails }) => {
                                     inputProps={{
                                         step: '0.01',
                                         min: '0',
-                                        style: { paddingLeft: '10px' }
                                     }}
                                 />
 
@@ -213,7 +212,7 @@ const AddItemModal = ({ open, handleClose, productDetails }) => {
                                     fullWidth
                                     InputProps={{
                                         startAdornment: (
-                                            <InputAdornment position="start" sx={{ alignSelf: 'flex-start', pt: '10px' }}>
+                                            <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
                                                 <Icon icon='mdi:truck' fontSize={20} color="#673ab7" />
                                             </InputAdornment>
                                         ),

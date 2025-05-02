@@ -54,7 +54,7 @@ const FooterContent = () => {
             Documentation
           </Typography> */}
 
-          <Typography className="everything-better" target='_blank' component={LinkStyled} href='https://pixinvent.ticksy.com'>
+          <Typography className="everything-better">
 
             Everything Better. <Icon icon='mdi:thumb-up-outline' color='#FDB615' fontSize={'21.14px'} />
           </Typography>

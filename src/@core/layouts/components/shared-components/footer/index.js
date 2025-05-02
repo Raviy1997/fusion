@@ -29,11 +29,11 @@ const Footer = props => {
           ...(layout === 'vertical'
             ? { px: [4, 6] }
             : {
-                backgroundColor: theme => theme.palette.background.paper,
-                ...(skin === 'bordered'
-                  ? { borderTop: theme => `1px solid ${theme.palette.divider}` }
-                  : { boxShadow: 16 })
-              })
+              backgroundColor: theme => theme.palette.background.paper,
+              ...(skin === 'bordered'
+                ? { borderTop: theme => `1px solid ${theme.palette.divider}` }
+                : { boxShadow: 16 })
+            })
         }),
         ...footerStyles
       }}
@@ -44,7 +44,7 @@ const Footer = props => {
           px: 6,
           width: '100%',
           py: theme => theme.spacing(footer === 'fixed' && skin === 'bordered' ? 2.875 : 3),
-          ...(contentWidth === 'boxed' && { '@media (min-width:1440px)': { maxWidth: 1440 } }),
+          ...(contentWidth === 'boxed' && { '@media (min-width:1440px)': { maxWidth: 10000 } }),
           ...(layout === 'vertical' && {
             borderTopLeftRadius: theme => theme.shape.borderRadius,
             borderTopRightRadius: theme => theme.shape.borderRadius,
@@ -53,8 +53,8 @@ const Footer = props => {
           ...(footer === 'fixed' && {
             ...(contentWidth === 'boxed' &&
               layout === 'vertical' && {
-                '@media (min-width:1440px)': { maxWidth: theme => `calc(1440px - ${theme.spacing(6)} * 2)` }
-              }),
+              '@media (min-width:1440px)': { maxWidth: theme => `calc(1440px - ${theme.spacing(6)} * 2)` }
+            }),
             ...(layout === 'vertical' && {
               ...(skin === 'bordered'
                 ? { border: theme => `1px solid ${theme.palette.divider}`, borderBottomWidth: 0 }
