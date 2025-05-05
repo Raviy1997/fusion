@@ -109,4 +109,10 @@ export default {
 
     // MY TEAM URLs
     getMyFacilities: '/myteam/myfacilities/',
+
+
+    // BILL FACILITY URLs
+    getBillFacility: '/bill-facility/',
+    getSalesWithoutPo: '/orders-without-po/',
+    deleteSalesOrderWithoutPo: '/orders-without-po/delete-order/'
 }

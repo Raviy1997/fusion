@@ -4,19 +4,7 @@ import toast from 'react-hot-toast';
 const CartContext = createContext();
 
 export const CartProvider = ({ children }) => {
-    // const [addedProducts, setAddedProducts] = useState([]);
 
-    // const handleAddToCartWithTracking = (productData) => {
-    //     const isAlreadyAdded = addedProducts.some(item => item.product_number === productData.product_number);
-
-    //     if (isAlreadyAdded) {
-    //         toast.error(`Duplicate Item Detected. <br /> Item already added into the cart`);
-    //         return false;
-    //     }
-
-    //     setAddedProducts(prev => [...prev, productData]);
-    //     return true;
-    // };
     const [addedProducts, setAddedProducts] = useState([]);
 
     useEffect(() => {
@@ -42,15 +30,26 @@ export const CartProvider = ({ children }) => {
         return true;
     };
 
-    const removeFromCart = (partId) => {
-        const updated = addedProducts.filter(item => item.partId !== partId);
-        setAddedProducts(updated);
-        toast.success("Item removed from Sales Order");
+    const removeFromCart = (partId, numOfItem) => {
+        if (numOfItem === 'one') {
+            const updated = addedProducts.filter(item => parseInt(item.partId) !== parseInt(partId));
+            setAddedProducts(updated);
+            localStorage.setItem('addedProducts', JSON.stringify(updated));
+        } else {
+            setAddedProducts([]);
+            localStorage.setItem('addedProducts', JSON.stringify([]));
+        }
+        // toast.success("Item removed from Sales Order");
     };
 
 
+    const values = {
+        addedProducts,
+        handleAddToCartWithTracking,
+        removeFromCart
+    }
     return (
-        <CartContext.Provider value={{ addedProducts, handleAddToCartWithTracking }}>
+        <CartContext.Provider value={values}>
             {children}
         </CartContext.Provider>
     );

@@ -40,7 +40,7 @@ const TrayMinderProvider = ({ children }) => {
             return response
         } catch (error) {
             console.error('Error fetching tray minders:', error)
-            toast.error('Failed to fetch tray minders')
+            toast.error(error?.response?.data?.message || 'Failed to fetch tray minders')
         } finally {
             setLoading(false)
         }

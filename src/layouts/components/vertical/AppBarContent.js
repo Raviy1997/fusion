@@ -18,7 +18,7 @@ import { useAuth } from 'src/hooks/authentication/useAuth'
 import { useEffect, useState } from 'react'
 import { Typography } from '@mui/material'
 import { useSpinner } from 'src/context/SpinnerContext'
-import { announcementAuth } from 'src/hooks/settings/announcement'
+import { useAnnouncementAuth } from 'src/hooks/settings/announcement'
 import Link from 'next/link'
 
 const notifications = [
@@ -123,7 +123,7 @@ const AppBarContent = props => {
 
   // ** Hook
   const auth = useAuth()
-  const announcement = announcementAuth()
+  const announcement = useAnnouncementAuth()
   const { setLoading } = useSpinner()
 
   const [isFullScreen, setIsFullScreen] = useState(false);

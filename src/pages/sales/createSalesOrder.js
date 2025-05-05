@@ -1,16 +1,24 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import {
     Box, Button, Card, CardContent, Divider, IconButton, InputAdornment,
     Dialog,
     DialogTitle,
     Grid,
     DialogContent,
-    DialogActions, TextField, Typography
+    DialogActions, TextField, Typography,
+    MenuItem
 } from '@mui/material'
 import { Icon } from '@iconify/react'
 import AddFacility from '../myteam/components/myFacilities/AddFacility'
 import CustomTextField from 'src/@core/components/mui/text-field'
 import { styled } from '@mui/material/styles'
+import { featuredProducts } from 'src/hooks/settings/featuredProducts'
+import { useBillFacility } from 'src/hooks/orders/salesOrders/salesOrder'
+import { useSpinner } from 'src/context/SpinnerContext'
+import { Controller, useForm } from 'react-hook-form'
+import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
+import AddItemModal from './components/AddItemModal'
+import { useCart } from 'src/context/CartContext'
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
@@ -29,7 +37,51 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
 }))
 const createSalesOrder = () => {
 
+    const productsArray = featuredProducts()
+    const billFacility = useBillFacility()
+    const { removeFromCart } = useCart();
+    const { setLoading } = useSpinner()
+
+
+
+    useEffect(() => {
+        billFacility.fetchBillFacilities()
+        billFacility.fetchSalesWithoutPo()
+    }, [])
+
+
+    const handleItemAdded = () => {
+        billFacility.fetchBillFacilities()
+    }
+
+    console.log(billFacility, "billFacility")
+
+    useEffect(() => {
+        const isLoading = billFacility.loading || productsArray.loading
+        setLoading(isLoading)
+    }, [billFacility.loading, productsArray.loading, setLoading])
+
+    console.log(billFacility.loading, productsArray.loading, "billFacility.loading, productsArray.loading")
+
+    // const productsList = billFacility?.billFacilities?.product_list || []
+    const searchProductList = billFacility?.billFacilities?.product_list || []
+    const customers = billFacility?.billFacilities?.customers || []
+    const salesRep = billFacility?.billFacilities?.sales_reps || []
+    const cartProducts = billFacility?.billFacilities?.products || []
+
+    console.log(cartProducts, "billFacility?.billFacilities")
+    // console.log(billFaproductsList, "billFacility")
+
+
     const [openAddFacilityModal, setopenAddFacilityModal] = useState(false)
+    const [filteredProducts, setFilteredProducts] = useState([])
+    const [searchTerm, setSearchTerm] = useState('');
+    const [selectedCustomer, setSelectedCustomer] = useState('')
+    const [productDetails, setProductDetails] = useState(null)
+
+
+
+
 
     const handleOpenAddFacilityModal = () => setopenAddFacilityModal(true)
 
@@ -40,7 +92,72 @@ const createSalesOrder = () => {
     const handleClickCloseEditItem = () => setOpenEditItem(false)
 
 
+    const [openAddItem, setOpenAddItem] = useState(false)
+    const handleClickOpenAddItem = () => setOpenAddItem(true)
+    const handleClickCloseAddItem = () => setOpenAddItem(false)
 
+
+    const handleSearchChange = (e) => {
+        const value = e.target.value;
+        setSearchTerm(value);
+
+        if (value.trim() === '') {
+            setFilteredProducts([]);
+            return;
+        }
+
+        const filtered = searchProductList.filter(item =>
+            item.toLowerCase().includes(value.toLowerCase())
+        );
+
+        setFilteredProducts(filtered);
+    };
+
+    const {
+        control: control,
+        handleSubmit: onSubmit,
+        setValue: setValue,
+        reset: reset,
+        getValues: getValues,
+        formState: { errors }
+    } = useForm({
+        // resolver: yupResolver(userInviteSchema),
+    });
+
+
+    useEffect(() => {
+        if (customers.length > 0 && !getValues('customer')) {
+            setValue('customer', customers[0])
+        }
+        if (salesRep.length > 0 && !getValues('salesRep')) {
+            setValue('salesRep', salesRep[0])
+        }
+    }, [customers, getValues, setValue])
+
+
+    const handleProductDetail = async (partNumber) => {
+        const res = await productsArray.fetchProductInformation(partNumber)
+        if (res.messageCode === 200) {
+            handleClickOpenAddItem()
+            setProductDetails(res?.data)
+        }
+    }
+
+    const total = cartProducts.reduce((sum, item) => {
+        return sum + parseFloat(item.total_price || "0");
+    }, 0);
+
+
+    const handleRemoveCartItem = async (productNumber, partId, numOfItem) => {
+        console.log(productNumber, partId)
+        const res = await productsArray.removeCartItem(productNumber, numOfItem)
+        if (res.messageCode === 200) {
+            billFacility.fetchBillFacilities()
+            removeFromCart(partId, numOfItem)
+        }
+    }
+
+    const disableButtons = cartProducts.length < 1
 
     return (
         <div>
@@ -54,9 +171,50 @@ const createSalesOrder = () => {
 
             <Box className="create-order-data">
                 <Grid container spacing={10}>
-                    <Grid item xs={12} sm={5} lg={5}>
-                        <Card sx={{ flex: 1, padding: 2 }}>
+                    <Grid item xs={12} sm={5} lg={5} >
+                        <Card sx={{ flex: 1, padding: 2, overflowX: 'visible' }}>
                             <CardContent>
+                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                                    <Typography variant='h4' sx={{ pb: 1 }}>
+                                        Sales Rep
+                                    </Typography>
+                                </Box>
+                                <Controller
+                                    name='salesRep'
+                                    control={control}
+                                    defaultValue={salesRep && salesRep[0] || null}
+                                    render={({ field }) => {
+                                        const handleChange = (_, newValue) => {
+                                            field.onChange(newValue)
+                                        }
+
+                                        const value = field.value || null
+                                        // const customers = [...(billFacility?.billFacilities?.customers || [])]
+                                        //     .sort((a, b) => a.Name.localeCompare(b.Name))
+
+                                        return (
+                                            <CustomAutocomplete
+                                                options={salesRep}
+                                                filterSelectedOptions={false}
+                                                sx={{ width: '100%', mb: 4 }}
+                                                getOptionLabel={(option) => option?.full_name || ''}
+                                                value={value}
+                                                onChange={handleChange}
+                                                isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                                                renderInput={(params) => (
+                                                    <CustomTextField
+                                                        {...params}
+                                                        label=''
+                                                    // error={!!errorsUserInvite.customer}
+                                                    // helperText={errorsUserInvite.customer?.message}
+                                                    />
+                                                )}
+                                            />
+                                        )
+                                    }}
+                                />
+
+
                                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap' }}>
                                     <Typography variant='h4' sx={{ pb: 1 }}>
                                         Select Facility
@@ -68,44 +226,104 @@ const createSalesOrder = () => {
                                         <Typography variant='div' sx={{ mb: 0 }}>Add Facility</Typography>
                                     </Box>
                                 </Box>
-                                <CustomTextField
-                                    select
-                                    fullWidth
-                                    id='select-multiple-default'
-                                    sx={{ mb: 5 }}
-                                >
-                                </CustomTextField>
+                                <Controller
+                                    name='customer'
+                                    control={control}
+                                    defaultValue={customers && customers?.[0] || null}
+                                    render={({ field }) => {
+                                        const handleChange = (_, newValue) => {
+                                            field.onChange(newValue)
+                                        }
 
-                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap' }}>
-                                    <Typography variant='h4' sx={{ pb: 1 }}>
-                                        Sales Rep
-                                    </Typography>
-                                </Box>
-                                <CustomTextField
-                                    select
-                                    fullWidth
-                                    id='select-multiple-default' sx={{ mb: 5 }}
-                                >
-                                </CustomTextField>
+                                        const value = field.value || null
+                                        // const customers = [...(billFacility?.billFacilities?.customers || [])]
+                                        //     .sort((a, b) => a.Name.localeCompare(b.Name))
+
+                                        return (
+                                            <CustomAutocomplete
+                                                options={customers}
+                                                filterSelectedOptions={false}
+                                                sx={{ width: '100%', mb: 4 }}
+                                                getOptionLabel={(option) => option?.Name || ''}
+                                                value={value}
+                                                onChange={handleChange}
+                                                isOptionEqualToValue={(option, value) => option?.Number === value?.Number}
+                                                renderInput={(params) => (
+                                                    <CustomTextField
+                                                        {...params}
+                                                        label=''
+                                                    // error={!!errorsUserInvite.customer}
+                                                    // helperText={errorsUserInvite.customer?.message}
+                                                    />
+                                                )}
+                                            />
+                                        )
+                                    }}
+                                />
 
                                 <Typography variant='h4' sx={{ pb: 1 }}>
                                     Search & Add Items
                                 </Typography>
-                                <Box className="fus-search-sec" sx={{ pb: 6 }}>
+                                <Box className="fus-search-sec" sx={{ position: 'relative' }}>
                                     <TextField
+                                        fullWidth
                                         className="fus-search-field"
                                         placeholder="Search by Part # or Description"
                                         variant="outlined"
+                                        value={searchTerm}
+                                        onChange={handleSearchChange}
                                         InputProps={{
                                             endAdornment: (
                                                 <InputAdornment position="end">
-                                                    <IconButton color='inherit'>
-                                                        <Icon icon="mdi:search"></Icon>
+                                                    <IconButton color="inherit">
+                                                        <Icon icon="mdi:search" />
                                                     </IconButton>
                                                 </InputAdornment>
                                             ),
                                         }}
                                     />
+
+                                    {filteredProducts.length > 0 && (
+                                        <Box
+                                            sx={{
+                                                position: 'absolute',
+                                                top: '100%',
+                                                left: 0,
+                                                width: '100%',
+                                                maxHeight: 420,
+                                                overflowY: 'auto',
+                                                backgroundColor: '#fff',
+                                                border: '1px solid #d4d4d4',
+                                                boxShadow: 3,
+                                                zIndex: 10,
+                                            }}
+                                        >
+                                            {filteredProducts.map((item, index) => (
+
+                                                <Box
+                                                    key={index}
+                                                    sx={{
+                                                        px: 3,
+                                                        py: 3,
+                                                        borderBottom: '1px solid #d4d4d4',
+                                                        cursor: 'pointer',
+                                                        '&:hover': {
+                                                            backgroundColor: '#e9e9e9',
+                                                        },
+                                                    }}
+                                                    onClick={() => {
+                                                        setSearchTerm(item);
+                                                        setFilteredProducts([]);
+
+                                                        const partNumber = item.split(' - ')[0]?.trim();
+
+                                                        handleProductDetail(partNumber)
+                                                    }}
+                                                >
+                                                    {item}
+                                                </Box>))}
+                                        </Box>
+                                    )}
                                 </Box>
                             </CardContent>
                         </Card>
@@ -130,37 +348,45 @@ const createSalesOrder = () => {
                                         minHeight: 50,
                                     }}
                                 >
-                                    <Typography variant="body1" sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: '16px' }}>
-                                        Items haven't been added yet!
-                                    </Typography>
+
+
 
                                     {/* product info */}
 
-                                    <Box className="product-info" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', gap: 4, p: 2, width: '100%' }}>
-                                        <Box className="product-image" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4, }}>
-                                            <IconButton sx={{ marginRight: 1 }}>
-                                                <Icon icon="mdi:cash"></Icon>
-                                            </IconButton>
-                                            <img src="https://picsum.photos/200/300" alt="Product" width="40" />
-                                        </Box>
-                                        <Box className="product-content">
-                                            <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>Extra Small PIP Implant (Sterile)  </Typography>
-                                            <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>HT-10-1120-S</Typography>
-                                            <Box className="priceQuantity" sx={{ display: 'flex', alignItems: 'center', gap: 5, mt: 3, opacity: 0.5 }}>
-                                                <Typography variant='div'>QTY : <b>1</b></Typography>
-                                                <Typography variant='div'>Price : <b>$2750.00</b></Typography>
+                                    {cartProducts.length > 0 ? cartProducts.map((product) =>
+                                        <Box className="product-info" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', gap: 4, p: 2, width: '100%' }}>
+                                            <Box className="product-image" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4, }}>
+                                                <IconButton sx={{ marginRight: 1 }}>
+                                                    <Icon icon="mdi:cash"></Icon>
+                                                </IconButton>
+                                                <img src={
+                                                    product?.image
+                                                        ? `data:image/jpeg;base64,${product?.image}`
+                                                        : '/images/products/image-placeholder-icon.png'
+                                                } alt="Product" width="100" height="100" />
+                                            </Box>
+                                            <Box className="product-content">
+                                                <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>{product?.product_name}  </Typography>
+                                                <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>{product?.product_number}</Typography>
+                                                <Box className="priceQuantity" sx={{ display: 'flex', alignItems: 'center', gap: 5, mt: 3, opacity: 0.5 }}>
+                                                    <Typography variant='div'>QTY : <b>{product?.qnt}</b></Typography>
+                                                    <Typography variant='div'>Price : <b>${Number(product?.total_price).toFixed(2)}</b></Typography>
+                                                </Box>
+                                            </Box>
+                                            <Box className="action" sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                                                <IconButton onClick={handleClickOpenEditItem} sx={{ background: '#FF8510', color: '#fff' }}>
+                                                    <Icon icon="mdi:square-edit-outline"></Icon>
+                                                </IconButton>
+                                                <IconButton sx={{ background: '#E42728', color: '#fff' }} onClick={() => handleRemoveCartItem(product?.product_number, product?.partId, 'one')}>
+                                                    <Icon icon="mdi:delete-outline"></Icon>
+                                                </IconButton>
                                             </Box>
                                         </Box>
-                                        <Box className="action" sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                                            <IconButton onClick={handleClickOpenEditItem} sx={{ background: '#FF8510', color: '#fff' }}>
-                                                <Icon icon="mdi:square-edit-outline"></Icon>
-                                            </IconButton>
-                                            <IconButton sx={{ background: '#E42728', color: '#fff' }}>
-                                                <Icon icon="mdi:delete-outline"></Icon>
-                                            </IconButton>
-                                        </Box>
-                                    </Box>
-
+                                    ) :
+                                        <Typography variant="body1" sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: '16px' }}>
+                                            Items haven't been added yet!
+                                        </Typography>
+                                    }
                                     {/* product info */}
 
 
@@ -174,16 +400,19 @@ const createSalesOrder = () => {
                                     </Typography>
 
                                     <Typography variant="h5" sx={{ color: 'text.primary', fontWeight: 'bold' }}>
-                                        $0.00
+                                        ${Number(total).toFixed(2)}
                                     </Typography>
 
                                 </Box>
 
                                 <Box className="full-width-btn" sx={{ display: 'flex', gap: 2, mt: 2, justifyContent: 'space-between' }}>
-                                    <Button variant="outlined" fullWidth startIcon={<Icon icon="mdi:backspace-outline" />} disabled>
+                                    <Button variant="outlined" fullWidth startIcon={<Icon icon="mdi:backspace-outline" />} disabled={disableButtons}
+                                        onClick={() => handleRemoveCartItem(null, null, 'all')}
+                                    >
                                         Clear Cart
                                     </Button>
-                                    <Button variant="contained" fullWidth color="warning" startIcon={<Icon icon="mdi:eye-outline" />} disabled>
+                                    <Button variant="contained" fullWidth color="warning" startIcon={<Icon icon="mdi:eye-outline" />} disabled={disableButtons}
+                                    >
                                         Review Sales Order
                                     </Button>
                                 </Box>
@@ -236,6 +465,7 @@ const createSalesOrder = () => {
             <AddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} />
 
 
+            <AddItemModal open={openAddItem} handleOpen={handleClickOpenAddItem} handleClose={handleClickCloseAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} />
 
 
 

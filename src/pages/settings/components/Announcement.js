@@ -12,7 +12,7 @@ import {
 } from '@mui/material'
 
 import CustomTextField from 'src/@core/components/mui/text-field'
-import { announcementAuth } from 'src/hooks/settings/announcement'
+import { useAnnouncementAuth } from 'src/hooks/settings/announcement'
 import * as yup from 'yup'
 import { useForm, Controller } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
@@ -27,7 +27,7 @@ const schema = yup.object().shape({
 })
 
 const Announcement = () => {
-    const announcement = announcementAuth()
+    const announcement = useAnnouncementAuth()
     const { setLoading } = useSpinner()
 
     const {

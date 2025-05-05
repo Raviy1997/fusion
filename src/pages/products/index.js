@@ -34,7 +34,7 @@ const index = () => {
 
     const productsArray = featuredProducts()
     const { setLoading } = useSpinner()
-    const { addedProducts, handleAddToCartWithTracking } = useCart();
+    const { addedProducts } = useCart();
 
     useEffect(() => {
         setLoading(productsArray.loading)

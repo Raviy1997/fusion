@@ -25,7 +25,7 @@ const defaultProvider = {
     fetchProductsByPartNumbers: () => Promise.resolve(),
     fetchProductInformation: () => Promise.resolve(),
     addToCartProduct: () => Promise.resolve(),
-    handleAddToCartWithTracking: () => Promise.resolve(),
+    removeCartItem: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -36,7 +36,7 @@ const FeaturedProductsProvider = ({ children }) => {
     const [products, setProducts] = useState(null)
     const [productsWithPartNumbers, setProductsWithPartNumbers] = useState(null)
     const [productInfo, setProductInfo] = useState(null)
-    const [loading, setLoading] = useState(true)
+    const [loading, setLoading] = useState(false)
     const [addedProducts, setAddedProducts] = useState([]);
 
 
@@ -53,9 +53,11 @@ const FeaturedProductsProvider = ({ children }) => {
             setFeaturedProducts(response.data)
         } catch (error) {
             console.error('Error fetching featured products:', error)
+        } finally {
+            setLoading(false)
         }
-        setLoading(false)
     }
+
 
     const saveFeaturedProducts = async (data) => {
         setLoading(true)
@@ -221,24 +223,42 @@ const FeaturedProductsProvider = ({ children }) => {
         }
     };
 
-    const handleAddToCartWithTracking = async (productData) => {
-        const isAlreadyAdded = addedProducts.some(item => item.partId === productData.partId);
+    const removeCartItem = async (productNumber, numOfItem) => {
+        setLoading(true)
+        try {
+            const formData = new URLSearchParams()
+            if (numOfItem === 'all') {
+                formData.append('cart_type', 'invoice')
+                formData.append('num_of_item', numOfItem)
+            }
+            else {
+                formData.append('cart_type', 'invoice')
+                formData.append('num_of_item', numOfItem)
+                formData.append('product_number', productNumber)
+            }
 
-        if (isAlreadyAdded) {
-            toast.info("Item already added to Sales Order");
-            return;
+            const response = await apiRequest({
+                url: settingsConfig.addToCartProduct,
+                method: 'DELETE',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+
+            toast.success('Cart cleared successfully')
+            setAddedProducts([])
+            return response
+        } catch (error) {
+            console.error('Error removing cart items:', error)
+            toast.error(error.response?.data?.message || 'Failed to clear cart')
+            throw error
+        } finally {
+            setLoading(false)
         }
 
-        // try {
-        //     const response = await addToCartProduct(productData);
-        //     if (response?.messageCode === 200) {
-        //         setAddedProducts(prev => [...prev, productData]);
-        //         toast.success("Item added to Sales Order");
-        //     }
-        // } catch (error) {
-        //     // Error is already handled inside addToCartProduct
-        // }
-    };
+    }
 
 
     const values = {
@@ -253,7 +273,7 @@ const FeaturedProductsProvider = ({ children }) => {
         fetchProductsByPartNumbers,
         fetchProductInformation,
         addToCartProduct,
-        handleAddToCartWithTracking,
+        removeCartItem,
         setLoading
     }
 

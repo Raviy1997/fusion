@@ -19,5 +19,27 @@ module.exports = {
     }
 
     return config
+  },
+
+  async rewrites() {
+    return [
+      {
+        source: '/sales/orders-without-po',
+        destination: '/sales/savedOrders',
+      },
+      {
+        source: '/sales/bill-facility',
+        destination: '/sales/createSalesOrder',
+      },
+      {
+        source: '/sales/override-requests',
+        destination: '/sales/overrideRequests',
+      },
+      {
+        source: '/sales/orders-with-po',
+        destination: '/sales/submittedOrders',
+      },
+
+    ]
   }
 }

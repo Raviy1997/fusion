@@ -1,5 +1,6 @@
 import { Icon } from '@iconify/react'
-import { Box, Button, Card, CardContent, 
+import {
+    Box, Button, Card, CardContent,
     Dialog,
     DialogTitle,
     DialogContent,
@@ -10,15 +11,18 @@ import { Box, Button, Card, CardContent,
     FormControl,
     FormLabel,
     FormControlLabel,
-    IconButton, Menu, MenuItem, Typography } from '@mui/material'
+    IconButton, Menu, MenuItem, Typography
+} from '@mui/material'
 import { useForm, Controller } from 'react-hook-form'
 import CustomTextField from 'src/@core/components/mui/text-field'
 import { TextareaAutosize as BaseTextareaAutosize } from '@mui/base/TextareaAutosize';
 import { DataGrid } from '@mui/x-data-grid'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { rows } from 'src/@fake-db/table/static-data'
 import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
 import { styled } from '@mui/material/styles'
+import { useSpinner } from 'src/context/SpinnerContext';
+import { useBillFacility } from 'src/hooks/orders/salesOrders/salesOrder';
 
 // const dataGridStyles = {
 //     '& .MuiDataGrid-columnHeaderTitle': {
@@ -27,8 +31,23 @@ import { styled } from '@mui/material/styles'
 // }
 
 const savedOrders = () => {
-    const [anchorEl, setAnchorEl] = useState(null)
+    const billFacility = useBillFacility()
+    const { setLoading } = useSpinner()
 
+
+
+    useEffect(() => {
+        billFacility.fetchSalesWithoutPo()
+    }, [])
+
+    console.log(billFacility?.salesWithoutPo?.orders, "billFacility")
+    const orders = billFacility?.salesWithoutPo?.orders || []
+
+    useEffect(() => {
+        setLoading(billFacility.loading)
+    }, [billFacility.loading])
+
+    const [anchorEl, setAnchorEl] = useState(null)
     const handleClick = event => {
         setAnchorEl(event.currentTarget)
     }
@@ -56,7 +75,7 @@ const savedOrders = () => {
 
     const columns = [
         {
-            flex: 0.275,
+            flex: 0.175,
             minWidth: 290,
             field: 'facility',
             headerName: 'Facility',
@@ -68,10 +87,7 @@ const savedOrders = () => {
                         {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.full_name}
-                            </Typography>
-                            <Typography noWrap variant='caption'>
-                                {row.email}
+                                {row.facility}
                             </Typography>
                         </Box>
                     </Box>
@@ -79,25 +95,24 @@ const savedOrders = () => {
             }
         },
         {
-            flex: 0.2,
+            flex: 0.1,
             minWidth: 120,
             headerName: 'Facility PO',
             field: 'facilityPO',
-            valueGetter: params => new Date(params.value),
             renderCell: params => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.start_date}
+                    {params.row.po_num}
                 </Typography>
             )
         },
         {
-            flex: 0.2,
+            flex: 0.19,
             minWidth: 110,
             field: 'salesPerson',
             headerName: 'SalesPerson',
             renderCell: params => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.salary}
+                    {params.row.salesman}
                 </Typography>
             )
         },
@@ -108,7 +123,7 @@ const savedOrders = () => {
             headerName: 'Total',
             renderCell: params => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.salary}
+                    {params.row.total}
                 </Typography>
             )
         },
@@ -119,7 +134,7 @@ const savedOrders = () => {
             headerName: 'Surgery Date',
             renderCell: params => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.salary}
+                    {params.row.surgery_date}
                 </Typography>
             )
         },
@@ -130,18 +145,18 @@ const savedOrders = () => {
             headerName: 'Doctor',
             renderCell: params => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.salary}
+                    {params.row.doctor}
                 </Typography>
             )
         },
         {
-            flex: 0.2,
+            flex: 0.35,
             minWidth: 210,
             field: 'patientInitialAndNumber',
             headerName: 'Patient Initial and Number',
             renderCell: params => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.salary}
+                    {params.row.patientInitials_Number}
                 </Typography>
             )
         },
@@ -153,50 +168,50 @@ const savedOrders = () => {
             sortable: false,
             renderCell: params => (
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-                   <Box className="sales-action">
-                    <Button className="left-btn" variant='contained'onClick={handleClickOpenSalesReview} >
-                        <Icon icon='mdi:plus-circle-outline' width={20} height={20} />
-                        Review
-                    </Button>
-                    <Button className="right-btn" variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={handleClick}>
-                        <Icon icon='mdi:chevron-down' width={20} height={20} />
-                    </Button>
-                </Box>
+                    <Box className="sales-action">
+                        <Button className="left-btn" variant='contained' onClick={handleClickOpenSalesReview} >
+                            <Icon icon='mdi:plus-circle-outline' width={20} height={20} />
+                            Review
+                        </Button>
+                        <Button className="right-btn" variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={handleClick}>
+                            <Icon icon='mdi:chevron-down' width={20} height={20} />
+                        </Button>
+                    </Box>
 
-                    <Menu id='simple-menu' anchorEl={anchorEl} onClose={handleClose} open={Boolean(anchorEl)}>
+                    <Menu id='simple-menu' anchorEl={anchorEl} onClose={handleClose} open={Boolean(anchorEl)} >
                         <MenuItem onClick={handleClickOpenPreviewOrder}>
-                        <ListItemIcon>
+                            <ListItemIcon>
                                 <Icon icon='mdi:eye-outline' fontSize={20} />
                             </ListItemIcon>
                             <ListItemText primary='Preview' />
-                           </MenuItem>
+                        </MenuItem>
                         <MenuItem >
-                       
-                        <ListItemIcon>
+
+                            <ListItemIcon>
                                 <Icon icon='mdi:file-pdf-box' fontSize={20} />
                             </ListItemIcon>
                             <a href="http://68.183.16.42:8765/media/w9/downloads__vijay_1.pdf" target="_blank">  <ListItemText primary='Pdf' />
                             </a>
-                           </MenuItem>
+                        </MenuItem>
 
                         <MenuItem onClick={handleClickOpenEmailModal}>
-                        <ListItemIcon>
+                            <ListItemIcon>
                                 <Icon icon='mdi:email-outline' fontSize={20} />
                             </ListItemIcon>
                             <ListItemText primary=' Email' />
-                           </MenuItem>
-                           <MenuItem onClick={handleClickOpenDuplicateOrder}>
-                        <ListItemIcon>
+                        </MenuItem>
+                        <MenuItem onClick={handleClickOpenDuplicateOrder}>
+                            <ListItemIcon>
                                 <Icon icon='mdi:content-copy' fontSize={20} />
                             </ListItemIcon>
                             <ListItemText primary=' Duplicate' />
-                           </MenuItem>
-                        <MenuItem onClick={handleClickOpenDeleteOrder}>
-                        <ListItemIcon>
+                        </MenuItem>
+                        <MenuItem onClick={() => handleClickOpenDeleteOrder(params.row.so_num)}>
+                            <ListItemIcon>
                                 <Icon icon='mdi:trash-can-outline' fontSize={20} />
                             </ListItemIcon>
                             <ListItemText primary=' Delete' />
-                            </MenuItem>
+                        </MenuItem>
                     </Menu>
 
                 </Box>
@@ -209,6 +224,7 @@ const savedOrders = () => {
     const [searchText, setSearchText] = useState('')
     const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
+    const [selectedSoNumber, setSelectedSoNumber] = useState(null)
 
 
     const [openDeleteOrderModal, setOpenDeleteOrderModal] = useState(false)
@@ -231,24 +247,37 @@ const savedOrders = () => {
     const [openSalesReview, setOpenSalesReview] = useState(false)
     const handleClickOpenSalesReview = () => setOpenSalesReview(true)
     const handleClickCloseSalesReview = () => setOpenSalesReview(false)
-     
+
     const [openDeleteOrder, setOpenDeleteOrder] = useState(false)
-    const handleClickOpenDeleteOrder = () => setOpenDeleteOrder(true)
+    const handleClickOpenDeleteOrder = soNumber => {
+        setSelectedSoNumber(soNumber)
+        setOpenDeleteOrder(true)
+    }
+
     const handleClickCloseDeleteOrder = () => setOpenDeleteOrder(false)
-     
+
     const [openDuplicateOrder, setOpenDuplicateOrder] = useState(false)
     const handleClickOpenDuplicateOrder = () => setOpenDuplicateOrder(true)
     const handleClickCloseDuplicateOrder = () => setOpenDuplicateOrder(false)
-     
+
     const [openPreviewOrder, setOpenPreviewOrder] = useState(false)
     const handleClickOpenPreviewOrder = () => setOpenPreviewOrder(true)
     const handleClickClosePreviewOrder = () => setOpenPreviewOrder(false)
-     
+
     const [openEmailModal, setOpenEmailModal] = useState(false)
     const handleClickOpenEmailModal = () => setOpenEmailModal(true)
     const handleClickCloseEmailModal = () => setOpenEmailModal(false)
-    
 
+
+    console.log(selectedSoNumber, "selectedSoNumber")
+    const handleDeleteSalesOrder = async () => {
+        const res = await billFacility.deleteSalesOrderWithoutPo(selectedSoNumber)
+        if (res.messageCode === 200) {
+            handleClickCloseDeleteOrder()
+            setSelectedSoNumber(null)
+            billFacility.fetchSalesWithoutPo()
+        }
+    }
     return (
         <div>
             <Card sx={{ padding: 0, width: 'auto' }}>
@@ -274,7 +303,8 @@ const savedOrders = () => {
                             paginationModel={paginationModel}
                             slots={{ toolbar: QuickSearchToolbar }}
                             onPaginationModelChange={setPaginationModel}
-                            rows={filteredData.length ? filteredData : data}
+                            rows={filteredData.length ? filteredData : orders}
+                            getRowId={row => row?.so_num}
                             slotProps={{
                                 baseButton: {
                                     variant: 'outlined'
@@ -292,15 +322,15 @@ const savedOrders = () => {
             </Card>
 
 
-<Dialog
-open={openSalesReview}
-onClose={handleClickCloseSalesReview}
-aria-labelledby='customized-dialog-title'
-sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
->
-<DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#1F9D57" }}>
+            <Dialog
+                open={openSalesReview}
+                onClose={handleClickCloseSalesReview}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#1F9D57" }}>
                     <Typography variant='h6' component='span' color="white">
-                    Add PO Number
+                        Add PO Number
                     </Typography>
                     <CustomCloseButton className="cus-secondary-greenclose" aria-label='close' onClick={handleClickCloseSalesReview}>
                         <Icon icon='tabler:x' fontSize='1.25rem' />
@@ -311,132 +341,132 @@ sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
                     </Typography>
                 </DialogContent>
 
-                <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5}}>
-        <Button onClick={handleClickCloseSalesReview} variant='outlined'>No</Button>
-        <Button variant='contained' color='warning' type='submit'>Yes</Button>
-    </DialogActions >
-</Dialog >
+                <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
+                    <Button onClick={handleClickCloseSalesReview} variant='outlined'>No</Button>
+                    <Button variant='contained' color='warning' type='submit'>Yes</Button>
+                </DialogActions >
+            </Dialog >
 
 
 
-<Dialog
-className="lg-modal-popup"
-open={openPreviewOrder}
-onClose={handleClickClosePreviewOrder}
-aria-labelledby='customized-dialog-title'
-sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
->
-<DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#fdb615" }}>
+            <Dialog
+                className="lg-modal-popup"
+                open={openPreviewOrder}
+                onClose={handleClickClosePreviewOrder}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#fdb615" }}>
                     <Typography variant='h6' component='span' color="white">
-                    Preview Order
+                        Preview Order
                     </Typography>
-                    <CustomCloseButton  aria-label='close' onClick={handleClickClosePreviewOrder}>
+                    <CustomCloseButton aria-label='close' onClick={handleClickClosePreviewOrder}>
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
                 <DialogContent >
-                  <Box className="pdfSec"> 
-                <table>
-                        <tbody>
+                    <Box className="pdfSec">
+                        <table>
+                            <tbody>
                                 <tr>
-                                    <td> 
-                                        <table className="innerTable"> 
+                                    <td>
+                                        <table className="innerTable">
                                             <thead></thead>
-                                            <tbody> 
+                                            <tbody>
                                                 <tr>
-                                                <td>
-                                                 <div className="logo"><img src="https://myaccount.fusionorthopedics.com/static/assets/images/Fusion_Color.png" /></div>
-                                                </td>
+                                                    <td>
+                                                        <div className="logo"><img src="https://myaccount.fusionorthopedics.com/static/assets/images/Fusion_Color.png" /></div>
+                                                    </td>
                                                     <td>
                                                         <h1 className='textCenter'>Sales Order</h1></td>
-                                                <td >
-                                                <p className='address'>Fusion Orthopedics USA <br/>
+                                                    <td >
+                                                        <p className='address'>Fusion Orthopedics USA <br />
                                                             6859 E. Rembradt Ave. #122
-                                                            Mesa, AZ 85212 <br/>
+                                                            Mesa, AZ 85212 <br />
                                                             Fax: 1(800)403-6876</p>
-                                                </td>
+                                                    </td>
                                                 </tr>
                                             </tbody>
                                         </table>
                                         <table className="tableContent">
-                                            <tbody> 
+                                            <tbody>
                                                 <tr>
-                                            <td colspan="3" className='alignTop'><p><b>Patient Number and Initials : </b> 46654</p> </td>
-                                            <td colspan="3">
-                                            <p><b>PO Number : </b>POT7-042025</p>
-                                            <p><b>Doctor : </b>MARK JONES</p>
-                                            <p><b>Surgery Date : </b>04/25/2025</p>
-                                            </td>
+                                                    <td colspan="3" className='alignTop'><p><b>Patient Number and Initials : </b> 46654</p> </td>
+                                                    <td colspan="3">
+                                                        <p><b>PO Number : </b>POT7-042025</p>
+                                                        <p><b>Doctor : </b>MARK JONES</p>
+                                                        <p><b>Surgery Date : </b>04/25/2025</p>
+                                                    </td>
                                                 </tr>
                                                 <tr>
-                                            <td colspan="3"><p><b>Distributor : </b> (AR) B1 Soultions</p> </td>
-                                            <td  colspan="3"><p><b>Tray SN : </b>TW-18</p> </td>
+                                                    <td colspan="3"><p><b>Distributor : </b> (AR) B1 Soultions</p> </td>
+                                                    <td colspan="3"><p><b>Tray SN : </b>TW-18</p> </td>
                                                 </tr>
                                                 <tr>
-                                           
-                                            <td  colspan="3"><p><b>Facility Name : </b>Test 215 Surgery Center</p> </td>
-                                            <td colspan="3"><p><b>Rep. Name : </b> Vijay Kumar Gond</p> </td>
+
+                                                    <td colspan="3"><p><b>Facility Name : </b>Test 215 Surgery Center</p> </td>
+                                                    <td colspan="3"><p><b>Rep. Name : </b> Vijay Kumar Gond</p> </td>
                                                 </tr>
                                                 <tr>
-                                            
-                                            <td colspan="3"><p><b>Facility Phone : </b>8521479632</p> </td>
-                                            <td colspan="3" ><p><b>Rep. Phone : </b> (800) 774-705</p> </td>
+
+                                                    <td colspan="3"><p><b>Facility Phone : </b>8521479632</p> </td>
+                                                    <td colspan="3" ><p><b>Rep. Phone : </b> (800) 774-705</p> </td>
                                                 </tr>
                                                 <tr>
-                                            <td colspan="3"><p><b>Facility Email : </b>vijayg@ghrix.com</p> </td>
-                                            <td colspan="3"><p><b>Rep. Email  : </b>  vijayg@ghrix.com</p> </td>
+                                                    <td colspan="3"><p><b>Facility Email : </b>vijayg@ghrix.com</p> </td>
+                                                    <td colspan="3"><p><b>Rep. Email  : </b>  vijayg@ghrix.com</p> </td>
 
                                                 </tr>
                                                 <tr>
-                                        
-                                            <td colspan="3"><p><b>Facility Bill To Address : </b><br/>
-                                                Test 215 Surgery Center<br/>
-                                                6120 S. Fort Apache Rd. #200 Las<br/>
-                                                Vegas Nevada 89148<br/>
-                                                UNITED STATES
-                                              </p> </td>
-                                              <td colspan="3" className='alignTop'><p><b>External Note  : </b>  Test</p> </td>
+
+                                                    <td colspan="3"><p><b>Facility Bill To Address : </b><br />
+                                                        Test 215 Surgery Center<br />
+                                                        6120 S. Fort Apache Rd. #200 Las<br />
+                                                        Vegas Nevada 89148<br />
+                                                        UNITED STATES
+                                                    </p> </td>
+                                                    <td colspan="3" className='alignTop'><p><b>External Note  : </b>  Test</p> </td>
                                                 </tr>
                                                 <tr>
-                                                <th className='border textCenter'><p><b>Part Number</b></p></th>
-                                                <th className='border textCenter'><p><b>GTIN Number</b></p></th>
-                                                <th className='border textCenter'><p><b>Product <br/>Description</b></p></th>
-                                                <th className='border textCenter'><p><b>Price</b></p></th>
-                                                <th className='border textCenter'><p><b>QTY</b></p></th>
-                                                <th className='border textCenter'><p><b>Extension</b></p></th>
+                                                    <th className='border textCenter'><p><b>Part Number</b></p></th>
+                                                    <th className='border textCenter'><p><b>GTIN Number</b></p></th>
+                                                    <th className='border textCenter'><p><b>Product <br />Description</b></p></th>
+                                                    <th className='border textCenter'><p><b>Price</b></p></th>
+                                                    <th className='border textCenter'><p><b>QTY</b></p></th>
+                                                    <th className='border textCenter'><p><b>Extension</b></p></th>
                                                 </tr>
                                                 <tr>
-                                                <td className='border textCenter'><p>HT-10-1120-S</p></td>
-                                                <td className='border textCenter'><p>852164007773</p></td>
-                                                <td className='border textCenter'><p>Extra Small PIP <br/>Implant (Sterile)</p></td>
-                                                <td className='border textCenter'><p>$2750.00</p></td>
-                                                <td className='border textCenter'><p>1</p></td>
-                                                <td className='border textCenter'><p>$2750.00</p></td>
+                                                    <td className='border textCenter'><p>HT-10-1120-S</p></td>
+                                                    <td className='border textCenter'><p>852164007773</p></td>
+                                                    <td className='border textCenter'><p>Extra Small PIP <br />Implant (Sterile)</p></td>
+                                                    <td className='border textCenter'><p>$2750.00</p></td>
+                                                    <td className='border textCenter'><p>1</p></td>
+                                                    <td className='border textCenter'><p>$2750.00</p></td>
                                                 </tr>
                                                 <tr>
-                                                <td className='border textCenter'><p>CD-LL-1020</p></td> 
-                                                <td className='border textCenter'><p>840124501720</p></td>
-                                                <td className='border textCenter'><p>LapiLock <br/>Fenistration <br/>Drill 2.0mm</p></td>
-                                                <td className='border textCenter'><p>$595.00</p></td>
-                                                <td className='border textCenter'><p>1</p></td>
-                                                <td className='border textCenter'><p>$595.00</p></td>
+                                                    <td className='border textCenter'><p>CD-LL-1020</p></td>
+                                                    <td className='border textCenter'><p>840124501720</p></td>
+                                                    <td className='border textCenter'><p>LapiLock <br />Fenistration <br />Drill 2.0mm</p></td>
+                                                    <td className='border textCenter'><p>$595.00</p></td>
+                                                    <td className='border textCenter'><p>1</p></td>
+                                                    <td className='border textCenter'><p>$595.00</p></td>
                                                 </tr>
                                                 <tr>
-                                                <td className='border textLeft' colspan="4"><p>Standard Day Air or Applicable Fees for 2nd day and Overnight may apply.</p></td>
-                                                <td className='border textCenter'><p>Shipping /Handling</p></td>
-                                                <td className='border textCenter'><p>$0</p></td>
+                                                    <td className='border textLeft' colspan="4"><p>Standard Day Air or Applicable Fees for 2nd day and Overnight may apply.</p></td>
+                                                    <td className='border textCenter'><p>Shipping /Handling</p></td>
+                                                    <td className='border textCenter'><p>$0</p></td>
                                                 </tr>
                                                 <tr>
-                                                <td className='border textCenter' colspan="4"></td>
-                                                <td className='border textCenter'><p><b>Total</b></p></td>
-                                                <td className='border textCenter'><p><b>$3345.0</b></p></td>
+                                                    <td className='border textCenter' colspan="4"></td>
+                                                    <td className='border textCenter'><p><b>Total</b></p></td>
+                                                    <td className='border textCenter'><p><b>$3345.0</b></p></td>
                                                 </tr>
                                                 <tr>
-                                                <td className='border' colspan="3"><p>Customer Signature:</p>
-                                                <p className='signature'></p>
-                                                <p> Signed on 04-24-2025</p>
-                                                </td>
-                                                <td className='border' colspan="3"><p>SEND PO: ORDERS@FUSIONORTHOPEDICS.COM</p></td>
+                                                    <td className='border' colspan="3"><p>Customer Signature:</p>
+                                                        <p className='signature'></p>
+                                                        <p> Signed on 04-24-2025</p>
+                                                    </td>
+                                                    <td className='border' colspan="3"><p>SEND PO: ORDERS@FUSIONORTHOPEDICS.COM</p></td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -444,24 +474,24 @@ sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
                                 </tr>
                             </tbody>
                         </table>
-                        </Box> 
+                    </Box>
                 </DialogContent>
-</Dialog >
+            </Dialog >
 
 
 
-<Dialog
-open={openDuplicateOrder}
-onClose={handleClickCloseDuplicateOrder}
-aria-labelledby='customized-dialog-title'
-sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
->
-<DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#1f9d57" }}>
+            <Dialog
+                open={openDuplicateOrder}
+                onClose={handleClickCloseDuplicateOrder}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#1f9d57" }}>
                     <Typography variant='h6' component='span' color="white">
-                    Duplicate Order
+                        Duplicate Order
                     </Typography>
                     <CustomCloseButton className="cus-secondary-greenclose" aria-label='close' onClick={handleClickCloseDuplicateOrder}>
-                        <Icon icon='tabler:x' fontSize='1.25rem' /> 
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
                 <DialogContent >
@@ -471,89 +501,89 @@ sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
                 </DialogContent>
 
                 <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
-        <Button onClick={handleClickCloseDuplicateOrder} variant='outlined'>No</Button>
-        <Button variant='contained' color='warning' type='submit'>Yes</Button>
-    </DialogActions >
-</Dialog >
+                    <Button onClick={handleClickCloseDuplicateOrder} variant='outlined'>No</Button>
+                    <Button variant='contained' color='warning' type='submit'>Yes</Button>
+                </DialogActions >
+            </Dialog >
 
 
-<Dialog
-open={openEmailModal}
-onClose={handleClickCloseEmailModal}
-aria-labelledby='customized-dialog-title'
-sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
->
-<DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#fdb615" }}>
+            <Dialog
+                open={openEmailModal}
+                onClose={handleClickCloseEmailModal}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#fdb615" }}>
                     <Typography variant='h6' component='span' color="white">
-                    Email Order
+                        Email Order
                     </Typography>
-                    <CustomCloseButton  aria-label='close' onClick={handleClickCloseEmailModal}>
+                    <CustomCloseButton aria-label='close' onClick={handleClickCloseEmailModal}>
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
-       
+
                 <DialogContent >
-                <Typography  variant='h4' component='span' >Test 215 Surgery Center - 04/25/2025</Typography>
-                <CustomTextField
-                                fullWidth
-                                label="To"
-                                sx={{ mb: 6, mt:4 }}
-                            >
-                            </CustomTextField>
-                            <CustomTextField
-                                fullWidth
-                                label="CC"
-                                sx={{ mb: 6 }}
-                            >
-                            </CustomTextField>
-                            <CustomTextField
-                                fullWidth
-                                label="Subject"
-                                sx={{ mb: 6 }}
-                            >
-                            </CustomTextField>
+                    <Typography variant='h4' component='span' >Test 215 Surgery Center - 04/25/2025</Typography>
+                    <CustomTextField
+                        fullWidth
+                        label="To"
+                        sx={{ mb: 6, mt: 4 }}
+                    >
+                    </CustomTextField>
+                    <CustomTextField
+                        fullWidth
+                        label="CC"
+                        sx={{ mb: 6 }}
+                    >
+                    </CustomTextField>
+                    <CustomTextField
+                        fullWidth
+                        label="Subject"
+                        sx={{ mb: 6 }}
+                    >
+                    </CustomTextField>
 
-                                             <CustomTextField
-                                                    fullWidth
-                                                     label="Message Body"
-                                                    multiline
-                                                    rows={4}
-                                                    sx={{ mb: 6 }}
-                                                   
-                                                />
-                                           
+                    <CustomTextField
+                        fullWidth
+                        label="Message Body"
+                        multiline
+                        rows={4}
+                        sx={{ mb: 6 }}
 
-                                    <FormLabel component="legend">Attached File </FormLabel>
-                                        <Box sx={{display:'flex',alignItems:'center', fontSize:'16px',mb:4}}>
-                                        <Icon icon='mdi:file-pdf-box' fontSize='30px' /> sales_order_report_468.pdf </Box>
-                                            <TextField
-                                                type="file"
-                                                fullWidth
-                                                className="custom-file-label"
-                                                variant="outlined"
-                                                sx={{ mb: 2 }}
-                                            />
-                                      
+                    />
 
-            
+
+                    <FormLabel component="legend">Attached File </FormLabel>
+                    <Box sx={{ display: 'flex', alignItems: 'center', fontSize: '16px', mb: 4 }}>
+                        <Icon icon='mdi:file-pdf-box' fontSize='30px' /> sales_order_report_468.pdf </Box>
+                    <TextField
+                        type="file"
+                        fullWidth
+                        className="custom-file-label"
+                        variant="outlined"
+                        sx={{ mb: 2 }}
+                    />
+
+
+
 
                 </DialogContent>
-                <DialogActions  sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
-        <Button onClick={handleClickCloseEmailModal} variant='outlined'>Cancel</Button>
-        <Button variant='contained' color='warning' >Send</Button>
-    </DialogActions >
+                <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
+                    <Button onClick={handleClickCloseEmailModal} variant='outlined'>Cancel</Button>
+                    <Button variant='contained' color='warning' >Send</Button>
+                </DialogActions >
 
-</Dialog >
+            </Dialog >
 
-<Dialog
-open={openDeleteOrder}
-onClose={handleClickCloseDeleteOrder}
-aria-labelledby='customized-dialog-title'
-sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
->
-<DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#EA5455" }}>
+            <Dialog
+                open={openDeleteOrder}
+                onClose={handleClickCloseDeleteOrder}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#EA5455" }}>
                     <Typography variant='h6' component='span' color="white">
-                    Delete Order
+                        Delete Order
                     </Typography>
                     <CustomCloseButton className="cus-secondary-redclose" aria-label='close' onClick={handleClickCloseDeleteOrder}>
                         <Icon icon='tabler:x' fontSize='1.25rem' />
@@ -565,10 +595,10 @@ sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
                 </DialogContent>
 
                 <DialogActions className="cus-secondary-redbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
-        <Button onClick={handleClickCloseDeleteOrder} variant='outlined'>No</Button>
-        <Button variant='contained' color='warning' type='submit'>Yes</Button>
-    </DialogActions >
-</Dialog >
+                    <Button onClick={handleClickCloseDeleteOrder} variant='outlined'>No</Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={handleDeleteSalesOrder}>Yes</Button>
+                </DialogActions >
+            </Dialog >
 
         </div>
     )

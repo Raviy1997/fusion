@@ -30,10 +30,10 @@ const menuPath = {
   Products: [{ name: 'Products', path: '/products/' }],
   TrayMinder: [{ name: 'TrayMinder', path: '/trayMinder/' }],
   'Sales Orders': [
-    { name: 'Saved Orders', path: '/sales/savedOrders/' },
-    { name: 'Submitted Orders', path: '/sales/submittedOrders/' },
-    { name: 'Create New Order', path: '/sales/createSalesOrder/' },
-    { name: "Override Requests", path: "/sales/overrideRequests/" }
+    { name: "Saved Orders", path: "/sales/orders-without-po/" },
+    { name: 'Submitted Orders', path: '/sales/orders-with-po/' },
+    { name: 'Create New Order', path: '/sales/bill-facility/' },
+    { name: "Override Requests", path: "/sales/override-requests/" }
   ],
   'Inventory Orders': [
     { name: 'Saved Orders', path: '/inventory/savedOrders/' },
