@@ -19,6 +19,9 @@ import { Controller, useForm } from 'react-hook-form'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 import AddItemModal from './components/AddItemModal'
 import { useCart } from 'src/context/CartContext'
+import toast from 'react-hot-toast'
+import { useRouter } from 'next/router'
+
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
@@ -35,6 +38,19 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
         backgroundColor: '#FFF'
     }
 }))
+
+const ITEM_HEIGHT = 48
+const ITEM_PADDING_TOP = 8
+
+const MenuProps = {
+    PaperProps: {
+        style: {
+            width: 250,
+            maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP
+        }
+    }
+}
+
 const createSalesOrder = () => {
 
     const productsArray = featuredProducts()
@@ -42,6 +58,7 @@ const createSalesOrder = () => {
     const { removeFromCart } = useCart();
     const { setLoading } = useSpinner()
 
+    const router = useRouter()
 
 
     useEffect(() => {
@@ -54,38 +71,94 @@ const createSalesOrder = () => {
         billFacility.fetchBillFacilities()
     }
 
-    console.log(billFacility, "billFacility")
 
     useEffect(() => {
         const isLoading = billFacility.loading || productsArray.loading
         setLoading(isLoading)
     }, [billFacility.loading, productsArray.loading, setLoading])
 
-    console.log(billFacility.loading, productsArray.loading, "billFacility.loading, productsArray.loading")
 
     // const productsList = billFacility?.billFacilities?.product_list || []
     const searchProductList = billFacility?.billFacilities?.product_list || []
     const customers = billFacility?.billFacilities?.customers || []
     const salesRep = billFacility?.billFacilities?.sales_reps || []
     const cartProducts = billFacility?.billFacilities?.products || []
-
-    console.log(cartProducts, "billFacility?.billFacilities")
-    // console.log(billFaproductsList, "billFacility")
+    const productBestPrice = billFacility?.productBestPrice?.data?.best_prices || []
 
 
     const [openAddFacilityModal, setopenAddFacilityModal] = useState(false)
     const [filteredProducts, setFilteredProducts] = useState([])
     const [searchTerm, setSearchTerm] = useState('');
-    const [selectedCustomer, setSelectedCustomer] = useState('')
     const [productDetails, setProductDetails] = useState(null)
+    const [disabled, setDisabled] = useState(false)
+    const [hideFields, setHideFields] = useState(false)
+
+    const [selectedFacility, setSelectedFacility] = useState("")
+    const [selectedSalesRep, setSelectedSalesRep] = useState(null)
+
+    useEffect(() => {
+        if (salesRep && salesRep.length > 0) {
+            setSelectedSalesRep(salesRep[0])
+        }
+    }, [salesRep])
+
+    const updatedCartProducts = cartProducts.map((cartProduct) => {
+        const matchedBestPrice = productBestPrice.find(
+            (priceItem) => priceItem.product_number === cartProduct.product_number
+        );
+
+        if (
+            matchedBestPrice &&
+            parseFloat(cartProduct.unit_price) !== parseFloat(matchedBestPrice.price)
+        ) {
+            const updatedUnitPrice = parseFloat(matchedBestPrice.price);
+            const quantity = parseInt(cartProduct.qnt);
+            const updatedTotalPrice = updatedUnitPrice * quantity;
+
+            return {
+                ...cartProduct,
+                unit_price: updatedUnitPrice.toFixed(2),
+                total_price: updatedTotalPrice.toFixed(2),
+            };
+        }
+
+        return cartProduct;
+    });
+
+
+    useEffect(() => {
+        if (cartProducts.length > 0) {
+            setSearchTerm('');
+        }
+    }, [cartProducts]);
+
+
+    useEffect(() => {
+        if (!selectedFacility) return;
+
+        const selectedCustomer = customers.find(
+            (customer) => customer.Number === selectedFacility
+        );
+
+        const productNumbers = cartProducts.map(product => product.product_number);
+
+        const payload = {
+            customerName: selectedCustomer?.Name,
+            productNumbers
+        };
+
+        billFacility.fetchProductBestPrice(payload);
+    }, [selectedFacility]);
 
 
 
 
+    // const handleOpenAddFacilityModal = () => setopenAddFacilityModal(true)
 
-    const handleOpenAddFacilityModal = () => setopenAddFacilityModal(true)
-
-    const handleCloseAddFacilityModal = () => setopenAddFacilityModal(false)
+    const handleCloseAddFacilityModal = () => {
+        setopenAddFacilityModal(false)
+        setHideFields(false)
+    }
 
     const [openEditItem, setOpenEditItem] = useState(false)
     const handleClickOpenEditItem = () => setOpenEditItem(true)
@@ -113,6 +186,11 @@ const createSalesOrder = () => {
         setFilteredProducts(filtered);
     };
 
+    const handleOpenAddFacilityModal = (hideFieldsFlag = false) => {
+        setHideFields(hideFieldsFlag);
+        setopenAddFacilityModal(true);
+    };
+
     const {
         control: control,
         handleSubmit: onSubmit,
@@ -136,25 +214,69 @@ const createSalesOrder = () => {
 
 
     const handleProductDetail = async (partNumber) => {
-        const res = await productsArray.fetchProductInformation(partNumber)
-        if (res.messageCode === 200) {
-            handleClickOpenAddItem()
-            setProductDetails(res?.data)
-        }
-    }
 
-    const total = cartProducts.reduce((sum, item) => {
+        const selectedCustomer = selectedFacility
+            ? customers.find((customer) => customer.Number === selectedFacility)
+            : null;
+
+        const customerName = selectedCustomer?.Name || '';
+
+        const res = await productsArray.fetchProductInformation(partNumber, customerName);
+
+        if (res.messageCode === 200) {
+            handleClickOpenAddItem();
+            setProductDetails(res?.data);
+        }
+    };
+
+
+    const total = updatedCartProducts.reduce((sum, item) => {
         return sum + parseFloat(item.total_price || "0");
     }, 0);
 
 
     const handleRemoveCartItem = async (productNumber, partId, numOfItem) => {
-        console.log(productNumber, partId)
         const res = await productsArray.removeCartItem(productNumber, numOfItem)
         if (res.messageCode === 200) {
             billFacility.fetchBillFacilities()
             removeFromCart(partId, numOfItem)
         }
+    }
+
+    const handleReviewSalesOrder = async () => {
+        if (!selectedFacility) {
+            toast.error(<>
+                No Facility Selected! <br />
+                Please select the facility.
+            </>)
+        } else {
+            const selectedCustomer = customers.find(
+                (customer) => customer.Number === selectedFacility
+            );
+
+
+            const res = await billFacility.billFacilityConfirm({
+                submissionType: 'Normal',
+                customerNumber: selectedFacility,
+                soNum: '',
+                salesRepFieldVisibleStatus: true,
+                soSalesRepId: selectedSalesRep.id,
+                soSalesRepUsername: selectedSalesRep?.full_name,
+                items: cartProducts
+            })
+
+            if (res.messageCode === 200) {
+                // toast.success('Sales order reviewed successfully')
+                sessionStorage.setItem('billFacilityData', JSON.stringify(res.data))
+                setDisabled(true)
+                router.push('/sales/billFacilityConfirm')
+
+            }
+        }
+
+
+
+
     }
 
     const disableButtons = cartProducts.length < 1
@@ -171,12 +293,12 @@ const createSalesOrder = () => {
 
             <Box className="create-order-data">
                 <Grid container spacing={10}>
-                    <Grid item xs={12} sm={5} lg={5} >
-                        <Card sx={{ flex: 1, padding: 2, overflowX: 'visible' }}>
+                    <Grid item xs={12} sm={4} lg={4} >
+                        <Card sx={{ flex: 1, padding: 2, overflow: 'visible' }}>
                             <CardContent>
                                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap' }}>
                                     <Typography variant='h4' sx={{ pb: 1 }}>
-                                        Sales Rep
+                                        Select Sales Rep
                                     </Typography>
                                 </Box>
                                 <Controller
@@ -186,6 +308,7 @@ const createSalesOrder = () => {
                                     render={({ field }) => {
                                         const handleChange = (_, newValue) => {
                                             field.onChange(newValue)
+                                            setSelectedSalesRep(newValue)
                                         }
 
                                         const value = field.value || null
@@ -196,8 +319,12 @@ const createSalesOrder = () => {
                                             <CustomAutocomplete
                                                 options={salesRep}
                                                 filterSelectedOptions={false}
-                                                sx={{ width: '100%', mb: 4 }}
-                                                getOptionLabel={(option) => option?.full_name || ''}
+                                                sx={{ width: '100%', mb: 6 }}
+                                                getOptionLabel={(option) =>
+                                                    option?.full_name
+                                                        ? option.full_name.charAt(0).toUpperCase() + option.full_name.slice(1)
+                                                        : ''
+                                                }
                                                 value={value}
                                                 onChange={handleChange}
                                                 isOptionEqualToValue={(option, value) => option?.id === value?.id}
@@ -219,47 +346,66 @@ const createSalesOrder = () => {
                                     <Typography variant='h4' sx={{ pb: 1 }}>
                                         Select Facility
                                     </Typography>
-                                    <Box onClick={handleOpenAddFacilityModal} sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
+                                    <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
                                         <IconButton sx={{ padding: 0, marginRight: 1 }}>
                                             <Icon icon="mdi:plus-circle-outline"></Icon>
                                         </IconButton>
-                                        <Typography variant='div' sx={{ mb: 0 }}>Add Facility</Typography>
+                                        <Typography variant='div' sx={{ mb: 0 }} onClick={() => handleOpenAddFacilityModal(true)}>Add Facility</Typography>
                                     </Box>
                                 </Box>
+
                                 <Controller
-                                    name='customer'
+                                    name="facility"
                                     control={control}
-                                    defaultValue={customers && customers?.[0] || null}
                                     render={({ field }) => {
-                                        const handleChange = (_, newValue) => {
-                                            field.onChange(newValue)
+                                        const handleChange = (event) => {
+                                            const selectedNumber = event.target.value
+
+                                            const selectedCustomer = customers.find(
+                                                (customer) => customer.Number === selectedNumber
+                                            )
+
+                                            field.onChange(selectedNumber)
+                                            setSelectedFacility(selectedNumber)
                                         }
 
-                                        const value = field.value || null
-                                        // const customers = [...(billFacility?.billFacilities?.customers || [])]
-                                        //     .sort((a, b) => a.Name.localeCompare(b.Name))
+                                        const selectedCustomer = customers.find(
+                                            (c) => c.Number === field.value
+                                        )
 
                                         return (
-                                            <CustomAutocomplete
-                                                options={customers}
-                                                filterSelectedOptions={false}
-                                                sx={{ width: '100%', mb: 4 }}
-                                                getOptionLabel={(option) => option?.Name || ''}
-                                                value={value}
+                                            <CustomTextField
+                                                select
+                                                fullWidth
+                                                label=""
+                                                SelectProps={{
+                                                    MenuProps,
+                                                    displayEmpty: true,
+                                                    renderValue: (selected) => {
+                                                        if (!selected) {
+                                                            return "-- Select Facility --"
+                                                        }
+                                                        const match = customers.find((c) => c.Number === selected)
+                                                        return match?.Name || "-- Select Facility --"
+                                                    }
+                                                }}
+                                                sx={{ mb: 6 }}
+                                                value={field.value || ""}
                                                 onChange={handleChange}
-                                                isOptionEqualToValue={(option, value) => option?.Number === value?.Number}
-                                                renderInput={(params) => (
-                                                    <CustomTextField
-                                                        {...params}
-                                                        label=''
-                                                    // error={!!errorsUserInvite.customer}
-                                                    // helperText={errorsUserInvite.customer?.message}
-                                                    />
-                                                )}
-                                            />
+                                            >
+                                                <MenuItem value="">-- Select Facility --</MenuItem>
+                                                {customers?.map((customer) => (
+                                                    <MenuItem key={customer?.Number} value={customer?.Number}>
+                                                        {customer?.Name}
+                                                    </MenuItem>
+                                                ))}
+                                            </CustomTextField>
                                         )
                                     }}
                                 />
+
+
+
 
                                 <Typography variant='h4' sx={{ pb: 1 }}>
                                     Search & Add Items
@@ -290,12 +436,12 @@ const createSalesOrder = () => {
                                                 top: '100%',
                                                 left: 0,
                                                 width: '100%',
-                                                maxHeight: 420,
+                                                maxHeight: 120,
                                                 overflowY: 'auto',
                                                 backgroundColor: '#fff',
                                                 border: '1px solid #d4d4d4',
                                                 boxShadow: 3,
-                                                zIndex: 10,
+                                                zIndex: 99,
                                             }}
                                         >
                                             {filteredProducts.map((item, index) => (
@@ -328,7 +474,7 @@ const createSalesOrder = () => {
                             </CardContent>
                         </Card>
                     </Grid>
-                    <Grid item xs={12} sm={7} lg={7}>
+                    <Grid item xs={12} sm={8} lg={8}>
                         <Card sx={{ flex: 1.5, padding: 2 }}>
                             <CardContent>
                                 <Typography variant='h4' sx={{ pb: 3 }}>
@@ -342,7 +488,6 @@ const createSalesOrder = () => {
                                         alignItems: 'center',
                                         justifyContent: 'center',
                                         bgcolor: 'background.paper',
-                                        p: 3,
                                         mb: 8,
                                         borderRadius: 2,
                                         minHeight: 50,
@@ -353,11 +498,11 @@ const createSalesOrder = () => {
 
                                     {/* product info */}
 
-                                    {cartProducts.length > 0 ? cartProducts.map((product) =>
-                                        <Box className="product-info" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', gap: 4, p: 2, width: '100%' }}>
+                                    {updatedCartProducts.length > 0 ? updatedCartProducts.map((product) =>
+                                        <Box className="product-info" sx={{ mb: 5, display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', gap: 4, p: 2, width: '100%' }}>
                                             <Box className="product-image" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4, }}>
                                                 <IconButton sx={{ marginRight: 1 }}>
-                                                    <Icon icon="mdi:cash"></Icon>
+                                                    <Icon icon="mdi:cash" fontSize={25}></Icon>
                                                 </IconButton>
                                                 <img src={
                                                     product?.image
@@ -383,9 +528,11 @@ const createSalesOrder = () => {
                                             </Box>
                                         </Box>
                                     ) :
-                                        <Typography variant="body1" sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: '16px' }}>
-                                            Items haven't been added yet!
-                                        </Typography>
+                                        <Box className="product-info" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 4, p: 4, width: '100%' }}>
+                                            <Typography variant="body1" sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: '16px' }}>
+                                                Items haven't been added yet!
+                                            </Typography>
+                                        </Box>
                                     }
                                     {/* product info */}
 
@@ -393,7 +540,7 @@ const createSalesOrder = () => {
                                 </Box>
 
                                 <Divider />
-                                <Box className="price-detail-cart" sx={{ display: 'flex', gap: 2, mt: 2, justifyContent: 'space-between' }}>
+                                <Box className="price-detail-cart" sx={{ display: 'flex', gap: 2, mt: 4, pt: 2, justifyContent: 'space-between' }}>
 
                                     <Typography variant="h5" sx={{ mt: 2, fontWeight: 'bold' }}>
                                         Subtotal
@@ -411,7 +558,9 @@ const createSalesOrder = () => {
                                     >
                                         Clear Cart
                                     </Button>
-                                    <Button variant="contained" fullWidth color="warning" startIcon={<Icon icon="mdi:eye-outline" />} disabled={disableButtons}
+                                    <Button variant="contained" fullWidth color="warning" startIcon={<Icon icon="mdi:eye-outline" />} disabled={cartProducts.length < 1 || disabled}
+
+                                        onClick={() => handleReviewSalesOrder()}
                                     >
                                         Review Sales Order
                                     </Button>
@@ -462,7 +611,8 @@ const createSalesOrder = () => {
             </Box>
 
 
-            <AddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} />
+            <AddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} hideFields={hideFields}
+            />
 
 
             <AddItemModal open={openAddItem} handleOpen={handleClickOpenAddItem} handleClose={handleClickCloseAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} />

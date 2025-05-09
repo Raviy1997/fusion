@@ -129,12 +129,13 @@ const FeaturedProductsProvider = ({ children }) => {
         }
     }
 
-    const fetchProductInformation = async (partNumber) => {
+    const fetchProductInformation = async (partNumber, selectedCustomer) => {
+
         setLoading(true);
         try {
             const urlEncodedData = new URLSearchParams();
             urlEncodedData.append('product_number', partNumber);
-            urlEncodedData.append('customer_name', '');
+            urlEncodedData.append('customer_name', selectedCustomer);
 
             const response = await apiRequest({
                 url: settingsConfig.getProductInfo,

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, ListItemText, Dialog, DialogContent, DialogTitle, Grid, DialogActions, FormGroup, FormControlLabel, Checkbox, Tooltip, FormControl, RadioGroup, Tab, } from '@mui/material'
 import { Icon } from '@iconify/react'
 import MuiRadio from '@mui/material/Radio'
@@ -7,32 +7,12 @@ import TabContext from '@mui/lab/TabContext'
 import { styled } from '@mui/material/styles'
 import MuiTabList from '@mui/lab/TabList'
 import CustomTextField from 'src/@core/components/mui/text-field'
+import { useMyFacilities } from 'src/hooks/myTeam/myFacilities'
+import * as yup from 'yup'
+import { useForm, Controller } from 'react-hook-form'
+import { yupResolver } from '@hookform/resolvers/yup'
+import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 
-
-const ITEM_HEIGHT = 48
-const ITEM_PADDING_TOP = 8
-
-const MenuProps = {
-    PaperProps: {
-        style: {
-            width: 250,
-            maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP
-        }
-    }
-}
-
-const names = [
-    'Oliver Hansen',
-    'Van Henry',
-    'April Tucker',
-    'Ralph Hubbard',
-    'Omar Alexander',
-    'Carlos Abbott',
-    'Miriam Wagner',
-    'Bradley Wilkerson',
-    'Virginia Andrews',
-    'Kelly Snyder'
-]
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
@@ -97,8 +77,103 @@ const TabList = styled(MuiTabList)(({ theme }) => ({
 }))
 
 
+const userSchema = yup.object().shape({
+    name: yup.string().required("Facility name is required"),
+    fullName: yup.string().required("Full name is required"),
+    email: yup.string().email("Invalid email").required("Email is required"),
+    phone: yup
+        .string()
+        .required("Phone is required")
+        .matches(/^[0-9]+$/, "Phone must be a number")
+    // .min(10, "Phone must be at least 10 characters long")
+});
 
-const AddFacility = ({ open, handleOpen, handleClose }) => {
+
+const facilityAddressSchema = yup.object().shape({
+    addressName: yup.string().required('Address Name is required'),
+    name: yup.string().min(4, 'Please enter at least 4 characters').required('Name is required'),
+    streetAddress: yup.string().required('Street Address is required'),
+    city: yup.string().required('City is required'),
+    state: yup
+        .object({
+            name: yup.string().required(),
+            code: yup.string().required()
+        })
+        .test('not-default', 'Please select a valid state', value => value?.code !== 'ZZ')
+        .nullable()
+        .required('State is required'),
+
+    zip: yup.string().matches(/^[0-9]+$/, 'Zip must be a number').required('Zip is required'),
+    country: yup
+        .object({
+            abbreviation: yup.string().required(),
+            name: yup.string().required()
+        })
+        .nullable()
+        .required('Country is required'),
+
+    billToAddressName: yup.string().required('Address Name is required'),
+    billToName: yup.string().min(4, 'Please enter at least 4 characters').required('Name is required'),
+    billToStreetAddress: yup.string().required('Street Address is required'),
+    billToCity: yup.string().required('City is required'),
+    billToState: yup
+        .object({
+            name: yup.string().required(),
+            code: yup.string().required()
+        })
+        .test('not-default', 'Please select a valid state', value => value?.code !== 'ZZ')
+        .nullable()
+        .required('State is required'),
+    billToZip: yup.string().matches(/^[0-9]+$/, 'Zip must be a number').required('Zip is required'),
+    billToCountry: yup
+        .object({
+            abbreviation: yup.string().required(),
+            name: yup.string().required()
+        })
+        .nullable()
+        .required('Country is required'),
+
+    shipToAddressName: yup.string().required('Address Name is required'),
+    shipToName: yup.string().min(4, 'Please enter at least 4 characters').required('Name is required'),
+    shipToStreetAddress: yup.string().required('Street Address is required'),
+    shipToCity: yup.string().required('City is required'),
+    shipToState: yup
+        .object({
+            name: yup.string().required(),
+            code: yup.string().required()
+        })
+        .test('not-default', 'Please select a valid state', value => value?.code !== 'ZZ')
+        .nullable()
+        .required('State is required'),
+    shipToZip: yup.string().matches(/^[0-9]+$/, 'Zip must be a number').required('Zip is required'),
+    shipToCountry: yup
+        .object({
+            abbreviation: yup.string().required(),
+            name: yup.string().required()
+        })
+        .nullable()
+        .required('Country is required'),
+
+});
+
+
+
+const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
+    const myFacilities = useMyFacilities()
+
+
+    useEffect(() => {
+        myFacilities.fetchMyFacilities()
+    }, [])
+
+    const facilities = myFacilities?.myFacilities?.fullqbclass_list || []
+    const facilitiesStateListRaw = myFacilities?.myFacilities?.state_list || []
+    const facilitiesCountryList = myFacilities?.myFacilities?.country_list || []
+
+    const facilitiesStateList = facilitiesStateListRaw.map((item) =>
+        item.code === 'ZZ' ? { ...item, name: '--' } : item
+    );
+
     const [value, setValue] = useState('1')
 
     const handleChange = (event, newValue) => {
@@ -121,6 +196,199 @@ const AddFacility = ({ open, handleOpen, handleClose }) => {
     const handlePrevious = () => {
         setValue((prev) => (parseInt(prev) - 1).toString());
     };
+
+
+    const getSchemaForStep = (step) => {
+        switch (step) {
+            case '1': return userSchema;
+            case '2': return facilityAddressSchema;
+            case '3': return;
+            // case '4': return facilityRegionSchema;
+            default: return yup.object().shape({});
+        }
+    };
+
+    const currentSchema = useMemo(() => getSchemaForStep(value), [value]);
+
+
+    const {
+        control,
+        handleSubmit,
+        register,
+        formState: { errors },
+        reset,
+        setValue: setValueForm,
+        trigger,
+        clearErrors,
+        getValues,
+        watch
+    } = useForm({
+        resolver: currentSchema ? yupResolver(currentSchema) : undefined,
+        mode: 'onBlur',
+        defaultValues: {
+            name: '',
+            fullName: '',
+            email: '',
+            phone: '',
+            fax: '',
+            address: '',
+            pricing: '',
+            region: '',
+            alternateEmail: '',
+            country: null,
+            addressName: 'Facility Address',
+            billToAddressName: 'Bill To Address',
+            shipToAddressName: 'Ship To Address',
+        }
+    });
+
+    const sameAsFacilityAddress = watch('sameAsFacilityAddress');
+    const sameAsFacilityAddressShipTo = watch('sameAsFacilityAddressShipTo');
+
+
+    const facilityAddress = {
+        addressName: watch('addressName'),
+        name: watch('name'),
+        streetAddress: watch('streetAddress'),
+        city: watch('city'),
+        state: watch('state'),
+        zip: watch('zip'),
+        country: watch('country'),
+    };
+
+    const defaultCountry = facilitiesCountryList.find(c => c.abbreviation === 'US');
+
+    useEffect(() => {
+        if (sameAsFacilityAddress) {
+            setValueForm('billToName', facilityAddress.name || '');
+            setValueForm('billToStreetAddress', facilityAddress.streetAddress);
+            setValueForm('billToCity', facilityAddress.city);
+            setValueForm('billToState', facilityAddress.state);
+            setValueForm('billToZip', facilityAddress.zip);
+            setValueForm('billToCountry', facilityAddress.country);
+        }
+        // else {
+        //     setValueForm('billToStreetAddress', '');
+        //     setValueForm('billToCity', '');
+        //     setValueForm('billToState', null);
+        //     setValueForm('billToZip', '');
+        //     setValueForm('billToCountry', defaultCountry ?? '');
+        // }
+    }, [sameAsFacilityAddress, facilityAddress]);
+
+
+
+    useEffect(() => {
+        if (sameAsFacilityAddressShipTo) {
+            // setValueForm('shipToAddressName', facilityAddress.addressName);
+            setValueForm('shipToName', facilityAddress.name);
+            setValueForm('shipToStreetAddress', facilityAddress.streetAddress);
+            setValueForm('shipToCity', facilityAddress.city);
+            setValueForm('shipToState', facilityAddress.state);
+            setValueForm('shipToZip', facilityAddress.zip);
+            setValueForm('shipToCountry', facilityAddress.country);
+        }
+        // else {
+        //     setValueForm('shipToName', '');
+        //     setValueForm('shipToStreetAddress', '');
+        //     setValueForm('shipToCity', '');
+        //     setValueForm('shipToState', '');
+        //     setValueForm('shipToZip', '');
+        //     setValueForm('shipToCountry', defaultCountry ?? '');
+        // }
+    }, [sameAsFacilityAddressShipTo, facilityAddress]);
+
+
+    useEffect(() => {
+        if (facilitiesCountryList.length > 0) {
+            if (defaultCountry) {
+                setValueForm('country', defaultCountry);
+                setValueForm('billToCountry', defaultCountry);
+                setValueForm('shipToCountry', defaultCountry);
+            }
+        }
+    }, [facilitiesCountryList, setValueForm]);
+
+    useEffect(() => {
+        if (facilitiesStateList.length > 0) {
+            const updatedList = facilitiesStateList.map((state) =>
+                state.name === 'Unknown' ? { ...state, name: '--' } : state
+            );
+            const defaultState = updatedList.find((state) => state.name === '--');
+
+            if (defaultState && !getValues('state')) {
+                setValueForm('state', defaultState);
+                setValueForm('billToState', defaultState);
+                setValueForm('shipToState', defaultState);
+            }
+        }
+    }, [facilitiesStateList, setValueForm]);
+
+
+
+    const handleStepValidationAndNext = async () => {
+        const isValid = await trigger();
+
+        if (isValid) {
+            if (value === '3') {
+                await handleSubmit(onSubmit)();
+            } else {
+                handleNext();
+            }
+        }
+    };
+
+
+    const onSubmit = async (data) => {
+        console.log(data);
+
+        const payload = {
+            customer_name: data.name || 'tsfusion',
+            contact_name: data.fullName || 'tsfusion',
+            contact_email: data.email || 'taruns@ghrix.com',
+            contact_phone: data.phone || '6475944749',
+            contact_fax: data.fax || '',
+            alternative_email_ischecked: data.alternateEmail ? 'Yes' : 'No',
+            alternative_email: '',
+            quickbooks_classname: 'Nevada',
+            facility_address_name: data.addressName || 'Facility Address',
+            facility_name: data.name || 'tsfusion',
+            facility_street_address: data.streetAddress || '',
+            facility_city: data.city || '',
+            facility_state: data.state?.code || '',
+            facility_zip: data.zip || '',
+            facility_country: data.country?.abbreviation || '',
+            billto_address_name: data.billToAddressName || 'Bill To Address',
+            billto_name: data.billToName || data.name || '',
+            billto_street_address: data.billToStreetAddress || '',
+            billto_city: data.billToCity || '',
+            billto_state: data.billToState?.code || '',
+            billto_zip: data.billToZip || '',
+            billto_country: data.billToCountry?.abbreviation || '',
+            shipto_address_name: data.shipToAddressName || 'Ship To Address',
+            shipto_name: data.shipToName || data.name || '',
+            shipto_street_address: data.shipToStreetAddress || '',
+            shipto_city: data.shipToCity || '',
+            shipto_state: data.shipToState?.code || '',
+            shipto_zip: data.shipToZip || '',
+            shipto_country: data.shipToCountry?.abbreviation || '',
+            group: data.pricing || 'List',
+            is_price_locked: data.is_price_locked || '0',
+            facility_pricing_group: "",
+            price_list: ""
+        };
+
+        console.log('Payload:', payload);
+
+        const res = await myFacilities.saveFacility(payload)
+        if (res?.messageCode === 200) {
+            reset()
+            handleClose()
+        }
+    }
+
+
+
 
 
     return (
@@ -168,76 +436,59 @@ const AddFacility = ({ open, handleOpen, handleClose }) => {
                             <Tab value="2" label="Facility Address" />
                             <Tab value="3" label="Facility Pricing" />
                         </TabList>
+
                         <TabPanel value="1">
                             <Box sx={{ mb: 6 }}>
                                 <Typography variant='h5' sx={{ mb: 3, fontWeight: 400 }}>Facility name</Typography>
-                                <CustomTextField fullWidth label="Name" name="Name " sx={{ mb: 4 }} />
+                                <CustomTextField fullWidth label="Name" {...register('name')} error={!!errors.name} helperText={errors.name?.message} sx={{ mb: 4 }} />
                             </Box>
                             <Box sx={{ mb: 6 }}>
                                 <Typography variant='h5' sx={{ mb: 3, fontWeight: 400 }}>Facility Contact</Typography>
                                 <Grid container rowSpacing={2} columnSpacing={{ xs: 1, sm: 2, md: 3 }}>
                                     <Grid item xs={12} sm={6} mb={2}>
-                                        <CustomTextField fullWidth label="Full Name" name="fullName" />
-                                    </Grid>
-                                    <Grid item xs={12} sm={6} mb={2}>
-                                        <CustomTextField fullWidth label="Email (Send Invoice To:)" name="email" />
-                                    </Grid>
-                                    <Grid item xs={12} sm={6} mb={2}>
-                                        <CustomTextField fullWidth label="Phone" name="phone" />
-                                    </Grid>
-                                    <Grid item xs={12} sm={6} mb={2}>
-                                        <CustomTextField fullWidth label="Fax" name="fax" />
-                                    </Grid>
-                                </Grid>
-                                <Grid item xs={12} sm={6} mb={3} mt={3}>
-                                    <FormGroup row>
-                                        <FormControlLabel
-                                            label='Define an alternative email address for emailing the Sales Order Form to'
-                                            control={
-                                                <Checkbox
-                                                    name='Define an alternative email address for emailing the Sales Order Form to'
-                                                    sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
-                                                    onChange={handleCheckboxChange}
-                                                />
-                                            }
-                                        />
+                                        <CustomTextField fullWidth label="Full Name" {...register('fullName')} error={!!errors.fullName} helperText={errors.fullName?.message} />
 
-                                    </FormGroup>
-                                    {showAlternateEmail && (
-                                        <Grid container spacing={2} mt={1} mb={3}>
-                                            <Grid item xs={12}>
-                                                <CustomTextField fullWidth label="Alternative Email" name="alternateEmail" />
-                                            </Grid>
-                                        </Grid>
-                                    )}
+                                    </Grid>
+                                    <Grid item xs={12} sm={6} mb={2}>
+                                        <CustomTextField fullWidth label="Email (Send Invoice To:)" {...register('email')} error={!!errors.email} helperText={errors.email?.message} />
+
+                                    </Grid>
+                                    <Grid item xs={12} sm={6} mb={2}>
+                                        <CustomTextField fullWidth label="Phone" {...register('phone')} error={!!errors.phone} helperText={errors.phone?.message} />
+                                    </Grid>
+                                    <Grid item xs={12} sm={6} mb={2}>
+                                        <CustomTextField fullWidth label="Fax" {...register('fax')} />
+                                    </Grid>
                                 </Grid>
+                                {!hideFields && (
+                                    <Grid item xs={12} sm={6} mb={3} mt={3}>
+                                        <FormGroup row>
+                                            <FormControlLabel
+                                                label='Define an alternative email address for emailing the Sales Order Form to'
+                                                control={
+                                                    <Checkbox
+                                                        name='Define an alternative email address for emailing the Sales Order Form to'
+                                                        sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
+                                                        onChange={handleCheckboxChange}
+                                                    />
+                                                }
+                                            />
+
+                                        </FormGroup>
+                                        {showAlternateEmail && (
+                                            <Grid container spacing={2} mt={1} mb={3}>
+                                                <Grid item xs={12}>
+                                                    <CustomTextField fullWidth label="Alternative Email" name="alternateEmail" />
+                                                </Grid>
+                                            </Grid>
+                                        )}
+                                    </Grid>
+                                )}
                             </Box>
                             <Box sx={{ mb: 6 }}>
                                 <Typography variant='h5' sx={{ mb: 3, fontWeight: 400 }}>Facility Region </Typography>
                                 <Grid container rowSpacing={2} columnSpacing={{ xs: 1, sm: 2, md: 3 }}>
                                     <Grid item xs={12} sm={6} mb={2}>
-                                        {/* <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                                <CustomTextField
-                                    select
-                                    fullWidth
-                                    label='Select Facility Region'
-                                    id='select-multiple-default'
-                                    SelectProps={{ MenuProps, value: personName, onChange: e => handleChange(e) }}
-                                    sx={{ mb: 4 }}
-                                >
-                                    {names.map(name => (
-                                        <MenuItem key={name} value={name}>
-                                            {name}
-                                        </MenuItem>
-                                    ))}
-                                </CustomTextField>
-                                <Tooltip title="You may only add facilities to the region selected. To add facilities outside this region please email orders@fusionorthopedics.com.">
-                                    <IconButton>
-                                        <Icon icon='mdi:information' />
-                                    </IconButton>
-                                </Tooltip>
-                            </Box> */}
-
 
                                         <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
                                             <Typography variant='h6' sx={{ fontWeight: 400, fontSize: 14 }}>
@@ -250,19 +501,38 @@ const AddFacility = ({ open, handleOpen, handleClose }) => {
                                             </Tooltip>
                                         </Box>
 
-                                        <CustomTextField
-                                            select
-                                            fullWidth
-                                            label=""
-                                            id='select-multiple-default'
-                                            SelectProps={{ MenuProps, value: personName, onChange: e => handleChange(e) }}
-                                        >
-                                            {names.map(name => (
-                                                <MenuItem key={name} value={name}>
-                                                    {name}
-                                                </MenuItem>
-                                            ))}
-                                        </CustomTextField>
+                                        <Controller
+                                            name="facility"
+                                            control={control}
+                                            defaultValue={facilities.length > 0 ? facilities[0] : null}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue = null) => {
+                                                    field.onChange(newValue);
+                                                };
+
+                                                const value = field.value || null;
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        options={facilities}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 4 }}
+                                                        getOptionLabel={(option) => option?.name || ''}
+                                                        value={value}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label=""
+                                                            />
+                                                        )}
+                                                    />
+                                                );
+                                            }}
+                                        />
+
+
                                     </Grid>
 
                                 </Grid>
@@ -276,55 +546,100 @@ const AddFacility = ({ open, handleOpen, handleClose }) => {
                                 <Grid container spacing={2}>
                                     {/* Address Name */}
                                     <Grid item xs={12} sm={6} mb={2}>
-                                        <CustomTextField fullWidth label="Address Name" name="addressName" />
+                                        <CustomTextField
+                                            fullWidth
+                                            label="Address Name"
+                                            name="addressName"
+                                            {...register('addressName')}
+                                            error={!!errors.addressName}
+                                            helperText={errors.addressName?.message}
+                                            InputProps={{ readOnly: true }}
+                                        />
                                     </Grid>
 
                                     <Grid item xs={12} sm={6} mb={2}>
-                                        <CustomTextField fullWidth label="Name" name="name" />
+                                        <CustomTextField fullWidth label="Name" name="name" {...register('name')} error={!!errors.name} helperText={errors.name?.message} />
                                     </Grid>
 
                                     <Grid item xs={12} mb={2}>
-                                        <CustomTextField fullWidth label="Street Address" name="streetAddress" />
+                                        <CustomTextField fullWidth label="Street Address" name="streetAddress" {...register('streetAddress')} error={!!errors.streetAddress} helperText={errors.streetAddress?.message} />
                                     </Grid>
 
                                     <Grid item xs={12} sm={3} mb={2}>
-                                        <CustomTextField fullWidth label="City" name="city" />
+                                        <CustomTextField fullWidth label="City" name="city" {...register('city')} error={!!errors.city} helperText={errors.city?.message} />
                                     </Grid>
 
                                     <Grid item xs={12} sm={3} mb={2}>
-                                        <CustomTextField
-                                            select
-                                            fullWidth
-                                            label="State"
-                                            id='select-multiple-default'
-                                            SelectProps={{ MenuProps, value: personName, onChange: e => handleChange(e) }}
-                                        >
-                                            {names.map(name => (
-                                                <MenuItem key={name} value={name}>
-                                                    {name}
-                                                </MenuItem>
-                                            ))}
-                                        </CustomTextField>
+                                        <Controller
+                                            name="state"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue = null) => {
+                                                    field.onChange(newValue);
+                                                    clearErrors('state');
+                                                };
+
+                                                const value = field.value || null;
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        options={facilitiesStateList}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 4 }}
+                                                        getOptionLabel={(option) => option?.name || ''}
+                                                        value={value}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) =>
+                                                            option?.code === value?.code
+                                                        }
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label="State"
+                                                                error={!!errors.state}
+                                                                helperText={errors.state?.message}
+                                                            />
+                                                        )}
+
+                                                    />
+                                                );
+                                            }}
+                                        />
                                     </Grid>
 
                                     <Grid item xs={12} sm={3} mb={2}>
-                                        <CustomTextField fullWidth label="Zip" name="zip" />
+                                        <CustomTextField fullWidth label="Zip" name="zip" {...register('zip')} error={!!errors.zip} helperText={errors.zip?.message} />
                                     </Grid>
 
                                     <Grid item xs={12} sm={3} mb={2}>
-                                        <CustomTextField
-                                            select
-                                            fullWidth
-                                            label="Country"
-                                            id='select-multiple-default'
-                                            SelectProps={{ MenuProps, value: personName, onChange: e => handleChange(e) }}
-                                        >
-                                            {names.map(name => (
-                                                <MenuItem key={name} value={name}>
-                                                    {name}
-                                                </MenuItem>
-                                            ))}
-                                        </CustomTextField>
+                                        <Controller
+                                            name="country"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue = null) => {
+                                                    field.onChange(newValue);
+                                                };
+
+                                                const value = field.value || null;
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        options={facilitiesCountryList}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 4 }}
+                                                        getOptionLabel={(option) => option?.name || ''}
+                                                        value={value}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) =>
+                                                            option?.abbreviation === value?.abbreviation
+                                                        }
+                                                        renderInput={(params) => (
+                                                            <CustomTextField {...params} label="Country" />
+                                                        )}
+                                                    />
+                                                );
+                                            }}
+                                        />
                                     </Grid>
                                 </Grid>
                             </Box>
@@ -335,64 +650,115 @@ const AddFacility = ({ open, handleOpen, handleClose }) => {
 
                                 <Grid container spacing={2}>
                                     <Grid item xs={12}>
-                                        <FormControlLabel
-                                            control={<Checkbox name="sameAsFacilityAddress" />}
-                                            label="Same as Facility Address"
+                                        <Controller
+                                            name="sameAsFacilityAddress"
+                                            control={control}
+                                            defaultValue={false}
+                                            render={({ field }) => (
+                                                <FormControlLabel
+                                                    control={<Checkbox {...field} checked={field.value} />}
+                                                    label="Same as Facility Address"
+                                                />
+                                            )}
                                         />
                                     </Grid>
 
                                     <Grid item xs={12} sm={6} mb={2}>
-                                        <CustomTextField fullWidth label="Address Name" name="billToAddressName" />
+                                        <CustomTextField
+                                            fullWidth
+                                            label="Address Name"
+                                            name="billToAddressName"
+                                            {...register('billToAddressName')}
+                                            error={!!errors.billToAddressName}
+                                            helperText={errors.billToAddressName?.message}
+                                            InputProps={{ readOnly: true }}
+                                        />
                                     </Grid>
 
                                     <Grid item xs={12} sm={6} mb={2}>
-                                        <CustomTextField fullWidth label="Name" name="billToName" />
+                                        <CustomTextField fullWidth label="Name" name="billToName" {...register('billToName')} error={!!errors.billToName} helperText={errors.billToName?.message} />
                                     </Grid>
 
                                     <Grid item xs={12} mb={2}>
-                                        <CustomTextField fullWidth label="Street Address" name="billToStreetAddress" />
+                                        <CustomTextField fullWidth label="Street Address" name="billToStreetAddress" {...register('billToStreetAddress')} error={!!errors.billToStreetAddress} helperText={errors.billToStreetAddress?.message} />
                                     </Grid>
 
                                     <Grid item xs={12} sm={3} mb={2}>
-                                        <CustomTextField fullWidth label="City" name="billToCity" />
+                                        <CustomTextField fullWidth label="City" name="billToCity"  {...register('billToCity')} error={!!errors.billToCity} helperText={errors.billToCity?.message} />
                                     </Grid>
 
                                     <Grid item xs={12} sm={3} mb={2}>
-                                        <CustomTextField
-                                            select
-                                            fullWidth
-                                            label="State"
+
+                                        <Controller
                                             name="billToState"
-                                            id='select-multiple-default'
-                                            SelectProps={{ MenuProps, value: personName, onChange: e => handleChange(e) }}
-                                        >
-                                            {names.map(name => (
-                                                <MenuItem key={name} value={name}>
-                                                    {name}
-                                                </MenuItem>
-                                            ))}
-                                        </CustomTextField>
+                                            control={control}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue = null) => {
+                                                    field.onChange(newValue);
+                                                    clearErrors('billToState');
+                                                };
+
+                                                const value = field.value || null;
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        options={facilitiesStateList}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 4 }}
+                                                        getOptionLabel={(option) => option?.name || ''}
+                                                        value={value}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) =>
+                                                            option?.code === value?.code
+                                                        }
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label="State"
+                                                                error={!!errors.billToState}
+                                                                helperText={errors.billToState?.message}
+                                                            />
+                                                        )}
+
+                                                    />
+                                                );
+                                            }}
+                                        />
                                     </Grid>
 
                                     <Grid item xs={12} sm={3} mb={2}>
-                                        <CustomTextField fullWidth label="Zip" name="billToZip" />
+                                        <CustomTextField fullWidth label="Zip" name="billToZip" {...register('billToZip')} error={!!errors.billToZip} helperText={errors.billToZip?.message} />
                                     </Grid>
 
                                     <Grid item xs={12} sm={3} mb={2}>
-                                        <CustomTextField
-                                            select
-                                            fullWidth
-                                            label="Country"
+                                        <Controller
                                             name="billToCountry"
-                                            id='select-multiple-default'
-                                            SelectProps={{ MenuProps, value: personName, onChange: e => handleChange(e) }}
-                                        >
-                                            {names.map(name => (
-                                                <MenuItem key={name} value={name}>
-                                                    {name}
-                                                </MenuItem>
-                                            ))}
-                                        </CustomTextField>
+                                            control={control}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue = null) => {
+                                                    field.onChange(newValue);
+                                                };
+
+                                                const value = field.value || null;
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        options={facilitiesCountryList}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 4 }}
+                                                        getOptionLabel={(option) => option?.name || ''}
+                                                        value={value}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) =>
+                                                            option?.abbreviation === value?.abbreviation
+                                                        }
+                                                        renderInput={(params) => (
+                                                            <CustomTextField {...params} label="Country" />
+                                                        )}
+                                                    />
+                                                );
+                                            }}
+                                        />
                                     </Grid>
                                 </Grid>
                             </Box>
@@ -403,64 +769,111 @@ const AddFacility = ({ open, handleOpen, handleClose }) => {
 
                                 <Grid container spacing={2}>
                                     <Grid item xs={12}>
-                                        <FormControlLabel
-                                            control={<Checkbox name="sameAsFacilityAddressShipTo" />}
-                                            label="Same as Facility Address"
+                                        <Controller
+                                            name="sameAsFacilityAddressShipTo"
+                                            control={control}
+                                            defaultValue={false}
+                                            render={({ field }) => (
+                                                <FormControlLabel
+                                                    control={<Checkbox {...field} checked={field.value} />}
+                                                    label="Same as Facility Address"
+                                                />
+                                            )}
                                         />
                                     </Grid>
 
                                     <Grid item xs={12} sm={6} mb={2}>
-                                        <CustomTextField fullWidth label="Address Name" name="shipToAddressName" />
+                                        <CustomTextField
+                                            fullWidth
+                                            label="Address Name"
+                                            name="shipToAddressName"
+                                            {...register('shipToAddressName')}
+                                            error={!!errors.shipToAddressName}
+                                            helperText={errors.shipToAddressName?.message}
+                                            InputProps={{ readOnly: true }}
+                                        />
                                     </Grid>
 
                                     <Grid item xs={12} sm={6} mb={2}>
-                                        <CustomTextField fullWidth label="Name" name="shipToName" />
+                                        <CustomTextField fullWidth label="Name" name="shipToName" {...register('shipToName')} error={!!errors.shipToName} helperText={errors.shipToName?.message} />
                                     </Grid>
 
                                     <Grid item xs={12} mb={2}>
-                                        <CustomTextField fullWidth label="Street Address" name="shipToStreetAddress" />
+                                        <CustomTextField fullWidth label="Street Address" name="shipToStreetAddress" {...register('shipToStreetAddress')} error={!!errors.shipToStreetAddress} helperText={errors.shipToStreetAddress?.message} />
                                     </Grid>
 
                                     <Grid item xs={12} sm={3} mb={2} >
-                                        <CustomTextField fullWidth label="City" name="shipToCity" />
+                                        <CustomTextField fullWidth label="City" name="shipToCity" {...register('shipToCity')} error={!!errors.shipToCity} helperText={errors.shipToCity?.message} />
                                     </Grid>
 
                                     <Grid item xs={12} sm={3} mb={2}>
-                                        <CustomTextField
-                                            select
-                                            fullWidth
-                                            label="State"
+                                        <Controller
                                             name="shipToState"
-                                            id='select-multiple-default'
-                                            SelectProps={{ MenuProps, value: personName, onChange: e => handleChange(e) }}
-                                        >
-                                            {names.map(name => (
-                                                <MenuItem key={name} value={name}>
-                                                    {name}
-                                                </MenuItem>
-                                            ))}
-                                        </CustomTextField>
+                                            control={control}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue = null) => {
+                                                    field.onChange(newValue);
+                                                    clearErrors('shipToState');
+                                                };
+
+                                                const value = field.value || null;
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        options={facilitiesStateList}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 4 }}
+                                                        getOptionLabel={(option) => option?.name || ''}
+                                                        value={value}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) =>
+                                                            option?.code === value?.code
+                                                        }
+                                                        renderInput={(params) => (
+                                                            <CustomTextField {...params} label="State"
+                                                                error={!!errors.shipToState}
+                                                                helperText={errors.shipToState?.message}
+                                                            />
+                                                        )}
+                                                    />
+                                                );
+                                            }}
+                                        />
                                     </Grid>
 
                                     <Grid item xs={12} sm={3} mb={2}>
-                                        <CustomTextField fullWidth label="Zip" name="shipToZip" />
+                                        <CustomTextField fullWidth label="Zip" name="shipToZip" {...register('shipToZip')} error={!!errors.shipToZip} helperText={errors.shipToZip?.message} />
                                     </Grid>
 
                                     <Grid item xs={12} sm={3} mb={2}>
-                                        <CustomTextField
-                                            select
-                                            fullWidth
-                                            label="Country"
+                                        <Controller
                                             name="shipToCountry"
-                                            id='select-multiple-default'
-                                            SelectProps={{ MenuProps, value: personName, onChange: e => handleChange(e) }}
-                                        >
-                                            {names.map(name => (
-                                                <MenuItem key={name} value={name}>
-                                                    {name}
-                                                </MenuItem>
-                                            ))}
-                                        </CustomTextField>
+                                            control={control}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue = null) => {
+                                                    field.onChange(newValue);
+                                                };
+
+                                                const value = field.value || null;
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        options={facilitiesCountryList}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 4 }}
+                                                        getOptionLabel={(option) => option?.name || ''}
+                                                        value={value}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) =>
+                                                            option?.abbreviation === value?.abbreviation
+                                                        }
+                                                        renderInput={(params) => (
+                                                            <CustomTextField {...params} label="Country" />
+                                                        )}
+                                                    />
+                                                );
+                                            }}
+                                        />
                                     </Grid>
                                 </Grid>
                             </Box>
@@ -478,76 +891,69 @@ const AddFacility = ({ open, handleOpen, handleClose }) => {
                                 <Grid container spacing={2}>
                                     {/* Pricing Options */}
                                     <Grid item xs={12}>
-                                        <FormControl component="fieldset">
-                                            <RadioGroup name="pricingOptions">
-                                                <FormControlLabel
-                                                    value="none"
-                                                    control={<Radio />}
-                                                    label="None - List Pricing"
-                                                />
-                                                <FormControlLabel
-                                                    value="consignment"
-                                                    control={<Radio />}
-                                                    label="Fusion - Consignment Pricing"
-                                                />
-                                                <FormControlLabel
-                                                    value="contracted"
-                                                    control={<Radio />}
-                                                    label="Fusion - Contracted Pricing"
-                                                />
-                                                <FormControlLabel
-                                                    value="hospital"
-                                                    control={<Radio />}
-                                                    label="Fusion - Hospital Group Affiliation"
-                                                />
-                                                <FormControlLabel
-                                                    value="custom"
-                                                    control={<Radio />}
-                                                    label="Custom - I will upload a new price file"
-                                                />
-                                            </RadioGroup>
-                                        </FormControl>
-                                    </Grid>
-                                    <Box>
-                                        <FormControlLabel
-                                            control={<Checkbox />}
-                                            label="Lock pricing for this facility"
+                                        <Controller
+                                            name="group"
+                                            control={control}
+                                            defaultValue="List"
+                                            render={({ field }) => (
+                                                <FormControl component="fieldset">
+                                                    <RadioGroup {...field}>
+                                                        <FormControlLabel
+                                                            value="List"
+                                                            control={<Radio />}
+                                                            label="None - List Pricing"
+                                                        />
+                                                        <FormControlLabel
+                                                            value="Consignment"
+                                                            control={<Radio />}
+                                                            label="Fusion - Consignment Pricing"
+                                                        />
+                                                        <FormControlLabel
+                                                            value="Contracted"
+                                                            control={<Radio />}
+                                                            label="Fusion - Contracted Pricing"
+                                                        />
+                                                        <FormControlLabel
+                                                            value="hospital"
+                                                            control={<Radio />}
+                                                            label="Fusion - Hospital Group Affiliation"
+                                                        />
+                                                        {/* <FormControlLabel
+                                                                value="custom"
+                                                                control={<Radio />}
+                                                                label="Custom - I will upload a new price file"
+                                                                />  */}
+                                                    </RadioGroup>
+                                                </FormControl>
+                                            )}
                                         />
-                                        <Tooltip title="This will prevent reps from being able to edit pricing. The pricing of all parts will be locked to the assignment above. This will only lock the pricing for this facility.">
-                                            <IconButton size="small">
-                                                <Icon icon="mdi:information" />
-                                            </IconButton>
-                                        </Tooltip>
-                                    </Box>
-                                    <Grid item xs={12}>
-                                        <Typography variant="body2">
-                                            <strong>Note:</strong> Our accounts team will receive a request, and they will check and update the facility details.
-                                            As the process would take some time, kindly be patient.
-                                        </Typography>
+
                                     </Grid>
+                                    {!hideFields && (
+                                        <>
+                                            <Box>
+                                                <FormControlLabel
+                                                    control={<Checkbox />}
+                                                    label="Lock pricing for this facility" />
+                                                <Tooltip title="This will prevent reps from being able to edit pricing. The pricing of all parts will be locked to the assignment above. This will only lock the pricing for this facility.">
+                                                    <IconButton size="small">
+                                                        <Icon icon="mdi:information" />
+                                                    </IconButton>
+                                                </Tooltip>
+                                            </Box><Grid item xs={12}>
+                                                <Typography variant="body2">
+                                                    <strong>Note:</strong> Our accounts team will receive a request, and they will check and update the facility details.
+                                                    As the process would take some time, kindly be patient.
+                                                </Typography>
+                                            </Grid>
+                                        </>)}
                                 </Grid>
                             </Box>
                         </TabPanel>
                     </TabContext>
                 </DialogContent>
                 <DialogActions >
-                    {/* <Box display="flex" justifyContent="space-between" mt={2}>
-                        {value !== "1" && (
-                            <Button variant="contained" color="secondary" onClick={handlePrevious}>
-                                Previous
-                            </Button>
-                        )}
 
-                        {value !== "3" ? (
-                            <Button variant="contained" color="primary" onClick={handleNext}>
-                                Next
-                            </Button>
-                        ) : (
-                            <Button variant="contained" onClick={handleClose}>
-                                Save
-                            </Button>
-                        )}
-                    </Box> */}
 
                     <Box display="flex" justifyContent="space-between" alignItems="center" mt={3} px={2} width="100%">
                         <Button
@@ -571,8 +977,8 @@ const AddFacility = ({ open, handleOpen, handleClose }) => {
                                     color: "#fff",
                                     "&:hover": { backgroundColor: "#FFA000" },
                                 }}
-                                onClick={handleNext}
-                            >
+                                onClick={handleStepValidationAndNext}
+                                type='button'>
                                 Next
                             </Button>
                         ) : (
@@ -583,10 +989,8 @@ const AddFacility = ({ open, handleOpen, handleClose }) => {
                                     color: "#fff",
                                     "&:hover": { backgroundColor: "#FFA000" },
                                 }}
-                                onClick={() => {
-                                    handleClose();
-                                    setValue('1');
-                                }}
+                                onClick={handleStepValidationAndNext}
+                                type="button"
                             >
                                 Save
                             </Button>

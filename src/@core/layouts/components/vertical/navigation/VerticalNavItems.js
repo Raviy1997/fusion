@@ -9,8 +9,9 @@ import Typography from '@mui/material/Typography';
 import Collapse from '@mui/material/Collapse';
 import Box from '@mui/material/Box';
 import Icon from 'src/@core/components/icon';
-import { IconButton } from '@mui/material';
+import { Chip, IconButton } from '@mui/material';
 import { useAuth } from 'src/hooks/authentication/useAuth';
+import { useBillFacility } from 'src/hooks/orders/salesOrders/salesOrder';
 
 const menuIcons = {
   "Dashboard": "mdi:home-outline",
@@ -143,6 +144,19 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
   const showAll = !customMenuAccess;
 
   const filterActive = (items) => showAll ? items : items.filter(item => item.isActive === 1);
+
+  let cartItems = {};
+
+  try {
+    const storedCart = localStorage.getItem('totalCartItems');
+    if (storedCart && storedCart !== 'undefined' && storedCart !== 'null') {
+      cartItems = JSON.parse(storedCart);
+    }
+  } catch (error) {
+    console.error('Failed to parse cart items:', error);
+    cartItems = {};
+  }
+
   return (
     <Box className="vertical-sidebar">
 
@@ -244,6 +258,38 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
                               >
                                 <Typography noWrap sx={{ fontWeight: isSubActive ? 600 : 400 }}>
                                   {subItem.menu_item_name}
+                                  {cartItems && (<Typography variant='span' sx={{ marginLeft: '10px' }}>
+                                    {menuItem.main_menu_name === 'Sales Orders' &&
+                                      subItem.menu_item_name === 'Create New Order' &&
+                                      cartItems?.bill_facility_items > 0 && (
+                                        <Chip
+                                          size="small"
+                                          label={cartItems.bill_facility_items}
+                                          color="success"
+                                          sx={{
+                                            ml: 1,
+                                            height: 22,
+                                            minWidth: 22,
+                                            '& .MuiChip-label': { px: 1.5, textTransform: 'capitalize' }
+                                          }}
+                                        />
+                                      )}
+                                    {menuItem.main_menu_name === 'Inventory Orders' &&
+                                      subItem.menu_item_name === 'Create New Order' &&
+                                      cartItems?.inventory_request_items > 0 && (
+                                        <Chip
+                                          size="small"
+                                          label={cartItems.inventory_request_items}
+                                          color="success"
+                                          sx={{
+                                            ml: 1,
+                                            height: 22,
+                                            minWidth: 22,
+                                            '& .MuiChip-label': { px: 1.5, textTransform: 'capitalize' }
+                                          }}
+                                        />
+                                      )}
+                                  </Typography>)}
                                 </Typography>
                               </MenuNavLink>
                             </ListItem>

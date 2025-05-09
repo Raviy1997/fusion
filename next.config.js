@@ -39,6 +39,10 @@ module.exports = {
         source: '/sales/orders-with-po',
         destination: '/sales/submittedOrders',
       },
+      {
+        source: '/sales/bill-facility-confirm',
+        destination: '/sales/billFacilityConfirm',
+      },
 
     ]
   }

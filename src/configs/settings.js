@@ -109,10 +109,19 @@ export default {
 
     // MY TEAM URLs
     getMyFacilities: '/myteam/myfacilities/',
+    saveFacility: '/myteam/myfacilities/',
 
 
     // BILL FACILITY URLs
     getBillFacility: '/bill-facility/',
     getSalesWithoutPo: '/orders-without-po/',
-    deleteSalesOrderWithoutPo: '/orders-without-po/delete-order/'
+    getSalesWithPo: '/orders-with-po/',
+    deleteSalesOrderWithoutPo: '/orders-without-po/delete-order/',
+    billFacilityConfirm: '/bill-facility-confirm/',
+    saveOrderInBillFacilityConfirm: '/save-order/',
+    createOrderInBillFacilityConfirm: '/create-order/',
+    getProductBestPrice: '/bill-facility/product-best-price/',
+    getOrderPreview: '/order-preview/',
+    createDuplicateOrder: '/orders-with-po/duplicate-order/',
+
 }

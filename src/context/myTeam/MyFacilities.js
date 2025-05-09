@@ -15,7 +15,8 @@ import toast from 'react-hot-toast';
 const defaultProvider = {
     myFacilities: [],
     loading: true,
-    fetchMyFacilities: () => { },
+    fetchMyFacilities: () => Promise.resolve(),
+    saveFacility: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -43,12 +44,78 @@ const MyFacilitiesProvider = ({ children }) => {
         setLoading(false)
     }
 
+    const saveFacility = async (formDataValues) => {
+        setLoading(true);
+
+        const data = new FormData();
+
+        data.append('customer_name', formDataValues.customer_name || '');
+        data.append('contact_name', formDataValues.contact_name || '');
+        data.append('contact_email', formDataValues.contact_email || '');
+        data.append('contact_phone', formDataValues.contact_phone || '');
+        data.append('contact-fax', formDataValues.contact_fax || '');
+        data.append('alternative_email_ischecked', formDataValues.alternative_email_ischecked || '');
+        data.append('alternative_email', formDataValues.alternative_email || '');
+        data.append('quickbooksclassname', formDataValues.quickbooks_classname || '');
+
+        // Facility address
+        data.append('facility_address_name', formDataValues.facility_address_name || '');
+        data.append('facility_name', formDataValues.facility_name || '');
+        data.append('facility_street_address', formDataValues.facility_street_address || '');
+        data.append('facility_city', formDataValues.facility_city || '');
+        data.append('facility_state', formDataValues.facility_state || '');
+        data.append('facility_zip', formDataValues.facility_zip || '');
+        data.append('facility_country', formDataValues.facility_country || '');
+
+        // Bill To
+        data.append('billto_address_name', formDataValues.billto_address_name || '');
+        data.append('billto_name', formDataValues.billto_name || '');
+        data.append('billto_street_address', formDataValues.billto_street_address || '');
+        data.append('billto_city', formDataValues.billto_city || '');
+        data.append('billto_state', formDataValues.billto_state || '');
+        data.append('billto_zip', formDataValues.billto_zip || '');
+        data.append('billto_country', formDataValues.billto_country || '');
+
+        // Ship To
+        data.append('shipto_address_name', formDataValues.shipto_address_name || '');
+        data.append('shipto_name', formDataValues.shipto_name || '');
+        data.append('shipto_street_address', formDataValues.shipto_street_address || '');
+        data.append('shipto_city', formDataValues.shipto_city || '');
+        data.append('shipto_state', formDataValues.shipto_state || '');
+        data.append('shipto_zip', formDataValues.shipto_zip || '');
+        data.append('shipto_country', formDataValues.shipto_country || '');
+
+        // Additional
+        data.append('group', formDataValues.group || '');
+        data.append('is_price_locked', formDataValues.is_price_locked || '0');
+        // formData.append('facility_pricing_group', formDataValues.facility_pricing_group || '0');
+        // formData.append('price_list', formDataValues.price_list || '0');
+
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.saveFacility,
+                method: 'POST',
+                token,
+                data: data,
+            });
+
+            toast.success(response.message);
+            fetchMyFacilities()
+            return response
+        } catch (error) {
+            toast.error('Failed to save facility');
+            console.error('Error saving facility:', error);
+        }
+
+        setLoading(false);
+    };
 
 
     const values = {
         myFacilities,
         loading,
         fetchMyFacilities,
+        saveFacility,
         setLoading
     }
 

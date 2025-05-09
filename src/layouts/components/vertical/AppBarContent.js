@@ -20,6 +20,7 @@ import { Typography } from '@mui/material'
 import { useSpinner } from 'src/context/SpinnerContext'
 import { useAnnouncementAuth } from 'src/hooks/settings/announcement'
 import Link from 'next/link'
+import { useBillFacility } from 'src/hooks/orders/salesOrders/salesOrder'
 
 const notifications = [
   {
@@ -124,6 +125,8 @@ const AppBarContent = props => {
   // ** Hook
   const auth = useAuth()
   const announcement = useAnnouncementAuth()
+  const billFacility = useBillFacility()
+
   const { setLoading } = useSpinner()
 
   const [isFullScreen, setIsFullScreen] = useState(false);
@@ -142,10 +145,13 @@ const AppBarContent = props => {
 
   useEffect(() => {
     announcement.fetchAnnouncement()
+    billFacility.fetchBillFacilities()
   }, [])
 
   const announcementData = announcement?.announcement
 
+  const totalCartItems = billFacility?.billFacilities?.carts
+  localStorage.setItem('totalCartItems', JSON.stringify(totalCartItems))
 
   return (
     <Box sx={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>

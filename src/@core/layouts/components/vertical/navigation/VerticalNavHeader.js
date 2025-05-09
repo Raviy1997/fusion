@@ -105,7 +105,7 @@ const VerticalNavHeader = props => {
         </IconButton>
       ) : userMenuLockedIcon === null && userMenuUnlockedIcon === null ? null : (
         <Switch
-          checked={!navCollapsed} // Invert the value so checked means expanded
+          checked={!navCollapsed}
           onChange={handleSwitchChange}
         />
       )}

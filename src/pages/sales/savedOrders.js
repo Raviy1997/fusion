@@ -1,3 +1,4 @@
+import React, { useEffect, useState, useRef } from 'react'
 import { Icon } from '@iconify/react'
 import {
     Box, Button, Card, CardContent,
@@ -17,12 +18,14 @@ import { useForm, Controller } from 'react-hook-form'
 import CustomTextField from 'src/@core/components/mui/text-field'
 import { TextareaAutosize as BaseTextareaAutosize } from '@mui/base/TextareaAutosize';
 import { DataGrid } from '@mui/x-data-grid'
-import React, { useEffect, useState } from 'react'
 import { rows } from 'src/@fake-db/table/static-data'
 import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
 import { styled } from '@mui/material/styles'
 import { useSpinner } from 'src/context/SpinnerContext';
 import { useBillFacility } from 'src/hooks/orders/salesOrders/salesOrder';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
+import PdfContent from '../pdf';
 
 // const dataGridStyles = {
 //     '& .MuiDataGrid-columnHeaderTitle': {
@@ -31,6 +34,7 @@ import { useBillFacility } from 'src/hooks/orders/salesOrders/salesOrder';
 // }
 
 const savedOrders = () => {
+    const pdfRef = useRef();
     const billFacility = useBillFacility()
     const { setLoading } = useSpinner()
 
@@ -38,16 +42,23 @@ const savedOrders = () => {
 
     useEffect(() => {
         billFacility.fetchSalesWithoutPo()
+        // billFacility.fetchBillFacilities()
     }, [])
 
-    console.log(billFacility?.salesWithoutPo?.orders, "billFacility")
-    const orders = billFacility?.salesWithoutPo?.orders || []
+    const orders = billFacility?.salesWithoutPo?.data?.orders || []
+    const fusionAddress = billFacility?.salesWithoutPo?.data?.fusion_address || []
+    const orderPreview = billFacility.orderPreview?.data || null
+    const orderPreviewSoData = orderPreview?.so ? JSON.parse(orderPreview.so) : null;
+    const orderPreviewSoFieldsData =
+        orderPreviewSoData && Array.isArray(orderPreviewSoData) && orderPreviewSoData.length > 0
+            ? orderPreviewSoData[0].fields
+            : null;
 
-    useEffect(() => {
-        setLoading(billFacility.loading)
-    }, [billFacility.loading])
+    console.log(orderPreview, "orderPreviewSoFieldsData")
 
+    const [pdfLoading, setPdfLoading] = useState(false);
     const [anchorEl, setAnchorEl] = useState(null)
+
     const handleClick = event => {
         setAnchorEl(event.currentTarget)
     }
@@ -55,6 +66,11 @@ const savedOrders = () => {
     const handleClose = () => {
         setAnchorEl(null)
     }
+
+
+    useEffect(() => {
+        setLoading(billFacility.loading);
+    }, [billFacility.loading, pdfLoading]);
 
 
     const CustomCloseButton = styled(IconButton)(({ theme }) => ({
@@ -169,11 +185,16 @@ const savedOrders = () => {
             renderCell: params => (
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
                     <Box className="sales-action">
+
                         <Button className="left-btn" variant='contained' onClick={handleClickOpenSalesReview} >
                             <Icon icon='mdi:plus-circle-outline' width={20} height={20} />
                             Review
                         </Button>
-                        <Button className="right-btn" variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={handleClick}>
+                        <Button className="right-btn" variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={(event) => {
+                            setAnchorEl(event.currentTarget)
+                            setSelectedSoNumber(params.row.so_num)
+                            setSelectedRow(params.row)
+                        }}>
                             <Icon icon='mdi:chevron-down' width={20} height={20} />
                         </Button>
                     </Box>
@@ -185,13 +206,12 @@ const savedOrders = () => {
                             </ListItemIcon>
                             <ListItemText primary='Preview' />
                         </MenuItem>
-                        <MenuItem >
+                        <MenuItem onClick={handleClickCreatePdf}>
 
                             <ListItemIcon>
                                 <Icon icon='mdi:file-pdf-box' fontSize={20} />
                             </ListItemIcon>
-                            <a href="http://68.183.16.42:8765/media/w9/downloads__vijay_1.pdf" target="_blank">  <ListItemText primary='Pdf' />
-                            </a>
+                            <ListItemText primary='Pdf' />
                         </MenuItem>
 
                         <MenuItem onClick={handleClickOpenEmailModal}>
@@ -206,7 +226,7 @@ const savedOrders = () => {
                             </ListItemIcon>
                             <ListItemText primary=' Duplicate' />
                         </MenuItem>
-                        <MenuItem onClick={() => handleClickOpenDeleteOrder(params.row.so_num)}>
+                        <MenuItem onClick={handleClickOpenDeleteOrder}>
                             <ListItemIcon>
                                 <Icon icon='mdi:trash-can-outline' fontSize={20} />
                             </ListItemIcon>
@@ -214,22 +234,60 @@ const savedOrders = () => {
                         </MenuItem>
                     </Menu>
 
-                </Box>
+                </Box >
             )
         },
 
     ]
 
-    const [data] = useState(rows)
     const [searchText, setSearchText] = useState('')
     const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
     const [selectedSoNumber, setSelectedSoNumber] = useState(null)
+    const [selectedRow, setSelectedRow] = useState(null);
+    const [formData, setFormData] = useState({
+        to: selectedRow?.customer_email || '',
+        cc: '',
+        subject: '',
+        messageBody: '',
+        attachedFile: null,
+    });
+
+    useEffect(() => {
+        if (selectedRow) {
+            setFormData((prevData) => ({
+                ...prevData,
+                to: selectedRow?.customer_email || '',
+                cc: orderPreview?.repContact?.email
+            }));
+        }
+    }, [selectedRow, orderPreview]);
+
+
+    console.log(formData, "formData")
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData((prevData) => ({
+            ...prevData,
+            [name]: value,
+        }));
+    };
+
+    const handleFileChange = (e) => {
+        const file = e.target.files[0];
+        setFormData((prevData) => ({
+            ...prevData,
+            attachedFile: file,
+        }));
+    };
 
 
     const [openDeleteOrderModal, setOpenDeleteOrderModal] = useState(false)
     const [openEditItemsModal, setOpenEditItemsModal] = useState(false)
     const [openEditOrderModal, setOpenEditOrderModal] = useState(false)
+    const [pdfFile, setPdfFile] = useState(null);       // base64 image data for PDF
+    const [pdfBlobUrl, setPdfBlobUrl] = useState(null); // blob URL to preview/download
 
 
     const handleOpenDeleteOrderModal = () => setOpenDeleteOrderModal(true)
@@ -249,27 +307,56 @@ const savedOrders = () => {
     const handleClickCloseSalesReview = () => setOpenSalesReview(false)
 
     const [openDeleteOrder, setOpenDeleteOrder] = useState(false)
-    const handleClickOpenDeleteOrder = soNumber => {
-        setSelectedSoNumber(soNumber)
+    const handleClickOpenDeleteOrder = () => {
         setOpenDeleteOrder(true)
+        setAnchorEl(null)
     }
 
-    const handleClickCloseDeleteOrder = () => setOpenDeleteOrder(false)
+    const handleClickCloseDeleteOrder = () => {
+        setSelectedSoNumber(null)
+        setAnchorEl(null)
+        setOpenDeleteOrder(false)
+    }
 
     const [openDuplicateOrder, setOpenDuplicateOrder] = useState(false)
-    const handleClickOpenDuplicateOrder = () => setOpenDuplicateOrder(true)
+    const handleClickOpenDuplicateOrder = () => {
+        setAnchorEl(null)
+        setOpenDuplicateOrder(true)
+    }
+
     const handleClickCloseDuplicateOrder = () => setOpenDuplicateOrder(false)
 
     const [openPreviewOrder, setOpenPreviewOrder] = useState(false)
-    const handleClickOpenPreviewOrder = () => setOpenPreviewOrder(true)
-    const handleClickClosePreviewOrder = () => setOpenPreviewOrder(false)
+    const handleClickOpenPreviewOrder = async () => {
+        const res = await billFacility.fetchOrderPreview(selectedSoNumber)
+        if (res.messageCode === 200) {
+            setAnchorEl(null)
+            setOpenPreviewOrder(true)
+        }
+    }
+
+    const handleClickClosePreviewOrder = () => {
+        setSelectedSoNumber(null)
+        setAnchorEl(null)
+        setOpenPreviewOrder(false)
+    }
 
     const [openEmailModal, setOpenEmailModal] = useState(false)
-    const handleClickOpenEmailModal = () => setOpenEmailModal(true)
+    const handleClickOpenEmailModal = async () => {
+        console.log(selectedRow, "selectedRow")
+        const res = await billFacility.fetchOrderPreview(selectedSoNumber)
+        if (res.messageCode === 200) {
+
+            setAnchorEl(null)
+            setOpenEmailModal(true)
+
+            setTimeout(() => {
+                pdfCreated(true);
+            }, 100);
+        }
+    }
     const handleClickCloseEmailModal = () => setOpenEmailModal(false)
 
-
-    console.log(selectedSoNumber, "selectedSoNumber")
     const handleDeleteSalesOrder = async () => {
         const res = await billFacility.deleteSalesOrderWithoutPo(selectedSoNumber)
         if (res.messageCode === 200) {
@@ -278,6 +365,156 @@ const savedOrders = () => {
             billFacility.fetchSalesWithoutPo()
         }
     }
+
+
+
+    const handleCreateDuplicateOrder = async () => {
+        const res = await billFacility.createDuplicateOrderPo({
+            pageName: 'saved-order',
+            soNum: selectedSoNumber
+        })
+        if (res.messageCode === 200) {
+            handleClickCloseDuplicateOrder()
+            setSelectedSoNumber(null)
+            billFacility.fetchSalesWithoutPo()
+        }
+    }
+
+
+    const handleClickCreatePdf = async () => {
+        const res = await billFacility.fetchOrderPreview(selectedSoNumber)
+        if (res.messageCode === 200) {
+            setAnchorEl(null)
+
+            // setTimeout(async () => {
+            //     const input = pdfRef.current;
+            //     const canvas = await html2canvas(input);
+            //     const imgData = canvas.toDataURL('image/png');
+
+            //     const pdf = new jsPDF('p', 'pt', 'a4');
+            //     const imgProps = pdf.getImageProperties(imgData);
+            //     const pdfWidth = pdf.internal.pageSize.getWidth();
+            //     const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+            //     pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+            //     pdf.save(`Sales_Order_${selectedSoNumber}.pdf`);
+            // }, 500);
+
+            pdfCreated()
+        }
+    }
+
+
+    const pdfCreated = async (triggeredFromEmailModal = false) => {
+        setPdfLoading(true);
+
+        const waitForPdfContentToRender = () =>
+            new Promise((resolve) => {
+                const interval = setInterval(() => {
+                    const input = pdfRef.current;
+                    if (input && input.offsetHeight > 0) {
+                        clearInterval(interval);
+                        resolve(input);
+                    }
+                }, 100);
+            });
+
+        const waitForImagesToLoad = async (element) => {
+            const imgs = element.getElementsByTagName('img');
+            return Promise.all(
+                [...imgs].map((img) =>
+                    img.complete
+                        ? Promise.resolve()
+                        : new Promise((resolve) => {
+                            img.onload = img.onerror = resolve;
+                        })
+                )
+            );
+        };
+
+        setTimeout(async () => {
+            const input = await waitForPdfContentToRender();
+            if (input) {
+                await waitForImagesToLoad(input);
+
+                const canvas = await html2canvas(input, {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: "#ffffff",
+                });
+
+                const imgData = canvas.toDataURL('image/png');
+
+                if (!imgData.startsWith("data:image/png")) {
+                    console.error("Corrupt image data", imgData.slice(0, 50));
+                    return;
+                }
+
+                // const pdf = new jsPDF('p', 'pt', 'a4');
+                // const pdfWidth = pdf.internal.pageSize.getWidth();
+                // const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+                // const horizontalPadding = 15;
+
+                // pdf.addImage(imgData, 'PNG', horizontalPadding, 0, pdfWidth, pdfHeight);
+                const pdf = new jsPDF('p', 'pt', 'a4');
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const horizontalPadding = 40;
+
+                const imgWidth = pdfWidth - horizontalPadding * 2;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+                pdf.addImage(imgData, 'PNG', horizontalPadding, 0, imgWidth, imgHeight);
+
+                // pdf.save(`sales-order-${selectedSoNumber}.pdf`);
+
+                const pdfBlob = pdf.output('blob');
+                const pdfFileName = `sales-order-${selectedSoNumber}.pdf`;
+                const file = new File([pdfBlob], pdfFileName, { type: 'application/pdf' });
+
+                setPdfFile(file);
+                setFormData(prev => ({
+                    ...prev,
+                    attachedFile: file
+                }))
+
+                const blobUrl = pdf.output('bloburl');
+                setPdfBlobUrl(blobUrl)
+                // window.open(blobUrl);
+                if (!triggeredFromEmailModal) {
+                    window.open(blobUrl);
+                }
+            }
+            setPdfLoading(false);
+        }, 500);
+    }
+
+
+    const handleSearch = value => {
+        setSearchText(value)
+
+        if (!value) {
+            setFilteredData([])
+            return
+        }
+
+        const lowercasedValue = value.toLowerCase()
+        const filtered = orders.filter(order =>
+            // order.so_num?.toString().toLowerCase().includes(lowercasedValue) ||
+            // order.custom_so?.toString().toLowerCase().includes(lowercasedValue) ||
+            order.facility?.toLowerCase().includes(lowercasedValue)
+            // order.salesman?.toLowerCase().includes(lowercasedValue) ||
+            // order.po_num?.toString().toLowerCase().includes(lowercasedValue)
+        )
+
+        setFilteredData(filtered)
+    }
+
+
+    const handleSend = (e) => {
+        e.preventDefault();
+        console.log('Form Data:', formData);
+    };
+
     return (
         <div>
             <Card sx={{ padding: 0, width: 'auto' }}>
@@ -299,11 +536,25 @@ const savedOrders = () => {
                         <DataGrid
                             autoHeight
                             columns={columns}
-                            pageSizeOptions={[7, 10, 25, 50]}
+                            pageSizeOptions={[10, 25, 50]}
                             paginationModel={paginationModel}
-                            slots={{ toolbar: QuickSearchToolbar }}
+                            slots={{
+                                toolbar: QuickSearchToolbar,
+                                noRowsOverlay: () => (
+                                    <Box
+                                        sx={{
+                                            display: 'flex',
+                                            justifyContent: 'center',
+                                            color: 'text.secondary',
+                                            padding: '5px'
+                                        }}
+                                    >
+                                        {searchText ? <Typography className='no-data-table'>No data available</Typography> : <Typography className='no-data-table'>No data available</Typography>}
+                                    </Box>
+                                )
+                            }}
                             onPaginationModelChange={setPaginationModel}
-                            rows={filteredData.length ? filteredData : orders}
+                            rows={searchText ? filteredData : orders}
                             getRowId={row => row?.so_num}
                             slotProps={{
                                 baseButton: {
@@ -380,10 +631,10 @@ const savedOrders = () => {
                                                     <td>
                                                         <h1 className='textCenter'>Sales Order</h1></td>
                                                     <td >
-                                                        <p className='address'>Fusion Orthopedics USA <br />
-                                                            6859 E. Rembradt Ave. #122
-                                                            Mesa, AZ 85212 <br />
-                                                            Fax: 1(800)403-6876</p>
+                                                        <p className='address'>{fusionAddress?.address_name} <br />
+                                                            {fusionAddress?.address}<br />
+                                                            {fusionAddress?.city}, {fusionAddress?.state} {fusionAddress?.zip_code}<br />
+                                                            Fax: {fusionAddress?.fax}</p>
                                                     </td>
                                                 </tr>
                                             </tbody>
@@ -393,39 +644,39 @@ const savedOrders = () => {
                                                 <tr>
                                                     <td colspan="3" className='alignTop'><p><b>Patient Number and Initials : </b> 46654</p> </td>
                                                     <td colspan="3">
-                                                        <p><b>PO Number : </b>POT7-042025</p>
-                                                        <p><b>Doctor : </b>MARK JONES</p>
-                                                        <p><b>Surgery Date : </b>04/25/2025</p>
+                                                        <p><b>PO Number : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.po_num}</p>
+                                                        <p><b>Doctor : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.cf_PhysicianName}</p>
+                                                        <p><b>Surgery Date : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.date}</p>
                                                     </td>
                                                 </tr>
                                                 <tr>
-                                                    <td colspan="3"><p><b>Distributor : </b> (AR) B1 Soultions</p> </td>
-                                                    <td colspan="3"><p><b>Tray SN : </b>TW-18</p> </td>
+                                                    <td colspan="3"><p><b>Distributor : </b> {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.locationGroupName}</p> </td>
+                                                    <td colspan="3"><p><b>Tray SN : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.cf_TrayNumber}</p> </td>
                                                 </tr>
                                                 <tr>
 
-                                                    <td colspan="3"><p><b>Facility Name : </b>Test 215 Surgery Center</p> </td>
-                                                    <td colspan="3"><p><b>Rep. Name : </b> Vijay Kumar Gond</p> </td>
+                                                    <td colspan="3"><p><b>Facility Name : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.customer_name}</p> </td>
+                                                    <td colspan="3"><p><b>Rep. Name : </b> {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.salesman_fullName}</p> </td>
                                                 </tr>
                                                 <tr>
 
-                                                    <td colspan="3"><p><b>Facility Phone : </b>8521479632</p> </td>
-                                                    <td colspan="3" ><p><b>Rep. Phone : </b> (800) 774-705</p> </td>
+                                                    <td colspan="3"><p><b>Facility Phone : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.customer_contact}</p> </td>
+                                                    <td colspan="3" ><p><b>Rep. Phone : </b>{orderPreview?.repContact?.phone}</p> </td>
                                                 </tr>
                                                 <tr>
-                                                    <td colspan="3"><p><b>Facility Email : </b>vijayg@ghrix.com</p> </td>
-                                                    <td colspan="3"><p><b>Rep. Email  : </b>  vijayg@ghrix.com</p> </td>
+                                                    <td colspan="3"><p><b>Facility Email : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.customer_email}</p> </td>
+                                                    <td colspan="3"><p><b>Rep. Email  : </b>  {orderPreview?.repContact?.email}</p> </td>
 
                                                 </tr>
                                                 <tr>
 
                                                     <td colspan="3"><p><b>Facility Bill To Address : </b><br />
-                                                        Test 215 Surgery Center<br />
-                                                        6120 S. Fort Apache Rd. #200 Las<br />
-                                                        Vegas Nevada 89148<br />
-                                                        UNITED STATES
+                                                        {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.billToName}<br />
+                                                        {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.billToAddress}<br />
+                                                        {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.billToCity}, {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.billToState} {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.billToZip} < br />
+                                                        {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.billToCountry}
                                                     </p> </td>
-                                                    <td colspan="3" className='alignTop'><p><b>External Note  : </b>  Test</p> </td>
+                                                    <td colspan="3" className='alignTop'><p><b>External Note  : </b>  {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.cf_ExternalNote}</p> </td>
                                                 </tr>
                                                 <tr>
                                                     <th className='border textCenter'><p><b>Part Number</b></p></th>
@@ -435,36 +686,31 @@ const savedOrders = () => {
                                                     <th className='border textCenter'><p><b>QTY</b></p></th>
                                                     <th className='border textCenter'><p><b>Extension</b></p></th>
                                                 </tr>
-                                                <tr>
-                                                    <td className='border textCenter'><p>HT-10-1120-S</p></td>
-                                                    <td className='border textCenter'><p>852164007773</p></td>
-                                                    <td className='border textCenter'><p>Extra Small PIP <br />Implant (Sterile)</p></td>
-                                                    <td className='border textCenter'><p>$2750.00</p></td>
-                                                    <td className='border textCenter'><p>1</p></td>
-                                                    <td className='border textCenter'><p>$2750.00</p></td>
-                                                </tr>
-                                                <tr>
-                                                    <td className='border textCenter'><p>CD-LL-1020</p></td>
-                                                    <td className='border textCenter'><p>840124501720</p></td>
-                                                    <td className='border textCenter'><p>LapiLock <br />Fenistration <br />Drill 2.0mm</p></td>
-                                                    <td className='border textCenter'><p>$595.00</p></td>
-                                                    <td className='border textCenter'><p>1</p></td>
-                                                    <td className='border textCenter'><p>$595.00</p></td>
-                                                </tr>
+                                                {orderPreview?.orders?.map((item, index) => (
+                                                    <tr key={index}>
+                                                        <td className='border textCenter'><p>{item?.part_number}</p></td>
+                                                        <td className='border textCenter'><p>{item?.upc}</p></td>
+                                                        <td className='border textCenter'><p>{item?.part_desc}</p></td>
+                                                        <td className='border textCenter'><p>${parseFloat(item?.price).toFixed(2)}</p></td>
+                                                        <td className='border textCenter'><p>{item?.qty}</p></td>
+                                                        <td className='border textCenter'><p>${parseFloat(item?.total_price).toFixed(2)}</p></td>
+                                                    </tr>
+                                                ))}
+
                                                 <tr>
                                                     <td className='border textLeft' colspan="4"><p>Standard Day Air or Applicable Fees for 2nd day and Overnight may apply.</p></td>
                                                     <td className='border textCenter'><p>Shipping /Handling</p></td>
-                                                    <td className='border textCenter'><p>$0</p></td>
+                                                    <td className='border textCenter'><p>${orderPreview?.fees}</p></td>
                                                 </tr>
                                                 <tr>
                                                     <td className='border textCenter' colspan="4"></td>
                                                     <td className='border textCenter'><p><b>Total</b></p></td>
-                                                    <td className='border textCenter'><p><b>$3345.0</b></p></td>
+                                                    <td className='border textCenter'><p><b>${parseFloat(orderPreview?.subTotal).toFixed(2)}</b></p></td>
                                                 </tr>
                                                 <tr>
                                                     <td className='border' colspan="3"><p>Customer Signature:</p>
-                                                        <p className='signature'></p>
-                                                        <p> Signed on 04-24-2025</p>
+                                                        <p className='signature'><img src={orderPreviewSoFieldsData && orderPreviewSoFieldsData?.signature} /></p>
+                                                        <p> Signed on {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.signature_time}</p>
                                                     </td>
                                                     <td className='border' colspan="3"><p>SEND PO: ORDERS@FUSIONORTHOPEDICS.COM</p></td>
                                                 </tr>
@@ -502,7 +748,7 @@ const savedOrders = () => {
 
                 <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
                     <Button onClick={handleClickCloseDuplicateOrder} variant='outlined'>No</Button>
-                    <Button variant='contained' color='warning' type='submit'>Yes</Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={handleCreateDuplicateOrder}>Yes</Button>
                 </DialogActions >
             </Dialog >
 
@@ -523,55 +769,65 @@ const savedOrders = () => {
                 </DialogTitle>
 
                 <DialogContent >
-                    <Typography variant='h4' component='span' >Test 215 Surgery Center - 04/25/2025</Typography>
-                    <CustomTextField
-                        fullWidth
-                        label="To"
-                        sx={{ mb: 6, mt: 4 }}
-                    >
-                    </CustomTextField>
-                    <CustomTextField
-                        fullWidth
-                        label="CC"
-                        sx={{ mb: 6 }}
-                    >
-                    </CustomTextField>
-                    <CustomTextField
-                        fullWidth
-                        label="Subject"
-                        sx={{ mb: 6 }}
-                    >
-                    </CustomTextField>
+                    <Typography variant='h4' component='span' >{selectedRow?.facility || 'Unknown Facility'} - {selectedRow?.surgery_date || 'Unknown Date'}
+                    </Typography>
+                    <form>
+                        <CustomTextField
+                            fullWidth
+                            label="To"
+                            sx={{ mb: 6, mt: 4 }}
+                            name="to"
+                            value={formData.to}
+                            onChange={handleChange}
+                        />
+                        <CustomTextField
+                            fullWidth
+                            label="CC"
+                            sx={{ mb: 6 }}
+                            name="cc"
+                            value={formData.cc}
+                            onChange={handleChange}
+                        />
+                        <CustomTextField
+                            fullWidth
+                            label="Subject"
+                            sx={{ mb: 6 }}
+                            name="subject"
+                            value={formData.subject}
+                            onChange={handleChange}
+                        />
+                        <CustomTextField
+                            fullWidth
+                            label="Message Body"
+                            multiline
+                            rows={4}
+                            sx={{ mb: 6 }}
+                            name="messageBody"
+                            value={formData.messageBody}
+                            onChange={handleChange}
+                        />
 
-                    <CustomTextField
-                        fullWidth
-                        label="Message Body"
-                        multiline
-                        rows={4}
-                        sx={{ mb: 6 }}
-
-                    />
-
-
-                    <FormLabel component="legend">Attached File </FormLabel>
-                    <Box sx={{ display: 'flex', alignItems: 'center', fontSize: '16px', mb: 4 }}>
-                        <Icon icon='mdi:file-pdf-box' fontSize='30px' /> sales_order_report_468.pdf </Box>
-                    <TextField
-                        type="file"
-                        fullWidth
-                        className="custom-file-label"
-                        variant="outlined"
-                        sx={{ mb: 2 }}
-                    />
-
+                        <FormLabel component="legend">Attached File</FormLabel>
+                        <Box sx={{ display: 'flex', alignItems: 'center', fontSize: '16px', mb: 4 }}>
+                            <Icon icon="mdi:file-pdf-box" fontSize="30px" /> {formData.attachedFile?.name || 'No file selected'}
+                        </Box>
+                        <TextField
+                            type="file"
+                            fullWidth
+                            className="custom-file-label"
+                            variant="outlined"
+                            sx={{ mb: 2 }}
+                            onChange={handleFileChange}
+                        />
+                    </form>
 
 
 
                 </DialogContent>
                 <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
                     <Button onClick={handleClickCloseEmailModal} variant='outlined'>Cancel</Button>
-                    <Button variant='contained' color='warning' >Send</Button>
-                </DialogActions >
+                    <Button variant='contained' color='warning' onClick={handleSend}>Send</Button>
+                </DialogActions>
 
             </Dialog >
 
@@ -600,6 +856,17 @@ const savedOrders = () => {
                 </DialogActions >
             </Dialog >
 
+
+            {orderPreview && (
+                <Box
+                    sx={{
+                        position: 'absolute',
+                        top: '-9999px',
+                        left: '-9999px',
+                    }}>
+                    <PdfContent ref={pdfRef} orderPreview={orderPreview} fusionAddress={fusionAddress} />
+                </Box>
+            )}
         </div>
     )
 }
