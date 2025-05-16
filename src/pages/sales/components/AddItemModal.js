@@ -12,6 +12,7 @@ import CustomTextField from 'src/@core/components/mui/text-field'
 import { styled } from '@mui/material/styles'
 import { featuredProducts } from 'src/hooks/settings/featuredProducts'
 import { useCart } from 'src/context/CartContext'
+import { useBillFacility } from 'src/hooks/orders/salesOrders/salesOrder'
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
@@ -31,7 +32,8 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
 
 const AddItemModal = ({ open, handleClose, productDetails, onItemAdded }) => {
     const product = featuredProducts()
-    const { handleAddToCartWithTracking } = useCart();
+    const billFacility = useBillFacility()
+    const { handleAddToCartWithTracking, updateCartCounts } = useCart();
 
 
     const [price, setPrice] = useState('0.00')
@@ -43,6 +45,10 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded }) => {
     const handleDecrement = () => {
         if (quantity > 1) setQuantity(prev => prev - 1)
     }
+
+    useEffect(() => {
+        updateCartCounts(billFacility?.billFacilities?.carts)
+    }, [billFacility?.billFacilities?.carts])
 
 
     useEffect(() => {
@@ -74,6 +80,13 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded }) => {
             product_image: productData?.image || '',
         };
 
+
+        const canProceed = handleAddToCartWithTracking(updatedData);
+
+        if (!canProceed) {
+            return;
+        }
+
         console.log('Sending to cart:', updatedData);
         const res = await product.addToCartProduct(updatedData)
         if (res.messageCode === 200) {
@@ -81,10 +94,11 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded }) => {
             setLot('')
             setPrice('0.00')
             setQuantity(1)
-            handleAddToCartWithTracking(updatedData);
+            // handleAddToCartWithTracking(updatedData);
 
             if (typeof onItemAdded === 'function') {
                 onItemAdded();
+                billFacility.fetchBillFacilities()
             }
         }
     };

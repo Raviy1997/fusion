@@ -1,0 +1,304 @@
+// ** React Imports
+import { createContext, useState } from 'react'
+
+// ** Config
+import { apiRequest } from 'src/store/apiHelper'
+import settingsConfig from 'src/configs/settings'
+import toast from 'react-hot-toast'
+
+// ** Defaults
+const defaultProvider = {
+    loading: false,
+    savedOrders: [],
+    submittedOrders: [],
+    requestInventoryData: [],
+    productRequestInventoryData: null,
+    fetchSavedOrders: () => Promise.resolve(),
+    fetchSubmittedOrders: () => Promise.resolve(),
+    fetchRequestInventory: () => Promise.resolve(),
+    fetchProductRequestInventory: () => Promise.resolve(),
+    saveProgress: () => Promise.resolve(),
+    requestInventoryConfirmation: () => Promise.resolve(),
+    placeInventoryOrder: () => Promise.resolve(),
+    saveProgressInventoryOrder: () => Promise.resolve(),
+    setLoading: () => { }
+}
+
+
+const InventoryOrdersContext = createContext(defaultProvider)
+
+const InventoryOrdersProvider = ({ children }) => {
+    const [loading, setLoading] = useState(false)
+    const [savedOrders, setSavedOrders] = useState([])
+    const [submittedOrders, setsubmittedOrders] = useState([])
+    const [requestInventoryData, setRequestInventoryData] = useState([])
+    const [productRequestInventoryData, setProductRequestInventoryData] = useState(null)
+
+
+    const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
+
+    const fetchSavedOrders = async () => {
+        setLoading(true)
+
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.getSavedOrders,
+                method: 'GET',
+                token
+            })
+
+            setSavedOrders(response || [])
+            return response
+        } catch (error) {
+            console.error('Error fetching :', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch saved orders')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const fetchSubmittedOrders = async () => {
+        setLoading(true)
+
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.getSubmittedOrders,
+                method: 'GET',
+                token
+            })
+
+            setsubmittedOrders(response || [])
+            return response
+        } catch (error) {
+            console.error('Error fetching :', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch submitted orders')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const fetchRequestInventory = async () => {
+        setLoading(true)
+
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.getRequestInventory,
+                method: 'GET',
+                token
+            })
+
+            setRequestInventoryData(response || [])
+            return response
+        } catch (error) {
+            console.error('Error fetching :', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch saved orders')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const fetchProductRequestInventory = async (partNumber) => {
+        setLoading(true)
+
+        try {
+            const formData = new URLSearchParams()
+            formData.append('part_number', partNumber)
+
+            const response = await apiRequest({
+                url: settingsConfig.getRequestInventory,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+
+            setProductRequestInventoryData(response || [])
+            return response
+        } catch (error) {
+            console.error('Error fetching :', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch product request inventory')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const saveProgress = async (data) => {
+        setLoading(true)
+
+        try {
+            const formData = new URLSearchParams()
+            formData.append('parts', data.parts)
+            formData.append('orderId', '')
+
+            const response = await apiRequest({
+                url: settingsConfig.saveProgress,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+
+            toast.success(response?.message || 'Progress saved successfully')
+            return response
+        } catch (error) {
+            console.error('Error saving progress:', error)
+            toast.error(error?.response?.data?.message || 'Failed to save progress')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const requestInventoryConfirmation = async (parts) => {
+        console.log('parts', parts)
+        setLoading(true)
+        try {
+            const formData = new URLSearchParams()
+            formData.append('items', JSON.stringify(parts))
+            formData.append('orderId', '')
+
+            const response = await apiRequest({
+                url: settingsConfig.requestInventoryConfirmation,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+
+            toast.success(response?.message)
+            return response
+        } catch (error) {
+            console.error('Error saving progress:', error)
+            toast.error(error?.response?.data?.message)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const placeInventoryOrder = async (data) => {
+        setLoading(true);
+        try {
+            const formData = new URLSearchParams();
+            formData.append("locationGroupName", data.addressName || "");
+            formData.append("addressID", data.addressId || "");
+            formData.append("addressName", data.addressName || "");
+            formData.append("address", data.addressName || "");
+            formData.append("city", data.addressCity || "");
+            formData.append("zip", data.addressZip || "");
+            formData.append("state", data.addressState || "");
+            formData.append("code", data.addressCode || "");
+            formData.append("country", data.addressCountry || "");
+            formData.append('orderId', data.orderId || "");
+            formData.append('type', data.type || "");
+            formData.append('customer_name', data.customer_name || "");
+            formData.append('is_this_allograft_inventory_order', data.is_this_allograft_inventory_order || "");
+            formData.append("carrier", data.carrier || "");
+            formData.append("carrier-service", data.carrierService || "")
+            formData.append("notes", data.notes || "");
+            formData.append("DataTables_Table_0_length", data.DataTables_Table_0_length || "");
+            formData.append("landing-page", data.landingPage || "");
+            formData.append("facility", data.facility || "");
+            formData.append("no-charge-po", data.noChargePo || "")
+            formData.append("arrive-by-date", data.arriveByDate || "")
+            formData.append("parts", JSON.stringify(data.parts));
+
+
+
+
+            const response = await apiRequest({
+                url: settingsConfig.placeInventoryOrder,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+
+            if (response?.messageCode === 200) {
+                toast.success(response?.message)
+            } else {
+                toast.error(response?.message)
+            }
+
+            return response
+        } catch (error) {
+            console.error("Error placing order:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+
+    const saveProgressInventoryOrder = async (data) => {
+        setLoading(true);
+        try {
+            const formData = new URLSearchParams();
+            formData.append("locationGroupName", data.addressName || "");
+            formData.append("addressID", data.addressId || "");
+            formData.append("addressName", data.addressName || "");
+            formData.append("address", data.address || "");
+            formData.append("city", data.addressCity || "");
+            formData.append("zip", data.addressZip || "");
+            formData.append("state", data.addressState || "");
+            formData.append("code", data.addressCode || "");
+            formData.append("country", data.addressCountry || "");
+            formData.append('orderId', data.orderId || "");
+            formData.append('type', data.type || "");
+            formData.append('customer_name', data.customer_name || "");
+            formData.append('is_this_allograft_inventory_order', data.is_this_allograft_inventory_order || "");
+            formData.append("carrier", data.carrier || "");
+            formData.append("carrier-service", data.carrierService || "")
+            formData.append("notes", data.notes || "");
+            formData.append("DataTables_Table_0_length", data.DataTables_Table_0_length || "");
+            formData.append("landing-page", data.landingPage || "");
+            formData.append("facility", data.facility || "");
+            formData.append("no-charge-po", data.noChargePo || "")
+            formData.append("arrive-by-date", data.arriveByDate || "")
+            formData.append("parts", JSON.stringify(data.parts));
+
+            const response = await apiRequest({
+                url: settingsConfig.saveProgressInventoryOrder,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+
+            toast.success(response?.message)
+            return response
+        } catch (error) {
+            console.error("Error placing order:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+
+    const values = {
+        loading,
+        savedOrders,
+        submittedOrders,
+        requestInventoryData,
+        fetchSavedOrders,
+        fetchSubmittedOrders,
+        fetchRequestInventory,
+        fetchProductRequestInventory,
+        saveProgress,
+        requestInventoryConfirmation,
+        placeInventoryOrder,
+        saveProgressInventoryOrder,
+        setLoading
+    }
+
+    return <InventoryOrdersContext.Provider value={values} > {children}</InventoryOrdersContext.Provider >
+}
+
+export { InventoryOrdersContext, InventoryOrdersProvider }

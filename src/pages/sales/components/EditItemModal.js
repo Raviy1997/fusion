@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import {
     Box, Button, Card, CardContent, Divider, IconButton, InputAdornment,
     Dialog,
@@ -10,6 +10,7 @@ import {
 import { Icon } from '@iconify/react'
 import CustomTextField from 'src/@core/components/mui/text-field'
 import { styled } from '@mui/material/styles'
+import { useBillFacility } from 'src/hooks/orders/salesOrders/salesOrder'
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
@@ -28,7 +29,49 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
 }))
 
 
-const EditItemModal = ({ open, handleClose }) => {
+const EditItemModal = ({ open, handleClose, productDetails }) => {
+    const billFacility = useBillFacility()
+
+    const handleEditCartItem = async () => {
+        const total_price = (Number(price) * Number(quantity)).toFixed(2)
+
+        const res = await billFacility.updateCartItem({
+            product_number: productDetails?.product_number,
+            qty: quantity,
+            unit_price: price,
+            lot_num: lot,
+            note: '',
+            total_price: total_price,
+            default_unit_price: productDetails?.default_unit_price || price,
+            cart_type: 'invoice'
+        })
+
+        // if (res?.messageCode === 200) {
+        handleClose()
+        // }
+
+    }
+
+
+    const [price, setPrice] = useState('0.00')
+    const [quantity, setQuantity] = useState(1)
+    const [lot, setLot] = useState('')
+
+    const handleIncrement = () => setQuantity(prev => prev + 1)
+
+    const handleDecrement = () => {
+        if (quantity > 1) setQuantity(prev => prev - 1)
+    }
+
+
+    useEffect(() => {
+        if (productDetails?.unit_price) {
+            setPrice(Number(productDetails.unit_price).toFixed(2))
+        }
+    }, [productDetails])
+
+
+    console.log(productDetails, "productDetails")
     return (
         <div>
 
@@ -52,19 +95,24 @@ const EditItemModal = ({ open, handleClose }) => {
 
                     <Grid container spacing={5} className="productInfoSec" sx={{ flexWrap: 'wrap' }}>
                         <Grid item className='productInfo'>
-                            <Typography variant='h4' sx={{ color: '#fdb615', mb: 2 }}>Extra Small PIP Implant (Sterile)  </Typography>
-                            <Typography variant='h6' sx={{ opacity: 0.4, mb: 2 }}>HT-10-1120-S</Typography>
-                            <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: '#fdb615', mb: 2 }}>$2750.00</Typography>
+                            <Typography variant='h4' sx={{ color: '#fdb615', mb: 2 }}>{productDetails?.product_name}  </Typography>
+                            <Typography variant='h6' sx={{ opacity: 0.4, mb: 2 }}>{productDetails?.product_number}</Typography>
+                            <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: '#fdb615', mb: 2 }}>${Number(productDetails?.unit_price).toFixed(2)}</Typography>
 
                             <Box className="product-image" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around', gap: 4, pt: 5, pb: 5 }}>
-                                <img src="https://picsum.photos/200/300" alt="Product" width="40" />
+                                <img src={
+                                    productDetails?.image
+                                        ? `data:image/jpeg;base64,${productDetails?.image}`
+                                        : '/images/products/image-placeholder-icon.png'
+                                } alt="Product" width="100%" />
                             </Box>
 
                         </Grid>
                         <Grid item className='productInfo'>
 
-                            <Typography variant='h4' sx={{ mb: 2 }}>UPC:852164007773</Typography>
-                            <Typography variant='h6' sx={{ mb: 7, color: '#28C76F' }}>Availability: 0</Typography>
+                            <Typography variant='h4' sx={{ mb: 2 }}>UPC:{productDetails?.upc}</Typography>
+                            <Typography variant='h6' sx={{ mb: 7, color: '#28C76F' }}>Availability: {Object.keys(productDetails?.total || {}).length > 0 ? productDetails.total.avl_for_sale : 0}
+                            </Typography>
 
                             <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
                                 Unit Price
@@ -73,22 +121,53 @@ const EditItemModal = ({ open, handleClose }) => {
                                 <Icon icon='mdi:currency-usd' fontSize={20} />
                                 <CustomTextField
                                     fullWidth
-
-                                >
-                                </CustomTextField>
+                                    value={price}
+                                    onChange={(e) => {
+                                        const val = e.target.value
+                                        if (!isNaN(Number(val))) {
+                                            setPrice(val)
+                                        }
+                                    }}
+                                    InputProps={{
+                                        startAdornment: (
+                                            <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
+                                                <Icon icon='mdi:currency-usd' fontSize={20} color="#673ab7" />
+                                            </InputAdornment>
+                                        ),
+                                        inputMode: 'decimal'
+                                    }}
+                                    inputProps={{
+                                        step: '0.01',
+                                        min: '0',
+                                    }}
+                                />
                             </Box>
 
                             <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
                                 Quantity
                             </Typography>
                             <Box className="incremen-decrement-block" sx={{ display: 'flex', alignItems: 'center', mt: 1 }}>
-                                <IconButton className="increment-sign" size="small" color="red">
-                                    <Icon icon="mdi:minus-thick"></Icon>
+                                <IconButton
+                                    className="increment-sign"
+                                    size="small"
+                                    onClick={handleDecrement}
+                                    disabled={quantity === 1}
+                                    sx={{ color: quantity === 1 ? 'grey.400' : 'error.main' }}
+                                >
+                                    <Icon icon="mdi:minus-thick" />
                                 </IconButton>
-                                <Typography className="inc-dec-valu" variant="body1" sx={{ mx: 1 }}>1</Typography>
-                                <IconButton className="decrement-sign" size="small" color="primary">
-                                    <Icon icon="mdi:plus-thick"></Icon>
 
+                                <Typography className="inc-dec-valu" variant="body1" sx={{ mx: 1 }}>
+                                    {quantity}
+                                </Typography>
+
+                                <IconButton
+                                    className="decrement-sign"
+                                    size="small"
+                                    onClick={handleIncrement}
+                                    color="primary"
+                                >
+                                    <Icon icon="mdi:plus-thick" />
                                 </IconButton>
                             </Box>
 
@@ -96,11 +175,22 @@ const EditItemModal = ({ open, handleClose }) => {
                                 Lot #
                             </Typography>
                             <Box className="lot" sx={{ mb: 5 }} >
-                                <Icon icon='mdi:truck' fontSize={20} />
                                 <CustomTextField
+                                    value={lot}
+                                    onChange={(e) => setLot(e.target.value)}
                                     fullWidth
-                                >
-                                </CustomTextField>
+                                    InputProps={{
+                                        startAdornment: (
+                                            <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
+                                                <Icon icon='mdi:truck' fontSize={20} color="#673ab7" />
+                                            </InputAdornment>
+                                        ),
+                                    }}
+                                    inputProps={{
+                                        min: '0',
+                                        style: { paddingLeft: '20px' }
+                                    }}
+                                />
                             </Box>
                             <Box>
                                 <></>
@@ -110,10 +200,10 @@ const EditItemModal = ({ open, handleClose }) => {
 
                 </DialogContent>
                 <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }} >
-                    <Button variant='contained' color='warning' type='submit'> Add </Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={handleEditCartItem}> Save </Button>
                 </DialogActions >
             </Dialog >
-        </div>
+        </div >
     )
 }
 

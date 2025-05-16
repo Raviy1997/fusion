@@ -1,3 +1,4 @@
+import React, { forwardRef, useEffect, useRef, useState } from 'react'
 import { Icon } from '@iconify/react'
 import {
     Box, Button, Card, CardContent,
@@ -15,17 +16,20 @@ import {
 } from '@mui/material'
 import { useForm, Controller } from 'react-hook-form'
 import { DataGrid } from '@mui/x-data-grid'
-import React, { forwardRef, useEffect, useState } from 'react'
 import { rows } from 'src/@fake-db/table/static-data'
 import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
-import format from 'date-fns/format'
+import { format, startOfMonth, endOfMonth } from 'date-fns'
 import addDays from 'date-fns/addDays'
-import DatePicker from 'react-datepicker'
+import { DateRangePicker } from 'rsuite';
 import CustomTextField from 'src/@core/components/mui/text-field'
 import "react-datepicker/dist/react-datepicker.css";
 import { styled } from '@mui/material/styles'
 import { useBillFacility } from 'src/hooks/orders/salesOrders/salesOrder'
 import { useSpinner } from 'src/context/SpinnerContext'
+import { useRouter } from 'next/router'
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
+import PdfContent from './pdf'
 
 const dataGridStyles = {
     '& .MuiDataGrid-columnHeaderTitle': {
@@ -38,6 +42,9 @@ const dataGridStyles = {
 const submittedOrders = () => {
     const billFacility = useBillFacility()
     const { setLoading } = useSpinner()
+    const route = useRouter()
+    const pdfRef = useRef();
+
 
 
 
@@ -46,27 +53,40 @@ const submittedOrders = () => {
         // billFacility.fetchBillFacilities()
     }, [])
 
-    // console.log(billFacility?.salesWithPo?.orders, "billFacility")
-    const orders = billFacility?.salesWithPo?.data?.orders || []
+    const orders = [...(billFacility?.salesWithPo?.data?.orders || [])].sort(
+        (a, b) => Number(b.so_num) - Number(a.so_num)
+    )
 
-    useEffect(() => {
-        setLoading(billFacility.loading)
-    }, [billFacility.loading])
+    const fusionAddress = billFacility?.salesWithPo?.data?.fusion_address || null
+    const orderPreview = billFacility.orderPreview?.data || null
+    const orderPreviewSoData = orderPreview?.so ? JSON.parse(orderPreview.so) : null;
+    const orderPreviewSoFieldsData =
+        orderPreviewSoData && Array.isArray(orderPreviewSoData) && orderPreviewSoData.length > 0
+            ? orderPreviewSoData[0].fields
+            : null;
+    const rawResponse = billFacility?.pdfResponse?.data;
+    const csvRespone = billFacility?.exportCsvResponse?.data;
 
 
     const [anchorEl, setAnchorEl] = useState(null)
 
-    const handleClick = event => {
+    const handleClick = (event, row) => {
         setAnchorEl(event.currentTarget)
+        setSelectedRow(row)
+        setSelectedSoNumber(row.so_num)
     }
 
     const handleClose = () => {
         setAnchorEl(null)
+        setSelectedRow(null)
+        setSelectedSoNumber(null)
     }
-    const [startDate, setStartDate] = useState(new Date())
-    const [endDate, setEndDate] = useState(addDays(new Date(), 15))
-    const [startDateRange, setStartDateRange] = useState(new Date())
-    const [endDateRange, setEndDateRange] = useState(addDays(new Date(), 5))
+    const [startDate, setStartDate] = useState(startOfMonth(new Date()));
+    const [endDate, setEndDate] = useState(endOfMonth(new Date()));
+    const [startDateRange, setStartDateRange] = useState(startOfMonth(new Date()));
+    const [endDateRange, setEndDateRange] = useState(endOfMonth(new Date()));
+    const [pdfLoading, setPdfLoading] = useState(false);
+    const [csvLoading, setCsvLoading] = useState(false);
 
     const handleOnChange = dates => {
         const [start, end] = dates
@@ -79,6 +99,7 @@ const submittedOrders = () => {
         setStartDateRange(start)
         setEndDateRange(end)
     }
+
 
     const CustomInput = forwardRef((props, ref) => {
         const startDate = format(props.start, 'MM/dd/yyyy');
@@ -97,10 +118,15 @@ const submittedOrders = () => {
     });
 
 
+    useEffect(() => {
+        setLoading(billFacility.loading || pdfLoading || csvLoading);
+    }, [billFacility.loading, pdfLoading, csvLoading]);
+
+
     const columns = [
         {
-            flex: 0.17,
-            field: 'fromLocationGroup',
+            flex: 0.15,
+            field: 'status',
             headerName: 'Status',
             renderCell: params => {
                 const { row } = params
@@ -139,7 +165,7 @@ const submittedOrders = () => {
             }
         },
         {
-            flex: 0.2,
+            flex: 0.10,
             type: 'toLocationGroup',
             minWidth: 120,
             headerName: 'SO #',
@@ -152,7 +178,7 @@ const submittedOrders = () => {
             )
         },
         {
-            flex: 0.2,
+            flex: 0.37,
             minWidth: 110,
             field: 'salesPerson',
             headerName: 'Facility',
@@ -241,61 +267,10 @@ const submittedOrders = () => {
             sortable: false,
             renderCell: params => (
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-                    <Button variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={handleClick}>
+                    <Button variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={(event) => handleClick(event, params.row)}>
                         Actions
                         <Icon icon='mdi:chevron-down' width={20} height={20} />
                     </Button>
-                    <Menu id='simple-menu' anchorEl={anchorEl} onClose={handleClose} open={Boolean(anchorEl)}>
-                        <MenuItem onClick={handleClickOpenPreviewOrder}>
-                            <ListItemIcon>
-                                <Icon icon='mdi:eye-outline' fontSize={20} />
-                            </ListItemIcon>
-                            <ListItemText primary='Preview' />
-                        </MenuItem>
-
-                        <MenuItem onClick={handleClickOpenDuplicateOrder}>
-                            <ListItemIcon>
-                                <Icon icon='mdi:content-copy' fontSize={20} />
-                            </ListItemIcon>
-                            <ListItemText primary=' Duplicate' />
-                        </MenuItem>
-                        <MenuItem>
-                            <ListItemIcon>
-                                <Icon icon='mdi:package-variant-closed' fontSize={20} />
-                            </ListItemIcon>
-                            <ListItemText primary=' Order Restocks' />
-                        </MenuItem>
-
-                        <MenuItem onClick={handleClickOpenRequestEdit}>
-                            <ListItemIcon>
-                                <Icon icon='mdi:file-edit-outline' fontSize={20} />
-                            </ListItemIcon>
-                            <ListItemText primary=' Request an Edit' />
-                        </MenuItem>
-                        <hr />
-                        <MenuItem >
-                            <ListItemIcon>
-                                <Icon icon='mdi:file-pdf-box' fontSize={20} />
-                            </ListItemIcon>
-                            <a href="http://68.183.16.42:8765/media/w9/downloads__vijay_1.pdf" target="_blank">  <ListItemText primary='Pdf' />
-                            </a>
-                        </MenuItem>
-
-                        <MenuItem onClick={handleClickOpenEmailModal}>
-                            <ListItemIcon>
-                                <Icon icon='mdi:email-outline' fontSize={20} />
-                            </ListItemIcon>
-                            <ListItemText primary=' Email' />
-                        </MenuItem>
-
-                        <MenuItem >
-                            <ListItemIcon>
-                                <Icon icon='mdi:file-excel' fontSize={20} />
-                            </ListItemIcon>
-                            <ListItemText primary='CSV' />
-                        </MenuItem>
-                    </Menu>
-
                 </Box>
             )
         },
@@ -306,8 +281,82 @@ const submittedOrders = () => {
     const [searchText, setSearchText] = useState('')
     const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
+    const [selectedSoNumber, setSelectedSoNumber] = useState(null)
+    const [selectedEncryptedSoNumber, setSelectedEncryptedSoNumber] = useState(null)
+    const [selectedRow, setSelectedRow] = useState(null);
+
+    const [formData, setFormData] = useState({
+        so_num: '',
+        is_this_mixed_metalogix_so: '',
+        to: '',
+        cc: '',
+        subject: '',
+        messageBody: '',
+        attachedFile: null,
+    });
+
+    useEffect(() => {
+        if (selectedRow) {
+            const customSo = selectedRow?.custom_so || ''
+            const originalSo = selectedRow?.so_num || ''
+            const finalSoNum = customSo.includes('P-') ? customSo : originalSo
 
 
+            setFormData((prevData) => ({
+                ...prevData,
+                to: selectedRow?.customer_email || '',
+                cc: billFacility?.salesWithPo?.data?.rep_email || '',
+                // so_num: finalSoNum || '',
+                so_num: selectedRow?.so_num || '',
+                is_this_mixed_metalogix_so: selectedRow?.is_this_metalogix_SO || '',
+            }));
+        }
+    }, [selectedRow, billFacility?.salesWithoutPo]);
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData((prevData) => ({
+            ...prevData,
+            [name]: value,
+        }));
+    };
+
+    const handleFileChange = (e) => {
+        const file = e.target.files[0];
+        setFormData((prevData) => ({
+            ...prevData,
+            attachedFile: file,
+        }));
+    };
+
+    const handleSend = async (e) => {
+        e.preventDefault();
+
+        const {
+            so_num,
+            is_this_mixed_metalogix_so,
+            to,
+            cc,
+            subject,
+            messageBody,
+            attachedFile
+        } = formData;
+
+        const res = await billFacility.sendEmailOrder({
+            so_num,
+            is_this_mixed_metalogix_so,
+            to_email: to,
+            cc_email: cc,
+            subject,
+            message: messageBody,
+            attachment: attachedFile
+        });
+
+        if (res) {
+            handleClickCloseEmailModal()
+            handleClickCloseRequestEdit()
+        }
+    };
 
     const [openViewDetailsModal, setOpenViewDetailsModal] = useState(false)
 
@@ -327,20 +376,51 @@ const submittedOrders = () => {
     const handleClickCloseDeleteOrder = () => setOpenDeleteOrder(false)
 
     const [openDuplicateOrder, setOpenDuplicateOrder] = useState(false)
-    const handleClickOpenDuplicateOrder = () => setOpenDuplicateOrder(true)
+    const handleClickOpenDuplicateOrder = () => {
+        setAnchorEl(null)
+        setOpenDuplicateOrder(true)
+    }
     const handleClickCloseDuplicateOrder = () => setOpenDuplicateOrder(false)
 
     const [openPreviewOrder, setOpenPreviewOrder] = useState(false)
-    const handleClickOpenPreviewOrder = () => setOpenPreviewOrder(true)
+    const handleClickOpenPreviewOrder = async () => {
+        const res = await billFacility.fetchOrderPreview(selectedSoNumber)
+        if (res.messageCode === 200) {
+            setAnchorEl(null)
+            setOpenPreviewOrder(true)
+        }
+    }
     const handleClickClosePreviewOrder = () => setOpenPreviewOrder(false)
 
     const [openEmailModal, setOpenEmailModal] = useState(false)
-    const handleClickOpenEmailModal = () => setOpenEmailModal(true)
-    const handleClickCloseEmailModal = () => setOpenEmailModal(false)
+    const handleClickOpenEmailModal = () => {
+        setAnchorEl(null)
+        setOpenEmailModal(true)
+    }
+    const handleClickCloseEmailModal = () => {
+        setSelectedRow(null)
+        setOpenEmailModal(false)
+        setAnchorEl(null)
+        setFormData({
+            so_num: '',
+            is_this_mixed_metalogix_so: '',
+            to: '',
+            cc: '',
+            subject: '',
+            messageBody: '',
+            attachedFile: null,
+        })
+    }
 
     const [openRequestEdit, setOpenRequestEdit] = useState(false)
-    const handleClickOpenRequestEdit = () => setOpenRequestEdit(true)
-    const handleClickCloseRequestEdit = () => setOpenRequestEdit(false)
+    const handleClickOpenRequestEdit = () => {
+        setAnchorEl(null)
+        setOpenRequestEdit(true)
+    }
+    const handleClickCloseRequestEdit = () => {
+        setAnchorEl(null)
+        setOpenRequestEdit(false)
+    }
 
 
 
@@ -382,6 +462,288 @@ const submittedOrders = () => {
         setFilteredData(filtered)
     }
 
+    const handleCreateDuplicateOrder = async () => {
+        const res = await billFacility.createDuplicateOrderPo({
+            pageName: 'submitted-order',
+            soNum: selectedSoNumber
+        })
+        if (res.messageCode === 200) {
+            handleClickCloseDuplicateOrder()
+            setSelectedSoNumber(null)
+            // billFacility.fetchSalesWithoutPo()
+            route.push('/sales/orders-without-po/')
+        }
+    }
+
+
+    const handleClickCreatePdf = async () => {
+        const res = await billFacility.fetchSingleProductPdf(selectedRow?.encrypted_so_num)
+        setAnchorEl(null)
+        // if (res.messageCode === 200) {
+
+        // setTimeout(async () => {
+        //     const input = pdfRef.current;
+        //     const canvas = await html2canvas(input);
+        //     const imgData = canvas.toDataURL('image/png');
+
+        //     const pdf = new jsPDF('p', 'pt', 'a4');
+        //     const imgProps = pdf.getImageProperties(imgData);
+        //     const pdfWidth = pdf.internal.pageSize.getWidth();
+        //     const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+        //     pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+        //     pdf.save(`Sales_Order_${selectedSoNumber}.pdf`);
+        // }, 500);
+
+        pdfCreated()
+        // }
+    }
+
+    const handleClickCreateMetalogixPdf = async (type) => {
+        const res = await billFacility.fetchMetalogixProductsPdf(selectedRow?.encrypted_so_num, type);
+        setAnchorEl(null)
+        if (res) {
+
+            // setTimeout(async () => {
+            //     const input = pdfRef.current;
+            //     const canvas = await html2canvas(input);
+            //     const imgData = canvas.toDataURL('image/png');
+
+            //     const pdf = new jsPDF('p', 'pt', 'a4');
+            //     const imgProps = pdf.getImageProperties(imgData);
+            //     const pdfWidth = pdf.internal.pageSize.getWidth();
+            //     const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+            //     pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+            //     pdf.save(`Sales_Order_${selectedSoNumber}.pdf`);
+            // }, 500);
+
+            pdfCreated()
+        }
+    }
+
+
+
+    const pdfCreated = async (triggeredFromEmailModal = false) => {
+        setPdfLoading(true);
+
+        const waitForPdfContentToRender = () =>
+            new Promise((resolve) => {
+                const interval = setInterval(() => {
+                    const input = pdfRef.current;
+                    if (input && input.offsetHeight > 0) {
+                        clearInterval(interval);
+                        resolve(input);
+                    }
+                }, 100);
+            });
+
+        const waitForImagesToLoad = async (element) => {
+            const imgs = element.getElementsByTagName('img');
+            return Promise.all(
+                [...imgs].map((img) =>
+                    img.complete
+                        ? Promise.resolve()
+                        : new Promise((resolve) => {
+                            img.onload = img.onerror = resolve;
+                        })
+                )
+            );
+        };
+        try {
+            const input = await waitForPdfContentToRender();
+            if (input) {
+                await waitForImagesToLoad(input);
+
+                const canvas = await html2canvas(input, {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: "#ffffff",
+                });
+
+                const imgData = canvas.toDataURL('image/png');
+
+                if (!imgData.startsWith("data:image/png")) {
+                    console.error("Corrupt image data", imgData.slice(0, 50));
+                    return;
+                }
+
+                // const pdf = new jsPDF('p', 'pt', 'a4');
+                // const pdfWidth = pdf.internal.pageSize.getWidth();
+                // const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+                // const horizontalPadding = 15;
+
+                // pdf.addImage(imgData, 'PNG', horizontalPadding, 0, pdfWidth, pdfHeight);
+                const pdf = new jsPDF('p', 'pt', 'a4');
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const horizontalPadding = 40;
+
+                const imgWidth = pdfWidth - horizontalPadding * 2;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+                pdf.addImage(imgData, 'PNG', horizontalPadding, 0, imgWidth, imgHeight);
+
+                // pdf.save(`sales-order-${selectedSoNumber}.pdf`);
+
+                const pdfBlob = pdf.output('blob');
+                const pdfFileName = `sales-order-${selectedSoNumber}.pdf`;
+                const file = new File([pdfBlob], pdfFileName, { type: 'application/pdf' });
+
+                setFormData(prev => ({
+                    ...prev,
+                    attachedFile: file
+                }))
+
+                const blobUrl = pdf.output('bloburl');
+                if (!triggeredFromEmailModal) {
+                    window.open(blobUrl);
+                }
+
+            }
+        }
+        finally {
+            setPdfLoading(false);
+        }
+    }
+
+    // const handleClickExportCsv = async () => {
+    //     console.log(selectedRow?.facility, "selectedRow csvresponse")
+    //     setAnchorEl(null)
+    //     const res = await billFacility.exportCsv(selectedSoNumber)
+
+    //     const salesOrder = res?.sales_order
+    //     const products = res?.products
+    //     console.log(salesOrder, "salesorder")
+    //     console.log(products, "salesorder")
+    //     if (res?.messageCode === 200 && salesOrder && Array.isArray(products) && products.length > 0) {
+    //         const salesOrderHeader = Object.keys(salesOrder).join(',')
+    //         const salesOrderValues = Object.values(salesOrder).map(value =>
+    //             `"${value !== null && value !== undefined ? String(value).replace(/"/g, '""') : ''}"`
+    //         ).join(',')
+    //         const salesOrderCsv = `${salesOrderHeader}\n${salesOrderValues}`
+
+    //         const productHeader = Object.keys(products[0]).join(',')
+    //         const productRows = products.map(product =>
+    //             Object.values(product).map(value =>
+    //                 `"${value !== null && value !== undefined ? String(value).replace(/"/g, '""') : ''}"`
+    //             ).join(',')
+    //         ).join('\n')
+    //         const productCsv = `${productHeader}\n${productRows}`
+
+    //         const finalCsv = `Sales Order\n${salesOrderCsv}\n\nProducts\n${productCsv}`
+    //         const blob = new Blob([finalCsv], { type: 'text/csv;charset=utf-8;' })
+    //         const link = document.createElement('a')
+    //         const fileName = `${selectedRow?.facility || 'export'}.csv`
+
+    //         link.href = URL.createObjectURL(blob)
+    //         link.setAttribute('download', fileName)
+    //         document.body.appendChild(link)
+    //         link.click()
+    //         document.body.removeChild(link)
+
+    //         setSelectedSoNumber(null)
+    //     }
+
+
+    // }
+
+    const handleClickExportCsv = async () => {
+        setAnchorEl(null);
+        setCsvLoading(true);
+
+        const res = await billFacility.exportCsv(selectedSoNumber);
+        if (res?.messageCode === 200) {
+            setTimeout(() => {
+                csvCreated(res);
+            }, 2000);
+        } else {
+            setCsvLoading(false);
+        }
+    };
+
+
+    // const csvCreated = async (res) => {
+    //     setCsvLoading(true)
+    //     try {
+    //         const salesOrder = res?.data?.sales_order;
+    //         const products = res?.data?.products;
+    //         const salesOrderHeader = Object.keys(salesOrder).join(',')
+    //         const salesOrderValues = Object.values(salesOrder).map(value =>
+    //             `"${value !== null && value !== undefined ? String(value).replace(/"/g, '""') : ''}"`
+    //         ).join(',')
+    //         const salesOrderCsv = `${salesOrderHeader}\n${salesOrderValues}`
+
+    //         const productHeader = Object.keys(products[0]).join(',')
+    //         const productRows = products.map(product =>
+    //             Object.values(product).map(value =>
+    //                 `"${value !== null && value !== undefined ? String(value).replace(/"/g, '""') : ''}"`
+    //             ).join(',')
+    //         ).join('\n')
+    //         const productCsv = `${productHeader}\n${productRows}`
+
+    //         const finalCsv = `Sales Order\n${salesOrderCsv}\n\nProducts\n${productCsv}`
+    //         const blob = new Blob([finalCsv], { type: 'text/csv;charset=utf-8;' })
+    //         const link = document.createElement('a')
+    //         const fileName = `${selectedRow?.facility || 'export'}.csv`
+
+    //         link.href = URL.createObjectURL(blob)
+    //         link.setAttribute('download', fileName)
+    //         document.body.appendChild(link)
+    //         link.click()
+    //         document.body.removeChild(link)
+
+    //         setSelectedSoNumber(null)
+    //         setSelectedRow(null)
+    //     } catch (error) {
+    //         console(error)
+    //     } finally {
+    //         setCsvLoading(false)
+    //     }
+    // }
+
+    const csvCreated = async (res) => {
+        try {
+            const salesOrder = res?.data?.sales_order;
+            const products = res?.data?.products;
+
+            if (!salesOrder || !Array.isArray(products) || products.length === 0) {
+                throw new Error("Missing or invalid CSV data.");
+            }
+
+            const salesOrderHeader = Object.keys(salesOrder).join(',');
+            const salesOrderValues = Object.values(salesOrder).map(value =>
+                `"${value !== null && value !== undefined ? String(value).replace(/"/g, '""') : ''}"`
+            ).join(',');
+            const salesOrderCsv = `${salesOrderHeader}\n${salesOrderValues}`;
+
+            const productHeader = Object.keys(products[0]).join(',');
+            const productRows = products.map(product =>
+                Object.values(product).map(value =>
+                    `"${value !== null && value !== undefined ? String(value).replace(/"/g, '""') : ''}"`
+                ).join(',')
+            ).join('\n');
+            const productCsv = `${productHeader}\n${productRows}`;
+
+            const finalCsv = `Sales Order\n${salesOrderCsv}\n\nProducts\n${productCsv}`;
+            const blob = new Blob([finalCsv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const fileName = `${selectedRow?.facility || 'export'}.csv`;
+
+            link.href = URL.createObjectURL(blob);
+            link.setAttribute('download', fileName);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            setSelectedSoNumber(null);
+            setSelectedRow(null);
+        } catch (error) {
+            console.error("CSV creation error:", error);
+        } finally {
+            setCsvLoading(false);
+        }
+    };
+
 
     return (
         <div>
@@ -398,18 +760,16 @@ const submittedOrders = () => {
                             Submitted Orders
                         </Typography>
                         <Box>
-                            <DatePicker
-                                selectsRange
-                                fullWidth
-                                monthsShown={2}
-                                endDate={endDateRange}
-                                selected={startDateRange}
-                                startDate={startDateRange}
-                                shouldCloseOnSelect={false}
-                                id='date-range-picker-months'
-                                onChange={handleOnChangeRange}
-                                customInput={<CustomInput label='Date Range' end={endDateRange} start={startDateRange} />}
+                            <DateRangePicker
+                                format="MM/dd/yyyy"
+                                character=" – "
+                                value={[startDateRange, endDateRange]}
+                                onChange={(range) => {
+                                    setStartDateRange(range[0])
+                                    setEndDateRange(range[1])
+                                }}
                             />
+
                         </Box>
                     </Box>
                     <Box className="cus-tabel-data">
@@ -448,11 +808,84 @@ const submittedOrders = () => {
                             }}
                             sx={dataGridStyles}
                         />
+                        {/* <Menu id='simple-menu' anchorEl={anchorEl} onClose={handleClose} open={Boolean(anchorEl)}> */}
+                        <Menu
+                            open={Boolean(anchorEl)}
+                            onClose={handleClose}
+                            anchorEl={anchorEl}
+                            disableEnforceFocus
+                            disableAutoFocus
+                            disableRestoreFocus
+                        >
+
+                            <MenuItem onClick={handleClickOpenPreviewOrder}>
+                                <ListItemIcon>
+                                    <Icon icon='mdi:eye-outline' fontSize={20} />
+                                </ListItemIcon>
+                                <ListItemText primary='Preview' />
+                            </MenuItem>
+
+                            <MenuItem onClick={handleClickOpenDuplicateOrder}>
+                                <ListItemIcon>
+                                    <Icon icon='mdi:content-copy' fontSize={20} />
+                                </ListItemIcon>
+                                <ListItemText primary=' Duplicate' />
+                            </MenuItem>
+                            {/* {selectedRow?.is_restock_needed === 1 &&
+                                <MenuItem>
+                                    <ListItemIcon>
+                                        <Icon icon='mdi:package-variant-closed' fontSize={20} />
+                                    </ListItemIcon>
+                                    <ListItemText primary=' Order Restocks' />
+                                </MenuItem>
+                            } */}
+
+                            <MenuItem onClick={handleClickOpenRequestEdit}>
+                                <ListItemIcon>
+                                    <Icon icon='mdi:file-edit-outline' fontSize={20} />
+                                </ListItemIcon>
+                                <ListItemText primary=' Request an Edit' />
+                            </MenuItem>
+                            <hr />
+                            {selectedRow?.is_this_metalogix_SO === "Yes"
+                                ? [
+                                    <MenuItem key="pdf-metalogix" onClick={() => handleClickCreateMetalogixPdf('Metalogix')}>
+                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                        <ListItemText primary='PDF - Metalogix' />
+                                    </MenuItem>,
+                                    <MenuItem key="pdf-fusion" onClick={() => handleClickCreateMetalogixPdf('fusion')}>
+                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                        <ListItemText primary='PDF - Fusion' />
+                                    </MenuItem>
+                                ]
+                                : (
+                                    <MenuItem onClick={handleClickCreatePdf}>
+                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                        <ListItemText primary='Pdf' />
+                                    </MenuItem>
+                                )
+                            }
+
+                            <MenuItem onClick={handleClickOpenEmailModal}>
+                                <ListItemIcon>
+                                    <Icon icon='mdi:email-outline' fontSize={20} />
+                                </ListItemIcon>
+                                <ListItemText primary=' Email' />
+                            </MenuItem>
+
+                            <MenuItem onClick={handleClickExportCsv}>
+                                <ListItemIcon>
+                                    <Icon icon='mdi:file-excel' fontSize={20} />
+                                </ListItemIcon>
+                                <ListItemText primary='CSV' />
+                            </MenuItem>
+                        </Menu>
                     </Box>
                 </CardContent>
             </Card>
 
 
+            {/* ADD PO MODAL */}
             <Dialog
                 open={openSalesReview}
                 onClose={handleClickCloseSalesReview}
@@ -480,6 +913,7 @@ const submittedOrders = () => {
 
 
 
+            {/* ORDER PREVIEW MODAL */}
             <Dialog
                 className="lg-modal-popup"
                 open={openPreviewOrder}
@@ -511,10 +945,10 @@ const submittedOrders = () => {
                                                     <td>
                                                         <h1 className='textCenter'>Sales Order</h1></td>
                                                     <td >
-                                                        <p className='address'>Fusion Orthopedics USA <br />
-                                                            6859 E. Rembradt Ave. #122
-                                                            Mesa, AZ 85212 <br />
-                                                            Fax: 1(800)403-6876</p>
+                                                        <p className='address'>{fusionAddress?.address_name} <br />
+                                                            {fusionAddress?.address}<br />
+                                                            {fusionAddress?.city}, {fusionAddress?.state} {fusionAddress?.zip_code}<br />
+                                                            Fax: {fusionAddress?.fax}</p>
                                                     </td>
                                                 </tr>
                                             </tbody>
@@ -524,39 +958,39 @@ const submittedOrders = () => {
                                                 <tr>
                                                     <td colspan="3" className='alignTop'><p><b>Patient Number and Initials : </b> 46654</p> </td>
                                                     <td colspan="3">
-                                                        <p><b>PO Number : </b>POT7-042025</p>
-                                                        <p><b>Doctor : </b>MARK JONES</p>
-                                                        <p><b>Surgery Date : </b>04/25/2025</p>
+                                                        <p><b>PO Number : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.po_num}</p>
+                                                        <p><b>Doctor : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.cf_PhysicianName}</p>
+                                                        <p><b>Surgery Date : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.date}</p>
                                                     </td>
                                                 </tr>
                                                 <tr>
-                                                    <td colspan="3"><p><b>Distributor : </b> (AR) B1 Soultions</p> </td>
-                                                    <td colspan="3"><p><b>Tray SN : </b>TW-18</p> </td>
+                                                    <td colspan="3"><p><b>Distributor : </b> {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.locationGroupName}</p> </td>
+                                                    <td colspan="3"><p><b>Tray SN : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.cf_TrayNumber}</p> </td>
                                                 </tr>
                                                 <tr>
 
-                                                    <td colspan="3"><p><b>Facility Name : </b>Test 215 Surgery Center</p> </td>
-                                                    <td colspan="3"><p><b>Rep. Name : </b> Vijay Kumar Gond</p> </td>
+                                                    <td colspan="3"><p><b>Facility Name : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.customer_name}</p> </td>
+                                                    <td colspan="3"><p><b>Rep. Name : </b> {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.salesman_fullName}</p> </td>
                                                 </tr>
                                                 <tr>
 
-                                                    <td colspan="3"><p><b>Facility Phone : </b>8521479632</p> </td>
-                                                    <td colspan="3" ><p><b>Rep. Phone : </b> (800) 774-705</p> </td>
+                                                    <td colspan="3"><p><b>Facility Phone : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.customer_contact}</p> </td>
+                                                    <td colspan="3" ><p><b>Rep. Phone : </b>{orderPreview?.repContact?.phone}</p> </td>
                                                 </tr>
                                                 <tr>
-                                                    <td colspan="3"><p><b>Facility Email : </b>vijayg@ghrix.com</p> </td>
-                                                    <td colspan="3"><p><b>Rep. Email  : </b>  vijayg@ghrix.com</p> </td>
+                                                    <td colspan="3"><p><b>Facility Email : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.customer_email}</p> </td>
+                                                    <td colspan="3"><p><b>Rep. Email  : </b>  {orderPreview?.repContact?.email}</p> </td>
 
                                                 </tr>
                                                 <tr>
 
                                                     <td colspan="3"><p><b>Facility Bill To Address : </b><br />
-                                                        Test 215 Surgery Center<br />
-                                                        6120 S. Fort Apache Rd. #200 Las<br />
-                                                        Vegas Nevada 89148<br />
-                                                        UNITED STATES
+                                                        {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.billToName}<br />
+                                                        {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.billToAddress}<br />
+                                                        {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.billToCity}, {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.billToState} {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.billToZip} < br />
+                                                        {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.billToCountry}
                                                     </p> </td>
-                                                    <td colspan="3" className='alignTop'><p><b>External Note  : </b>  Test</p> </td>
+                                                    <td colspan="3" className='alignTop'><p><b>External Note  : </b>  {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.cf_ExternalNote}</p> </td>
                                                 </tr>
                                                 <tr>
                                                     <th className='border textCenter'><p><b>Part Number</b></p></th>
@@ -566,36 +1000,31 @@ const submittedOrders = () => {
                                                     <th className='border textCenter'><p><b>QTY</b></p></th>
                                                     <th className='border textCenter'><p><b>Extension</b></p></th>
                                                 </tr>
-                                                <tr>
-                                                    <td className='border textCenter'><p>HT-10-1120-S</p></td>
-                                                    <td className='border textCenter'><p>852164007773</p></td>
-                                                    <td className='border textCenter'><p>Extra Small PIP <br />Implant (Sterile)</p></td>
-                                                    <td className='border textCenter'><p>$2750.00</p></td>
-                                                    <td className='border textCenter'><p>1</p></td>
-                                                    <td className='border textCenter'><p>$2750.00</p></td>
-                                                </tr>
-                                                <tr>
-                                                    <td className='border textCenter'><p>CD-LL-1020</p></td>
-                                                    <td className='border textCenter'><p>840124501720</p></td>
-                                                    <td className='border textCenter'><p>LapiLock <br />Fenistration <br />Drill 2.0mm</p></td>
-                                                    <td className='border textCenter'><p>$595.00</p></td>
-                                                    <td className='border textCenter'><p>1</p></td>
-                                                    <td className='border textCenter'><p>$595.00</p></td>
-                                                </tr>
+                                                {orderPreview?.orders?.map((item, index) => (
+                                                    <tr key={index}>
+                                                        <td className='border textCenter'><p>{item?.part_number}</p></td>
+                                                        <td className='border textCenter'><p>{item?.upc}</p></td>
+                                                        <td className='border textCenter'><p>{item?.part_desc}</p></td>
+                                                        <td className='border textCenter'><p>${parseFloat(item?.price).toFixed(2)}</p></td>
+                                                        <td className='border textCenter'><p>{item?.qty}</p></td>
+                                                        <td className='border textCenter'><p>${parseFloat(item?.total_price).toFixed(2)}</p></td>
+                                                    </tr>
+                                                ))}
+
                                                 <tr>
                                                     <td className='border textLeft' colspan="4"><p>Standard Day Air or Applicable Fees for 2nd day and Overnight may apply.</p></td>
                                                     <td className='border textCenter'><p>Shipping /Handling</p></td>
-                                                    <td className='border textCenter'><p>$0</p></td>
+                                                    <td className='border textCenter'><p>${orderPreview?.fees}</p></td>
                                                 </tr>
                                                 <tr>
                                                     <td className='border textCenter' colspan="4"></td>
                                                     <td className='border textCenter'><p><b>Total</b></p></td>
-                                                    <td className='border textCenter'><p><b>$3345.0</b></p></td>
+                                                    <td className='border textCenter'><p><b>${parseFloat(orderPreview?.subTotal).toFixed(2)}</b></p></td>
                                                 </tr>
                                                 <tr>
                                                     <td className='border' colspan="3"><p>Customer Signature:</p>
-                                                        <p className='signature'></p>
-                                                        <p> Signed on 04-24-2025</p>
+                                                        <p className='signature'><img src={orderPreviewSoFieldsData && orderPreviewSoFieldsData?.signature} /></p>
+                                                        <p> Signed on {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.signature_time}</p>
                                                     </td>
                                                     <td className='border' colspan="3"><p>SEND PO: ORDERS@FUSIONORTHOPEDICS.COM</p></td>
                                                 </tr>
@@ -611,6 +1040,7 @@ const submittedOrders = () => {
 
 
 
+            {/*  DUPLICATE ORDER MODAL */}
             <Dialog
                 open={openDuplicateOrder}
                 onClose={handleClickCloseDuplicateOrder}
@@ -633,11 +1063,12 @@ const submittedOrders = () => {
 
                 <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
                     <Button onClick={handleClickCloseDuplicateOrder} variant='outlined'>No</Button>
-                    <Button variant='contained' color='warning' type='submit'>Yes</Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={handleCreateDuplicateOrder}>Yes</Button>
                 </DialogActions >
             </Dialog >
 
 
+            {/* REQUEST EDIT MODAL */}
             <Dialog
                 open={openRequestEdit}
                 onClose={handleClickCloseRequestEdit}
@@ -654,46 +1085,74 @@ const submittedOrders = () => {
                 </DialogTitle>
 
                 <DialogContent >
-                    <Typography variant='h4' component='span' >Test 215 Surgery Center - 04/25/2025</Typography>
-                    <CustomTextField
-                        fullWidth
-                        label="To"
-                        sx={{ mb: 6, mt: 4 }}
-                    >
-                    </CustomTextField>
-                    <CustomTextField
-                        fullWidth
-                        label="CC"
-                        sx={{ mb: 6 }}
-                    >
-                    </CustomTextField>
-                    <CustomTextField
-                        fullWidth
-                        label="Subject"
-                        sx={{ mb: 6 }}
-                    >
-                    </CustomTextField>
+                    <Typography variant='h4' component='span' >{selectedRow?.facility || 'Unknown Facility'} - {selectedRow?.surgery_date || 'Unknown Date'}
+                    </Typography>
+                    <form>
+                        <CustomTextField
+                            fullWidth
+                            label="To"
+                            sx={{ mb: 6, mt: 4 }}
+                            name="to"
+                            value={formData.to}
+                            onChange={handleChange}
+                            InputProps={{ readOnly: true }}
+                        />
+                        <CustomTextField
+                            fullWidth
+                            label="CC"
+                            sx={{ mb: 6 }}
+                            name="cc"
+                            value={formData.cc}
+                            onChange={handleChange}
+                            InputProps={{ readOnly: true }}
+                        />
+                        <CustomTextField
+                            fullWidth
+                            label="Subject"
+                            sx={{ mb: 6 }}
+                            name="subject"
+                            value='Sales Order Edit Request'
+                            onChange={handleChange}
+                            InputProps={{ readOnly: true }}
+                        />
+                        <CustomTextField
+                            fullWidth
+                            label="Message Body"
+                            multiline
+                            rows={4}
+                            sx={{ mb: 6 }}
+                            name="messageBody"
+                            value={formData.messageBody}
+                            onChange={handleChange}
+                        />
 
-                    <CustomTextField
-                        fullWidth
-                        label="Message Body"
-                        multiline
-                        rows={4}
-                        sx={{ mb: 6 }}
+                        <FormLabel component="legend">Attached File</FormLabel>
+                        <Box sx={{ display: 'flex', alignItems: 'center', fontSize: '16px', mb: 4 }}>
+                            <Icon icon="mdi:file-pdf-box" fontSize="30px" /> {formData.attachedFile?.name || 'No file selected'}
+                        </Box>
+                        <TextField
+                            type="file"
+                            fullWidth
+                            className="custom-file-label"
+                            variant="outlined"
+                            sx={{ mb: 2 }}
+                            onChange={handleFileChange}
+                        />
+                    </form>
 
-                    />
-
-                    <FormLabel component="legend">Attached File </FormLabel>
+                    {/* <FormLabel component="legend">Attached File </FormLabel>
                     <Box sx={{ display: 'flex', alignItems: 'center', fontSize: '16px', mb: 4 }}>
-                        <Icon icon='mdi:file-pdf-box' fontSize='30px' /> sales_order_report_468.pdf </Box>
+                        <Icon icon='mdi:file-pdf-box' fontSize='30px' /> sales_order_report_468.pdf </Box> */}
                 </DialogContent>
                 <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
                     <Button onClick={handleClickCloseRequestEdit} variant='outlined'>Cancel</Button>
-                    <Button variant='contained' color='warning' >Send</Button>
+                    <Button variant='contained' color='warning' onClick={handleSend}>Send</Button>
                 </DialogActions >
             </Dialog >
 
 
+
+            {/* EMAIL SEND MODAL */}
             <Dialog
                 open={openEmailModal}
                 onClose={handleClickCloseEmailModal}
@@ -710,58 +1169,70 @@ const submittedOrders = () => {
                 </DialogTitle>
 
                 <DialogContent >
-                    <Typography variant='h4' component='span' >Test 215 Surgery Center - 04/25/2025</Typography>
-                    <CustomTextField
-                        fullWidth
-                        label="To"
-                        sx={{ mb: 6, mt: 4 }}
-                    >
-                    </CustomTextField>
-                    <CustomTextField
-                        fullWidth
-                        label="CC"
-                        sx={{ mb: 6 }}
-                    >
-                    </CustomTextField>
-                    <CustomTextField
-                        fullWidth
-                        label="Subject"
-                        sx={{ mb: 6 }}
-                    >
-                    </CustomTextField>
+                    <Typography variant='h4' component='span' >{selectedRow?.facility || 'Unknown Facility'} - {selectedRow?.surgery_date || 'Unknown Date'}
+                    </Typography>
+                    <form>
+                        <CustomTextField
+                            fullWidth
+                            label="To"
+                            sx={{ mb: 6, mt: 4 }}
+                            name="to"
+                            value={formData.to}
+                            onChange={handleChange}
+                        />
+                        <CustomTextField
+                            fullWidth
+                            label="CC"
+                            sx={{ mb: 6 }}
+                            name="cc"
+                            value={formData.cc}
+                            onChange={handleChange}
+                        />
+                        <CustomTextField
+                            fullWidth
+                            label="Subject"
+                            sx={{ mb: 6 }}
+                            name="subject"
+                            value={formData.subject}
+                            onChange={handleChange}
+                        />
+                        <CustomTextField
+                            fullWidth
+                            label="Message Body"
+                            multiline
+                            rows={4}
+                            sx={{ mb: 6 }}
+                            name="messageBody"
+                            value={formData.messageBody}
+                            onChange={handleChange}
+                        />
 
-                    <CustomTextField
-                        fullWidth
-                        label="Message Body"
-                        multiline
-                        rows={4}
-                        sx={{ mb: 6 }}
-
-                    />
-
-
-                    <FormLabel component="legend">Attached File </FormLabel>
-                    <Box sx={{ display: 'flex', alignItems: 'center', fontSize: '16px', mb: 4 }}>
-                        <Icon icon='mdi:file-pdf-box' fontSize='30px' /> sales_order_report_468.pdf </Box>
-                    <TextField
-                        type="file"
-                        fullWidth
-                        className="custom-file-label"
-                        variant="outlined"
-                        sx={{ mb: 2 }}
-                    />
-
+                        <FormLabel component="legend">Attached File</FormLabel>
+                        <Box sx={{ display: 'flex', alignItems: 'center', fontSize: '16px', mb: 4 }}>
+                            <Icon icon="mdi:file-pdf-box" fontSize="30px" /> {formData.attachedFile?.name || 'No file selected'}
+                        </Box>
+                        <TextField
+                            type="file"
+                            fullWidth
+                            className="custom-file-label"
+                            variant="outlined"
+                            sx={{ mb: 2 }}
+                            onChange={handleFileChange}
+                        />
+                    </form>
 
 
 
                 </DialogContent>
                 <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
                     <Button onClick={handleClickCloseEmailModal} variant='outlined'>Cancel</Button>
-                    <Button variant='contained' color='warning' >Send</Button>
-                </DialogActions >
+                    <Button variant='contained' color='warning' onClick={handleSend}>Send</Button>
+                </DialogActions>
 
             </Dialog >
 
+
+            {/* DELETE ORDER */}
             <Dialog
                 open={openDeleteOrder}
                 onClose={handleClickCloseDeleteOrder}
@@ -788,7 +1259,17 @@ const submittedOrders = () => {
             </Dialog >
 
 
-
+            {rawResponse && (
+                <Box
+                    sx={{
+                        position: 'absolute',
+                        top: '-9999px',
+                        left: '-9999px',
+                    }}
+                >
+                    <PdfContent ref={pdfRef} orderPreview={rawResponse} fusionAddress={fusionAddress} />
+                </Box>
+            )}
         </div>
     )
 }

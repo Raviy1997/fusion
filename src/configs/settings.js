@@ -118,10 +118,27 @@ export default {
     getSalesWithPo: '/orders-with-po/',
     deleteSalesOrderWithoutPo: '/orders-without-po/delete-order/',
     billFacilityConfirm: '/bill-facility-confirm/',
-    saveOrderInBillFacilityConfirm: '/save-order/',
+    saveOrderInBillFacilityConfirm: '/bill-facility-confirm/save-progress/',
     createOrderInBillFacilityConfirm: '/create-order/',
     getProductBestPrice: '/bill-facility/product-best-price/',
     getOrderPreview: '/order-preview/',
     createDuplicateOrder: '/orders-with-po/duplicate-order/',
+    getSingleProductPdf: '/fusion-so-estimate',
+    getMetalogixProductPdf: '/metalogix-so-estimate',
+    getacuityDoctors: '/bill-facility-confirm/search-acuity-doctors/',
+    updateCartItem: '/updatecartitem/',
+    sendEmailOrder: '/email-order/',
+    getAddPO: '/orders-without-po/add-po/',
+    exportCsv: '/orders-with-po/export-sales-order/',
 
+
+
+    // Inventory Orders URLs
+    getSavedOrders: '/inventory/saved-orders/',
+    getSubmittedOrders: '/inventory/submitted-orders/',
+    getRequestInventory: '/request-inventory/',
+    saveProgress: '/request-inventory/save-progress/',
+    requestInventoryConfirmation: '/request-inventory-confirmation/',
+    placeInventoryOrder: '/request-inventory-confirmation/place-order/',
+    saveProgressInventoryOrder: '/request-inventory-confirmation/save-progress/'
 }

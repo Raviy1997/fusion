@@ -12,6 +12,8 @@ import Icon from 'src/@core/components/icon';
 import { Chip, IconButton } from '@mui/material';
 import { useAuth } from 'src/hooks/authentication/useAuth';
 import { useBillFacility } from 'src/hooks/orders/salesOrders/salesOrder';
+import { useCart } from 'src/context/CartContext';
+import { useinventory } from 'src/hooks/orders/inventoryOrders/inventoryOrders';
 
 const menuIcons = {
   "Dashboard": "mdi:home-outline",
@@ -83,7 +85,12 @@ const MenuItemTextWrapper = styled(Box)(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  transition: 'opacity .25s ease-in-out'
+  transition: 'opacity .25s ease-in-out',
+
+  '&.expanded': {
+    fontWeight: 600, // example style when expanded
+    color: theme.palette.primary.main
+  }
 }));
 
 const MenuNavLink = styled(ListItemButton)(({ theme }) => ({
@@ -103,6 +110,7 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
   const router = useRouter();
 
   const userData = useAuth()
+  const { cartCounts } = useCart();
 
   // const handleGroupClick = (title, path) => {
   //   setGroupActive(prev =>
@@ -113,7 +121,6 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
   //     router.push(path);
   //   }
   // };
-
 
 
   const menuData = userData?.user?.roleMenu || [];
@@ -145,17 +152,6 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
 
   const filterActive = (items) => showAll ? items : items.filter(item => item.isActive === 1);
 
-  let cartItems = {};
-
-  try {
-    const storedCart = localStorage.getItem('totalCartItems');
-    if (storedCart && storedCart !== 'undefined' && storedCart !== 'null') {
-      cartItems = JSON.parse(storedCart);
-    }
-  } catch (error) {
-    console.error('Failed to parse cart items:', error);
-    cartItems = {};
-  }
 
   return (
     <Box className="vertical-sidebar">
@@ -203,12 +199,13 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
                 const subPath = menuPaths.find(p => p.name === subItem.menu_item_name)?.path;
                 return subPath && currentPath.startsWith(normalizePath(subPath));
               });
-              const shouldExpand = groupActive.includes(menuItem.main_menu_name) || hasActiveChild;
+              // const shouldExpand = groupActive.includes(menuItem.main_menu_name) || hasActiveChild;
+              const shouldExpand = groupActive.includes(menuItem.main_menu_name);
 
               return (
                 <Fragment key={menuItem.main_menu_id}>
                   <ListItem disablePadding sx={{ flexDirection: "column", px: 0 }}>
-                    <ListItemButton
+                    {/* <ListItemButton
                       onClick={() => handleGroupClick(menuItem.main_menu_name, topLevelPath, menuItem.menu_items.length > 0)}
                       className={isActive ? "active" : ""}
                       sx={{
@@ -222,8 +219,44 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
                           icon={menuIcons[menuItem.main_menu_name] || "mdi:help-circle-outline"}
                           fontSize="1.25rem"
                         />
+                      </ListItemIcon> */}
+                    {/* <MenuItemTextWrapper>
+                        <Typography noWrap>{menuItem.main_menu_name}</Typography>
+                        {menuItem.menu_items.length > 0 && (
+                          <Icon
+                            icon={shouldExpand ? "mdi:chevron-down" : "mdi:chevron-right"}
+                            fontSize="1.125rem"
+                          />
+                        )}
+                      </MenuItemTextWrapper> */}
+                    {/* <MenuItemTextWrapper className={shouldExpand ? 'expanded' : ''}>
+                        <Typography noWrap>{menuItem.main_menu_name}</Typography>
+                        {menuItem.menu_items.length > 0 && (
+                          <Icon
+                            icon={shouldExpand ? "mdi:chevron-down" : "mdi:chevron-right"}
+                            fontSize="1.125rem"
+                          />
+                        )}
+                      </MenuItemTextWrapper>
+
+                    </ListItemButton> */}
+                    <ListItemButton
+                      onClick={() => handleGroupClick(menuItem.main_menu_name, topLevelPath, menuItem.menu_items.length > 0)}
+                      className={shouldExpand ? "expanded" : isActive ? "active" : ""}
+                      sx={{
+                        backgroundColor: isActive ? "primary.main" : "inherit",
+                        color: isActive ? "common.white" : "inherit",
+                        "&:hover": { backgroundColor: "action.hover" }
+                      }}
+                    >
+                      <ListItemIcon>
+                        <Icon
+                          icon={menuIcons[menuItem.main_menu_name] || "mdi:help-circle-outline"}
+                          fontSize="1.25rem"
+                        />
                       </ListItemIcon>
-                      <MenuItemTextWrapper>
+
+                      <MenuItemTextWrapper className={shouldExpand ? "expanded" : ""}>
                         <Typography noWrap>{menuItem.main_menu_name}</Typography>
                         {menuItem.menu_items.length > 0 && (
                           <Icon
@@ -256,15 +289,16 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
                                   cursor: "pointer",
                                 }}
                               >
+
                                 <Typography noWrap sx={{ fontWeight: isSubActive ? 600 : 400 }}>
                                   {subItem.menu_item_name}
-                                  {cartItems && (<Typography variant='span' sx={{ marginLeft: '10px' }}>
+                                  <Typography variant='span' sx={{ marginLeft: '10px' }}>
                                     {menuItem.main_menu_name === 'Sales Orders' &&
                                       subItem.menu_item_name === 'Create New Order' &&
-                                      cartItems?.bill_facility_items > 0 && (
+                                      cartCounts.bill_facility_items > 0 && (
                                         <Chip
                                           size="small"
-                                          label={cartItems.bill_facility_items}
+                                          label={cartCounts.bill_facility_items}
                                           color="success"
                                           sx={{
                                             ml: 1,
@@ -276,11 +310,11 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
                                       )}
                                     {menuItem.main_menu_name === 'Inventory Orders' &&
                                       subItem.menu_item_name === 'Create New Order' &&
-                                      cartItems?.inventory_request_items > 0 && (
+                                      cartCounts.inventory_request_items > 0 && (
                                         <Chip
                                           size="small"
-                                          label={cartItems.inventory_request_items}
-                                          color="success"
+                                          label={cartCounts.inventory_request_items}
+                                          color="error"
                                           sx={{
                                             ml: 1,
                                             height: 22,
@@ -289,7 +323,7 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
                                           }}
                                         />
                                       )}
-                                  </Typography>)}
+                                  </Typography>
                                 </Typography>
                               </MenuNavLink>
                             </ListItem>

@@ -28,6 +28,10 @@ module.exports = {
         destination: '/sales/savedOrders',
       },
       {
+        source: '/sales/edit-bill-facility/:path*',
+        destination: '/sales/editCreateSalesOrder/:path*',
+      },
+      {
         source: '/sales/bill-facility',
         destination: '/sales/createSalesOrder',
       },
@@ -43,7 +47,10 @@ module.exports = {
         source: '/sales/bill-facility-confirm',
         destination: '/sales/billFacilityConfirm',
       },
-
+      {
+        source: '/sales/orders-without-po/add-po',
+        destination: '/sales/addPo',
+      },
     ]
   }
 }

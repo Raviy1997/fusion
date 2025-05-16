@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import {
     Box, Button, Card, Dialog,
     DialogTitle,
@@ -17,6 +17,13 @@ import { styled } from '@mui/material/styles'
 import { DataGrid } from '@mui/x-data-grid'
 import { rows } from 'src/@fake-db/table/static-data'
 import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
+import { featuredProducts } from 'src/hooks/settings/featuredProducts'
+import { useCart } from 'src/context/CartContext'
+import { useinventory } from 'src/hooks/orders/inventoryOrders/inventoryOrders'
+import { useRouter } from 'next/router'
+import { CustomFooter } from 'src/@core/layouts/utils'
+import { Controller, useForm } from 'react-hook-form'
+import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
@@ -38,13 +45,18 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
 
 
 const requestInventoryConfirmation = () => {
+    const productsArray = featuredProducts()
+    const { removeFromCart } = useCart();
+    const inventory = useinventory()
+    const route = useRouter()
+
 
     const columns = [
         {
-            flex: 0.275,
+            flex: 1,
             minWidth: 290,
-            field: 'name',
-            headerName: 'Name',
+            field: 'product',
+            headerName: 'Product',
             renderCell: params => {
                 const { row } = params
 
@@ -53,10 +65,7 @@ const requestInventoryConfirmation = () => {
                         {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.full_name}
-                            </Typography>
-                            <Typography noWrap variant='caption'>
-                                {row.email}
+                                {row.part_number} - {row.part_description} - {row.partId}
                             </Typography>
                         </Box>
                     </Box>
@@ -64,55 +73,27 @@ const requestInventoryConfirmation = () => {
             }
         },
         {
-            flex: 0.2,
-            type: 'role',
+            flex: 0.1,
             minWidth: 120,
-            headerName: 'Role',
-            field: 'role',
+            headerName: 'Quantity',
+            field: 'quantity',
             valueGetter: params => new Date(params.value),
             renderCell: params => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.start_date}
+                    {params.row.qty} {params.row.uom}
                 </Typography>
             )
         },
         {
-            flex: 0.2,
-            minWidth: 110,
-            field: 'email',
-            headerName: 'Email',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.salary}
-                </Typography>
-            )
-        },
-        {
-            flex: 0.2,
-            minWidth: 110,
-            field: 'phone',
-            headerName: 'Phone',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.salary}
-                </Typography>
-            )
-        },
-        {
-            flex: 0.125,
-            field: 'actions',
+            flex: 0.1,
             minWidth: 200,
-            headerName: '',
             sortable: false,
             renderCell: params => (
                 <>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-                        <Button variant='outlined'
-                            aria-haspopup='true' onClick={handleClick} aria-controls='customized-menu'
-                        >Actions
-                            <ListItemIcon>
-                                <Icon icon='mdi:chevron-down' fontSize={20} />
-                            </ListItemIcon>
+                        <Button aria-haspopup='true' aria-controls='customized-menu' onClick={() => handleRemoveCartItem(params?.row?.part_number, params?.row?.partId, 'one')}
+                        >
+                            <Icon icon='mdi:delete-outline' fontSize={20} />
                         </Button>
                     </Box>
                     <Menu
@@ -151,6 +132,14 @@ const requestInventoryConfirmation = () => {
 
     ]
 
+    const handleRemoveCartItem = async (productNumber, partId, numOfItem) => {
+        const res = await productsArray.removeCartItem(productNumber, partId, numOfItem, 'cart')
+        if (res.messageCode === 200) {
+            removeFromCart(partId, numOfItem)
+            inventory.fetchRequestInventory()
+        }
+    }
+
     const [anchorEl, setAnchorEl] = useState(null)
 
     const handleClick = event => {
@@ -161,13 +150,126 @@ const requestInventoryConfirmation = () => {
         setAnchorEl(null)
     }
 
+    useEffect(() => {
+        const data = sessionStorage.getItem('requestInventory')
+        if (data) {
+            setResponseData(JSON.parse(data))
+        } else {
+            route.push('/inventory/createInventoryOrder/')
+        }
+    }, [])
+
+
+    const {
+        control: control,
+        handleSubmit,
+        setValue,
+        reset,
+        getValues,
+        watch,
+        formState: { errors }
+    } = useForm({
+        defaultValues: {
+            locationGroup: {
+                locationGroupId: '1',
+                locationGroupName: 'Fusion Inventory'
+            },
+            addressName: null,
+            carrier: null,
+            carrierService: null
+        }
+    });
 
     const [data] = useState(rows)
     const [searchText, setSearchText] = useState('')
     const [filteredData, setFilteredData] = useState([])
-    const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 7 })
+    const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
     const [openEditFacilityModal, setOpenEditFacilityModal] = useState(false)
     const [openReportModal, setOpenReportModal] = useState(false)
+    const [responseData, setResponseData] = useState(null)
+    // const [selectedCarrier, setSelectedCarrier] = useState(null)
+    const [filteredServices, setFilteredServices] = useState([])
+
+    const [selectedAddress, setSelectedAddress] = useState(null)
+    const [filteredAddresses, setFilteredAddresses] = useState([])
+    const [uniqueCarriers, setUniqueCarriers] = useState([])
+
+    console.log(responseData, "responsedata")
+
+    const selectedLocationGroup = watch('locationGroup')
+    const selectedCarrier = watch('carrier')
+
+
+    const partsData = responseData?.parts || []
+    const carrier = responseData?.carrier_list || []
+    const addressList = responseData?.address || []
+
+
+    useEffect(() => {
+        if (selectedLocationGroup?.locationGroupId) {
+            const related = addressList.filter(
+                item => item.locationGroupId === selectedLocationGroup.locationGroupId
+            )
+            setFilteredAddresses(related)
+
+            if (related.length > 0) {
+                setValue('addressName', related[0])
+                setSelectedAddress(related[0])
+            }
+        } else {
+            setFilteredAddresses([])
+            setSelectedAddress(null)
+            setValue('addressName', null)
+        }
+    }, [selectedLocationGroup, setValue])
+
+    useEffect(() => {
+        if (!selectedCarrier || !selectedCarrier.carrier_id) return
+
+        const services = carrier.filter(
+            item => item.carrier_id === selectedCarrier.carrier_id && item.carrierservice_name
+        )
+
+        setFilteredServices(services)
+
+        if (services.length > 0) {
+            setValue('carrierService', services[0])
+        } else {
+            setValue('carrierService', null)
+        }
+    }, [selectedCarrier, carrier, setValue])
+
+
+
+    useEffect(() => {
+        if (carrier.length === 0) return
+
+        const unique = carrier.reduce((acc, curr) => {
+            if (!acc.some(item => item.carrier_name?.toLowerCase() === curr.carrier_name?.toLowerCase())) {
+                acc.push(curr)
+            }
+            return acc
+        }, [])
+
+        setUniqueCarriers(unique)
+
+        const defaultCarrier = unique.find(c => c.carrier_name === 'Delivery')
+
+        if (defaultCarrier) {
+            setValue('carrier', defaultCarrier)
+        }
+    }, [carrier, setValue])
+
+
+    const uniqueLocationGroups = Array.from(
+        new Map(
+            addressList.map(item => [item.locationGroupId, {
+                locationGroupId: item.locationGroupId,
+                locationGroupName: item.locationGroupName
+            }])
+        ).values()
+    )
+
 
     const handleOpenEditFacilityModal = () => setOpenEditFacilityModal(true)
     const handleCloseEditFacilityModal = () => setOpenEditFacilityModal(false)
@@ -175,6 +277,79 @@ const requestInventoryConfirmation = () => {
 
     const handleOpenReportModal = () => setOpenReportModal(true)
     const handleCloseReportModal = () => setOpenReportModal(false)
+
+    const handleSearch = (value) => {
+        setSearchText(value)
+
+        if (value === '') {
+            setFilteredData([])
+            return
+        }
+
+        const lowercasedValue = value.toLowerCase()
+
+        const filtered = partsData.filter(item => {
+            return (
+                item?.part_number?.toLowerCase().includes(lowercasedValue) ||
+                item?.part_description?.toLowerCase().includes(lowercasedValue) ||
+                String(item?.partId).includes(lowercasedValue)
+            )
+        })
+
+        setFilteredData(filtered)
+    }
+
+
+    const handleChangeRoute = () => {
+        route.push('/inventory/createInventoryOrder/')
+    }
+
+    const handleSaveProgressOrder = async () => {
+        const requestData = {
+            locationGroup: responseData?.fusion_address?.location_group,
+            addressName: selectedAddress?.addressName,
+            addressId: selectedAddress?.addressId,
+            addressCity: selectedAddress?.city,
+            addressState: selectedAddress?.state,
+            addressZip: selectedAddress?.zip,
+            addressCode: selectedAddress?.code,
+            addressCountry: selectedAddress?.country,
+            carrier: selectedCarrier?.carrier_name,
+            carrierService: selectedCarrier?.carrierservice_name,
+            parts: partsData,
+
+        }
+        const res = await inventory.saveProgressInventoryOrder(requestData)
+        if (res?.messageCode === 200) {
+            sessionStorage.removeItem('requestInventory');
+            removeFromCart();
+            route.push('/inventory/createInventoryOrder/')
+        }
+    }
+
+    const handleSubmitPlaceOrder = async () => {
+        const requestData = {
+            locationGroup: responseData?.fusion_address?.location_group,
+            addressName: selectedAddress?.addressName,
+            addressId: selectedAddress?.addressId,
+            addressCity: selectedAddress?.city,
+            addressState: selectedAddress?.state,
+            addressZip: selectedAddress?.zip,
+            addressCode: selectedAddress?.code,
+            addressCountry: selectedAddress?.country,
+            carrier: selectedCarrier?.carrier_name,
+            carrierService: selectedCarrier?.carrierservice_name,
+            parts: partsData,
+
+        }
+        const res = await inventory.placeInventoryOrder(requestData)
+        if (res?.messageCode === 200) {
+            sessionStorage.removeItem('requestInventory');
+            removeFromCart();
+            route.push('/inventory/createInventoryOrder/')
+        }
+    }
+
 
     return (
         <div>
@@ -189,12 +364,12 @@ const requestInventoryConfirmation = () => {
                     <Grid item xs={12} sm={4} md={4} lg={4}>
                         <Box display="flex" flexDirection="column">
                             <Typography variant='h4' sx={{ fontSize: '18.48px' }}>From</Typography>
-                            <Typography variant='h5' sx={{ fontSize: '16px' }}>Fusion Inventory </Typography>
-                            <Typography variant='h5' sx={{ fontSize: '16px' }}>Fusion Orthopedics USA</Typography>
+                            <Typography variant='h5' sx={{ fontSize: '16px' }}>{responseData?.fusion_address?.location_group} </Typography>
+                            <Typography variant='h5' sx={{ fontSize: '16px' }}>{responseData?.fusion_address?.address_name}</Typography>
                             <Typography variant='body1' sx={{ mt: 1 }}>
-                                6859 E. Rembradt Ave. #122 <br />
-                                Mesa, AZ 85212<br />
-                                U.S.A.
+                                {responseData?.fusion_address?.address} <br />
+                                {responseData?.fusion_address?.city}{responseData?.fusion_address?.state}{responseData?.fusion_address?.zip_code}<br />
+                                {responseData?.fusion_address?.country}
                             </Typography>
                         </Box>
                     </Grid>
@@ -202,21 +377,78 @@ const requestInventoryConfirmation = () => {
                     <Grid item xs={12} sm={4} md={4} lg={4}>
                         <Box display="flex" flexDirection="column" sx={{ mb: 2 }} >
                             <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 1 }}>To</Typography>
-                            <CustomTextField
-                                fullWidth
+                            <Controller
+                                name='locationGroup'
+                                control={control}
+                                render={({ field }) => {
+                                    const handleChange = (_, newValue) => {
+                                        field.onChange(newValue)
+                                    }
+
+                                    return (
+                                        <CustomAutocomplete
+                                            options={uniqueLocationGroups}
+                                            filterSelectedOptions={false}
+                                            sx={{ width: '100%' }}
+                                            getOptionLabel={(option) =>
+                                                option?.locationGroupName
+                                                    ? option.locationGroupName.charAt(0).toUpperCase() + option.locationGroupName.slice(1)
+                                                    : ''
+                                            }
+                                            value={field.value || null}
+                                            onChange={handleChange}
+                                            isOptionEqualToValue={(option, value) =>
+                                                option?.locationGroupId === value?.locationGroupId
+                                            }
+                                            renderInput={(params) => (
+                                                <CustomTextField {...params} label='Location Group' />
+                                            )}
+                                        />
+                                    )
+                                }}
                             />
+
+
                         </Box>
                         <Box display="flex" flexDirection="column" sx={{ mb: 2 }} >
-                            <CustomTextField
-                                fullWidth
+                            <Controller
+                                name='addressName'
+                                control={control}
+                                render={({ field }) => {
+                                    const handleChange = (_, newValue) => {
+                                        field.onChange(newValue)
+                                        setSelectedAddress(newValue)
+                                    }
+
+                                    return (
+                                        <CustomAutocomplete
+                                            options={filteredAddresses}
+                                            filterSelectedOptions={false}
+                                            sx={{ width: '100%' }}
+                                            getOptionLabel={(option) => option?.addressName || ''}
+                                            value={field.value || null}
+                                            onChange={handleChange}
+                                            isOptionEqualToValue={(option, value) =>
+                                                option?.addressId === value?.addressId
+                                            }
+                                            renderInput={(params) => (
+                                                <CustomTextField {...params} label='Address Name' />
+                                            )}
+                                        />
+                                    )
+                                }}
                             />
                         </Box>
                         <Box display="flex" flexDirection="column" sx={{ mb: 2, mt: 4 }} >
-                            <Typography variant='h5' sx={{ fontSize: '16px' }}>Fusion Orthopedics</Typography>
+                            <Typography variant='h5' sx={{ fontSize: '16px' }}>{selectedAddress?.addressName}</Typography>
                             <Typography variant='body1' sx={{ mb: 1 }}>
-                                4135 S Power Rd #118 <br />
-                                Mesa, AZ 85212<br />
-                                UNITED STATES
+                                {selectedAddress ? (
+                                    <>
+                                        {selectedAddress.address} <br />
+                                        {selectedAddress.city}, {selectedAddress.code} {selectedAddress.zip} <br />
+                                        {selectedAddress.country}
+                                    </>
+                                ) : ('')}
                             </Typography>
                         </Box>
                     </Grid>
@@ -224,16 +456,69 @@ const requestInventoryConfirmation = () => {
                     <Grid item xs={12} sm={4} md={4} lg={4}>
                         <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
                             <Typography variant='h5' sx={{ fontSize: '16px', mb: 1 }}>Carrier</Typography>
-                            <CustomTextField
-                                fullWidth
+                            <Controller
+                                name='carrier'
+                                control={control}
+                                render={({ field }) => {
+                                    const handleChange = (_, newValue) => {
+                                        field.onChange(newValue)
+                                        // setSelectedCarrier(newValue)
+                                    }
+
+                                    return (
+                                        <CustomAutocomplete
+                                            options={uniqueCarriers}
+                                            filterSelectedOptions={false}
+                                            sx={{ width: '100%', mb: 3 }}
+                                            getOptionLabel={(option) =>
+                                                option?.carrier_name
+                                                    ? option.carrier_name.charAt(0).toUpperCase() + option.carrier_name.slice(1)
+                                                    : ''
+                                            }
+                                            value={field.value || null}
+                                            onChange={handleChange}
+                                            isOptionEqualToValue={(option, value) =>
+                                                option?.carrier_id === value?.carrier_id
+                                            }
+                                            renderInput={(params) => (
+                                                <CustomTextField {...params} label='' />
+                                            )}
+                                        />
+                                    )
+                                }}
                             />
+
                         </Box>
                         <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
                             <Typography className="tooltip" variant='h5' sx={{ fontSize: '16px', mb: 1 }}>Service <Tooltip title="Next day delivery may be subject to additional fees. Please list a purpose for 'next day' in the notes field below. A member from the fulfillment team will call to confirm, before releasing the order.">
                                 <Icon icon="mdi:information" fontSize={18}></Icon></Tooltip> </Typography>
-                            <CustomTextField
-                                fullWidth
-                                sx={{ mb: 3 }} />
+                            <Controller
+                                name='carrierService'
+                                control={control}
+                                render={({ field }) => {
+                                    const handleChange = (_, newValue) => {
+                                        field.onChange(newValue)
+                                    }
+
+                                    return (
+                                        <CustomAutocomplete
+                                            options={filteredServices}
+                                            filterSelectedOptions={false}
+                                            sx={{ width: '100%', mb: 3 }}
+                                            getOptionLabel={(option) => option?.carrierservice_name || ''}
+                                            value={field.value || null}
+                                            onChange={handleChange}
+                                            isOptionEqualToValue={(option, value) =>
+                                                option?.carrierservice_name === value?.carrierservice_name
+                                            }
+                                            renderInput={(params) => (
+                                                <CustomTextField {...params} label='' />
+                                            )}
+                                        />
+                                    )
+                                }}
+                            />
+
                         </Box>
 
                         <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
@@ -257,11 +542,27 @@ const requestInventoryConfirmation = () => {
                         <DataGrid
                             autoHeight
                             columns={columns}
-                            pageSizeOptions={[7, 10, 25, 50]}
+                            pageSizeOptions={[10, 25, 50]}
                             paginationModel={paginationModel}
-                            slots={{ toolbar: QuickSearchToolbar }}
+                            slots={{
+                                footer: () => <CustomFooter totalRecords={filteredData?.length || partsData?.length} />,
+                                toolbar: QuickSearchToolbar,
+                                noRowsOverlay: () => (
+                                    <Box
+                                        sx={{
+                                            display: 'flex',
+                                            justifyContent: 'center',
+                                            color: 'text.secondary',
+                                            padding: '5px'
+                                        }}
+                                    >
+                                        {searchText ? <Typography className='no-data-table'>No data available</Typography> : <Typography className='no-data-table'>No data available</Typography>}
+                                    </Box>
+                                )
+                            }}
                             onPaginationModelChange={setPaginationModel}
-                            rows={filteredData.length ? filteredData : data}
+                            rows={searchText ? filteredData : partsData}
+                            getRowId={row => row.partId}
                             slotProps={{
                                 baseButton: {
                                     variant: 'outlined'
@@ -282,9 +583,9 @@ const requestInventoryConfirmation = () => {
                             <Typography variant='div' sx={{ fontSize: '16px' }}>Requests submitted after 4pm EST are processed the following business day.</Typography>
                         </Grid>
                         <Grid className="rightSide" item xs={12} sm={12} md={6} lg={6} sx={{ display: 'flex', flexWrap: 'wrap', flexDirection: 'row', justifyContent: 'end', gap: 4 }}>
-                            <Button variant="outlined">Cancel</Button>
-                            <Button variant="outlined">Save Progress</Button>
-                            <Button variant="contained">Request Inventory</Button>
+                            <Button variant="outlined" onClick={handleChangeRoute}>Cancel</Button>
+                            <Button variant="outlined" onClick={handleSaveProgressOrder}>Save Progress</Button>
+                            <Button variant="contained" onClick={handleSubmitPlaceOrder}>Request Inventory</Button>
                         </Grid>
                     </Grid>
 

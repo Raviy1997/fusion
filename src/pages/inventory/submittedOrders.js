@@ -1,21 +1,27 @@
 import { Icon } from '@iconify/react'
-import { Box, Button, Card, CardContent, IconButton, Menu, MenuItem,
+import {
+    Box, Button, Card, CardContent, IconButton, Menu, MenuItem,
     ListItemIcon,
-    ListItemText, Typography } from '@mui/material'
+    ListItemText, Typography
+} from '@mui/material'
 import { DataGrid } from '@mui/x-data-grid'
-import React, { forwardRef, useState } from 'react'
+import React, { forwardRef, useEffect, useState } from 'react'
 import { rows } from 'src/@fake-db/table/static-data'
 import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
 import DeleteOrderModal from './components/savedOrdersModal/DeleteOrderModal'
 import EditItemsModal from './components/savedOrdersModal/EditItemsModal'
 import EditOrderModal from './components/savedOrdersModal/EditOrderModal'
 
-import format from 'date-fns/format'
-import addDays from 'date-fns/addDays'
 import DatePicker from 'react-datepicker'
 import CustomTextField from 'src/@core/components/mui/text-field'
 import "react-datepicker/dist/react-datepicker.css";
 import ViewDetailsModal from './components/submittedOrdersModal/ViewDetailsModal'
+import { useinventory } from 'src/hooks/orders/inventoryOrders/inventoryOrders'
+import { CustomFooter } from 'src/@core/layouts/utils'
+import { useSpinner } from 'src/context/SpinnerContext'
+import { DateRangePicker } from 'rsuite'
+import { format, startOfMonth, endOfMonth } from 'date-fns'
+
 
 // const dataGridStyles = {
 //     '& .MuiDataGrid-columnHeaderTitle': {
@@ -26,6 +32,10 @@ import ViewDetailsModal from './components/submittedOrdersModal/ViewDetailsModal
 
 
 const submittedOrders = () => {
+    const inventory = useinventory()
+    const { setLoading } = useSpinner()
+
+
     const [anchorEl, setAnchorEl] = useState(null)
 
     const handleClick = event => {
@@ -35,10 +45,23 @@ const submittedOrders = () => {
     const handleClose = () => {
         setAnchorEl(null)
     }
-    const [startDate, setStartDate] = useState(new Date())
-    const [endDate, setEndDate] = useState(addDays(new Date(), 15))
-    const [startDateRange, setStartDateRange] = useState(new Date())
-    const [endDateRange, setEndDateRange] = useState(addDays(new Date(), 5))
+
+    useEffect(() => {
+        inventory.fetchSubmittedOrders()
+    }, [])
+
+    useEffect(() => {
+        setLoading(inventory.loading);
+    }, [inventory.loading]);
+
+
+    const submittedOrders = inventory?.submittedOrders?.orders || []
+
+    console.log(submittedOrders, 'submittedOrders')
+    const [startDate, setStartDate] = useState(startOfMonth(new Date()));
+    const [endDate, setEndDate] = useState(endOfMonth(new Date()));
+    const [startDateRange, setStartDateRange] = useState(startOfMonth(new Date()));
+    const [endDateRange, setEndDateRange] = useState(endOfMonth(new Date()));
 
     const handleOnChange = dates => {
         const [start, end] = dates
@@ -68,12 +91,26 @@ const submittedOrders = () => {
         );
     });
 
+    const statusLabels = {
+        '10': 'Entered',
+        '15': 'Request',
+        '20': 'Issued',
+        '30': 'Picking',
+        '40': 'Partial',
+        '50': 'Picked',
+        '60': 'Shipped',
+        '70': 'Fulfilled',
+        '80': 'Closed Short',
+        '90': 'Void',
+    };
+
+
 
     const columns = [
         {
-            flex: 0.275,
+            flex: 0.1,
             minWidth: 290,
-            field: 'fromLocationGroup',
+            field: 'toNum',
             headerName: 'TONum',
             renderCell: params => {
                 const { row } = params
@@ -83,48 +120,45 @@ const submittedOrders = () => {
                         {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.full_name}
+                                {row.custom_toNum}
                             </Typography>
-                            <Typography noWrap variant='caption'>
-                                {row.email}
-                            </Typography>
+
                         </Box>
                     </Box>
                 )
             }
         },
         {
-            flex: 0.2,
-            type: 'toLocationGroup',
+            flex: 0.3,
             minWidth: 120,
             headerName: 'Shipping Address',
-            field: 'start_date',
+            field: 'shippingAddress',
             valueGetter: params => new Date(params.value),
             renderCell: params => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.start_date}
+                    {params.row.toAddress}, {params.row.toCity} {params.row.toState} {params.row.toZip}, {params.row.toCountry}
                 </Typography>
             )
         },
         {
-            flex: 0.2,
+            flex: 0.15,
             minWidth: 110,
-            field: 'salesPerson',
+            field: 'status',
             headerName: 'Status',
             renderCell: params => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.salary}
+                    {statusLabels[params.row.status] || params.row.status}
                 </Typography>
             )
         },
         {
-            flex: 0.2,
+            flex: 0.1,
             minWidth: 110,
-            field: 'items',
+            field: 'createdDate',
             headerName: 'Created Date',
             renderCell: params => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.salary}
+                    {format(new Date(params.row.createdDate), 'MM/dd/yyyy')}
                 </Typography>
             )
         },
@@ -142,11 +176,11 @@ const submittedOrders = () => {
                     </Button>
                     <Menu id='simple-menu' anchorEl={anchorEl} onClose={handleClose} open={Boolean(anchorEl)}>
                         <MenuItem onClick={handleOpenViewDetailsModal}>
-                       <ListItemIcon>
-                               <Icon icon='mdi:truck-outline' fontSize={20} />
-                           </ListItemIcon>
-                          <ListItemText primary=' View Details' />
-                          </MenuItem>
+                            <ListItemIcon>
+                                <Icon icon='mdi:truck-outline' fontSize={20} />
+                            </ListItemIcon>
+                            <ListItemText primary=' View Details' />
+                        </MenuItem>
 
                     </Menu>
 
@@ -172,6 +206,25 @@ const submittedOrders = () => {
     }
     const handleCloseViewDetailsModal = () => setOpenViewDetailsModal(false)
 
+    const handleSearch = (value) => {
+        setSearchText(value);
+
+        if (value === '') {
+            setFilteredData(submittedOrders)
+            return;
+        }
+
+        const lowercasedValue = value.toLowerCase();
+
+        const filtered = submittedOrders.filter(order => {
+            return Object.values(order).some(val =>
+                val?.toString().toLowerCase().includes(lowercasedValue)
+            );
+        });
+
+        setFilteredData(filtered);
+    };
+
 
     return (
         <div>
@@ -187,17 +240,14 @@ const submittedOrders = () => {
                             Submitted Orders
                         </Typography>
                         <Box>
-                            <DatePicker
-                                selectsRange
-                                fullWidth
-                                monthsShown={2}
-                                endDate={endDateRange}
-                                selected={startDateRange}
-                                startDate={startDateRange}
-                                shouldCloseOnSelect={false}
-                                id='date-range-picker-months'
-                                onChange={handleOnChangeRange}
-                                customInput={<CustomInput label='Date Range' end={endDateRange} start={startDateRange} />}
+                            <DateRangePicker
+                                format="MM/dd/yyyy"
+                                character=" – "
+                                value={[startDateRange, endDateRange]}
+                                onChange={(range) => {
+                                    setStartDateRange(range[0])
+                                    setEndDateRange(range[1])
+                                }}
                             />
                         </Box>
                     </Box>
@@ -207,11 +257,27 @@ const submittedOrders = () => {
                         <DataGrid
                             autoHeight
                             columns={columns}
-                            pageSizeOptions={[7, 10, 25, 50]}
+                            pageSizeOptions={[10, 25, 50]}
                             paginationModel={paginationModel}
-                            slots={{ toolbar: QuickSearchToolbar }}
+                            slots={{
+                                footer: () => <CustomFooter totalRecords={filteredData?.length || submittedOrders?.length} />,
+                                toolbar: QuickSearchToolbar,
+                                noRowsOverlay: () => (
+                                    <Box
+                                        sx={{
+                                            display: 'flex',
+                                            justifyContent: 'center',
+                                            color: 'text.secondary',
+                                            padding: '5px'
+                                        }}
+                                    >
+                                        {searchText ? <Typography className='no-data-table'>No data available</Typography> : <Typography className='no-data-table'>No data available</Typography>}
+                                    </Box>
+                                )
+                            }}
                             onPaginationModelChange={setPaginationModel}
-                            rows={filteredData.length ? filteredData : data}
+                            rows={searchText ? filteredData : submittedOrders}
+                            getRowId={row => row?.toNum}
                             slotProps={{
                                 baseButton: {
                                     variant: 'outlined'
@@ -222,7 +288,7 @@ const submittedOrders = () => {
                                     onChange: event => handleSearch(event.target.value)
                                 }
                             }}
-                        // sx={dataGridStyles}
+
                         />
                     </Box>
                 </CardContent>

@@ -1,0 +1,1417 @@
+import React, { useEffect, useRef, useState } from 'react'
+import {
+    Box, Button, Card, Dialog,
+    DialogTitle,
+    Grid,
+    DialogContent,
+    DialogActions, IconButton, InputAdornment, Typography, Divider, Tooltip, TextareaAutosize, FormControlLabel, FormGroup, Checkbox,
+    Switch,
+    FormControl,
+    FormLabel,
+    RadioGroup,
+    Radio
+} from '@mui/material'
+import Head from 'next/head'
+import CustomTextField from 'src/@core/components/mui/text-field'
+import { Icon } from '@iconify/react'
+import { styled } from '@mui/material/styles'
+import { useRouter } from 'next/router'
+import { DatePicker } from 'rsuite';
+import { Controller, useForm } from 'react-hook-form'
+import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
+import SignatureCanvas from 'react-signature-canvas'
+import { useBillFacility } from 'src/hooks/orders/salesOrders/salesOrder'
+import format from 'date-fns/format'
+import { useSpinner } from 'src/context/SpinnerContext'
+import LMRFeedbackModal from './components/LMRFeedbackModal'
+
+
+const CustomCloseButton = styled(IconButton)(({ theme }) => ({
+    top: 0,
+    right: 0,
+    color: 'grey.500',
+    position: 'absolute',
+    boxShadow: theme.shadows[2],
+    transform: 'translate(10px, -10px)',
+    borderRadius: theme.shape.borderRadius,
+    backgroundColor: '#FFF',
+    transition: 'transform 0.25s ease-in-out, box-shadow 0.25s ease-in-out',
+    '&:hover': {
+        transform: 'translate(7px, -5px)',
+        backgroundColor: '#FFF'
+    }
+}))
+
+
+const addPo = () => {
+    const route = useRouter()
+    const billFacility = useBillFacility()
+    const { setLoading } = useSpinner()
+    console.log(billFacility?.acuityDoctors, "billfacility")
+
+
+
+    const [openAddItem, setOpenAddItem] = useState(false);
+    const [openCustomerSignature, setOpenCustomerSignature] = useState(false);
+    const [openLmrFeedback, setOpenLmrFeedback] = useState(false);
+    const [lmrProduct, setLmrProduct] = useState(null);
+    const [actionType, setActionType] = useState(null)
+    const [lmrFeedback, setLmrFeedback] = useState(null)
+    const [openMetalogixWarningModal, setOpenMetalogixWarningModal] = useState(false);
+    const [physicians, setPhysicians] = useState([]);
+    const [searchInput, setSearchInput] = useState('');
+
+    const [signatureData, setSignatureData] = useState('');
+
+
+    const [checkedOption, setCheckedOption] = useState(null);
+    const [price, setPrice] = useState('');
+
+    const [shippingPrice, setShippingPrice] = useState(0);
+    const [processingPrice, setProcessingPrice] = useState(0);
+
+
+    const sigCanvas = useRef(null);
+    const [responseData, setResponseData] = useState(null)
+    const [isSwitchOn, setIsSwitchOn] = useState(false);
+    const debounceRef = useRef(null);
+
+    const handleSearchInputChange = (event, inputValue, reason) => {
+        if (reason === 'input') {
+            setSearchInput(inputValue);
+            if (debounceRef.current) {
+                clearTimeout(debounceRef.current);
+            }
+
+            debounceRef.current = setTimeout(async () => {
+                const data = await billFacility.fetchSearchAcuityDoctor(responseData?.so_sales_rep_id, inputValue);
+                if (data?.data?.searched_doctors) {
+                    const grouped = groupPhysiciansData(data.data.searched_doctors);
+                    setPhysicians(grouped);
+                }
+            }, 500);
+        }
+    };
+
+
+    // useEffect(() => {
+    //     if (responseData?.so_sales_rep_id) {
+    //         billFacility.fetchSearchAcuityDoctor(responseData?.so_sales_rep_id, null)
+    //     }
+    // }, [responseData?.so_sales_rep_id])
+
+
+    const handleClickOpenAddItem = (option) => {
+        setCheckedOption(option);
+
+        if (option === 'shipping') {
+            setPrice(shippingPrice !== 0 ? shippingPrice.toString() : '');
+            setFormData(prev => ({
+                ...prev,
+                is_bill_shipping_handling: 'Yes',
+            }));
+        } else if (option === 'processing') {
+            setPrice(processingPrice !== 0 ? processingPrice.toString() : '');
+            setFormData(prev => ({
+                ...prev,
+                is_bill_processing: 'Yes',
+            }));
+        }
+
+        setOpenAddItem(true);
+    };
+
+
+    const handleClickCloseAddItem = () => {
+        setCheckedOption(null);
+        setOpenAddItem(false);
+        setPrice('');
+    };
+
+    const handleClickOpenOpenCustomerSignature = () => {
+        setOpenCustomerSignature(true);
+    };
+
+    const handleClickCloseCustomerSignature = () => {
+        setOpenCustomerSignature(false);
+    };
+
+    const handleClickOpenOpenLmrFeedback = () => {
+        setOpenLmrFeedback(true);
+    };
+
+    const handleClickCloseLmrFeedback = () => {
+        setOpenLmrFeedback(false);
+    };
+
+    useEffect(() => {
+        const isLoading = billFacility.loading
+        setLoading(isLoading)
+    }, [billFacility.loading, setLoading])
+
+    console.log(responseData?.so_sales_rep_id, "responseData?.so_sales_rep_id")
+    useEffect(() => {
+        const data = sessionStorage.getItem('addPoData')
+        if (data) {
+            setResponseData(JSON.parse(data))
+        } else {
+            route.push('/sales/orders-without-po/')
+        }
+    }, [])
+
+
+    useEffect(() => {
+        const fetchInitialDoctors = async () => {
+            const data = await billFacility.fetchSearchAcuityDoctor(responseData?.so_sales_rep_id, null);
+            const searchedDoctors = data?.data?.searched_doctors || [];
+
+            if (Array.isArray(searchedDoctors)) {
+                const grouped = groupPhysiciansData(searchedDoctors);
+                setPhysicians(grouped);
+            } else {
+                console.warn("Unexpected response format:", data);
+            }
+        };
+        if (responseData?.so_sales_rep_id) {
+            fetchInitialDoctors();
+        }
+    }, [responseData]);
+
+
+
+    const groupPhysiciansData = (data) => {
+        const grouped = [];
+        let currentGroup = null;
+
+        data.forEach(item => {
+            if (item.disabled) {
+                currentGroup = {
+                    group: item.text,
+                    options: []
+                };
+                grouped.push(currentGroup);
+            } else if (currentGroup) {
+                currentGroup.options.push({
+                    id: item.id,
+                    full_name: item.text,
+                    primary_soc_name: item.custom?.primary_soc_name || '',
+                    location: item.custom?.location || ''
+                });
+            }
+        });
+
+        return grouped;
+    };
+
+
+    const address = responseData?.address || []
+    const cartItems = responseData?.items || []
+    const trayNumbers = responseData?.serial_numbers || []
+    // const physicians = billFacility?.acuityDoctors?.data?.searched_doctors || []
+
+    console.log(physicians, "phyusicicas")
+
+    const handleSwitchChange = (event) => {
+        setIsSwitchOn(event.target.checked);
+    };
+
+    console.log(cartItems, "cartItems")
+
+    useEffect(() => {
+        if (cartItems && cartItems.length > 0) {
+            const lmrItem = cartItems.find(item =>
+                item.product_name && item.product_name.toUpperCase().includes("LMR")
+            );
+            if (lmrItem) {
+                setLmrProduct(lmrItem);
+            }
+        }
+    }, [cartItems]);
+
+
+    const {
+        control,
+        handleSubmit,
+        register,
+        setValue,
+        formState: { errors },
+        reset
+    } = useForm({
+        // resolver: yupResolver(schema),
+    })
+
+    const handleBackRoute = () => {
+        route.push('/sales/bill-facility/')
+    }
+
+    const handleClearSignature = () => {
+        sigCanvas.current?.clear();
+    };
+
+    const handleAcceptSignature = () => {
+        if (sigCanvas.current && !sigCanvas.current.isEmpty()) {
+            const dataUrl = sigCanvas.current.getCanvas().toDataURL('image/png');
+            setSignatureData(dataUrl);
+        }
+        handleClickCloseCustomerSignature();
+    };
+
+
+    const total = cartItems.reduce((sum, item) => {
+        return sum + parseFloat(item.total_price || "0");
+    }, 0);
+
+    const handlePriceSave = () => {
+        const numericPrice = parseFloat(price || '0');
+
+        if (checkedOption === 'shipping') {
+            setShippingPrice(numericPrice);
+        } else if (checkedOption === 'processing') {
+            setProcessingPrice(numericPrice);
+        }
+
+        setOpenAddItem(false);
+        setCheckedOption(null);
+        setPrice('');
+    };
+
+
+    const fees = shippingPrice + processingPrice;
+    const subtotal = total;
+    const grandTotal = total + fees;
+
+    const billToAddress = address.find(addr => addr.Type === 'Bill To')
+    const shipToAddress = address.find(addr => addr.Type === 'Main Office')
+
+
+    const [formData, setFormData] = useState({
+        facilityPoNumber: '',
+        trayNumber: [],
+        dateOfSurgery: null,
+        doctor: null,
+        patientDetails: '',
+        noteToBilling: '',
+        noteToFacility: '',
+        is_bill_shipping_handling: "No",
+        is_bill_processing: "No",
+        is_this_metalogix_sales_order: "No",
+        is_item_has_override_price_request: 'No',
+        is_so_items_has_LMR_implant: '0',
+    })
+
+    console.log(responseData, "responseData")
+
+    const handleClickSaveProgress = () => {
+        if (responseData.is_so_items_has_LMR_implant === 1) {
+            const lmrItem = cartItems.find(item =>
+                item.product_name?.toUpperCase().includes("LMR")
+            )
+            if (lmrItem) {
+                setLmrProduct(lmrItem)
+                setActionType('save')
+                setOpenLmrFeedback(true)
+                return
+            }
+        }
+
+        handleSaveProgress(lmrFeedback)
+    }
+
+    const handleFeedbackSubmit = (feedback) => {
+        setLmrFeedback(feedback)
+        setOpenLmrFeedback(false)
+
+        if (actionType === 'save') {
+            handleSaveProgress(feedback)
+        } else if (actionType === 'submit') {
+            handleSubmitOrder(feedback)
+        }
+
+        setActionType(null)
+    }
+
+
+    const handleClickSubmit = () => {
+        if (responseData.is_so_items_has_LMR_implant === 1) {
+            const lmrItem = cartItems.find(item =>
+                item.product_name?.toUpperCase().includes("LMR")
+            )
+            if (lmrItem) {
+                setLmrProduct(lmrItem)
+                setActionType('submit')
+                setOpenLmrFeedback(true)
+                return
+            }
+        }
+
+        handleSubmitOrder(lmrFeedback)
+    }
+
+    console.log(responseData, 'responseData')
+    const handleSaveProgress = async (feedback = {}) => {
+        const res = await billFacility.saveOrderInBillFacilityConfirm({
+            customer_number: responseData?.customer_number,
+            submission_type: 'Normal',
+            so_sales_rep_id: responseData?.so_sales_rep_id,
+            so_sales_rep_username: responseData.so_sales_rep_username,
+            is_this_metalogix_sales_order: formData?.is_this_metalogix_sales_order,
+            is_item_has_override_price_request: formData?.is_item_has_override_price_request,
+            is_so_items_has_LMR_implant: formData?.is_so_items_has_LMR_implant,
+            facility_po: formData?.facilityPoNumber || '',
+            tray_number: formData?.trayNumber || '',
+            date_of_surgery: formData?.dateOfSurgery && format(formData?.dateOfSurgery, 'MM/dd/yyyy') || '',
+            physician_name: formData?.doctor?.id || '',
+            patient_number: formData?.patientDetails || '',
+            internal_note: formData?.noteToBilling || '',
+            signature: signatureData || '',
+            external_note: formData?.noteToFacility || '',
+            billTo: {
+                name: billToAddress?.Name || '',
+                address: billToAddress?.Street || '',
+                city: billToAddress?.City || '',
+                state: billToAddress?.State || '',
+                zipcode: billToAddress?.Zip || '',
+                country: billToAddress?.Country || ''
+            },
+            shipTo: {
+                name: shipToAddress?.Name || '',
+                address: shipToAddress?.Street || '',
+                city: shipToAddress?.City || '',
+                state: shipToAddress?.State || '',
+                zipcode: shipToAddress?.Zip || '',
+                country: shipToAddress?.Country || ''
+            },
+            order_items: cartItems,
+            is_bill_shipping_handling: formData?.is_bill_shipping_handling,
+            bill_shipping_handling_price: shippingPrice || '',
+            is_bill_processing: formData?.is_bill_processing,
+            bill_processing_price: processingPrice || '',
+            so_num: responseData?.so_num || '',
+            doctor_satisfaction: feedback?.satisfaction || '',
+            lmr_comments: feedback?.comments || '',
+            invoice_facility: formData?.is_this_metalogix_sales_order === 'Yes' ? 'Invoice facility from Metalogix' : 'Invoice facility from Fusion Orthopedics',
+            btn_type: 'Save-Progress'
+        })
+
+
+        if (res.messageCode === 200) {
+            await billFacility.fetchBillFacilities()
+            localStorage.setItem('addedProducts', JSON.stringify([]))
+            sessionStorage.removeItem('billFacilityData');
+            route.push('/sales/orders-without-po/')
+
+        }
+    }
+
+    const handleSubmitOrder = async (feedback = {}) => {
+        const res = await billFacility.createOrderInBillFacilityConfirm({
+            customer_number: responseData?.customer_number,
+            submission_type: 'Normal',
+            so_sales_rep_id: responseData?.so_sales_rep_id,
+            so_sales_rep_username: responseData.so_sales_rep_username,
+            is_this_metalogix_sales_order: formData?.is_this_metalogix_sales_order,
+            is_item_has_override_price_request: formData?.is_item_has_override_price_request,
+            is_so_items_has_LMR_implant: formData?.is_so_items_has_LMR_implant,
+            facility_po: formData?.facilityPoNumber || '',
+            tray_number: formData?.trayNumber || '',
+            date_of_surgery: format(formData?.dateOfSurgery, 'MM/dd/yyyy') || '',
+            physician_name: formData?.doctor?.id,
+            patient_number: formData?.patientDetails || '',
+            internal_note: formData?.noteToBilling || '',
+            signature: signatureData || '',
+            external_note: formData?.noteToFacility || '',
+            billTo: {
+                name: billToAddress?.Name || '',
+                address: billToAddress?.Street || '',
+                city: billToAddress?.City || '',
+                state: billToAddress?.State || '',
+                zipcode: billToAddress?.Zip || '',
+                country: billToAddress?.Country || ''
+            },
+            shipTo: {
+                name: shipToAddress?.Name || '',
+                address: shipToAddress?.Street || '',
+                city: shipToAddress?.City || '',
+                state: shipToAddress?.State || '',
+                zipcode: shipToAddress?.Zip || '',
+                country: shipToAddress?.Country || ''
+            },
+            order_items: cartItems,
+            is_bill_shipping_handling: formData?.is_bill_shipping_handling,
+            bill_shipping_handling_price: shippingPrice || '',
+            is_bill_processing: formData?.is_bill_processing,
+            bill_processing_price: processingPrice || '',
+            so_num: responseData?.so_num || '',
+            doctor_satisfaction: feedback?.satisfaction || '',
+            lmr_comments: feedback?.comments || '',
+            invoice_facility: formData?.is_this_metalogix_sales_order === 'Yes' ? 'Invoice facility from Metalogix' : 'Invoice facility from Fusion Orthopedics',
+
+            // btn_type: 'Save-Progress'
+        })
+
+
+        if (res.messageCode === 200) {
+            await billFacility.fetchBillFacilities()
+            localStorage.setItem('addedProducts', JSON.stringify([]))
+            sessionStorage.removeItem('billFacilityData');
+            route.push('/sales/orders-with-po/')
+        }
+    }
+
+
+    const handleChange = (field, value) => {
+        setFormData(prev => ({ ...prev, [field]: value }))
+    }
+
+    const isFormValid = () => {
+        return (
+            formData.facilityPoNumber.trim() !== '' &&
+            formData.trayNumber.length > 0 &&
+            formData.dateOfSurgery !== null &&
+            formData.doctor !== null &&
+            formData.patientDetails.trim() !== '' &&
+            signatureData
+        );
+    };
+    return (
+        <div>
+
+            <Box className="general-header-title" sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                mb: 5, flexWrap: 'wrap'
+            }}>
+                <Typography className="content-header-title" variant='h2' sx={{ pt: 2 }}>
+                    Sales Order Without Pricing  <small>Generate sales order report</small>
+                </Typography>
+                <Box>
+                    <Button variant="outlined" onClick={handleBackRoute}> <Icon icon="mdi:arrow-left"></Icon> Back</Button>
+                </Box>
+            </Box>
+
+            <Grid container spacing={5}>
+                <Grid item xs={12} sm={6} md={5} lg={5}>
+                    <Card sx={{ padding: 5 }}>
+                        <Box display="flex" flexDirection="column">
+                            <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 1, pt: 4, color: '#FDB615' }}>{responseData?.customer?.Name}</Typography>
+                            <Divider className="spacer" />
+                            {address?.map(addr => {
+                                if (addr.Type === 'Bill To') {
+                                    return (
+                                        <Box key={addr.Type}>
+                                            <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 1, pt: 4 }}>
+                                                Billing Address
+                                            </Typography>
+                                            <Typography variant='body1' sx={{ mb: 1, whiteSpace: 'pre-line' }}>
+                                                {`${addr.Attn}
+                                                ${addr.Street}
+                                                ${addr.City}, ${addr.State} ${addr.Zip}
+                                                ${addr.Country}`}
+                                            </Typography>
+                                        </Box>
+                                    )
+                                } else {
+                                    return null
+                                }
+                            })}
+
+                            <Divider className="spacer" />
+                            {address?.map(addr => {
+                                if (addr.Type === 'Main Office') {
+                                    return (
+                                        <Box key={addr.Type}>
+                                            <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 1, pt: 4 }}>
+                                                Facility Address
+                                            </Typography>
+                                            <Typography variant='body1' sx={{ mb: 1, whiteSpace: 'pre-line' }}>
+                                                {`${addr.Attn}
+                                                ${addr.Street}
+                                                ${addr.City}, ${addr.State} ${addr.Zip}
+                                                ${addr.Country}`}
+                                            </Typography>
+                                        </Box>
+                                    )
+                                } else {
+                                    return null
+                                }
+                            })}
+                        </Box>
+                    </Card>
+                </Grid>
+
+                <Grid item xs={12} sm={6} md={7} lg={7}>
+                    <Card sx={{ padding: 5 }}>
+                        {responseData?.is_this_metalogix_sales_order === "Yes" &&
+
+                            <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 2 }}>What company should the invoice be sent from?</Typography>
+                                {/* <Controller
+                                name="scheduleOption"
+                                control={control}
+                                defaultValue="facilityFusion"
+                                render={({ field }) => (
+                                    <FormControl>
+                                        <RadioGroup row {...field}>
+                                            <Box className="cus-radiobtn" sx={{ display: 'flex', flexDirection: 'column' }}>
+                                                <FormControlLabel
+                                                    value="facilityFusion"
+                                                    control={<Radio />}
+                                                    label="Invoice facility from Fusion Orthopedics"
+                                                    sx={{
+                                                        '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
+                                                        '& svg': { height: 20, width: 20 }
+                                                    }}
+                                                />
+                                                <FormControlLabel
+                                                    value="scheduleForLater"
+                                                    control={<Radio />}
+                                                    label="facilityMetalogix"
+                                                    sx={{
+                                                        '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
+                                                        '& svg': { height: 20, width: 20 }
+                                                    }}
+                                                />
+                                            </Box>
+                                        </RadioGroup>
+                                    </FormControl>
+                                )}
+                            /> */}
+                                {/* <Controller
+                                    name="scheduleOption"
+                                    control={control}
+                                    defaultValue="facilityFusion"
+                                    render={({ field }) => (
+                                        <FormControl>
+                                            <RadioGroup
+                                                row
+                                                {...field}
+                                                onChange={(e) => {
+                                                    const value = e.target.value;
+                                                    field.onChange(value);
+
+                                                    setFormData((prev) => ({
+                                                        ...prev,
+                                                        is_this_metalogix_sales_order: value === 'facilityMetalogix' ? 'Yes' : 'No'
+                                                    }));
+                                                }}
+                                            >
+                                                <Box className="cus-radiobtn" sx={{ display: 'flex', flexDirection: 'column' }}>
+                                                    <FormControlLabel
+                                                        value="facilityFusion"
+                                                        control={<Radio />}
+                                                        label="Invoice facility from Fusion Orthopedics"
+                                                        sx={{
+                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
+                                                            '& svg': { height: 20, width: 20 }
+                                                        }}
+                                                    />
+                                                    <FormControlLabel
+                                                        value="facilityMetalogix"
+                                                        control={<Radio />}
+                                                        label="Invoice facility from Metalogix"
+                                                        sx={{
+                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
+                                                            '& svg': { height: 20, width: 20 }
+                                                        }}
+                                                    />
+                                                </Box>
+                                            </RadioGroup>
+                                        </FormControl>
+                                    )}
+                                /> */}
+                                {/* <Controller
+                                    name="scheduleOption"
+                                    control={control}
+                                    defaultValue="facilityFusion"
+                                    render={({ field }) => (
+                                        <FormControl>
+                                            <RadioGroup
+                                                row
+                                                {...field}
+                                                onChange={(e) => {
+                                                    const value = e.target.value;
+                                                    field.onChange(value);
+
+                                                    setFormData((prev) => ({
+                                                        ...prev,
+                                                        is_this_metalogix_sales_order: value === 'facilityMetalogix' ? 'Yes' : 'No',
+                                                    }));
+
+                                                    if (value === 'facilityMetalogix') {
+                                                        const isMixed = responseData?.items?.some(item => !responseData?.metalogix_items?.includes(item.product_number));
+                                                        if (isMixed) {
+                                                            setOpenMetalogixWarningModal(true);
+                                                        }
+                                                    }
+                                                }}
+                                            >
+                                                <Box className="cus-radiobtn" sx={{ display: 'flex', flexDirection: 'column' }}>
+                                                    <FormControlLabel
+                                                        value="facilityFusion"
+                                                        control={<Radio />}
+                                                        label="Invoice facility from Fusion Orthopedics"
+                                                        sx={{
+                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
+                                                            '& svg': { height: 20, width: 20 }
+                                                        }}
+                                                    />
+                                                    <FormControlLabel
+                                                        value="facilityMetalogix"
+                                                        control={<Radio />}
+                                                        label="Invoice facility from Metalogix"
+                                                        sx={{
+                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
+                                                            '& svg': { height: 20, width: 20 }
+                                                        }}
+                                                    />
+                                                </Box>
+                                            </RadioGroup>
+                                        </FormControl>
+                                    )}
+                                /> */}
+                                <Controller
+                                    name="scheduleOption"
+                                    control={control}
+                                    defaultValue="facilityFusion"
+                                    render={({ field }) => (
+                                        <FormControl>
+                                            <RadioGroup
+                                                row
+                                                {...field}
+                                                onChange={(e) => {
+                                                    const value = e.target.value;
+                                                    field.onChange(value);
+
+                                                    setFormData((prev) => ({
+                                                        ...prev,
+                                                        is_this_metalogix_sales_order: value === 'facilityMetalogix' ? 'Yes' : 'No',
+                                                    }));
+
+                                                    if (value === 'facilityMetalogix') {
+                                                        const metalogixItems = responseData?.metalogix_items || [];
+                                                        const soItems = responseData?.items || [];
+
+                                                        const isMixed = soItems.some(
+                                                            (item) => !metalogixItems.includes(item.product_number)
+                                                        );
+                                                        { console.log(isMixed, "formdata", formData) }
+                                                        if (isMixed) {
+                                                            setOpenMetalogixWarningModal(true);
+                                                        }
+                                                    }
+                                                }}
+                                            >
+                                                <Box
+                                                    className="cus-radiobtn"
+                                                    sx={{ display: 'flex', flexDirection: 'column' }}
+                                                >
+                                                    <FormControlLabel
+                                                        value="facilityFusion"
+                                                        control={<Radio />}
+                                                        label="Invoice facility from Fusion Orthopedics"
+                                                        sx={{
+                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
+                                                            '& svg': { height: 20, width: 20 },
+                                                        }}
+                                                    />
+                                                    <FormControlLabel
+                                                        value="facilityMetalogix"
+                                                        control={<Radio />}
+                                                        label="Invoice facility from Metalogix"
+                                                        sx={{
+                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
+                                                            '& svg': { height: 20, width: 20 },
+                                                        }}
+                                                    />
+                                                </Box>
+                                            </RadioGroup>
+                                        </FormControl>
+                                    )}
+                                />
+
+                            </Box>
+                        }
+                        <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                            <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 2 }}>Facility PO</Typography>
+                            <label className='tooltip'>Add Facility PO Number <span className='astrick-sign'>*</span>
+                                <Tooltip title="If you do not have the PO # yet, do not worry. Complete the other fields and Save Progress for now. You can add the PO # when you receive it."><Icon icon="mdi:information" fontSize={18}></Icon></Tooltip> </label>
+                            <CustomTextField
+                                fullWidth
+                                sx={{ mb: 3 }}
+                                value={formData.facilityPoNumber}
+                                onChange={(e) => handleChange('facilityPoNumber', e.target.value)}
+                            />
+                        </Box>
+                        <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                            <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 2 }}>Tray Number</Typography>
+                            <label className='tooltip'>Tag ALL base tray and caddy numbers present in the case : <span className='astrick-sign'>*</span>
+                                <Tooltip title={
+                                    <>
+                                        Tag all the serial numbers that were in the case, whether you utilized them or not.
+                                        Tag <b>BASE TRAYS</b> and <b>CADDIES</b>.
+                                        <br /><br />
+                                        <b>Pro tip:</b> Fare on the side of over tagging serial numbers rather than under tagging them.
+                                        This will reduce chances of trays being pulled from you.
+                                        <br />
+                                        However, do not obnoxiously tag trays either as this will negatively impact your efficiency score.
+                                    </>
+                                }
+                                >
+                                    <Icon icon="mdi:information" fontSize={18}></Icon></Tooltip> </label>
+
+                            <Controller
+                                name="trayNumber"
+                                control={control}
+                                render={({ field }) => {
+                                    const handleChange = (_, newValue = []) => {
+                                        field.onChange(newValue);
+                                        setFormData(prev => ({ ...prev, trayNumber: newValue }));
+                                    };
+
+                                    const value = field.value || [];
+
+                                    return (
+                                        <CustomAutocomplete
+                                            multiple
+                                            options={trayNumbers}
+                                            filterSelectedOptions={false}
+                                            sx={{ width: '100%', mb: 4 }}
+                                            getOptionLabel={(option) => option}
+                                            value={value}
+                                            onChange={handleChange}
+                                            isOptionEqualToValue={(option, value) => option === value}
+                                            renderInput={(params) => (
+                                                <CustomTextField
+                                                    {...params}
+                                                    label=""
+                                                    error={!!errors.trayNumber}
+                                                    helperText={errors.trayNumber?.message}
+                                                />
+                                            )}
+                                        />
+                                    );
+                                }}
+                            />
+                        </Box>
+
+                        <Box display="flex" flexDirection="column" sx={{ mt: 10 }} >
+                            <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 2 }}>Case Details</Typography>
+                            <Grid container spacing={5}>
+                                <Grid item xs={12} sm={6}>
+                                    <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                        <label>Date Of Surgery <span className='astrick-sign'>*</span> </label>
+                                        {/* <CustomTextField
+                                            fullWidth
+                                            type="date"
+                                        /> */}
+                                        <DatePicker
+                                            format="yyyy/MM/dd"
+                                            placeholder="Select Date"
+                                            showOneCalendar
+                                            oneTap={true}
+                                            value={formData.dateOfSurgery}
+                                            onChange={(value) => handleChange('dateOfSurgery', value)}
+                                            shouldDisableDate={(date) => {
+                                                const today = new Date();
+                                                today.setHours(0, 0, 0, 0);
+                                                return date < today;
+                                            }}
+                                        />
+                                    </Box>
+                                </Grid>
+                                <Grid item xs={12} sm={6}>
+                                    <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                        <label>Doctor Name<span className='astrick-sign'>*</span> </label>
+                                        {/* <CustomTextField
+                                            fullWidth
+                                        /> */}
+                                        {/* <Controller
+                                            name="doctor"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue = []) => {
+                                                    field.onChange(newValue);
+                                                    setFormData(prev => ({ ...prev, doctor: newValue }));
+                                                };
+
+                                                const value = field.value || [];
+
+                                                return (
+                                                    // <CustomAutocomplete
+                                                    //     multiple
+                                                    //     options={physicians.flatMap(group => group.options.map(option => ({
+                                                    //         ...option,
+                                                    //         group: group.group
+                                                    //     })))}
+                                                    //     groupBy={(option) => option.group}
+                                                    //     getOptionLabel={(option) => option.full_name}
+                                                    //     filterSelectedOptions={false}
+                                                    //     sx={{ width: '100%', mb: 4 }}
+                                                    //     value={value}
+                                                    //     onChange={handleChange}
+                                                    //     isOptionEqualToValue={(option, value) => option.npi === value.npi}
+                                                    //     renderInput={(params) => (
+                                                    //         <CustomTextField
+                                                    //             {...params}
+                                                    //             label=""
+                                                    //             error={!!errors.doctor}
+                                                    //             helperText={errors.doctor?.message}
+                                                    //         />
+                                                    //     )}
+                                                    //     renderOption={(props, option) => (
+                                                    //         <li {...props}>
+                                                    //             <Box>
+                                                    //                 <Typography variant="subtitle2" fontWeight="bold">{option.full_name}</Typography>
+                                                    //                 <Typography color="orange">{option.primary_soc_name}</Typography>
+                                                    //                 <Typography variant="body2">{option.location}</Typography>
+                                                    //             </Box>
+                                                    //         </li>
+                                                    //     )}
+                                                    // />
+                                                    <CustomAutocomplete
+                                                        multiple
+                                                        options={physicians.flatMap(group => group.options.map(option => ({
+                                                            ...option,
+                                                            group: group.group
+                                                        })))}
+                                                        groupBy={(option) => option.group}
+                                                        getOptionLabel={(option) => option.full_name}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 4 }}
+                                                        value={value}
+                                                        onChange={handleChange}
+                                                        onInputChange={(event, inputValue, reason) => {
+                                                            if (reason === 'input') {
+                                                                billFacility.fetchSearchAcuityDoctor(responseData?.so_sales_rep_id, inputValue);
+                                                            }
+                                                        }}
+                                                        isOptionEqualToValue={(option, value) => option.id === value.id}
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label=""
+                                                                error={!!errors.doctor}
+                                                                helperText={errors.doctor?.message}
+                                                            />
+                                                        )}
+                                                        renderOption={(props, option) => (
+                                                            <li {...props}>
+                                                                <Box>
+                                                                    <Typography variant="subtitle2" fontWeight="bold">{option.full_name}</Typography>
+                                                                    <Typography color="orange">{option.primary_soc_name}</Typography>
+                                                                    <Typography variant="body2">{option.id}</Typography>
+                                                                    <Typography variant="body2">{option.location}</Typography>
+                                                                </Box>
+                                                            </li>
+                                                        )}
+                                                    />
+
+                                                );
+                                            }}
+                                        /> */}
+                                        {/* <Controller
+                                            name="doctor"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue = []) => {
+                                                    field.onChange(newValue);
+                                                    setFormData(prev => ({ ...prev, doctor: newValue }));
+                                                };
+
+                                                const value = field.value || [];
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        multiple={false}
+                                                        options={(physicians || []).flatMap(group =>
+                                                            (group.options || []).map(option => ({
+                                                                ...option,
+                                                                group: group.group
+                                                            }))
+                                                        )}
+                                                        groupBy={(option) => option.group}
+                                                        getOptionLabel={(option) => option.full_name}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 4 }}
+                                                        value={value}
+                                                        onChange={handleChange}
+                                                        inputValue={searchInput}
+                                                        onInputChange={handleSearchInputChange}
+                                                        noOptionsText={searchInput.length > 0 ? 'Loading Doctors' : 'No options'}
+                                                        isOptionEqualToValue={(option, value) => option.id === value.id}
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label=""
+                                                                error={!!errors.doctor}
+                                                                helperText={errors.doctor?.message}
+                                                            />
+                                                        )}
+                                                        renderOption={(props, option) => (
+                                                            <li {...props} key={option.id}>
+                                                                <Box>
+                                                                    <Typography variant="subtitle2" fontWeight="bold">{option.full_name}</Typography>
+                                                                    <Typography color="orange">{option.primary_soc_name}</Typography>
+                                                                    <Typography variant="body2">NPI:{option.id}</Typography>
+                                                                    <Typography variant="body2">{option.location}</Typography>
+                                                                </Box>
+                                                            </li>
+                                                        )}
+                                                    />
+                                                );
+                                            }}
+                                        /> */}
+                                        {/* <Controller
+                                            name="doctor"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue = null) => {
+                                                    field.onChange(newValue);
+                                                    setFormData(prev => ({ ...prev, doctor: newValue }));
+                                                };
+
+                                                const value = field.value || null;
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        multiple={false} // Ensure only one selection
+                                                        options={(physicians || []).flatMap(group =>
+                                                            (group.options || []).map(option => ({
+                                                                ...option,
+                                                                group: group.group
+                                                            }))
+                                                        )}
+                                                        groupBy={(option) => option.group}
+                                                        getOptionLabel={(option) => option.full_name}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 4 }}
+                                                        value={value}
+                                                        onChange={handleChange}
+                                                        // inputValue={searchInput} // Controlled input value
+                                                        onInputChange={(event, newInputValue, reason) => {
+                                                            // Allow input to change only if the reason is "input"
+                                                            if (reason === 'input') {
+                                                                setSearchInput(newInputValue); // Update the input value
+                                                                if (debounceRef.current) {
+                                                                    clearTimeout(debounceRef.current);
+                                                                }
+                                                                debounceRef.current = setTimeout(async () => {
+                                                                    const data = await billFacility.fetchSearchAcuityDoctor(responseData?.so_sales_rep_id, newInputValue);
+                                                                    if (data?.data?.searched_doctors) {
+                                                                        const grouped = groupPhysiciansData(data.data.searched_doctors);
+                                                                        setPhysicians(grouped);
+                                                                    }
+                                                                }, 500);
+                                                            }
+                                                        }}
+                                                        noOptionsText={searchInput.length > 0 ? 'Loading Doctors' : 'No options'}
+                                                        isOptionEqualToValue={(option, value) => option.id === value.id}
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label=""
+                                                                error={!!errors.doctor}
+                                                                helperText={errors.doctor?.message}
+                                                            />
+                                                        )}
+                                                        renderOption={(props, option) => (
+                                                            <li {...props} key={option.id}>
+                                                                <Box>
+                                                                    <Typography variant="subtitle2" fontWeight="bold">{option.full_name}</Typography>
+                                                                    <Typography color="orange">{option.primary_soc_name}</Typography>
+                                                                    <Typography variant="body2">NPI: {option.id}</Typography>
+                                                                    <Typography variant="body2">{option.location}</Typography>
+                                                                </Box>
+                                                            </li>
+                                                        )}
+                                                    />
+                                                );
+                                            }}
+                                        /> */}
+                                        {console.log(formData, "doctore")}
+                                        <Controller
+                                            name="doctor"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue = null) => {
+                                                    field.onChange(newValue); // Update the selected doctor value
+                                                    setFormData(prev => ({ ...prev, doctor: newValue })); // Update formData state
+                                                    // Update search input when an option is selected
+                                                    setSearchInput(newValue ? newValue.full_name : '');
+                                                };
+
+                                                const value = field.value || null; // The selected doctor value (ID or full name)
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        multiple={false} // Ensure only one selection
+                                                        options={(physicians || []).flatMap(group =>
+                                                            (group.options || []).map(option => ({
+                                                                ...option,
+                                                                group: group.group
+                                                            }))
+                                                        )}
+                                                        groupBy={(option) => option.group}
+                                                        getOptionLabel={(option) => option.full_name}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 4 }}
+                                                        value={value} // Use the selected doctor value
+                                                        inputValue={searchInput} // Use searchInput to track what's typed in the input
+                                                        onChange={handleChange}
+                                                        onInputChange={(event, newInputValue, reason) => {
+                                                            if (reason === 'input') {
+                                                                setSearchInput(newInputValue); // Update search input value
+                                                                if (debounceRef.current) {
+                                                                    clearTimeout(debounceRef.current);
+                                                                }
+
+                                                                debounceRef.current = setTimeout(async () => {
+                                                                    const data = await billFacility.fetchSearchAcuityDoctor(responseData?.so_sales_rep_id, newInputValue);
+                                                                    if (data?.data?.searched_doctors) {
+                                                                        const grouped = groupPhysiciansData(data.data.searched_doctors);
+                                                                        setPhysicians(grouped);
+                                                                    }
+                                                                }, 500);
+                                                            }
+                                                        }}
+                                                        noOptionsText={searchInput.length > 0 ? 'Loading Doctors' : 'No options'}
+                                                        isOptionEqualToValue={(option, value) => option.id === value.id}
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label=""
+                                                                error={!!errors.doctor}
+                                                                helperText={errors.doctor?.message}
+                                                            />
+                                                        )}
+                                                        renderOption={(props, option) => (
+                                                            <li {...props} key={option.id}>
+                                                                <Box>
+                                                                    <Typography variant="subtitle2" fontWeight="bold">{option.full_name}</Typography>
+                                                                    <Typography color="orange">{option.primary_soc_name}</Typography>
+                                                                    <Typography variant="body2">NPI: {option.id}</Typography>
+                                                                    <Typography variant="body2">{option.location}</Typography>
+                                                                </Box>
+                                                            </li>
+                                                        )}
+                                                    />
+                                                );
+                                            }}
+                                        />
+
+
+                                    </Box>
+                                </Grid>
+                                <Grid item xs={12} sm={6}>
+                                    <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                        <label>Patient Initials and Patient Number <span className='astrick-sign'>*</span> </label>
+                                        <CustomTextField
+                                            fullWidth
+                                            value={formData.patientDetails}
+                                            onChange={(e) => handleChange('patientDetails', e.target.value)}
+
+                                        />
+                                    </Box>
+                                </Grid>
+
+                                <Grid item xs={12} sm={12}>
+                                    <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                        <label>Note (To Fusion Billing)</label>
+                                        <TextareaAutosize
+                                            aria-label="minimum height"
+                                            minRows={5}
+                                            value={formData.noteToBilling}
+                                            onChange={(e) => handleChange('noteToBilling', e.target.value)}
+                                        />
+                                    </Box>
+                                </Grid>
+
+                                <Grid item xs={12} sm={12}>
+                                    <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                        <label>Note (For Facility's Reference)</label>
+                                        <TextareaAutosize
+                                            aria-label="minimum height"
+                                            minRows={5}
+                                            value={formData.noteToFacility}
+                                            onChange={(e) => handleChange('noteToFacility', e.target.value)}
+                                        />
+                                    </Box>
+                                </Grid>
+
+                            </Grid>
+                        </Box>
+
+                        <Box display="flex" flexDirection="column" sx={{ mt: 5 }} >
+                            <Divider className="spacer" />
+                            <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 2 }}>Add Fees to Sales Order</Typography>
+                            <Grid container spacing={5}>
+                                <Grid item xs={12} sm={6}>
+                                    <FormGroup row sx={{ mt: 3, width: '100%' }}>
+                                        <Typography variant='div' sx={{ fontSize: '16px', width: '82%' }}>Bill Facility for Shipping & Handling</Typography>
+                                        <FormControlLabel
+                                            control={
+                                                <Checkbox
+                                                    checked={checkedOption === 'shipping'}
+                                                    onChange={() => handleClickOpenAddItem('shipping')}
+                                                    sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
+                                                />
+                                            }
+                                        />
+                                    </FormGroup>
+                                </Grid>
+                                <Grid item xs={12} sm={6}>
+                                    <FormGroup row sx={{ mt: 3, width: '100%' }} >
+                                        <Typography variant='div' sx={{ fontSize: '16px', width: '82%' }}>Bill Facility for Processing/Loaner</Typography>
+                                        <FormControlLabel
+                                            control={
+                                                <Checkbox
+                                                    checked={checkedOption === 'processing'}
+                                                    onChange={() => handleClickOpenAddItem('processing')}
+                                                    sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
+                                                />
+                                            }
+                                        />
+                                    </FormGroup>
+                                </Grid>
+                            </Grid>
+                            <Divider className="spacer" />
+                        </Box>
+
+                        <Box className="billFacilityTable" sx={{ mb: 4, mt: 4 }}>
+                            <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 2 }}>Review Your Order</Typography>
+                            <Box
+                                sx={{
+                                    display: "flex",
+                                    justifyContent: "flex-end",
+                                    alignItems: "center",
+                                    mb: 5, flexWrap: 'wrap'
+                                }}>
+                                <Typography variant='div' sx={{ fontSize: '16px', px: 2, pt: 3 }}>Hide Prices</Typography>
+                                <Switch
+                                    className="cus_switch"
+                                    checked={isSwitchOn}
+                                    onChange={handleSwitchChange}
+                                />
+                            </Box>
+                            <table className="table table-bordered">
+                                <thead className="thead-dark">
+                                    <tr>
+                                        <th>Product</th>
+                                        {!isSwitchOn && <th>Price</th>}
+                                        <th>QTY</th>
+                                        {!isSwitchOn && <th>Total</th>}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {cartItems?.map((item, index) => (
+                                        <tr key={index}>
+                                            <td>
+                                                <p>{item.product_name}</p>
+                                                <span className="text-muted">{item.product_number}</span>
+                                            </td>
+                                            {!isSwitchOn && (
+                                                <td>
+                                                    <strong>${parseFloat(item.unit_price).toLocaleString()}</strong>
+                                                </td>
+                                            )}
+                                            <td>
+                                                <strong>{item.qnt}</strong>
+                                            </td>
+                                            {!isSwitchOn && (
+                                                <td>
+                                                    <strong>${parseFloat(item.total_price).toLocaleString()}</strong>
+                                                </td>
+                                            )}
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </Box>
+                        {!isSwitchOn && (
+                            <Box className="billFactoryTotal" display="flex" flexDirection="column" sx={{ textAlign: 'right' }}>
+                                <Typography variant="div" sx={{ fontSize: '16px', mb: 4 }}>
+                                    Subtotal : <strong>${subtotal.toFixed(2)}</strong>
+                                </Typography>
+                                <Typography variant="div" sx={{ fontSize: '16px', mb: 4 }}>
+                                    Fees : <strong>${fees.toFixed(2)}</strong>
+                                </Typography>
+                                <Typography className="total" variant="div" sx={{ fontSize: '16px', mb: 4 }}>
+                                    Total : <strong>${grandTotal.toFixed(2)}</strong>
+                                </Typography>
+                            </Box>
+                        )}
+
+                        <Box className="billFactoryAction" display="flex" flexDirection="column" >
+                            <Grid container spacing={5} sx={{ alignItems: 'center', my: 3 }}>
+                                <Grid className="leftSide" item xs={12} sm={12} md={4} lg={4} sx={{ alignItem: 'center' }}>
+                                    <Typography variant='div' sx={{ fontSize: '14px', textDecoration: 'underline' }} onClick={handleClickOpenOpenCustomerSignature}>Add Customer Signature</Typography>
+                                </Grid>
+                                <Grid className="rightSide" item xs={12} sm={12} md={8} lg={8} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'end', gap: 4 }}>
+                                    <Button variant="contained" onClick={handleClickSaveProgress}>Save Progress</Button>
+                                    <Button variant="outlined" disabled={!isFormValid()}
+                                        onClick={handleClickSubmit}>Submit Order</Button>
+                                </Grid>
+                            </Grid>
+                        </Box>
+                    </Card>
+                </Grid>
+
+            </Grid>
+
+
+            <Dialog
+                open={openAddItem}
+                onClose={handleClickCloseAddItem}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#F8F8F8" }}>
+                    <Typography variant='h6' component='span'>
+                        Shipping & Processing Fee
+                    </Typography>
+                    <CustomCloseButton aria-label='close' onClick={handleClickCloseAddItem}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+
+                <DialogContent className='p-30' sx={{ width: '95%', my: '20px', mx: 'auto' }}>
+                    <Grid container spacing={5} className="productInfoSec">
+                        <Grid item md={12}>
+                            <Typography variant='h4' sx={{ color: '#fdb615', mb: 2 }}>
+                                {checkedOption === 'shipping'
+                                    ? 'Bill Facility for Shipping & Handling'
+                                    : 'Bill Facility for Processing/Loaner'}
+                            </Typography>
+                            <Typography variant='h6' sx={{ opacity: 0.4, mb: 2 }}>
+                                {checkedOption === 'shipping' ? 'SH-FN-0001' : 'SH-FN-0002'}
+                            </Typography>
+                            <Box className="unitPrice" sx={{ mb: 5 }}>
+                                <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 7 }}>
+                                    Add Price
+                                </Typography>
+                                <CustomTextField
+                                    fullWidth
+                                    value={price}
+                                    onChange={(e) => {
+                                        const val = e.target.value;
+                                        if (!isNaN(Number(val))) {
+                                            setPrice(val);
+                                        }
+                                    }}
+                                    InputProps={{
+                                        startAdornment: (
+                                            <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
+                                                <Icon icon='mdi:currency-usd' fontSize={20} color="#673ab7" />
+                                            </InputAdornment>
+                                        ),
+                                        inputMode: 'decimal',
+                                    }}
+                                    inputProps={{
+                                        step: '0.01',
+                                        min: '0',
+                                    }}
+                                />
+                            </Box>
+                        </Grid>
+                    </Grid>
+                </DialogContent>
+
+                <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
+                    <Button variant='contained' color='warning' type='submit' onClick={handlePriceSave}>
+                        Add
+                    </Button>
+                </DialogActions>
+            </Dialog>
+
+
+            <Dialog
+                open={openCustomerSignature}
+                onClose={handleClickCloseCustomerSignature}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#F8F8F8" }}>
+                    <Typography variant='h6' component='span'>
+                        Customer Signature
+                    </Typography>
+                    <CustomCloseButton aria-label='close' onClick={handleClickCloseCustomerSignature}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+
+                <DialogContent className='p-30' sx={{ width: '95%', my: '20px', mx: 'auto' }}>
+                    <Grid container spacing={5} className="productInfoSec">
+                        <Grid item md={12} >
+                            <SignatureCanvas
+                                ref={sigCanvas}
+                                penColor='black'
+                                canvasProps={{
+                                    className: 'signatureCanvas',
+                                    style: {
+                                        width: '100%',
+                                        border: '1px solid black',
+                                        background: "#F8F8F8"
+                                    }
+                                }}
+                            />
+                        </Grid>
+                    </Grid>
+                </DialogContent>
+
+                <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
+                    <Button variant='outlined' onClick={handleClearSignature}>Clear</Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={handleAcceptSignature}>
+                        Accept
+                    </Button>
+                </DialogActions>
+            </Dialog>
+
+
+            <LMRFeedbackModal open={openLmrFeedback} handleOpen={handleClickOpenOpenLmrFeedback} handleClose={handleClickCloseLmrFeedback} product={lmrProduct}
+                // onSubmitFeedback={() => {
+                //     setOpenLmrFeedback(false)
+                //     if (pendingSaveProgress) {
+                //         handleSaveProgress()
+                //         setPendingSaveProgress(false)
+                //     }
+                // }}
+                onSubmitFeedback={handleFeedbackSubmit}
+            />
+
+
+
+            <Dialog
+                open={openMetalogixWarningModal}
+                onClose={() => setOpenMetalogixWarningModal(false)}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
+                    <Typography variant='h6' component='span' color="white">
+                        Alert: Fusion Products Detected
+
+                    </Typography>
+                    <CustomCloseButton aria-label='close' onClick={() => setOpenMetalogixWarningModal(false)}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+                <DialogContent>
+
+                    <Typography>
+                        Only the Metalogix items in this case can be invoiced from Metalogix. We detected that this Case contains Fusion products also. Note, the accounting team will create two invoices for this case. Invoice 1 will be from the Metalogix with the Metalogix items. Invoice 2 will be from Fusion containing the remaining items. No further action necessary from you at this time.
+                    </Typography>
+                </DialogContent>
+
+                <DialogActions>
+                    <Button type='submit' variant='contained' color='warning' onClick={() => setOpenMetalogixWarningModal(false)}>
+                        I Understand
+                    </Button>
+                </DialogActions>
+            </Dialog>
+
+        </div >
+    )
+}
+
+export default addPo

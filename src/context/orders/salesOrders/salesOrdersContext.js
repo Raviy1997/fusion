@@ -15,6 +15,11 @@ const defaultProvider = {
     salesWithPo: [],
     productBestPrice: [],
     orderPreview: null,
+    pdfResponse: null,
+    acuityDoctors: [],
+    updatedCartItem: null,
+    editBillFacilities: [],
+    exportCsvResponse: null,
     fetchBillFacilities: () => Promise.resolve(),
     fetchSalesWithoutPo: () => Promise.resolve(),
     deleteSalesOrderWithoutPo: () => Promise.resolve(),
@@ -25,6 +30,14 @@ const defaultProvider = {
     fetchProductBestPrice: () => Promise.resolve(),
     fetchOrderPreview: () => Promise.resolve(),
     createDuplicateOrderPo: () => Promise.resolve(),
+    fetchSingleProductPdf: () => Promise.resolve(),
+    fetchSearchAcuityDoctor: () => Promise.resolve(),
+    updateCartItem: () => Promise.resolve(),
+    fetchEditItem: () => Promise.resolve(),
+    sendEmailOrder: () => Promise.resolve(),
+    fetchAddPo: () => Promise.resolve(),
+    exportCsv: () => Promise.resolve(),
+    fetchMetalogixProductsPdf: () => Promise.resolve(),
     setLoading: () => { }
 }
 
@@ -34,11 +47,16 @@ const SalesOrdersContext = createContext(defaultProvider)
 const SalesOrdersProvider = ({ children }) => {
     const [loading, setLoading] = useState(false)
     const [billFacilities, setBillFacilities] = useState([])
+    const [editBillFacilities, setEditBillFacilities] = useState([])
     const [filteredBillFacilities, setFilteredBillFacilities] = useState([])
     const [salesWithoutPo, setSalesWithoutPo] = useState([])
     const [salesWithPo, setSalesWithPo] = useState([])
     const [productBestPrice, setProductBestPrice] = useState([])
-    const [orderPreview, setOrderPreview] = useState([])
+    const [orderPreview, setOrderPreview] = useState(null)
+    const [pdfResponse, setPdfResponse] = useState(null)
+    const [acuityDoctors, setAcuityDoctors] = useState([])
+    const [updatedCartItem, setUpdatedCartItem] = useState(null)
+    const [exportCsvResponse, setExportCsvResponse] = useState(null)
 
     const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
 
@@ -174,6 +192,7 @@ const SalesOrdersProvider = ({ children }) => {
     }
 
     const saveOrderInBillFacilityConfirm = async formDataValues => {
+        console.log(formDataValues, "formDataValues")
         setLoading(true)
 
         try {
@@ -403,7 +422,248 @@ const SalesOrdersProvider = ({ children }) => {
     }
 
 
+    const fetchSingleProductPdf = async (estimateId) => {
+        setLoading(true)
 
+        try {
+            const response = await apiRequest({
+                url: `${settingsConfig.getSingleProductPdf}/${estimateId}/`,
+                method: 'GET',
+                token,
+            })
+            setPdfResponse(response)
+            return response
+        } catch (error) {
+            console.error('Error fetching SO estimate PDF:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch estimate')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+
+    const fetchMetalogixProductsPdf = async (estimateId, type) => {
+        setLoading(true)
+
+        try {
+            const response = await apiRequest({
+                url: `${settingsConfig.getMetalogixProductPdf}/${estimateId}/${type}/`,
+                method: 'GET',
+                token,
+            })
+            setPdfResponse(response)
+            return response
+        } catch (error) {
+            console.error('Error fetching SO estimate PDF:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch estimate')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+
+    const fetchSearchAcuityDoctor = async (soSalesRepID, searchText) => {
+        setLoading(true);
+
+        // Build URL-encoded form data
+        const formData = new URLSearchParams();
+        formData.append('so_sales_rep_id', soSalesRepID);
+        if (searchText) {
+            formData.append('search-text', searchText);
+        }
+
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.getacuityDoctors,
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                data: formData.toString(),
+                token,
+            });
+
+            setAcuityDoctors(response);
+            return response;
+        } catch (error) {
+            toast.error(error?.response?.data?.message);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const updateCartItem = async ({
+        product_number,
+        qty,
+        unit_price,
+        lot_num = '',
+        note = '',
+        total_price,
+        default_unit_price,
+        cart_type = 'invoice'
+    }) => {
+
+        console.log(product_number, qty, unit_price, lot_num, note, total_price, default_unit_price, "updatecartiten")
+        setLoading(true)
+
+        try {
+            const formData = new URLSearchParams()
+            formData.append('product_number', product_number)
+            formData.append('qty', qty)
+            formData.append('unit_price', unit_price)
+            formData.append('lot_num', lot_num)
+            formData.append('note', note)
+            formData.append('total_price', total_price)
+            formData.append('default_unit_price', default_unit_price)
+            formData.append('cart_type', cart_type)
+
+            const response = await apiRequest({
+                url: settingsConfig.updateCartItem,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+
+            toast.success(response.message || 'Cart item updated successfully')
+            // setUpdatedCartItem(response)
+            fetchBillFacilities()
+            return response
+        } catch (error) {
+            console.error('Error updating cart item:', error)
+            toast.error(error.response?.data?.message || 'Failed to update cart item')
+            throw error
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const fetchEditItem = async (soNum) => {
+        setLoading(true)
+
+        try {
+            const response = await apiRequest({
+                url: `${settingsConfig.getBillFacility}/?so_num=${encodeURIComponent(soNum)}`,
+                method: 'GET',
+                token,
+            })
+            console.log('Fetched Edit Item:', response)
+            setEditBillFacilities(response)
+
+            return response
+        } catch (error) {
+            console.error('Error fetching edit item:', error)
+            toast.error(error.response?.data?.message || 'Failed to fetch item details')
+            throw error
+        } finally {
+            setLoading(false)
+        }
+    }
+
+
+    const sendEmailOrder = async ({
+        so_num,
+        is_this_mixed_metalogix_so,
+        to_email,
+        cc_email,
+        subject,
+        message,
+        attachment
+    }) => {
+        setLoading(true)
+
+        try {
+            const formData = new FormData()
+            formData.append('so_num', so_num)
+            formData.append('is_this_mixed_metalogix_so', is_this_mixed_metalogix_so)
+            formData.append('to_email', to_email)
+            formData.append('cc_email', cc_email)
+            formData.append('subject', subject)
+            formData.append('message', message)
+            if (attachment) {
+                formData.append('attachment', attachment)
+            }
+
+            const response = await apiRequest({
+                url: settingsConfig.sendEmailOrder,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'multipart/form-data'
+                },
+                data: formData
+            })
+
+            toast.success(response.message || 'Order email sent successfully')
+            setUpdatedCartItem(response)
+            return response
+        } catch (error) {
+            console.error('Error sending email order:', error)
+            toast.error(error.response?.data?.message || 'Failed to send email order')
+            throw error
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const fetchAddPo = async (soNum) => {
+        console.log(soNum)
+        setLoading(true)
+
+        try {
+            const formData = new URLSearchParams()
+            formData.append('po-so-num', soNum)
+
+            const response = await apiRequest({
+                url: settingsConfig.getAddPO,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+
+            toast.success(response.message)
+            return response
+        } catch (error) {
+            console.error('Error duplicating order:', error)
+            toast.error(error.response?.data?.message)
+            throw error
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const exportCsv = async (soNum) => {
+        console.log(soNum)
+        setLoading(true)
+
+        try {
+            const formData = new FormData()
+            // formData.append('facility', 'orders-with-po')
+            formData.append('so__num', soNum)
+
+            const response = await apiRequest({
+                url: settingsConfig.exportCsv,
+                method: 'POST',
+                token,
+                data: formData
+            })
+
+            toast.success(response.message)
+            setExportCsvResponse(response)
+            return response
+        } catch (error) {
+            console.error('Error exporting CSV:', error)
+            toast.error(error.response?.data?.message || 'Failed to export CSV')
+            throw error
+        } finally {
+            setLoading(false)
+        }
+    }
 
 
     const values = {
@@ -414,6 +674,11 @@ const SalesOrdersProvider = ({ children }) => {
         filteredBillFacilities,
         productBestPrice,
         orderPreview,
+        pdfResponse,
+        acuityDoctors,
+        updatedCartItem,
+        editBillFacilities,
+        exportCsvResponse,
         fetchBillFacilities,
         fetchSalesWithoutPo,
         deleteSalesOrderWithoutPo,
@@ -424,6 +689,14 @@ const SalesOrdersProvider = ({ children }) => {
         fetchProductBestPrice,
         fetchOrderPreview,
         createDuplicateOrderPo,
+        fetchSingleProductPdf,
+        fetchMetalogixProductsPdf,
+        fetchSearchAcuityDoctor,
+        updateCartItem,
+        fetchEditItem,
+        sendEmailOrder,
+        fetchAddPo,
+        exportCsv,
         setLoading
     }
 

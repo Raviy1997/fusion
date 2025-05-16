@@ -224,18 +224,25 @@ const FeaturedProductsProvider = ({ children }) => {
         }
     };
 
-    const removeCartItem = async (productNumber, numOfItem) => {
+    const removeCartItem = async (productNumber, partId, numOfItem, cartType) => {
         setLoading(true)
         try {
             const formData = new URLSearchParams()
             if (numOfItem === 'all') {
-                formData.append('cart_type', 'invoice')
+                formData.append('cart_type', cartType)
                 formData.append('num_of_item', numOfItem)
             }
             else {
-                formData.append('cart_type', 'invoice')
-                formData.append('num_of_item', numOfItem)
-                formData.append('product_number', productNumber)
+                if (cartType === 'cart') {
+                    formData.append('part_number', productNumber)
+                    formData.append('cart_type', cartType)
+                    formData.append('num_of_item', numOfItem)
+                    formData.append('partId', partId)
+                } else {
+                    formData.append('cart_type', cartType)
+                    formData.append('num_of_item', numOfItem)
+                    formData.append('product_number', productNumber)
+                }
             }
 
             const response = await apiRequest({

@@ -6,6 +6,10 @@ const CartContext = createContext();
 export const CartProvider = ({ children }) => {
 
     const [addedProducts, setAddedProducts] = useState([]);
+    const [cartCounts, setCartCounts] = useState({
+        bill_facility_items: 0,
+        inventory_request_items: 0
+    });
 
     useEffect(() => {
         const stored = localStorage.getItem('addedProducts');
@@ -19,10 +23,16 @@ export const CartProvider = ({ children }) => {
     }, [addedProducts]);
 
     const handleAddToCartWithTracking = (productData) => {
-        const isAlreadyAdded = addedProducts.some(item => item.partId === productData.partId);
+        const isAlreadyAdded = addedProducts.some(item => parseInt(item.partId) === parseInt(productData.partId));
 
         if (isAlreadyAdded) {
-            toast.error(`Duplicate Item Detected. <br /> Item already added into the cart`);
+            toast.error(
+                <>
+                    Duplicate Item Detected
+                    <br />
+                    Item already added into the cart
+                </>
+            );
             return false;
         }
 
@@ -42,11 +52,21 @@ export const CartProvider = ({ children }) => {
         // toast.success("Item removed from Sales Order");
     };
 
+    const updateCartCounts = (data) => {
+        const counts = {
+            bill_facility_items: data?.bill_facility_items ?? 0,
+            inventory_request_items: data?.inventory_request_items ?? 0,
+        };
+        setCartCounts(counts);
+    };
+
 
     const values = {
         addedProducts,
+        cartCounts,
         handleAddToCartWithTracking,
-        removeFromCart
+        removeFromCart,
+        updateCartCounts
     }
     return (
         <CartContext.Provider value={values}>

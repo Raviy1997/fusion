@@ -21,6 +21,7 @@ import AddItemModal from './components/AddItemModal'
 import { useCart } from 'src/context/CartContext'
 import toast from 'react-hot-toast'
 import { useRouter } from 'next/router'
+import EditItemModal from './components/EditItemModal'
 
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
@@ -65,7 +66,7 @@ const createSalesOrder = () => {
         billFacility.fetchBillFacilities()
         billFacility.fetchSalesWithoutPo()
     }, [])
-
+    console.log(billFacility, "billFacility")
 
     const handleItemAdded = () => {
         billFacility.fetchBillFacilities()
@@ -84,6 +85,7 @@ const createSalesOrder = () => {
     const salesRep = billFacility?.billFacilities?.sales_reps || []
     const cartProducts = billFacility?.billFacilities?.products || []
     const productBestPrice = billFacility?.productBestPrice?.data?.best_prices || []
+    const updatedCartItem = billFacility?.updatedCartItem || null
 
 
     const [openAddFacilityModal, setopenAddFacilityModal] = useState(false)
@@ -161,7 +163,10 @@ const createSalesOrder = () => {
     }
 
     const [openEditItem, setOpenEditItem] = useState(false)
-    const handleClickOpenEditItem = () => setOpenEditItem(true)
+    const handleClickOpenEditItem = (product) => {
+        setProductDetails(product)
+        setOpenEditItem(true)
+    }
     const handleClickCloseEditItem = () => setOpenEditItem(false)
 
 
@@ -236,7 +241,7 @@ const createSalesOrder = () => {
 
 
     const handleRemoveCartItem = async (productNumber, partId, numOfItem) => {
-        const res = await productsArray.removeCartItem(productNumber, numOfItem)
+        const res = await productsArray.removeCartItem(productNumber, null, numOfItem, 'invoice')
         if (res.messageCode === 200) {
             billFacility.fetchBillFacilities()
             removeFromCart(partId, numOfItem)
@@ -259,9 +264,9 @@ const createSalesOrder = () => {
                 submissionType: 'Normal',
                 customerNumber: selectedFacility,
                 soNum: '',
-                salesRepFieldVisibleStatus: true,
+                salesRepFieldVisibleStatus: 1,
                 soSalesRepId: selectedSalesRep.id,
-                soSalesRepUsername: selectedSalesRep?.full_name,
+                soSalesRepUsername: selectedSalesRep?.username,
                 items: cartProducts
             })
 
@@ -286,7 +291,7 @@ const createSalesOrder = () => {
 
             <Box className="general-header-title">
                 <Typography className="content-header-title" variant='h2' sx={{ pb: 3 }}>
-                    Create Sales Order <small>New sales order to bill facility</small>
+                    Create Salesss Order <small>New sales order to bill facility</small>
                 </Typography>
             </Box>
 
@@ -499,32 +504,34 @@ const createSalesOrder = () => {
                                     {/* product info */}
 
                                     {updatedCartProducts.length > 0 ? updatedCartProducts.map((product) =>
-                                        <Box className="product-info" sx={{ mb: 5, display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', gap: 4, p: 2, width: '100%' }}>
-                                            <Box className="product-image" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4, }}>
-                                                <IconButton sx={{ marginRight: 1 }}>
-                                                    <Icon icon="mdi:cash" fontSize={25}></Icon>
-                                                </IconButton>
-                                                <img src={
-                                                    product?.image
-                                                        ? `data:image/jpeg;base64,${product?.image}`
-                                                        : '/images/products/image-placeholder-icon.png'
-                                                } alt="Product" width="100" height="100" />
-                                            </Box>
-                                            <Box className="product-content">
-                                                <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>{product?.product_name}  </Typography>
-                                                <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>{product?.product_number}</Typography>
-                                                <Box className="priceQuantity" sx={{ display: 'flex', alignItems: 'center', gap: 5, mt: 3, opacity: 0.5 }}>
-                                                    <Typography variant='div'>QTY : <b>{product?.qnt}</b></Typography>
-                                                    <Typography variant='div'>Price : <b>${Number(product?.total_price).toFixed(2)}</b></Typography>
+                                        <Box className='product-info' sx={{ mb: 5, width: '100%', overflow: 'auto' }}>
+                                            <Box className="product-infoItem" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', gap: 4, p: 2, width: '100%' }}>
+                                                <Box className="product-image" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4, }}>
+                                                    <IconButton sx={{ marginRight: 1 }}>
+                                                        <Icon icon="mdi:cash" fontSize={25}></Icon>
+                                                    </IconButton>
+                                                    <img src={
+                                                        product?.image
+                                                            ? `data:image/jpeg;base64,${product?.image}`
+                                                            : '/images/products/image-placeholder-icon.png'
+                                                    } alt="Product" width="100" height="100" />
                                                 </Box>
-                                            </Box>
-                                            <Box className="action" sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                                                <IconButton onClick={handleClickOpenEditItem} sx={{ background: '#FF8510', color: '#fff' }}>
-                                                    <Icon icon="mdi:square-edit-outline"></Icon>
-                                                </IconButton>
-                                                <IconButton sx={{ background: '#E42728', color: '#fff' }} onClick={() => handleRemoveCartItem(product?.product_number, product?.partId, 'one')}>
-                                                    <Icon icon="mdi:delete-outline"></Icon>
-                                                </IconButton>
+                                                <Box className="product-content">
+                                                    <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>{product?.product_name}  </Typography>
+                                                    <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>{product?.product_number}</Typography>
+                                                    <Box className="priceQuantity" sx={{ display: 'flex', alignItems: 'center', gap: 5, mt: 3, opacity: 0.5 }}>
+                                                        <Typography variant='div'>QTY : <b>{product?.qnt}</b></Typography>
+                                                        <Typography variant='div'>Price : <b>${Number(product?.total_price).toFixed(2)}</b></Typography>
+                                                    </Box>
+                                                </Box>
+                                                <Box className="action" sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                                                    <IconButton onClick={() => handleClickOpenEditItem(product)} sx={{ background: '#FF8510', color: '#fff' }}>
+                                                        <Icon icon="mdi:square-edit-outline"></Icon>
+                                                    </IconButton>
+                                                    <IconButton sx={{ background: '#E42728', color: '#fff' }} onClick={() => handleRemoveCartItem(product?.product_number, product?.partId, 'one')}>
+                                                        <Icon icon="mdi:delete-outline"></Icon>
+                                                    </IconButton>
+                                                </Box>
                                             </Box>
                                         </Box>
                                     ) :
@@ -553,7 +560,7 @@ const createSalesOrder = () => {
                                 </Box>
 
                                 <Box className="full-width-btn" sx={{ display: 'flex', gap: 2, mt: 2, justifyContent: 'space-between' }}>
-                                    <Button variant="outlined" fullWidth startIcon={<Icon icon="mdi:backspace-outline" />} disabled={disableButtons}
+                                    <Button variant="outlined" fullWidth startIcon={<Icon icon="mdi:backspace-outline" />} disabled={disableButtons || disabled}
                                         onClick={() => handleRemoveCartItem(null, null, 'all')}
                                     >
                                         Clear Cart
@@ -565,45 +572,6 @@ const createSalesOrder = () => {
                                         Review Sales Order
                                     </Button>
                                 </Box>
-
-                                {/* <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <IconButton>
-                                <Icon icon="mdi:warning"></Icon>
-                            </IconButton>
-                            Items haven't been added yet!
-                        </Typography>
- */}
-
-                                {/* <Card sx={{ mt: 2, padding: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                                <img src="https://picsum.photos/200/300" alt="Product" width={40} />
-                                <Box>
-                                    <Typography variant="subtitle1">PEEK Implant System Small</Typography>
-                                    <Typography variant="body2" color="text.secondary">HT-10-1130-S</Typography>
-                                    <Typography variant="body2" sx={{ fontWeight: 'bold', mt: 1 }}>
-                                        Quantity
-                                    </Typography>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', mt: 1 }}>
-                                        <IconButton size="small" color="red">
-                                            <Icon icon="mdi:minus-box-outline"></Icon>
-
-                                        </IconButton>
-                                        <Typography variant="body1" sx={{ mx: 1 }}>1</Typography>
-                                        <IconButton size="small" color="primary">
-                                            <Icon icon="mdi:plus-box-outline"></Icon>
-
-                                        </IconButton>
-                                    </Box>
-                                </Box>
-                            </Box>
-
-                            <Button variant="outlined" color="error" startIcon={
-                                <IconButton size="small" color="primary">
-                                    <Icon icon="mdi:close"></Icon>
-                                </IconButton>}>
-                                Remove
-                            </Button>
-                        </Card> */}
                             </CardContent>
                         </Card>
                     </Grid>
@@ -618,88 +586,8 @@ const createSalesOrder = () => {
             <AddItemModal open={openAddItem} handleOpen={handleClickOpenAddItem} handleClose={handleClickCloseAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} />
 
 
+            <EditItemModal open={openEditItem} handleOpen={handleClickOpenEditItem} handleClose={handleClickCloseEditItem} productDetails={productDetails} />
 
-
-            <Dialog
-                className="lg-modal-popup"
-                open={openEditItem}
-                onClose={handleClickCloseEditItem}
-                aria-labelledby='customized-dialog-title'
-                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
-            >
-                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#1f9d57" }}>
-                    <Typography variant='h6' component='span' color="white">
-                        Edit Item
-                    </Typography>
-                    <CustomCloseButton className="cus-secondary-greenclose" aria-label='close' onClick={handleClickCloseEditItem}>
-                        <Icon icon='tabler:x' fontSize='1.25rem' />
-                    </CustomCloseButton>
-                </DialogTitle>
-
-                <DialogContent className='p-30' sx={{ width: '95%', my: '20px', mx: 'auto' }}>
-                    <Grid container spacing={7} className="productInfoSec" sx={{ flexWrap: 'wrap', mt: 0 }}>
-                        <Grid item className='productInfo'>
-                            <Typography variant='h4' sx={{ color: '#fdb615', mb: 2 }}>Extra Small PIP Implant (Sterile)  </Typography>
-                            <Typography variant='h6' sx={{ opacity: 0.4, mb: 5 }}>HT-10-1120-S</Typography>
-                            <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: 600, color: '#FDB615', mb: 2 }}>$2750.00</Typography>
-
-                            <Box className="product-image" sx={{ width: '80%', display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around', gap: 4, pt: 5, pb: 5 }}>
-                                <img src="https://picsum.photos/200/300" alt="Product" width="40" />
-                            </Box>
-
-                        </Grid>
-                        <Grid item className='productInfo'>
-
-                            <Typography variant='h4' sx={{ mb: 2 }}>UPC:852164007773</Typography>
-                            <Typography variant='h6' sx={{ mb: 7, color: '#28C76F', fontWeight: 500 }}>Availability: 0</Typography>
-
-                            <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
-                                Unit Price
-                            </Typography>
-                            <Box className="unitPrice" sx={{ mb: 5 }}>
-                                <Icon icon='mdi:currency-usd' fontSize={20} />
-                                <CustomTextField
-                                    fullWidth
-
-                                >
-                                </CustomTextField>
-                            </Box>
-
-                            <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
-                                Quantity
-                            </Typography>
-                            <Box className="incremen-decrement-block" sx={{ display: 'flex', alignItems: 'center', mt: 1 }}>
-                                <IconButton className="increment-sign" size="small" color="red">
-                                    <Icon icon="mdi:minus-thick"></Icon>
-                                </IconButton>
-                                <Typography className="inc-dec-valu" variant="body1" sx={{ mx: 1 }}>1</Typography>
-                                <IconButton className="decrement-sign" size="small" color="primary">
-                                    <Icon icon="mdi:plus-thick"></Icon>
-
-                                </IconButton>
-                            </Box>
-
-                            <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
-                                Lot #
-                            </Typography>
-                            <Box className="lot" sx={{ mb: 5 }} >
-                                <Icon icon='mdi:truck' fontSize={20} />
-                                <CustomTextField
-                                    fullWidth
-                                >
-                                </CustomTextField>
-                            </Box>
-                            <Box>
-                                <></>
-                            </Box>
-                        </Grid>
-                    </Grid>
-
-                </DialogContent>
-                <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }} >
-                    <Button variant='contained' color='warning' type='submit'> Add </Button>
-                </DialogActions >
-            </Dialog >
 
 
         </div >

@@ -25,7 +25,8 @@ import { useSpinner } from 'src/context/SpinnerContext';
 import { useBillFacility } from 'src/hooks/orders/salesOrders/salesOrder';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
-import PdfContent from '../pdf';
+import PdfContent from './pdf';
+import { useRouter } from 'next/router'
 
 // const dataGridStyles = {
 //     '& .MuiDataGrid-columnHeaderTitle': {
@@ -37,7 +38,7 @@ const savedOrders = () => {
     const pdfRef = useRef();
     const billFacility = useBillFacility()
     const { setLoading } = useSpinner()
-
+    const router = useRouter()
 
 
     useEffect(() => {
@@ -45,7 +46,9 @@ const savedOrders = () => {
         // billFacility.fetchBillFacilities()
     }, [])
 
-    const orders = billFacility?.salesWithoutPo?.data?.orders || []
+    const orders = [...(billFacility?.salesWithoutPo?.data?.orders || [])].sort(
+        (a, b) => Number(b.so_num) - Number(a.so_num)
+    )
     const fusionAddress = billFacility?.salesWithoutPo?.data?.fusion_address || []
     const orderPreview = billFacility.orderPreview?.data || null
     const orderPreviewSoData = orderPreview?.so ? JSON.parse(orderPreview.so) : null;
@@ -54,22 +57,12 @@ const savedOrders = () => {
             ? orderPreviewSoData[0].fields
             : null;
 
-    console.log(orderPreview, "orderPreviewSoFieldsData")
-
     const [pdfLoading, setPdfLoading] = useState(false);
     const [anchorEl, setAnchorEl] = useState(null)
 
-    const handleClick = event => {
-        setAnchorEl(event.currentTarget)
-    }
-
-    const handleClose = () => {
-        setAnchorEl(null)
-    }
-
 
     useEffect(() => {
-        setLoading(billFacility.loading);
+        setLoading(billFacility.loading || pdfLoading);
     }, [billFacility.loading, pdfLoading]);
 
 
@@ -89,6 +82,19 @@ const savedOrders = () => {
         }
     }))
 
+    const handleMenuOpen = (event, row) => {
+        setAnchorEl(event.currentTarget)
+        setSelectedRow(row)
+        setSelectedSoNumber(row.so_num)
+    }
+
+    const handleMenuClose = () => {
+        setAnchorEl(null)
+        setSelectedRow(null)
+        setSelectedSoNumber(null)
+    }
+
+
     const columns = [
         {
             flex: 0.175,
@@ -104,6 +110,8 @@ const savedOrders = () => {
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
                                 {row.facility}
+                                <Icon className="edit-pencil" icon='mdi:pencil-outline' onClick={() => handleOpenEditModal(row.encrypted_so_num)}
+                                ></Icon>
                             </Typography>
                         </Box>
                     </Box>
@@ -116,8 +124,8 @@ const savedOrders = () => {
             headerName: 'Facility PO',
             field: 'facilityPO',
             renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.po_num}
+                <Typography variant='body2' sx={{ color: 'text.primary', display: 'flex', gap: 1, cursor: 'pointer' }} onClick={() => handleClickOpenSalesReview(params.row)}>
+                    {params.row.po_num ? params.row.po_num : <><Icon icon='mdi:plus-circle-outline' width={18} height={18} />Add PO</>}
                 </Typography>
             )
         },
@@ -138,8 +146,10 @@ const savedOrders = () => {
             field: 'total',
             headerName: 'Total',
             renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.total}
+                <Typography variant='body2' sx={{ color: 'text.primary', display: 'flex', alignItems: 'flex-start' }}>
+                    <Icon icon='mdi:currency-usd' fontSize={17}></Icon>{params.row.total}
+                    <Icon className="edit-pencil" icon='mdi:pencil-outline' onClick={() => handleOpenEditModal(params.row.encrypted_so_num)}
+                    ></Icon>
                 </Typography>
             )
         },
@@ -182,60 +192,95 @@ const savedOrders = () => {
             minWidth: 200,
             headerName: '',
             sortable: false,
+            // renderCell: params => (
+            //     <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+            //         <Box className="sales-action">
+
+            //             <Button className="left-btn" variant='contained' onClick={handleClickOpenSalesReview} >
+            //                 <Icon icon='mdi:plus-circle-outline' width={20} height={20} />
+            //                 Review
+            //             </Button>
+
+            //             <Button className="right-btn" variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={(event) => {
+            //                 setAnchorEl(event.currentTarget)
+            //                 setSelectedSoNumber(params.row.so_num)
+            //                 setSelectedRow(params.row)
+            //             }}>
+            //                 <Icon icon='mdi:chevron-down' width={20} height={20} />
+            //             </Button>
+            //         </Box>
+
+            //         <Menu id='simple-menu' anchorEl={anchorEl} onClose={handleClose} open={Boolean(anchorEl)} >
+            //             <MenuItem onClick={handleClickOpenPreviewOrder}>
+            //                 <ListItemIcon>
+            //                     <Icon icon='mdi:eye-outline' fontSize={20} />
+            //                 </ListItemIcon>
+            //                 <ListItemText primary='Preview' />
+            //             </MenuItem>
+            //             {params.row.is_this_metalogix_SO === "Yes" ? (
+            //                 <>
+            //                     <MenuItem onClick={() => handleClickCreateMetalogixPdf('metalogix')}>
+            //                         <ListItemIcon>
+            //                             <Icon icon='mdi:file-pdf-box' fontSize={20} />
+            //                         </ListItemIcon>
+            //                         <ListItemText primary='PDF - Metalogix' />
+            //                     </MenuItem>
+            //                     <MenuItem onClick={() => handleClickCreateMetalogixPdf('fusion')}>
+            //                         <ListItemIcon>
+            //                             <Icon icon='mdi:file-pdf-box' fontSize={20} />
+            //                         </ListItemIcon>
+            //                         <ListItemText primary='PDF - Fusion' />
+            //                     </MenuItem>
+            //                 </>
+            //             ) : (
+            //                 <MenuItem onClick={handleClickCreatePdf}>
+            //                     <ListItemIcon>
+            //                         <Icon icon='mdi:file-pdf-box' fontSize={20} />
+            //                     </ListItemIcon>
+            //                     <ListItemText primary='Pdf' />
+            //                 </MenuItem>
+            //             )}
+
+            //             <MenuItem onClick={handleClickOpenEmailModal}>
+            //                 <ListItemIcon>
+            //                     <Icon icon='mdi:email-outline' fontSize={20} />
+            //                 </ListItemIcon>
+            //                 <ListItemText primary=' Email' />
+            //             </MenuItem>
+            //             <MenuItem onClick={handleClickOpenDuplicateOrder}>
+            //                 <ListItemIcon>
+            //                     <Icon icon='mdi:content-copy' fontSize={20} />
+            //                 </ListItemIcon>
+            //                 <ListItemText primary=' Duplicate' />
+            //             </MenuItem>
+            //             <MenuItem onClick={handleClickOpenDeleteOrder}>
+            //                 <ListItemIcon>
+            //                     <Icon icon='mdi:trash-can-outline' fontSize={20} />
+            //                 </ListItemIcon>
+            //                 <ListItemText primary=' Delete' />
+            //             </MenuItem>
+            //         </Menu>
+
+            //     </Box >
+            // )
             renderCell: params => (
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
                     <Box className="sales-action">
-
-                        <Button className="left-btn" variant='contained' onClick={handleClickOpenSalesReview} >
+                        <Button className="left-btn" variant='contained' onClick={() => handleClickOpenSalesReview(params.row)}>
                             <Icon icon='mdi:plus-circle-outline' width={20} height={20} />
                             Review
                         </Button>
-                        <Button className="right-btn" variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={(event) => {
-                            setAnchorEl(event.currentTarget)
-                            setSelectedSoNumber(params.row.so_num)
-                            setSelectedRow(params.row)
-                        }}>
+                        <Button
+                            className="right-btn"
+                            variant='contained'
+                            onClick={(event) => handleMenuOpen(event, params.row)}
+                        >
                             <Icon icon='mdi:chevron-down' width={20} height={20} />
                         </Button>
                     </Box>
-
-                    <Menu id='simple-menu' anchorEl={anchorEl} onClose={handleClose} open={Boolean(anchorEl)} >
-                        <MenuItem onClick={handleClickOpenPreviewOrder}>
-                            <ListItemIcon>
-                                <Icon icon='mdi:eye-outline' fontSize={20} />
-                            </ListItemIcon>
-                            <ListItemText primary='Preview' />
-                        </MenuItem>
-                        <MenuItem onClick={handleClickCreatePdf}>
-
-                            <ListItemIcon>
-                                <Icon icon='mdi:file-pdf-box' fontSize={20} />
-                            </ListItemIcon>
-                            <ListItemText primary='Pdf' />
-                        </MenuItem>
-
-                        <MenuItem onClick={handleClickOpenEmailModal}>
-                            <ListItemIcon>
-                                <Icon icon='mdi:email-outline' fontSize={20} />
-                            </ListItemIcon>
-                            <ListItemText primary=' Email' />
-                        </MenuItem>
-                        <MenuItem onClick={handleClickOpenDuplicateOrder}>
-                            <ListItemIcon>
-                                <Icon icon='mdi:content-copy' fontSize={20} />
-                            </ListItemIcon>
-                            <ListItemText primary=' Duplicate' />
-                        </MenuItem>
-                        <MenuItem onClick={handleClickOpenDeleteOrder}>
-                            <ListItemIcon>
-                                <Icon icon='mdi:trash-can-outline' fontSize={20} />
-                            </ListItemIcon>
-                            <ListItemText primary=' Delete' />
-                        </MenuItem>
-                    </Menu>
-
-                </Box >
+                </Box>
             )
+
         },
 
     ]
@@ -244,9 +289,13 @@ const savedOrders = () => {
     const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
     const [selectedSoNumber, setSelectedSoNumber] = useState(null)
+    const [selectedEncryptedSoNumber, setSelectedEncryptedSoNumber] = useState(null)
     const [selectedRow, setSelectedRow] = useState(null);
+
     const [formData, setFormData] = useState({
-        to: selectedRow?.customer_email || '',
+        so_num: '',
+        is_this_mixed_metalogix_so: '',
+        to: '',
         cc: '',
         subject: '',
         messageBody: '',
@@ -258,13 +307,13 @@ const savedOrders = () => {
             setFormData((prevData) => ({
                 ...prevData,
                 to: selectedRow?.customer_email || '',
-                cc: orderPreview?.repContact?.email
+                cc: billFacility?.salesWithoutPo?.data?.rep_email || '',
+                so_num: selectedRow?.so_num || '',
+                is_this_mixed_metalogix_so: selectedRow?.is_this_metalogix_SO || '',
             }));
         }
-    }, [selectedRow, orderPreview]);
+    }, [selectedRow, billFacility?.salesWithoutPo]);
 
-
-    console.log(formData, "formData")
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -284,18 +333,61 @@ const savedOrders = () => {
 
 
     const [openDeleteOrderModal, setOpenDeleteOrderModal] = useState(false)
-    const [openEditItemsModal, setOpenEditItemsModal] = useState(false)
+    const [openEditModal, setOpenEditModal] = useState(false)
     const [openEditOrderModal, setOpenEditOrderModal] = useState(false)
-    const [pdfFile, setPdfFile] = useState(null);       // base64 image data for PDF
-    const [pdfBlobUrl, setPdfBlobUrl] = useState(null); // blob URL to preview/download
+    const [pdfFile, setPdfFile] = useState(null);
+    const [pdfBlobUrl, setPdfBlobUrl] = useState(null);
+    const [updatedPdfResponse, setupdatedPdfResponse] = useState(null);
 
 
     const handleOpenDeleteOrderModal = () => setOpenDeleteOrderModal(true)
     const handleCloseDeleteOrderModal = () => setOpenDeleteOrderModal(false)
+    const rawResponse = billFacility?.pdfResponse?.data;
 
+    const cleanAndParseResponse = (response) => {
+        if (typeof response !== 'string') return response;
 
-    const handleOpenEditItemsModal = () => setOpenEditItemsModal(true)
-    const handleCloseEditItemsModal = () => setOpenEditItemsModal(false)
+        try {
+            const cleaned = response
+                .replace(/'/g, '"')
+                .replace(/\bNone\b/g, 'null')
+                .replace(/\bTrue\b/g, 'true')
+                .replace(/\bFalse\b/g, 'false')
+                .replace(/Decimal\("([\d.]+)"\)/g, '$1')
+                .replace(/Decimal\('([\d.]+)'\)/g, '$1')
+                .replace(/datetime\.datetime\([^)]+\)/g, '"2025-01-01T00:00:00Z"')
+                .replace(/<[^>]*?>/g, '"Unknown"');
+
+            return JSON.parse(cleaned);
+        } catch (err) {
+            console.error("Error cleaning/parsing pdfResponse JSON:", err);
+            return null;
+        }
+    };
+
+    // const rawResponse = billFacility?.pdfResponse?.data;
+    // useEffect(() => {
+
+    //     if (rawResponse) {
+    //         const parsed = cleanAndParseResponse(rawResponse);
+    //         if (parsed) {
+    //             console.log(parsed, "billfacility parsed JSON");
+    //             setupdatedPdfResponse(parsed);
+    //         }
+    //     }
+    // }, [billFacility?.pdfResponse]);
+
+    const handleOpenEditModal = (encryptedSoNum) => {
+        setSelectedEncryptedSoNumber(encryptedSoNum)
+        setOpenEditModal(true)
+    }
+    const handleCloseEditModal = () => setOpenEditModal(false)
+
+    const handleClickEditItem = () => {
+        if (selectedEncryptedSoNumber) {
+            router.push(`/sales/edit-bill-facility/?so_num=${selectedEncryptedSoNumber}`)
+        }
+    }
 
     const handleOpenEditOrderModal = () => setOpenEditOrderModal(true)
     const handleCloseEditOrderModal = () => setOpenEditOrderModal(false)
@@ -303,8 +395,14 @@ const savedOrders = () => {
 
 
     const [openSalesReview, setOpenSalesReview] = useState(false)
-    const handleClickOpenSalesReview = () => setOpenSalesReview(true)
-    const handleClickCloseSalesReview = () => setOpenSalesReview(false)
+    const handleClickOpenSalesReview = (row) => {
+        setSelectedRow(row)
+        setOpenSalesReview(true)
+    }
+    const handleClickCloseSalesReview = () => {
+        setSelectedRow(null)
+        setOpenSalesReview(false)
+    }
 
     const [openDeleteOrder, setOpenDeleteOrder] = useState(false)
     const handleClickOpenDeleteOrder = () => {
@@ -343,19 +441,32 @@ const savedOrders = () => {
 
     const [openEmailModal, setOpenEmailModal] = useState(false)
     const handleClickOpenEmailModal = async () => {
-        console.log(selectedRow, "selectedRow")
-        const res = await billFacility.fetchOrderPreview(selectedSoNumber)
-        if (res.messageCode === 200) {
+        setAnchorEl(null)
+        setOpenEmailModal(true)
+        // const res = await billFacility.fetchOrderPreview(selectedSoNumber)
+        // if (res.messageCode === 200) {
 
-            setAnchorEl(null)
-            setOpenEmailModal(true)
+        //     setAnchorEl(null)
+        //     setOpenEmailModal(true)
 
-            setTimeout(() => {
-                pdfCreated(true);
-            }, 100);
-        }
+        //     setTimeout(() => {
+        //         pdfCreated(true);
+        //     }, 100);
+        // }
     }
-    const handleClickCloseEmailModal = () => setOpenEmailModal(false)
+    const handleClickCloseEmailModal = () => {
+        setSelectedRow(null)
+        setOpenEmailModal(false)
+        setFormData({
+            so_num: '',
+            is_this_mixed_metalogix_so: '',
+            to: '',
+            cc: '',
+            subject: '',
+            messageBody: '',
+            attachedFile: null,
+        })
+    }
 
     const handleDeleteSalesOrder = async () => {
         const res = await billFacility.deleteSalesOrderWithoutPo(selectedSoNumber)
@@ -382,9 +493,32 @@ const savedOrders = () => {
 
 
     const handleClickCreatePdf = async () => {
-        const res = await billFacility.fetchOrderPreview(selectedSoNumber)
-        if (res.messageCode === 200) {
-            setAnchorEl(null)
+        const res = await billFacility.fetchSingleProductPdf(selectedRow?.encrypted_so_num)
+        setAnchorEl(null)
+        // if (res.messageCode === 200) {
+
+        // setTimeout(async () => {
+        //     const input = pdfRef.current;
+        //     const canvas = await html2canvas(input);
+        //     const imgData = canvas.toDataURL('image/png');
+
+        //     const pdf = new jsPDF('p', 'pt', 'a4');
+        //     const imgProps = pdf.getImageProperties(imgData);
+        //     const pdfWidth = pdf.internal.pageSize.getWidth();
+        //     const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+        //     pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+        //     pdf.save(`Sales_Order_${selectedSoNumber}.pdf`);
+        // }, 500);
+
+        pdfCreated()
+        // }
+    }
+
+    const handleClickCreateMetalogixPdf = async (type) => {
+        const res = await billFacility.fetchMetalogixProductsPdf(selectedRow?.encrypted_so_num, type);
+        setAnchorEl(null)
+        if (res) {
 
             // setTimeout(async () => {
             //     const input = pdfRef.current;
@@ -403,6 +537,7 @@ const savedOrders = () => {
             pdfCreated()
         }
     }
+
 
 
     const pdfCreated = async (triggeredFromEmailModal = false) => {
@@ -431,8 +566,7 @@ const savedOrders = () => {
                 )
             );
         };
-
-        setTimeout(async () => {
+        try {
             const input = await waitForPdfContentToRender();
             if (input) {
                 await waitForImagesToLoad(input);
@@ -479,13 +613,15 @@ const savedOrders = () => {
 
                 const blobUrl = pdf.output('bloburl');
                 setPdfBlobUrl(blobUrl)
-                // window.open(blobUrl);
                 if (!triggeredFromEmailModal) {
                     window.open(blobUrl);
                 }
+
             }
+        }
+        finally {
             setPdfLoading(false);
-        }, 500);
+        }
     }
 
 
@@ -510,10 +646,43 @@ const savedOrders = () => {
     }
 
 
-    const handleSend = (e) => {
+    const handleSend = async (e) => {
         e.preventDefault();
-        console.log('Form Data:', formData);
+
+        const {
+            so_num,
+            is_this_mixed_metalogix_so,
+            to,
+            cc,
+            subject,
+            messageBody,
+            attachedFile
+        } = formData;
+
+        const res = await billFacility.sendEmailOrder({
+            so_num,
+            is_this_mixed_metalogix_so,
+            to_email: to,
+            cc_email: cc,
+            subject,
+            message: messageBody,
+            attachment: attachedFile
+        });
+
+        if (res) {
+            handleClickCloseEmailModal()
+        }
     };
+
+    const handlefetchAddPO = async () => {
+        const res = await billFacility.fetchAddPo(selectedRow?.so_num)
+        console.log(res, "resdata")
+        if (res) {
+            sessionStorage.setItem('addPoData', JSON.stringify(res))
+            router.push('/sales/orders-without-po/add-po')
+
+        }
+    }
 
     return (
         <div>
@@ -568,11 +737,56 @@ const savedOrders = () => {
                             }}
 
                         />
+                        {console.log(selectedRow, "selectedRowselectedRow")}
+                        <Menu
+                            id='simple-menu'
+                            anchorEl={anchorEl}
+                            onClose={handleMenuClose}
+                            open={Boolean(anchorEl)}
+                        >
+                            <MenuItem onClick={handleClickOpenPreviewOrder}>
+                                <ListItemIcon><Icon icon='mdi:eye-outline' fontSize={20} /></ListItemIcon>
+                                <ListItemText primary='Preview' />
+                            </MenuItem>
+                            {selectedRow?.is_this_metalogix_SO === "Yes"
+                                ? [
+                                    <MenuItem key="pdf-metalogix" onClick={() => handleClickCreateMetalogixPdf('Metalogix')}>
+                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                        <ListItemText primary='PDF - Metalogix' />
+                                    </MenuItem>,
+                                    <MenuItem key="pdf-fusion" onClick={() => handleClickCreateMetalogixPdf('fusion')}>
+                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                        <ListItemText primary='PDF - Fusion' />
+                                    </MenuItem>
+                                ]
+                                : (
+                                    <MenuItem onClick={handleClickCreatePdf}>
+                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                        <ListItemText primary='Pdf' />
+                                    </MenuItem>
+                                )
+                            }
+
+                            <MenuItem onClick={handleClickOpenEmailModal}>
+                                <ListItemIcon><Icon icon='mdi:email-outline' fontSize={20} /></ListItemIcon>
+                                <ListItemText primary=' Email' />
+                            </MenuItem>
+                            <MenuItem onClick={handleClickOpenDuplicateOrder}>
+                                <ListItemIcon><Icon icon='mdi:content-copy' fontSize={20} /></ListItemIcon>
+                                <ListItemText primary=' Duplicate' />
+                            </MenuItem>
+                            <MenuItem onClick={handleClickOpenDeleteOrder}>
+                                <ListItemIcon><Icon icon='mdi:trash-can-outline' fontSize={20} /></ListItemIcon>
+                                <ListItemText primary=' Delete' />
+                            </MenuItem>
+                        </Menu>
+
                     </Box>
                 </CardContent>
             </Card>
 
 
+            {/* ADD PO MODAL */}
             <Dialog
                 open={openSalesReview}
                 onClose={handleClickCloseSalesReview}
@@ -594,12 +808,12 @@ const savedOrders = () => {
 
                 <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
                     <Button onClick={handleClickCloseSalesReview} variant='outlined'>No</Button>
-                    <Button variant='contained' color='warning' type='submit'>Yes</Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={handlefetchAddPO}>Yes</Button>
                 </DialogActions >
             </Dialog >
 
 
-
+            {/* PREVIEW MODAL */}
             <Dialog
                 className="lg-modal-popup"
                 open={openPreviewOrder}
@@ -725,7 +939,7 @@ const savedOrders = () => {
             </Dialog >
 
 
-
+            {/* DUPLICATE ORDER MODAL */}
             <Dialog
                 open={openDuplicateOrder}
                 onClose={handleClickCloseDuplicateOrder}
@@ -753,6 +967,7 @@ const savedOrders = () => {
             </Dialog >
 
 
+            {/* SEND ORDER IN EMAIL MODAL */}
             <Dialog
                 open={openEmailModal}
                 onClose={handleClickCloseEmailModal}
@@ -831,6 +1046,8 @@ const savedOrders = () => {
 
             </Dialog >
 
+
+            {/* DELETE ORDER MODAL */}
             <Dialog
                 open={openDeleteOrder}
                 onClose={handleClickCloseDeleteOrder}
@@ -857,17 +1074,55 @@ const savedOrders = () => {
             </Dialog >
 
 
-            {orderPreview && (
+            {/* EDIT ORDER MODAL */}
+            <Dialog
+                open={openEditModal}
+                onClose={handleCloseEditModal}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#1F9D57 " }}>
+                    <Typography variant='h6' component='span' color="white">
+                        Edit Order
+                    </Typography>
+                    <CustomCloseButton className="cus-secondary-greenclose" aria-label='close' onClick={handleCloseEditModal}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+                <DialogContent>
+                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>
+                        Do you want to open and edit this sales order ?
+                    </Typography>
+                </DialogContent>
+                <DialogActions className="cus-secondary-greenbtn">
+                    <Button onClick={handleCloseEditModal} variant='outlined'>No</Button>
+                    <Button variant='contained' color='warning' type='button' onClick={handleClickEditItem}>
+                        Yes
+                    </Button>
+                </DialogActions>
+            </Dialog>
+
+
+
+
+
+
+
+
+            {rawResponse && (
                 <Box
                     sx={{
                         position: 'absolute',
                         top: '-9999px',
                         left: '-9999px',
-                    }}>
-                    <PdfContent ref={pdfRef} orderPreview={orderPreview} fusionAddress={fusionAddress} />
+                    }}
+                >
+                    <PdfContent ref={pdfRef} orderPreview={rawResponse} fusionAddress={fusionAddress} />
                 </Box>
             )}
-        </div>
+
+
+        </div >
     )
 }
 

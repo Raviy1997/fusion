@@ -20,6 +20,7 @@ import { UsersProvider } from './settings/UsersContext'
 import { MyFacilitiesProvider } from './myTeam/MyFacilities'
 import { CartProvider } from './CartContext'
 import { SalesOrdersProvider } from './orders/salesOrders/salesOrdersContext'
+import { InventoryOrdersProvider } from './orders/inventoryOrders/inventoryOrdersContext'
 
 const AppProvider = ({ children }) => {
     return (
@@ -42,7 +43,9 @@ const AppProvider = ({ children }) => {
                                                                         <MyFacilitiesProvider>
                                                                             <CartProvider>
                                                                                 <SalesOrdersProvider>
-                                                                                    {children}
+                                                                                    <InventoryOrdersProvider>
+                                                                                        {children}
+                                                                                    </InventoryOrdersProvider>
                                                                                 </SalesOrdersProvider>
                                                                             </CartProvider>
                                                                         </MyFacilitiesProvider>
