@@ -63,7 +63,7 @@ const editCreateSalesOrder = () => {
     const router = useRouter()
 
     const { so_num } = router.query
-    console.log(so_num, "so_num")
+
     useEffect(() => {
         billFacility.fetchBillFacilities()
         billFacility.fetchSalesWithoutPo()
@@ -92,11 +92,11 @@ const editCreateSalesOrder = () => {
     const searchProductList = billFacility?.billFacilities?.product_list || []
     const customers = billFacility?.billFacilities?.customers || []
     const salesRep = billFacility?.billFacilities?.sales_reps || []
-    const cartProducts = billFacility?.billFacilities?.products || []
+    const cartProducts = billFacility?.editBillFacilities?.products || []
     const productBestPrice = billFacility?.productBestPrice?.data?.best_prices || []
     const updatedCartItem = billFacility?.updatedCartItem || null
 
-    console.log(cartProducts, "updatedcartItem")
+    console.log(billFacility, "updatedcartItem")
 
     const [openAddFacilityModal, setopenAddFacilityModal] = useState(false)
     const [filteredProducts, setFilteredProducts] = useState([])

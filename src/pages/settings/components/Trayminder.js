@@ -125,14 +125,14 @@ const Trayminder = () => {
                     TrayMinder
                 </Typography>
 
-                <Grid container spacing={2}>
-                    <Grid item xs={6} sm={8}>
+                <Grid container spacing={2} sx={{ mb: 5 }}>
+                    <Grid item xs={12} sm={6} md={8}>
                         <Typography variant="h6" gutterBottom>
                             My Trays | All Trays across my distributorship.
                         </Typography>
 
                     </Grid>
-                    <Grid item xs={6} sm={4}>
+                    <Grid item xs={12} sm={6} md={4}>
                         <CustomTextField
                             select
                             fullWidth

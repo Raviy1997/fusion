@@ -1130,6 +1130,7 @@ const Users = () => {
 
     const checkboxOptions = [
         'Announcement',
+        'CAP Codes',
         'Featured Products',
         'Forms',
         'Fusion Address',

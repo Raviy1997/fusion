@@ -6,7 +6,6 @@ import {
 } from '@mui/material'
 import { DataGrid } from '@mui/x-data-grid'
 import React, { useEffect, useState } from 'react'
-import { rows } from 'src/@fake-db/table/static-data'
 import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
 import DeleteOrderModal from './components/savedOrdersModal/DeleteOrderModal'
 import EditItemsModal from './components/savedOrdersModal/EditItemsModal'
@@ -15,12 +14,6 @@ import { useinventory } from 'src/hooks/orders/inventoryOrders/inventoryOrders'
 import { CustomFooter } from 'src/@core/layouts/utils'
 import { useSpinner } from 'src/context/SpinnerContext'
 
-
-// const dataGridStyles = {
-//     '& .MuiDataGrid-columnHeaderTitle': {
-//         textTransform: 'uppercase'
-//     }
-// }
 
 
 const savedOrders = () => {
@@ -47,7 +40,7 @@ const savedOrders = () => {
     }, [inventory.loading]);
 
 
-    const savedOrders = inventory?.savedOrders?.orders || []
+    const savedOrders = inventory?.savedOrders?.data?.orders || []
 
     const columns = [
         {
@@ -136,7 +129,11 @@ const savedOrders = () => {
             sortable: false,
             renderCell: params => (
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-                    <Button variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={handleClick}>
+                    <Button variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={event => {
+                        handleClick(event)
+                        setSelectedRow(params.row);
+                    }}
+                    >
                         Actions
                         <Icon icon='mdi:chevron-down' width={20} height={20} />
                     </Button>
@@ -169,26 +166,45 @@ const savedOrders = () => {
 
     ]
 
-    const [data] = useState(rows)
     const [searchText, setSearchText] = useState('')
     const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
 
+    const [selectedRow, setSelectedRow] = useState(null)
 
     const [openDeleteOrderModal, setOpenDeleteOrderModal] = useState(false)
     const [openEditItemsModal, setOpenEditItemsModal] = useState(false)
     const [openEditOrderModal, setOpenEditOrderModal] = useState(false)
 
 
-    const handleOpenDeleteOrderModal = () => setOpenDeleteOrderModal(true)
-    const handleCloseDeleteOrderModal = () => setOpenDeleteOrderModal(false)
+    const handleOpenDeleteOrderModal = () => {
+        setAnchorEl(null)
+        setOpenDeleteOrderModal(true)
+    }
+    const handleCloseDeleteOrderModal = () => {
+        setSelectedRow(null)
+        setOpenDeleteOrderModal(false)
+    }
 
+    const handleOpenEditItemsModal = () => {
+        setAnchorEl(null)
+        setOpenEditItemsModal(true)
+    }
 
-    const handleOpenEditItemsModal = () => setOpenEditItemsModal(true)
-    const handleCloseEditItemsModal = () => setOpenEditItemsModal(false)
+    const handleCloseEditItemsModal = () => {
+        setSelectedRow(null)
+        setOpenEditItemsModal(false)
+    }
 
-    const handleOpenEditOrderModal = () => setOpenEditOrderModal(true)
-    const handleCloseEditOrderModal = () => setOpenEditOrderModal(false)
+    const handleOpenEditOrderModal = () => {
+        setAnchorEl(null)
+        setOpenEditOrderModal(true)
+    }
+
+    const handleCloseEditOrderModal = () => {
+        setSelectedRow(null)
+        setOpenEditOrderModal(false)
+    }
 
 
     const handleSearch = (value) => {
@@ -232,26 +248,6 @@ const savedOrders = () => {
 
 
                     <Box className="cus-tabel-data">
-                        {/* <DataGrid
-                            autoHeight
-                            columns={columns}
-                            pageSizeOptions={[7, 10, 25, 50]}
-                            paginationModel={paginationModel}
-                            slots={{ toolbar: QuickSearchToolbar }}
-                            onPaginationModelChange={setPaginationModel}
-                            rows={filteredData.length ? filteredData : savedOrders}
-                            slotProps={{
-                                baseButton: {
-                                    variant: 'outlined'
-                                },
-                                toolbar: {
-                                    value: searchText,
-                                    clearSearch: () => handleSearch(''),
-                                    onChange: event => handleSearch(event.target.value)
-                                }
-                            }}
-                        // sx={dataGridStyles}
-                        /> */}
                         <DataGrid
                             autoHeight
                             columns={columns}
@@ -293,11 +289,11 @@ const savedOrders = () => {
             </Card>
 
 
-            <DeleteOrderModal open={openDeleteOrderModal} handleOpen={handleOpenDeleteOrderModal} handleClose={handleCloseDeleteOrderModal} />
+            <DeleteOrderModal open={openDeleteOrderModal} handleOpen={handleOpenDeleteOrderModal} handleClose={handleCloseDeleteOrderModal} selectedOrder={selectedRow} />
 
-            <EditItemsModal open={openEditItemsModal} handleOpen={handleOpenEditItemsModal} handleClose={handleCloseEditItemsModal} />
+            <EditItemsModal open={openEditItemsModal} handleOpen={handleOpenEditItemsModal} handleClose={handleCloseEditItemsModal} selectedOrder={selectedRow} />
 
-            <EditOrderModal open={openEditOrderModal} handleOpen={handleOpenEditOrderModal} handleClose={handleCloseEditOrderModal} />
+            <EditOrderModal open={openEditOrderModal} handleOpen={handleOpenEditOrderModal} handleClose={handleCloseEditOrderModal} selectedOrder={selectedRow} />
 
         </div>
     )

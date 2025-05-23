@@ -478,7 +478,7 @@ const billFacilityConfirm = () => {
 
 
     return (
-        <div>
+        <div className='billFacility-sec'>
 
             <Box className="general-header-title" sx={{
                 display: "flex",

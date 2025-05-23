@@ -140,5 +140,8 @@ export default {
     saveProgress: '/request-inventory/save-progress/',
     requestInventoryConfirmation: '/request-inventory-confirmation/',
     placeInventoryOrder: '/request-inventory-confirmation/place-order/',
-    saveProgressInventoryOrder: '/request-inventory-confirmation/save-progress/'
+    saveProgressInventoryOrder: '/request-inventory-confirmation/save-progress/',
+    getShipTracking: '/inventory/submitted-orders/ship-tracking/',
+    deleteInventorySavedOrder: '/inventory/saved-orders/delete/',
+    getEditOrderD: '/inventory/edit-order/',
 }

@@ -13,8 +13,10 @@ const createInventoryOrder = () => {
     const inventory = useinventory()
     const productsArray = featuredProducts()
     const { setLoading } = useSpinner()
-    const route = useRouter()
+    const router = useRouter()
     const { handleAddToCartWithTracking, updateCartCounts, removeFromCart } = useCart();
+    const [responseData, setResponseData] = useState(null);
+    const [cartProducts, setCartProducts] = useState([])
 
 
 
@@ -31,9 +33,44 @@ const createInventoryOrder = () => {
         setLoading(inventory.loading);
     }, [inventory.loading]);
 
+    useEffect(() => {
+        const latestParts = inventory?.requestInventoryData?.data?.part || [];
 
-    const searchProductList = inventory?.requestInventoryData?.product_list || []
-    const cartProducts = inventory?.requestInventoryData?.part || []
+        setCartProducts(prev => {
+            const partsMap = new Map();
+
+            prev.forEach(p => partsMap.set(p.partId, p));
+
+            latestParts.forEach(p => partsMap.set(p.partId, p));
+
+            return Array.from(partsMap.values());
+        });
+    }, [inventory?.requestInventoryData?.data?.part]);
+
+
+    useEffect(() => {
+        const storedData = sessionStorage.getItem('responseData')
+
+        if (storedData) {
+            const parsed = JSON.parse(storedData)
+
+            if (
+                !parsed ||
+                Object.keys(parsed).length === 0 ||
+                !parsed.part ||
+                parsed.part.length === 0
+            )
+
+                setCartProducts(parsed.part || [])
+        }
+    }, [router])
+
+
+    const searchProductList = responseData?.product_list || inventory?.requestInventoryData?.data?.product_list || [];
+    // const cartProducts = responseData?.part || inventory?.requestInventoryData?.data?.part || [];
+
+    // const searchProductList = inventory?.requestInventoryData?.data?.product_list || []
+    // const cartProducts = inventory?.requestInventoryData?.data?.part || []
 
     const [searchTerm, setSearchTerm] = useState('');
     const [filteredProducts, setFilteredProducts] = useState([])
@@ -60,7 +97,7 @@ const createInventoryOrder = () => {
         const res = await inventory.fetchProductRequestInventory(partNumber)
 
         if (res) {
-            handleToInventoryOrder(res?.part?.Num, res?.part?.PartID)
+            handleToInventoryOrder(res?.data?.part?.Num, res?.data?.part?.PartID)
         }
     };
 
@@ -95,6 +132,10 @@ const createInventoryOrder = () => {
         if (res.messageCode === 200) {
             inventory.fetchRequestInventory()
             removeFromCart(partId, numOfItem)
+            const latestParts = inventory?.requestInventoryData?.data?.part || [];
+
+            setCartProducts(prev => prev.filter(p => p.partId !== partId));
+
         }
     }
 
@@ -108,7 +149,7 @@ const createInventoryOrder = () => {
         const res = await inventory.requestInventoryConfirmation(cartProducts)
         if (res) {
             sessionStorage.setItem('requestInventory', JSON.stringify(res?.data))
-            route.push('/inventory/requestInventoryConfirmation/')
+            router.push('/inventory/requestInventoryConfirmation/')
         }
 
     }

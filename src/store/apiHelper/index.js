@@ -7,6 +7,7 @@ export const apiRequest = async ({
     data = null,
     token = null,
     headers = {},
+    params = null
 }) => {
     try {
         const isFormData = data instanceof FormData
@@ -22,7 +23,8 @@ export const apiRequest = async ({
                         ? {}
                         : { 'Content-Type': 'application/json' }),
                 ...headers
-            }
+            },
+            params
         }
 
         if (token) {

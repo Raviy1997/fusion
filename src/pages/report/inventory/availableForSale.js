@@ -1,7 +1,12 @@
-import React, { useState } from 'react'
-import { Box, Button, Card, Grid, Checkbox, FormControlLabel, FormGroup, MenuItem, Typography } from '@mui/material'
+import React, { useEffect, useState } from 'react'
+import { Box, Button, Card, Grid, Checkbox, FormControlLabel, FormGroup, MenuItem, Typography, Chip } from '@mui/material'
 import Head from 'next/head'
 import CustomTextField from 'src/@core/components/mui/text-field'
+import { Controller, useForm } from 'react-hook-form'
+import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
+import { useSalesReports } from 'src/hooks/reports/sales/useSales'
+import { useSpinner } from 'src/context/SpinnerContext'
+import { useRouter } from 'next/router'
 
 
 
@@ -18,35 +23,61 @@ const MenuProps = {
 }
 
 
-const names = [
-    'Oliver Hansen',
-    'Van Henry',
-    'April Tucker',
-    'Ralph Hubbard',
-    'Omar Alexander',
-    'Carlos Abbott',
-    'Miriam Wagner',
-    'Bradley Wilkerson',
-    'Virginia Andrews',
-    'Kelly Snyder'
-]
+
+const inventoryAvailableForSale = () => {
+    const reports = useSalesReports()
+    const { setLoading } = useSpinner()
+    const router = useRouter()
+
+    useEffect(() => {
+        reports.fetchInventoryAvailableForSale()
+    }, [])
+
+    useEffect(() => {
+        setLoading(reports.loading)
+    }, [reports.loading])
+
+    const locationGroupsData = reports?.filteredInventoryAvailableForSale?.location_group || [];
+
+    const {
+        control,
+        handleSubmit,
+        setValue,
+        register,
+        formState: { errors },
+        watch
+    } = useForm({
+        // resolver: yupResolver(schema),
+    })
 
 
+    const onSubmit = async (data) => {
+        console.log(data, "submitted data");
 
-const availableForSale = () => {
+        const selectedGroupName = data.locationGroup;
 
+        if (!selectedGroupName || selectedGroupName.trim() === "") {
+            return;
+        }
 
-    const [personName, setPersonName] = useState("choose")
-    const [personNameNative, setPersonNameNative] = useState([])
+        const selectedGroup = locationGroupsData.find(
+            group => group.LocationGroupName === selectedGroupName
+        );
 
-    const handleChange = event => {
-        setPersonName(event.target.value)
-    }
+        const locationGroupID = selectedGroup?.LocationGroupID || null;
 
+        const res = await reports.fetchFilteredInventoryAvailableForSale({
+            locationGroupID,
+            locationGroupName: selectedGroupName,
+            hideZero: data.hideZero ? 'Yes' : 'No'
+        });
 
-    const handleCheckboxChange = () => {
+        if (res?.messageCode === 200 && res?.messageType === "success") {
+            localStorage.setItem('filteredInventoryAvailableForSaleReportData', JSON.stringify(res.data));
+            window.open('/report/inventory/availableSales/', '_blank');
+        }
+
     };
-
 
 
     return (
@@ -69,37 +100,73 @@ const availableForSale = () => {
             <Grid className="reports-block" container spacing={1}>
                 <Grid item xs={12} sm={8} md={8} lg={6} sx={{ margin: '0 auto' }}>
                     <Card sx={{ padding: 5 }}>
-                        <Box display="flex" flexDirection="column" alignItems="center" justifyContent="center" sx={{ mb: 3 }}>
-                            <CustomTextField
-                                select
-                                fullWidth
-                                label="Location Group"
-                                id='select-multiple-default'
-                                SelectProps={{ MenuProps, value: personName, onChange: e => handleChange(e) }}
-                            >
-                                <MenuItem value="choose" disabled>
-                                    Choose...
-                                </MenuItem>
-                                {names.map(name => (
-                                    <MenuItem key={name} value={name}>
-                                        {name}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
-                            <FormGroup row sx={{ mt: 3, display: 'block', width: '100%' }}>
-                                <FormControlLabel
-                                    label='Hide Zero Quantity Inventory'
-                                    control={
-                                        <Checkbox
-                                            name='Hide Zero Quantity Inventory'
-                                            sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
-                                            onChange={handleCheckboxChange}
-                                        />
-                                    }
+                        <form onSubmit={handleSubmit(onSubmit)}>
+                            <Box display="flex" flexDirection="column" alignItems="center" justifyContent="center" sx={{ mb: 3 }}>
+                                <Controller
+                                    name="locationGroup"
+                                    control={control}
+                                    render={({ field }) => {
+                                        const handleChange = (event) => {
+                                            const value = event.target.value;
+                                            field.onChange(value || "");
+                                        };
+
+                                        return (
+                                            <CustomTextField
+                                                select
+                                                fullWidth
+                                                label="Location Group"
+                                                SelectProps={{
+                                                    MenuProps,
+                                                    displayEmpty: true,
+                                                    renderValue: (selected) => {
+                                                        return selected || "Choose";
+                                                    },
+                                                }}
+                                                sx={{ mb: 4 }}
+                                                error={!!errors.icon}
+                                                helperText={errors.icon?.message}
+                                                value={field.value || ""}
+                                                onChange={handleChange}
+                                            >
+                                                <MenuItem value="">Choose</MenuItem>
+
+                                                {locationGroupsData.map((item) => (
+                                                    <MenuItem
+                                                        key={item.LocationGroupID}
+                                                        value={item.LocationGroupName}
+                                                    >
+                                                        {item.LocationGroupName}
+                                                    </MenuItem>
+                                                ))}
+                                            </CustomTextField>
+                                        );
+                                    }}
                                 />
-                            </FormGroup>
-                            <Button variant="contained" color="primary">Run Report</Button>
-                        </Box>
+
+
+                                <FormGroup row sx={{ display: 'block', width: '100%' }}>
+                                    <Controller
+                                        name="hideZero"
+                                        control={control}
+                                        defaultValue={false}
+                                        render={({ field }) => (
+                                            <FormControlLabel
+                                                label="Hide Zero Quantity Inventory"
+                                                control={
+                                                    <Checkbox
+                                                        {...field}
+                                                        checked={field.value}
+                                                        sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
+                                                    />
+                                                }
+                                            />
+                                        )}
+                                    />
+                                </FormGroup>
+                                <Button variant="contained" color="primary" type='submit'>Run Report</Button>
+                            </Box>
+                        </form>
                     </Card>
                 </Grid>
             </Grid>
@@ -107,4 +174,4 @@ const availableForSale = () => {
     )
 }
 
-export default availableForSale
+export default inventoryAvailableForSale

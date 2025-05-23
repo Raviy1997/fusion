@@ -1,0 +1,138 @@
+// ** React Imports
+import { useEffect, useRef, useState } from 'react'
+
+// ** MUI Imports
+import { styled } from '@mui/material/styles'
+import {
+    Box,
+    Button,
+    Card,
+    CardContent,
+    Grid,
+    TextField,
+    Typography,
+    IconButton,
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    DialogActions,
+    MenuItem,
+    Menu
+} from '@mui/material'
+
+import CustomTextField from 'src/@core/components/mui/text-field'
+// ** Iconify Import
+import { Icon } from '@iconify/react'
+import * as yup from 'yup'
+import { useForm, Controller } from 'react-hook-form'
+import { yupResolver } from '@hookform/resolvers/yup'
+
+const CapCodes = () => {
+    const fileInputRef = useRef(null)
+
+    const [selectedFile, setSelectedFile] = useState(null)
+
+    const onSubmitUploadPricingRule = async (data) => {
+        console.log(data)
+        console.log('Upload File Data:', data)
+
+        const response = await groups.uploadPricingRule(data)
+        if (response.messageCode === 200) {
+            pricingReset()
+            if (fileInputRef.current) {
+                fileInputRef.current.value = null
+            }
+            setSelectedFile(null)
+            console.log('File uploaded successfully')
+        }
+    }
+    const pricingRuleSchema = yup.object().shape({
+        file: yup
+            .mixed()
+            .required('File is required')
+            .test('fileType', 'Only .xlsx files are accepted', value =>
+                value && value.name?.endsWith('.xlsx')
+            )
+    })
+    const {
+        control: pricingControl,
+        handleSubmit: handlePricingSubmit,
+        formState: { errors: pricingErrors },
+        reset: pricingReset
+    } = useForm({
+        resolver: yupResolver(pricingRuleSchema),
+        defaultValues: {
+            file: null
+        }
+    })
+
+    return (
+        <div>
+            <Card sx={{ padding: 0, width: 'auto' }}>
+                <CardContent>
+                    <Box>
+                        <Typography className="text-orange" variant='h4' sx={{ color: '#fdb615', }}>
+                            CAP Codes
+                        </Typography>
+
+                        <form onSubmit={handlePricingSubmit(onSubmitUploadPricingRule)}>
+                            <Grid container>
+                                <Grid item sm={8} xs={12} md={6}>
+                                    <Controller
+                                        name="file"
+                                        control={pricingControl}
+                                        rules={{
+                                            required: 'Please select a valid .xlsx file'
+                                        }}
+                                        render={({ field: { onChange, ref } }) => (
+                                            <TextField
+                                                sx={{ mt: 0, mb: 0 }}
+                                                fullWidth
+                                                className="custom-file-label"
+                                                type="file"
+                                                error={!!pricingErrors.file}
+                                                helperText={pricingErrors.file?.message}
+                                                InputLabelProps={{
+                                                    shrink: true,
+                                                }}
+                                                inputProps={{
+                                                    accept: '.xlsx'
+                                                }}
+                                                inputRef={fileInputRef}
+                                                onChange={e => {
+                                                    const file = e.target.files[0]
+                                                    onChange(file)
+                                                    setSelectedFile(file)
+                                                }}
+                                                variant="outlined"
+                                                margin="normal"
+                                                rules={{
+                                                    required: 'Please select a valid .xlsx file'
+                                                }}
+                                            />
+                                        )}
+                                    />
+                                    <Box className="capCodes Download" sx={{ display: 'flex', gap: '2px', alignItem: 'center', mb: 5 }}>
+                                        <Icon icon='mdi:file-excel-outline' width={20} height={20} />
+                                        <a href="http://68.183.16.42:8765/media/cap_code_rules/CAP Codes V3 - Zack_hyVrL2z.xlsx" target="_blank" download=""> Download Current Spreadsheet</a>
+                                    </Box>
+                                    <Button
+                                        type="submit"
+                                        variant="contained"
+                                        color="warning"
+                                        sx={{ mt: 2 }}
+                                    >
+                                        Save
+                                    </Button>
+                                </Grid>
+                            </Grid>
+                        </form>
+                    </Box>
+                </CardContent >
+            </Card >
+
+        </div>
+    )
+}
+
+export default CapCodes

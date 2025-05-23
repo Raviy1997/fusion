@@ -1,52 +1,115 @@
-import React, { useState, forwardRef } from 'react'
-import { Box, Button, Card, Grid, Checkbox, FormControlLabel, FormGroup, MenuItem, Typography } from '@mui/material'
+import React, { useState, forwardRef, useEffect, useRef } from 'react'
+import { Box, Button, Card, Checkbox, Grid, FormControlLabel, FormGroup, MenuItem, Typography, Chip } from '@mui/material'
 import Head from 'next/head'
 import CustomTextField from 'src/@core/components/mui/text-field'
-import format from 'date-fns/format'
-import addDays from 'date-fns/addDays'
-import DatePicker from 'react-datepicker'
+import { format, startOfToday, endOfToday, startOfYesterday, endOfYesterday, startOfMonth, endOfMonth, subMonths, startOfYear, endOfYear, subYears } from 'date-fns';
+
 import "react-datepicker/dist/react-datepicker.css";
-
-const ITEM_HEIGHT = 48
-const ITEM_PADDING_TOP = 8
-
-const MenuProps = {
-    PaperProps: {
-        style: {
-            width: 250,
-            maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP
-        }
-    }
-}
+import { DateRangePicker } from 'rsuite'
+import { useSalesReports } from 'src/hooks/reports/sales/useSales'
+import { useSpinner } from 'src/context/SpinnerContext'
+import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
+import { Controller, useForm } from 'react-hook-form'
+import { useRouter } from 'next/router'
 
 
 const names = [
-    'Oliver Hansen',
-    'Van Henry',
-    'April Tucker',
-    'Ralph Hubbard',
-    'Omar Alexander',
-    'Carlos Abbott',
-    'Miriam Wagner',
-    'Bradley Wilkerson',
-    'Virginia Andrews',
-    'Kelly Snyder'
+    { label: 'Completion', value: 'dateCompleted' },
+    { label: 'Creation', value: 'dateCreated' },
+    { label: 'Surgery', value: 'dateFirstShip' }
 ]
 
 
-
-
 const salesOrderSummary = () => {
+
+
+    const reports = useSalesReports()
+    const { setLoading } = useSpinner()
+    const router = useRouter()
+
+    useEffect(() => {
+        reports.fetchSalesOrderSummaryReportsInformation()
+    }, [])
+
+    useEffect(() => {
+        setLoading(reports.loading)
+    }, [reports.loading])
+
+
+
+    const locationGroupsData = reports?.orderSummaryInfo?.location_groups || [];
+    const filteredSalesPersonData = reports?.salesPerson?.sales_persons || [];
+    const salesPersonData = reports?.orderSummaryInfo?.sales_persons || [];
+    const facilitiesData = reports?.orderSummaryInfo?.my_facilities || [];
+    const physiciansData = reports?.orderSummaryInfo?.all_physicians || [];
+
+
+
+
+
+    const defaultOption = {
+        LocationGroupID: "0",
+        LocationGroupName: "All distributors, select one from the list",
+        isDefault: true,
+    };
+
+    const defaultSalesPersonOption = {
+        id: "0",
+        name: "All Salespersons, or select one from the list...",
+        isDefault: true,
+    };
+
+    const defaultFacilityOption = {
+        id: "0",
+        name: "All Facilities, or select one from the list...",
+        isDefault: true,
+    }
+
+    const defaultPhysicianOption = {
+        npi: "0",
+        full_name: "All Physicians, or select one from the list...",
+        isDefault: true,
+    }
+
+    const updatedLocationGroupsData = [defaultOption, ...locationGroupsData];
+    // const updatedSalesPersonData = [defaultSalesPersonOption, ...finalSalesPersonData];
+    const updatedFacilitiesData = [defaultFacilityOption, ...facilitiesData]
+    const updatedPhysiciansData = [defaultPhysicianOption, ...physiciansData]
+
+    const {
+        control,
+        handleSubmit,
+        setValue,
+        register,
+        formState: { errors },
+        watch
+    } = useForm({
+        // resolver: yupResolver(schema),
+        defaultValues: {
+            distributors: [defaultOption],
+            salesPerson: [],
+            facilities: [defaultFacilityOption],
+            physicians: [defaultPhysicianOption],
+            includeCustomPo: false,
+            reportByDate: 'dateCompleted',
+        }
+    })
+
+
     const [personName, setPersonName] = useState([])
     const [personNameNative, setPersonNameNative] = useState([])
 
     const handleChange = event => {
         setPersonName(event.target.value)
     }
-    const [startDate, setStartDate] = useState(new Date())
-    const [endDate, setEndDate] = useState(addDays(new Date(), 15))
-    const [startDateRange, setStartDateRange] = useState(new Date())
-    const [endDateRange, setEndDateRange] = useState(addDays(new Date(), 5))
+
+    const [dynamicSalesPersonOptions, setDynamicSalesPersonOptions] = useState([]);
+    const [hasFetchedFilteredData, setHasFetchedFilteredData] = useState(false);
+
+    const [startDate, setStartDate] = useState(startOfMonth(new Date()));
+    const [endDate, setEndDate] = useState(endOfMonth(new Date()));
+    const [startDateRange, setStartDateRange] = useState(startOfMonth(new Date()));
+    const [endDateRange, setEndDateRange] = useState(endOfMonth(new Date()));
 
     const handleOnChange = dates => {
         const [start, end] = dates
@@ -78,6 +141,134 @@ const salesOrderSummary = () => {
 
     const handleCheckboxChange = () => {
     };
+
+    const onSubmit = async (data) => {
+        let locationGroup = []
+        let salesPerson = []
+        let myFacility = []
+        let physician = []
+
+        const isAllDistributorsSelected = data.distributors.some(d => d.LocationGroupID === "0")
+        const isAllSalesPersonSelected = data.salesPerson.some(sp => sp.id === "0")
+        const isAllFacilitiesSelected = data.facilities.some(f => f.id === "0")
+        const isAllPhysiciansSelected = data.physicians.some(p => p.npi === "0")
+
+        if (isAllDistributorsSelected) {
+            locationGroup = locationGroupsData.map(d => d.LocationGroupID).filter(Boolean)
+        } else {
+            locationGroup = data.distributors.map(d => d.LocationGroupID).filter(Boolean)
+        }
+
+        if (isAllSalesPersonSelected) {
+            salesPerson = dynamicSalesPersonOptions.map(sp => sp.id).filter(id => id && id !== "0")
+        } else {
+            salesPerson = data.salesPerson.map(sp => sp.id).filter(id => id && id !== "0")
+        }
+
+        if (isAllFacilitiesSelected) {
+            myFacility = facilitiesData.map(f => f.name).filter(Boolean)
+        } else {
+            myFacility = data.facilities.map(f => f.name).filter(Boolean)
+        }
+
+        if (isAllPhysiciansSelected) {
+            physician = physiciansData.map(p => p.full_name).filter(Boolean)
+        } else {
+            physician = data.physicians.map(p => p.full_name).filter(npi => npi !== "0")
+        }
+
+
+        const daterange = `${format(new Date(startDateRange), 'MM-dd-yyyy')} to ${format(new Date(endDateRange), 'MM-dd-yyyy')}`
+        const includeCustomPo = data.includeCustomPo ? 'Yes' : 'No'
+        const reportByDate = data.reportByDate
+        const res = await reports.fetchFilteredSalesOrderSummaryReportInfo({
+            locationGroup,
+            salesPerson,
+            myFacility,
+            physician,
+            daterange,
+            reportByDate,
+            includeCustomPo
+        })
+
+        if (res.messageCode === 200 && res.messageType === "success") {
+            localStorage.setItem('orderSummaryReportData', JSON.stringify(res.data));
+            window.open('/report/sales/orderSummary/', '_blank');
+        }
+
+    }
+
+
+    const selectedDistributors = watch('distributors')
+
+
+    useEffect(() => {
+        if (selectedDistributors && selectedDistributors.length > 0) {
+            const isDefaultSelected = selectedDistributors.some(d => d.LocationGroupID === "0");
+
+            const ids = isDefaultSelected ? [] : selectedDistributors.map(d => d.LocationGroupID);
+
+            reports.fetchSalesPerson(ids).then(() => {
+                setHasFetchedFilteredData(true);
+            });
+        }
+    }, [selectedDistributors]);
+
+
+    useEffect(() => {
+        const isDefaultSelected = selectedDistributors?.some(d => d.LocationGroupID === "0");
+
+        if (isDefaultSelected || !hasFetchedFilteredData) {
+            setDynamicSalesPersonOptions([defaultSalesPersonOption, ...salesPersonData]);
+            setValue('salesPerson', [defaultSalesPersonOption]);
+        } else {
+            if (filteredSalesPersonData && filteredSalesPersonData.length > 0) {
+                setDynamicSalesPersonOptions([defaultSalesPersonOption, ...filteredSalesPersonData]);
+                setValue('salesPerson', [defaultSalesPersonOption]);
+            } else {
+                setDynamicSalesPersonOptions([]);
+                setValue('salesPerson', []);
+            }
+        }
+    }, [filteredSalesPersonData, salesPersonData, hasFetchedFilteredData, selectedDistributors, setValue]);
+
+
+    const predefinedRanges = [
+        {
+            label: 'Today',
+            value: [startOfToday(), endOfToday()]
+        },
+        {
+            label: 'Yesterday',
+            value: [startOfYesterday(), endOfYesterday()]
+        },
+        {
+            label: 'This Month',
+            value: [startOfMonth(new Date()), endOfMonth(new Date())]
+        },
+        {
+            label: 'Last Month',
+            value: [
+                startOfMonth(subMonths(new Date(), 1)),
+                endOfMonth(subMonths(new Date(), 1))
+            ]
+        },
+        {
+            label: 'This Year',
+            value: [startOfYear(new Date()), endOfYear(new Date())]
+        },
+        {
+            label: 'Last Year',
+            value: [
+                startOfYear(subYears(new Date(), 1)),
+                endOfYear(subYears(new Date(), 1))
+            ]
+        }
+    ];
+
+
+
+
     return (
         <div>
             <Head>
@@ -99,128 +290,360 @@ const salesOrderSummary = () => {
             <Grid className="reports-block" container spacing={1}>
                 <Grid item xs={12} sm={8} md={8} lg={6} sx={{ margin: '0 auto' }}>
                     <Card sx={{ padding: 5 }}>
-                        <Box display="flex" flexDirection="column" sx={{ mb: 3 }}>
+                        <form onSubmit={handleSubmit(onSubmit)}>
+                            <Box display="flex" flexDirection="column" sx={{ mb: 3 }}>
 
-                            <CustomTextField
-                                select
-                                fullWidth
-                                label="Distributor"
-                                id='select-multiple-default'
-                                SelectProps={{ MenuProps, multiple: true, value: personName, onChange: e => handleChange(e) }}
-                                sx={{ mb: 6 }}
-                            >
-                                <MenuItem value="choose">
-                                    Choose...
-                                </MenuItem>
-                                {names.map(name => (
-                                    <MenuItem key={name} value={name}>
-                                        {name}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
+                                <Controller
+                                    name="distributors"
+                                    control={control}
+                                    render={({ field }) => {
 
-                            <CustomTextField
-                                select
-                                fullWidth
-                                label="Salesperson"
-                                id='select-multiple-default'
-                                SelectProps={{ MenuProps, multiple: true, value: personName, onChange: e => handleChange(e) }}
-                                sx={{ mb: 6 }}
-                            >
-                                <MenuItem value="choose">
-                                    Choose...
-                                </MenuItem>
-                                {names.map(name => (
-                                    <MenuItem key={name} value={name}>
-                                        {name}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
+                                        const handleChange = (_, newValue = []) => {
+                                            const defaultOption = updatedLocationGroupsData.find(opt => opt.isDefault);
 
-                            <CustomTextField
-                                select
-                                fullWidth
-                                label="Facility"
-                                id='select-multiple-default'
-                                SelectProps={{ MenuProps, multiple: true, value: personName, onChange: e => handleChange(e) }}
-                                sx={{ mb: 6 }}
-                            >
-                                <MenuItem value="choose">
-                                    Choose...
-                                </MenuItem>
-                                {names.map(name => (
-                                    <MenuItem key={name} value={name}>
-                                        {name}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
+                                            if (newValue.length === 0) {
+                                                field.onChange([defaultOption]);
+                                                return;
+                                            }
 
-                            <CustomTextField
-                                select
-                                fullWidth
-                                label="Physician"
-                                id='select-multiple-default'
-                                SelectProps={{ MenuProps, multiple: true, value: personName, onChange: e => handleChange(e) }}
-                                sx={{ mb: 6 }}
-                            >
-                                <MenuItem value="choose">
-                                    Choose...
-                                </MenuItem>
-                                {names.map(name => (
-                                    <MenuItem key={name} value={name}>
-                                        {name}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
+                                            const justSelected = newValue.at(-1);
+                                            if (justSelected?.isDefault) {
+                                                field.onChange([defaultOption]);
+                                                return;
+                                            }
 
-                            <CustomTextField
-                                select
-                                fullWidth
-                                label="Report By Date Of
-"
-                                id='select-multiple-default'
-                                SelectProps={{ MenuProps, value: personName, onChange: e => handleChange(e) }}
-                                sx={{ mb: 6 }}
-                            >
-                                <MenuItem value="choose">
-                                    Choose...
-                                </MenuItem>
-                                {names.map(name => (
-                                    <MenuItem key={name} value={name}>
-                                        {name}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
+                                            const filtered = newValue.filter(opt => !opt?.isDefault);
+                                            field.onChange(filtered);
+                                        };
 
 
-                            <DatePicker
-                                selectsRange
-                                fullWidth
-                                monthsShown={2}
-                                endDate={endDateRange}
-                                selected={startDateRange}
-                                startDate={startDateRange}
-                                shouldCloseOnSelect={false}
-                                id='date-range-picker-months'
-                                onChange={handleOnChangeRange}
-                                customInput={<CustomInput label='Date Range' end={endDateRange} start={startDateRange} />}
-                            />
-                            <FormGroup sx={{ mt: 3 }}>
-                                <FormControlLabel
-                                    label='Include Customer PO'
-                                    control={
-                                        <Checkbox
-                                            name='Include Customer PO'
-                                            sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
-                                        />
-                                    }
-                                    labelPlacement="end" // Ensures the checkbox is on the left
-                                    sx={{ display: 'flex', alignItems: 'left' }} // Ensur
+                                        const value = field.value || [];
+
+                                        return (
+                                            <CustomAutocomplete
+                                                multiple
+                                                options={updatedLocationGroupsData}
+                                                filterSelectedOptions={false}
+                                                sx={{ width: '100%', mb: 6 }}
+                                                getOptionLabel={(option) => option?.LocationGroupName || option.label || ''}
+                                                value={value}
+                                                onChange={handleChange}
+                                                isOptionEqualToValue={(option, value) => option.LocationGroupID === value.LocationGroupID}
+                                                renderInput={(params) => (
+                                                    <CustomTextField
+                                                        {...params}
+                                                        label="Distributors"
+                                                        error={!!errors.distributors}
+                                                        helperText={errors.distributors?.message}
+                                                    />
+                                                )}
+                                                renderTags={(value, getTagProps) =>
+                                                    value.map((option, index) => {
+                                                        const isDefault = option?.isDefault;
+
+                                                        return (
+                                                            <Chip
+                                                                label={option.LocationGroupName}
+                                                                {...getTagProps({ index })}
+                                                                onDelete={isDefault ? undefined : getTagProps({ index }).onDelete}
+                                                                sx={{
+                                                                    backgroundColor: '#fdb615',
+                                                                    color: 'white',
+                                                                    fontWeight: 'bold',
+                                                                    '& .MuiChip-deleteIcon': {
+                                                                        display: isDefault ? 'none' : 'inline',
+                                                                    },
+                                                                }}
+                                                            />
+                                                        );
+                                                    })
+                                                }
+                                            />
+
+                                        );
+                                    }}
                                 />
-                            </FormGroup>
+                                <Controller
+                                    name="salesPerson"
+                                    control={control}
+                                    render={({ field }) => {
 
-                            <Button variant="contained" color="primary" sx={{ mt: 3 }}>Run Report</Button>
-                        </Box>
+                                        const handleChange = (_, newValue = []) => {
+                                            const defaultOption = dynamicSalesPersonOptions.find(opt => opt.isDefault);
+
+                                            if (newValue.length === 0) {
+                                                field.onChange([defaultOption]);
+                                                return;
+                                            }
+
+                                            const justSelected = newValue.at(-1);
+                                            if (justSelected?.isDefault) {
+                                                field.onChange([defaultOption]);
+                                                return;
+                                            }
+
+                                            const filtered = newValue.filter(opt => !opt?.isDefault);
+                                            field.onChange(filtered);
+                                        };
+
+                                        const value = field.value || [];
+
+                                        return (
+                                            <CustomAutocomplete
+                                                multiple
+                                                options={dynamicSalesPersonOptions}
+                                                filterSelectedOptions={false}
+                                                sx={{ width: '100%', mb: 6 }}
+                                                getOptionLabel={(option) => option?.name || option.label || ''}
+                                                value={value}
+                                                noOptionsText={
+                                                    dynamicSalesPersonOptions.length === 0 ? "No results found" : "Loading..."
+                                                }
+                                                onChange={handleChange}
+                                                isOptionEqualToValue={(option, value) => parseInt(option.id) === parseInt(value.id)}
+                                                renderInput={(params) => (
+                                                    <CustomTextField
+                                                        {...params}
+                                                        label="Salesperson"
+                                                        error={!!errors.salesPerson}
+                                                        helperText={errors.salesPerson?.message}
+                                                    />
+                                                )}
+                                                renderTags={(value, getTagProps) =>
+                                                    value.map((option, index) => {
+                                                        const isDefault = option?.isDefault;
+
+                                                        return (
+                                                            <Chip
+                                                                label={option.name}
+                                                                {...getTagProps({ index })}
+                                                                onDelete={isDefault ? undefined : getTagProps({ index }).onDelete}
+                                                                sx={{
+                                                                    backgroundColor: '#fdb615',
+                                                                    color: 'white',
+                                                                    fontWeight: 'bold',
+                                                                    '& .MuiChip-deleteIcon': {
+                                                                        display: isDefault ? 'none' : 'inline',
+                                                                    },
+                                                                }}
+                                                            />
+                                                        );
+                                                    })
+                                                }
+                                            />
+                                        );
+                                    }}
+                                />
+
+                                <Controller
+                                    name="facilities"
+                                    control={control}
+                                    render={({ field }) => {
+
+                                        const handleChange = (_, newValue = []) => {
+                                            const defaultOption = updatedFacilitiesData.find(opt => opt.isDefault);
+
+                                            if (newValue.length === 0) {
+                                                field.onChange([defaultOption]);
+                                                return;
+                                            }
+
+                                            const justSelected = newValue.at(-1);
+                                            if (justSelected?.isDefault) {
+                                                field.onChange([defaultOption]);
+                                                return;
+                                            }
+
+                                            const filtered = newValue.filter(opt => !opt?.isDefault);
+                                            field.onChange(filtered);
+                                        };
+
+                                        const value = field.value || [];
+
+                                        return (
+                                            <CustomAutocomplete
+                                                multiple
+                                                options={updatedFacilitiesData}
+                                                filterSelectedOptions={false}
+                                                sx={{ width: '100%', mb: 6 }}
+                                                getOptionLabel={(option) => option?.name || option.label || ''}
+                                                value={value}
+                                                onChange={handleChange}
+                                                isOptionEqualToValue={(option, value) => option.id === value.id}
+                                                renderInput={(params) => (
+                                                    <CustomTextField
+                                                        {...params}
+                                                        label="Facility"
+                                                        error={!!errors.facilities}
+                                                        helperText={errors.facilities?.message}
+                                                    />
+                                                )}
+                                                renderTags={(value, getTagProps) =>
+                                                    value.map((option, index) => {
+                                                        const isDefault = option?.isDefault;
+
+                                                        return (
+                                                            <Chip
+                                                                label={option.name}
+                                                                {...getTagProps({ index })}
+                                                                onDelete={isDefault ? undefined : getTagProps({ index }).onDelete}
+                                                                sx={{
+                                                                    backgroundColor: '#fdb615',
+                                                                    color: 'white',
+                                                                    fontWeight: 'bold',
+                                                                    '& .MuiChip-deleteIcon': {
+                                                                        display: isDefault ? 'none' : 'inline',
+                                                                    },
+                                                                }}
+                                                            />
+                                                        );
+                                                    })
+                                                }
+                                            />
+
+                                        );
+                                    }}
+                                />
+
+
+
+                                <Controller
+                                    name="physicians"
+                                    control={control}
+                                    render={({ field }) => {
+                                        const defaultOption = updatedPhysiciansData.find(opt => opt.isDefault);
+
+                                        const handleChange = (_, newValue = []) => {
+                                            const justSelected = newValue.at(-1);
+
+                                            if (justSelected?.isDefault) {
+                                                field.onChange([defaultOption]);
+                                                return;
+                                            }
+
+                                            const filtered = newValue.filter(opt => !opt?.isDefault);
+                                            field.onChange(filtered);
+                                        };
+
+                                        const value = field.value || [];
+
+                                        return (
+                                            <CustomAutocomplete
+                                                multiple
+                                                options={updatedPhysiciansData}
+                                                filterSelectedOptions={false}
+                                                sx={{ width: '100%', mb: 6 }}
+                                                getOptionLabel={(option) => option?.full_name || option.label || ''}
+                                                value={value}
+                                                onChange={handleChange}
+                                                isOptionEqualToValue={(option, value) => option.npi === value.npi}
+                                                renderInput={(params) => (
+                                                    <CustomTextField
+                                                        {...params}
+                                                        label="Physician"
+                                                        error={!!errors.physicians}
+                                                        helperText={errors.physicians?.message}
+                                                    />
+                                                )}
+                                                renderTags={(value, getTagProps) =>
+                                                    value.map((option, index) => {
+                                                        const isDefault = option?.isDefault;
+
+                                                        return (
+                                                            <Chip
+                                                                label={option.full_name}
+                                                                {...getTagProps({ index })}
+                                                                onDelete={isDefault ? undefined : getTagProps({ index }).onDelete}
+                                                                sx={{
+                                                                    backgroundColor: '#fdb615',
+                                                                    color: 'white',
+                                                                    fontWeight: 'bold',
+                                                                    '& .MuiChip-deleteIcon': {
+                                                                        display: isDefault ? 'none' : 'inline',
+                                                                    },
+                                                                }}
+                                                            />
+                                                        );
+                                                    })
+                                                }
+                                            />
+
+                                        );
+                                    }}
+                                />
+
+                                <Controller
+                                    name="reportByDate"
+                                    control={control}
+                                    render={({ field }) => {
+                                        const handleChange = event => {
+                                            field.onChange(event.target.value)
+                                        }
+
+                                        const value = field.value || ''
+
+                                        return (
+                                            <CustomTextField
+                                                select
+                                                fullWidth
+                                                label="Report By Date Of"
+                                                id="select-report-by-date"
+                                                value={value}
+                                                onChange={handleChange}
+                                                error={!!errors.reportByDate}
+                                                helperText={errors.reportByDate?.message}
+                                                sx={{ mb: 6 }}
+                                            >
+                                                {names.map(option => (
+                                                    <MenuItem key={option.value} value={option.value}>
+                                                        {option.label}
+                                                    </MenuItem>
+                                                ))}
+                                            </CustomTextField>
+                                        )
+                                    }}
+                                />
+
+
+                                <Typography variant='div' sx={{ pb: 2, fontSize: 18 }}>Date Range</Typography>
+                                <DateRangePicker
+                                    format="MM-dd-yyyy"
+                                    character=" – "
+                                    value={[startDateRange, endDateRange]}
+                                    onChange={(range) => {
+                                        if (Array.isArray(range)) {
+                                            setStartDateRange(range[0] || null);
+                                            setEndDateRange(range[1] || null);
+                                        }
+                                    }}
+                                    showHeader={false}
+                                    ranges={predefinedRanges}
+                                />
+
+
+                                <FormGroup sx={{ mt: 3 }}>
+                                    <Controller
+                                        name="includeCustomPo"
+                                        control={control}
+                                        defaultValue={false}
+                                        render={({ field }) => (
+                                            <FormControlLabel
+                                                label="Include Customer PO"
+                                                control={
+                                                    <Checkbox
+                                                        {...field}
+                                                        checked={field.value}
+                                                        sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
+                                                    />
+                                                }
+                                            />
+                                        )}
+                                    />
+                                </FormGroup>
+
+                                <Button variant="contained" color="primary" type="submit" sx={{ mt: 3 }}>Run Report</Button>
+                            </Box>
+                        </form>
                     </Card>
                 </Grid>
             </Grid>

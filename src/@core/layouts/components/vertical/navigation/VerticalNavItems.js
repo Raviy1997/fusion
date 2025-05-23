@@ -52,7 +52,8 @@ const menuPath = {
   ],
   "Sales": [
     { name: "Commission Summary", path: "/report/sales/salesCommissionSummary/" },
-    { name: "Order Summary", path: "/report/sales/salesOrderSummary/" }
+    { name: "Order Summary", path: "/report/sales/salesOrderSummary/" },
+    { name: "Itemized Sales", path: "/report/sales/itemizedSales/" }
   ],
   "Inventory": [
     { name: "Available For Sale", path: "/report/inventory/availableForSale/" }
@@ -363,7 +364,7 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
                 backgroundColor: 'rgba(30, 30, 30, 0.08)',
               },
             }}>
-              <IconButton>
+              <IconButton sx={{ color: "text.secondary" }}>
                 <Icon icon='mdi:lifebuoy'></Icon>
               </IconButton>
 

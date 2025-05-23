@@ -38,6 +38,7 @@ import RoyaltyReports from './components/RoyaltyReports'
 import FeatureProducts from './components/FeatureProducts'
 import LMRFeedback from './components/LMRFeedback'
 import { useAuth } from 'src/hooks/authentication/useAuth'
+import CapCodes from './components/CapCodes'
 
 
 
@@ -87,6 +88,7 @@ const SettingPage = () => {
 
   const menuItems = [
     { id: 'announcement', label: 'Announcement', icon: 'mdi:volume-high' },
+    { id: 'capCodes', label: 'CAP Codes', icon: 'mdi:school' },
     { id: 'featuredProducts', label: 'Featured Products', icon: 'mdi:view-grid-outline' },
     { id: 'forms', label: 'Forms', icon: 'mdi:cloud-arrow-up-outline' },
     { id: 'fusionAddress', label: 'Fusion Address', icon: 'mdi:navigation-outline' },
@@ -124,6 +126,7 @@ const SettingPage = () => {
 
   const tabContentMap = {
     announcement: (<Announcement />),
+    capCodes: (<CapCodes />),
     featuredProducts: (<FeatureProducts />),
     fusionAddress: (<FusionAddress />),
     lmrFeedback: (<LMRFeedback />),

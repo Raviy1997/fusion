@@ -55,9 +55,12 @@ const submittedOrders = () => {
     }, [inventory.loading]);
 
 
-    const submittedOrders = inventory?.submittedOrders?.orders || []
+    // const submittedOrders = inventory?.submittedOrders?.data?.orders || []
+    const submittedOrders = [...(inventory?.submittedOrders?.data?.orders || [])].sort(
+        (a, b) => Number(b.toNum) - Number(a.toNum)
+    )
+    const shipTrackingData = inventory?.trackingData?.data || null
 
-    console.log(submittedOrders, 'submittedOrders')
     const [startDate, setStartDate] = useState(startOfMonth(new Date()));
     const [endDate, setEndDate] = useState(endOfMonth(new Date()));
     const [startDateRange, setStartDateRange] = useState(startOfMonth(new Date()));
@@ -175,7 +178,7 @@ const submittedOrders = () => {
                         <Icon icon='mdi:chevron-down' width={20} height={20} />
                     </Button>
                     <Menu id='simple-menu' anchorEl={anchorEl} onClose={handleClose} open={Boolean(anchorEl)}>
-                        <MenuItem onClick={handleOpenViewDetailsModal}>
+                        <MenuItem onClick={() => handleOpenViewDetailsModal(params.row.toNum, params.row.status)}>
                             <ListItemIcon>
                                 <Icon icon='mdi:truck-outline' fontSize={20} />
                             </ListItemIcon>
@@ -196,15 +199,22 @@ const submittedOrders = () => {
     const [searchText, setSearchText] = useState('')
     const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
-
+    const [selectedToNumStatus, setSelectedToNumStatus] = useState(null)
 
     const [openViewDetailsModal, setOpenViewDetailsModal] = useState(false)
 
-    const handleOpenViewDetailsModal = () => {
-        setOpenViewDetailsModal(true)
-        setAnchorEl(null)
+    const handleOpenViewDetailsModal = async (toNum, status) => {
+        setSelectedToNumStatus(status)
+        const res = await inventory.fetchOrderShipTracking(toNum)
+        if (res.messageCode === 200) {
+            setOpenViewDetailsModal(true)
+            setAnchorEl(null)
+        }
     }
-    const handleCloseViewDetailsModal = () => setOpenViewDetailsModal(false)
+    const handleCloseViewDetailsModal = () => {
+        setSelectedToNumStatus(null)
+        setOpenViewDetailsModal(false)
+    }
 
     const handleSearch = (value) => {
         setSearchText(value);
@@ -239,7 +249,7 @@ const submittedOrders = () => {
                         <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#fdb615', }}>
                             Submitted Orders
                         </Typography>
-                        <Box>
+                        <Box className='dateRange'>
                             <DateRangePicker
                                 format="MM/dd/yyyy"
                                 character=" – "
@@ -248,6 +258,7 @@ const submittedOrders = () => {
                                     setStartDateRange(range[0])
                                     setEndDateRange(range[1])
                                 }}
+                                showHeader={false}
                             />
                         </Box>
                     </Box>
@@ -295,7 +306,7 @@ const submittedOrders = () => {
             </Card>
 
 
-            <ViewDetailsModal open={openViewDetailsModal} handleClose={handleCloseViewDetailsModal} />
+            <ViewDetailsModal open={openViewDetailsModal} handleClose={handleCloseViewDetailsModal} shipTrackingData={shipTrackingData} selectedToNum={selectedToNumStatus} statusLabels={statusLabels} />
 
 
         </div>

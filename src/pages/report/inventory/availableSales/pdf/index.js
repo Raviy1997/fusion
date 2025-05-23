@@ -1,4 +1,4 @@
-import React, { forwardRef,  useState } from 'react'
+import React, { forwardRef, useRef, useState } from 'react'
 import { format } from 'date-fns';
 import { styled } from '@mui/material/styles'
 import { Icon } from '@iconify/react'
@@ -16,7 +16,9 @@ import {
     FormControlLabel,
     IconButton, Menu, MenuItem, Typography
 } from '@mui/material'
-const PdfContent = forwardRef(({ orderPreview, fusionAddress }, ref) => {
+
+
+const AvailableForsalePdfContent = (({ responseData, isFirstPage }) => {
 
     const border = {
         border: '1px solid #ddd',
@@ -28,24 +30,24 @@ const PdfContent = forwardRef(({ orderPreview, fusionAddress }, ref) => {
         fontWeight: 600,
         fontSize: 22,
         textAlign: 'center',
-        marginBottom:10
+        marginBottom: 10
     };
- 
-       const headingH4 = {
+
+    const headingH4 = {
         fontWeight: 600,
         fontSize: 18,
         textAlign: 'center',
-        marginBottom:10
+        marginBottom: 10
     };
 
-       const headingH5 = {
+    const headingH5 = {
         fontWeight: 600,
         fontSize: 16,
         textAlign: 'center',
-        marginBottom:10
+        marginBottom: 10
     };
     const tableContent = {
-        width: '90%', borderCollapse: 'collapse', margin: ' 30px auto 30px', border: '1px solid #ddd',textAlign:'left'
+        width: '90%', borderCollapse: 'collapse', margin: ' 30px auto 30px', border: '1px solid #ddd', textAlign: 'left'
     };
     const tableHeader = {
         width: '85%',
@@ -69,83 +71,96 @@ const PdfContent = forwardRef(({ orderPreview, fusionAddress }, ref) => {
     };
 
 
-   const Icons =  {color:'inherit',marginLeft:'30px'}
+    const Icons = { color: 'inherit', marginLeft: '30px' }
 
     const socialIcons = {
-        width: '90%', borderCollapse: 'collapse', margin: ' 30px auto 0px',textAlign:'right'
+        width: '90%', borderCollapse: 'collapse', margin: ' 30px auto 0px', textAlign: 'right'
     };
-    const orderPreviewSoData = orderPreview?.so || '';
+
+    const products = responseData?.products || []
 
     return (
-        <div ref={ref}>
-            <table style={table} >
+        // <div>
+        //     <table style={table} >
+        //         <tbody>
+        //             <tr>
+        //                 <td>
+        //                     <table style={tableHeader} className="tableHeader">
+        //                         <tbody>
+        //                             <tr>
+        //                                 <td>
+        //                                     <h1 style={heading}>Fusion Orthopedics</h1>
+        //                                     <h4 style={headingH4}>Available For Sale</h4>
+        //                                     <h5 style={headingH5}>Fusion Inventory</h5>
+        //                                 </td>
+        //                             </tr>
+        //                         </tbody>
+        //                     </table>
+        //                     <table style={tableContent} className="tableContent">
+        //                         <tbody>
+        //                             <tr>
+        //                                 <th style={border}>PART #</th>
+        //                                 <th style={border}>DESCRIPTION</th>
+        //                                 <th style={border}>QUANTITY</th>
+        //                             </tr>
+        //                             {products?.map((item, index) => (
+        //                                 <tr key={index}>
+        //                                     <td style={border}><p>{item?.part_number}</p></td>
+        //                                     <td style={border}><p>{item?.description}</p></td>
+        //                                     <td style={border}><p>{item?.qty}</p></td>
+        //                                 </tr>
+        //                             ))}
+        //                         </tbody>
+        //                     </table>
+        //                 </td>
+        //             </tr>
+        //         </tbody>
+        //     </table>
+
+        // </div >
+        <div>
+            <table style={table}>
                 <tbody>
                     <tr>
                         <td>
-                                               
-                            <table style={tableHeader} className="tableHeader">
-                                <tbody> 
-                                    <tr>
-                                        <td >
-                                            <h1 style={heading}>Fusion Orthopedics</h1>
-                                           <h4 style={headingH4}>Available For Sale</h4>
-                                           <h5 style={headingH5}>Fusion Inventory</h5>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                            {isFirstPage && (
+                                <table style={tableHeader} className="tableHeader">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <h1 style={heading}>Fusion Orthopedics</h1>
+                                                <h4 style={headingH4}>Available For Sale</h4>
+                                                <h5 style={headingH5}>Fusion Inventory</h5>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            )}
+
                             <table style={tableContent} className="tableContent">
                                 <tbody>
-                                     <tr>
-                                        <th style={border}>PART #</th>
-                                        <th style={border}>DESCRIPTION</th>
-                                        <th style={border}>QUANTITY</th>
-                                    </tr>
+                                    {isFirstPage && (
                                         <tr>
-                                            <td style={border}><p>FX-HD-7096</p></td>
-                                            <td style={border}><p>HD 7.0mm x 120mm Short Thread	</p></td>
-                                            <td style={border}><p>3</p></td>
+                                            <th style={border}>PART #</th>
+                                            <th style={border}>DESCRIPTION</th>
+                                            <th style={border}>QUANTITY</th>
                                         </tr>
-                                         <tr>
-                                            <td style={border}><p>FX-HD-7096</p></td>
-                                            <td style={border}><p>HD 7.0mm x 120mm Short Thread	</p></td>
-                                            <td style={border}><p>3</p></td>
+                                    )}
+                                    {products.map((item, index) => (
+                                        <tr key={index}>
+                                            <td style={border}><p>{item?.part_number}</p></td>
+                                            <td style={border}><p>{item?.description}</p></td>
+                                            <td style={border}><p>{item?.qty}</p></td>
                                         </tr>
-                                         <tr>
-                                            <td style={border}><p>FX-HD-7096</p></td>
-                                            <td style={border}><p>HD 7.0mm x 120mm Short Thread	</p></td>
-                                            <td style={border}><p>3</p></td>
-                                        </tr>
-                                         <tr>
-                                            <td style={border}><p>FX-HD-7096</p></td>
-                                            <td style={border}><p>HD 7.0mm x 120mm Short Thread	</p></td>
-                                            <td style={border}><p>3</p></td>
-                                        </tr>
-                                         <tr>
-                                            <td style={border}><p>FX-HD-7096</p></td>
-                                            <td style={border}><p>HD 7.0mm x 120mm Short Thread	</p></td>
-                                            <td style={border}><p>3</p></td>
-                                            
-                                        </tr>
-                                         <tr>
-                                            <td style={border}><p>FX-HD-7096</p></td>
-                                            <td style={border}><p>HD 7.0mm x 120mm Short Thread	</p></td>
-                                            <td style={border}><p>3</p></td>
-                                        </tr>
-                                         <tr>
-                                            <td style={border}><p>FX-HD-7096</p></td>
-                                            <td style={border}><p>HD 7.0mm x 120mm Short Thread	</p></td>
-                                            <td style={border}><p>3</p></td>
-                                        </tr>
+                                    ))}
                                 </tbody>
                             </table>
                         </td>
                     </tr>
                 </tbody>
             </table>
-            
-        </div >
+        </div>
     )
 })
 
-export default PdfContent
+export default AvailableForsalePdfContent

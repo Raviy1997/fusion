@@ -759,7 +759,7 @@ const submittedOrders = () => {
                         <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#fdb615', }}>
                             Submitted Orders
                         </Typography>
-                        <Box>
+                        <Box className='dateRange'>
                             <DateRangePicker
                                 format="MM/dd/yyyy"
                                 character=" – "
@@ -768,6 +768,7 @@ const submittedOrders = () => {
                                     setStartDateRange(range[0])
                                     setEndDateRange(range[1])
                                 }}
+                                showHeader={false}
                             />
 
                         </Box>

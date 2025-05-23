@@ -1,0 +1,588 @@
+import React, { forwardRef, useEffect, useRef, useState } from 'react'
+import { format } from 'date-fns';
+import { styled } from '@mui/material/styles'
+import { Icon } from '@iconify/react'
+import {
+    Box, Button, Card, CardContent,
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    DialogActions,
+    ListItemIcon,
+    TextField,
+    ListItemText,
+    FormControl,
+    FormLabel,
+    FormControlLabel,
+    IconButton, Menu, MenuItem, Typography
+} from '@mui/material'
+import CustomTextField from 'src/@core/components/mui/text-field';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
+import Spinner from 'src/@core/components/spinner';
+import RoyaltyReportPdfContent from './pdf';
+
+const CustomCloseButton = styled(IconButton)(({ theme }) => ({
+    top: 0,
+    right: 0,
+    color: 'grey.500',
+    position: 'absolute',
+    boxShadow: theme.shadows[2],
+    transform: 'translate(10px, -10px)',
+    borderRadius: theme.shape.borderRadius,
+    backgroundColor: '#FFF',
+    transition: 'transform 0.25s ease-in-out, box-shadow 0.25s ease-in-out',
+    '&:hover': {
+        transform: 'translate(7px, -5px)',
+        backgroundColor: '#FFF'
+    }
+}))
+
+
+
+const miscRoyaltyReport = () => {
+    const pdfRef = useRef();
+    const [pdfLoading, setPdfLoading] = useState(false)
+    const [responseData, setResponseData] = useState(null)
+
+    const [formData, setFormData] = useState({
+        to: '',
+        cc: '',
+        subject: '',
+        messageBody: '',
+    });
+
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData((prevData) => ({
+            ...prevData,
+            [name]: value,
+        }));
+    };
+
+
+    useEffect(() => {
+        if (!responseData) {
+            const jsondata = localStorage.getItem('filteredMiscRoyaltyReport');
+
+            if (jsondata) {
+                try {
+                    const parsedData = JSON.parse(jsondata);
+                    setResponseData(parsedData);
+                } catch (err) {
+                    console.error('Invalid JSON in localStorage:', err);
+                }
+            }
+        }
+    }, [responseData]);
+
+    console.log('responseData', responseData)
+    const border = {
+        border: '1px solid #ddd',
+        padding: '15px 10px',
+        minWidth: 75
+    };
+    const th = {
+        padding: '15px 10px', fontSize: '12px',
+        minWidth: 75
+    };
+
+    const headerbg = {
+        background: '#000',
+        color: '#fff'
+
+    };
+
+    const verticalAlign = {
+        verticalAlign: 'baseline'
+
+    };
+
+    const textOrg = {
+        color: ' #fcb63a'
+    };
+
+    const heading = {
+        fontWeight: 500,
+        fontSize: 22,
+        textAlign: 'center'
+    };
+
+    const headingH4 = {
+        fontWeight: 500,
+        fontSize: 18,
+        textAlign: 'center',
+        marginBottom: 10
+    };
+
+    const headingH5 = {
+        fontWeight: 500,
+        fontSize: 16,
+        textAlign: 'center',
+        marginBottom: 10
+    };
+
+
+    const tableContent = {
+        width: '100%', borderCollapse: 'collapse', margin: '0px auto 30px', border: '1px  solid #ddd', textAlign: 'left', fontSize: 12
+    };
+
+    const tableContentSec = {
+        width: '95%', margin: '0px auto 30px',
+    };
+    const tableHeader = {
+        width: '85%',
+        margin: ' 10px auto 30px', paddingBottom: 4
+
+    }
+
+    const p = {
+        fontSize: '12px',
+        fontWeight: 400,
+        margin: 0
+    };
+    const table = {
+        width: '100%',
+        maxWidth: '85%',
+        margin: 'auto',
+    };
+
+    const mainSection = {
+        width: '100%', borderCollapse: 'collapse',
+    };
+
+    const Icons = { color: 'inherit', marginLeft: '20px' }
+
+    const socialIcons = {
+        width: '95%', borderCollapse: 'collapse', margin: ' 30px auto 0px', textAlign: 'right'
+    };
+
+
+    const reports = responseData?.reports || [];
+    const isDisabled = reports.length === 0;
+
+
+    const rows = responseData?.reports?.map(report => {
+        const quantities = report.products.map(product => product.qty);
+        const prices = report.products.map(product => `$${product.unit_price}`);
+        const salesItems = report.products.map(product => product.description);
+
+        return {
+            soNumber: report.so_num,
+            doctor: report.doctor,
+            customer: report.customer,
+            customerPo: report.customerPo,
+            salesPerson: report.salesman,
+            salesItems,
+            trayNumber: report.tray_number || "-",
+            dateCompleted: report.applied_date,
+            status: "",
+            quantities,
+            prices,
+            totalPrice: `$${report.subtotal.toFixed(2)}`,
+        };
+    });
+
+    const grandTotal = `$${responseData?.grand_total_subtotal}`;
+
+    const handlePdfExport = async (e) => {
+
+        setPdfLoading(true);
+        try {
+            const input = pdfRef.current;
+            if (!input) return;
+
+            const canvas = await html2canvas(input, { scale: 2 });
+            const imgData = canvas.toDataURL("image/png");
+
+            const pdf = new jsPDF("p", "mm", "a4");
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pdfHeight = pdf.internal.pageSize.getHeight();
+
+            const imgProps = pdf.getImageProperties(imgData);
+            const imgHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+            let heightLeft = imgHeight;
+            let position = 0;
+
+            pdf.addImage(imgData, "PNG", 0, position, pdfWidth, imgHeight);
+            heightLeft -= pdfHeight;
+
+            while (heightLeft > 0) {
+                position -= pdfHeight;
+                pdf.addPage();
+                pdf.addImage(imgData, "PNG", 0, position, pdfWidth, imgHeight);
+                heightLeft -= pdfHeight;
+            }
+
+            const pdfBlob = pdf.output("blob");
+            const blobUrl = URL.createObjectURL(pdfBlob);
+            window.open(blobUrl, "_blank");
+
+        } catch (error) {
+            console.error("Error generating PDF:", error);
+        } finally {
+            setPdfLoading(false);
+        }
+
+
+    };
+
+    const handleExport = (e) => {
+        e.preventDefault();
+
+        const reports = responseData?.reports || [];
+        const csvRows = [];
+
+        const showDist = responseData?.total_dist_status === 'Yes' && responseData?.my_role !== 'Sales Rep';
+        const showRep = responseData?.total_rep_status === 'Yes';
+
+        const csvSafe = (text) => {
+            if (text == null) return '';
+            const str = text.toString();
+            if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+                return `"${str.replace(/"/g, '""')}"`;
+            }
+            return str;
+        };
+
+        const headerRow = [
+            'SO #',
+            'Doctor',
+            'Customer',
+            'Customer PO',
+            'Sales',
+            'Tray Number',
+            'Date Completed',
+            'Quantity',
+            'Total Price',
+        ];
+
+        if (showDist) headerRow.push('Dist % 1');
+        if (showRep) headerRow.push('Rep % 1');
+
+        csvRows.push(headerRow);
+
+        csvRows.push([]);
+
+        reports.forEach(report => {
+            const {
+                so_num,
+                doctor,
+                customer,
+                customerPo,
+                salesman,
+                tray_number,
+                dateCompleted,
+                products = [],
+                subtotal,
+                dist,
+                rep,
+            } = report;
+
+            const row = [
+                csvSafe(so_num),
+                csvSafe(doctor),
+                csvSafe(customer),
+                csvSafe(customerPo),
+                csvSafe(salesman),
+                csvSafe(tray_number),
+                csvSafe(dateCompleted),
+                'FulFilled',
+                `$${parseFloat(subtotal || 0).toFixed(2)}`
+            ];
+
+            if (showDist) row.push(`$${parseFloat(dist || 0).toFixed(2)}`);
+            if (showRep) row.push(`$${parseFloat(rep || 0).toFixed(2)}`);
+
+            csvRows.push(row);
+            csvRows.push([]);
+
+            products.forEach(product => {
+                const productRow = [
+                    '', '', '', '',
+                    csvSafe(product.description),
+                    '', '',
+                    `${product.qty} - ea`,
+                    csvSafe(`$${parseFloat(product.unit_price || 0).toFixed(2)}`)
+                ];
+
+                if (showDist) productRow.push('');
+                if (showRep) productRow.push(csvSafe(`$${parseFloat(product.item_rep_price || 0).toFixed(2)}`));
+
+                csvRows.push(productRow);
+                csvRows.push([]);
+            });
+        });
+
+        const csvContent = csvRows.map(row => row.join(',')).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', 'SalesCommissionReport.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
+
+    const [openEmailModal, setOpenEmailModal] = useState(false)
+    const handleClickOpenEmailModal = async () => {
+        setOpenEmailModal(true)
+
+    }
+    const handleClickCloseEmailModal = () => {
+        setOpenEmailModal(false)
+
+    }
+
+
+    const handleSend = async (e) => {
+        e.preventDefault();
+
+        const {
+            to,
+            cc,
+            subject,
+        } = formData;
+
+        console.log('formData', formData)
+    };
+
+    return (
+        <>
+            {pdfLoading && <Spinner />}
+            <div className='cusPdfBlock' >
+                <Card style={table}>
+                    <table style={socialIcons} className="socialIcons pdf">
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <a
+                                        style={{ ...Icons, pointerEvents: isDisabled ? 'none' : 'auto', opacity: isDisabled ? 0.5 : 1 }}
+                                        className="Icons"
+                                        href="#"
+                                        onClick={isDisabled ? undefined : handlePdfExport}
+                                    >
+                                        <Icon icon="mdi:printer-outline" width={20} height={20} />
+                                    </a>
+
+                                    <a
+                                        style={{ ...Icons, pointerEvents: isDisabled ? 'none' : 'auto', opacity: isDisabled ? 0.5 : 1 }}
+                                        className="Icons"
+                                        href="#"
+                                        onClick={isDisabled ? undefined : handlePdfExport}
+                                    >
+                                        <Icon icon="mdi:file-pdf-box" width={20} height={20} />
+                                    </a>
+
+                                    <a
+                                        style={{ ...Icons, pointerEvents: isDisabled ? 'none' : 'auto', opacity: isDisabled ? 0.5 : 1 }}
+                                        className="Icons"
+                                        href="#"
+                                        onClick={isDisabled ? undefined : handleExport}
+                                    >
+                                        <Icon icon="mdi:file-excel" width={20} height={20} />
+                                    </a>
+
+                                    <a
+                                        style={{ ...Icons, pointerEvents: isDisabled ? 'none' : 'auto', opacity: isDisabled ? 0.5 : 1 }}
+                                        className="Icons"
+                                        href="#"
+                                        onClick={isDisabled ? undefined : handleClickOpenEmailModal}
+                                    >
+                                        <Icon icon="mdi:email" width={20} height={20} />
+                                    </a>
+
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <table style={tableHeader} className="tableHeader">
+                        <tbody>
+                            <tr>
+                                <td >
+                                    <h1 style={heading}>Fusion Orthopedics</h1>
+                                    <h4 style={headingH4}>Sales Commission Summary</h4>
+                                    <h5 style={headingH5}>{responseData?.daterange}</h5>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+
+
+                    <div style={tableContentSec} className="tableContentSec">
+                        {rows?.length > 0 ? (
+
+                            <table style={tableContent} className="tableContent">
+                                <thead style={headerbg}>
+                                    <tr>
+                                        <th style={th}>SO#</th>
+                                        <th style={th}>DOCTOR</th>
+                                        <th style={th}>CUSTOMER</th>
+                                        <th style={th}>CUSTOMER PO</th>
+                                        <th style={th}>SALES</th>
+                                        <th style={th}>TRAY NUMBER</th>
+                                        {responseData?.date_applied_to === 'dateCompleted'
+                                            ? <th style={th}>DATE COMPLETED</th>
+                                            : responseData?.date_applied_to === 'dateCreated'
+                                                ? <th style={th}>Date Created</th>
+                                                : <th style={th}>Date of Surgery</th>
+                                        }
+
+                                        {/* <th style={th}>DATE COMPLETED</th> */}
+                                        <th style={th}>QUANTITY</th>
+                                        <th style={th}>TOTAL PRICE</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {rows?.map((row, idx) => (
+                                        <tr key={idx}>
+                                            <td style={border}><p style={textOrg}>{row.soNumber}</p></td>
+                                            <td style={border}><p style={textOrg}>{row.doctor}</p></td>
+                                            <td style={border}><p style={textOrg}>{row.customer}</p></td>
+                                            <td style={border}><p style={textOrg}>{row.customerPo}</p></td>
+
+                                            <td style={{ ...border, ...verticalAlign }}>
+                                                <p style={textOrg}>{row.salesPerson}</p>
+                                                {row.salesItems.map((item, i) => (
+                                                    <p key={i}>{item}</p>
+                                                ))}
+                                            </td>
+                                            {console.log(row, "row.applied_date")}
+
+                                            <td style={border}><p style={textOrg}>{row.trayNumber}</p></td>
+                                            <td style={border}><p style={textOrg}>{row.dateCompleted}</p></td>
+
+                                            <td style={{ ...border, ...verticalAlign }}>
+                                                <p style={textOrg}>{row.status}</p>
+                                                {row.quantities.map((qty, i) => (
+                                                    <p key={i}>{qty}</p>
+                                                ))}
+                                            </td>
+
+                                            <td style={{ ...border, ...verticalAlign }}>
+                                                <p style={textOrg}>{row.totalPrice}</p>
+                                                {row.prices.map((price, i) => (
+                                                    <p key={i}>{price}</p>
+                                                ))}
+                                            </td>
+
+                                        </tr>
+                                    ))}
+                                </tbody>
+
+                                <tfoot>
+                                    <tr>
+                                        <td colSpan={8} style={border}><p style={textOrg}><b>Grand Total:</b></p></td>
+                                        <td style={border}><p style={textOrg}><b>{grandTotal}</b></p></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        ) :
+                            (
+
+                                <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
+                                    <h4>
+                                        No order available.
+                                    </h4>
+                                </Box>
+
+                            )}
+                    </div>
+
+
+                </Card >
+
+
+                {responseData && (
+                    <Box
+                        sx={{
+                            position: 'absolute',
+                            top: '-9999px',
+                            left: '-9999px',
+                        }}
+                        ref={pdfRef}
+                    >
+                        <RoyaltyReportPdfContent responseData={responseData} />
+                    </Box>
+                )}
+
+
+                <Dialog
+                    open={openEmailModal}
+                    onClose={handleClickCloseEmailModal}
+                    aria-labelledby='customized-dialog-title'
+                    sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+                >
+                    <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#fdb615" }}>
+                        <Typography variant='h6' component='span' color="white">
+                            Email Report
+                        </Typography>
+                        <CustomCloseButton aria-label='close' onClick={handleClickCloseEmailModal}>
+                            <Icon icon='tabler:x' fontSize='1.25rem' />
+                        </CustomCloseButton>
+                    </DialogTitle>
+
+                    <DialogContent >
+                        <Typography variant='h4' component='span' >Sales Commission Summary
+                        </Typography>
+                        <form>
+                            <CustomTextField
+                                fullWidth
+                                label="To"
+                                sx={{ mb: 6, mt: 4 }}
+                                name="to"
+                                value={formData.to}
+                                onChange={handleChange}
+                            />
+                            <CustomTextField
+                                fullWidth
+                                label="CC"
+                                sx={{ mb: 6 }}
+                                name="cc"
+                                value={formData.cc}
+                                onChange={handleChange}
+                            />
+                            <CustomTextField
+                                fullWidth
+                                label="Subject"
+                                sx={{ mb: 6 }}
+                                name="subject"
+                                value={formData.subject}
+                                onChange={handleChange}
+                            />
+                            <CustomTextField
+                                fullWidth
+                                label="Message Body"
+                                multiline
+                                rows={4}
+                                sx={{ mb: 6 }}
+                                name="messageBody"
+                                value={formData.messageBody}
+                                onChange={handleChange}
+                            />
+
+                        </form>
+                    </DialogContent>
+                    <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
+                        <Button onClick={handleClickCloseEmailModal} variant='outlined'>Cancel</Button>
+                        <Button variant='contained' color='warning' onClick={handleSend}>Send</Button>
+                    </DialogActions>
+
+                </Dialog>
+            </div >
+        </>
+    )
+}
+
+miscRoyaltyReport.getLayout = page => page;
+
+miscRoyaltyReport.authGuard = false;
+miscRoyaltyReport.guestGuard = false;
+
+export default miscRoyaltyReport

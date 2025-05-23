@@ -292,7 +292,7 @@ const PricingRule = () => {
 
                         <form onSubmit={handlePricingSubmit(onSubmitUploadPricingRule)}>
                             <Grid container>
-                                <Grid item xs={6}>
+                                <Grid item sm={8} xs={12} md={6}>
                                     <Controller
                                         name="file"
                                         control={pricingControl}

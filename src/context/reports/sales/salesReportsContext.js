@@ -1,0 +1,524 @@
+// ** React Imports
+import { createContext, useState } from 'react'
+
+// ** Config
+import { apiRequest } from 'src/store/apiHelper'
+import reportConfig from 'src/configs/reports'
+import toast from 'react-hot-toast'
+
+// ** Defaults
+const defaultProvider = {
+    loading: false,
+    reportsInfo: [],
+    salesPerson: [],
+    filteredReportInfo: null,
+    orderSummaryInfo: [],
+    filteredItemizedSales: [],
+    filteredInventoryAvailableForSale: [],
+    filteredMiscRoyaltyReport: [],
+    fetchSalesCommissionSummaryReportsInformation: () => Promise.resolve(),
+    fetchSalesPerson: () => Promise.resolve(),
+    fetchFilteredSalesCommissionSummaryReportInfo: () => Promise.resolve(),
+    fetchSalesOrderSummaryReportsInformation: () => Promise.resolve(),
+    fetchFilteredSalesOrderSummaryReportInfo: () => Promise.resolve(),
+    fetchItemizedSales: () => Promise.resolve(),
+    fetchFilteredItemizedSales: () => Promise.resolve(),
+    fetchInventoryAvailableForSale: () => Promise.resolve(),
+    fetchFilteredInventoryAvailableForSale: () => Promise.resolve(),
+    fetchMiscRoyaltyReport: () => Promise.resolve(),
+    fetchFilteredMiscRoyaltyReport: () => Promise.resolve(),
+    fetchFilteredSalesOrderWithPricing: () => Promise.resolve(),
+    fetchFilteredSalesOrderWithoutPricing: () => Promise.resolve(),
+    setLoading: () => { }
+}
+
+
+const SalesReportContext = createContext(defaultProvider)
+
+const SalesReportProvider = ({ children }) => {
+    const [loading, setLoading] = useState(false)
+    const [reportsInfo, setReportsInfo] = useState([])
+    const [salesPerson, setSalesPerson] = useState([])
+    const [filteredReportInfo, setFilteredReportInfo] = useState(null)
+    const [orderSummaryInfo, setOrderSummaryInfo] = useState([])
+    const [filteredItemizedSales, setFilteredItemizedSales] = useState([])
+    const [filteredInventoryAvailableForSale, setFilterredInventoryAvailableForSale] = useState([])
+    const [filteredMiscRoyaltyReport, setFilteredMiscRoyaltyReport] = useState([])
+
+
+    const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
+
+    const fetchSalesCommissionSummaryReportsInformation = async () => {
+        setLoading(true)
+
+        try {
+            const response = await apiRequest({
+                url: reportConfig.getSaleSummaryReport,
+                method: 'GET',
+                token
+            })
+
+            setReportsInfo(response.data || [])
+            return response
+        } catch (error) {
+            console.error('Error fetching reports information:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch reports information')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const fetchSalesPerson = async (locationGroup = []) => {
+        setLoading(true)
+
+        try {
+            const formData = new URLSearchParams()
+            formData.append('location_group', JSON.stringify(locationGroup))
+
+            const response = await apiRequest({
+                url: reportConfig.getSalePerson,
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                token,
+                data: formData
+            })
+
+            setSalesPerson(response.data)
+            return response
+        } catch (error) {
+            console.error('Error fetching salesperson info:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch salesperson info')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const fetchFilteredSalesCommissionSummaryReportInfo = async ({
+        locationGroup = [],
+        salesPerson = [],
+        myFacility = [],
+        physician = [],
+        daterange = '',
+        hideLineItems = 'No'
+    }) => {
+        setLoading(true)
+        console.log(locationGroup, salesPerson, myFacility, physician, daterange, hideLineItems)
+        try {
+            const formData = new URLSearchParams()
+
+            if (locationGroup.length > 0) {
+                const locationGroupStr = locationGroup.join(';')
+                formData.append('location-group', locationGroupStr)
+            }
+
+            if (salesPerson.length > 0) {
+                const salesPersonStr = salesPerson.join(';')
+                formData.append('salesperson', salesPersonStr)
+            }
+
+            if (myFacility.length > 0) {
+                const facilityStr = myFacility.join(';')
+                formData.append('my_facility', facilityStr)
+            }
+            if (physician.length > 0) {
+                const physicianStr = physician.join(';')
+                formData.append('my_physician', physicianStr)
+            }
+
+            if (daterange) {
+                formData.append('daterange', daterange)
+            }
+
+            formData.append('hide_line_items', hideLineItems)
+
+            const response = await apiRequest({
+                url: reportConfig.getSaleSummaryReport,
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                token,
+                data: formData
+            })
+
+            setFilteredReportInfo(response.data || [])
+            return response
+        } catch (error) {
+            console.error('Error fetching filtered report info:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch filtered report info')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const fetchSalesOrderSummaryReportsInformation = async () => {
+        setLoading(true)
+
+        try {
+            const response = await apiRequest({
+                url: reportConfig.getOrderSummaryReport,
+                method: 'GET',
+                token
+            })
+
+            setOrderSummaryInfo(response.data || [])
+            return response
+        } catch (error) {
+            console.error('Error fetching reports information:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch reports information')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const fetchFilteredSalesOrderSummaryReportInfo = async ({
+        locationGroup = [],
+        salesPerson = [],
+        myFacility = [],
+        physician = [],
+        daterange = '',
+        reportByDate = '',
+        includeCustomPo = 'No'
+    }) => {
+        setLoading(true)
+        console.log(locationGroup, salesPerson, myFacility, physician, daterange, reportByDate)
+        try {
+            const formData = new URLSearchParams()
+
+            if (locationGroup.length > 0) {
+                const locationGroupStr = locationGroup.join(';')
+                formData.append('location-group', locationGroupStr)
+            }
+
+            if (salesPerson.length > 0) {
+                const salesPersonStr = salesPerson.join(';')
+                formData.append('salesperson', salesPersonStr)
+            }
+
+            if (myFacility.length > 0) {
+                const facilityStr = myFacility.join(';')
+                formData.append('my_facility', facilityStr)
+            }
+            if (physician.length > 0) {
+                const physicianStr = physician.join(';')
+                formData.append('my_physician', physicianStr)
+            }
+
+            if (daterange) {
+                formData.append('daterange', daterange)
+            }
+
+            formData.append('date-applied-to', reportByDate)
+            formData.append('custom-po', includeCustomPo)
+
+            const response = await apiRequest({
+                url: reportConfig.getOrderSummaryReport,
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                token,
+                data: formData
+            })
+
+            // setFilteredReportInfo(response.data || [])
+            return response
+        } catch (error) {
+            console.error('Error fetching filtered report info:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch filtered report info')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+
+
+    const fetchItemizedSales = async () => {
+        setLoading(true)
+
+        try {
+            const response = await apiRequest({
+                url: reportConfig.getItemizedSalesReport,
+                method: 'GET',
+                token
+            })
+
+            setFilteredItemizedSales(response.data || [])
+            return response
+        } catch (error) {
+            console.error('Error fetching reports information:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch reports information')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const fetchFilteredItemizedSales = async ({
+        myFacility = [],
+        myProductItemNumbers = [],
+        daterange = '',
+    }) => {
+
+        setLoading(true)
+        try {
+            const formData = new URLSearchParams()
+
+
+            if (myFacility.length > 0) {
+                const facilityStr = myFacility.join(';')
+                formData.append('facility', facilityStr)
+            }
+
+            if (myProductItemNumbers.length > 0) {
+                const productItemNumbersStr = myProductItemNumbers.join(';')
+                formData.append('item-number', productItemNumbersStr)
+            }
+
+            if (daterange) {
+                formData.append('daterange', daterange)
+            }
+
+            const response = await apiRequest({
+                url: reportConfig.getItemizedSalesReport,
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                token,
+                data: formData
+            })
+
+            setFilteredReportInfo(response.data || [])
+            return response
+        } catch (error) {
+            console.error('Error fetching filtered report info:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch filtered report info')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const fetchInventoryAvailableForSale = async () => {
+        setLoading(true)
+
+        try {
+            const response = await apiRequest({
+                url: reportConfig.getInventoryAvailableForSaleReport,
+                method: 'GET',
+                token
+            })
+            setFilterredInventoryAvailableForSale(response?.data || [])
+            return response
+        } catch (error) {
+            console.error('Error fetching reports information:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch reports information')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const fetchFilteredInventoryAvailableForSale = async ({
+        locationGroupID = null,
+        locationGroupName = '',
+        hideZero = ''
+    }) => {
+
+        setLoading(true)
+        try {
+            const formData = new URLSearchParams()
+
+            if (locationGroupID) {
+                formData.append('location-group-id', locationGroupID)
+            }
+
+            if (locationGroupName) {
+                formData.append('loctionGroupName', locationGroupName)
+            }
+
+            formData.append('hide-zero', hideZero)
+
+            const response = await apiRequest({
+                url: reportConfig.getInventoryAvailableForSaleReport,
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                token,
+                data: formData
+            })
+
+            setFilteredReportInfo(response.data || [])
+            return response
+        } catch (error) {
+            console.error('Error fetching filtered report info:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch filtered report info')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+
+    const fetchMiscRoyaltyReport = async () => {
+        setLoading(true)
+
+        try {
+            const response = await apiRequest({
+                url: reportConfig.getRoyaltyReport,
+                method: 'GET',
+                token
+            })
+            setFilteredMiscRoyaltyReport(response?.data || [])
+            return response
+        } catch (error) {
+            console.error('Error fetching reports information:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch reports information')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+
+    const fetchFilteredMiscRoyaltyReport = async ({
+        physician = '',
+        invoiceDaterange = '',
+        paidDaterange = ''
+    }) => {
+
+        setLoading(true)
+        try {
+            const formData = new URLSearchParams()
+
+            if (physician) {
+                formData.append('physician', physician)
+            }
+
+            if (invoiceDaterange) {
+                formData.append('invoice-daterange', invoiceDaterange)
+            }
+
+            if (paidDaterange) {
+                formData.append('paid-daterange', paidDaterange)
+            }
+
+
+            const response = await apiRequest({
+                url: reportConfig.getRoyaltyReport,
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                token,
+                data: formData
+            })
+
+            return response
+        } catch (error) {
+            console.error('Error fetching filtered report info:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch filtered report info')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+
+    const fetchFilteredSalesOrderWithPricing = async ({
+        so = '',
+    }) => {
+
+        setLoading(true)
+        try {
+            const formData = new URLSearchParams()
+
+            if (so) {
+                formData.append('so', so)
+            }
+
+            const response = await apiRequest({
+                url: reportConfig.getSalesOrderWithPricing,
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                token,
+                data: formData
+            })
+            // if (response?.messageCode === 200 && response?.messageType === "success") { }
+            // else {
+            //     toast.error(response?.message || 'Failed to fetch filtered report info')
+            // }
+            return response
+        } catch (error) {
+            console.error('Error fetching filtered report info:', error)
+            toast.error(error?.response?.message || 'Failed to fetch filtered report info')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const fetchFilteredSalesOrderWithoutPricing = async ({
+        so = '',
+
+    }) => {
+
+        setLoading(true)
+        try {
+            const formData = new URLSearchParams()
+
+            if (so) {
+                formData.append('so', so)
+            }
+
+            const response = await apiRequest({
+                url: reportConfig.getSalesOrderWithoutPricing,
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                token,
+                data: formData
+            })
+            // if (response?.messageCode === 200 && response?.messageType === "success") { }
+            // else {
+            //     toast.error(response?.message || 'Failed to fetch filtered report info')
+            // }
+            return response
+        } catch (error) {
+            console.error('Error fetching filtered report info:', error)
+            toast.error(error?.response?.message || 'Failed to fetch filtered report info')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+
+    const values = {
+        loading,
+        reportsInfo,
+        salesPerson,
+        filteredReportInfo,
+        orderSummaryInfo,
+        filteredItemizedSales,
+        filteredInventoryAvailableForSale,
+        filteredMiscRoyaltyReport,
+        fetchSalesCommissionSummaryReportsInformation,
+        fetchSalesOrderSummaryReportsInformation,
+        fetchSalesPerson,
+        fetchFilteredSalesCommissionSummaryReportInfo,
+        fetchFilteredSalesOrderSummaryReportInfo,
+        fetchItemizedSales,
+        fetchFilteredItemizedSales,
+        fetchInventoryAvailableForSale,
+        fetchFilteredInventoryAvailableForSale,
+        fetchMiscRoyaltyReport,
+        fetchFilteredMiscRoyaltyReport,
+        fetchFilteredSalesOrderWithPricing,
+        fetchFilteredSalesOrderWithoutPricing,
+        setLoading
+    }
+
+    return <SalesReportContext.Provider value={values}>{children}</SalesReportContext.Provider>
+}
+
+export { SalesReportContext, SalesReportProvider }

@@ -1,11 +1,17 @@
-import React, { useState, forwardRef } from 'react'
+import React, { useState, forwardRef, useEffect } from 'react'
 import { Box, Button, Card, Grid, Checkbox, FormControlLabel, FormGroup, MenuItem, Typography } from '@mui/material'
 import Head from 'next/head'
 import CustomTextField from 'src/@core/components/mui/text-field'
-import format from 'date-fns/format'
 import addDays from 'date-fns/addDays'
 import DatePicker from 'react-datepicker'
 import "react-datepicker/dist/react-datepicker.css";
+import { Controller, useForm } from 'react-hook-form'
+import { useSalesReports } from 'src/hooks/reports/sales/useSales'
+import { useSpinner } from 'src/context/SpinnerContext'
+import { useRouter } from 'next/router'
+import { DateRangePicker } from 'rsuite'
+import { format, startOfMonth, endOfMonth } from 'date-fns'
+
 
 const ITEM_HEIGHT = 48
 const ITEM_PADDING_TOP = 8
@@ -20,58 +26,71 @@ const MenuProps = {
 }
 
 
-const names = [
-    'Oliver Hansen',
-    'Van Henry',
-    'April Tucker',
-    'Ralph Hubbard',
-    'Omar Alexander',
-    'Carlos Abbott',
-    'Miriam Wagner',
-    'Bradley Wilkerson',
-    'Virginia Andrews',
-    'Kelly Snyder'
-]
 
 const royaltyReport = () => {
-    const [personName, setPersonName] = useState([])
-    const [personNameNative, setPersonNameNative] = useState([])
 
-    const handleChange = event => {
-        setPersonName(event.target.value)
-    }
-    const [startDate, setStartDate] = useState(new Date())
-    const [endDate, setEndDate] = useState(addDays(new Date(), 15))
-    const [startDateRange, setStartDateRange] = useState(new Date())
-    const [endDateRange, setEndDateRange] = useState(addDays(new Date(), 5))
 
-    const handleOnChange = dates => {
-        const [start, end] = dates
-        setStartDate(start)
-        setEndDate(end)
-    }
+    const reports = useSalesReports()
+    const { setLoading } = useSpinner()
+    const router = useRouter()
 
-    const handleOnChangeRange = dates => {
-        const [start, end] = dates
-        setStartDateRange(start)
-        setEndDateRange(end)
-    }
+    useEffect(() => {
+        reports.fetchMiscRoyaltyReport()
+    }, [])
 
-    const CustomInput = forwardRef((props, ref) => {
-        const startDate = format(props.start, 'MM/dd/yyyy');
-        const endDate = props.end !== null ? format(props.end, 'MM/dd/yyyy') : '';
+    useEffect(() => {
+        setLoading(reports.loading)
+    }, [reports.loading])
 
-        const value = `${startDate} ${endDate}`.trim();
+    const physicianData = reports?.filteredMiscRoyaltyReport?.physicians || [];
 
-        return (
-            <CustomTextField
-                inputRef={ref}
-                label={props.label || ''}
-                {...props}
-                value={value}
-            />
-        );
-    });
+
+    const [invoiceStartDate, setInvoiceStartDate] = useState(startOfMonth(new Date()));
+    const [invoiceEndDate, setInvoiceEndDate] = useState(endOfMonth(new Date()));
+    const [paidStartDate, setPaidStartDate] = useState(startOfMonth(new Date()));
+    const [paidEndDate, setPaidEndDate] = useState(endOfMonth(new Date()));
+
+
+
+    const {
+        control,
+        handleSubmit,
+        setValue,
+        register,
+        formState: { errors },
+        watch
+    } = useForm({
+        // resolver: yupResolver(schema),
+    })
+
+    const onSubmit = async (data) => {
+
+
+        const invoiceRange = `${format(invoiceStartDate, "MM-dd-yyyy")} to ${format(invoiceEndDate, "MM-dd-yyyy")}`;
+        const paidRange = `${format(paidStartDate, "MM-dd-yyyy")} to ${format(paidEndDate, "MM-dd-yyyy")}`;
+        console.log("Doctor:", data.physician);
+        console.log("Invoice Range:", invoiceRange);
+        console.log("Paid Range:", paidRange);
+
+
+        if (!data.physician || data.physician.trim() === "") {
+            return;
+        }
+
+        const res = await reports.fetchFilteredMiscRoyaltyReport({
+            physician: data.physician,
+            invoiceDaterange: invoiceRange,
+            paidDaterange: paidRange
+        });
+
+        if (res?.messageCode === 200 && res?.messageType === "success") {
+            localStorage.setItem('filteredMiscRoyaltyReport', JSON.stringify(res.data));
+            window.open('/report/miscellaneous/miscRoyaltyReport/', '_blank');
+        }
+
+    };
+
+
     return (
         <div>
             <Head>
@@ -93,59 +112,84 @@ const royaltyReport = () => {
             <Grid className="reports-block" container spacing={1}>
                 <Grid item xs={12} sm={8} md={8} lg={6} sx={{ margin: '0 auto' }}>
                     <Card sx={{ padding: 5 }}>
-                        <Box display="flex" flexDirection="column" sx={{ mb: 3 }}>
+                        <form onSubmit={handleSubmit(onSubmit)}>
+                            <Box display="flex" flexDirection="column" sx={{ mb: 3 }}>
 
-                            <CustomTextField
-                                select
-                                fullWidth
-                                label="Doctor"
-                                id='select-multiple-default'
-                                SelectProps={{ MenuProps, value: personName, onChange: e => handleChange(e) }}
-                                sx={{ mb: 6 }}
-                            >
-                                <MenuItem value="choose">
-                                    Choose...
-                                </MenuItem>
-                                {names.map(name => (
-                                    <MenuItem key={name} value={name}>
-                                        {name}
-                                    </MenuItem>
-                                ))}
-                            </CustomTextField>
+                                <Controller
+                                    name="physician"
+                                    control={control}
+                                    render={({ field }) => {
+                                        const handleChange = (event) => {
+                                            const value = event.target.value;
+                                            field.onChange(value || "");
+                                        };
 
+                                        return (
+                                            <CustomTextField
+                                                select
+                                                fullWidth
+                                                label="Doctor"
+                                                SelectProps={{
+                                                    MenuProps,
+                                                    displayEmpty: true,
+                                                    renderValue: (selected) => {
+                                                        return selected || "Choose";
+                                                    },
+                                                }}
+                                                sx={{ mb: 4 }}
+                                                error={!!errors.icon}
+                                                helperText={errors.icon?.message}
+                                                value={field.value || ""}
+                                                onChange={handleChange}
+                                            >
+                                                <MenuItem value="">Choose</MenuItem>
 
-
-                            <DatePicker
-                                selectsRange
-                                fullWidth
-                                monthsShown={2}
-                                endDate={endDateRange}
-                                selected={startDateRange}
-                                startDate={startDateRange}
-                                shouldCloseOnSelect={false}
-                                id='date-range-picker-months'
-                                onChange={handleOnChangeRange}
-                                customInput={<CustomInput label='Invoice(s) Dated Between' end={endDateRange} start={startDateRange}
-                                    sx={{ mb: 6 }}
-                                />}
-                            />
-
-                            <DatePicker
-                                selectsRange
-                                fullWidth
-                                monthsShown={2}
-                                endDate={endDateRange}
-                                selected={startDateRange}
-                                startDate={startDateRange}
-                                shouldCloseOnSelect={false}
-                                id='date-range-picker-months'
-                                onChange={handleOnChangeRange}
-                                customInput={<CustomInput label='Invoice(s) Paid Between' end={endDateRange} start={startDateRange} />}
-                            />
+                                                {physicianData.map((item, index) => (
+                                                    <MenuItem
+                                                        key={index}
+                                                        value={item}
+                                                    >
+                                                        {item}
+                                                    </MenuItem>
+                                                ))}
+                                            </CustomTextField>
+                                        );
+                                    }}
+                                />
 
 
-                            <Button variant="contained" color="primary">Run Report</Button>
-                        </Box>
+
+                                <Typography variant='div' sx={{ pb: 2, fontSize: 18 }}>Invoice(s) Dated Between</Typography>
+                                <DateRangePicker
+                                    format="MM-dd-yyyy"
+                                    character=" – "
+                                    value={[invoiceStartDate, invoiceEndDate]}
+                                    onChange={(range) => {
+                                        if (Array.isArray(range)) {
+                                            setInvoiceStartDate(range[0] || null);
+                                            setInvoiceEndDate(range[1] || null);
+                                        }
+                                    }}
+                                />
+
+                                {/* Paid Date Range */}
+                                <Typography variant="div" sx={{ pb: 2, fontSize: 18, mt: 4 }}>Invoice(s) Paid Between</Typography>
+                                <DateRangePicker
+                                    format="MM-dd-yyyy"
+                                    character=" – "
+                                    value={[paidStartDate, paidEndDate]}
+                                    onChange={(range) => {
+                                        if (Array.isArray(range)) {
+                                            setPaidStartDate(range[0] || null);
+                                            setPaidEndDate(range[1] || null);
+                                        }
+                                    }}
+                                />
+
+
+                                <Button variant="contained" color="primary" type='submit'>Run Report</Button>
+                            </Box>
+                        </form>
                     </Card>
                 </Grid>
             </Grid>

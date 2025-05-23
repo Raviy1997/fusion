@@ -3,6 +3,8 @@ import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon
 
 import { Icon } from '@iconify/react'
 import { styled } from '@mui/material/styles'
+import { useinventory } from 'src/hooks/orders/inventoryOrders/inventoryOrders'
+import { useRouter } from 'next/router'
 
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
@@ -22,7 +24,24 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
 }))
 
 
-const EditItemsModal = ({ open, handleOpen, handleClose }) => {
+const EditItemsModal = ({ open, handleOpen, handleClose, selectedOrder }) => {
+    const inventory = useinventory()
+    const router = useRouter()
+    const handleClickFetchOrderDetials = async () => {
+        const res = await inventory.fetchRequestInventory(selectedOrder?.encrypted_id)
+        if (res.messageCode === 200) {
+            console.log(res.data, "JSON.stringify(res.data.product_list")
+            sessionStorage.setItem('responseData', JSON.stringify(res.data));
+            // sessionStorage.setItem('cartProducts', JSON.stringify(res.data.parts));
+
+            handleClose()
+            router.push({
+                pathname: '/inventory/createInventoryOrder',
+                query: { orderId: selectedOrder.id },
+            });
+        }
+    }
+
     return (
         <div>
             <Dialog
@@ -40,10 +59,10 @@ const EditItemsModal = ({ open, handleOpen, handleClose }) => {
                     </CustomCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>Do you want to open and edit this inventory order ?</Typography>
+                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>Do you want to open and edit this inventory order ?</Typography>
                 </DialogContent>
                 <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
-                    <Button onClick={handleClose} variant='contained'
+                    <Button onClick={handleClickFetchOrderDetials} variant='contained'
                     // sx={{ color: '#000', borderColor: '#000', '&:hover': { borderColor: '#000' } }}
                     >Yes</Button>
                     <Button variant='outlined' color='warning' onClick={handleClose} >

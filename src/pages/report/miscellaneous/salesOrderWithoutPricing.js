@@ -1,10 +1,57 @@
-import React from 'react'
-import { Box, Button, Card, Grid, Typography } from '@mui/material'
+import { Box, Button, Card, Grid, InputAdornment, Typography } from '@mui/material'
 import Head from 'next/head'
+import React, { useEffect } from 'react'
 import CustomTextField from 'src/@core/components/mui/text-field'
-
+import Icon from 'src/@core/components/icon'
+import { useForm } from 'react-hook-form'
+import { useSalesReports } from 'src/hooks/reports/sales/useSales'
+import { useSpinner } from 'src/context/SpinnerContext'
+import { useRouter } from 'next/router'
 
 const salesOrderWithoutPricing = () => {
+    const reports = useSalesReports()
+    const { setLoading } = useSpinner()
+    const router = useRouter()
+
+
+
+    useEffect(() => {
+        setLoading(reports.loading)
+    }, [reports.loading])
+
+
+    const {
+        control,
+        handleSubmit,
+        setValue,
+        register,
+        formState: { errors },
+        watch
+    } = useForm({
+        // resolver: yupResolver(schema),
+
+    })
+
+
+
+
+    const onSubmit = async (data) => {
+        console.log(data, "Data")
+        const res = await reports.fetchFilteredSalesOrderWithoutPricing({
+            so: data.salesOrderNumber
+        })
+        console.log(res, "respionsedata")
+        localStorage.setItem('orderWithoutPriceData', JSON.stringify(res));
+
+        router.push({
+            pathname: '/report/miscellaneous/miscOrderWithPricing/',
+        })
+        // if (res.messageCode === 200 && res.messageType === "success") {
+        // localStorage.setItem('commissionSummaryReportData', JSON.stringify(res.data));
+        // window.open('/report/sales/commissionSummary/', '_blank');
+        // }
+
+    }
     return (
         <div>
             <Head>
@@ -25,14 +72,17 @@ const salesOrderWithoutPricing = () => {
             <Grid className="reports-block salesOrderNumber" container spacing={1}>
                 <Grid item xs={12} sm={8} md={8} lg={6} sx={{ margin: '0 auto' }}>
                     <Card sx={{ padding: 5 }}>
-                        <Box display="flex" flexDirection="column" sx={{ mb: 3 }}>
-                            <Typography sx={{ fontSize: '18px', mb: 1 }}>SO #</Typography>
-                            <CustomTextField
-                                fullWidth
-                                label="P-"
-                                name="salesOrderNumber" sx={{ mb: 3 }} />
-                            <Button variant="contained" color="primary">Run Report</Button>
-                        </Box>
+                        <form onSubmit={handleSubmit(onSubmit)}>
+                            <Box display="flex" flexDirection="column" sx={{ mb: 3 }}>
+                                <Typography sx={{ fontSize: '18px', mb: 1 }}>SO #</Typography>
+                                <CustomTextField
+                                    fullWidth
+                                    label="P-"
+                                    {...register("salesOrderNumber")}
+                                    name="salesOrderNumber" sx={{ mb: 3 }} />
+                                <Button variant="contained" color="primary" type='submit'>Run Report</Button>
+                            </Box>
+                        </form>
                     </Card>
                 </Grid>
             </Grid>

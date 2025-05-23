@@ -150,14 +150,40 @@ const requestInventoryConfirmation = () => {
         setAnchorEl(null)
     }
 
+    // useEffect(() => {
+    //     const data = sessionStorage.getItem('requestInventory')
+    //     const orderData = sessionStorage.getItem('responseData')
+    //     console.log(data, "data")
+    //     if (data) {
+    //         setResponseData(JSON.parse(data))
+    //     } else {
+    //         route.push('/inventory/createInventoryOrder/')
+    //     }
+
+    //     if (orderData) {
+    //         setOrderData(JSON.parse(orderData))
+    //     }
+    // }, [])
+
     useEffect(() => {
-        const data = sessionStorage.getItem('requestInventory')
-        if (data) {
-            setResponseData(JSON.parse(data))
+        const { orderId } = route.query;
+
+        const requestInventoryRaw = sessionStorage.getItem('requestInventory');
+        const responseDataRaw = sessionStorage.getItem('responseData');
+
+        const parsedRequestInventory = requestInventoryRaw ? JSON.parse(requestInventoryRaw) : null;
+        const parsedResponseData = responseDataRaw ? JSON.parse(responseDataRaw) : null;
+
+        if (orderId && parsedResponseData) {
+            setOrderData(parsedResponseData);
+            // sessionStorage.removeItem('responseData');
+        } else if (parsedRequestInventory) {
+            setResponseData(parsedRequestInventory);
         } else {
-            route.push('/inventory/createInventoryOrder/')
+            route.push('/inventory/createInventoryOrder/');
         }
-    }, [])
+    }, [route.query]);
+
 
 
     const {
@@ -180,13 +206,15 @@ const requestInventoryConfirmation = () => {
         }
     });
 
-    const [data] = useState(rows)
     const [searchText, setSearchText] = useState('')
     const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
     const [openEditFacilityModal, setOpenEditFacilityModal] = useState(false)
     const [openReportModal, setOpenReportModal] = useState(false)
     const [responseData, setResponseData] = useState(null)
+    const [orderData, setOrderData] = useState(null)
+
+
     // const [selectedCarrier, setSelectedCarrier] = useState(null)
     const [filteredServices, setFilteredServices] = useState([])
 
@@ -200,9 +228,15 @@ const requestInventoryConfirmation = () => {
     const selectedCarrier = watch('carrier')
 
 
-    const partsData = responseData?.parts || []
-    const carrier = responseData?.carrier_list || []
-    const addressList = responseData?.address || []
+    // const partsData = responseData?.parts || []
+    // const carrier = responseData?.carrier_list || []
+    // const addressList = responseData?.address || []
+
+    const partsData = orderData?.parts || responseData?.parts || [];
+    const carrier = orderData?.carrier_list || responseData?.carrier_list || [];
+    const addressList = orderData?.address || responseData?.address || [];
+    const addressSource = orderData?.fusion_address || responseData?.fusion_address || {};
+
 
 
     useEffect(() => {
@@ -304,6 +338,8 @@ const requestInventoryConfirmation = () => {
         route.push('/inventory/createInventoryOrder/')
     }
 
+    console.log(orderData, "orderData")
+
     const handleSaveProgressOrder = async () => {
         const requestData = {
             locationGroup: responseData?.fusion_address?.location_group,
@@ -317,11 +353,13 @@ const requestInventoryConfirmation = () => {
             carrier: selectedCarrier?.carrier_name,
             carrierService: selectedCarrier?.carrierservice_name,
             parts: partsData,
+            orderId: orderData?.orderId || '',
 
         }
         const res = await inventory.saveProgressInventoryOrder(requestData)
         if (res?.messageCode === 200) {
             sessionStorage.removeItem('requestInventory');
+            sessionStorage.removeItem('responseData');
             removeFromCart();
             route.push('/inventory/createInventoryOrder/')
         }
@@ -340,7 +378,7 @@ const requestInventoryConfirmation = () => {
             carrier: selectedCarrier?.carrier_name,
             carrierService: selectedCarrier?.carrierservice_name,
             parts: partsData,
-
+            orderId: orderData?.orderId || '',
         }
         const res = await inventory.placeInventoryOrder(requestData)
         if (res?.messageCode === 200) {
@@ -364,12 +402,12 @@ const requestInventoryConfirmation = () => {
                     <Grid item xs={12} sm={4} md={4} lg={4}>
                         <Box display="flex" flexDirection="column">
                             <Typography variant='h4' sx={{ fontSize: '18.48px' }}>From</Typography>
-                            <Typography variant='h5' sx={{ fontSize: '16px' }}>{responseData?.fusion_address?.location_group} </Typography>
-                            <Typography variant='h5' sx={{ fontSize: '16px' }}>{responseData?.fusion_address?.address_name}</Typography>
+                            <Typography variant='h5' sx={{ fontSize: '16px' }}>{addressSource?.location_group} </Typography>
+                            <Typography variant='h5' sx={{ fontSize: '16px' }}>{addressSource?.address_name}</Typography>
                             <Typography variant='body1' sx={{ mt: 1 }}>
-                                {responseData?.fusion_address?.address} <br />
-                                {responseData?.fusion_address?.city}{responseData?.fusion_address?.state}{responseData?.fusion_address?.zip_code}<br />
-                                {responseData?.fusion_address?.country}
+                                {addressSource?.address} <br />
+                                {addressSource?.city}{addressSource?.state}{addressSource?.zip_code}<br />
+                                {addressSource?.country}
                             </Typography>
                         </Box>
                     </Grid>
@@ -522,10 +560,28 @@ const requestInventoryConfirmation = () => {
                         </Box>
 
                         <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
-                            <Typography variant='h5' sx={{ fontSize: '16px', mb: 1 }}>Note (To Fusion Fulfillment)</Typography>
-                            <TextareaAutosize
+                            {/* <TextareaAutosize
                                 aria-label="minimum height"
                                 minRows={4}
+                            /> */}
+                            <Controller
+                                name="noteToFusion"
+                                control={control}
+                                render={({ field }) => (
+                                    <Box display="flex" flexDirection="column" sx={{ mb: 5 }}>
+                                        <Typography variant='h5' sx={{ fontSize: '16px', mb: 1 }}>
+                                            Note (To Fusion Fulfillment)
+                                        </Typography>
+                                        <CustomTextField
+                                            {...field}
+                                            fullWidth
+                                            multiline
+                                            minRows={4}
+                                            error={!!errors.noteToFusion}
+                                            helperText={errors.noteToFusion?.message}
+                                        />
+                                    </Box>
+                                )}
                             />
                         </Box>
 

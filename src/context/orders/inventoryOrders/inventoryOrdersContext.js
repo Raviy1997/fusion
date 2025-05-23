@@ -13,6 +13,7 @@ const defaultProvider = {
     submittedOrders: [],
     requestInventoryData: [],
     productRequestInventoryData: null,
+    trackingData: null,
     fetchSavedOrders: () => Promise.resolve(),
     fetchSubmittedOrders: () => Promise.resolve(),
     fetchRequestInventory: () => Promise.resolve(),
@@ -21,6 +22,9 @@ const defaultProvider = {
     requestInventoryConfirmation: () => Promise.resolve(),
     placeInventoryOrder: () => Promise.resolve(),
     saveProgressInventoryOrder: () => Promise.resolve(),
+    fetchOrderShipTracking: () => Promise.resolve(),
+    deleteInventoryOrder: () => Promise.resolve(),
+    fetchEditOrderDetails: () => Promise.resolve(),
     setLoading: () => { }
 }
 
@@ -33,7 +37,7 @@ const InventoryOrdersProvider = ({ children }) => {
     const [submittedOrders, setsubmittedOrders] = useState([])
     const [requestInventoryData, setRequestInventoryData] = useState([])
     const [productRequestInventoryData, setProductRequestInventoryData] = useState(null)
-
+    const [trackingData, setTrackingData] = useState(null)
 
     const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
 
@@ -77,14 +81,15 @@ const InventoryOrdersProvider = ({ children }) => {
         }
     }
 
-    const fetchRequestInventory = async () => {
+    const fetchRequestInventory = async (orderId) => {
         setLoading(true)
 
         try {
             const response = await apiRequest({
                 url: settingsConfig.getRequestInventory,
                 method: 'GET',
-                token
+                token,
+                params: orderId ? { orderId } : undefined,
             })
 
             setRequestInventoryData(response || [])
@@ -153,7 +158,6 @@ const InventoryOrdersProvider = ({ children }) => {
     }
 
     const requestInventoryConfirmation = async (parts) => {
-        console.log('parts', parts)
         setLoading(true)
         try {
             const formData = new URLSearchParams()
@@ -281,12 +285,91 @@ const InventoryOrdersProvider = ({ children }) => {
         }
     };
 
+    const fetchOrderShipTracking = async (toNum) => {
+        setLoading(true);
+
+        try {
+            const response = await apiRequest({
+                url: `${settingsConfig.getShipTracking}?toNum=${encodeURIComponent(toNum)}`,
+                method: 'GET',
+                token,
+                params: {
+                    toNum: toNum,
+                },
+            });
+
+            toast.success(response?.message);
+            setTrackingData(response);
+            return response;
+        } catch (error) {
+            console.error('Error fetching ship tracking:', error);
+            toast.error(error?.response?.data?.message || 'Failed to fetch ship tracking');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+
+    const deleteInventoryOrder = async (orderId) => {
+        setLoading(true)
+        try {
+            const formData = new URLSearchParams()
+            formData.append('del_orderId', orderId)
+
+            const response = await apiRequest({
+                url: settingsConfig.deleteInventorySavedOrder,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+
+            toast.success(response?.message)
+            return response
+        } catch (error) {
+            console.error('Error deleting sales order:', error)
+            toast.error(error.response?.data?.message || 'Failed to delete sales order')
+            throw error
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const fetchEditOrderDetails = async (orderId) => {
+        setLoading(true)
+        try {
+            const formData = new URLSearchParams()
+            formData.append('edit_order_id', orderId)
+
+            const response = await apiRequest({
+                url: settingsConfig.getEditOrderD,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+
+            toast.success(response?.message)
+            return response
+        } catch (error) {
+            console.error('Error to fetch order details:', error)
+            toast.error(error.response?.data?.message || 'Failed to fetch order details')
+            throw error
+        } finally {
+            setLoading(false)
+        }
+    }
 
     const values = {
         loading,
         savedOrders,
         submittedOrders,
         requestInventoryData,
+        trackingData,
         fetchSavedOrders,
         fetchSubmittedOrders,
         fetchRequestInventory,
@@ -295,6 +378,9 @@ const InventoryOrdersProvider = ({ children }) => {
         requestInventoryConfirmation,
         placeInventoryOrder,
         saveProgressInventoryOrder,
+        fetchOrderShipTracking,
+        deleteInventoryOrder,
+        fetchEditOrderDetails,
         setLoading
     }
 

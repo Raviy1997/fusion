@@ -188,6 +188,15 @@ body button.cus-secondary-greenclose {
   background: transparent;
   color: #fdb615;
 }
+.MuiInputBase-root span.MuiChip-label {
+  font-weight: 400;
+}
+
+.MuiInputBase-root .MuiChip-root {
+  border-radius: 4px;
+  font-size: 14px;
+  min-height: 30px;
+}
 
 #__next .mui-fixed button.MuiFab-primary {
   border: 2px solid #fdb615;
@@ -246,9 +255,6 @@ body button.MuiButton-root .MuiListItemIcon-root {
 #__next .MuiButton-outlinedSecondary svg,
 #__next .MuiButton-outlinedPrimary svg {
   color: #fdb615;
-}
-.MuiBox-root textarea:focus-visible {
-  outline: 1px solid;
 }
 #__next .MuiButton-outlinedSecondary:hover svg,
 #__next .MuiButton-outlinedPrimary:hover svg {
@@ -403,7 +409,7 @@ body .nav-items .MuiListItemButton-root:hover .MuiTypography-body1 {
   background: whitesmoke !important;
 }
 
-.expanded.MuiBox-root {
+body .expanded.MuiBox-root {
   color: inherit;
 }
 
@@ -643,7 +649,7 @@ body .MuiDataGrid-columnHeaderTitle {
   text-decoration: none;
 }
 body .MuiFormControl-root .MuiInputBase-formControl .MuiInputBase-input {
-  padding: 10px 10px !important;
+  /** padding: 10px 10px !important; **/
 }
 body .MuiList-subheader.MuiMenu-list {
   padding-top: 15px;
@@ -655,8 +661,9 @@ body .MuiInputBase-colorPrimary {
   border: 1px solid #d9d9d9;
 }
 body .MuiInputBase-root.MuiFilledInput-root.MuiInputBase-formControl {
-  padding-top: 0px !important;
-  padding-bottom: 0px !important;
+  /* padding-top: 0px !important;
+  padding-bottom: 0px !important; */
+  min-height: 42px;
 }
 .MuiInputBase-root .MuiAutocomplete-endAdornment {
   top: 50%;
@@ -838,6 +845,9 @@ body .productInfo .data-table {
 .fus-search-sec .MuiFormControl-root {
   min-width: 100%;
 }
+.fus-search-sec .MuiInputBase-formControl .MuiInputBase-input {
+  padding: 10px 13px;
+}
 
 nav.MuiList-root.product-sidebar.sidebar-shop-list {
   height: 70vh;
@@ -872,8 +882,6 @@ nav.MuiList-root.product-sidebar.sidebar-shop-list {
 }
 
 .MuiBox-root textarea {
-  border: 1px solid #d9d9d9;
-  border-radius: 6px;
   background: transparent;
 }
 
@@ -968,7 +976,7 @@ body .MuiDialogContent-root .MuiInputBase-root.Mui-disabled {
   border-radius: 5px 0 0 5px;
   padding: 6px 6px;
   min-width: 40px;
-  min-height: 40px;
+  min-height: 42px;
   font-size: 16px !important;
   display: flex;
   align-items: center;
@@ -1117,9 +1125,7 @@ body #__next .training-portal .MuiIconButton-root svg {
 body .training-portal .MuiIconButton-root {
   padding: 0;
 }
-body .training-portal .MuiIconButton-root svg path {
-  fill: inherit;
-}
+
 .general-header-title .content-header-title small {
   font-size: 16px;
   margin-left: 10px;
@@ -1313,6 +1319,17 @@ body .inc-dec-valu {
   border: 1px solid #fdb615;
   border-radius: 5px;
 }
+.billFacility-sec textarea {
+  padding: 15px;
+  border-radius: 6px;
+  border-color: #d5d5d8;
+}
+
+.billFacility-sec textarea:focus {
+  border: 1px solid #000;
+  outline: unset;
+  transition: none;
+}
 
 .sales-action button.MuiButton-root.right-btn {
   display: inline-flex;
@@ -1339,6 +1356,10 @@ body .reset-password .MuiFormLabel-root {
   font-size: 18px !important;
   margin-bottom: 8px;
 }
+.reports-block button.MuiButtonBase-root.MuiButton-root {
+  width: fit-content;
+  margin: 15px auto 0;
+}
 
 body .reports-block .MuiInputBase-root,
 body .reports-block .MuiFormControl-root {
@@ -1351,11 +1372,8 @@ body .reports-block .MuiCard-root {
   transition: all 0.3s ease-in-out;
 }
 
-body .reports-block button.MuiButtonBase-root {
-  margin: 30px auto 0;
-}
 body .reports-block .MuiBox-root {
-  padding: 42px;
+  padding: 35px;
 }
 
 .billFacilityTable table {
@@ -1579,6 +1597,11 @@ body .pdfSec h1 {
   border: 1px solid;
   justify-content: center;
 }
+
+.socialIcons.noBorder .Icons {
+  border: 0;
+  border-radius: 100px;
+}
 .socialIcons.pdf .Icons:hover {
   background: #f8f7fa;
 }
@@ -1594,6 +1617,57 @@ body .pdfSec h1 {
 }
 
 /*********************************************************Pdf***************************************************/
+
+/*********************************************************loader***************************************************/
+
+/* Handle */
+.doctorsList::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 33px;
+}
+
+.rounded-img img {
+  border-radius: 100%;
+  overflow: hidden;
+}
+
+.Moduleloader img {
+  animation-name: moduleloader;
+  animation-duration: 1s;
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+}
+
+@keyframes moduleloader {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+.Moduleloader {
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  background-color: rgb(0 0 0 / 30%);
+  z-index: 9;
+}
+.Moduleloader img-spinner {
+  margin-top: -19px;
+  position: relative;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 250px;
+  height: 250px;
+  z-index: 9999;
+}
+
+/*********************************************************loader***************************************************/
 
 .overrideRequest .input-group {
   -webkit-box-align: stretch;
@@ -1638,14 +1712,115 @@ body .pdfSec h1 {
 }
 
 .rs-picker-popup.rs-picker-popup-daterange {
-  right: 40px;
-  left: unset !important;
+  z-index: 99;
+}
+
+body .rs-picker-popup-daterange .rs-btn.rs-btn-primary {
+  background-color: #fdb615;
+}
+
+.rs-picker-daterange > .rs-input-group.rs-input-group-inside .rs-input {
+  min-height: 40px;
+}
+body .rs-picker-popup-daterange button.rs-btn.rs-btn-link {
+  color: inherit;
+}
+
+body .rs-picker-popup-daterange .rs-stack .rs-stack-item .rs-picker-toolbar.rs-stack {
+  justify-content: flex-end !important;
+}
+
+.dateRange.MuiBox-root label {
+  display: block;
+}
+.dateRange .rs-picker-input-group.rs-input-group-inside .rs-input {
+  max-width: 160px;
+  background: transparent;
+  color: inherit;
+}
+.dateRange .rs-picker-input-group.rs-input-group {
+  padding: 3px 0 3px;
+  color: inherit;
+  background: transparent;
+}
+
+.rs-picker.rs-picker-date .rs-input-group,
+body .rs-picker.rs-picker-date .rs-input-group:hover {
+  background: transparent !important;
+  color: inherit;
+  outline: unset;
+  min-height: 42px;
+  border: 1px solid rgb(213 213 216 / 70%) !important;
+}
+
+body .rs-picker.rs-picker-date .rs-input-group:focus-within {
+  outline: unset !important;
+  border-color: #000 !important;
+}
+body .rs-picker .rs-input {
+  background: transparent;
+  color: inherit;
+}
+
+body .rs-picker .rs-input-group.rs-input-group-inside {
+  background: transparent;
+  color: inherit;
+}
+
+.rs-picker.rs-picker-daterange.rs-picker-default.rs-picker-toggle-wrapper.rs-picker-has-value.rs-picker-cleanable {
+}
+
+.rs-picker.rs-picker-date .rs-input {
+  background: transparent;
+  color: inherit !important;
+}
+body .rs-input-group:focus-within,
+body .rs-input-group:not(.rs-input-group-disabled).rs-input-group-focus {
+  outline: 0;
+}
+body .rs-input-group:focus-within,
+body .rs-input-group:not(.rs-input-group-disabled).rs-input-group-focus,
+body .rs-input-group:not(.rs-input-group-disabled):hover {
+  border-color: #000;
+}
+.capCodes a {
+  color: inherit;
+  line-height: normal;
+  cursor: pointer;
+}
+
+.userInfo img {
+  border-radius: 6px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  opacity: 0.5;
+  margin-bottom: 8px;
+}
+.doctorsList {
+  max-height: 100vh;
+  overflow-y: scroll;
+}
+.doctorsList::-webkit-scrollbar {
+  width: 4px;
 }
 
 @media (min-width: 0px) and (max-width: 567px) {
   .MuiDialogContent-root .productInfo {
     width: 100%;
     min-width: 100%;
+  }
+  .doctorDetails .rightSide {
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .doctorDetails .rightSide .MuiTypography-root.MuiTypography-div {
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  body .general-title {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-bottom: 15px;
   }
   .cus-tabel-data .MuiTablePagination-spacer {
     display: none;
@@ -1711,14 +1886,37 @@ body .pdfSec h1 {
   .requestInvenAction .MuiGrid-root.rightSide button.MuiButtonBase-root {
     width: 100%;
   }
+
+  .dateRange.MuiBox-root {
+    width: 100%;
+    display: block;
+  }
+
+  .dateRange .rs-picker.rs-picker-daterange {
+    display: block;
+  }
+
+  .dateRange .rs-picker-input-group.rs-input-group-inside .rs-input {
+    min-width: fit-content;
+    max-width: unset;
+  }
+
+  body .rs-picker-daterange-calendar-group {
+    flex-direction: column;
+    overflow: scroll;
+    min-width: 100%;
+  }
+
+  body .rs-picker-daterange-panel,
+  body .rs-picker-popup .rs-calendar {
+    min-width: fit-content !important;
+  }
+  body .rs-picker-popup.rs-picker-popup-daterange .rs-calendar:first-child {
+    border: 0;
+  }
 }
 
 @media (min-width: 0px) and (max-width: 767px) {
-  body .general-title {
-    flex-direction: column;
-    align-items: flex-start;
-    padding-bottom: 15px;
-  }
   .lmr-satisfaction {
     gap: 2px;
     flex-wrap: wrap;
@@ -1728,7 +1926,6 @@ body .pdfSec h1 {
     width: 30%;
   }
   .general-title .group-btn {
-    align-items: flex-start;
     width: 100%;
   }
   body .fo-announcement-text {

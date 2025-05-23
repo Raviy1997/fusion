@@ -1,4 +1,4 @@
-import React, { forwardRef,  useState } from 'react'
+import React, { forwardRef, useEffect, useRef, useState } from 'react'
 import { format } from 'date-fns';
 import { styled } from '@mui/material/styles'
 import { Icon } from '@iconify/react'
@@ -16,59 +16,119 @@ import {
     FormControlLabel,
     IconButton, Menu, MenuItem, Typography
 } from '@mui/material'
-const PdfContent = forwardRef(({ orderPreview, fusionAddress }, ref) => {
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
+import ItemizedSalesPdfContent from './pdf';
+import CustomTextField from 'src/@core/components/mui/text-field';
+import Spinner from 'src/@core/components/spinner'
+
+
+const CustomCloseButton = styled(IconButton)(({ theme }) => ({
+    top: 0,
+    right: 0,
+    color: 'grey.500',
+    position: 'absolute',
+    boxShadow: theme.shadows[2],
+    transform: 'translate(10px, -10px)',
+    borderRadius: theme.shape.borderRadius,
+    backgroundColor: '#FFF',
+    transition: 'transform 0.25s ease-in-out, box-shadow 0.25s ease-in-out',
+    '&:hover': {
+        transform: 'translate(7px, -5px)',
+        backgroundColor: '#FFF'
+    }
+}))
+
+
+const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) => {
+    const pdfRef = useRef();
+    const [pdfLoading, setPdfLoading] = useState(false)
+    const [responseData, setResponseData] = useState(null)
+
+    console.log(responseData, "responseData")
+    const [formData, setFormData] = useState({
+        to: '',
+        cc: '',
+        subject: '',
+        messageBody: '',
+    });
+
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData((prevData) => ({
+            ...prevData,
+            [name]: value,
+        }));
+    };
+
+    useEffect(() => {
+        if (!responseData) {
+            const jsondata = localStorage.getItem('itemizesSalesReportData');
+            if (jsondata) {
+                try {
+                    const parsedData = JSON.parse(jsondata);
+                    setResponseData(parsedData);
+                } catch (err) {
+                    console.error('Invalid JSON in localStorage:', err);
+                }
+            }
+        }
+    }, []);
+
+
 
     const border = {
         border: '1px solid #ddd',
         padding: '15px 10px',
-minWidth:75
+        minWidth: 75
     };
     const th = {
-        padding: '15px 10px',fontSize: '12px',
-minWidth:75, textTransform: 'uppercase'
+        padding: '15px 10px', fontSize: '12px',
+        minWidth: 75, textTransform: 'uppercase'
     };
 
- const headerbg = {
+    const headerbg = {
         background: '#000',
-       color:'#fff'
+        color: '#fff'
 
     };
 
-     const verticalAlign = {
-      verticalAlign:'baseline'
+    const verticalAlign = {
+        verticalAlign: 'baseline'
 
     };
 
- const textOrg = {
-       color:' #fcb63a'
+    const textOrg = {
+        color: ' #fcb63a'
     };
-  
+
     const heading = {
         fontWeight: 600,
         fontSize: 22,
         textAlign: 'center'
     };
 
-     const headingH4 = {
+    const headingH4 = {
         fontWeight: 600,
         fontSize: 18,
         textAlign: 'center',
-        marginBottom:10
+        marginBottom: 10
     };
 
-       const headingH5 = {
+    const headingH5 = {
         fontWeight: 600,
         fontSize: 16,
         textAlign: 'center',
-        marginBottom:10
+        marginBottom: 10
     };
 
 
     const tableContent = {
-        width: '100%', borderCollapse: 'collapse', margin: '0px auto 30px', border: '1px solid #ddd',textAlign:'left' , fontSize:12
+        width: '100%', borderCollapse: 'collapse', margin: '0px auto 30px', border: '1px solid #ddd', textAlign: 'left', fontSize: 12
     };
 
-     const tableContentSec = {
+    const tableContentSec = {
         width: '95%', margin: '0px auto 30px',
     };
 
@@ -84,128 +144,367 @@ minWidth:75, textTransform: 'uppercase'
         margin: 0
     };
     const table = {
-        width: '100%',margin: '0 auto 0',maxWidth:'85%' 
+        width: '100%', margin: '0 auto 0', maxWidth: '85%'
 
     };
 
+    const center = {
+        textAlign: 'center',
+    }
 
-   const Icons =  {color:'inherit',marginLeft:'30px'}
+
+    const Icons = { color: 'inherit', marginLeft: '30px' }
 
     const socialIcons = {
-        width: '95%', borderCollapse: 'collapse', margin: ' 30px auto 0px',textAlign:'right'
+        width: '95%', borderCollapse: 'collapse', margin: ' 30px auto 0px', textAlign: 'right'
     };
-    const orderPreviewSoData = orderPreview?.so || '';
+
+
+
+
+    const dateRange = responseData?.daterange || '';
+    const reports = responseData?.reports || [];
+    const isDisabled = reports.length === 0;
+
+
+    const handlePdfExport = async (e) => {
+
+        setPdfLoading(true);
+        try {
+            const input = pdfRef.current;
+            if (!input) return;
+
+            const canvas = await html2canvas(input, { scale: 2 });
+            const imgData = canvas.toDataURL("image/png");
+
+            const pdf = new jsPDF("p", "mm", "a4");
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pdfHeight = pdf.internal.pageSize.getHeight();
+
+            const imgProps = pdf.getImageProperties(imgData);
+            const imgHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+            let heightLeft = imgHeight;
+            let position = 0;
+
+            pdf.addImage(imgData, "PNG", 0, position, pdfWidth, imgHeight);
+            heightLeft -= pdfHeight;
+
+            while (heightLeft > 0) {
+                position -= pdfHeight;
+                pdf.addPage();
+                pdf.addImage(imgData, "PNG", 0, position, pdfWidth, imgHeight);
+                heightLeft -= pdfHeight;
+            }
+
+            const pdfBlob = pdf.output("blob");
+            const blobUrl = URL.createObjectURL(pdfBlob);
+            window.open(blobUrl, "_blank");
+
+        } catch (error) {
+            console.error("Error generating PDF:", error);
+        } finally {
+            setPdfLoading(false);
+        }
+
+
+    };
+
+
+    const handleExport = (e) => {
+        e.preventDefault();
+
+        const reports = responseData?.data?.reports || [];
+        const csvRows = [];
+
+        const csvSafe = (text) => {
+            if (text == null) return '';
+            const str = text.toString();
+            if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+                return `"${str.replace(/"/g, '""')}"`;
+            }
+            return str;
+        };
+
+        // Define header row based on your table columns
+        const headerRow = [
+            'Facility',
+            'Facility PO #',
+            'Type',
+            'SO #',
+            'Item Number',
+            'Description',
+            'Date',
+            'Qty',
+            'Unit Price',
+            'Total',
+            'Sales Rep',
+            'Physician',
+        ];
+        csvRows.push(headerRow);
+
+        csvRows.push([]);
+
+        // Add data rows
+        reports.forEach((item) => {
+            const row = [
+                csvSafe(item?.facility),
+                csvSafe(item?.facility_po),
+                csvSafe(item?.type),
+                csvSafe(item?.so_num),
+                csvSafe(item?.part_number),
+                csvSafe(item?.part_description),
+                csvSafe(item?.invoice_date),
+                csvSafe(item?.qty),
+                csvSafe(item?.unit_price),
+                csvSafe(item?.total),
+                csvSafe(item?.sales_rep),
+                csvSafe(item?.physician),
+            ];
+            csvRows.push(row);
+            csvRows.push([]);
+
+        });
+
+        // Generate CSV and trigger download
+        const csvContent = csvRows.map(row => row.join(',')).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', 'SalesCommissionReport.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
+
+
+    const [openEmailModal, setOpenEmailModal] = useState(false)
+    const handleClickOpenEmailModal = async () => {
+        setOpenEmailModal(true)
+
+    }
+    const handleClickCloseEmailModal = () => {
+        setOpenEmailModal(false)
+
+    }
+
+
+    const handleSend = async (e) => {
+        e.preventDefault();
+
+        const {
+            to,
+            cc,
+            subject,
+            messageBody,
+        } = formData;
+
+        console.log('formData', formData)
+    };
+
+
 
     return (
-         <div className='cusPdfBlock' ref={ref}>
-        <Card style={table}>
-                        <table style={socialIcons}  className="socialIcons pdf">
-                                <tbody> 
+        <>
+            {pdfLoading && <Spinner />}
+
+            <div className='cusPdfBlock' ref={ref}>
+                <Card style={table}>
+                    {responseData?.is_error_occured === false ? (
+                        <>
+                            <table style={socialIcons} className="socialIcons pdf">
+                                <tbody>
                                     <tr>
                                         <td>
-                                               <a style={Icons} className='Icons' href="#"><Icon icon='mdi:printer-outline' width={20} height={20}></Icon> </a>
-                                               <a style={Icons} className='Icons' href="#"><Icon icon='mdi:file-pdf-box' width={20} height={20}></Icon> </a>
-                                               <a style={Icons} className='Icons' href="#"><Icon icon='mdi:file-excel' width={20} height={20}></Icon> </a>
-                                               <a style={Icons} className='Icons' href="#"><Icon icon='mdi:email' width={20} height={20}></Icon> </a>
-                                                 
+                                            <a
+                                                style={{ ...Icons, pointerEvents: isDisabled ? 'none' : 'auto', opacity: isDisabled ? 0.5 : 1 }}
+                                                className="Icons"
+                                                href="#"
+                                                onClick={isDisabled ? undefined : handlePdfExport}
+                                            >
+                                                <Icon icon="mdi:printer-outline" width={20} height={20} />
+                                            </a>
+
+                                            <a
+                                                style={{ ...Icons, pointerEvents: isDisabled ? 'none' : 'auto', opacity: isDisabled ? 0.5 : 1 }}
+                                                className="Icons"
+                                                href="#"
+                                                onClick={isDisabled ? undefined : handlePdfExport}
+                                            >
+                                                <Icon icon="mdi:file-pdf-box" width={20} height={20} />
+                                            </a>
+
+                                            <a
+                                                style={{ ...Icons, pointerEvents: isDisabled ? 'none' : 'auto', opacity: isDisabled ? 0.5 : 1 }}
+                                                className="Icons"
+                                                href="#"
+                                                onClick={isDisabled ? undefined : handleExport}
+                                            >
+                                                <Icon icon="mdi:file-excel" width={20} height={20} />
+                                            </a>
+
+                                            <a
+                                                style={{ ...Icons, pointerEvents: isDisabled ? 'none' : 'auto', opacity: isDisabled ? 0.5 : 1 }}
+                                                className="Icons"
+                                                href="#"
+                                                onClick={isDisabled ? undefined : handleClickOpenEmailModal}
+                                            >
+                                                <Icon icon="mdi:email" width={20} height={20} />
+                                            </a>
+
                                         </td>
                                     </tr>
-                            </tbody>
-                        </table>                            
+                                </tbody>
+                            </table>
                             <table style={tableHeader} className="tableHeader">
-                                <tbody> 
+                                <tbody>
                                     <tr>
                                         <td >
-                                            <h1 style={heading}>Fusion Orthopedics</h1>
-                                           <h4 style={headingH4}>Itemized Sales Report</h4>
-                                           <h5 style={headingH5}>05-01-2025 to 05-31-2025</h5>
+                                            <h1 style={heading}>Fusion Orthopedddics</h1>
+                                            <h4 style={headingH4}>Itemized Sales Report</h4>
+                                            <h5 style={headingH5}>{dateRange}</h5>
                                         </td>
                                     </tr>
                                 </tbody>
                             </table>
-                             <div style={tableContentSec} className='tableContentSec'>
-                            <table style={tableContent} className="tableContent">
-                                <thead style={headerbg}>
-                                     <tr>
-                                       <th style={th}>Facility</th>
-                                        <th style={th}>Facility PО #</th>
-                                         <th style={th}>Type </th>
-                                        <th style={th}>SO #</th>
-                                          <th style={th}>Item Number</th>
-                                         <th style={th}>Description</th>
-                                         <th style={th}>DATE</th>
-                                         <th style={th}>Qty</th>
-                                          <th style={th}>Unit Price</th>
-                                        <th style={th}>TOTAL</th>
-                                        <th style={th}>Sales Rep</th>
-                                         <th style={th}>Physician</th>
-                                    </tr>
-                                    </thead>
-                                <tbody>
-                                      <tr>
-                                            <td style={border}><p style={textOrg}>AFFINITY SURGERY CENTERFINITY</p></td>
-                                             <td style={border}><p style={textOrg}>6231</p></td>
-                                            <td style={border}><p style={textOrg}>Invoice</p></td>
-                                            <td style={border}><p style={textOrg}>P-CD-FX-0011</p></td>
-                                            <td style={border}><p style={textOrg}>CD-FX-0011</p></td>
-                                            <td style={border}><p style={textOrg}>K-wire 11mm</p></td>
-                                            <td style={border}><p style={textOrg}>2025-02-06  </p></td>
-                                            <td style={border}><p style={textOrg}>02</p>                                            </td>
-                                            <td style={border}><p style={textOrg}> $15.00</p></td>
-                                            <td style={border}><p style={textOrg}> $30.00 </p></td>
-                                             <td style={border}><p style={textOrg}>Gemma Lonzame</p> </td>
-                                            <td style={border}><p style={textOrg}>GEORGE GLUCK</p> </td>
-                                        </tr>
-                                         <tr>
-                                            <td style={border}><p style={textOrg}>AFFINITY SURGERY CENTERFINITY</p></td>
-                                             <td style={border}><p style={textOrg}>6231</p></td>
-                                            <td style={border}><p style={textOrg}>Invoice</p></td>
-                                            <td style={border}><p style={textOrg}>P-CD-FX-0011</p></td>
-                                            <td style={border}><p style={textOrg}>CD-FX-0011</p></td>
-                                            <td style={border}><p style={textOrg}>K-wire 11mm</p></td>
-                                            <td style={border}><p style={textOrg}>2025-02-06  </p></td>
-                                            <td style={border}><p style={textOrg}>02</p>                                            </td>
-                                            <td style={border}><p style={textOrg}> $15.00</p></td>
-                                            <td style={border}><p style={textOrg}> $30.00 </p></td>
-                                            <td style={border}><p style={textOrg}>Gemma Lonzame</p> </td>
-                                            <td style={border}><p style={textOrg}>GEORGE GLUCK</p> </td>
-                                        </tr>
-                                         <tr>
-                                            <td style={border}><p style={textOrg}>AFFINITY SURGERY CENTERFINITY</p></td>
-                                             <td style={border}><p style={textOrg}>6231</p></td>
-                                            <td style={border}><p style={textOrg}>Invoice</p></td>
-                                            <td style={border}><p style={textOrg}>P-CD-FX-0011</p></td>
-                                            <td style={border}><p style={textOrg}>CD-FX-0011</p></td>
-                                            <td style={border}><p style={textOrg}>K-wire 11mm</p></td>
-                                            <td style={border}><p style={textOrg}>2025-02-06  </p></td>
-                                            <td style={{ ...border, ...verticalAlign }}><p style={textOrg}>02</p>                                            </td>
-                                            <td style={border}><p style={textOrg}> $15.00</p></td>
-                                            <td style={border}><p style={textOrg}> $30.00 </p></td>
-                                            <td style={border}><p style={textOrg}>Gemma Lonzame</p> </td>
-                                            <td style={border}><p style={textOrg}>GEORGE GLUCK</p> </td>
-                                        </tr>
-                                         <tr>
-                                            <td style={border}><p style={textOrg}>AFFINITY SURGERY CENTERFINITY</p></td>
-                                             <td style={border}><p style={textOrg}>6231</p></td>
-                                            <td style={border}><p style={textOrg}>Invoice</p></td>
-                                            <td style={border}><p style={textOrg}>P-CD-FX-0011</p></td>
-                                            <td style={border}><p style={textOrg}>CD-FX-0011</p></td>
-                                            <td style={border}><p style={textOrg}>K-wire 11mm</p></td>
-                                            <td style={border}><p style={textOrg}>2025-02-06  </p></td>
-                                            <td style={{ ...border, ...verticalAlign }}><p style={textOrg}>02</p>                                            </td>
-                                            <td style={border}><p style={textOrg}> $15.00</p></td>
-                                            <td style={border}><p style={textOrg}> $30.00 </p></td>
-                                            <td style={border}><p style={textOrg}>Gemma Lonzame</p> </td>
-                                            <td style={border}><p style={textOrg}>GEORGE GLUCK</p> </td>
-                                        </tr>
-                                        
-                                </tbody>
-                           
-                            </table>
+                            <div style={tableContentSec} className='tableContentSec'>
+                                {reports?.length > 0 ? (
+                                    <table style={tableContent} className="tableContent">
+                                        <thead style={headerbg}>
+                                            <tr>
+                                                <th style={th}>Facility</th>
+                                                <th style={th}>Facility PО #</th>
+                                                <th style={th}>Type </th>
+                                                <th style={th}>SO #</th>
+                                                <th style={th}>Item Number</th>
+                                                <th style={th}>Description</th>
+                                                <th style={th}>DATE</th>
+                                                <th style={th}>Qty</th>
+                                                <th style={th}>Unit Price</th>
+                                                <th style={th}>TOTAL</th>
+                                                <th style={th}>Sales Rep</th>
+                                                <th style={th}>Physician</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {reports?.map((item, index) => (
+                                                <tr key={index}>
+                                                    <td style={border}><p style={textOrg}>{item?.facility}</p></td>
+                                                    <td style={border}><p style={textOrg}>{item?.facility_po}</p></td>
+                                                    <td style={border}><p style={textOrg}>{item?.type}</p></td>
+                                                    <td style={border}><p style={textOrg}>{item?.so_num}</p></td>
+                                                    <td style={border}><p style={textOrg}>{item?.part_number}</p></td>
+                                                    <td style={border}><p style={textOrg}>{item?.part_description}</p></td>
+                                                    <td style={border}><p style={textOrg}>{item?.invoice_date}</p></td>
+                                                    <td style={border}><p style={textOrg}>{item?.qty}</p></td>
+                                                    <td style={border}><p style={textOrg}>{item?.unit_price}</p></td>
+                                                    <td style={border}><p style={textOrg}>{item?.total}</p></td>
+                                                    <td style={border}><p style={textOrg}>{item?.sales_rep}</p></td>
+                                                    <td style={border}><p style={textOrg}>{item?.physician}</p></td>
+                                                </tr>
+                                            ))}
+
+                                        </tbody>
+
+                                    </table>
+                                ) : (
+                                    <h4 style={center}>No data available</h4>
+                                )}
                             </div>
-                       </Card>
-        </div >
+                        </>
+                    ) : (
+                        <h4>Something went wrong!</h4>
+                    )}
+                </Card>
+
+
+                {responseData && (
+                    <Box
+                        sx={{
+                            position: 'absolute',
+                            top: '-9999px',
+                            left: '-9999px',
+                        }}
+                        ref={pdfRef}
+                    >
+                        <ItemizedSalesPdfContent responseData={responseData} />
+                    </Box>
+                )}
+
+
+                <Dialog
+                    open={openEmailModal}
+                    onClose={handleClickCloseEmailModal}
+                    aria-labelledby='customized-dialog-title'
+                    sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+                >
+                    <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#fdb615" }}>
+                        <Typography variant='h6' component='span' color="white">
+                            Email Report
+                        </Typography>
+                        <CustomCloseButton aria-label='close' onClick={handleClickCloseEmailModal}>
+                            <Icon icon='tabler:x' fontSize='1.25rem' />
+                        </CustomCloseButton>
+                    </DialogTitle>
+
+                    <DialogContent >
+                        <Typography variant='h4' component='span' >Itemized Sales Report
+                        </Typography>
+                        <form>
+                            <CustomTextField
+                                fullWidth
+                                label="To"
+                                sx={{ mb: 6, mt: 4 }}
+                                name="to"
+                                value={formData.to}
+                                onChange={handleChange}
+                            />
+                            <CustomTextField
+                                fullWidth
+                                label="CC"
+                                sx={{ mb: 6 }}
+                                name="cc"
+                                value={formData.cc}
+                                onChange={handleChange}
+                            />
+                            <CustomTextField
+                                fullWidth
+                                label="Subject"
+                                sx={{ mb: 6 }}
+                                name="subject"
+                                value={formData.subject}
+                                onChange={handleChange}
+                            />
+                            <CustomTextField
+                                fullWidth
+                                label="Message Body"
+                                multiline
+                                rows={4}
+                                sx={{ mb: 6 }}
+                                name="messageBody"
+                                value={formData.messageBody}
+                                onChange={handleChange}
+                            />
+
+                        </form>
+                    </DialogContent>
+                    <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
+                        <Button onClick={handleClickCloseEmailModal} variant='outlined'>Cancel</Button>
+                        <Button variant='contained' color='warning' onClick={handleSend}>Send</Button>
+                    </DialogActions>
+
+                </Dialog>
+            </div>
+        </>
     )
 })
 
-export default PdfContent
+
+ItemizedSalesReport.getLayout = page => page;
+
+ItemizedSalesReport.authGuard = false;
+ItemizedSalesReport.guestGuard = false;
+
+export default ItemizedSalesReport

@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, ListItemText, Dialog, DialogContent, DialogTitle, Grid, DialogActions, Divider } from '@mui/material'
+import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, ListItemText, Dialog, DialogContent, DialogTitle, Grid, DialogActions, Divider, Link } from '@mui/material'
 
 import { Icon } from '@iconify/react'
 import { styled } from '@mui/material/styles'
@@ -21,11 +21,11 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     }
 }))
 
-const ViewDetailsModal = ({ open, handleClose }) => {
+const ViewDetailsModal = ({ open, handleClose, shipTrackingData, selectedToNum, statusLabels }) => {
     return (
         <div>
             <Dialog
-            className="lg-modal-popup"
+                className="lg-modal-popup"
                 open={open}
                 onClose={handleClose}
                 aria-labelledby='customized-dialog-title'
@@ -40,25 +40,43 @@ const ViewDetailsModal = ({ open, handleClose }) => {
                     </CustomCloseButton>
                 </DialogTitle>
                 <DialogContent sx={{ padding: 3 }}>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', flexWrap:'wrap',mb: 2 }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', mb: 2 }}>
                         <Box>
                             <Typography variant="body2" sx={{ fontWeight: 'bold' }}>Order Number</Typography>
-                            <Typography sx={{ mt: 5}}>SP-186</Typography>
+                            <Typography sx={{ mt: 5 }}>{shipTrackingData?.orderNumber}</Typography>
                             <Typography variant="body2" sx={{ fontWeight: 'bold' }}>Tracking #</Typography>
-                            <Typography sx={{ color: '#f39c12', mb: 5 }}>Coming soon</Typography>
+                            {/* <Typography sx={{ color: '#f39c12', mb: 5 }}>{shipTrackingData?.trackingNumber}</Typography> */}
+                            {shipTrackingData?.trackingNumber && (
+                                <Typography sx={{ color: '#f39c12', mb: 5 }}>
+                                    {shipTrackingData.trackingNumber !== 'Coming soon' ? (
+                                        <Link
+                                            href={`https://www.fedex.com/fedextrack/?action=track&trackingnumber=${shipTrackingData.trackingNumber}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            underline="none"
+                                            sx={{ color: '#f39c12' }}
+                                        >
+                                            {shipTrackingData.trackingNumber}
+                                        </Link>
+                                    ) : (
+                                        shipTrackingData.trackingNumber
+                                    )}
+                                </Typography>
+                            )}
+
                         </Box>
                         <Box>
                             <Typography variant="body2" sx={{ fontWeight: 'bold' }}>Status</Typography>
-                            <Typography sx={{mt: 5 }}>Entered</Typography>
+                            <Typography sx={{ mt: 5 }}>  {statusLabels[selectedToNum] || '-'}</Typography>
                             <Typography variant="body2" sx={{ fontWeight: 'bold' }}>Created Date</Typography>
-                            <Typography sx={{mb: 5 }}>03/06/2025</Typography>
+                            <Typography sx={{ mb: 5 }}>{shipTrackingData?.createdOn}</Typography>
                         </Box>
                         <Box>
                             <Typography variant="body2" sx={{ fontWeight: 'bold' }}>Ship To</Typography>
-                            <Typography>(AR) B1 Solutions</Typography>
-                            <Typography>1800 N Highway 96</Typography>
-                            <Typography>Lavaca, Arkansas 72941</Typography>
-                            <Typography>UNITED STATES</Typography>
+                            {/* <Typography>{shipTrackingData?.toAddressName}</Typography> */}
+                            <Typography>{shipTrackingData?.toAddressName}<br />{shipTrackingData?.toAddress}<br />{shipTrackingData?.toCity}, {shipTrackingData?.toState}{shipTrackingData?.toZip}<br />{shipTrackingData?.toCountry}</Typography>
+                            {/* <Typography>Lavaca, Arkansas 72941</Typography>
+                            <Typography>UNITED STATES</Typography> */}
                         </Box>
                     </Box>
 
@@ -69,10 +87,10 @@ const ViewDetailsModal = ({ open, handleClose }) => {
                         <Typography variant="body2" sx={{ fontWeight: 'bold' }}>Qty</Typography>
                     </Box>
                     <Divider />
-                    {['HT-10-1120-S', 'CD-LL-0018', 'CD-LL-1020', 'FX-HD-2026'].map((item, index) => (
+                    {shipTrackingData?.items?.map((item, index) => (
                         <Box key={index} sx={{ display: 'flex', justifyContent: 'space-between', px: 2, py: 2 }}>
-                            <Typography>{item}</Typography>
-                            <Typography>1</Typography>
+                            <Typography>{item?.part_number}</Typography>
+                            <Typography>{item?.qty}</Typography>
                         </Box>
                     ))}
                 </DialogContent>
