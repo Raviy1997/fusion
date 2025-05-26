@@ -43,13 +43,11 @@ const salesOrderWithPricing = () => {
             so: data.salesOrderNumber
         })
 
-        console.log(res, "respionsedata")
-        localStorage.setItem('orderWithPriceData', JSON.stringify(res));
 
-        router.push({
-            pathname: '/report/miscellaneous/miscOrderWithPricing/',
-        })
-
+        if (res.messageCode === 200 && res.messageType === "success") {
+            localStorage.setItem('orderWithPriceData', JSON.stringify(res.data));
+            window.open('/report/miscellaneous/miscOrderWithPricing/', '_blank');
+        }
     }
 
 
@@ -76,11 +74,22 @@ const salesOrderWithPricing = () => {
                         <form onSubmit={handleSubmit(onSubmit)}>
                             <Box display="flex" flexDirection="column" sx={{ mb: 3 }}>
                                 <Typography sx={{ fontSize: '18px', mb: 1 }}>SO #</Typography>
-                                <CustomTextField
+                                {/* <CustomTextField
                                     fullWidth
                                     label="P-"
                                     {...register("salesOrderNumber")}
-                                    name="salesOrderNumber" sx={{ mb: 3 }} />
+                                    name="salesOrderNumber" sx={{ mb: 3 }} /> */}
+                                <CustomTextField
+                                    fullWidth
+                                    label="P-"
+                                    {...register("salesOrderNumber", {
+                                        required: "Sales Order Number is required",
+                                    })}
+                                    name="salesOrderNumber"
+                                    sx={{ mb: 3 }}
+                                    error={!!errors.salesOrderNumber}
+                                    helperText={errors.salesOrderNumber?.message}
+                                />
                                 <Button variant="contained" color="primary" type='submit'>Run Report</Button>
                             </Box>
                         </form>

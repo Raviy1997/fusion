@@ -203,7 +203,7 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
             case '1': return userSchema;
             case '2': return facilityAddressSchema;
             case '3': return;
-            // case '4': return facilityRegionSchema;
+            // case '4': return facilityRegionSchemXa;
             default: return yup.object().shape({});
         }
     };

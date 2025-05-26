@@ -107,9 +107,14 @@ export default {
 
 
 
+    // CAP CODE URLs
+    updateCapCodes: '/settings/update-cap-code-rules/',
+
+
     // MY TEAM URLs
     getMyFacilities: '/myteam/myfacilities/',
     saveFacility: '/myteam/myfacilities/',
+    getMyDistributors: '/myteam/mydistributors/',
 
 
     // BILL FACILITY URLs

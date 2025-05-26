@@ -444,11 +444,13 @@ const SalesReportProvider = ({ children }) => {
                 token,
                 data: formData
             })
-            // if (response?.messageCode === 200 && response?.messageType === "success") { }
-            // else {
-            //     toast.error(response?.message || 'Failed to fetch filtered report info')
-            // }
-            return response
+            if (response?.messageCode === 200 && response?.messageType === "success") {
+                return response
+            }
+            else {
+                toast.error(response?.message || 'Failed to fetch the Sales Order Without Pricing')
+                return response
+            }
         } catch (error) {
             console.error('Error fetching filtered report info:', error)
             toast.error(error?.response?.message || 'Failed to fetch filtered report info')
@@ -479,11 +481,13 @@ const SalesReportProvider = ({ children }) => {
                 token,
                 data: formData
             })
-            // if (response?.messageCode === 200 && response?.messageType === "success") { }
-            // else {
-            //     toast.error(response?.message || 'Failed to fetch filtered report info')
-            // }
-            return response
+            if (response?.messageCode === 200 && response?.messageType === "success") {
+                return response
+            }
+            else {
+                toast.error(response?.message || 'Failed to fetch the Sales Order Without Pricing')
+                return response
+            }
         } catch (error) {
             console.error('Error fetching filtered report info:', error)
             toast.error(error?.response?.message || 'Failed to fetch filtered report info')

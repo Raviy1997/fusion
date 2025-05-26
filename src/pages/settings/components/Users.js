@@ -844,8 +844,6 @@ const Users = () => {
 
     const handleClickOpenEditUser = async (rowData) => {
 
-        console.log(rowData, "rowdarta")
-
         if (!rowData) return;
         setAnchorEl(null);
         setSelectedRow(null);

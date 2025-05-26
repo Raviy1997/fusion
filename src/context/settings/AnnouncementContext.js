@@ -24,7 +24,7 @@ const AnnouncementContext = createContext(defaultProvider)
 
 const AnnouncementProvider = ({ children }) => {
     const [announcement, setAnnouncement] = useState(null)
-    const [loading, setLoading] = useState(true)
+    const [loading, setLoading] = useState(false)
 
     const router = useRouter()
     const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null

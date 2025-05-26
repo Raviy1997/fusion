@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, FormGroup, FormControlLabel, ListItemIcon, ListItemText, Tooltip, Dialog, DialogTitle, DialogContent, Divider, DialogActions, Grid, TextField } from '@mui/material'
 import { rows } from 'src/@fake-db/table/static-data'
 import { DataGrid } from '@mui/x-data-grid'
@@ -7,6 +7,8 @@ import { Icon } from '@iconify/react'
 import { styled } from '@mui/material/styles'
 import Head from 'next/head'
 import CustomTextField from 'src/@core/components/mui/text-field'
+import { locationGroup } from 'src/hooks/trayMinder/trayMinderLocationGroup'
+import { useSpinner } from 'src/context/SpinnerContext'
 // const dataGridStyles = {
 //     '& .MuiDataGrid-columnHeaderTitle': {
 //         textTransform: 'uppercase'
@@ -44,7 +46,7 @@ const index = () => {
     const [data] = useState(rows)
     const [searchText, setSearchText] = useState('')
     const [filteredData, setFilteredData] = useState([])
-    const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 7 })
+    const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
     const [trayDetailsModal, setTrayDetailsModal] = useState(false)
     const [addImageModal, setAddImageModal] = useState(false)
 
@@ -66,9 +68,9 @@ const index = () => {
 
     const columns = [
         {
-            flex: 0.1,
-            minWidth: 90,
-            field: 'name',
+            flex: 0.275,
+            minWidth: 290,
+            field: 'serial_number',
             headerName: 'Serial Number',
             renderCell: params => {
                 const { row } = params
@@ -78,7 +80,7 @@ const index = () => {
                         {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600, cursor: 'pointer', textDecoration: 'underline', color: '#FDB615' }} onClick={handleOpenTrayDetailsModal}>
-                                {row.full_name}
+                                {row?.serial_number}
                             </Typography>
                         </Box>
                     </Box>
@@ -87,20 +89,34 @@ const index = () => {
         },
         {
             flex: 0.2,
-            type: 'role',
-            minWidth: 120,
+            minWidth: 110,
+            field: 'description',
             headerName: 'Description',
-            field: 'role',
-            valueGetter: params => new Date(params.value),
             renderCell: params => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.start_date}
+                    {params?.row?.description}
                 </Typography>
             )
         },
 
 
     ]
+
+    const [selectedLocation, setSelectedLocation] = useState('');
+    const [searchTerm, setSearchTerm] = useState('');
+
+    const groupData = locationGroup()
+    const { setLoading } = useSpinner()
+
+    useEffect(() => {
+        groupData.fetchTrayMinders()
+    }, [])
+
+    useEffect(() => {
+        setLoading(groupData.loading);
+    }, [groupData.loading, setLoading]);
+
+    const trayMinderData = groupData?.trayMinders?.myTrays || []
 
     const baseTrayColumns = [
         {
@@ -309,11 +325,12 @@ const index = () => {
                     <DataGrid
                         autoHeight
                         columns={columns}
-                        pageSizeOptions={[7, 10, 25, 50]}
+                        pageSizeOptions={[10, 25, 50, 100]}
                         paginationModel={paginationModel}
                         slots={{ toolbar: QuickSearchToolbar }}
                         onPaginationModelChange={setPaginationModel}
-                        rows={filteredData.length ? filteredData : data}
+                        rows={searchText ? filteredData : trayMinderData}
+                        getRowId={(row) => row.serial_number}
                         slotProps={{
                             baseButton: {
                                 variant: 'outlined'

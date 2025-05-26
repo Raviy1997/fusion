@@ -22,6 +22,8 @@ import { CartProvider } from './CartContext'
 import { SalesOrdersProvider } from './orders/salesOrders/salesOrdersContext'
 import { InventoryOrdersProvider } from './orders/inventoryOrders/inventoryOrdersContext'
 import { SalesReportProvider } from './reports/sales/salesReportsContext'
+import { CapCodesProvider } from './settings/CapCodesContext'
+import { MyDistributorProvider } from './myTeam/MyDistributor'
 
 const AppProvider = ({ children }) => {
     return (
@@ -46,7 +48,11 @@ const AppProvider = ({ children }) => {
                                                                                 <SalesOrdersProvider>
                                                                                     <InventoryOrdersProvider>
                                                                                         <SalesReportProvider>
-                                                                                            {children}
+                                                                                            <CapCodesProvider>
+                                                                                                <MyDistributorProvider>
+                                                                                                    {children}
+                                                                                                </MyDistributorProvider>
+                                                                                            </CapCodesProvider>
                                                                                         </SalesReportProvider>
                                                                                     </InventoryOrdersProvider>
                                                                                 </SalesOrdersProvider>

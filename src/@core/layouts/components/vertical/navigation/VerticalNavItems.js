@@ -89,7 +89,7 @@ const MenuItemTextWrapper = styled(Box)(({ theme }) => ({
   transition: 'opacity .25s ease-in-out',
 
   '&.expanded': {
-    fontWeight: 600, // example style when expanded
+    fontWeight: 600,
     color: theme.palette.primary.main
   }
 }));
@@ -113,16 +113,6 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
   const userData = useAuth()
   const { cartCounts } = useCart();
 
-  // const handleGroupClick = (title, path) => {
-  //   setGroupActive(prev =>
-  //     prev.includes(title) ? prev.filter(item => item !== title) : [...prev, title]
-  //   );
-
-  //   if (path) {
-  //     router.push(path);
-  //   }
-  // };
-
 
   const menuData = userData?.user?.roleMenu || [];
   const customMenuAccess = userData?.user?.custom_menu_accessibility || null;
@@ -137,208 +127,214 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
       return hasSubMenuItems ? [title] : [];
     });
 
-    if (path) {
+    // if (path) {
+    //   router.push(path);
+    // }
+    if (!hasSubMenuItems && path && path !== "#") {
       router.push(path);
     }
   };
 
   const normalizePath = path => path?.replace(/\/$/, "").toLowerCase();
 
-  useEffect(() => {
-    if (settings.navCollapsed) setGroupActive([]);
-  }, [settings.navCollapsed]);
 
   const sourceMenu = customMenuAccess ?? menuData;
   const showAll = !customMenuAccess;
 
   const filterActive = (items) => showAll ? items : items.filter(item => item.isActive === 1);
 
+  useEffect(() => {
+    if (settings.navCollapsed) {
+      setGroupActive([]);
+      return;
+    }
+
+    const currentPath = normalizePath(router.asPath);
+
+    const sourceMenuItems = (customMenuAccess ?? menuData).flatMap(section => filterActive(section.menu));
+
+    for (let menuItem of sourceMenuItems) {
+      const menuPaths = menuPath[menuItem.main_menu_name] || [];
+
+      const topLevelPath = menuPaths.find(p => p.name === menuItem.main_menu_name)?.path;
+      const hasActiveTopLevel = topLevelPath && currentPath.startsWith(normalizePath(topLevelPath));
+
+      const hasActiveChild = menuItem.menu_items.some((subItem) => {
+        const subPath = menuPaths.find(p => p.name === subItem.menu_item_name)?.path;
+        return subPath && currentPath.startsWith(normalizePath(subPath));
+      });
+
+      if (hasActiveTopLevel || hasActiveChild) {
+        setGroupActive([menuItem.main_menu_name]);
+        break;
+      }
+    }
+  }, [router.asPath, settings.navCollapsed, customMenuAccess, menuData]);
+
 
   return (
     <Box className="vertical-sidebar">
+      {sourceMenu
+        // .filter((item) => item.menuSection !== 'Training Portal')
+        .filter(section => section.menuSection !== 'Dashboard' && section.menuSection !== 'Training Portal')
+        .map((section) => {
+          if (section.menu.length === 0) return null;
 
-      {sourceMenu.filter((item) => item.menuSection !== 'Training Portal').map((section) => {
-        if (section.menu.length === 0) return null;
+          const hasSubMenus = filterActive(section.menu).some((menuItem) => menuItem.menu_items.length > 0);
 
-        const hasSubMenus = filterActive(section.menu).some((menuItem) => menuItem.menu_items.length > 0);
+          return (
+            <Fragment key={section.sectionID}>
+              {/* Section Title */}
+              {hasSubMenus && (
+                <ListItem>
+                  <Link href={section.path || "#"} passHref legacyBehavior>
+                    <Box className="navigation-title">
+                      <Typography
+                        className="menu-title-sec-icon"
+                        variant="caption"
+                        sx={{ pl: 2, pt: 2, color: "text.secondary", width: "100%" }}
+                      >
+                        <Icon icon="mdi:dots-horizontal" fontSize="1.25rem" />
+                      </Typography>
+                      <Typography
+                        className="menu-title-sec"
+                        variant="caption"
+                        sx={{ pl: 2, pt: 2, color: "text.secondary", width: "100%" }}
+                      >
+                        {section.menuSection}
+                      </Typography>
+                    </Box>
+                  </Link>
+                </ListItem>
+              )}
 
-        return (
-          <Fragment key={section.sectionID}>
-            {/* Section Title */}
-            {hasSubMenus && (
-              <ListItem>
-                <Link href={section.path || "#"} passHref legacyBehavior>
-                  <Box className="navigation-title">
-                    <Typography
-                      className="menu-title-sec-icon"
-                      variant="caption"
-                      sx={{ pl: 2, pt: 2, color: "text.secondary", width: "100%" }}
-                    >
-                      <Icon icon="mdi:dots-horizontal" fontSize="1.25rem" />
-                    </Typography>
-                    <Typography
-                      className="menu-title-sec"
-                      variant="caption"
-                      sx={{ pl: 2, pt: 2, color: "text.secondary", width: "100%" }}
-                    >
-                      {section.menuSection}
-                    </Typography>
-                  </Box>
-                </Link>
-              </ListItem>
-            )}
+              {/* Menu Items */}
+              {/* {section.menu.filter(menuItem => menuItem.isActive === 1).map((menuItem) => { */}
 
-            {/* Menu Items */}
-            {/* {section.menu.filter(menuItem => menuItem.isActive === 1).map((menuItem) => { */}
+              {filterActive(section.menu)
+                .filter(menuItem => menuItem.main_menu_name !== 'DoctorTrends')
+                .map((menuItem) => {
+                  const currentPath = normalizePath(router.asPath);
+                  const menuPaths = menuPath[menuItem.main_menu_name] || [];
+                  const topLevelPath = menuPaths.find(p => p.name === menuItem.main_menu_name)?.path || "#";
+                  const isActive = topLevelPath && currentPath.startsWith(normalizePath(topLevelPath));
+                  const hasActiveChild = menuItem.menu_items.some((subItem) => {
+                    const subPath = menuPaths.find(p => p.name === subItem.menu_item_name)?.path;
+                    return subPath && currentPath.startsWith(normalizePath(subPath));
+                  });
+                  // const shouldExpand = groupActive.includes(menuItem.main_menu_name) || hasActiveChild;
+                  const shouldExpand = groupActive.includes(menuItem.main_menu_name);
 
-            {filterActive(section.menu).map((menuItem) => {
-              const currentPath = normalizePath(router.asPath);
-              const menuPaths = menuPath[menuItem.main_menu_name] || [];
-              const topLevelPath = menuPaths.find(p => p.name === menuItem.main_menu_name)?.path || "#";
-              const isActive = topLevelPath && currentPath.startsWith(normalizePath(topLevelPath));
-              const hasActiveChild = menuItem.menu_items.some((subItem) => {
-                const subPath = menuPaths.find(p => p.name === subItem.menu_item_name)?.path;
-                return subPath && currentPath.startsWith(normalizePath(subPath));
-              });
-              // const shouldExpand = groupActive.includes(menuItem.main_menu_name) || hasActiveChild;
-              const shouldExpand = groupActive.includes(menuItem.main_menu_name);
+                  return (
+                    <Fragment key={menuItem.main_menu_id}>
+                      <ListItem disablePadding sx={{ flexDirection: "column", px: 0 }}>
+                        <ListItemButton
+                          onClick={() => handleGroupClick(menuItem.main_menu_name, topLevelPath, menuItem.menu_items.length > 0)}
+                          // onClick={() => {
+                          //   if (menuItem.menu_items.length === 0) {
+                          //     if (topLevelPath && topLevelPath !== "#") {
+                          //       router.push(topLevelPath);
+                          //     }
+                          //   } else {
+                          //     handleGroupClick(menuItem.main_menu_name, topLevelPath, true);
+                          //   }
+                          // }}
+                          className={shouldExpand ? "expanded" : isActive ? "active" : ""}
+                          sx={{
+                            backgroundColor: isActive ? "primary.main" : "inherit",
+                            color: isActive ? "common.white" : "inherit",
+                            "&:hover": { backgroundColor: "action.hover" }
+                          }}
+                        >
+                          <ListItemIcon>
+                            <Icon
+                              icon={menuIcons[menuItem.main_menu_name] || "mdi:help-circle-outline"}
+                              fontSize="1.25rem"
+                            />
+                          </ListItemIcon>
 
-              return (
-                <Fragment key={menuItem.main_menu_id}>
-                  <ListItem disablePadding sx={{ flexDirection: "column", px: 0 }}>
-                    {/* <ListItemButton
-                      onClick={() => handleGroupClick(menuItem.main_menu_name, topLevelPath, menuItem.menu_items.length > 0)}
-                      className={isActive ? "active" : ""}
-                      sx={{
-                        backgroundColor: isActive ? "primary.main" : "inherit",
-                        color: isActive ? "common.white" : "inherit",
-                        "&:hover": { backgroundColor: "action.hover" },
-                      }}
-                    >
-                      <ListItemIcon>
-                        <Icon
-                          icon={menuIcons[menuItem.main_menu_name] || "mdi:help-circle-outline"}
-                          fontSize="1.25rem"
-                        />
-                      </ListItemIcon> */}
-                    {/* <MenuItemTextWrapper>
-                        <Typography noWrap>{menuItem.main_menu_name}</Typography>
+                          <MenuItemTextWrapper className={shouldExpand ? "expanded" : ""}>
+                            <Typography noWrap>{menuItem.main_menu_name}</Typography>
+                            {menuItem.menu_items.length > 0 && (
+                              <Icon
+                                icon={shouldExpand ? "mdi:chevron-down" : "mdi:chevron-right"}
+                                fontSize="1.125rem"
+                              />
+                            )}
+                          </MenuItemTextWrapper>
+                        </ListItemButton>
+
                         {menuItem.menu_items.length > 0 && (
-                          <Icon
-                            icon={shouldExpand ? "mdi:chevron-down" : "mdi:chevron-right"}
-                            fontSize="1.125rem"
-                          />
+                          <Collapse in={shouldExpand}>
+                            {/* {menuItem.menu_items.filter(subItem => subItem.isActive === 1).map((subItem) => { */}
+
+                            {filterActive(menuItem.menu_items).map((subItem) => {
+                              const subPath = menuPaths.find(p => p.name === subItem.menu_item_name)?.path || "#";
+                              const isSubActive = currentPath.startsWith(normalizePath(subPath));
+                              return (
+                                <ListItem disablePadding key={subItem.menu_item_id}>
+                                  <MenuNavLink
+                                    component={menuItem.menu_items.length > 0 ? "div" : "a"}
+                                    onClick={() => {
+                                      if (subPath && subPath !== "#") {
+                                        router.push(subPath);
+                                      }
+                                    }}
+                                    className={isSubActive ? "active" : ""}
+                                    sx={{
+                                      color: isSubActive ? "primary.main" : "inherit",
+                                      cursor: "pointer",
+                                    }}
+                                  >
+
+                                    <Typography noWrap sx={{ fontWeight: isSubActive ? 600 : 400 }}>
+                                      {subItem.menu_item_name}
+                                      <Typography variant='span' sx={{ marginLeft: '10px' }}>
+                                        {menuItem.main_menu_name === 'Sales Orders' &&
+                                          subItem.menu_item_name === 'Create New Order' &&
+                                          cartCounts.bill_facility_items > 0 && (
+                                            <Chip
+                                              size="small"
+                                              label={cartCounts.bill_facility_items}
+                                              color="success"
+                                              sx={{
+                                                ml: 1,
+                                                height: 22,
+                                                minWidth: 22,
+                                                '& .MuiChip-label': { px: 1.5, textTransform: 'capitalize' }
+                                              }}
+                                            />
+                                          )}
+                                        {menuItem.main_menu_name === 'Inventory Orders' &&
+                                          subItem.menu_item_name === 'Create New Order' &&
+                                          cartCounts.inventory_request_items > 0 && (
+                                            <Chip
+                                              size="small"
+                                              label={cartCounts.inventory_request_items}
+                                              color="error"
+                                              sx={{
+                                                ml: 1,
+                                                height: 22,
+                                                minWidth: 22,
+                                                '& .MuiChip-label': { px: 1.5, textTransform: 'capitalize' }
+                                              }}
+                                            />
+                                          )}
+                                      </Typography>
+                                    </Typography>
+                                  </MenuNavLink>
+                                </ListItem>
+                              );
+                            })}
+                          </Collapse>
                         )}
-                      </MenuItemTextWrapper> */}
-                    {/* <MenuItemTextWrapper className={shouldExpand ? 'expanded' : ''}>
-                        <Typography noWrap>{menuItem.main_menu_name}</Typography>
-                        {menuItem.menu_items.length > 0 && (
-                          <Icon
-                            icon={shouldExpand ? "mdi:chevron-down" : "mdi:chevron-right"}
-                            fontSize="1.125rem"
-                          />
-                        )}
-                      </MenuItemTextWrapper>
-
-                    </ListItemButton> */}
-                    <ListItemButton
-                      onClick={() => handleGroupClick(menuItem.main_menu_name, topLevelPath, menuItem.menu_items.length > 0)}
-                      className={shouldExpand ? "expanded" : isActive ? "active" : ""}
-                      sx={{
-                        backgroundColor: isActive ? "primary.main" : "inherit",
-                        color: isActive ? "common.white" : "inherit",
-                        "&:hover": { backgroundColor: "action.hover" }
-                      }}
-                    >
-                      <ListItemIcon>
-                        <Icon
-                          icon={menuIcons[menuItem.main_menu_name] || "mdi:help-circle-outline"}
-                          fontSize="1.25rem"
-                        />
-                      </ListItemIcon>
-
-                      <MenuItemTextWrapper className={shouldExpand ? "expanded" : ""}>
-                        <Typography noWrap>{menuItem.main_menu_name}</Typography>
-                        {menuItem.menu_items.length > 0 && (
-                          <Icon
-                            icon={shouldExpand ? "mdi:chevron-down" : "mdi:chevron-right"}
-                            fontSize="1.125rem"
-                          />
-                        )}
-                      </MenuItemTextWrapper>
-                    </ListItemButton>
-
-                    {menuItem.menu_items.length > 0 && (
-                      <Collapse in={shouldExpand}>
-                        {/* {menuItem.menu_items.filter(subItem => subItem.isActive === 1).map((subItem) => { */}
-
-                        {filterActive(menuItem.menu_items).map((subItem) => {
-                          const subPath = menuPaths.find(p => p.name === subItem.menu_item_name)?.path || "#";
-                          const isSubActive = currentPath.startsWith(normalizePath(subPath));
-                          return (
-                            <ListItem disablePadding key={subItem.menu_item_id}>
-                              <MenuNavLink
-                                component="a"
-                                onClick={() => {
-                                  if (subPath && subPath !== "#") {
-                                    router.push(subPath);
-                                  }
-                                }}
-                                className={isSubActive ? "active" : ""}
-                                sx={{
-                                  color: isSubActive ? "primary.main" : "inherit",
-                                  cursor: "pointer",
-                                }}
-                              >
-
-                                <Typography noWrap sx={{ fontWeight: isSubActive ? 600 : 400 }}>
-                                  {subItem.menu_item_name}
-                                  <Typography variant='span' sx={{ marginLeft: '10px' }}>
-                                    {menuItem.main_menu_name === 'Sales Orders' &&
-                                      subItem.menu_item_name === 'Create New Order' &&
-                                      cartCounts.bill_facility_items > 0 && (
-                                        <Chip
-                                          size="small"
-                                          label={cartCounts.bill_facility_items}
-                                          color="success"
-                                          sx={{
-                                            ml: 1,
-                                            height: 22,
-                                            minWidth: 22,
-                                            '& .MuiChip-label': { px: 1.5, textTransform: 'capitalize' }
-                                          }}
-                                        />
-                                      )}
-                                    {menuItem.main_menu_name === 'Inventory Orders' &&
-                                      subItem.menu_item_name === 'Create New Order' &&
-                                      cartCounts.inventory_request_items > 0 && (
-                                        <Chip
-                                          size="small"
-                                          label={cartCounts.inventory_request_items}
-                                          color="error"
-                                          sx={{
-                                            ml: 1,
-                                            height: 22,
-                                            minWidth: 22,
-                                            '& .MuiChip-label': { px: 1.5, textTransform: 'capitalize' }
-                                          }}
-                                        />
-                                      )}
-                                  </Typography>
-                                </Typography>
-                              </MenuNavLink>
-                            </ListItem>
-                          );
-                        })}
-                      </Collapse>
-                    )}
-                  </ListItem>
-                </Fragment>
-              );
-            })}
-          </Fragment>
-        );
-      })}
+                      </ListItem>
+                    </Fragment>
+                  );
+                })}
+            </Fragment>
+          );
+        })}
 
       {sourceMenu.filter(item => item.menu.some(m => m.isActive === 1)).some(item => item.menuSection === 'Training Portal' && item.sectionID === 6) && (
         <Box

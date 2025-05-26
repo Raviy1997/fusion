@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, ListItemText } from '@mui/material'
 import { rows } from 'src/@fake-db/table/static-data'
 import { DataGrid } from '@mui/x-data-grid'
@@ -10,6 +10,9 @@ import ReportLocation from './components/myFacilities/ReportLocation'
 import EditFacility from './components/myFacilities/EditFacility'
 import AddFacility from './components/myFacilities/AddFacility'
 import Head from 'next/head'
+import { useMyFacilities } from 'src/hooks/myTeam/myFacilities'
+import { CustomFooter } from 'src/@core/layouts/utils'
+import { useSpinner } from 'src/context/SpinnerContext'
 
 
 const MenuItemStyled = styled(MenuItem)(({ theme }) => ({
@@ -61,7 +64,17 @@ const names = [
 
 
 const Myfacilities = () => {
+    const facilities = useMyFacilities()
+    const { setLoading } = useSpinner()
 
+
+    useEffect(() => {
+        facilities.fetchMyFacilities()
+    }, [])
+
+
+    const facilitiesData = facilities?.myFacilities?.facilities || []
+    const qbClassListData = facilities?.myFacilities?.qbclass_list || []
 
     const [anchorEl, setAnchorEl] = useState(null)
 
@@ -77,10 +90,11 @@ const Myfacilities = () => {
     const [data] = useState(rows)
     const [searchText, setSearchText] = useState('')
     const [filteredData, setFilteredData] = useState([])
-    const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 7 })
+    const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
 
-    const [personName, setPersonName] = useState([])
-    const [personNameNative, setPersonNameNative] = useState([])
+    const [selectedQbClassId, setSelectedQbClassId] = useState('')
+
+
     const [openReportModal, setOpenReportModal] = useState(false)
     const [openEditFacilityModal, setOpenEditFacilityModal] = useState(false)
     const [openAddFacilityModal, setOpenAddFacilityModal] = useState(false)
@@ -96,13 +110,28 @@ const Myfacilities = () => {
     const handleOpenAddFacilityModal = () => setOpenAddFacilityModal(true)
     const handleCloseAddFacilityModal = () => setOpenAddFacilityModal(false)
 
-    const handleChange = event => {
-        setPersonName(event.target.value)
+    const handleQbClassChange = (event) => {
+        setSelectedQbClassId(event.target.value)
     }
+
+    useEffect(() => {
+        setLoading(facilities.loading)
+    }, [facilities.loading])
+
+
+
+    useEffect(() => {
+        if (qbClassListData.length > 1) {
+            const allIds = qbClassListData.map((qb) => qb.id).join(';')
+            setSelectedQbClassId(allIds)
+        } else if (qbClassListData.length === 1) {
+            setSelectedQbClassId(qbClassListData[0].id)
+        }
+    }, [qbClassListData])
 
     const columns = [
         {
-            flex: 0.275,
+            flex: 0.18,
             minWidth: 290,
             field: 'name',
             headerName: 'Name',
@@ -114,10 +143,7 @@ const Myfacilities = () => {
                         {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.full_name}
-                            </Typography>
-                            <Typography noWrap variant='caption'>
-                                {row.email}
+                                {row.name}
                             </Typography>
                         </Box>
                     </Box>
@@ -125,26 +151,14 @@ const Myfacilities = () => {
             }
         },
         {
-            flex: 0.2,
-            type: 'role',
+            flex: 0.4,
             minWidth: 120,
-            headerName: 'Role',
-            field: 'role',
+            headerName: 'Address',
+            field: 'address',
             valueGetter: params => new Date(params.value),
             renderCell: params => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.start_date}
-                </Typography>
-            )
-        },
-        {
-            flex: 0.2,
-            minWidth: 110,
-            field: 'email',
-            headerName: 'Email',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.salary}
+                    {params.row.street} {params.row.city} {params.row.state} {params.row.zipcode} {params.row.country}
                 </Typography>
             )
         },
@@ -152,13 +166,14 @@ const Myfacilities = () => {
             flex: 0.2,
             minWidth: 110,
             field: 'phone',
-            headerName: 'Phone',
+            headerName: 'Phone #',
             renderCell: params => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.salary}
+                    {params.row.phone}
                 </Typography>
             )
         },
+
         {
             flex: 0.125,
             field: 'actions',
@@ -244,7 +259,7 @@ const Myfacilities = () => {
             </Head>
             <Box className="general-header-title">
                 <Typography className="content-header-title" variant='h2' sx={{ pb: 2 }}>
-                    My Distributor <small>Add & Edit Facilities From Here</small>
+                    My Facilities <small>Add & Edit Facilities From Here</small>
                 </Typography>
             </Box>
 
@@ -254,20 +269,24 @@ const Myfacilities = () => {
                     <CustomTextField
                         select
                         fullWidth
-                        id="select-multiple-default"
-                        SelectProps={{
-                            MenuProps,
-                            value: personName.length > 0 ? personName : ["all"],
-                            onChange: handleChange,
-                        }}
+                        name="qbclassID"
+                        value={selectedQbClassId}
+                        onChange={(e) => setSelectedQbClassId(e.target.value)}
                         sx={{ maxWidth: 300 }}
                     >
-                        <MenuItem value="all">View All</MenuItem>
-                        {names.map((name) => (
-                            <MenuItem key={name} value={name}>
-                                {name}
+                        {qbClassListData.length > 1 && (
+                            <MenuItem value={qbClassListData.map((qb) => qb.id).join(';')}>
+                                View All
                             </MenuItem>
-                        ))}
+                        )}
+
+                        {[...qbClassListData]
+                            .sort((a, b) => a.name.localeCompare(b.name))
+                            .map((qb) => (
+                                <MenuItem key={qb.id} value={qb.id}>
+                                    {qb.name}
+                                </MenuItem>
+                            ))}
                     </CustomTextField>
 
 
@@ -280,11 +299,33 @@ const Myfacilities = () => {
                     <DataGrid
                         autoHeight
                         columns={columns}
-                        pageSizeOptions={[7, 10, 25, 50]}
+                        pageSizeOptions={[10, 25, 50]}
                         paginationModel={paginationModel}
-                        slots={{ toolbar: QuickSearchToolbar }}
+                        slots={{
+                            toolbar: QuickSearchToolbar,
+                            footer: () => (
+                                <CustomFooter
+                                    totalRecords={
+                                        searchText ? filteredData?.length : facilitiesData?.length
+                                    }
+                                />
+                            ),
+                            noRowsOverlay: () => (
+                                <Box
+                                    sx={{
+                                        display: 'flex',
+                                        justifyContent: 'center',
+                                        color: 'text.secondary',
+                                        padding: '5px'
+                                    }}
+                                >
+                                    {searchText ? <Typography className='no-data-table'>No data available</Typography> : <Typography className='no-data-table'>No data available</Typography>}
+                                </Box>
+                            )
+                        }}
                         onPaginationModelChange={setPaginationModel}
-                        rows={filteredData.length ? filteredData : data}
+                        rows={searchText ? filteredData : facilitiesData}
+                        getRowId={row => row.number}
                         slotProps={{
                             baseButton: {
                                 variant: 'outlined'

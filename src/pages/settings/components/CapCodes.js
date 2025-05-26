@@ -26,8 +26,13 @@ import { Icon } from '@iconify/react'
 import * as yup from 'yup'
 import { useForm, Controller } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
+import Link from 'next/link'
+import { useCapCodes } from 'src/hooks/settings/capCodes'
+import { useSpinner } from 'src/context/SpinnerContext'
 
 const CapCodes = () => {
+    const capCodes = useCapCodes()
+    const { setLoading } = useSpinner()
     const fileInputRef = useRef(null)
 
     const [selectedFile, setSelectedFile] = useState(null)
@@ -36,8 +41,8 @@ const CapCodes = () => {
         console.log(data)
         console.log('Upload File Data:', data)
 
-        const response = await groups.uploadPricingRule(data)
-        if (response.messageCode === 200) {
+        const response = await capCodes.updateCapCodes(data)
+        if (response.messageCode === 200 && response.messageType === "success") {
             pricingReset()
             if (fileInputRef.current) {
                 fileInputRef.current.value = null
@@ -46,6 +51,15 @@ const CapCodes = () => {
             console.log('File uploaded successfully')
         }
     }
+
+
+    useEffect(() => {
+        setLoading(capCodes.loading)
+    }, [capCodes.loading, setLoading])
+
+
+
+
     const pricingRuleSchema = yup.object().shape({
         file: yup
             .mixed()
@@ -114,7 +128,7 @@ const CapCodes = () => {
                                     />
                                     <Box className="capCodes Download" sx={{ display: 'flex', gap: '2px', alignItem: 'center', mb: 5 }}>
                                         <Icon icon='mdi:file-excel-outline' width={20} height={20} />
-                                        <a href="http://68.183.16.42:8765/media/cap_code_rules/CAP Codes V3 - Zack_hyVrL2z.xlsx" target="_blank" download=""> Download Current Spreadsheet</a>
+                                        <Link href="https://dev-myaccount-api.fusionorthopedics.com/media/cap_code_rules/CAP%20Codes%20V3%20-%20Zack.xlsx" target="_blank" download=""> Download Current Spreadsheet</Link>
                                     </Box>
                                     <Button
                                         type="submit"

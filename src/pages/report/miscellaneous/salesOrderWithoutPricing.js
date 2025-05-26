@@ -41,15 +41,15 @@ const salesOrderWithoutPricing = () => {
             so: data.salesOrderNumber
         })
         console.log(res, "respionsedata")
-        localStorage.setItem('orderWithoutPriceData', JSON.stringify(res));
+        // localStorage.setItem('orderWithoutPriceData', JSON.stringify(res));
 
-        router.push({
-            pathname: '/report/miscellaneous/miscOrderWithPricing/',
-        })
-        // if (res.messageCode === 200 && res.messageType === "success") {
-        // localStorage.setItem('commissionSummaryReportData', JSON.stringify(res.data));
-        // window.open('/report/sales/commissionSummary/', '_blank');
-        // }
+        // router.push({
+        //     pathname: '/report/miscellaneous/miscOrderWithPricing/',
+        // })
+        if (res.messageCode === 200 && res.messageType === "success") {
+            localStorage.setItem('orderWithoutPriceData', JSON.stringify(res.data));
+            window.open('/report/miscellaneous/miscOrderWithoutPricing/', '_blank');
+        }
 
     }
     return (
@@ -77,9 +77,20 @@ const salesOrderWithoutPricing = () => {
                                 <Typography sx={{ fontSize: '18px', mb: 1 }}>SO #</Typography>
                                 <CustomTextField
                                     fullWidth
+                                    type="text"
+                                    inputMode="numeric"
                                     label="P-"
-                                    {...register("salesOrderNumber")}
-                                    name="salesOrderNumber" sx={{ mb: 3 }} />
+                                    {...register("salesOrderNumber", {
+                                        required: "Sales Order Number is required",
+                                    })}
+                                    name="salesOrderNumber"
+                                    sx={{ mb: 3 }}
+                                    error={!!errors.salesOrderNumber}
+                                    helperText={errors.salesOrderNumber?.message}
+                                    onInput={(e) => {
+                                        e.target.value = e.target.value.replace(/[^0-9]/g, "");
+                                    }}
+                                />
                                 <Button variant="contained" color="primary" type='submit'>Run Report</Button>
                             </Box>
                         </form>
