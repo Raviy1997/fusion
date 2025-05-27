@@ -139,7 +139,6 @@ const SalesOrderWithPricingContent = () => {
         }
     }, [])
 
-    { console.log(orderPreview, "orderPrevieworderPrevieworderPreview") }
     const orderPreviewSoData = orderPreview?.so || '';
     const isDisabled = orderPreviewSoData?.length === 0;
 

@@ -21,7 +21,7 @@ import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 import { top100Films } from 'src/@fake-db/autocomplete'
 import CustomTextField from 'src/@core/components/mui/text-field'
 import Link from 'next/link'
-import { sms } from 'src/hooks/settings/sms'
+import { useSms } from 'src/hooks/settings/sms'
 
 import * as yup from 'yup'
 import { useForm, Controller } from 'react-hook-form'
@@ -83,7 +83,7 @@ const schema = yup.object().shape({
 
 
 const Sms = () => {
-    const smsData = sms()
+    const smsData = useSms()
     const fileInputRef = useRef()
 
     const visibilityRoleData = smsData?.sms?.data?.visibilityRole || []

@@ -24,7 +24,7 @@ const LMRFeedbackContext = createContext(defaultProvider)
 
 const LMRFeedbackProvider = ({ children }) => {
     const [feedback, setFeedback] = useState(null)
-    const [loading, setLoading] = useState(true)
+    const [loading, setLoading] = useState(false)
 
     const router = useRouter()
     const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null

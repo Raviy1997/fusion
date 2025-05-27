@@ -7,8 +7,8 @@ import html2canvas from 'html2canvas';
 import Spinner from 'src/@core/components/spinner';
 import { styled } from '@mui/material/styles'
 import CustomTextField from 'src/@core/components/mui/text-field';
-import OrderWithPricingPdfContent from './pdf';
 import { Box } from '@mui/system';
+import OrderWithoutPricingPdfContent from './pdf';
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
@@ -26,7 +26,7 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     }
 }))
 
-const SalesOrderWithPricingContent = () => {
+const SalesOrderWithoutPricingContent = () => {
     const pdfRef = useRef();
 
     const border = {
@@ -133,13 +133,12 @@ const SalesOrderWithPricingContent = () => {
 
 
     useEffect(() => {
-        const jsonData = JSON.parse(localStorage.getItem('orderWithPriceData'))
+        const jsonData = JSON.parse(localStorage.getItem('orderWithoutPriceData'))
         if (jsonData) {
             setOrderPreview(jsonData)
         }
     }, [])
 
-    { console.log(orderPreview, "orderPrevieworderPrevieworderPreview") }
     const orderPreviewSoData = orderPreview?.so || '';
     const isDisabled = orderPreviewSoData?.length === 0;
 
@@ -379,7 +378,7 @@ const SalesOrderWithPricingContent = () => {
                         }}
                         ref={pdfRef}
                     >
-                        <OrderWithPricingPdfContent responseData={orderPreview} />
+                        <OrderWithoutPricingPdfContent responseData={orderPreview} />
                     </Box>
                 )}
 
@@ -452,9 +451,9 @@ const SalesOrderWithPricingContent = () => {
 }
 
 
-SalesOrderWithPricingContent.getLayout = page => page;
+SalesOrderWithoutPricingContent.getLayout = page => page;
 
-SalesOrderWithPricingContent.authGuard = false;
-SalesOrderWithPricingContent.guestGuard = false;
+SalesOrderWithoutPricingContent.authGuard = false;
+SalesOrderWithoutPricingContent.guestGuard = false;
 
-export default SalesOrderWithPricingContent
+export default SalesOrderWithoutPricingContent

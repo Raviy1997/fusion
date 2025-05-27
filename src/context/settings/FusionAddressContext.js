@@ -22,7 +22,7 @@ const FusionAddressContext = createContext(defaultProvider)
 
 const FusionAddressProvider = ({ children }) => {
     const [fusionAddress, setFusionAddress] = useState(null)
-    const [loading, setLoading] = useState(true)
+    const [loading, setLoading] = useState(false)
 
     const router = useRouter()
     const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null

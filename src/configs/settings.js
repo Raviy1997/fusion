@@ -115,6 +115,10 @@ export default {
     getMyFacilities: '/myteam/myfacilities/',
     saveFacility: '/myteam/myfacilities/',
     getMyDistributors: '/myteam/mydistributors/',
+    deleteDistributor: '/myteam/mydistributors/',
+    getMyFacilitiesByQbClass: '/myteam/filter-facility/',
+    closedLocationRepor: '/myteam/close-facility/',
+    getFacility: '/myteam/edit-facilities/',
 
 
     // BILL FACILITY URLs

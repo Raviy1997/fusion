@@ -3,6 +3,8 @@ import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon
 
 import { Icon } from '@iconify/react'
 import { styled } from '@mui/material/styles'
+import { useMyFacilities } from 'src/hooks/myTeam/myFacilities'
+import { useSpinner } from 'src/context/SpinnerContext'
 
 
 
@@ -49,7 +51,17 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
 }))
 
 
-const ReportLocation = ({ open, handleOpen, handleClose }) => {
+const ReportLocation = ({ open, handleClose, facility }) => {
+    const facilities = useMyFacilities()
+
+
+    const handleReportLocationClosed = async () => {
+        const res = await facilities.reportLocationClosed(facility)
+        if (res.messageCode === 200 && res.messageType === 'success') {
+            handleClose()
+        }
+    }
+
     return (
         <div>
             <Dialog
@@ -70,9 +82,7 @@ const ReportLocation = ({ open, handleOpen, handleClose }) => {
                     <Typography>Are you sure to close this location report?</Typography>
                 </DialogContent>
                 <DialogActions >
-                    <Button onClick={handleClose} variant='contained'
-                    // sx={{ color: '#000', borderColor: '#000', '&:hover': { borderColor: '#000' } }}
-                    >Yes</Button>
+                    <Button variant='contained' onClick={handleReportLocationClosed}>Yes</Button>
                     <Button variant='outlined' color='warning' onClick={handleClose} >
                         No
                     </Button>

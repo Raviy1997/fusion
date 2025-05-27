@@ -23,7 +23,7 @@ const NotificationContext = createContext(defaultProvider)
 
 const NotificationProvider = ({ children }) => {
     const [notification, setNotification] = useState(null)
-    const [loading, setLoading] = useState(true)
+    const [loading, setLoading] = useState(false)
 
     const router = useRouter()
     const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null

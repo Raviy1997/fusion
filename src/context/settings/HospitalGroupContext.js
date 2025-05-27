@@ -22,7 +22,7 @@ const HospitalGroupContext = createContext(defaultProvider)
 
 const HospitalGroupProvider = ({ children }) => {
     const [hospitalGroups, setHospitalGroups] = useState([])
-    const [loading, setLoading] = useState(true)
+    const [loading, setLoading] = useState(false)
 
     const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
 

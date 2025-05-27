@@ -14,6 +14,7 @@ import { useForm, Controller } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 import { useUsers } from 'src/hooks/settings/users'
+import { useSms } from 'src/hooks/settings/sms'
 
 const ITEM_HEIGHT = 48
 const ITEM_PADDING_TOP = 8
@@ -26,19 +27,6 @@ const MenuProps = {
         }
     }
 }
-
-const names = [
-    'Oliver Hansen',
-    'Van Henry',
-    'April Tucker',
-    'Ralph Hubbard',
-    'Omar Alexander',
-    'Carlos Abbott',
-    'Miriam Wagner',
-    'Bradley Wilkerson',
-    'Virginia Andrews',
-    'Kelly Snyder'
-]
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
@@ -72,6 +60,7 @@ const userInviteSchema = yup.object().shape({
 
 const Mydistributors = () => {
     const distributors = useMyDistributors()
+    const smsData = useSms()
     const { setLoading } = useSpinner()
     const usersData = useUsers()
 
@@ -86,28 +75,32 @@ const Mydistributors = () => {
         setAnchorEl(null)
     }
 
-
     const [data] = useState(rows)
     const [searchText, setSearchText] = useState('')
     const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 7 })
     const [selectedUser, setSelectedUser] = useState(null)
     const [selectedGroup, setSelectedGroup] = useState('')
+    const [isFiltered, setIsFiltered] = useState(false)
 
-    const [openPhysicianModal, setOpenPhysicianModal] = useState(false)
+    const [openInviteNewMemberModal, setOpenInviteNewMemberModal] = useState(false)
     const [openDeleteModal, setOpenDeleteModal] = useState(false)
     const [openLogInModal, setOpenLogInModal] = useState(false)
 
 
 
-    const handleOpenPhysicianModal = () => setOpenPhysicianModal(true)
-    const handleClosePhysicianModal = () => setOpenPhysicianModal(false)
+    const handleOpenInviteNewMemberModal = () => setOpenInviteNewMemberModal(true)
+    const handleCloseInviteNewMemberModal = () => setOpenInviteNewMemberModal(false)
 
-    const handleOpenDeleteModal = () => {
+    const handleOpenDeleteModal = (user) => {
+        setSelectedUser(user)
         setOpenDeleteModal(true)
         setAnchorEl(null)
     }
-    const handleCloseDeleteModal = () => setOpenDeleteModal(false)
+    const handleCloseDeleteModal = () => {
+        setSelectedUser(null)
+        setOpenDeleteModal(false)
+    }
 
     const handleOpenLogInModal = (user) => {
         setSelectedUser(user)
@@ -122,18 +115,24 @@ const Mydistributors = () => {
 
     useEffect(() => {
         distributors.fetchMyDistributors()
+        smsData.fetchSMSData()
     }, [])
 
 
     useEffect(() => {
-        setLoading(distributors.loading)
-    }, [distributors.loading])
+        setLoading(distributors.loading || usersData.loading || smsData.loading)
+    }, [distributors.loading, usersData.loading, smsData.loading])
 
     const distributorData = distributors?.myDistributors?.distributors || []
     const locationGroupData = distributors?.myDistributors?.location_groups || []
     const defaultLgId = distributors?.myDistributors?.default_lg_id || ''
+    const filteredDistributorsData = distributors?.filteredMyDistributors?.distributors || []
+    const visibilityRoleData = smsData?.sms?.data?.visibilityRole || []
+
+    const finalDistributorsData = isFiltered ? filteredDistributorsData : distributorData
 
     const myRole = distributors?.myDistributors?.my_role || ''
+
 
     // const columns = [
     //     {
@@ -344,7 +343,7 @@ const Mydistributors = () => {
                         <ListItemIcon><Icon icon='mdi:login' fontSize={20} /></ListItemIcon>
                         <ListItemText primary='Log-in as' />
                     </MenuItem>
-                    <MenuItem onClick={handleOpenDeleteModal}>
+                    <MenuItem onClick={() => handleOpenDeleteModal(params.row)}>
                         <ListItemIcon><Icon icon='mdi:trash-can-outline' fontSize={20} /></ListItemIcon>
                         <ListItemText primary='Delete' />
                     </MenuItem>
@@ -360,25 +359,25 @@ const Mydistributors = () => {
     ]
 
 
-    const escapeRegExp = value => {
-        return value.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&')
-    }
-    const handleSearch = searchValue => {
+
+    const handleSearch = (searchValue) => {
         setSearchText(searchValue)
-        const searchRegex = new RegExp(escapeRegExp(searchValue), 'i')
 
-        const filteredRows = data.filter(row => {
-            return Object.keys(row).some(field => {
-                return searchRegex.test(row[field].toString())
-            })
-        })
-        if (searchValue.length) {
-            setFilteredData(filteredRows)
-        } else {
-            setFilteredData([])
+        if (!searchValue.trim()) {
+            setFilteredData(finalDistributorsData)
+            return
         }
-    }
 
+        const lowercasedValue = searchValue.toLowerCase()
+
+        const filtered = finalDistributorsData.filter(row =>
+            Object.values(row).some(val =>
+                val?.toString().toLowerCase().includes(lowercasedValue)
+            )
+        )
+
+        setFilteredData(filtered)
+    }
 
     const {
         control,
@@ -402,7 +401,7 @@ const Mydistributors = () => {
 
         const res = await usersData.inviteUser(payload)
         if (res.messageCode === 200) {
-            handleCloseAddRole()
+            handleCloseInviteNewMemberModal()
         }
     }
 
@@ -423,9 +422,29 @@ const Mydistributors = () => {
 
 
     const handleChange = event => {
-        setSelectedGroup(event.target.value)
+        const selected = event.target.value
+        setSelectedGroup(selected)
+
+        if (selected) {
+            setIsFiltered(true)
+            distributors.fetchFilteredMyDistributors(selected)
+        } else {
+            setIsFiltered(false)
+            distributors.fetchMyDistributors()
+        }
     }
 
+    const handleDeleteDistributor = async () => {
+        if (!selectedUser) return
+
+        const response = await distributors.deleteDistributor(selectedUser)
+        if (response?.messageCode === 200 && response.messageType === 'success') {
+            distributors.fetchMyDistributors()
+            handleCloseDeleteModal()
+        } else {
+            handleCloseDeleteModal()
+        }
+    }
 
     return (
         <div>
@@ -458,7 +477,6 @@ const Mydistributors = () => {
                         <CustomTextField
                             select
                             fullWidth
-                            id="select-multiple-default"
                             SelectProps={{
                                 MenuProps,
                                 value: selectedGroup,
@@ -486,7 +504,7 @@ const Mydistributors = () => {
                         </CustomTextField>
 
 
-                        <Button variant="outlined" sx={{ height: 40, ml: 2 }} onClick={handleOpenPhysicianModal}>
+                        <Button variant="outlined" sx={{ height: 40, ml: 2 }} onClick={handleOpenInviteNewMemberModal}>
                             <Icon icon='mdi:plus'></Icon> Invite New Member
                         </Button>
                     </Box>
@@ -496,13 +514,13 @@ const Mydistributors = () => {
                             columns={columns}
                             pageSizeOptions={[10, 25, 50]}
                             paginationModel={paginationModel}
-                            getRowId={row => row.fouserID}
+                            getRowId={row => row?.fouserID}
                             slots={{
                                 toolbar: QuickSearchToolbar,
                                 footer: () => (
                                     <CustomFooter
                                         totalRecords={
-                                            searchText ? filteredData?.length : distributorData?.length
+                                            searchText ? filteredData.length : finalDistributorsData.length
                                         }
                                     />
                                 ),
@@ -520,7 +538,7 @@ const Mydistributors = () => {
                                 )
                             }}
                             onPaginationModelChange={setPaginationModel}
-                            rows={searchText ? filteredData : distributorData}
+                            rows={searchText ? filteredData : finalDistributorsData}
                             slotProps={{
                                 baseButton: {
                                     variant: 'outlined'
@@ -538,8 +556,8 @@ const Mydistributors = () => {
 
                 {/* INVITE NEW MEMBER MODAL */}
                 <Dialog
-                    open={openPhysicianModal}
-                    onClose={handleClosePhysicianModal}
+                    open={openInviteNewMemberModal}
+                    onClose={handleCloseInviteNewMemberModal}
                     aria-labelledby='customized-dialog-title'
                     sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
                 >
@@ -547,7 +565,7 @@ const Mydistributors = () => {
                         <Typography variant='h6' component='span' color="white">
                             Invite New Member
                         </Typography>
-                        <CustomCloseButton aria-label='close' onClick={handleClosePhysicianModal}>
+                        <CustomCloseButton aria-label='close' onClick={handleCloseInviteNewMemberModal}>
                             <Icon icon='tabler:x' fontSize='1.25rem' />
                         </CustomCloseButton>
                     </DialogTitle>
@@ -555,7 +573,7 @@ const Mydistributors = () => {
                         <DialogContent>
 
                             {/* Role Autocomplete */}
-                            {/* <Controller
+                            <Controller
                                 name='roles'
                                 control={control}
                                 render={({ field }) => {
@@ -584,7 +602,7 @@ const Mydistributors = () => {
                                         />
                                     );
                                 }}
-                            /> */}
+                            />
 
                             {/* Email Field */}
                             <Controller
@@ -609,7 +627,7 @@ const Mydistributors = () => {
                         </DialogContent>
 
                         <DialogActions>
-                            <Button onClick={handleClosePhysicianModal} variant='outlined'>
+                            <Button onClick={handleCloseInviteNewMemberModal} variant='outlined'>
                                 Cancel
                             </Button>
                             <Button type='submit' variant='contained' color='warning'>
@@ -673,7 +691,7 @@ const Mydistributors = () => {
                         <Button onClick={handleCloseDeleteModal} variant='outlined'
                         // sx={{ color: '#000', borderColor: '#000', '&:hover': { borderColor: '#000' } }}
                         >No</Button>
-                        <Button variant='contained' color='warning' onClick={handleCloseDeleteModal} >
+                        <Button variant='contained' color='warning' onClick={handleDeleteDistributor} >
                             Yes
                         </Button>
                     </DialogActions >

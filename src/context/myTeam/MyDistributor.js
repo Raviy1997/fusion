@@ -15,7 +15,10 @@ import toast from 'react-hot-toast';
 const defaultProvider = {
     myDistributors: [],
     loading: true,
+    filteredMyDistributors: [],
     fetchMyDistributors: () => Promise.resolve(),
+    deleteDistributor: () => Promise.resolve(),
+    fetchFilteredMyDistributors: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -23,6 +26,7 @@ const MyDistributorContext = createContext(defaultProvider)
 
 const MyDistributorProvider = ({ children }) => {
     const [myDistributors, setMydistributors] = useState(null)
+    const [filteredMyDistributors, setFilteredMydistributors] = useState(null)
     const [loading, setLoading] = useState(false)
 
     const router = useRouter()
@@ -45,11 +49,78 @@ const MyDistributorProvider = ({ children }) => {
         }
     }
 
+    const fetchFilteredMyDistributors = async (location_group = null) => {
+        setLoading(true)
+        try {
+            const formData = new URLSearchParams()
+            formData.append('location_group', location_group || '')
+
+            const config = {
+                url: settingsConfig.getMyDistributors,
+                method: 'POST',
+                token,
+                data: formData,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            }
+
+            const response = await apiRequest(config)
+
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                setFilteredMydistributors(response.data)
+                toast.success(response?.data?.message)
+                return response
+            }
+        } catch (error) {
+            console.error('Error fetching mydistributors:', error)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+
+
+    const deleteDistributor = async (distributor) => {
+        console.log(distributor, "distributor")
+        // setLoading(true)
+        try {
+            const formData = new URLSearchParams()
+            formData.append('del_distributor_name', `${distributor?.first_name || ''} ${distributor?.last_name || ''}`.trim())
+            formData.append('del_distributor_username', distributor.username)
+            formData.append('del_distributor_email', distributor.email)
+
+            const response = await apiRequest({
+                url: settingsConfig.deleteDistributor,
+                method: 'DELETE',
+                data: formData,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            })
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                toast.success(response.message || 'Distributor deleted successfully')
+                return response
+            } else {
+                toast.error(response.message || 'Error deleting distributor')
+            }
+        } catch (err) {
+            // toast.error(err.response.message || 'Error deleting distributor')
+            console.log('Error deleting distributor: ', err)
+        }
+        finally {
+            setLoading(false)
+        }
+    }
+
 
     const values = {
         myDistributors,
         loading,
+        filteredMyDistributors,
         fetchMyDistributors,
+        fetchFilteredMyDistributors,
+        deleteDistributor,
         setLoading
     }
 

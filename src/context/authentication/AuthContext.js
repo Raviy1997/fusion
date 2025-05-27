@@ -32,7 +32,7 @@ const AuthProvider = ({ children }) => {
   // ** States
   const [user, setUser] = useState(null)
   const [userRole, setUserRole] = useState(null)
-  const [loading, setLoading] = useState(defaultProvider.loading)
+  const [loading, setLoading] = useState(false)
 
   // ** Hooks
   const router = useRouter()

@@ -15,8 +15,12 @@ import toast from 'react-hot-toast';
 const defaultProvider = {
     myFacilities: [],
     loading: true,
+    filteredMyFacilities: [],
     fetchMyFacilities: () => Promise.resolve(),
     saveFacility: () => Promise.resolve(),
+    fetchFilteredMyFacilities: () => Promise.resolve(),
+    reportLocationClosed: () => Promise.resolve(),
+    getEditFacility: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -25,6 +29,7 @@ const MyFacilitiesContext = createContext(defaultProvider)
 const MyFacilitiesProvider = ({ children }) => {
     const [myFacilities, setmyFacilities] = useState(null)
     const [loading, setLoading] = useState(false)
+    const [filteredMyFacilities, setFilteredMyFacilities] = useState(null)
 
     const router = useRouter()
     const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
@@ -111,11 +116,101 @@ const MyFacilitiesProvider = ({ children }) => {
     };
 
 
+    const fetchFilteredMyFacilities = async (qbClassID = null) => {
+        setLoading(true)
+        try {
+            const formData = new URLSearchParams()
+            formData.append('qb_Class_id', qbClassID || '')
+
+            const config = {
+                url: settingsConfig.getMyFacilitiesByQbClass,
+                method: 'POST',
+                token,
+                data: formData,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            }
+
+            const response = await apiRequest(config)
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                setFilteredMyFacilities(response.data)
+                toast.success(response?.data?.message)
+                return response
+
+            }
+        } catch (error) {
+            console.error('Error fetching myFacilities:', error)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const reportLocationClosed = async (facility) => {
+        setLoading(true)
+        try {
+            const formData = new URLSearchParams()
+            formData.append('close_facility_number', facility.number)
+            formData.append('close_facility_name', facility.name)
+
+            const response = await apiRequest({
+                url: settingsConfig.closedLocationRepor,
+                method: 'POST',
+                data: formData,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            })
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                toast.success(response.message || '')
+                return response
+            } else {
+                toast.error(response.message || 'Error ')
+            }
+        } catch (err) {
+            console.error('Error reporting location closed: ', err)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const getEditFacility = async (facilityNumber) => {
+        setLoading(true)
+        try {
+            const formData = new URLSearchParams()
+            formData.append('facility_number', facilityNumber)
+
+            const response = await apiRequest({
+                url: settingsConfig.getFacility,
+                method: 'POST',
+                data: formData,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            })
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                // toast.success(response.message || '')
+                return response
+            } else {
+                toast.error(response.message || 'Error ')
+            }
+        } catch (err) {
+
+        } finally {
+            setLoading(false)
+        }
+    }
+
+
     const values = {
         myFacilities,
         loading,
+        filteredMyFacilities,
         fetchMyFacilities,
         saveFacility,
+        fetchFilteredMyFacilities,
+        reportLocationClosed,
+        getEditFacility,
         setLoading
     }
 

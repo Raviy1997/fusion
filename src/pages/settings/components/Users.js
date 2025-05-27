@@ -53,7 +53,7 @@ import { useUsers } from 'src/hooks/settings/users'
 import { useSpinner } from 'src/context/SpinnerContext'
 import { CustomFooter } from 'src/@core/layouts/utils'
 import Link from 'next/link'
-import { sms } from 'src/hooks/settings/sms'
+import { useSms } from 'src/hooks/settings/sms'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 import { userRoles } from 'src/hooks/settings/userRole'
 import { useMyFacilities } from 'src/hooks/myTeam/myFacilities'
@@ -581,7 +581,7 @@ const Users = () => {
 
 
     const usersData = useUsers()
-    const smsData = sms()
+    const smsData = useSms()
     const roles = userRoles()
     const myFacilities = useMyFacilities()
 
@@ -2238,7 +2238,7 @@ const Users = () => {
 
                             </Grid>
                             <Grid item xs={12} sm={12} md={12}>
-                                <Controller
+                                {/* <Controller
                                     name="additionalDoctorVisibility"
                                     control={controlEdit}
                                     render={({ field }) => {
@@ -2272,7 +2272,7 @@ const Users = () => {
                                             />
                                         );
                                     }}
-                                />
+                                /> */}
 
 
 

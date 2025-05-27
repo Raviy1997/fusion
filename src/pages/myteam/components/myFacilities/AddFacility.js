@@ -343,10 +343,10 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
         console.log(data);
 
         const payload = {
-            customer_name: data.name || 'tsfusion',
-            contact_name: data.fullName || 'tsfusion',
-            contact_email: data.email || 'taruns@ghrix.com',
-            contact_phone: data.phone || '6475944749',
+            customer_name: data.name || '',
+            contact_name: data.fullName || '',
+            contact_email: data.email || '',
+            contact_phone: data.phone || '',
             contact_fax: data.fax || '',
             alternative_email_ischecked: data.alternateEmail ? 'Yes' : 'No',
             alternative_email: '',

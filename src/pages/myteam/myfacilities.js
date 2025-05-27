@@ -15,109 +15,68 @@ import { CustomFooter } from 'src/@core/layouts/utils'
 import { useSpinner } from 'src/context/SpinnerContext'
 
 
-const MenuItemStyled = styled(MenuItem)(({ theme }) => ({
-    '&:hover .MuiBox-root, &:hover .MuiBox-root svg': {
-        color: theme.palette.primary.main
-    }
-}))
-
-const styles = {
-    px: 4,
-    py: 1.75,
-    width: '100%',
-    display: 'flex',
-    alignItems: 'center',
-    color: 'text.primary',
-    textDecoration: 'none',
-    '& svg': {
-        mr: 2.5,
-        fontSize: '1.5rem',
-        color: 'text.secondary'
-    }
-}
-
-
-const ITEM_HEIGHT = 48
-const ITEM_PADDING_TOP = 8
-
-const MenuProps = {
-    PaperProps: {
-        style: {
-            width: 250,
-            maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP
-        }
-    }
-}
-
-const names = [
-    'Oliver Hansen',
-    'Van Henry',
-    'April Tucker',
-    'Ralph Hubbard',
-    'Omar Alexander',
-    'Carlos Abbott',
-    'Miriam Wagner',
-    'Bradley Wilkerson',
-    'Virginia Andrews',
-    'Kelly Snyder'
-]
-
-
 const Myfacilities = () => {
     const facilities = useMyFacilities()
     const { setLoading } = useSpinner()
 
 
-    useEffect(() => {
-        facilities.fetchMyFacilities()
-    }, [])
-
 
     const facilitiesData = facilities?.myFacilities?.facilities || []
     const qbClassListData = facilities?.myFacilities?.qbclass_list || []
+    const facilitiesFilteredData = facilities?.filteredMyFacilities?.facilities || []
+    const finalFacilitiesData = facilitiesFilteredData.length > 0 ? facilitiesFilteredData : facilitiesData
 
     const [anchorEl, setAnchorEl] = useState(null)
-
-    const handleClick = event => {
-        setAnchorEl(event.currentTarget)
-    }
-
-    const handleClose = () => {
-        setAnchorEl(null)
-    }
-
-
-    const [data] = useState(rows)
     const [searchText, setSearchText] = useState('')
     const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
 
     const [selectedQbClassId, setSelectedQbClassId] = useState('')
-
+    const [selectedFacility, setSelectedFacility] = useState(null)
+    const [editSelectedFacility, setEditSelectedFacility] = useState(null)
 
     const [openReportModal, setOpenReportModal] = useState(false)
     const [openEditFacilityModal, setOpenEditFacilityModal] = useState(false)
     const [openAddFacilityModal, setOpenAddFacilityModal] = useState(false)
 
+    const handleOpenReportModal = () => {
+        setAnchorEl(null)
+        setOpenReportModal(true)
+    }
 
-    const handleOpenReportModal = () => setOpenReportModal(true)
-    const handleCloseReportModal = () => setOpenReportModal(false)
+    const handleCloseReportModal = () => {
+        setSelectedFacility(null)
+        setOpenReportModal(false)
+    }
 
-    const handleOpenEditFacilityModal = () => setOpenEditFacilityModal(true)
+
+    const handleOpenEditFacilityModal = async () => {
+        setAnchorEl(null)
+        const res = await facilities.getEditFacility(selectedFacility.number)
+
+        if (res.messageCode === 200 && res.messageType === 'success') {
+            setEditSelectedFacility(res?.data)
+            setOpenEditFacilityModal(true)
+        }
+    }
     const handleCloseEditFacilityModal = () => setOpenEditFacilityModal(false)
 
 
     const handleOpenAddFacilityModal = () => setOpenAddFacilityModal(true)
     const handleCloseAddFacilityModal = () => setOpenAddFacilityModal(false)
 
-    const handleQbClassChange = (event) => {
-        setSelectedQbClassId(event.target.value)
-    }
-
     useEffect(() => {
         setLoading(facilities.loading)
     }, [facilities.loading])
 
+    const handleClick = (event, row) => {
+        setSelectedFacility(row)
+        setAnchorEl(event.currentTarget)
+    }
+
+    const handleClose = () => {
+        setAnchorEl(null)
+    }
 
 
     useEffect(() => {
@@ -174,6 +133,56 @@ const Myfacilities = () => {
             )
         },
 
+        // {
+        //     flex: 0.125,
+        //     field: 'actions',
+        //     minWidth: 200,
+        //     headerName: '',
+        //     sortable: false,
+        //     renderCell: params => (
+        //         <>
+        //             <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+        //                 <Button variant='outlined'
+        //                     aria-haspopup='true' onClick={e => handleClick(e, params.row)} aria-controls='customized-menu'
+        //                 >Actions
+        //                     <ListItemIcon>
+        //                         <Icon icon='mdi:chevron-down' fontSize={20} />
+        //                     </ListItemIcon>
+        //                 </Button>
+        //             </Box>
+        //             <Menu
+        //                 keepMounted
+        //                 elevation={0}
+        //                 anchorEl={anchorEl}
+        //                 onClose={handleClose}
+        //                 id='customized-menu'
+        //                 open={Boolean(anchorEl)}
+        //                 anchorOrigin={{
+        //                     vertical: 'bottom',
+        //                     horizontal: 'center'
+        //                 }}
+        //                 transformOrigin={{
+        //                     vertical: 'top',
+        //                     horizontal: 'center'
+        //                 }}
+        //             >
+        //                 <MenuItem onClick={handleOpenEditFacilityModal}>
+        //                     <ListItemIcon>
+        //                         <Icon icon='mdi:pencil-outline' fontSize={20} />
+        //                     </ListItemIcon>
+        //                     <ListItemText primary='View / Edit' />
+        //                 </MenuItem>
+        //                 <MenuItem onClick={handleOpenReportModal}>
+        //                     <ListItemIcon>
+        //                         <Icon icon='mdi:trash-can-outline' fontSize={20} />
+        //                     </ListItemIcon>
+        //                     <ListItemText primary='Report Location Closed' />
+        //                 </MenuItem>
+
+        //             </Menu>
+        //         </>
+        //     )
+        // },
         {
             flex: 0.125,
             field: 'actions',
@@ -181,16 +190,26 @@ const Myfacilities = () => {
             headerName: '',
             sortable: false,
             renderCell: params => (
-                <>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-                        <Button variant='outlined'
-                            aria-haspopup='true' onClick={handleClick} aria-controls='customized-menu'
-                        >Actions
-                            <ListItemIcon>
-                                <Icon icon='mdi:chevron-down' fontSize={20} />
-                            </ListItemIcon>
-                        </Button>
-                    </Box>
+                <Box
+                    sx={{
+                        width: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        height: '100%',
+                        py: 1
+                    }}
+                >
+                    <Button
+                        variant='outlined'
+                        aria-haspopup='true'
+                        onClick={e => handleClick(e, params.row)}
+                        aria-controls='customized-menu'
+                        endIcon={<Icon icon='mdi:chevron-down' fontSize={20} />}
+                    >
+                        Actions
+                    </Button>
+
                     <Menu
                         keepMounted
                         elevation={0}
@@ -219,32 +238,45 @@ const Myfacilities = () => {
                             </ListItemIcon>
                             <ListItemText primary='Report Location Closed' />
                         </MenuItem>
-
                     </Menu>
-                </>
+                </Box>
             )
-        },
+        }
+
 
     ]
 
-    const escapeRegExp = value => {
-        return value.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&')
-    }
-    const handleSearch = searchValue => {
-        setSearchText(searchValue)
-        const searchRegex = new RegExp(escapeRegExp(searchValue), 'i')
 
-        const filteredRows = data.filter(row => {
-            return Object.keys(row).some(field => {
-                return searchRegex.test(row[field].toString())
-            })
-        })
-        if (searchValue.length) {
-            setFilteredData(filteredRows)
-        } else {
-            setFilteredData([])
+    const handleSearch = (searchValue) => {
+        setSearchText(searchValue)
+
+        if (!searchValue.trim()) {
+            setFilteredData(finalFacilitiesData)
+            return
+        }
+
+        const lowercasedValue = searchValue.toLowerCase()
+
+        const filtered = finalFacilitiesData.filter(row =>
+            Object.values(row).some(val =>
+                val?.toString().toLowerCase().includes(lowercasedValue)
+            )
+        )
+
+        setFilteredData(filtered)
+    }
+
+    const handleChange = event => {
+        const selected = event.target.value
+        setSelectedQbClassId(selected)
+        console.log(selected, "selected")
+
+        if (selected) {
+            facilities.fetchFilteredMyFacilities(selected)
         }
     }
+
+    // getEditFacility
 
     return (
         <div>
@@ -271,7 +303,9 @@ const Myfacilities = () => {
                         fullWidth
                         name="qbclassID"
                         value={selectedQbClassId}
-                        onChange={(e) => setSelectedQbClassId(e.target.value)}
+                        // onChange={(e) => setSelectedQbClassId(e.target.value)}
+                        onChange={handleChange}
+                        // handleChange,
                         sx={{ maxWidth: 300 }}
                     >
                         {qbClassListData.length > 1 && (
@@ -306,7 +340,7 @@ const Myfacilities = () => {
                             footer: () => (
                                 <CustomFooter
                                     totalRecords={
-                                        searchText ? filteredData?.length : facilitiesData?.length
+                                        searchText ? filteredData.length : finalFacilitiesData.length
                                     }
                                 />
                             ),
@@ -324,7 +358,7 @@ const Myfacilities = () => {
                             )
                         }}
                         onPaginationModelChange={setPaginationModel}
-                        rows={searchText ? filteredData : facilitiesData}
+                        rows={searchText ? filteredData : finalFacilitiesData}
                         getRowId={row => row.number}
                         slotProps={{
                             baseButton: {
@@ -341,9 +375,9 @@ const Myfacilities = () => {
             </Card>
 
 
-            <ReportLocation open={openReportModal} handleOpen={handleOpenReportModal} handleClose={handleCloseReportModal} />
+            <ReportLocation open={openReportModal} handleOpen={handleOpenReportModal} handleClose={handleCloseReportModal} facility={selectedFacility} />
 
-            <EditFacility open={openEditFacilityModal} handleOpen={handleOpenEditFacilityModal} handleClose={handleCloseEditFacilityModal} />
+            <EditFacility open={openEditFacilityModal} handleOpen={handleOpenEditFacilityModal} handleClose={handleCloseEditFacilityModal} facility={editSelectedFacility} />
 
             <AddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} />
         </div >

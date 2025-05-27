@@ -18,7 +18,7 @@ import {
 } from '@mui/material'
 
 
-const OrderWithPricingPdfContent = (responseData => {
+const OrderWithoutPricingPdfContent = (responseData => {
 
     const border = {
         border: '1px solid #000',
@@ -106,7 +106,6 @@ const OrderWithPricingPdfContent = (responseData => {
     };
 
     const orderPreviewSoData = responseData?.responseData?.so || '';
-    console.log(responseData?.responseData, "orderPreviewSoData")
 
     const orderPreview = responseData?.responseData || '';
 
@@ -229,4 +228,4 @@ const OrderWithPricingPdfContent = (responseData => {
     )
 })
 
-export default OrderWithPricingPdfContent
+export default OrderWithoutPricingPdfContent
