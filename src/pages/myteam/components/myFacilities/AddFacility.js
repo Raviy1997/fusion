@@ -9,10 +9,23 @@ import MuiTabList from '@mui/lab/TabList'
 import CustomTextField from 'src/@core/components/mui/text-field'
 import { useMyFacilities } from 'src/hooks/myTeam/myFacilities'
 import * as yup from 'yup'
-import { useForm, Controller } from 'react-hook-form'
+import { useForm, Controller, useWatch } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
+import Link from 'next/link'
 
+
+const ITEM_HEIGHT = 48
+const ITEM_PADDING_TOP = 8
+
+const MenuProps = {
+    PaperProps: {
+        style: {
+            width: 250,
+            maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP
+        }
+    }
+}
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
@@ -169,10 +182,18 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
     const facilities = myFacilities?.myFacilities?.fullqbclass_list || []
     const facilitiesStateListRaw = myFacilities?.myFacilities?.state_list || []
     const facilitiesCountryList = myFacilities?.myFacilities?.country_list || []
+    const hospitalGroups = myFacilities?.myFacilities?.hospital_groups || []
 
     const facilitiesStateList = facilitiesStateListRaw.map((item) =>
         item.code === 'ZZ' ? { ...item, name: '--' } : item
     );
+
+
+    const [selectedFile, setSelectedFile] = useState(null)
+    const [selectedGroup, setSelectedGroup] = useState(null)
+
+
+
 
     const [value, setValue] = useState('1')
 
@@ -180,14 +201,11 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
         setValue(newValue)
     }
 
-    const [showAlternateEmail, setShowAlternateEmail] = useState(false)
+    // const [showAlternateEmail, setShowAlternateEmail] = useState(false)
 
-    const [personName, setPersonName] = useState([])
-    const [personNameNative, setPersonNameNative] = useState([])
-
-    const handleCheckboxChange = () => {
-        setShowAlternateEmail(prev => !prev);
-    };
+    // const handleCheckboxChange = () => {
+    //     setShowAlternateEmail(prev => !prev);
+    // };
 
     const handleNext = () => {
         setValue((prev) => (parseInt(prev) + 1).toString());
@@ -242,8 +260,16 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
         }
     });
 
+    const showAlternateEmail = watch('alternative_email_ischecked');
+
     const sameAsFacilityAddress = watch('sameAsFacilityAddress');
     const sameAsFacilityAddressShipTo = watch('sameAsFacilityAddressShipTo');
+
+    useEffect(() => {
+        if (!showAlternateEmail) {
+            setValueForm('alternateEmail', '');
+        }
+    }, [showAlternateEmail, setValueForm]);
 
 
     const facilityAddress = {
@@ -348,8 +374,8 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
             contact_email: data.email || '',
             contact_phone: data.phone || '',
             contact_fax: data.fax || '',
-            alternative_email_ischecked: data.alternateEmail ? 'Yes' : 'No',
-            alternative_email: '',
+            alternative_email_ischecked: data.alternative_email_ischecked ? 1 : 0,
+            alternative_email: data.alternateEmail || '',
             quickbooks_classname: 'Nevada',
             facility_address_name: data.addressName || 'Facility Address',
             facility_name: data.name || 'tsfusion',
@@ -372,10 +398,10 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
             shipto_state: data.shipToState?.code || '',
             shipto_zip: data.shipToZip || '',
             shipto_country: data.shipToCountry?.abbreviation || '',
-            group: data.pricing || 'List',
-            is_price_locked: data.is_price_locked || '0',
-            facility_pricing_group: "",
-            price_list: ""
+            group: data.pricing_group_name || 'List',
+            is_price_locked: data.is_price_locked ? 1 : 0 || 0,
+            facility_pricing_group: selectedGroup,
+            price_list: selectedFile
         };
 
         console.log('Payload:', payload);
@@ -388,6 +414,22 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
     }
 
 
+    const getPricingOptionValue = (name) => {
+        switch (name) {
+            case "List":
+                return "none";
+            case "Consignment":
+                return "consignment";
+            case "Contracted":
+                return "contracted";
+            case "New-Price-File":
+                return "custom";
+            default:
+                return "hospital";
+        }
+    };
+
+    const selectedPricingGroup = useWatch({ control, name: 'pricing_group_name' })
 
 
 
@@ -467,9 +509,8 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
                                                 label='Define an alternative email address for emailing the Sales Order Form to'
                                                 control={
                                                     <Checkbox
-                                                        name='Define an alternative email address for emailing the Sales Order Form to'
+                                                        {...register('alternative_email_ischecked')}
                                                         sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
-                                                        onChange={handleCheckboxChange}
                                                     />
                                                 }
                                             />
@@ -478,7 +519,19 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
                                         {showAlternateEmail && (
                                             <Grid container spacing={2} mt={1} mb={3}>
                                                 <Grid item xs={12}>
-                                                    <CustomTextField fullWidth label="Alternative Email" name="alternateEmail" />
+                                                    <CustomTextField
+                                                        fullWidth
+                                                        label='Alternative Email'
+                                                        {...register('alternateEmail', {
+                                                            required: 'Alternate Email is required',
+                                                            pattern: {
+                                                                value: /^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$/,
+                                                                message: 'Invalid email format'
+                                                            }
+                                                        })}
+                                                        error={!!errors.alternateEmail}
+                                                        helperText={errors.alternateEmail?.message}
+                                                    />
                                                 </Grid>
                                             </Grid>
                                         )}
@@ -891,62 +944,168 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
                                 <Grid container spacing={2}>
                                     {/* Pricing Options */}
                                     <Grid item xs={12}>
-                                        <Controller
-                                            name="group"
-                                            control={control}
-                                            defaultValue="List"
-                                            render={({ field }) => (
-                                                <FormControl component="fieldset">
-                                                    <RadioGroup {...field}>
-                                                        <FormControlLabel
-                                                            value="List"
-                                                            control={<Radio />}
-                                                            label="None - List Pricing"
-                                                        />
-                                                        <FormControlLabel
-                                                            value="Consignment"
-                                                            control={<Radio />}
-                                                            label="Fusion - Consignment Pricing"
-                                                        />
-                                                        <FormControlLabel
-                                                            value="Contracted"
-                                                            control={<Radio />}
-                                                            label="Fusion - Contracted Pricing"
-                                                        />
-                                                        <FormControlLabel
-                                                            value="hospital"
-                                                            control={<Radio />}
-                                                            label="Fusion - Hospital Group Affiliation"
-                                                        />
-                                                        {/* <FormControlLabel
-                                                                value="custom"
-                                                                control={<Radio />}
-                                                                label="Custom - I will upload a new price file"
-                                                                />  */}
-                                                    </RadioGroup>
-                                                </FormControl>
-                                            )}
+                                        <FormControl component="fieldset">
+                                            {/* <RadioGroup name="pricingOptions">
+                                        <FormControlLabel
+                                            value="none"
+                                            control={<Radio />}
+                                            label="None - List Pricing"
                                         />
+                                        <FormControlLabel
+                                            value="consignment"
+                                            control={<Radio />}
+                                            label="Fusion - Consignment Pricing"
+                                        />
+                                        <FormControlLabel
+                                            value="contracted"
+                                            control={<Radio />}
+                                            label="Fusion - Contracted Pricing"
+                                        />
+                                        <FormControlLabel
+                                            value="hospital"
+                                            control={<Radio />}
+                                            label="Fusion - Hospital Group Affiliation"
+                                        />
+                                        <FormControlLabel
+                                            value="custom"
+                                            control={<Radio />}
+                                            label="Custom - I will upload a new price file"
+                                        />
+                                    </RadioGroup> */}
+                                            <Controller
+                                                name="pricing_group_name"
+                                                control={control}
+                                                render={({ field }) => (
+                                                    <Grid item xs={12}>
+                                                        <FormControl component="fieldset">
+                                                            <RadioGroup {...field}>
+                                                                <FormControlLabel
+                                                                    value="none"
+                                                                    control={<Radio />}
+                                                                    label="None - List Pricing"
+                                                                />
+                                                                <FormControlLabel
+                                                                    value="consignment"
+                                                                    control={<Radio />}
+                                                                    label="Fusion - Consignment Pricing"
+                                                                />
+                                                                <FormControlLabel
+                                                                    value="contracted"
+                                                                    control={<Radio />}
+                                                                    label="Fusion - Contracted Pricing"
+                                                                />
+                                                                <FormControlLabel
+                                                                    value="hospital"
+                                                                    control={<Radio />}
+                                                                    label="Fusion - Hospital Group Affiliation"
+                                                                />
+                                                                <FormControlLabel
+                                                                    value="New-Price-File"
+                                                                    control={<Radio />}
+                                                                    label="Custom - I will upload a new price file"
+                                                                />
+                                                            </RadioGroup>
+                                                        </FormControl>
 
+                                                        {/* If custom1 logic is needed (i.e., value not matching above) */}
+                                                        {/* {facility?.pricing_group_name &&
+                                                    !["List", "Consignment", "Contracted", "New-Price-File"].includes(
+                                                        facility.pricing_group_name
+                                                    ) && (
+                                                        <TextField
+                                                            label="Enter Custom Pricing Group"
+                                                            defaultValue={facility.pricing_group_name}
+                                                            name="custom_pricing_group"
+                                                            fullWidth
+                                                            sx={{ mt: 2 }}
+                                                        />
+                                                    )} */}
+                                                    </Grid>
+                                                )}
+                                            />
+
+                                            {selectedPricingGroup === 'hospital' && (
+                                                <Grid item xs={12}>
+                                                    <Controller
+                                                        name="hospitalGroup"
+                                                        control={control}
+                                                        render={({ field }) => {
+                                                            const handleChange = (event) => {
+                                                                const selectedId = event.target.value
+                                                                const selectedGroup = hospitalGroups.find(group => group.id === selectedId)
+                                                                field.onChange(selectedId)
+                                                                setSelectedGroup(selectedGroup || null)
+                                                            }
+
+                                                            return (
+                                                                <CustomTextField
+                                                                    select
+                                                                    fullWidth
+                                                                    label="Which group does this facility belong to?"
+                                                                    SelectProps={{
+                                                                        MenuProps,
+                                                                        displayEmpty: true,
+                                                                        renderValue: (selected) => {
+                                                                            if (!selected) return '-- Select Group --'
+                                                                            const match = hospitalGroups.find(c => c.id === selected)
+                                                                            return match?.group_name || '-- Select Group --'
+                                                                        }
+                                                                    }}
+                                                                    sx={{ mb: 6 }}
+                                                                    value={field.value || ''}
+                                                                    onChange={handleChange}
+                                                                >
+                                                                    <MenuItem value="">-- Select Facility --</MenuItem>
+                                                                    {hospitalGroups.map(group => (
+                                                                        <MenuItem key={group.id} value={group.id}>
+                                                                            {group.group_name}
+                                                                        </MenuItem>
+                                                                    ))}
+                                                                </CustomTextField>
+                                                            )
+                                                        }}
+                                                    />
+                                                </Grid>
+                                            )}
+
+                                            {selectedPricingGroup === 'New-Price-File' && (
+                                                <Grid item xs={12}>
+                                                    <Controller
+                                                        name="file"
+                                                        control={control}
+                                                        rules={{
+                                                            required: 'Please select a valid .xlsx file'
+                                                        }}
+                                                        render={({ field: { onChange, ref } }) => (
+                                                            <TextField
+                                                                fullWidth
+                                                                className="custom-file-label"
+                                                                type="file"
+                                                                error={!!errors.file}
+                                                                helperText={errors.file?.message}
+                                                                inputRef={fileInputRef}
+                                                                sx={{ mt: 2 }}
+                                                                onChange={e => {
+                                                                    const file = e.target.files[0]
+                                                                    onChange(file)
+                                                                    setSelectedFile(file)
+                                                                }}
+                                                                inputProps={{ accept: '.xlsx' }}
+                                                                variant="outlined"
+                                                                margin="normal"
+                                                                label="Upload Pricing Template (.xlsx)"
+                                                            />
+                                                        )}
+                                                    />
+                                                    <Box className="capCodes Download" sx={{ display: 'flex', gap: '2px', alignItem: 'center', mb: 5 }}>
+                                                        <Icon icon='mdi:file-excel-outline' width={20} height={20} />
+                                                        <Link href="https://dev-myaccount-api.fusionorthopedics.com/media/fo_price_list_template/Fusion_Orthopedics_Price_List_Template.xlsx" target="_blank" download=""> Download Current Spreadsheet</Link>
+                                                    </Box>
+                                                </Grid>
+                                            )}
+
+                                        </FormControl>
                                     </Grid>
-                                    {!hideFields && (
-                                        <>
-                                            <Box>
-                                                <FormControlLabel
-                                                    control={<Checkbox />}
-                                                    label="Lock pricing for this facility" />
-                                                <Tooltip title="This will prevent reps from being able to edit pricing. The pricing of all parts will be locked to the assignment above. This will only lock the pricing for this facility.">
-                                                    <IconButton size="small">
-                                                        <Icon icon="mdi:information" />
-                                                    </IconButton>
-                                                </Tooltip>
-                                            </Box><Grid item xs={12}>
-                                                <Typography variant="body2">
-                                                    <strong>Note:</strong> Our accounts team will receive a request, and they will check and update the facility details.
-                                                    As the process would take some time, kindly be patient.
-                                                </Typography>
-                                            </Grid>
-                                        </>)}
                                 </Grid>
                             </Box>
                         </TabPanel>

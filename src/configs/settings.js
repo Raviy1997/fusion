@@ -43,6 +43,11 @@ export default {
 
     // Tray Minder URLs
     trayMinderList: '/settings/tray-minders/',
+    trayMinderSerialDetails: '/tray-minder/serial-details/',
+    saveTrayMinderImage: '/tray-minder/tray-details/add-image/',
+    saveTrayMinderNote: '/tray-minder/tray-details/add-sn-note/',
+    deleteTrayMinderNote: '/tray-minder/tray-details/add-sn-note/',
+    deleteTrayMinderImage: '/tray-minder/tray-details/add-image/',
 
 
     // Region URLs
@@ -119,6 +124,7 @@ export default {
     getMyFacilitiesByQbClass: '/myteam/filter-facility/',
     closedLocationRepor: '/myteam/close-facility/',
     getFacility: '/myteam/edit-facilities/',
+    updateFacility: '/myteam/edit-facilities/',
 
 
     // BILL FACILITY URLs

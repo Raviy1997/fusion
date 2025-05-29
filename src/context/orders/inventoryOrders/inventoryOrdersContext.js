@@ -92,7 +92,7 @@ const InventoryOrdersProvider = ({ children }) => {
                 params: orderId ? { orderId } : undefined,
             })
 
-            setRequestInventoryData(response || [])
+            setRequestInventoryData(response?.data || [])
             return response
         } catch (error) {
             console.error('Error fetching :', error)

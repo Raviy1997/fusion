@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from 'react'
-import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, ListItemText, Dialog, DialogContent, DialogTitle, Grid, DialogActions, FormGroup, FormControlLabel, Checkbox, Tooltip, FormControl, RadioGroup, } from '@mui/material'
+import React, { useEffect, useRef, useState } from 'react'
+import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, ListItemText, Dialog, DialogContent, DialogTitle, Grid, DialogActions, FormGroup, FormControlLabel, Checkbox, Tooltip, FormControl, RadioGroup, TextField, } from '@mui/material'
 import { Icon } from '@iconify/react'
 import { styled } from '@mui/material/styles'
 import CustomTextField from 'src/@core/components/mui/text-field'
 import MuiRadio from '@mui/material/Radio'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { useMyFacilities } from 'src/hooks/myTeam/myFacilities'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
+import Link from 'next/link'
 
 
 
@@ -21,19 +22,6 @@ const MenuProps = {
         }
     }
 }
-
-const names = [
-    'Oliver Hansen',
-    'Van Henry',
-    'April Tucker',
-    'Ralph Hubbard',
-    'Omar Alexander',
-    'Carlos Abbott',
-    'Miriam Wagner',
-    'Bradley Wilkerson',
-    'Virginia Andrews',
-    'Kelly Snyder'
-]
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
@@ -77,23 +65,33 @@ const Radio = props => {
 
 const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
     const myFacilities = useMyFacilities()
+    const fileInputRef = useRef(null)
 
-    const [showAlternateEmail, setShowAlternateEmail] = useState(false)
+    // const [showAlternateEmail, setShowAlternateEmail] = useState(false)
 
-    const handleCheckboxChange = () => {
-        setShowAlternateEmail(prev => !prev);
-    };
+    // const handleCheckboxChange = () => {
+    //     setShowAlternateEmail(prev => !prev);
+    // };
 
-    console.log(facility, "facility")
+
+
     const facilities = myFacilities?.myFacilities?.fullqbclass_list || []
     const facilitiesStateListRaw = myFacilities?.myFacilities?.state_list || []
     const facilitiesCountryList = myFacilities?.myFacilities?.country_list || []
+    const hospitalGroups = myFacilities?.myFacilities?.hospital_groups || []
+
 
     const facilitiesStateList = facilitiesStateListRaw.map((item) =>
         item.code === 'ZZ' ? { ...item, name: '--' } : item
     );
     const facilityInfo = facility?.facilities || {}
     const defaultCountry = facilitiesCountryList.find(c => c.abbreviation === 'US');
+
+    const [selectedFile, setSelectedFile] = useState(null)
+    const [selectedGroup, setSelectedGroup] = useState(null)
+
+
+
 
     const {
         control,
@@ -124,6 +122,13 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
         }
     });
 
+
+    const showAlternateEmail = watch('alternative_email_ischecked');
+    useEffect(() => {
+        if (!showAlternateEmail) {
+            setValueForm('alternateEmail', '');
+        }
+    }, [showAlternateEmail, setValueForm]);
 
 
     useEffect(() => {
@@ -157,6 +162,7 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
                 email: facilityInfo?.contacts?.Email || '',
                 phone: facilityInfo?.contacts?.Mobile || '',
                 fax: facilityInfo?.contacts?.Fax || '',
+                fname: facilityInfo?.customerInfo?.customer_name || '',
 
                 facilityRegion: matchedFacility,
                 // addressName: 'Facility Address',
@@ -293,54 +299,59 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
     }, [sameAsFacilityAddressShipTo, facilityAddress]);
 
 
-
     const onSubmit = async (data) => {
-        console.log(data);
 
-        // const payload = {
-        //     customer_name: data.name || '',
-        //     contact_name: data.fullName || '',
-        //     contact_email: data.email || '',
-        //     contact_phone: data.phone || '',
-        //     contact_fax: data.fax || '',
-        //     alternative_email_ischecked: data.alternateEmail ? 'Yes' : 'No',
-        //     alternative_email: '',
-        //     quickbooks_classname: 'Nevada',
-        //     facility_address_name: data.addressName || 'Facility Address',
-        //     facility_name: data.name || 'tsfusion',
-        //     facility_street_address: data.streetAddress || '',
-        //     facility_city: data.city || '',
-        //     facility_state: data.state?.code || '',
-        //     facility_zip: data.zip || '',
-        //     facility_country: data.country?.abbreviation || '',
-        //     billto_address_name: data.billToAddressName || 'Bill To Address',
-        //     billto_name: data.billToName || data.name || '',
-        //     billto_street_address: data.billToStreetAddress || '',
-        //     billto_city: data.billToCity || '',
-        //     billto_state: data.billToState?.code || '',
-        //     billto_zip: data.billToZip || '',
-        //     billto_country: data.billToCountry?.abbreviation || '',
-        //     shipto_address_name: data.shipToAddressName || 'Ship To Address',
-        //     shipto_name: data.shipToName || data.name || '',
-        //     shipto_street_address: data.shipToStreetAddress || '',
-        //     shipto_city: data.shipToCity || '',
-        //     shipto_state: data.shipToState?.code || '',
-        //     shipto_zip: data.shipToZip || '',
-        //     shipto_country: data.shipToCountry?.abbreviation || '',
-        //     group: data.pricing || 'List',
-        //     is_price_locked: data.is_price_locked || '0',
-        //     facility_pricing_group: "",
-        //     price_list: ""
-        // };
+        const payload = {
+            customer_number: facilityInfo?.customerInfo?.customer_number || '',
+            customer_name: data.name || '',
+            contact_name: data.fullName || '',
+            contact_email: data.email || '',
+            contact_phone: data.phone || '',
+            contact_fax: data.fax || '',
+            alternative_email_ischecked: data.alternative_email_ischecked ? 1 : 0,
+            alternative_email: data.alternateEmail,
+            quickbooks_classname: 'Nevada',
+            facility_address_name: data.addressName || 'Facility Address',
+            facility_name: data.name || 'tsfusion',
+            facility_street_address: data.streetAddress || '',
+            facility_city: data.city || '',
+            facility_state: data.state?.code || '',
+            facility_zip: data.zip || '',
+            facility_country: data.country?.abbreviation || '',
+            billto_address_name: data.billToAddressName || 'Bill To Address',
+            billto_name: data.billToName || data.name || '',
+            billto_street_address: data.billToStreetAddress || '',
+            billto_city: data.billToCity || '',
+            billto_state: data.billToState?.code || '',
+            billto_zip: data.billToZip || '',
+            billto_country: data.billToCountry?.abbreviation || '',
+            shipto_address_name: data.shipToAddressName || 'Ship To Address',
+            shipto_name: data.shipToName || data.name || '',
+            shipto_street_address: data.shipToStreetAddress || '',
+            shipto_city: data.shipToCity || '',
+            shipto_state: data.shipToState?.code || '',
+            shipto_zip: data.shipToZip || '',
+            shipto_country: data.shipToCountry?.abbreviation || '',
+            group: data.pricing_group_name || 'List',
+            is_price_locked: data.is_price_locked ? 1 : 0 || 0,
+            facility_pricing_group: selectedGroup,
+            price_list: selectedFile
+        };
 
-        // console.log('Payload:', payload);
 
-        // const res = await myFacilities.saveFacility(payload)
-        // if (res?.messageCode === 200) {
-        //     reset()
-        //     handleClose()
-        // }
+        console.log(payload, "payload")
+
+
+        const res = await myFacilities.editFacility(payload)
+        if (res?.messageCode === 200) {
+            reset()
+            handleClose()
+        }
     }
+
+    const selectedPricingGroup = useWatch({ control, name: 'pricing_group_name' })
+
+
     return (
         <div>
             <Dialog
@@ -366,14 +377,21 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
                         <Box sx={{ mb: 6 }}>
                             <Typography variant='h5' sx={{ mb: 3, fontWeight: 400 }}>Facility name</Typography>
                             {/* <CustomTextField fullWidth label="Name" name="name" value={facility?.facilities?.customerInfo?.customer_name} sx={{ mb: 4 }} /> */}
-                            <CustomTextField
-                                fullWidth
-                                label="Name"
+                            <Controller
                                 name="name"
-                                {...register('name', { required: 'Name is required' })}
-                                error={!!errors.name}
-                                helperText={errors.name?.message}
+                                control={control}
+                                rules={{ required: 'Name is required' }}
+                                render={({ field, fieldState: { error } }) => (
+                                    <CustomTextField
+                                        fullWidth
+                                        label="Name"
+                                        {...field}
+                                        error={!!error}
+                                        helperText={error?.message}
+                                    />
+                                )}
                             />
+
                         </Box>
                         <Box sx={{ mb: 6 }}>
                             <Typography variant='h5' sx={{ mb: 3, fontWeight: 400 }}>Facility Contact</Typography>
@@ -425,9 +443,8 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
                                         label='Define an alternative email address for emailing the Sales Order Form to'
                                         control={
                                             <Checkbox
-                                                name='Define an alternative email address for emailing the Sales Order Form to'
+                                                {...register('alternative_email_ischecked')}
                                                 sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
-                                                onChange={handleCheckboxChange}
                                             />
                                         }
                                     />
@@ -436,7 +453,19 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
                                 {showAlternateEmail && (
                                     <Grid container spacing={2} mt={1} mb={3}>
                                         <Grid item xs={12}>
-                                            <CustomTextField fullWidth label="Alternative Email" name="alternateEmail" />
+                                            <CustomTextField
+                                                fullWidth
+                                                label='Alternative Email'
+                                                {...register('alternateEmail', {
+                                                    required: 'Alternate Email is required',
+                                                    pattern: {
+                                                        value: /^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$/,
+                                                        message: 'Invalid email format'
+                                                    }
+                                                })}
+                                                error={!!errors.alternateEmail}
+                                                helperText={errors.alternateEmail?.message}
+                                            />
                                         </Grid>
                                     </Grid>
                                 )}
@@ -513,10 +542,10 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
                                     <CustomTextField
                                         fullWidth
                                         label="Name"
-                                        name="name"
-                                        {...register('name', { required: 'Name is required' })}
-                                        error={!!errors.name}
-                                        helperText={errors.name?.message}
+                                        name="fname"
+                                        {...register('fname', { required: 'Name is required' })}
+                                        error={!!errors.fname}
+                                        helperText={errors.fname?.message}
                                         InputProps={{ readOnly: true }}
                                     />
                                 </Grid>
@@ -905,7 +934,7 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
                                                             label="Fusion - Hospital Group Affiliation"
                                                         />
                                                         <FormControlLabel
-                                                            value="custom"
+                                                            value="New-Price-File"
                                                             control={<Radio />}
                                                             label="Custom - I will upload a new price file"
                                                         />
@@ -913,7 +942,7 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
                                                 </FormControl>
 
                                                 {/* If custom1 logic is needed (i.e., value not matching above) */}
-                                                {facility?.pricing_group_name &&
+                                                {/* {facility?.pricing_group_name &&
                                                     !["List", "Consignment", "Contracted", "New-Price-File"].includes(
                                                         facility.pricing_group_name
                                                     ) && (
@@ -924,10 +953,91 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
                                                             fullWidth
                                                             sx={{ mt: 2 }}
                                                         />
-                                                    )}
+                                                    )} */}
                                             </Grid>
                                         )}
                                     />
+
+                                    {selectedPricingGroup === 'hospital' && (
+                                        <Grid item xs={12}>
+                                            <Controller
+                                                name="hospitalGroup"
+                                                control={control}
+                                                render={({ field }) => {
+                                                    const handleChange = (event) => {
+                                                        const selectedId = event.target.value
+                                                        const selectedGroup = hospitalGroups.find(group => group.id === selectedId)
+                                                        field.onChange(selectedId)
+                                                        setSelectedGroup(selectedGroup || null)
+                                                    }
+
+                                                    return (
+                                                        <CustomTextField
+                                                            select
+                                                            fullWidth
+                                                            label="Which group does this facility belong to?"
+                                                            SelectProps={{
+                                                                MenuProps,
+                                                                displayEmpty: true,
+                                                                renderValue: (selected) => {
+                                                                    if (!selected) return '-- Select Group --'
+                                                                    const match = hospitalGroups.find(c => c.id === selected)
+                                                                    return match?.group_name || '-- Select Group --'
+                                                                }
+                                                            }}
+                                                            sx={{ mb: 6 }}
+                                                            value={field.value || ''}
+                                                            onChange={handleChange}
+                                                        >
+                                                            <MenuItem value="">-- Select Facility --</MenuItem>
+                                                            {hospitalGroups.map(group => (
+                                                                <MenuItem key={group.id} value={group.id}>
+                                                                    {group.group_name}
+                                                                </MenuItem>
+                                                            ))}
+                                                        </CustomTextField>
+                                                    )
+                                                }}
+                                            />
+                                        </Grid>
+                                    )}
+
+                                    {selectedPricingGroup === 'New-Price-File' && (
+                                        <Grid item xs={12}>
+                                            <Controller
+                                                name="file"
+                                                control={control}
+                                                rules={{
+                                                    required: 'Please select a valid .xlsx file'
+                                                }}
+                                                render={({ field: { onChange, ref } }) => (
+                                                    <TextField
+                                                        fullWidth
+                                                        className="custom-file-label"
+                                                        type="file"
+                                                        error={!!errors.file}
+                                                        helperText={errors.file?.message}
+                                                        inputRef={fileInputRef}
+                                                        sx={{ mt: 2 }}
+                                                        onChange={e => {
+                                                            const file = e.target.files[0]
+                                                            onChange(file)
+                                                            setSelectedFile(file)
+                                                        }}
+                                                        inputProps={{ accept: '.xlsx' }}
+                                                        variant="outlined"
+                                                        margin="normal"
+                                                        label="Upload Pricing Template (.xlsx)"
+                                                    />
+                                                )}
+                                            />
+                                            <Box className="capCodes Download" sx={{ display: 'flex', gap: '2px', alignItem: 'center', mb: 5 }}>
+                                                <Icon icon='mdi:file-excel-outline' width={20} height={20} />
+                                                <Link href="https://dev-myaccount-api.fusionorthopedics.com/media/fo_price_list_template/Fusion_Orthopedics_Price_List_Template.xlsx" target="_blank" download=""> Download Current Spreadsheet</Link>
+                                            </Box>
+                                        </Grid>
+                                    )}
+
                                 </FormControl>
                             </Grid>
                             <Box>

@@ -7,6 +7,7 @@ import { useSpinner } from 'src/context/SpinnerContext';
 import { featuredProducts } from 'src/hooks/settings/featuredProducts';
 import { useCart } from 'src/context/CartContext';
 import { useRouter } from 'next/router';
+import toast from 'react-hot-toast'
 
 
 const createInventoryOrder = () => {
@@ -18,6 +19,9 @@ const createInventoryOrder = () => {
     const [responseData, setResponseData] = useState(null);
     const [cartProducts, setCartProducts] = useState([])
 
+    console.log(cartProducts, "cartProducts")
+    const searchProductList = responseData?.product_list || inventory?.requestInventoryData?.product_list || [];
+    const allograftProduct = inventory?.requestInventoryData?.fb_allograft_products
 
 
     useEffect(() => {
@@ -34,7 +38,7 @@ const createInventoryOrder = () => {
     }, [inventory.loading]);
 
     useEffect(() => {
-        const latestParts = inventory?.requestInventoryData?.data?.part || [];
+        const latestParts = inventory?.requestInventoryData?.part || [];
 
         setCartProducts(prev => {
             const partsMap = new Map();
@@ -45,7 +49,7 @@ const createInventoryOrder = () => {
 
             return Array.from(partsMap.values());
         });
-    }, [inventory?.requestInventoryData?.data?.part]);
+    }, [inventory?.requestInventoryData?.part]);
 
 
     useEffect(() => {
@@ -65,8 +69,6 @@ const createInventoryOrder = () => {
         }
     }, [router])
 
-
-    const searchProductList = responseData?.product_list || inventory?.requestInventoryData?.data?.product_list || [];
     // const cartProducts = responseData?.part || inventory?.requestInventoryData?.data?.part || [];
 
     // const searchProductList = inventory?.requestInventoryData?.data?.product_list || []
@@ -101,22 +103,62 @@ const createInventoryOrder = () => {
         }
     };
 
-
     const handleClickSaveProgress = async () => {
         const res = await inventory.saveProgress(cartProducts)
     }
 
+    const handleCartValidation = (partNumber) => {
+        const cartIsNotEmpty = cartProducts.length > 0;
+        const isNewAllograft = allograftProduct.includes(partNumber);
+        const isCartAllograft = allograftProduct.includes(cartProducts[0]?.part_number);
+
+        if (cartIsNotEmpty) {
+            if (isNewAllograft && !isCartAllograft) {
+                toast.error(
+                    "Unable to add Allograft item: Inventory order cannot mix Allograft items with other products. Please clear your current selections to add Allograft items.",
+                    "Conflicting Items Detected."
+                );
+                return false;
+            } else if (!isNewAllograft && isCartAllograft) {
+                toast.error(
+                    "Unable to add other item: Inventory order cannot mix other items with Allograft products. Please clear your current selections to add other items.",
+                    "Conflicting Items Detected."
+                );
+                return false;
+            }
+        }
+
+        if (cartProducts.length > 49) {
+            toast.error(
+                "You have reached the maximum number of items allowed in the cart. If necessary, please place an additional order with the remaining items needed.",
+                "OOPS!"
+            );
+            return false;
+        }
+
+        return true;
+    };
+
 
     const handleToInventoryOrder = async (partNumber, partID) => {
+
+        const canProceed = handleCartValidation(partNumber);
+
+        if (!canProceed) {
+            setSearchTerm('');
+            return;
+        }
+
+
         const updatedData = {
             cart_type: 'cart',
             product_number: partNumber,
             partId: partID,
         }
 
-        const canProceed = handleAddToCartWithTracking(updatedData);
+        const canProceedCartTracking = handleAddToCartWithTracking(updatedData);
 
-        if (!canProceed) return;
+        if (!canProceedCartTracking) return;
 
         const res = await productsArray.addToCartProduct(updatedData)
         if (res.messageCode === 200) {
@@ -132,7 +174,7 @@ const createInventoryOrder = () => {
         if (res.messageCode === 200) {
             inventory.fetchRequestInventory()
             removeFromCart(partId, numOfItem)
-            const latestParts = inventory?.requestInventoryData?.data?.part || [];
+            const latestParts = inventory?.requestInventoryData?.part || [];
 
             setCartProducts(prev => prev.filter(p => p.partId !== partId));
 

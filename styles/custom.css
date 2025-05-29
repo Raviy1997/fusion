@@ -1767,7 +1767,9 @@ body .rs-picker .rs-input-group.rs-input-group-inside {
   color: inherit;
 }
 
-.rs-picker.rs-picker-daterange.rs-picker-default.rs-picker-toggle-wrapper.rs-picker-has-value.rs-picker-cleanable {
+.dateRange .rs-picker-popup.rs-picker-popup-daterange {
+  right: 0;
+  left: unset !important;
 }
 
 .rs-picker.rs-picker-date .rs-input {
@@ -1801,6 +1803,46 @@ body .rs-input-group:not(.rs-input-group-disabled):hover {
 }
 .doctorsList::-webkit-scrollbar {
   width: 4px;
+}
+
+span.rs-calendar-table-header-cell-content,
+.rs-calendar-header-title {
+  font-weight: 600;
+  color: #000;
+}
+
+body .rs-picker-daterange-predefined .rs-stack-item {
+  width: 100%;
+}
+
+.rs-picker-daterange-predefined.rs-stack button.rs-btn {
+  width: 100%;
+  text-align: left;
+}
+
+body .rs-picker-daterange-predefined.rs-stack .rs-stack-item button.rs-btn:hover {
+  background-color: #eee;
+}
+
+body .rs-picker-daterange-predefined.rs-stack .rs-btn-link {
+  text-decoration: none;
+  border-radius: 0px;
+}
+
+body .rs-picker-toolbar-ranges.rs-stack {
+  margin-right: 20px;
+}
+body .rs-picker-popup .rs-calendar .rs-calendar-table-cell-content {
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body .rs-calendar-table-cell-in-range:before,
+body .rs-calendar-table-cell-selected:before {
+  margin: 0;
+  height: 30px;
 }
 
 @media (min-width: 0px) and (max-width: 567px) {
@@ -1946,6 +1988,17 @@ body .rs-input-group:not(.rs-input-group-disabled):hover {
     width: 100%;
     min-width: 100%;
   }
+
+  .rs-picker-daterange-panel .rs-stack {
+    flex-direction: column;
+    height: auto;
+    border: 0;
+  }
+
+  body .rs-picker-toolbar.rs-stack {
+    flex-direction: row;
+    justify-content: flex-end !important;
+  }
 }
 
 @media (min-width: 0px) and (max-width: 991px) {
@@ -2054,6 +2107,10 @@ body .rs-input-group:not(.rs-input-group-disabled):hover {
   .product-grid-sec {
     min-height: 80vh;
   }
+  body .rs-picker-daterange-predefined {
+    min-width: 140px;
+    height: 325px;
+  }
 }
 
 @media (min-width: 992px) and (max-width: 1024px) {
@@ -2126,5 +2183,10 @@ body .rs-input-group:not(.rs-input-group-disabled):hover {
   .product-grid-block .product-item {
     flex-basis: 33.33%;
     max-width: 33.33%;
+  }
+
+  body .rs-picker-daterange-predefined {
+    min-width: 140px;
+    height: 325px;
   }
 }

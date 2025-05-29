@@ -65,23 +65,23 @@ import AppProvider from 'src/context/AppProvider'
 const clientSideEmotionCache = createEmotionCache()
 
 // ** Pace Loader
-NProgress.configure({
-  showSpinner: false,
-  trickleSpeed: 50,
-  minimum: 0.3
-})
+// NProgress.configure({
+//   showSpinner: false,
+//   trickleSpeed: 50,
+//   minimum: 0.3
+// })
 
-if (themeConfig.routingLoader) {
-  Router.events.on('routeChangeStart', () => {
-    NProgress.start()
-  })
-  Router.events.on('routeChangeError', () => {
-    NProgress.done()
-  })
-  Router.events.on('routeChangeComplete', () => {
-    NProgress.done()
-  })
-}
+// if (themeConfig.routingLoader) {
+//   Router.events.on('routeChangeStart', () => {
+//     NProgress.start()
+//   })
+//   Router.events.on('routeChangeError', () => {
+//     NProgress.done()
+//   })
+//   Router.events.on('routeChangeComplete', () => {
+//     NProgress.done()
+//   })
+// }
 
 const Guard = ({ children, authGuard, guestGuard }) => {
   if (guestGuard) {

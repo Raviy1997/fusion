@@ -21,6 +21,7 @@ const defaultProvider = {
     fetchFilteredMyFacilities: () => Promise.resolve(),
     reportLocationClosed: () => Promise.resolve(),
     getEditFacility: () => Promise.resolve(),
+    editFacility: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -201,6 +202,79 @@ const MyFacilitiesProvider = ({ children }) => {
         }
     }
 
+    const editFacility = async (formDataValues) => {
+        console.log(formDataValues)
+        setLoading(true);
+
+        const data = new FormData();
+
+        data.append('edit_facility_number', formDataValues.customer_number || '');
+        data.append('edit_customer_name', formDataValues.customer_name || '');
+        data.append('edit_contact_name', formDataValues.contact_name || '');
+        data.append('edit_contact_email', formDataValues.contact_email || '');
+        data.append('edit_contact_phone', formDataValues.contact_phone || '');
+        data.append('edit_contact_fax', formDataValues.contact_fax || '');
+        data.append('alternative_email', formDataValues.alternative_email || '');
+        data.append('edit_quickbooksclassname', formDataValues.quickbooks_classname || '');
+
+        // Facility Address
+        data.append('facility_address_name', formDataValues.facility_address_name || '');
+        data.append('edit_facility_name', formDataValues.facility_name || '');
+        data.append('edit_facility_street_address', formDataValues.facility_street_address || '');
+        data.append('edit_facility_city', formDataValues.facility_city || '');
+        data.append('edit_facility_state', formDataValues.facility_state || '');
+        data.append('edit_facility_zip', formDataValues.facility_zip || '');
+        data.append('edit_facility_country', formDataValues.facility_country || '');
+
+        // Bill To
+        data.append('billto_address_name', formDataValues.billto_address_name || '');
+        data.append('edit_billto_name', formDataValues.billto_name || '');
+        data.append('edit_billto_street_address', formDataValues.billto_street_address || '');
+        data.append('edit_billto_city', formDataValues.billto_city || '');
+        data.append('edit_billto_state', formDataValues.billto_state || '');
+        data.append('edit_billto_zip', formDataValues.billto_zip || '');
+        data.append('edit_billto_country', formDataValues.billto_country || '');
+
+        // Ship To
+        data.append('shipto_address_name', formDataValues.shipto_address_name || '');
+        data.append('edit_shipto_name', formDataValues.shipto_name || '');
+        data.append('edit_shipto_street_address', formDataValues.shipto_street_address || '');
+        data.append('edit_shipto_city', formDataValues.shipto_city || '');
+        data.append('edit_shipto_state', formDataValues.shipto_state || '');
+        data.append('edit_shipto_zip', formDataValues.shipto_zip || '');
+        data.append('edit_shipto_country', formDataValues.shipto_country || '');
+
+        data.append('edit_group', formDataValues.group || '');
+        data.append('facility_pricing_group', formDataValues.facility_pricing_group || '');
+        data.append('is_price_locked', formDataValues.is_price_locked || '0');
+        data.append('alternative_email_ischecked', formDataValues.alternative_email_ischecked || '');
+        data.append('price_list', formDataValues.price_list || '');
+
+
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.updateFacility,
+                method: 'PUT',
+                token,
+                data: data,
+            });
+
+            if (response.messageCode === 200 || response.messageType === 'success') {
+                toast.success(response.message || 'Facility updated successfully');
+                fetchMyFacilities();
+            } else {
+                toast.error(response.message || 'Failed to update facility');
+            }
+
+            return response;
+        } catch (error) {
+            console.error('Error editing facility:', error);
+            toast.error('Error editing facility');
+        } finally {
+            setLoading(false);
+        }
+    };
+
 
     const values = {
         myFacilities,
@@ -211,6 +285,7 @@ const MyFacilitiesProvider = ({ children }) => {
         fetchFilteredMyFacilities,
         reportLocationClosed,
         getEditFacility,
+        editFacility,
         setLoading
     }
 

@@ -5,7 +5,7 @@ import {
     ListItemText, Typography
 } from '@mui/material'
 import { DataGrid } from '@mui/x-data-grid'
-import React, { forwardRef, useEffect, useState } from 'react'
+import React, { forwardRef, useEffect, useRef, useState } from 'react'
 import { rows } from 'src/@fake-db/table/static-data'
 import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
 import DeleteOrderModal from './components/savedOrdersModal/DeleteOrderModal'
@@ -20,7 +20,8 @@ import { useinventory } from 'src/hooks/orders/inventoryOrders/inventoryOrders'
 import { CustomFooter } from 'src/@core/layouts/utils'
 import { useSpinner } from 'src/context/SpinnerContext'
 import { DateRangePicker } from 'rsuite'
-import { format, startOfMonth, endOfMonth } from 'date-fns'
+import { format, startOfMonth, startOfWeek, endOfMonth, endOfWeek, subDays, addMonths } from 'date-fns'
+
 
 
 // const dataGridStyles = {
@@ -33,6 +34,7 @@ import { format, startOfMonth, endOfMonth } from 'date-fns'
 
 const submittedOrders = () => {
     const inventory = useinventory()
+    const containerRef = useRef(null)
     const { setLoading } = useSpinner()
 
 
@@ -235,6 +237,38 @@ const submittedOrders = () => {
         setFilteredData(filtered);
     };
 
+    const predefinedRanges = [
+
+        {
+            label: 'This month',
+            value: [startOfMonth(new Date()), new Date()],
+            placement: 'left'
+        },
+        {
+            label: 'Last month',
+            value: [startOfMonth(addMonths(new Date(), -1)), endOfMonth(addMonths(new Date(), -1))],
+            placement: 'left'
+        },
+        {
+            label: 'This year',
+            value: [new Date(new Date().getFullYear(), 0, 1), new Date()],
+            placement: 'left'
+        },
+        {
+            label: 'Last year',
+            value: [new Date(new Date().getFullYear() - 1, 0, 1), new Date(new Date().getFullYear(), 0, 0)],
+            placement: 'left'
+        },
+
+        {
+            label: 'Cancel',
+            closeOverlay: false,
+            value: null,
+            appearance: 'default'
+        }
+    ];
+
+    const getContainer = () => containerRef.current
 
     return (
         <div>
@@ -249,16 +283,19 @@ const submittedOrders = () => {
                         <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#fdb615', }}>
                             Submitted Orders
                         </Typography>
-                        <Box className='dateRange'>
+                        <Box className="dateRange" ref={containerRef} sx={{ position: 'relative', overflow: 'visible' }}>
+                            <label>Date Range</label>
                             <DateRangePicker
                                 format="MM/dd/yyyy"
+                                ranges={predefinedRanges}
+                                placeholder="Placement left"
                                 character=" – "
                                 value={[startDateRange, endDateRange]}
                                 onChange={(range) => {
                                     setStartDateRange(range[0])
                                     setEndDateRange(range[1])
                                 }}
-                                showHeader={false}
+                                container={getContainer}
                             />
                         </Box>
                     </Box>
