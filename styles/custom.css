@@ -352,6 +352,13 @@ body #__next .layout-footer a.MuiTypography-body1:hover {
   color: #fcc548 !important;
 }
 
+body.route-changing,
+body.route-changing * {
+  cursor: progress !important;
+  pointer-events: none !important;
+  user-select: none !important;
+}
+
 /***************************************************************Navitems***********************************************************/
 .user-pofile .user-name {
   text-align: end;
@@ -406,7 +413,7 @@ body .nav-items .MuiListItemButton-root:hover .MuiTypography-body1 {
 }
 .MuiButtonBase-root.expanded,
 .MuiButtonBase-root.expanded:hover {
-  background: whitesmoke !important;
+  background: rgb(208 212 241 / 20%) !important;
 }
 
 body .expanded.MuiBox-root {
@@ -648,14 +655,17 @@ body .MuiDataGrid-columnHeaderTitle {
 .MuiMenuItem-root a {
   text-decoration: none;
 }
-body .MuiFormControl-root .MuiInputBase-formControl .MuiInputBase-input {
-  /** padding: 10px 10px !important; **/
-}
+
 body .MuiList-subheader.MuiMenu-list {
   padding-top: 15px;
 }
 body .MuiInputBase-root.Mui-error {
   border: 1px solid #ea5455 !important;
+}
+body .MuiInputBase-root.Mui-readOnly.MuiInputBase-readOnly {
+  background: rgb(208 212 241 / 20%) !important;
+  color: #000;
+  cursor: not-allowed;
 }
 body .MuiInputBase-colorPrimary {
   border: 1px solid #d9d9d9;
@@ -1843,6 +1853,9 @@ body .rs-calendar-table-cell-in-range:before,
 body .rs-calendar-table-cell-selected:before {
   margin: 0;
   height: 30px;
+}
+body .rs-picker-daterange-header {
+  display: none;
 }
 
 @media (min-width: 0px) and (max-width: 567px) {

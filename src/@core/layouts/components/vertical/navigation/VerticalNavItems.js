@@ -149,6 +149,7 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
       return;
     }
 
+    console.log(settings.navCollapsed, "settings.navCollapsedsettings.navCollapsed")
     const currentPath = normalizePath(router.asPath);
 
     const sourceMenuItems = (customMenuAccess ?? menuData).flatMap(section => filterActive(section.menu));

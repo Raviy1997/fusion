@@ -93,10 +93,10 @@ const index = () => {
 
     const handleOpenTrayDetailsModal = async (data) => {
         const res = await groupData.fetchTrayMinderInfoBySerial(data)
-        // if (res.messageCode === 200) {
-        setTrayMinderInfo(res)
-        setTrayDetailsModal(true)
-        // }
+        if (res.messageCode === 200 && res.messageType === 'success') {
+            setTrayMinderInfo(res?.data)
+            setTrayDetailsModal(true)
+        }
     }
 
     const handleCloseTrayDetailsModal = () => setTrayDetailsModal(false)

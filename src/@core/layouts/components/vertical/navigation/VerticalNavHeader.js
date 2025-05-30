@@ -13,6 +13,7 @@ import Icon from 'src/@core/components/icon'
 // ** Configs
 import themeConfig from 'src/configs/themeConfig'
 import { Switch } from '@mui/material'
+import { useEffect } from 'react'
 
 // ** Styled Components
 const MenuHeaderWrapper = styled(Box)(({ theme }) => ({
@@ -53,6 +54,14 @@ const VerticalNavHeader = props => {
   } = props
 
 
+  useEffect(() => {
+    const storedCollapsed = localStorage.getItem('navCollapsed')
+    if (storedCollapsed !== null) {
+      const parsedValue = storedCollapsed === 'true'
+      saveSettings({ ...settings, navCollapsed: parsedValue })
+      setIsActive(!parsedValue)
+    }
+  }, [])
   // ** Hooks & Vars
   const theme = useTheme()
   const { navCollapsed } = settings
@@ -76,9 +85,11 @@ const VerticalNavHeader = props => {
   const handleSwitchChange = () => {
     const newValue = !navCollapsed
     saveSettings({ ...settings, navCollapsed: newValue })
+    localStorage.setItem('navCollapsed', newValue.toString())
     setIsActive(!newValue)
   }
 
+  console.log('VerticalNavHeader props:', navCollapsed)
   return (
     <MenuHeaderWrapper className='nav-header' sx={{ pl: menuHeaderPaddingLeft() }}>
       {userNavMenuBranding ? (

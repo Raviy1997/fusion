@@ -41,11 +41,11 @@ const TrayMinderProvider = ({ children }) => {
                 token
             })
 
-            setTrayMinders(response || [])
+            setTrayMinders(response?.data || [])
             return response
         } catch (error) {
             console.error('Error fetching tray minders:', error)
-            toast.error(error?.response?.data?.message || 'Failed to fetch tray minders')
+            toast.error(error?.response?.message || 'Failed to fetch tray minders')
         } finally {
             setLoading(false)
         }

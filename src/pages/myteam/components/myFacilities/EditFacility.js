@@ -876,7 +876,7 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
 
                         <Grid container spacing={2}>
                             {/* Pricing Options */}
-                            <Grid item xs={12}>
+                            <Grid item xs={12} md={8}>
                                 <FormControl component="fieldset">
                                     {/* <RadioGroup name="pricingOptions">
                                         <FormControlLabel
@@ -958,89 +958,93 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
                                         )}
                                     />
 
-                                    {selectedPricingGroup === 'hospital' && (
-                                        <Grid item xs={12}>
-                                            <Controller
-                                                name="hospitalGroup"
-                                                control={control}
-                                                render={({ field }) => {
-                                                    const handleChange = (event) => {
-                                                        const selectedId = event.target.value
-                                                        const selectedGroup = hospitalGroups.find(group => group.id === selectedId)
-                                                        field.onChange(selectedId)
-                                                        setSelectedGroup(selectedGroup || null)
-                                                    }
-
-                                                    return (
-                                                        <CustomTextField
-                                                            select
-                                                            fullWidth
-                                                            label="Which group does this facility belong to?"
-                                                            SelectProps={{
-                                                                MenuProps,
-                                                                displayEmpty: true,
-                                                                renderValue: (selected) => {
-                                                                    if (!selected) return '-- Select Group --'
-                                                                    const match = hospitalGroups.find(c => c.id === selected)
-                                                                    return match?.group_name || '-- Select Group --'
-                                                                }
-                                                            }}
-                                                            sx={{ mb: 6 }}
-                                                            value={field.value || ''}
-                                                            onChange={handleChange}
-                                                        >
-                                                            <MenuItem value="">-- Select Facility --</MenuItem>
-                                                            {hospitalGroups.map(group => (
-                                                                <MenuItem key={group.id} value={group.id}>
-                                                                    {group.group_name}
-                                                                </MenuItem>
-                                                            ))}
-                                                        </CustomTextField>
-                                                    )
-                                                }}
-                                            />
-                                        </Grid>
-                                    )}
-
-                                    {selectedPricingGroup === 'New-Price-File' && (
-                                        <Grid item xs={12}>
-                                            <Controller
-                                                name="file"
-                                                control={control}
-                                                rules={{
-                                                    required: 'Please select a valid .xlsx file'
-                                                }}
-                                                render={({ field: { onChange, ref } }) => (
-                                                    <TextField
-                                                        fullWidth
-                                                        className="custom-file-label"
-                                                        type="file"
-                                                        error={!!errors.file}
-                                                        helperText={errors.file?.message}
-                                                        inputRef={fileInputRef}
-                                                        sx={{ mt: 2 }}
-                                                        onChange={e => {
-                                                            const file = e.target.files[0]
-                                                            onChange(file)
-                                                            setSelectedFile(file)
-                                                        }}
-                                                        inputProps={{ accept: '.xlsx' }}
-                                                        variant="outlined"
-                                                        margin="normal"
-                                                        label="Upload Pricing Template (.xlsx)"
-                                                    />
-                                                )}
-                                            />
-                                            <Box className="capCodes Download" sx={{ display: 'flex', gap: '2px', alignItem: 'center', mb: 5 }}>
-                                                <Icon icon='mdi:file-excel-outline' width={20} height={20} />
-                                                <Link href="https://dev-myaccount-api.fusionorthopedics.com/media/fo_price_list_template/Fusion_Orthopedics_Price_List_Template.xlsx" target="_blank" download=""> Download Current Spreadsheet</Link>
-                                            </Box>
-                                        </Grid>
-                                    )}
 
                                 </FormControl>
                             </Grid>
-                            <Box>
+                            <Grid item xs={12} md={4}>
+                                {selectedPricingGroup === 'hospital' && (
+                                    <Grid item xs={12}>
+                                        <Controller
+                                            name="hospitalGroup"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const handleChange = (event) => {
+                                                    const selectedId = event.target.value
+                                                    const selectedGroup = hospitalGroups.find(group => group.id === selectedId)
+                                                    field.onChange(selectedId)
+                                                    setSelectedGroup(selectedGroup || null)
+                                                }
+
+                                                return (
+                                                    <CustomTextField
+                                                        select
+                                                        fullWidth
+                                                        label="Which group does this facility belong to?"
+                                                        SelectProps={{
+                                                            MenuProps,
+                                                            displayEmpty: true,
+                                                            renderValue: (selected) => {
+                                                                if (!selected) return '-- Select Group --'
+                                                                const match = hospitalGroups.find(c => c.id === selected)
+                                                                return match?.group_name || '-- Select Group --'
+                                                            }
+                                                        }}
+                                                        sx={{ mb: 6 }}
+                                                        value={field.value || ''}
+                                                        onChange={handleChange}
+                                                    >
+                                                        <MenuItem value="">-- Select Facility --</MenuItem>
+                                                        {hospitalGroups.map(group => (
+                                                            <MenuItem key={group.id} value={group.id}>
+                                                                {group.group_name}
+                                                            </MenuItem>
+                                                        ))}
+                                                    </CustomTextField>
+                                                )
+                                            }}
+                                        />
+                                    </Grid>
+                                )}
+
+                                {selectedPricingGroup === 'New-Price-File' && (
+                                    <Grid item xs={12}>
+                                        <label>Upload Pricing Template (.xlsx)</label>
+                                        <Controller
+                                            name="file"
+                                            control={control}
+                                            rules={{
+                                                required: 'Please select a valid .xlsx file'
+                                            }}
+                                            render={({ field: { onChange, ref } }) => (
+                                                <TextField
+                                                    fullWidth
+                                                    className="custom-file-label"
+                                                    type="file"
+                                                    error={!!errors.file}
+                                                    helperText={errors.file?.message}
+                                                    inputRef={fileInputRef}
+                                                    sx={{ mt: 2 }}
+                                                    onChange={e => {
+                                                        const file = e.target.files[0]
+                                                        onChange(file)
+                                                        setSelectedFile(file)
+                                                    }}
+                                                    inputProps={{ accept: '.xlsx' }}
+                                                    variant="outlined"
+                                                    margin="normal"
+
+                                                />
+                                            )}
+                                        />
+                                        <Box className="capCodes Download" sx={{ display: 'flex', gap: '2px', alignItem: 'center', mb: 5 }}>
+                                            <Icon icon='mdi:file-excel-outline' width={20} height={20} />
+                                            <Link href="https://dev-myaccount-api.fusionorthopedics.com/media/fo_price_list_template/Fusion_Orthopedics_Price_List_Template.xlsx" target="_blank" download=""> Download Current Spreadsheet</Link>
+                                        </Box>
+                                    </Grid>
+                                )}
+                            </Grid>
+
+                            <Box style={{ paddingLeft: 15 }}>
                                 {/* <FormControlLabel
                                     control={<Checkbox />}
                                     label="Lock pricing for this facility"

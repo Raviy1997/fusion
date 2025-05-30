@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react'
-import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, ListItemText, Dialog, DialogContent, DialogTitle, Grid, DialogActions, FormGroup, FormControlLabel, Checkbox, Tooltip, FormControl, RadioGroup, Tab, } from '@mui/material'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, ListItemText, Dialog, DialogContent, DialogTitle, Grid, DialogActions, FormGroup, FormControlLabel, Checkbox, Tooltip, FormControl, RadioGroup, Tab, TextField } from '@mui/material'
 import { Icon } from '@iconify/react'
 import MuiRadio from '@mui/material/Radio'
 import TabPanel from '@mui/lab/TabPanel'
@@ -173,11 +173,14 @@ const facilityAddressSchema = yup.object().shape({
 
 const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
     const myFacilities = useMyFacilities()
+    const fileInputRef = useRef(null)
 
 
     useEffect(() => {
         myFacilities.fetchMyFacilities()
     }, [])
+
+
 
     const facilities = myFacilities?.myFacilities?.fullqbclass_list || []
     const facilitiesStateListRaw = myFacilities?.myFacilities?.state_list || []
@@ -216,6 +219,13 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
     };
 
 
+    useEffect(() => {
+        if (!open) {
+            reset()
+            setValue('1')
+        }
+    }, [open])
+
     const getSchemaForStep = (step) => {
         switch (step) {
             case '1': return userSchema;
@@ -242,7 +252,7 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
         watch
     } = useForm({
         resolver: currentSchema ? yupResolver(currentSchema) : undefined,
-        mode: 'onBlur',
+        mode: 'onChange',
         defaultValues: {
             name: '',
             fullName: '',
@@ -293,13 +303,6 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
             setValueForm('billToZip', facilityAddress.zip);
             setValueForm('billToCountry', facilityAddress.country);
         }
-        // else {
-        //     setValueForm('billToStreetAddress', '');
-        //     setValueForm('billToCity', '');
-        //     setValueForm('billToState', null);
-        //     setValueForm('billToZip', '');
-        //     setValueForm('billToCountry', defaultCountry ?? '');
-        // }
     }, [sameAsFacilityAddress, facilityAddress]);
 
 
@@ -314,14 +317,7 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
             setValueForm('shipToZip', facilityAddress.zip);
             setValueForm('shipToCountry', facilityAddress.country);
         }
-        // else {
-        //     setValueForm('shipToName', '');
-        //     setValueForm('shipToStreetAddress', '');
-        //     setValueForm('shipToCity', '');
-        //     setValueForm('shipToState', '');
-        //     setValueForm('shipToZip', '');
-        //     setValueForm('shipToCountry', defaultCountry ?? '');
-        // }
+
     }, [sameAsFacilityAddressShipTo, facilityAddress]);
 
 
@@ -352,12 +348,41 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
 
 
 
+    const fieldsForStep = {
+        '1': ['name', 'fullName', 'email', 'phone'],
+        '2': [
+            'addressName',
+            'name',
+            'streetAddress',
+            'city',
+            'state',
+            'zip',
+            'country',
+            'billToAddressName',
+            'billToName',
+            'billToStreetAddress',
+            'billToCity',
+            'billToState',
+            'billToZip',
+            'billToCountry',
+            'shipToAddressName',
+            'shipToName',
+            'shipToStreetAddress',
+            'shipToCity',
+            'shipToState',
+            'shipToZip',
+            'shipToCountry'
+        ],
+        '3': ['region', 'pricing', 'alternateEmail']
+    }
+
+
     const handleStepValidationAndNext = async () => {
-        const isValid = await trigger();
+        const isValid = await trigger(fieldsForStep[value]);
 
         if (isValid) {
             if (value === '3') {
-                await handleSubmit(onSubmit)();
+                handleSubmit(onSubmit)();
             } else {
                 handleNext();
             }
@@ -404,7 +429,6 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
             price_list: selectedFile
         };
 
-        console.log('Payload:', payload);
 
         const res = await myFacilities.saveFacility(payload)
         if (res?.messageCode === 200) {
@@ -430,8 +454,6 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
     };
 
     const selectedPricingGroup = useWatch({ control, name: 'pricing_group_name' })
-
-
 
     return (
 
@@ -943,7 +965,7 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
 
                                 <Grid container spacing={2}>
                                     {/* Pricing Options */}
-                                    <Grid item xs={12}>
+                                    <Grid item xs={12} md={8}>
                                         <FormControl component="fieldset">
                                             {/* <RadioGroup name="pricingOptions">
                                         <FormControlLabel
@@ -1024,89 +1046,121 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
                                                 )}
                                             />
 
-                                            {selectedPricingGroup === 'hospital' && (
-                                                <Grid item xs={12}>
-                                                    <Controller
-                                                        name="hospitalGroup"
-                                                        control={control}
-                                                        render={({ field }) => {
-                                                            const handleChange = (event) => {
-                                                                const selectedId = event.target.value
-                                                                const selectedGroup = hospitalGroups.find(group => group.id === selectedId)
-                                                                field.onChange(selectedId)
-                                                                setSelectedGroup(selectedGroup || null)
-                                                            }
-
-                                                            return (
-                                                                <CustomTextField
-                                                                    select
-                                                                    fullWidth
-                                                                    label="Which group does this facility belong to?"
-                                                                    SelectProps={{
-                                                                        MenuProps,
-                                                                        displayEmpty: true,
-                                                                        renderValue: (selected) => {
-                                                                            if (!selected) return '-- Select Group --'
-                                                                            const match = hospitalGroups.find(c => c.id === selected)
-                                                                            return match?.group_name || '-- Select Group --'
-                                                                        }
-                                                                    }}
-                                                                    sx={{ mb: 6 }}
-                                                                    value={field.value || ''}
-                                                                    onChange={handleChange}
-                                                                >
-                                                                    <MenuItem value="">-- Select Facility --</MenuItem>
-                                                                    {hospitalGroups.map(group => (
-                                                                        <MenuItem key={group.id} value={group.id}>
-                                                                            {group.group_name}
-                                                                        </MenuItem>
-                                                                    ))}
-                                                                </CustomTextField>
-                                                            )
-                                                        }}
-                                                    />
-                                                </Grid>
-                                            )}
-
-                                            {selectedPricingGroup === 'New-Price-File' && (
-                                                <Grid item xs={12}>
-                                                    <Controller
-                                                        name="file"
-                                                        control={control}
-                                                        rules={{
-                                                            required: 'Please select a valid .xlsx file'
-                                                        }}
-                                                        render={({ field: { onChange, ref } }) => (
-                                                            <TextField
-                                                                fullWidth
-                                                                className="custom-file-label"
-                                                                type="file"
-                                                                error={!!errors.file}
-                                                                helperText={errors.file?.message}
-                                                                inputRef={fileInputRef}
-                                                                sx={{ mt: 2 }}
-                                                                onChange={e => {
-                                                                    const file = e.target.files[0]
-                                                                    onChange(file)
-                                                                    setSelectedFile(file)
-                                                                }}
-                                                                inputProps={{ accept: '.xlsx' }}
-                                                                variant="outlined"
-                                                                margin="normal"
-                                                                label="Upload Pricing Template (.xlsx)"
-                                                            />
-                                                        )}
-                                                    />
-                                                    <Box className="capCodes Download" sx={{ display: 'flex', gap: '2px', alignItem: 'center', mb: 5 }}>
-                                                        <Icon icon='mdi:file-excel-outline' width={20} height={20} />
-                                                        <Link href="https://dev-myaccount-api.fusionorthopedics.com/media/fo_price_list_template/Fusion_Orthopedics_Price_List_Template.xlsx" target="_blank" download=""> Download Current Spreadsheet</Link>
-                                                    </Box>
-                                                </Grid>
-                                            )}
-
                                         </FormControl>
                                     </Grid>
+                                    <Grid item xs={12} md={4}>
+                                        {selectedPricingGroup === 'hospital' && (
+                                            <Grid item xs={12}>
+                                                <Controller
+                                                    name="hospitalGroup"
+                                                    control={control}
+                                                    render={({ field }) => {
+                                                        const handleChange = (event) => {
+                                                            const selectedId = event.target.value
+                                                            const selectedGroup = hospitalGroups.find(group => group.id === selectedId)
+                                                            field.onChange(selectedId)
+                                                            setSelectedGroup(selectedGroup || null)
+                                                        }
+
+                                                        return (
+                                                            <CustomTextField
+                                                                select
+                                                                fullWidth
+                                                                label="Which group does this facility belong to?"
+                                                                SelectProps={{
+                                                                    MenuProps,
+                                                                    displayEmpty: true,
+                                                                    renderValue: (selected) => {
+                                                                        if (!selected) return '-- Select Group --'
+                                                                        const match = hospitalGroups.find(c => c.id === selected)
+                                                                        return match?.group_name || '-- Select Group --'
+                                                                    }
+                                                                }}
+                                                                sx={{ mb: 6 }}
+                                                                value={field.value || ''}
+                                                                onChange={handleChange}
+                                                            >
+                                                                <MenuItem value="">-- Select Facility --</MenuItem>
+                                                                {hospitalGroups.map(group => (
+                                                                    <MenuItem key={group.id} value={group.id}>
+                                                                        {group.group_name}
+                                                                    </MenuItem>
+                                                                ))}
+                                                            </CustomTextField>
+                                                        )
+                                                    }}
+                                                />
+                                            </Grid>
+                                        )}
+
+                                        {selectedPricingGroup === 'New-Price-File' && (
+                                            <Grid item xs={12}>
+                                                <label>Upload Pricing Template (.xlsx)</label>
+                                                <Controller
+                                                    name="file"
+                                                    control={control}
+                                                    rules={{
+                                                        required: 'Please select a valid .xlsx file'
+                                                    }}
+                                                    render={({ field: { onChange, ref } }) => (
+                                                        <TextField
+                                                            fullWidth
+                                                            className="custom-file-label"
+                                                            type="file"
+                                                            error={!!errors.file}
+                                                            helperText={errors.file?.message}
+                                                            inputRef={fileInputRef}
+                                                            sx={{ mt: 2 }}
+                                                            onChange={e => {
+                                                                const file = e.target.files[0]
+                                                                onChange(file)
+                                                                setSelectedFile(file)
+                                                            }}
+                                                            inputProps={{ accept: '.xlsx' }}
+                                                            variant="outlined"
+                                                            margin="normal"
+
+                                                        />
+                                                    )}
+                                                />
+                                                <Box className="capCodes Download" sx={{ display: 'flex', gap: '2px', alignItem: 'center', mb: 5 }}>
+                                                    <Icon icon='mdi:file-excel-outline' width={20} height={20} />
+                                                    <Link href="https://dev-myaccount-api.fusionorthopedics.com/media/fo_price_list_template/Fusion_Orthopedics_Price_List_Template.xlsx" target="_blank" download=""> Download Current Spreadsheet</Link>
+                                                </Box>
+                                            </Grid>
+                                        )}
+                                    </Grid>
+
+
                                 </Grid>
+                                <Box style={{}}>
+                                    {/* <FormControlLabel
+                                    control={<Checkbox />}
+                                    label="Lock pricing for this facility"
+                                />
+                                <Tooltip title="This will prevent reps from being able to edit pricing. The pricing of all parts will be locked to the assignment above. This will only lock the pricing for this facility.">
+                                    <IconButton size="small">
+                                        <Icon icon="mdi:information" />
+                                    </IconButton>
+                                </Tooltip> */}
+                                    <Controller
+                                        name="is_price_locked"
+                                        control={control}
+                                        render={({ field }) => (
+                                            <Box display="flex" alignItems="center">
+                                                <FormControlLabel
+                                                    control={<Checkbox {...field} checked={field.value} />}
+                                                    label="Lock pricing for this facility"
+                                                />
+                                                <Tooltip title="This will prevent reps from being able to edit pricing. The pricing of all parts will be locked to the assignment above. This will only lock the pricing for this facility.">
+                                                    <IconButton size="small">
+                                                        <Icon icon="mdi:information" />
+                                                    </IconButton>
+                                                </Tooltip>
+                                            </Box>
+                                        )}
+                                    />
+                                </Box>
                             </Box>
                         </TabPanel>
                     </TabContext>
