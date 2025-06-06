@@ -246,7 +246,7 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
     const getPricingOptionValue = (name) => {
         switch (name) {
             case "List":
-                return "none";
+                return "list";
             case "Consignment":
                 return "consignment";
             case "Contracted":
@@ -914,22 +914,22 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
                                                 <FormControl component="fieldset">
                                                     <RadioGroup {...field}>
                                                         <FormControlLabel
-                                                            value="none"
+                                                            value="List"
                                                             control={<Radio />}
                                                             label="None - List Pricing"
                                                         />
                                                         <FormControlLabel
-                                                            value="consignment"
+                                                            value="Consignment"
                                                             control={<Radio />}
                                                             label="Fusion - Consignment Pricing"
                                                         />
                                                         <FormControlLabel
-                                                            value="contracted"
+                                                            value="Contracted"
                                                             control={<Radio />}
                                                             label="Fusion - Contracted Pricing"
                                                         />
                                                         <FormControlLabel
-                                                            value="hospital"
+                                                            value="Hospital"
                                                             control={<Radio />}
                                                             label="Fusion - Hospital Group Affiliation"
                                                         />

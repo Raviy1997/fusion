@@ -24,6 +24,7 @@ import { InventoryOrdersProvider } from './orders/inventoryOrders/inventoryOrder
 import { SalesReportProvider } from './reports/sales/salesReportsContext'
 import { CapCodesProvider } from './settings/CapCodesContext'
 import { MyDistributorProvider } from './myTeam/MyDistributor'
+import { MyDoctorsProvider } from './myTeam/MyDoctorsContext'
 
 const AppProvider = ({ children }) => {
     return (
@@ -50,7 +51,9 @@ const AppProvider = ({ children }) => {
                                                                                         <SalesReportProvider>
                                                                                             <CapCodesProvider>
                                                                                                 <MyDistributorProvider>
-                                                                                                    {children}
+                                                                                                    <MyDoctorsProvider>
+                                                                                                        {children}
+                                                                                                    </MyDoctorsProvider>
                                                                                                 </MyDistributorProvider>
                                                                                             </CapCodesProvider>
                                                                                         </SalesReportProvider>

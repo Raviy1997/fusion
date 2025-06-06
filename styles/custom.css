@@ -65,7 +65,12 @@ body header .MuiToolbar-root {
 #__next .h6 {
   font-size: 14px;
 }
-
+.weight-600 {
+  font-weight: 600 !important;
+}
+.mb_0 {
+  margin-bottom: 0 !important;
+}
 body a:active,
 body a:focus,
 body a:hover {
@@ -95,6 +100,19 @@ body .primary {
   background-color: #fdb615;
   color: #ffffff;
   border: 1px solid #fdb615;
+}
+
+body .custom-danger-btn.MuiButton-outlined,
+body .custom-danger-btn.MuiButton-contained:hover {
+  border: 1px solid #e42728 !important;
+  color: #e42728 !important;
+}
+
+body .custom-danger-btn.MuiButton-outlined:hover,
+body .custom-danger-btn.MuiButton-contained {
+  border: 1px solid #e42728 !important;
+  background: #e42728 !important;
+  color: #fff !important;
 }
 
 #__next .MuiButton-containedPrimary:hover,
@@ -354,7 +372,6 @@ body #__next .layout-footer a.MuiTypography-body1:hover {
 
 body.route-changing,
 body.route-changing * {
-  cursor: progress !important;
   pointer-events: none !important;
   user-select: none !important;
 }
@@ -936,8 +953,8 @@ body .MuiDialogContent-root .MuiInputBase-root.Mui-disabled {
   min-width: 80px;
   white-space: nowrap;
   background-color: #ededed;
-  padding: 8px 10px;
-  height: 40px;
+  padding: 10px 10px;
+  height: 42px;
   text-align: center;
   display: flex;
   align-items: center;
@@ -965,10 +982,11 @@ body .MuiDialogContent-root .MuiInputBase-root.Mui-disabled {
 
 .addNote button.MuiButtonBase-root.MuiButton-root {
   border-radius: 0;
-  height: 40px;
+  height: 42px;
   padding: 10px !important;
   min-width: -moz-fit-content;
   min-width: fit-content;
+  width: -moz-fit-content;
   width: fit-content;
   margin: 0;
 }
@@ -1724,6 +1742,9 @@ body .pdfSec h1 {
 .rs-picker-popup.rs-picker-popup-daterange {
   z-index: 99;
 }
+body .rs-picker-popup.rs-picker-popup-daterange {
+  border: 1px solid #e5e5ea;
+}
 
 body .rs-picker-popup-daterange .rs-btn.rs-btn-primary {
   background-color: #fdb615;
@@ -1807,6 +1828,10 @@ body .rs-input-group:not(.rs-input-group-disabled):hover {
   opacity: 0.5;
   margin-bottom: 8px;
 }
+.doctorDetails .userInfo img {
+  border-radius: 100%;
+}
+
 .doctorsList {
   max-height: 100vh;
   overflow-y: scroll;
@@ -1858,15 +1883,66 @@ body .rs-picker-daterange-header {
   display: none;
 }
 
+.myDoctorpage .MuiTabPanel-root {
+  padding: 0;
+}
+.myDoctorpage .MuiButtonBase-root.MuiTab-root {
+  width: 50%;
+  min-height: auto;
+}
+.myDoctorpage span.MuiTabs-indicator {
+  background: transparent;
+  height: 0 !important;
+}
+.sales-value {
+  font-size: 18.2px;
+  display: flex;
+  gap: 5px;
+}
+
+.text-org {
+  color: #fdb615;
+}
+
+.text-red {
+  color: #ea5455;
+}
+.text-green {
+  color: #28c76f;
+}
+.myDoctorpage .MuiButtonBase-root.MuiTab-root.Mui-selected {
+  background: #fdb615;
+  color: #fff;
+  border-radius: 6px;
+}
+body .myDoctorpage .MuiBox-root .MuiTabs-root {
+  border: 0;
+}
+.userCotent.MuiBox-root.css-0 {
+  margin-top: 2px;
+}
+
+.trends-graph small {
+  font-size: 14px;
+  display: block;
+  color: inherit;
+  font-weight: 600;
+  margin-bottom: 15px;
+}
+.card-list {
+  border-bottom: 1px solid rgba(34, 41, 47, 0.1);
+}
+.card-list .badge {
+  padding: 2px 10px;
+  border-radius: 33px;
+}
+
 @media (min-width: 0px) and (max-width: 567px) {
   .MuiDialogContent-root .productInfo {
     width: 100%;
     min-width: 100%;
   }
-  .doctorDetails .rightSide {
-    justify-content: flex-start;
-    text-align: left;
-  }
+
   .doctorDetails .rightSide .MuiTypography-root.MuiTypography-div {
     justify-content: flex-start;
     text-align: left;
@@ -2015,9 +2091,16 @@ body .rs-picker-daterange-header {
 }
 
 @media (min-width: 0px) and (max-width: 991px) {
+  .doctorDetails .rightSide {
+    justify-content: flex-start;
+    text-align: left;
+  }
   .data-table .product-info .product-infoItem {
     width: 500px;
     overflow: overlay;
+  }
+  body .sales-value {
+    font-size: 14.2px;
   }
 
   .user-pofile .username {

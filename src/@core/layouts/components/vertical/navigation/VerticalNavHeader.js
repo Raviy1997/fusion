@@ -89,7 +89,6 @@ const VerticalNavHeader = props => {
     setIsActive(!newValue)
   }
 
-  console.log('VerticalNavHeader props:', navCollapsed)
   return (
     <MenuHeaderWrapper className='nav-header' sx={{ pl: menuHeaderPaddingLeft() }}>
       {userNavMenuBranding ? (

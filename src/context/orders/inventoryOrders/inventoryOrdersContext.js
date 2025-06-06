@@ -25,6 +25,9 @@ const defaultProvider = {
     fetchOrderShipTracking: () => Promise.resolve(),
     deleteInventoryOrder: () => Promise.resolve(),
     fetchEditOrderDetails: () => Promise.resolve(),
+    fetchRestockRequestInventoryDetails: () => Promise.resolve(),
+    restockRequestNotNeeded: () => Promise.resolve(),
+    restockRequestPlaceOrder: () => Promise.resolve(),
     setLoading: () => { }
 }
 
@@ -344,7 +347,7 @@ const InventoryOrdersProvider = ({ children }) => {
             formData.append('edit_order_id', orderId)
 
             const response = await apiRequest({
-                url: settingsConfig.getEditOrderD,
+                url: settingsConfig.getEditOrderID,
                 method: 'POST',
                 token,
                 headers: {
@@ -355,6 +358,118 @@ const InventoryOrdersProvider = ({ children }) => {
 
             toast.success(response?.message)
             return response
+        } catch (error) {
+            console.error('Error to fetch order details:', error)
+            toast.error(error.response?.data?.message || 'Failed to fetch order details')
+            throw error
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const fetchRestockRequestInventoryDetails = async (orderId, items) => {
+        setLoading(true)
+        try {
+            const formData = new URLSearchParams()
+            formData.append('sales_order_id', orderId)
+            formData.append('items', JSON.stringify(items))
+
+            const response = await apiRequest({
+                url: settingsConfig.getRestockRequestInfo,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+            // if (response.messageCode === 200 && response.messageType === 'success') {
+            toast.success(response?.message)
+            return response
+            // } else {
+            //     toast.error(response.message)
+            // }
+        } catch (error) {
+            console.error('Error to fetch order details:', error)
+            toast.error(error.response?.data?.message || 'Failed to fetch order details')
+            throw error
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const restockRequestNotNeeded = async (orderId) => {
+        setLoading(true)
+        try {
+            const formData = new URLSearchParams()
+            formData.append('sales_order_id', orderId)
+
+            const response = await apiRequest({
+                url: settingsConfig.restockRequestInventoryNotNeeded,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+            // if (response.messageCode === 200 && response.messageType === 'success') {
+            toast.success(response?.message)
+            return response
+            // } else {
+            //     toast.error(response.message)
+            // }
+        } catch (error) {
+            console.error('Error to fetch order details:', error)
+            toast.error(error.response?.data?.message || 'Failed to fetch order details')
+            throw error
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const restockRequestPlaceOrder = async (data) => {
+        setLoading(true)
+        try {
+            const formData = new URLSearchParams()
+            formData.append("locationGroupName", data.addressName || "");
+            formData.append("addressID", data.addressId || "");
+            formData.append("addressName", data.addressName || "");
+            formData.append("address", data.address || "");
+            formData.append("city", data.addressCity || "");
+            formData.append("zip", data.addressZip || "");
+            formData.append("state", data.addressState || "");
+            formData.append("code", data.addressCode || "");
+            formData.append("country", data.addressCountry || "");
+            formData.append('sales_order_id', data.orderId || "");
+            formData.append('type', data.type || "");
+            formData.append('customer_name', data.customer_name || "");
+            formData.append('is_this_allograft_inventory_order', data.is_this_allograft_inventory_order || "");
+            formData.append("carrier", data.carrier || "");
+            formData.append("carrier-service", data.carrierService || "")
+            formData.append("notes", data.notes || "");
+            formData.append("DataTables_Table_0_length", data.DataTables_Table_0_length || "");
+            formData.append("landing-page", data.landingPage || "");
+            formData.append("facility", data.facility || "");
+            formData.append("no-charge-po", data.noChargePo || "")
+            formData.append("arrive-by-date", data.arriveByDate || "")
+            formData.append("parts", JSON.stringify(data.parts));
+
+            const response = await apiRequest({
+                url: settingsConfig.restockRequestInventoryPlaceOrder,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+            // if (response.messageCode === 200 && response.messageType === 'success') {
+            toast.success(response?.message)
+            return response
+            // } else {
+            //     toast.error(response.message)
+            // }
         } catch (error) {
             console.error('Error to fetch order details:', error)
             toast.error(error.response?.data?.message || 'Failed to fetch order details')
@@ -381,6 +496,9 @@ const InventoryOrdersProvider = ({ children }) => {
         fetchOrderShipTracking,
         deleteInventoryOrder,
         fetchEditOrderDetails,
+        fetchRestockRequestInventoryDetails,
+        restockRequestNotNeeded,
+        restockRequestPlaceOrder,
         setLoading
     }
 

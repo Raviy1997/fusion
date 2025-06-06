@@ -51,6 +51,15 @@ module.exports = {
         source: '/sales/orders-without-po/add-po',
         destination: '/sales/addPo',
       },
+      {
+        source: '/my-doctors',
+        destination: '/mydoctor',
+      },
+      {
+        source: '/my-doctor/:id',
+        destination: '/mydoctor/doctorDetail?id=:id',
+      },
+
     ]
   }
 }

@@ -24,6 +24,8 @@ import { useBillFacility } from 'src/hooks/orders/salesOrders/salesOrder'
 import format from 'date-fns/format'
 import { useSpinner } from 'src/context/SpinnerContext'
 import LMRFeedbackModal from './components/LMRFeedbackModal'
+import { useCart } from 'src/context/CartContext'
+import { useinventory } from 'src/hooks/orders/inventoryOrders/inventoryOrders'
 
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
@@ -50,6 +52,8 @@ const billFacilityConfirm = () => {
     const route = useRouter()
     const billFacility = useBillFacility()
     const { setLoading } = useSpinner()
+    const { updateCartCounts } = useCart();
+    const inventory = useinventory()
 
 
 
@@ -60,8 +64,10 @@ const billFacilityConfirm = () => {
     const [actionType, setActionType] = useState(null)
     const [lmrFeedback, setLmrFeedback] = useState(null)
     const [openMetalogixWarningModal, setOpenMetalogixWarningModal] = useState(false);
+    const [openOverrideWarningModal, setOpenOverrideWarningModal] = useState(false);
     const [physicians, setPhysicians] = useState([]);
     const [searchInput, setSearchInput] = useState('');
+    const [pendingOverride, setPendingOverride] = useState(false);
 
     const [signatureData, setSignatureData] = useState('');
 
@@ -146,12 +152,19 @@ const billFacilityConfirm = () => {
         setOpenLmrFeedback(false);
     };
 
+    const handleClickOpenOverriderRequest = () => {
+        setOpenOverrideWarningModal(true);
+    };
+
+    const handleClickCloseOverriderRequest = () => {
+        setOpenOverrideWarningModal(false);
+    };
+
     useEffect(() => {
         const isLoading = billFacility.loading
         setLoading(isLoading)
     }, [billFacility.loading, setLoading])
 
-    console.log(responseData?.so_sales_rep_id, "responseData?.so_sales_rep_id")
     useEffect(() => {
         const data = sessionStorage.getItem('billFacilityData')
         if (data) {
@@ -211,13 +224,11 @@ const billFacilityConfirm = () => {
     const trayNumbers = responseData?.serial_numbers || []
     // const physicians = billFacility?.acuityDoctors?.data?.searched_doctors || []
 
-    console.log(physicians, "phyusicicas")
 
     const handleSwitchChange = (event) => {
         setIsSwitchOn(event.target.checked);
     };
 
-    console.log(cartItems, "cartItems")
 
     useEffect(() => {
         if (cartItems && cartItems.length > 0) {
@@ -297,14 +308,13 @@ const billFacilityConfirm = () => {
         is_bill_shipping_handling: "No",
         is_bill_processing: "No",
         is_this_metalogix_sales_order: "No",
-        is_item_has_override_price_request: 'No',
+        is_item_has_override_price_request: responseData?.is_item_has_override_price_request || 'No',
         is_so_items_has_LMR_implant: '0',
     })
 
-    console.log(responseData, "responseData")
 
-    const handleClickSaveProgress = () => {
-        if (responseData.is_so_items_has_LMR_implant === 1) {
+    const handleClickSaveProgress = (override = false) => {
+        if (responseData?.is_so_items_has_LMR_implant === 1) {
             const lmrItem = cartItems.find(item =>
                 item.product_name?.toUpperCase().includes("LMR")
             )
@@ -312,24 +322,26 @@ const billFacilityConfirm = () => {
                 setLmrProduct(lmrItem)
                 setActionType('save')
                 setOpenLmrFeedback(true)
+                setPendingOverride(true)
                 return
             }
         }
 
-        handleSaveProgress(lmrFeedback)
+        handleSaveProgress(lmrFeedback, override)
     }
 
-    const handleFeedbackSubmit = (feedback) => {
+    const handleFeedbackSubmit = (feedback, override = false) => {
         setLmrFeedback(feedback)
         setOpenLmrFeedback(false)
 
         if (actionType === 'save') {
-            handleSaveProgress(feedback)
+            handleSaveProgress(feedback, pendingOverride)
         } else if (actionType === 'submit') {
             handleSubmitOrder(feedback)
         }
 
         setActionType(null)
+        setPendingOverride(false);
     }
 
 
@@ -349,15 +361,14 @@ const billFacilityConfirm = () => {
         handleSubmitOrder(lmrFeedback)
     }
 
-    console.log(responseData, 'responseData')
-    const handleSaveProgress = async (feedback = {}) => {
+    const handleSaveProgress = async (feedback = {}, override = false) => {
         const res = await billFacility.saveOrderInBillFacilityConfirm({
             customer_number: responseData?.customer_number,
             submission_type: 'Normal',
             so_sales_rep_id: responseData?.so_sales_rep_id,
             so_sales_rep_username: responseData.so_sales_rep_username,
             is_this_metalogix_sales_order: formData?.is_this_metalogix_sales_order,
-            is_item_has_override_price_request: formData?.is_item_has_override_price_request,
+            is_item_has_override_price_request: responseData?.is_item_has_override_price_request || 'No',
             is_so_items_has_LMR_implant: formData?.is_so_items_has_LMR_implant,
             facility_po: formData?.facilityPoNumber || '',
             tray_number: formData?.trayNumber || '',
@@ -392,7 +403,8 @@ const billFacilityConfirm = () => {
             doctor_satisfaction: feedback?.satisfaction || '',
             lmr_comments: feedback?.comments || '',
             invoice_facility: formData?.is_this_metalogix_sales_order === 'Yes' ? 'Invoice facility from Metalogix' : 'Invoice facility from Fusion Orthopedics',
-            btn_type: 'Save-Progress'
+            btn_type: override ? 'Submit-Override-Request' : 'Save-Progress'
+
         })
 
 
@@ -400,6 +412,7 @@ const billFacilityConfirm = () => {
             await billFacility.fetchBillFacilities()
             localStorage.setItem('addedProducts', JSON.stringify([]))
             sessionStorage.removeItem('billFacilityData');
+            updateCartCounts()
             route.push('/sales/orders-without-po/')
 
         }
@@ -412,7 +425,7 @@ const billFacilityConfirm = () => {
             so_sales_rep_id: responseData?.so_sales_rep_id,
             so_sales_rep_username: responseData.so_sales_rep_username,
             is_this_metalogix_sales_order: formData?.is_this_metalogix_sales_order,
-            is_item_has_override_price_request: formData?.is_item_has_override_price_request,
+            is_item_has_override_price_request: responseData?.is_item_has_override_price_request || 'No',
             is_so_items_has_LMR_implant: formData?.is_so_items_has_LMR_implant,
             facility_po: formData?.facilityPoNumber || '',
             tray_number: formData?.trayNumber || '',
@@ -451,12 +464,17 @@ const billFacilityConfirm = () => {
             // btn_type: 'Save-Progress'
         })
 
-
-        if (res.messageCode === 200) {
+        console.log(res, "responsedataaaaaaa")
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             await billFacility.fetchBillFacilities()
             localStorage.setItem('addedProducts', JSON.stringify([]))
             sessionStorage.removeItem('billFacilityData');
-            route.push('/sales/orders-with-po/')
+            updateCartCounts()
+            const stockRes = await inventory.fetchRestockRequestInventoryDetails(res?.data?.sales_order_id, cartItems)
+            if (stockRes?.messageCode === 200 && stockRes?.messageType === 'success') {
+                sessionStorage.setItem('restockRequestInventory', JSON.stringify(stockRes))
+                route.push('/inventory/restockRequestInventoryConfirmation/')
+            }
         }
     }
 
@@ -471,8 +489,8 @@ const billFacilityConfirm = () => {
             formData.trayNumber.length > 0 &&
             formData.dateOfSurgery !== null &&
             formData.doctor !== null &&
-            formData.patientDetails.trim() !== '' &&
-            signatureData
+            formData.patientDetails.trim() !== ''
+            // signatureData
         );
     };
 
@@ -699,7 +717,6 @@ const billFacilityConfirm = () => {
                                                         const isMixed = soItems.some(
                                                             (item) => !metalogixItems.includes(item.product_number)
                                                         );
-                                                        { console.log(isMixed, "formdata", formData) }
                                                         if (isMixed) {
                                                             setOpenMetalogixWarningModal(true);
                                                         }
@@ -1033,7 +1050,6 @@ const billFacilityConfirm = () => {
                                                 );
                                             }}
                                         /> */}
-                                        {console.log(formData, "doctore")}
                                         <Controller
                                             name="doctor"
                                             control={control}
@@ -1060,12 +1076,12 @@ const billFacilityConfirm = () => {
                                                         getOptionLabel={(option) => option.full_name}
                                                         filterSelectedOptions={false}
                                                         sx={{ width: '100%', mb: 4 }}
-                                                        value={value} // Use the selected doctor value
-                                                        inputValue={searchInput} // Use searchInput to track what's typed in the input
+                                                        value={value}
+                                                        inputValue={searchInput}
                                                         onChange={handleChange}
                                                         onInputChange={(event, newInputValue, reason) => {
                                                             if (reason === 'input') {
-                                                                setSearchInput(newInputValue); // Update search input value
+                                                                setSearchInput(newInputValue);
                                                                 if (debounceRef.current) {
                                                                     clearTimeout(debounceRef.current);
                                                                 }
@@ -1076,7 +1092,7 @@ const billFacilityConfirm = () => {
                                                                         const grouped = groupPhysiciansData(data.data.searched_doctors);
                                                                         setPhysicians(grouped);
                                                                     }
-                                                                }, 500);
+                                                                }, 2000);
                                                             }
                                                         }}
                                                         noOptionsText={searchInput.length > 0 ? 'Loading Doctors' : 'No options'}
@@ -1253,8 +1269,16 @@ const billFacilityConfirm = () => {
                                 </Grid>
                                 <Grid className="rightSide" item xs={12} sm={12} md={8} lg={8} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'end', gap: 4 }}>
                                     <Button variant="contained" onClick={handleClickSaveProgress}>Save Progress</Button>
-                                    <Button variant="outlined" disabled={!isFormValid()}
-                                        onClick={handleClickSubmit}>Submit Order</Button>
+                                    {responseData?.is_item_has_override_price_request === 'Yes' && responseData?.my_role !== 'Admin' && responseData?.my_role != 'Price Specialist' ?
+                                        (
+                                            <Button variant="outlined" disabled={!isFormValid()} onClick={handleClickOpenOverriderRequest}>Submit Override Request</Button>
+                                        )
+                                        :
+                                        (
+                                            <Button variant="outlined" disabled={!isFormValid()} onClick={handleClickSubmit}>Submit Order</Button>
+                                        )
+                                    }
+
                                 </Grid>
                             </Grid>
                         </Box>
@@ -1411,6 +1435,42 @@ const billFacilityConfirm = () => {
                     <Button type='submit' variant='contained' color='warning' onClick={() => setOpenMetalogixWarningModal(false)}>
                         I Understand
                     </Button>
+                </DialogActions>
+            </Dialog>
+
+
+            <Dialog
+                open={openOverrideWarningModal}
+                onClose={handleClickCloseOverriderRequest}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
+                    <Typography variant='h6' component='span' color="white">
+                        Pricing Override Request
+                    </Typography>
+                    <CustomCloseButton aria-label='close' onClick={handleClickCloseOverriderRequest}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+                <DialogContent>
+
+                    <Typography>
+                        This Sales Order will remain pending until the pricing override request is reviewed
+                        by Fusion's Pricing Team. No further action is required from you at this time.
+                    </Typography>
+                </DialogContent>
+
+                <DialogActions>
+                    {/* {responseData?.is_so_items_has_LMR_implant === 1 ? ('') : (
+                    )} */}
+                    <Button variant='contained' color='warning' onClick={() => {
+                        handleClickSaveProgress(true)
+                        handleClickCloseOverriderRequest()
+                    }}>
+                        I Understand
+                    </Button>
+
                 </DialogActions>
             </Dialog>
 

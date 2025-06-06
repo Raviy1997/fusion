@@ -20,6 +20,8 @@ const defaultProvider = {
     updatedCartItem: null,
     editBillFacilities: [],
     exportCsvResponse: null,
+    overrideRequest: [],
+    overrideRequestOrderDetails: null,
     fetchBillFacilities: () => Promise.resolve(),
     fetchSalesWithoutPo: () => Promise.resolve(),
     deleteSalesOrderWithoutPo: () => Promise.resolve(),
@@ -38,6 +40,10 @@ const defaultProvider = {
     fetchAddPo: () => Promise.resolve(),
     exportCsv: () => Promise.resolve(),
     fetchMetalogixProductsPdf: () => Promise.resolve(),
+    fetchOverrideRequestOrders: () => Promise.resolve(),
+    fetchOverrideRequestOrderDetails: () => Promise.resolve(),
+    approvedOverrideRequestOrder: () => Promise.resolve(),
+    deniedOverrideRequestOrder: () => Promise.resolve(),
     setLoading: () => { }
 }
 
@@ -57,6 +63,9 @@ const SalesOrdersProvider = ({ children }) => {
     const [acuityDoctors, setAcuityDoctors] = useState([])
     const [updatedCartItem, setUpdatedCartItem] = useState(null)
     const [exportCsvResponse, setExportCsvResponse] = useState(null)
+    const [overrideRequest, setOverrideRequest] = useState([])
+    const [overrideRequestOrderDetails, setOverrideRequestOrderDetails] = useState([])
+
 
     const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
 
@@ -324,8 +333,12 @@ const SalesOrdersProvider = ({ children }) => {
                 data: formData.toString()
             })
 
-            toast.success(response.message || 'Order saved successfully')
-            return response
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                toast.success(response.message || 'Order saved successfully')
+                return response
+            } else {
+                toast.error(response.message)
+            }
         } catch (error) {
             console.error('Error saving order:', error)
             toast.error(error.response?.data?.message || 'Failed to save order')
@@ -342,7 +355,11 @@ const SalesOrdersProvider = ({ children }) => {
         try {
             const formData = new URLSearchParams()
             formData.append('customer_name', payload?.customerName)
-            formData.append('product_number', JSON.stringify(payload?.productNumbers))
+            if (payload?.productNumbers) {
+                formData.append('product_number', JSON.stringify(payload?.productNumbers))
+            } else {
+                formData.append('product_number', JSON.stringify([]))
+            }
 
             const response = await apiRequest({
                 url: settingsConfig.getProductBestPrice,
@@ -665,6 +682,116 @@ const SalesOrdersProvider = ({ children }) => {
         }
     }
 
+    const fetchOverrideRequestOrders = async () => {
+        setLoading(true)
+
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.getOverrideRequest,
+                method: 'GET',
+                token
+            })
+
+            setOverrideRequest(response?.data || [])
+            return response
+        } catch (error) {
+            console.error('Error fetching bill facilities:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch bill facilities')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const fetchOverrideRequestOrderDetails = async (soNum) => {
+        setLoading(true)
+
+        try {
+
+            const formData = new URLSearchParams()
+            formData.append('so_num', soNum)
+
+            const response = await apiRequest({
+                url: settingsConfig.getOverrideRequestDetails,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+
+            setOverrideRequestOrderDetails(response?.data || [])
+            return response
+        } catch (error) {
+            console.error('Error fetching bill facilities:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch bill facilities')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const approvedOverrideRequestOrder = async (soNum, approvedPricesObj) => {
+        setLoading(true)
+
+        try {
+
+            const formData = new URLSearchParams()
+            formData.append('so-num', soNum)
+
+            Object.values(approvedPricesObj).forEach(price => {
+                formData.append('approved-price', price)
+            })
+
+            formData.append('approved-prices', JSON.stringify(approvedPricesObj))
+
+            const response = await apiRequest({
+                url: settingsConfig.approvedOverrideRequest,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+
+            return response
+        } catch (error) {
+            console.error('Error fetching bill facilities:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch bill facilities')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+
+    const deniedOverrideRequestOrder = async (soNum) => {
+        setLoading(true)
+
+        try {
+
+            const formData = new URLSearchParams()
+            formData.append('so_num', soNum)
+
+            const response = await apiRequest({
+                url: settingsConfig.deniedOverrideRequest,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+
+            return response
+        } catch (error) {
+            console.error('Error fetching bill facilities:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch bill facilities')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+
 
     const values = {
         loading,
@@ -679,6 +806,8 @@ const SalesOrdersProvider = ({ children }) => {
         updatedCartItem,
         editBillFacilities,
         exportCsvResponse,
+        overrideRequest,
+        overrideRequestOrderDetails,
         fetchBillFacilities,
         fetchSalesWithoutPo,
         deleteSalesOrderWithoutPo,
@@ -697,6 +826,10 @@ const SalesOrdersProvider = ({ children }) => {
         sendEmailOrder,
         fetchAddPo,
         exportCsv,
+        fetchOverrideRequestOrders,
+        fetchOverrideRequestOrderDetails,
+        approvedOverrideRequestOrder,
+        deniedOverrideRequestOrder,
         setLoading
     }
 

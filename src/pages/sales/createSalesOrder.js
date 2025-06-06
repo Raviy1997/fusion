@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
     Box, Button, Card, CardContent, Divider, IconButton, InputAdornment,
     Dialog,
@@ -66,7 +66,6 @@ const createSalesOrder = () => {
         billFacility.fetchBillFacilities()
         billFacility.fetchSalesWithoutPo()
     }, [])
-    console.log(billFacility, "billFacility")
 
     const handleItemAdded = () => {
         billFacility.fetchBillFacilities()
@@ -84,7 +83,7 @@ const createSalesOrder = () => {
     const customers = billFacility?.billFacilities?.customers || []
     const salesRep = billFacility?.billFacilities?.sales_reps || []
     const cartProducts = billFacility?.billFacilities?.products || []
-    const productBestPrice = billFacility?.productBestPrice?.data?.best_prices || []
+    const productBestPrice = billFacility?.productBestPrice?.data || []
     const updatedCartItem = billFacility?.updatedCartItem || null
 
 
@@ -105,7 +104,7 @@ const createSalesOrder = () => {
     }, [salesRep])
 
     const updatedCartProducts = cartProducts.map((cartProduct) => {
-        const matchedBestPrice = productBestPrice.find(
+        const matchedBestPrice = productBestPrice?.best_prices?.find(
             (priceItem) => priceItem.product_number === cartProduct.product_number
         );
 
@@ -151,6 +150,7 @@ const createSalesOrder = () => {
 
         billFacility.fetchProductBestPrice(payload);
     }, [selectedFacility]);
+
 
 
 
@@ -208,6 +208,32 @@ const createSalesOrder = () => {
     });
 
 
+    const hasFetchedRef = useRef(false);
+
+    useEffect(() => {
+        const savedFacility = localStorage.getItem("selectedFacility");
+        console.log(savedFacility, "savedFacility");
+
+        if (!hasFetchedRef.current && savedFacility && customers.length > 0) {
+            const selectedCustomer = customers.find(
+                (customer) => customer.Number === savedFacility
+            );
+
+            if (selectedCustomer) {
+                setValue("facility", savedFacility);
+                setSelectedFacility(savedFacility);
+
+                const payload = {
+                    customerName: selectedCustomer?.Name,
+                };
+
+                billFacility.fetchProductBestPrice(payload);
+                hasFetchedRef.current = true;
+            }
+        }
+    }, [customers]);
+
+
     useEffect(() => {
         if (customers.length > 0 && !getValues('customer')) {
             setValue('customer', customers[0])
@@ -219,7 +245,6 @@ const createSalesOrder = () => {
 
 
     const handleProductDetail = async (partNumber) => {
-
         const selectedCustomer = selectedFacility
             ? customers.find((customer) => customer.Number === selectedFacility)
             : null;
@@ -235,9 +260,19 @@ const createSalesOrder = () => {
     };
 
 
-    const total = updatedCartProducts.reduce((sum, item) => {
+    let isSelectedFacilityPriceLocked = parseInt(productBestPrice?.is_price_locked) || 0
+
+    const totalPrice = updatedCartProducts.reduce((sum, item) => {
         return sum + parseFloat(item.total_price || "0");
     }, 0);
+
+
+
+    const totalDefaultPrice = updatedCartProducts.reduce((sum, item) => {
+        return sum + parseFloat(item.default_unit_price || "0") * item.qnt;
+    }, 0);
+
+
 
 
     const handleRemoveCartItem = async (productNumber, partId, numOfItem) => {
@@ -363,6 +398,7 @@ const createSalesOrder = () => {
                                     name="facility"
                                     control={control}
                                     render={({ field }) => {
+
                                         const handleChange = (event) => {
                                             const selectedNumber = event.target.value
 
@@ -372,6 +408,7 @@ const createSalesOrder = () => {
 
                                             field.onChange(selectedNumber)
                                             setSelectedFacility(selectedNumber)
+                                            localStorage.setItem("selectedFacility", selectedNumber)
                                         }
 
                                         const selectedCustomer = customers.find(
@@ -503,7 +540,7 @@ const createSalesOrder = () => {
 
                                     {/* product info */}
 
-                                    {updatedCartProducts.length > 0 ? updatedCartProducts.map((product) =>
+                                    {/* {updatedCartProducts.length > 0 ? updatedCartProducts.map((product) =>
                                         <Box className='product-info' sx={{ mb: 5, width: '100%', overflow: 'auto' }}>
                                             <Box className="product-infoItem" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', gap: 4, p: 2, width: '100%' }}>
                                                 <Box className="product-image" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4, }}>
@@ -521,7 +558,22 @@ const createSalesOrder = () => {
                                                     <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>{product?.product_number}</Typography>
                                                     <Box className="priceQuantity" sx={{ display: 'flex', alignItems: 'center', gap: 5, mt: 3, opacity: 0.5 }}>
                                                         <Typography variant='div'>QTY : <b>{product?.qnt}</b></Typography>
-                                                        <Typography variant='div'>Price : <b>${Number(product?.total_price).toFixed(2)}</b></Typography>
+                                                        {console.log(product, "productproduct")}
+                                                        {console.log(product?.total_price !== product?.default_unit_price, "product?.total_price !== product?.default_unit_price")}
+                                                        {
+                                                            console.log(isSelectedFacilityPriceLocked, "isSelectedFacilityPriceLocked")
+                                                        }
+                                                        <Typography variant='div'>
+                                                            Price: {
+                                                                isSelectedFacilityPriceLocked == 1 &&
+                                                                    Number(product?.default_unit_price) * Number(product?.qnt) !== Number(product?.total_price)
+                                                                    ? <>
+                                                                        <s>${(Number(product?.default_unit_price) * Number(product?.qnt)).toFixed(2)}</s>{' '}
+                                                                        <b>${Number(product?.total_price).toFixed(2)}</b>
+                                                                    </>
+                                                                    : <b>ee${Number(product?.total_price).toFixed(2)}</b>
+                                                            }
+                                                        </Typography>
                                                     </Box>
                                                 </Box>
                                                 <Box className="action" sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
@@ -540,7 +592,80 @@ const createSalesOrder = () => {
                                                 Items haven't been added yet!
                                             </Typography>
                                         </Box>
-                                    }
+                                    } */}
+
+                                    {updatedCartProducts.length > 0 ? updatedCartProducts.map((product, index) => {
+                                        const roundToTwo = (num) => Math.round(num * 100) / 100;
+
+                                        const defaultUnitPrice = Number(product?.default_unit_price || 0);
+                                        const quantity = Number(product?.qnt || 0);
+                                        const totalPrice = Number(product?.total_price || 0);
+                                        const totalDefaultPrice = defaultUnitPrice * quantity;
+                                        const showStrikePrice =
+                                            isSelectedFacilityPriceLocked === 1 &&
+                                            roundToTwo(totalPrice) !== roundToTwo(totalDefaultPrice);
+                                        { console.log(showStrikePrice, isSelectedFacilityPriceLocked === 1 && totalPrice !== totalDefaultPrice, totalPrice !== totalDefaultPrice, isSelectedFacilityPriceLocked, isSelectedFacilityPriceLocked === 1, "showStrikePrice") }
+                                        console.log("Default Price x QTY:", roundToTwo(totalDefaultPrice));
+                                        console.log("Total Price:", roundToTwo(totalPrice));
+                                        console.log("Show strike?", showStrikePrice);
+
+                                        return (
+                                            <Box key={index} className='product-info' sx={{ mb: 5, width: '100%', overflow: 'auto' }}>
+                                                <Box className="product-infoItem" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', gap: 4, p: 2, width: '100%' }}>
+
+                                                    {/* Product Image and Icon */}
+                                                    <Box className="product-image" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4 }}>
+                                                        <IconButton sx={{ marginRight: 1 }}>
+                                                            <Icon icon="mdi:cash" fontSize={25} />
+                                                        </IconButton>
+                                                        <img
+                                                            src={product?.image ? `data:image/jpeg;base64,${product?.image}` : '/images/products/image-placeholder-icon.png'}
+                                                            alt="Product"
+                                                            width="100"
+                                                            height="100"
+                                                        />
+                                                    </Box>
+
+                                                    {/* Product Info */}
+                                                    <Box className="product-content">
+                                                        <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>{product?.product_name}</Typography>
+                                                        <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>{product?.product_number}</Typography>
+                                                        <Box className="priceQuantity" sx={{ display: 'flex', alignItems: 'center', gap: 5, mt: 3, opacity: 0.5 }}>
+                                                            <Typography variant='div'>QTY: <b>{quantity}</b></Typography>
+                                                            <Typography variant='div'>
+                                                                Price:{' '}
+                                                                {showStrikePrice ? (
+                                                                    <>
+                                                                        <s>${totalDefaultPrice.toFixed(2)}</s>{' '}
+                                                                        <b>${totalPrice.toFixed(2)}</b>
+                                                                    </>
+                                                                ) : (
+                                                                    <b>${totalPrice.toFixed(2)}</b>
+                                                                )}
+                                                            </Typography>
+                                                        </Box>
+                                                    </Box>
+
+                                                    {/* Actions */}
+                                                    <Box className="action" sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                                                        <IconButton onClick={() => handleClickOpenEditItem(product)} sx={{ background: '#FF8510', color: '#fff' }}>
+                                                            <Icon icon="mdi:square-edit-outline" />
+                                                        </IconButton>
+                                                        <IconButton onClick={() => handleRemoveCartItem(product?.product_number, product?.partId, 'one')} sx={{ background: '#E42728', color: '#fff' }}>
+                                                            <Icon icon="mdi:delete-outline" />
+                                                        </IconButton>
+                                                    </Box>
+                                                </Box>
+                                            </Box>
+                                        );
+                                    }) : (
+                                        <Box className="product-info" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 4, p: 4, width: '100%' }}>
+                                            <Typography variant="body1" sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: '16px' }}>
+                                                Items haven't been added yet!
+                                            </Typography>
+                                        </Box>
+                                    )}
+
                                     {/* product info */}
 
 
@@ -554,7 +679,7 @@ const createSalesOrder = () => {
                                     </Typography>
 
                                     <Typography variant="h5" sx={{ color: 'text.primary', fontWeight: 'bold' }}>
-                                        ${Number(total).toFixed(2)}
+                                        ${Number(totalPrice).toFixed(2)}
                                     </Typography>
 
                                 </Box>

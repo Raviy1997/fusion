@@ -125,6 +125,7 @@ export default {
     closedLocationRepor: '/myteam/close-facility/',
     getFacility: '/myteam/edit-facilities/',
     updateFacility: '/myteam/edit-facilities/',
+    getMyDoctors: '/my-doctors/',
 
 
     // BILL FACILITY URLs
@@ -145,6 +146,10 @@ export default {
     sendEmailOrder: '/email-order/',
     getAddPO: '/orders-without-po/add-po/',
     exportCsv: '/orders-with-po/export-sales-order/',
+    getOverrideRequest: '/override-requests/',
+    getOverrideRequestDetails: '/override-requests/order-info/',
+    approvedOverrideRequest: '/override-requests/approve-pending-order/',
+    deniedOverrideRequest: '/override-requests/denied-pending-order/',
 
 
 
@@ -158,5 +163,8 @@ export default {
     saveProgressInventoryOrder: '/request-inventory-confirmation/save-progress/',
     getShipTracking: '/inventory/submitted-orders/ship-tracking/',
     deleteInventorySavedOrder: '/inventory/saved-orders/delete/',
-    getEditOrderD: '/inventory/edit-order/',
+    getEditOrderID: '/inventory/edit-order/',
+    getRestockRequestInfo: '/restock-request-inventory/',
+    restockRequestInventoryNotNeeded: '/restock-request-inventory/restock-not-needed/',
+    restockRequestInventoryPlaceOrder: '/restock-request-inventory/place-order/'
 }

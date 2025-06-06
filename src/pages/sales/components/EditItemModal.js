@@ -71,7 +71,6 @@ const EditItemModal = ({ open, handleClose, productDetails }) => {
     }, [productDetails])
 
 
-    console.log(productDetails, "productDetails")
     return (
         <div>
 
