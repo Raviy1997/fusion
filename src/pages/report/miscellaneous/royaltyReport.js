@@ -1,5 +1,5 @@
-import React, { useState, forwardRef, useEffect } from 'react'
-import { Box, Button, Card, Grid, Checkbox, FormControlLabel, FormGroup, MenuItem, Typography } from '@mui/material'
+import React, { useState, forwardRef, useEffect, useMemo } from 'react'
+import { Box, Button, Card, Grid, Checkbox, FormControlLabel, FormGroup, MenuItem, Typography, TextField, InputAdornment } from '@mui/material'
 import Head from 'next/head'
 import CustomTextField from 'src/@core/components/mui/text-field'
 import addDays from 'date-fns/addDays'
@@ -133,7 +133,7 @@ const royaltyReport = () => {
                                                     MenuProps,
                                                     displayEmpty: true,
                                                     renderValue: (selected) => {
-                                                        return selected || "Choose";
+                                                        return selected || "-- Select Doctor--";
                                                     },
                                                 }}
                                                 sx={{ mb: 4 }}
@@ -142,7 +142,7 @@ const royaltyReport = () => {
                                                 value={field.value || ""}
                                                 onChange={handleChange}
                                             >
-                                                <MenuItem value="">Choose</MenuItem>
+                                                <MenuItem value="">-- Select Doctor --</MenuItem>
 
                                                 {physicianData.map((item, index) => (
                                                     <MenuItem
@@ -157,7 +157,71 @@ const royaltyReport = () => {
                                     }}
                                 />
 
+                                {/* <Controller
+                                    name="physician"
+                                    control={control}
+                                    render={({ field }) => {
+                                        const [searchTerm, setSearchTerm] = useState('');
 
+                                        const handleSearchChange = (event) => {
+                                            setSearchTerm(event.target.value);
+                                        };
+
+                                        const handleChange = (event) => {
+                                            const value = event.target.value;
+                                            field.onChange(value || '');
+                                        };
+
+                                        const filteredPhysicians = useMemo(() => {
+                                            return physicianData.filter((doctor) =>
+                                                doctor.toLowerCase().includes(searchTerm.toLowerCase())
+                                            );
+                                        }, [searchTerm, physicianData]);
+
+                                        return (
+                                            <CustomTextField
+                                                select
+                                                fullWidth
+                                                label="Doctor"
+                                                SelectProps={{
+                                                    MenuProps,
+                                                    displayEmpty: true,
+                                                    renderValue: (selected) => selected || '-- Select Doctor --',
+                                                }}
+                                                sx={{ mb: 4 }}
+                                                error={!!errors.physician}
+                                                helperText={errors.physician?.message}
+                                                value={field.value || ''}
+                                                onChange={handleChange}
+                                            >
+                                                {/* 🔍 Search Input - disabled to prevent closing dropdown */}
+                                {/* <Box
+                                    disableRipple
+                                    disableTouchRipple
+                                    style={{ pointerEvents: 'auto' }}
+                                    onClick={(e) => e.stopPropagation()}
+                                >
+                                    <TextField
+                                        fullWidth
+                                        size="small"
+                                        value={searchTerm}
+                                        onChange={handleSearchChange}
+
+                                        sx={{ margin: 5 }}
+                                    />
+                                </Box>
+
+                                <MenuItem value="">-- Select Doctor --</MenuItem>
+
+                                {filteredPhysicians.map((item, index) => (
+                                    <MenuItem key={index} value={item}>
+                                        {item}
+                                    </MenuItem>
+                                ))}
+                            </CustomTextField>
+                            );
+                                    }}
+                                /> */}
 
                                 <Typography variant='div' sx={{ pb: 2, fontSize: 18 }}>Invoice(s) Dated Between</Typography>
                                 <DateRangePicker
@@ -193,7 +257,7 @@ const royaltyReport = () => {
                     </Card>
                 </Grid>
             </Grid>
-        </div>
+        </div >
     )
 }
 

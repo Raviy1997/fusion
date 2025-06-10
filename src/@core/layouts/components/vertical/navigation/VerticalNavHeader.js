@@ -88,9 +88,9 @@ const VerticalNavHeader = props => {
     localStorage.setItem('navCollapsed', newValue.toString())
     setIsActive(!newValue)
   }
-
+  console.log(navCollapsed, "navCollapsed")
   return (
-    <MenuHeaderWrapper className='nav-header' sx={{ pl: menuHeaderPaddingLeft() }}>
+    <MenuHeaderWrapper className={`nav-header ${navCollapsed ? 'hide-logo' : ''}`} sx={{ pl: menuHeaderPaddingLeft() }}>
       {userNavMenuBranding ? (
         userNavMenuBranding(props)
       ) : (

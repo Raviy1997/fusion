@@ -63,9 +63,12 @@ const menuPath = {
     { name: "Sales Order Without Prcing", path: "/report/miscellaneous/salesOrderWithoutPricing/" },
     { name: "Royalty Report", path: "/report/miscellaneous/royaltyReport/" }
   ],
+  "DoctorTrends": [
+    { name: "DoctorTrends", path: "/report/doctor/" }
+  ],
   "My Team": [
     { name: "My Distributor", path: "/myteam/mydistributors/" },
-    { name: "My Physicians", path: "/myteam/mydoctors/" },
+    { name: "My Physicians", path: "/my-doctors/" },
     { name: "My Facilities", path: "/myteam/myfacilities/" }
   ],
   "Forms": [
@@ -171,6 +174,7 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
     }
   }, [router.asPath, settings.navCollapsed, customMenuAccess, menuData]);
 
+  console.log(sourceMenu, "sourceMenu")
 
   return (
     <Box className="vertical-sidebar">
@@ -212,7 +216,7 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
               {/* {section.menu.filter(menuItem => menuItem.isActive === 1).map((menuItem) => { */}
 
               {filterActive(section.menu)
-                .filter(menuItem => menuItem.main_menu_name !== 'DoctorTrends')
+                // .filter(menuItem => menuItem.main_menu_name !== 'DoctorTrends')
                 .map((menuItem) => {
                   const currentPath = normalizePath(router.asPath);
                   const menuPaths = menuPath[menuItem.main_menu_name] || [];

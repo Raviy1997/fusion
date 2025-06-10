@@ -120,7 +120,7 @@ const inventoryAvailableForSale = () => {
                                                     MenuProps,
                                                     displayEmpty: true,
                                                     renderValue: (selected) => {
-                                                        return selected || "Choose";
+                                                        return selected || "Choose...";
                                                     },
                                                 }}
                                                 sx={{ mb: 4 }}
@@ -129,7 +129,7 @@ const inventoryAvailableForSale = () => {
                                                 value={field.value || ""}
                                                 onChange={handleChange}
                                             >
-                                                <MenuItem value="">Choose</MenuItem>
+                                                <MenuItem value="">Choose...</MenuItem>
 
                                                 {locationGroupsData.map((item) => (
                                                     <MenuItem

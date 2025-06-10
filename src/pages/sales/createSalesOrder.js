@@ -77,7 +77,7 @@ const createSalesOrder = () => {
         setLoading(isLoading)
     }, [billFacility.loading, productsArray.loading, setLoading])
 
-
+    console.log(billFacility?.billFacilities, "billFacility?.billFacilities")
     // const productsList = billFacility?.billFacilities?.product_list || []
     const searchProductList = billFacility?.billFacilities?.product_list || []
     const customers = billFacility?.billFacilities?.customers || []
@@ -212,7 +212,6 @@ const createSalesOrder = () => {
 
     useEffect(() => {
         const savedFacility = localStorage.getItem("selectedFacility");
-        console.log(savedFacility, "savedFacility");
 
         if (!hasFetchedRef.current && savedFacility && customers.length > 0) {
             const selectedCustomer = customers.find(
@@ -282,7 +281,7 @@ const createSalesOrder = () => {
             removeFromCart(partId, numOfItem)
         }
     }
-
+    console.log(selectedSalesRep, "selectedSalesRep")
     const handleReviewSalesOrder = async () => {
         if (!selectedFacility) {
             toast.error(<>
@@ -299,9 +298,9 @@ const createSalesOrder = () => {
                 submissionType: 'Normal',
                 customerNumber: selectedFacility,
                 soNum: '',
-                salesRepFieldVisibleStatus: 1,
-                soSalesRepId: selectedSalesRep.id,
-                soSalesRepUsername: selectedSalesRep?.username,
+                salesRepFieldVisibleStatus: billFacility?.billFacilities?.sales_rep_field_visible_status,
+                soSalesRepId: selectedSalesRep?.id || '',
+                soSalesRepUsername: selectedSalesRep?.username || '',
                 items: cartProducts
             })
 
@@ -326,7 +325,7 @@ const createSalesOrder = () => {
 
             <Box className="general-header-title">
                 <Typography className="content-header-title" variant='h2' sx={{ pb: 3 }}>
-                    Create Salesss Order <small>New sales order to bill facility</small>
+                    Create Sales Order <small>New sales order to bill facility</small>
                 </Typography>
             </Box>
 
@@ -336,65 +335,70 @@ const createSalesOrder = () => {
                     <Grid item xs={12} sm={4} lg={4} >
                         <Card sx={{ flex: 1, padding: 2, overflow: 'visible' }}>
                             <CardContent>
-                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap' }}>
-                                    <Typography variant='h4' sx={{ pb: 1 }}>
-                                        Select Sales Rep
-                                    </Typography>
-                                </Box>
-                                <Controller
-                                    name='salesRep'
-                                    control={control}
-                                    defaultValue={salesRep && salesRep[0] || null}
-                                    render={({ field }) => {
-                                        const handleChange = (_, newValue) => {
-                                            field.onChange(newValue)
-                                            setSelectedSalesRep(newValue)
-                                        }
-
-                                        const value = field.value || null
-                                        // const customers = [...(billFacility?.billFacilities?.customers || [])]
-                                        //     .sort((a, b) => a.Name.localeCompare(b.Name))
-
-                                        return (
-                                            <CustomAutocomplete
-                                                options={salesRep}
-                                                filterSelectedOptions={false}
-                                                sx={{ width: '100%', mb: 6 }}
-                                                getOptionLabel={(option) =>
-                                                    option?.full_name
-                                                        ? option.full_name.charAt(0).toUpperCase() + option.full_name.slice(1)
-                                                        : ''
+                                {billFacility?.billFacilities?.sales_rep_field_visible_status === 1 &&
+                                    <>
+                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                                            <Typography variant='h4' sx={{ pb: 1 }}>
+                                                Select Sales Rep
+                                            </Typography>
+                                        </Box>
+                                        <Controller
+                                            name='salesRep'
+                                            control={control}
+                                            defaultValue={salesRep && salesRep[0] || null}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue) => {
+                                                    field.onChange(newValue)
+                                                    setSelectedSalesRep(newValue)
                                                 }
-                                                value={value}
-                                                onChange={handleChange}
-                                                isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                                                renderInput={(params) => (
-                                                    <CustomTextField
-                                                        {...params}
-                                                        label=''
-                                                    // error={!!errorsUserInvite.customer}
-                                                    // helperText={errorsUserInvite.customer?.message}
-                                                    />
-                                                )}
-                                            />
-                                        )
-                                    }}
-                                />
 
+                                                const value = field.value || null
+                                                // const customers = [...(billFacility?.billFacilities?.customers || [])]
+                                                //     .sort((a, b) => a.Name.localeCompare(b.Name))
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        options={salesRep}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 6 }}
+                                                        getOptionLabel={(option) =>
+                                                            option?.full_name
+                                                                ? option.full_name.charAt(0).toUpperCase() + option.full_name.slice(1)
+                                                                : ''
+                                                        }
+                                                        value={value}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label=''
+                                                            // error={!!errorsUserInvite.customer}
+                                                            // helperText={errorsUserInvite.customer?.message}
+                                                            />
+                                                        )}
+                                                    />
+                                                )
+                                            }}
+                                        />
+                                    </>
+                                }
 
                                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap' }}>
                                     <Typography variant='h4' sx={{ pb: 1 }}>
                                         Select Facility
                                     </Typography>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
-                                        <IconButton sx={{ padding: 0, marginRight: 1 }}>
-                                            <Icon icon="mdi:plus-circle-outline"></Icon>
-                                        </IconButton>
-                                        <Typography variant='div' sx={{ mb: 0 }} onClick={() => handleOpenAddFacilityModal(true)}>Add Facility</Typography>
-                                    </Box>
+                                    {billFacility?.billFacilities?.is_facility_user === 'No' &&
+                                        <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
+                                            <IconButton sx={{ padding: 0, marginRight: 1 }}>
+                                                <Icon icon="mdi:plus-circle-outline"></Icon>
+                                            </IconButton>
+                                            <Typography variant='div' sx={{ mb: 0 }} onClick={() => handleOpenAddFacilityModal(true)}>Add Facility</Typography>
+                                        </Box>
+                                    }
                                 </Box>
 
-                                <Controller
+                                {/* <Controller
                                     name="facility"
                                     control={control}
                                     render={({ field }) => {
@@ -444,8 +448,74 @@ const createSalesOrder = () => {
                                             </CustomTextField>
                                         )
                                     }}
-                                />
+                                /> */}
 
+                                <Controller
+                                    name="facility"
+                                    control={control}
+                                    render={({ field }) => {
+                                        const isSingleCustomer = customers.length === 1;
+                                        const showNormalSelect = billFacility?.billFacilities?.isFacilityUser === 'No';
+
+                                        const handleChange = (event) => {
+                                            const selectedNumber = event.target.value;
+
+                                            const selectedCustomer = customers.find(
+                                                (customer) => customer.Number === selectedNumber
+                                            );
+
+                                            field.onChange(selectedNumber);
+                                            setSelectedFacility(selectedNumber);
+                                            localStorage.setItem("selectedFacility", selectedNumber);
+                                        };
+
+                                        const selectedCustomer = customers.find(
+                                            (c) => c.Number === field.value
+                                        );
+
+                                        const sortedCustomers = [...customers].sort((a, b) =>
+                                            a.Name.localeCompare(b.Name)
+                                        );
+
+                                        return (
+                                            <CustomTextField
+                                                select
+                                                fullWidth
+                                                label=""
+                                                SelectProps={{
+                                                    MenuProps,
+                                                    displayEmpty: true,
+                                                    renderValue: (selected) => {
+                                                        if (!selected) return "-- Select Facility --";
+                                                        const match = customers.find((c) => c.Number === selected);
+                                                        return match?.Name || "-- Select Facility --";
+                                                    },
+                                                }}
+                                                sx={{ mb: 6 }}
+                                                value={
+                                                    showNormalSelect
+                                                        ? field.value || ""
+                                                        : isSingleCustomer
+                                                            ? customers[0].Number
+                                                            : field.value || ""
+                                                }
+                                                onChange={handleChange}
+                                                disabled={!showNormalSelect && isSingleCustomer}
+                                            >
+                                                {/* Show this if not single customer */}
+                                                {(!isSingleCustomer || showNormalSelect) && (
+                                                    <MenuItem value="">-- Select Facility --</MenuItem>
+                                                )}
+
+                                                {sortedCustomers.map((customer) => (
+                                                    <MenuItem key={customer.Number} value={customer.Number}>
+                                                        {customer.Name}
+                                                    </MenuItem>
+                                                ))}
+                                            </CustomTextField>
+                                        );
+                                    }}
+                                />
 
 
 
@@ -604,10 +674,6 @@ const createSalesOrder = () => {
                                         const showStrikePrice =
                                             isSelectedFacilityPriceLocked === 1 &&
                                             roundToTwo(totalPrice) !== roundToTwo(totalDefaultPrice);
-                                        { console.log(showStrikePrice, isSelectedFacilityPriceLocked === 1 && totalPrice !== totalDefaultPrice, totalPrice !== totalDefaultPrice, isSelectedFacilityPriceLocked, isSelectedFacilityPriceLocked === 1, "showStrikePrice") }
-                                        console.log("Default Price x QTY:", roundToTwo(totalDefaultPrice));
-                                        console.log("Total Price:", roundToTwo(totalPrice));
-                                        console.log("Show strike?", showStrikePrice);
 
                                         return (
                                             <Box key={index} className='product-info' sx={{ mb: 5, width: '100%', overflow: 'auto' }}>

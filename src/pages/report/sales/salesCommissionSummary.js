@@ -33,7 +33,7 @@ const salesCommissionSummary = () => {
     const filteredSalesPersonData = reports?.salesPerson?.sales_persons || [];
     const salesPersonData = reports?.reportsInfo?.sales_persons || [];
     const facilitiesData = reports?.reportsInfo?.my_facilities || [];
-    const physiciansData = reports?.reportsInfo?.all_physicians || [];
+    const physiciansData = reports?.reportsInfo?.all_physicians?.my_doctors || [];
 
 
 
