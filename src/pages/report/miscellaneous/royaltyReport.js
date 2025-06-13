@@ -1,4 +1,4 @@
-import React, { useState, forwardRef, useEffect, useMemo } from 'react'
+import React, { useState, forwardRef, useEffect, useMemo, useRef } from 'react'
 import { Box, Button, Card, Grid, Checkbox, FormControlLabel, FormGroup, MenuItem, Typography, TextField, InputAdornment } from '@mui/material'
 import Head from 'next/head'
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -10,7 +10,9 @@ import { useSalesReports } from 'src/hooks/reports/sales/useSales'
 import { useSpinner } from 'src/context/SpinnerContext'
 import { useRouter } from 'next/router'
 import { DateRangePicker } from 'rsuite'
-import { format, startOfMonth, endOfMonth } from 'date-fns'
+import { format, startOfMonth, startOfWeek, endOfMonth, endOfYear, subDays, addMonths } from 'date-fns'
+import * as yup from 'yup'
+import { yupResolver } from '@hookform/resolvers/yup'
 
 
 const ITEM_HEIGHT = 48
@@ -26,6 +28,9 @@ const MenuProps = {
 }
 
 
+const schema = yup.object().shape({
+    physician: yup.string().required('Doctor is required'),
+});
 
 const royaltyReport = () => {
 
@@ -33,6 +38,7 @@ const royaltyReport = () => {
     const reports = useSalesReports()
     const { setLoading } = useSpinner()
     const router = useRouter()
+    const containerRef = useRef(null)
 
     useEffect(() => {
         reports.fetchMiscRoyaltyReport()
@@ -50,7 +56,10 @@ const royaltyReport = () => {
     const [paidStartDate, setPaidStartDate] = useState(startOfMonth(new Date()));
     const [paidEndDate, setPaidEndDate] = useState(endOfMonth(new Date()));
 
+    const allTimeRange = [new Date('2023-01-01'), endOfYear(new Date())]
 
+    const [startDateRange, setStartDateRange] = useState(allTimeRange[0])
+    const [endDateRange, setEndDateRange] = useState(allTimeRange[1])
 
     const {
         control,
@@ -60,13 +69,13 @@ const royaltyReport = () => {
         formState: { errors },
         watch
     } = useForm({
-        // resolver: yupResolver(schema),
+        resolver: yupResolver(schema)
     })
 
     const onSubmit = async (data) => {
 
 
-        const invoiceRange = `${format(invoiceStartDate, "MM-dd-yyyy")} to ${format(invoiceEndDate, "MM-dd-yyyy")}`;
+        const invoiceRange = `${format(startDateRange, "MM-dd-yyyy")} to ${format(endDateRange, "MM-dd-yyyy")}`;
         const paidRange = `${format(paidStartDate, "MM-dd-yyyy")} to ${format(paidEndDate, "MM-dd-yyyy")}`;
         console.log("Doctor:", data.physician);
         console.log("Invoice Range:", invoiceRange);
@@ -90,6 +99,53 @@ const royaltyReport = () => {
 
     };
 
+    const predefinedRanges = [
+        {
+            label: 'Today',
+            value: [new Date(), new Date()],
+            placement: 'left'
+        },
+        {
+            label: 'Yesterday',
+            value: [subDays(new Date(), 1), subDays(new Date(), 1)],
+            placement: 'left'
+        },
+        {
+            label: 'This month',
+            value: [startOfMonth(new Date()), endOfMonth(new Date())],
+            placement: 'left'
+        },
+        {
+            label: 'Last month',
+            value: [startOfMonth(addMonths(new Date(), -1)), endOfMonth(addMonths(new Date(), -1))],
+            placement: 'left'
+        },
+        {
+            label: 'This year',
+            value: [new Date(new Date().getFullYear(), 0, 1), new Date()],
+            placement: 'left'
+        },
+        {
+            label: 'Last year',
+            value: [new Date(new Date().getFullYear() - 1, 0, 1), new Date(new Date().getFullYear(), 0, 0)],
+            placement: 'left'
+        },
+        {
+            label: 'All Time',
+            value: [new Date('2023-01-01'), endOfYear(new Date())],
+            placement: 'left'
+        },
+        {
+            label: 'Cancel',
+            closeOverlay: false,
+            value: null,
+            appearance: 'default'
+        }
+    ];
+
+
+
+    const getContainer = () => containerRef.current
 
     return (
         <div>
@@ -109,7 +165,7 @@ const royaltyReport = () => {
             </Box>
 
 
-            <Grid className="reports-block" container spacing={1}>
+            <Grid className="reports-block custom-wrrpr" container spacing={1}>
                 <Grid item xs={12} sm={8} md={8} lg={6} sx={{ margin: '0 auto' }}>
                     <Card sx={{ padding: 5 }}>
                         <form onSubmit={handleSubmit(onSubmit)}>
@@ -137,8 +193,8 @@ const royaltyReport = () => {
                                                     },
                                                 }}
                                                 sx={{ mb: 4 }}
-                                                error={!!errors.icon}
-                                                helperText={errors.icon?.message}
+                                                error={!!errors.physician}
+                                                helperText={errors.physician?.message}
                                                 value={field.value || ""}
                                                 onChange={handleChange}
                                             >
@@ -223,7 +279,7 @@ const royaltyReport = () => {
                                     }}
                                 /> */}
 
-                                <Typography variant='div' sx={{ pb: 2, fontSize: 18 }}>Invoice(s) Dated Between</Typography>
+                                {/* <Typography variant='div' sx={{ pb: 2, fontSize: 18 }}></Typography>
                                 <DateRangePicker
                                     format="MM-dd-yyyy"
                                     character=" – "
@@ -234,10 +290,30 @@ const royaltyReport = () => {
                                             setInvoiceEndDate(range[1] || null);
                                         }
                                     }}
-                                />
+                                /> */}
+                                <Box className="dateRange custom-date-wrrpr" ref={containerRef} sx={{ position: 'relative', overflow: 'visible', display: 'flex', flexDirection: 'column' }}>
+                                    <Typography variant='div' sx={{ pb: 2, fontSize: 18 }}>Invoice(s) Dated Between</Typography>
+                                    <DateRangePicker
+                                        format="MM/dd/yyyy"
+                                        ranges={predefinedRanges}
+                                        // placeholder="Placement left"
+                                        character=" – "
+                                        value={[startDateRange, endDateRange]}
+                                        onChange={(range) => {
+                                            if (range && range.length === 2) {
+                                                setStartDateRange(range[0]);
+                                                setEndDateRange(range[1]);
+                                            } else {
+                                                setStartDateRange(null);
+                                                setEndDateRange(null);
+                                            }
+                                        }}
+                                        container={getContainer}
+                                    />
+                                </Box>
 
                                 {/* Paid Date Range */}
-                                <Typography variant="div" sx={{ pb: 2, fontSize: 18, mt: 4 }}>Invoice(s) Paid Between</Typography>
+                                {/* <Typography variant="div" sx={{ pb: 2, fontSize: 18, mt: 4 }}>Invoice(s) Paid Between</Typography>
                                 <DateRangePicker
                                     format="MM-dd-yyyy"
                                     character=" – "
@@ -248,8 +324,28 @@ const royaltyReport = () => {
                                             setPaidEndDate(range[1] || null);
                                         }
                                     }}
-                                />
+                                /> */}
 
+                                <Box className="dateRange custom-date-wrrpr" ref={containerRef} sx={{ position: 'relative', overflow: 'visible', display: 'flex', flexDirection: 'column', mt: 3 }}>
+                                    <Typography variant='div' sx={{ pt: 2, fontSize: 18 }}>Invoice(s) Paid Between</Typography>
+                                    <DateRangePicker
+                                        format="MM/dd/yyyy"
+                                        ranges={predefinedRanges}
+                                        // placeholder="Placement left"
+                                        character=" – "
+                                        value={[paidStartDate, paidEndDate]}
+                                        onChange={(range) => {
+                                            if (range && range.length === 2) {
+                                                setPaidStartDate(range[0]);
+                                                setPaidEndDate(range[1]);
+                                            } else {
+                                                setPaidStartDate(null);
+                                                setPaidEndDate(null);
+                                            }
+                                        }}
+                                        container={getContainer}
+                                    />
+                                </Box>
 
                                 <Button variant="contained" color="primary" type='submit'>Run Report</Button>
                             </Box>

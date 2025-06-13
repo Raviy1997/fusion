@@ -59,7 +59,14 @@ module.exports = {
         source: '/my-doctor/:id',
         destination: '/mydoctor/doctorDetail?id=:id',
       },
-
+      {
+        source: '/report/sales/sales-order-summary',
+        destination: '/report/sales/salesOrderSummary',
+      },
+      {
+        source: '/report/sales/sales-commission-summary',
+        destination: '/report/sales/salesCommissionSummary',
+      },
     ]
   }
 }

@@ -1,4 +1,4 @@
-import React, { forwardRef, useState } from 'react'
+import React, { forwardRef, useEffect, useRef, useState } from 'react'
 import { format } from 'date-fns';
 import { styled } from '@mui/material/styles'
 import { Icon } from '@iconify/react'
@@ -18,65 +18,27 @@ import {
 } from '@mui/material'
 
 
-const RoyaltyReportPdfContent = (responseData => {
+const royaltyReport = forwardRef(({ orderPreview, fusionAddress }, ref) => {
 
     const border = {
-        border: '1px solid #ddd',
+        padding: '10px 10px',minWidth:75,
+        fontSize:12,fontWeight:400,color:'#fdb615',lineHeight:1.5
     };
+
+    
     const th = {
-        padding: '10px 10px', fontSize: '12px',
-        minWidth: 75
+        padding: '10px 10px',minWidth:75,
+        fontSize:14,fontWeight:600,lineHeight:1.5 
     };
-
-    const td = {
-        padding: '10px 10px',
-        minWidth: 75
-    };
-    const headerbg = {
-        background: '#000',
-        color: '#fff'
-
-    };
-
-    const verticalAlign = {
-        verticalAlign: 'baseline'
-
-    };
-
-    const textOrg = {
-        color: ' #fcb63a'
-    };
-
-    const heading = {
-        fontWeight: 500,
-        fontSize: 24.36,
-        textAlign: 'center'
-    };
-
-    const headingH4 = {
-        fontWeight: 500,
-        fontSize: 18,
-        textAlign: 'center',
-        marginBottom: 10
-    };
-
-    const headingH5 = {
-        fontWeight: 500,
-        fontSize: 16,
-        textAlign: 'center',
-        marginBottom: 10
+ 
+    const tableContentSec = {
+        width: '95%', margin: '0px auto 30px',
     };
 
 
     const tableContent = {
-        width: '95%', borderCollapse: 'collapse', margin: ' 30px auto 30px', textAlign: 'left', fontSize: 12,
+        width: '100%', borderCollapse: 'collapse', margin: ' 30px auto 30px', border: '1px solid #ddd', textAlign: 'left'
     };
-
-    const tableHeader = {
-        width: '85%',
-        margin: ' 10px auto 30px', paddingBottom: 4
-
-    }
 
     const p = {
         fontSize: '12px',
@@ -85,154 +47,122 @@ const RoyaltyReportPdfContent = (responseData => {
     };
     const table = {
         width: '100%',
-        maxWidth: '1100px',
-        padding: '40px 0px 20px',
-        color: '#000',
-        background: '#fff',
+        maxWidth: '75%',
         margin: 'auto',
-        borderRadius: '8px'
     };
 
-
-    const Icons = { color: 'inherit', marginLeft: '20px' }
-
-    const socialIcons = {
-        width: '90%', borderCollapse: 'collapse', margin: ' 30px auto 0px', textAlign: 'right'
+ const center = {
+       textAlign:'center'
     };
 
-    const grandTotal = `$${responseData?.responseData?.grand_total_subtotal}`;
+     const textBlue = {
+      color:'#013047'
+    };
 
+     const bgBlue = {
+       background:'#013047'
+    };
+     const bgOrange = {
+       background:'#fdb615'
+    };
 
-    const reports = responseData?.responseData?.reports || []
-    console.log(reports, "responseData")
+     const bgLight = {
+       background:'#F5F6F4'
+    };
 
-    const rows = reports?.map(report => {
-        const quantities = report.products.map(product => product.qty);
-        const prices = report.products.map(product => `$${product.unit_price}`);
-        const salesItems = report.products.map(product => product.description);
-
-        return {
-            soNumber: report.so_num,
-            doctor: report.doctor,
-            customer: report.customer,
-            customerPo: report.customerPo,
-            salesPerson: report.salesman,
-            salesItems,
-            trayNumber: report.tray_number || "-",
-            dateCompleted: report.applied_date,
-            status: "",
-            quantities,
-            prices,
-            totalPrice: `$${report.subtotal.toFixed(2)}`,
-        };
-    });
+     const textWhite = {
+      color:'#fff'
+    };
+   
 
     return (
-        <div >
-            <table style={table} >
-                <tbody>
-                    <tr>
-                        <td>
-                            <table style={tableHeader} className="tableHeader">
+        <>
+        <div className='cusPdfBlock' ref={ref}>
+                <Card style={table}>
+                          
+                          <div style={tableContentSec} className='tableContentSec'>                       
+                            <table style={tableContent} className="tableContent">
                                 <tbody>
                                     <tr>
-                                        <td >
-                                            <h1 style={heading}>Fusion Orthopedics</h1>
-                                            <h4 style={headingH4}>Sales Commission Summary</h4>
-                                            <h5 style={headingH5}>05-01-2025 to 05-31-2025</h5>
-                                        </td>
+                                        <th colSpan={5} style={{ ...th, ...center, ...textBlue }}>BEN WEHRLI Royalty on Invoices Paid Between 05-01-2025 to 05-31-2025</th>
+                                         <th colSpan={4} style={{ ...th, ...center, ...textBlue,...bgOrange }}>TOTAL ROYALTY OWED: $1,346.79</th>
                                     </tr>
+                                     <tr>
+                                        <th  style={{ ...th, ...textWhite, ...bgBlue }}>INV </th>
+                                        <th  style={{ ...th, ...textWhite, ...bgBlue }}>INV DATE</th>
+                                       <th  style={{ ...th, ...textWhite, ...bgBlue }}>FACILITY</th>
+                                        <th  style={{ ...th, ...textWhite, ...bgBlue }}>DOCTOR</th>
+                                        <th  style={{ ...th, ...textWhite, ...bgBlue }}>PAID DATE</th>
+                                       <th  style={{ ...th, ...textWhite, ...bgBlue }}>PART # </th>
+                                      <th  style={{ ...th, ...textWhite, ...bgBlue }}>QTY</th>
+                                      <th  style={{ ...th, ...textWhite, ...bgBlue }}>SALES</th>
+                                       <th  style={{ ...th, ...textWhite, ...bgBlue }}>ROYALTY</th>
+
+                                    </tr>
+                                        <tr>
+                                            <td style={{ ...border, ...bgLight}}>P-15685</td>
+                                            <td style={{ ...border, ...bgLight}}>04/22/2025</td>
+                                            <td style={{ ...border, ...bgLight}}>Blue Mountain Hospital</td>
+                                            <td style={{ ...border, ...bgLight}}>TERRY COOK</td>
+                                            <td style={{ ...border, ...bgLight}}> 05/01/2025</td>
+                                             <td style={border}>SB-MB-1000 - MiniLock Plate SB Left </td>
+                                            <td style={border}>1 ea </td>
+                                            <td style={border}>$3,700.00</td>
+                                            <td style={border}>$55.50</td>
+                                        </tr>
+                                          <tr>
+                                            <td style={{ ...border, ...bgLight}}>P-15685</td>
+                                            <td style={{ ...border, ...bgLight}}>04/22/2025</td>
+                                            <td style={{ ...border, ...bgLight}}>Blue Mountain Hospital</td>
+                                            <td style={{ ...border, ...bgLight}}>TERRY COOK</td>
+                                            <td style={{ ...border, ...bgLight}}> 05/01/2025</td>
+                                             <td style={border}>SB-MB-1000 - MiniLock Plate SB Left </td>
+                                            <td style={border}>1 ea </td>
+                                            <td style={border}>$3,700.00</td>
+                                            <td style={border}>$55.50</td>
+                                        </tr>
+                                        <tr>
+                                            <td style={{ ...border, ...bgLight}}>P-15685</td>
+                                            <td style={{ ...border, ...bgLight}}>04/22/2025</td>
+                                            <td style={{ ...border, ...bgLight}}>Blue Mountain Hospital</td>
+                                            <td style={{ ...border, ...bgLight}}>TERRY COOK</td>
+                                            <td style={{ ...border, ...bgLight}}> 05/01/2025</td>
+                                             <td style={border}>SB-MB-1000 - MiniLock Plate SB Left </td>
+                                            <td style={border}>1 ea </td>
+                                            <td style={border}>$3,700.00</td>
+                                            <td style={border}>$55.50</td>
+                                        </tr>
+                                        <tr>
+                                            <td style={{ ...border, ...bgLight}}>P-15685</td>
+                                            <td style={{ ...border, ...bgLight}}>04/22/2025</td>
+                                            <td style={{ ...border, ...bgLight}}>Blue Mountain Hospital</td>
+                                            <td style={{ ...border, ...bgLight}}>TERRY COOK</td>
+                                            <td style={{ ...border, ...bgLight}}> 05/01/2025</td>
+                                             <td style={border}>SB-MB-1000 - MiniLock Plate SB Left </td>
+                                            <td style={border}>1 ea </td>
+                                            <td style={border}>$3,700.00</td>
+                                            <td style={border}>$55.50</td>
+                                        </tr>
+                                        <tr>
+                                            <td style={{ ...border, ...bgLight}}>P-15685</td>
+                                            <td style={{ ...border, ...bgLight}}>04/22/2025</td>
+                                            <td style={{ ...border, ...bgLight}}>Blue Mountain Hospital</td>
+                                            <td style={{ ...border, ...bgLight}}>TERRY COOK</td>
+                                            <td style={{ ...border, ...bgLight}}> 05/01/2025</td>
+                                             <td style={border}>SB-MB-1000 - MiniLock Plate SB Left </td>
+                                            <td style={border}>1 ea </td>
+                                            <td style={border}>$3,700.00</td>
+                                            <td style={border}>$55.50</td>
+                                        </tr>
                                 </tbody>
                             </table>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <div className='tableContentSec'>
-                                {rows?.length > 0 ? (
+                            </div> 
+                </Card>
+            </div>
 
-                                    <table style={tableContent} className="tableContent">
-                                        <thead style={headerbg}>
-                                            <tr>
-                                                <th style={th}>SO#</th>
-                                                <th style={th}>DOCTOR</th>
-                                                <th style={th}>CUSTOMER</th>
-                                                <th style={th}>CUSTOMER PO</th>
-                                                <th style={th}>SALES</th>
-                                                <th style={th}>TRAY NUMBER</th>
-                                                {responseData?.date_applied_to === 'dateCompleted'
-                                                    ? <th style={th}>DATE COMPLETED</th>
-                                                    : responseData?.date_applied_to === 'dateCreated'
-                                                        ? <th style={th}>Date Created</th>
-                                                        : <th style={th}>Date of Surgery</th>
-                                                }
+        </>
 
-                                                <th style={th}>QUANTITY</th>
-                                                <th style={th}>TOTAL PRICE</th>
-                                            </tr>
-                                        </thead>
-
-                                        <tbody>
-                                            {rows?.map((row, idx) => (
-                                                <tr key={idx}>
-                                                    <td style={border}><p style={textOrg}>{row.soNumber}</p></td>
-                                                    <td style={border}><p style={textOrg}>{row.doctor}</p></td>
-                                                    <td style={border}><p style={textOrg}>{row.customer}</p></td>
-                                                    <td style={border}><p style={textOrg}>{row.customerPo}</p></td>
-
-                                                    <td style={{ ...border, ...verticalAlign }}>
-                                                        <p style={textOrg}>{row.salesPerson}</p>
-                                                        {row.salesItems.map((item, i) => (
-                                                            <p key={i}>{item}</p>
-                                                        ))}
-                                                    </td>
-
-                                                    <td style={border}><p style={textOrg}>{row.trayNumber}</p></td>
-                                                    <td style={border}><p style={textOrg}>{row.dateCompleted}</p></td>
-
-                                                    <td style={{ ...border, ...verticalAlign }}>
-                                                        <p style={textOrg}>{row.status}</p>
-                                                        {row.quantities.map((qty, i) => (
-                                                            <p key={i}>{qty}</p>
-                                                        ))}
-                                                    </td>
-
-                                                    <td style={{ ...border, ...verticalAlign }}>
-                                                        <p style={textOrg}>{row.totalPrice}</p>
-                                                        {row.prices.map((price, i) => (
-                                                            <p key={i}>{price}</p>
-                                                        ))}
-                                                    </td>
-
-                                                </tr>
-                                            ))}
-                                        </tbody>
-
-                                        <tfoot>
-                                            <tr>
-                                                <td colSpan={8} style={border}><p style={textOrg}><b>Grand Total:</b></p></td>
-                                                <td style={border}><p style={textOrg}><b>{grandTotal}</b></p></td>
-                                            </tr>
-                                        </tfoot>
-                                    </table>
-                                ) :
-                                    (
-
-                                        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
-                                            <h4>
-                                                No order available.
-                                            </h4>
-                                        </Box>
-
-                                    )}
-                            </div>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-
-        </div >
-    )
+            )
 })
 
-export default RoyaltyReportPdfContent
+export default royaltyReport

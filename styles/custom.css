@@ -279,6 +279,10 @@ body button.MuiButton-root .MuiListItemIcon-root {
   color: #fff;
 }
 
+body .Mui-disabled .MuiAutocomplete-tag.Mui-disabled {
+  opacity: 1;
+}
+
 #__next label,
 body .MuiFormLabel-root {
   font-size: 12.9px;
@@ -451,6 +455,8 @@ body .expanded.MuiBox-root {
 .layout-vertical-nav span.MuiSwitch-root.MuiSwitch-sizeMedium {
   position: relative;
   right: -5px;
+  width: 55px;
+  height: 48px;
 }
 
 .vertical-sidebar .MuiListItem-root .MuiListItemButton-root {
@@ -558,7 +564,16 @@ body .MuiButtonBase-root.MuiMenuItem-root:hover .MuiBox-root svg {
 .user-pofile span.userName .userRole {
   display: inline;
 }
+.nav-header .fo-logo-ball {
+  display: none;
+}
 
+.nav-hover .fo-logo-ball {
+  display: none !important;
+}
+.nav-expanded .fo-logo-ball {
+  display: block;
+}
 /***************************************************************Navitems***********************************************************/
 
 /***************************************************************Account-settings***********************************************************/
@@ -1334,6 +1349,16 @@ body .inc-dec-valu {
   font-weight: 700 !important;
   opacity: 0.6;
 }
+body .reports-block.custom-wrrpr .dateRange {
+  padding: 0;
+}
+
+.reports-block.custom-wrrpr .MuiCard-root {
+  overflow: visible;
+}
+.reports-block.custom-wrrpr .dateRange .rs-picker-input-group.rs-input-group-inside .rs-input {
+  max-width: 100%;
+}
 
 .sales-action button.MuiButtonBase-root {
   padding: 10px 10px;
@@ -1770,7 +1795,7 @@ body .rs-picker-popup-daterange .rs-stack .rs-stack-item .rs-picker-toolbar.rs-s
   color: inherit;
 }
 .dateRange .rs-picker-input-group.rs-input-group {
-  padding: 3px 0 3px;
+  padding: 2px 0 2px;
   color: inherit;
   background: transparent;
 }
@@ -1935,6 +1960,14 @@ body .myDoctorpage .MuiBox-root .MuiTabs-root {
 .card-list .badge {
   padding: 2px 10px;
   border-radius: 33px;
+}
+
+.layout-vertical-nav:hover .nav-header.nav-expanded .fo-logo-ball {
+  display: none;
+}
+
+.page-break {
+  page-break-after: always;
 }
 
 @media (min-width: 0px) and (max-width: 567px) {

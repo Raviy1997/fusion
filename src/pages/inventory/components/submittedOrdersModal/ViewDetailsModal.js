@@ -28,6 +28,8 @@ const ViewDetailsModal = ({ open, handleClose, shipTrackingData, selectedToNum, 
                 className="lg-modal-popup"
                 open={open}
                 onClose={handleClose}
+                // fullWidth={true}
+                // maxWidth={'md'}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
             >

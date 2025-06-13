@@ -77,7 +77,6 @@ const createSalesOrder = () => {
         setLoading(isLoading)
     }, [billFacility.loading, productsArray.loading, setLoading])
 
-    console.log(billFacility?.billFacilities, "billFacility?.billFacilities")
     // const productsList = billFacility?.billFacilities?.product_list || []
     const searchProductList = billFacility?.billFacilities?.product_list || []
     const customers = billFacility?.billFacilities?.customers || []
@@ -281,7 +280,6 @@ const createSalesOrder = () => {
             removeFromCart(partId, numOfItem)
         }
     }
-    console.log(selectedSalesRep, "selectedSalesRep")
     const handleReviewSalesOrder = async () => {
         if (!selectedFacility) {
             toast.error(<>

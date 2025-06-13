@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect, useRef, useState } from 'react'
+import React, { forwardRef, memo, useEffect, useRef, useState } from 'react'
 import { format } from 'date-fns';
 import { styled } from '@mui/material/styles'
 import { Icon } from '@iconify/react'
@@ -42,6 +42,26 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
         backgroundColor: '#FFF'
     }
 }))
+
+const ProductRow = memo(({ item }) => (
+    <tr>
+        <td className="border-cell" style={{
+            border: '1px solid #ddd',
+            padding: '10px 10px',
+            minWidth: 140
+        }}><p>{item?.part_number}</p></td>
+        <td className="border-cell" style={{
+            border: '1px solid #ddd',
+            padding: '10px 10px',
+            minWidth: 140
+        }}><p>{item?.description}</p></td>
+        <td className="border-cell" style={{
+            border: '1px solid #ddd',
+            padding: '10px 10px',
+            minWidth: 140
+        }}><p>{item?.qty}</p></td>
+    </tr >
+));
 
 
 const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
@@ -101,6 +121,8 @@ const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
     };
 
     const [responseData, setResponseData] = useState(null)
+    const [visibleRows, setVisibleRows] = useState([]);
+    const [loading, setLoading] = useState(true)
 
     const [formData, setFormData] = useState({
         to: '',
@@ -117,7 +139,7 @@ const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
             [name]: value,
         }));
     };
-    console.log(responseData, "responseData")
+    const products = responseData?.products || []
 
     useEffect(() => {
         if (!responseData) {
@@ -134,89 +156,34 @@ const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
         }
     }, [responseData]);
 
-    const products = responseData?.products || []
+
+    // useEffect(() => {
+    //     let i = 0;
+    //     const batchSize = 50;
+
+    //     const renderBatch = () => {
+    //         setVisibleRows(prev => [...prev, ...products.slice(i, i + batchSize)]);
+    //         i += batchSize;
+    //         if (i < products.length) {
+    //             requestAnimationFrame(renderBatch);
+    //         }
+    //     };
+
+    //     setVisibleRows([]);
+    //     requestAnimationFrame(renderBatch);
+    // }, [products]);
+
+
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            setLoading(false)
+        }, 100)
+
+        return () => clearTimeout(timeout)
+    }, [products])
+
 
     const isDisabled = products.length === 0;
-
-    // const handlePdfExport = async (e) => {
-
-    //     setPdfLoading(true);
-    //     try {
-    //         const input = pdfRef.current;
-    //         if (!input) return;
-
-    //         const canvas = await html2canvas(input, { scale: 2 });
-    //         const imgData = canvas.toDataURL("image/png");
-
-    //         const pdf = new jsPDF("p", "mm", "a4");
-    //         const pdfWidth = pdf.internal.pageSize.getWidth();
-    //         const pdfHeight = pdf.internal.pageSize.getHeight();
-
-    //         const imgProps = pdf.getImageProperties(imgData);
-    //         const imgHeight = (imgProps.height * pdfWidth) / imgProps.width;
-
-    //         let heightLeft = imgHeight;
-    //         let position = 0;
-
-    //         pdf.addImage(imgData, "PNG", 0, position, pdfWidth, imgHeight);
-    //         heightLeft -= pdfHeight;
-
-    //         while (heightLeft > 0) {
-    //             position -= pdfHeight;
-    //             pdf.addPage();
-    //             pdf.addImage(imgData, "PNG", 0, position, pdfWidth, imgHeight);
-    //             heightLeft -= pdfHeight;
-    //         }
-
-    //         const pdfBlob = pdf.output("blob");
-    //         const blobUrl = URL.createObjectURL(pdfBlob);
-    //         window.open(blobUrl, "_blank");
-
-    //     } catch (error) {
-    //         console.error("Error generating PDF:", error);
-    //     } finally {
-    //         setPdfLoading(false);
-    //     }
-
-
-    // };
-
-    // const handlePdfExport = () => {
-    //     setPdfLoading(true);
-    //     try {
-    //         const doc = new jsPDF();
-
-    //         // Add title
-    //         doc.setFontSize(16);
-    //         doc.text("Inventory Available For Sale", 14, 20);
-
-    //         // Build the rows from your `products` data
-    //         const tableColumn = ["PART #", "DESCRIPTION", "QUANTITY"];
-    //         const tableRows = products.map(item => [
-    //             item?.part_number || '',
-    //             item?.description || '',
-    //             item?.qty || ''
-    //         ]);
-
-    //         autoTable(doc, {
-    //             startY: 30,
-    //             head: [tableColumn],
-    //             body: tableRows,
-    //             styles: { fontSize: 10 },
-    //             margin: { top: 20 }
-    //         });
-
-    //         // Save or open
-    //         doc.save("AvailableForSale.pdf");
-
-    //     } catch (error) {
-    //         console.error("Error generating PDF:", error);
-    //     } finally {
-    //         setPdfLoading(false);
-    //     }
-    // };
-
-
 
     const ITEMS_PER_PAGE = 20;
     const paginatedProducts = [];
@@ -224,43 +191,6 @@ const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
     for (let i = 0; i < products.length; i += ITEMS_PER_PAGE) {
         paginatedProducts.push(products.slice(i, i + ITEMS_PER_PAGE));
     }
-
-
-    // const handlePdfExport = async () => {
-    //     setPdfLoading(true);
-
-    //     try {
-    //         const pdf = new jsPDF("p", "mm", "a4");
-    //         const pageElements = pageRefs.current;
-
-    //         for (let i = 0; i < pageElements.length; i++) {
-    //             const canvas = await html2canvas(pageElements[i], {
-    //                 scale: 1.5,
-    //                 useCORS: true,
-    //             });
-
-    //             const imgData = canvas.toDataURL("image/png");
-    //             const pdfWidth = pdf.internal.pageSize.getWidth();
-    //             const pdfHeight = pdf.internal.pageSize.getHeight();
-
-    //             const imgProps = pdf.getImageProperties(imgData);
-    //             const imgHeight = (imgProps.height * pdfWidth) / imgProps.width;
-
-    //             if (i !== 0) pdf.addPage();
-    //             pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, imgHeight);
-    //         }
-
-    //         const blob = pdf.output("blob");
-    //         const blobUrl = URL.createObjectURL(blob);
-    //         window.open(blobUrl, "_blank");
-
-    //     } catch (error) {
-    //         console.error("Error generating PDF:", error);
-    //     } finally {
-    //         setPdfLoading(false);
-    //     }
-    // };
-
 
     const handlePdfExport = async () => {
         setPdfLoading(true);
@@ -365,10 +295,9 @@ const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
         console.log('formData', formData)
     };
 
-
     return (
         <>
-            {pdfLoading && <Spinner />}
+            {(pdfLoading || loading) && <Spinner />}
             <div className='cusPdfBlock' ref={ref}>
                 <Card style={table}>
                     <table style={socialIcons} className="socialIcons pdf">
@@ -426,7 +355,7 @@ const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
 
                                 </td>
                                 <td colspan="4">
-                                    <h1 style={heading}>Available For Sale <br /> Fusion Inventory</h1></td>
+                                    <h1 style={heading}>Available For Sale <br /> {responseData?.loctionGroupName}</h1></td>
                                 <td>
                                     <p style={address} className='address'>{responseData?.fusion_address?.address_name} <br />
                                         {responseData?.fusion_address?.address}<br />
@@ -437,6 +366,21 @@ const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                         </tbody>
                     </table>
                     <div style={tableContentSec} className='tableContentSec'>
+                        {/* {visibleRows?.length > 0 ? (
+
+                            <table style={tableContent} className="tableContent">
+                                <tbody>
+                                    <tr>
+                                        <th style={border}>PART #</th>
+                                        <th style={border}>DESCRIPTION</th>
+                                        <th style={border}>QUANTITY</th>
+                                    </tr>
+                                    {visibleRows.map((item, index) => (
+                                        <ProductRow key={index} item={item} />
+                                    ))}
+
+                                </tbody>
+                            </table> */}
                         {products?.length > 0 ? (
 
                             <table style={tableContent} className="tableContent">
@@ -471,34 +415,13 @@ const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                 </Card>
 
                 {responseData && (
-                    // <Box
-                    //     // sx={{
-                    //     //     position: 'absolute',
-                    //     //     top: '-9999px',
-                    //     //     left: '-9999px',
-                    //     // }}
-                    //     sx={{
-                    //         position: 'absolute',
-                    //         top: '-9999px',
-                    //         left: '-9999px',
-                    //         visibility: 'visible', // not hidden!
-                    //         width: '210mm',        // A4 width
-                    //         padding: '20px'
-                    //     }}
-                    //     ref={pdfRef}
-                    // >
-                    //     {paginatedProducts.map((productChunk, index) => (
-                    //         <div key={index} ref={el => pageRefs.current[index] = el}>
-                    //             <AvailableForsalePdfContent responseData={{ products: productChunk }} />
-                    //         </div>
-                    //     ))}
-                    // </Box>
                     <Box sx={{ position: 'absolute', top: '-9999px', left: '-9999px', width: '210mm', padding: '20px' }} ref={pdfRef}>
                         {paginatedProducts.map((chunk, index) => (
                             <div key={index} ref={el => pageRefs.current[index] = el}>
                                 <AvailableForsalePdfContent
                                     responseData={{ products: chunk }}
                                     isFirstPage={index === 0}
+                                    fullResponse={responseData}
                                 />
                             </div>
                         ))}

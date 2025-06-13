@@ -11,9 +11,7 @@ import Box from '@mui/material/Box';
 import Icon from 'src/@core/components/icon';
 import { Chip, IconButton } from '@mui/material';
 import { useAuth } from 'src/hooks/authentication/useAuth';
-import { useBillFacility } from 'src/hooks/orders/salesOrders/salesOrder';
 import { useCart } from 'src/context/CartContext';
-import { useinventory } from 'src/hooks/orders/inventoryOrders/inventoryOrders';
 
 const menuIcons = {
   "Dashboard": "mdi:home-outline",
@@ -51,8 +49,8 @@ const menuPath = {
     { name: "Create New Order", path: "/inventory/createInventoryOrder/" }
   ],
   "Sales": [
-    { name: "Commission Summary", path: "/report/sales/salesCommissionSummary/" },
-    { name: "Order Summary", path: "/report/sales/salesOrderSummary/" },
+    { name: "Commission Summary", path: "/report/sales/sales-commission-summary/" },
+    { name: "Order Summary", path: "/report/sales/sales-order-summary/" },
     { name: "Itemized Sales", path: "/report/sales/itemizedSales/" }
   ],
   "Inventory": [
@@ -174,7 +172,6 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
     }
   }, [router.asPath, settings.navCollapsed, customMenuAccess, menuData]);
 
-  console.log(sourceMenu, "sourceMenu")
 
   return (
     <Box className="vertical-sidebar">

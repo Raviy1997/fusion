@@ -39,9 +39,11 @@ const submittedOrders = () => {
 
 
     const [anchorEl, setAnchorEl] = useState(null)
+    const [selectedRow, setSelectedRow] = useState(null)
 
-    const handleClick = event => {
+    const handleClick = (event, row) => {
         setAnchorEl(event.currentTarget)
+        setSelectedRow(row)
     }
 
     const handleClose = () => {
@@ -175,12 +177,12 @@ const submittedOrders = () => {
             sortable: false,
             renderCell: params => (
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-                    <Button variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={handleClick}>
+                    <Button variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={(e) => handleClick(e, params.row)}>
                         Actions
                         <Icon icon='mdi:chevron-down' width={20} height={20} />
                     </Button>
                     <Menu id='simple-menu' anchorEl={anchorEl} onClose={handleClose} open={Boolean(anchorEl)}>
-                        <MenuItem onClick={() => handleOpenViewDetailsModal(params.row.toNum, params.row.status)}>
+                        <MenuItem onClick={() => handleOpenViewDetailsModal()}>
                             <ListItemIcon>
                                 <Icon icon='mdi:truck-outline' fontSize={20} />
                             </ListItemIcon>
@@ -205,10 +207,11 @@ const submittedOrders = () => {
 
     const [openViewDetailsModal, setOpenViewDetailsModal] = useState(false)
 
-    const handleOpenViewDetailsModal = async (toNum, status) => {
-        setSelectedToNumStatus(status)
-        const res = await inventory.fetchOrderShipTracking(toNum)
-        if (res.messageCode === 200) {
+    const handleOpenViewDetailsModal = async () => {
+        setAnchorEl(null)
+        setSelectedToNumStatus(selectedRow?.status)
+        const res = await inventory.fetchOrderShipTracking(selectedRow?.toNum)
+        if (res?.messageCode === 200) {
             setOpenViewDetailsModal(true)
             setAnchorEl(null)
         }

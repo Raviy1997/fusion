@@ -31,6 +31,10 @@ const doctorDetails = () => {
     }, [myDoctors.loading]);
 
     const [myDoctor, setMyDoctor] = useState(null);
+    const [doctorNpi, setDoctorNpi] = useState(null)
+    const [communicationType, setCommunicationType] = useState('');
+    const [notes, setNotes] = useState('');
+
     const [barChartState, setBarChartState] = useState({
         series: [],
         options: {
@@ -118,12 +122,19 @@ const doctorDetails = () => {
         setLoading(myDoctors.loading);
     }, [myDoctors.loading]);
 
+    useEffect(() => {
+        if (myDoctor?.doctor_note_menu_list?.length) {
+            setCommunicationType(myDoctor.doctor_note_menu_list[0].menuID);
+        }
+    }, [myDoctor]);
+
 
     useEffect(() => {
         let isMounted = true;
 
         const fetchDoctor = async () => {
             const storedNpi = localStorage.getItem('myDoctorNpi');
+            setDoctorNpi(storedNpi)
             if (!storedNpi) {
                 router.replace('/my-doctors');
                 return;
@@ -193,6 +204,19 @@ const doctorDetails = () => {
         return <div></div>;
     }
 
+    const handleSaveNotes = async (e) => {
+        e.preventDefault();
+        const res = await myDoctors.createNotes(doctorNpi, communicationType, notes)
+        if (res.messageCode === 200 && res?.messageType === 'success') {
+            const updatedRes = await myDoctors.fetchFilteredDoctorDetails(doctorNpi);
+            if (updatedRes?.data) {
+                setMyDoctor(updatedRes?.data);
+                const firstMenuID = updatedRes.data?.doctor_note_menu_list?.[0]?.menuID ?? '';
+                setCommunicationType(firstMenuID);
+                setNotes('')
+            }
+        }
+    }
 
     return (
         <div className="doctorDetails">
@@ -332,13 +356,15 @@ const doctorDetails = () => {
                         </Box>
 
                         <Box className='interactions-list'>
-                            <Box className="card-list" sx={{ pb: 6, mb: 6 }}>
-                                <Typography className="weight-600" variant='h6' sx={{ display: 'flex', justifyContent: 'space-between', gap: 5, lineHeight: 1.1, mb: 2 }}>Sarah Johnson <small>May 15, 2025 at 2:00 AM</small></Typography>
-                                <Typography variant='body' sx={{ display: 'block', lineHeight: 1.5, mb: 2 }}>Completed Lab for XRZ-2000 Natural Timeflex. Dr. Spencer shows high interest in the functionality and requested pricing.</Typography>
-                                <Typography className="badge text-org" variant='div' sx={{ display: 'inline-block', backgroundColor: ' #FFE0C3', color: '#FF9F43', fontWeight: 700 }}>Lab</Typography>
+                            {myDoctor?.doctor_notes?.map((menu, index) =>
+                                <Box className="card-list" sx={{ pb: 6, mb: 6 }} key={index}>
+                                    <Typography className="weight-600" variant='h6' sx={{ display: 'flex', justifyContent: 'space-between', gap: 5, lineHeight: 1.1, mb: 2 }}>Sarah Johnson <small>{menu?.created_on}</small></Typography>
+                                    <Typography variant='body' sx={{ display: 'block', lineHeight: 1.5, mb: 2, textTransform: 'capitalize' }}>{menu?.notes}</Typography>
+                                    <Typography className="badge text-org" variant='div' sx={{ display: 'inline-block', backgroundColor: ' #FFE0C3', color: '#FF9F43', fontWeight: 700 }}>{menu?.menu_name}</Typography>
 
-                            </Box>
-                            <Box className="card-list" sx={{ pb: 6, mb: 6 }}>
+                                </Box>
+                            )}
+                            {/* <Box className="card-list" sx={{ pb: 6, mb: 6 }}>
                                 <Typography className="weight-600" variant='h6' sx={{ display: 'flex', justifyContent: 'space-between', gap: 5, lineHeight: 1.1, mb: 2 }}>Sarah Johnson <small>May 15, 2025 at 2:00 AM</small></Typography>
                                 <Typography variant='body' sx={{ display: 'block', lineHeight: 1.5, mb: 2 }}>Completed Lab for XRZ-2000 Natural Timeflex. Dr. Spencer shows high interest in the functionality and requested pricing.</Typography>
                                 <Typography className="badge text-org" variant='div' sx={{ display: 'inline-block', backgroundColor: ' #B5F7FF', color: '#00CFE8', fontWeight: 700 }}>Follow-up</Typography>
@@ -355,7 +381,7 @@ const doctorDetails = () => {
                                 <Typography variant='body' sx={{ display: 'block', lineHeight: 1.5, mb: 2 }}>Completed Lab for XRZ-2000 Natural Timeflex. Dr. Spencer shows high interest in the functionality and requested pricing.</Typography>
                                 <Typography className="badge text-org" variant='div' sx={{ display: 'inline-block', backgroundColor: ' #FBDCDC', color: '#EA5455', fontWeight: 700 }}>Initial Contact</Typography>
 
-                            </Box>
+                            </Box> */}
 
                         </Box>
                         <Box>
@@ -370,27 +396,31 @@ const doctorDetails = () => {
                                         select
                                         fullWidth
                                         label="Communication Type"
-                                        defaultValue="call"
+                                        defaultValue={myDoctor?.doctor_note_menu_list?.[0]?.menuID || ''}
                                         sx={{ mb: 4 }}
+                                        onChange={(e) => setCommunicationType(e.target.value)}
                                     >
-                                        <MenuItem value="call">Phone Call</MenuItem>
-                                        <MenuItem value="email">Email</MenuItem>
-                                        <MenuItem value="meeting">Meeting</MenuItem>
-                                        <MenuItem value="lab">Lab</MenuItem>
-                                        <MenuItem value="follow-up">Follow-up</MenuItem>
+                                        {myDoctor?.doctor_note_menu_list?.map((item) => (
+                                            <MenuItem key={item.menuID} value={item.menuID}>
+                                                {item.menu_name}
+                                            </MenuItem>
+                                        ))}
                                     </CustomTextField>
                                     <FormLabel component="legend">Notes</FormLabel>
                                     <CustomTextField
                                         fullWidth
                                         multiline
                                         rows={4}
+                                        value={notes}
+                                        onChange={(e) => setNotes(e.target.value)}
+
                                         sx={{ mb: 4 }}
 
                                     />
 
                                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 3, mt: 2 }}>
-                                        <Button variant="outlined" color="primary" type='submit'>cancel</Button>
-                                        <Button variant="contained" color="primary" type='submit'>Save</Button>
+                                        <Button variant="outlined" color="primary" >Cancel</Button>
+                                        <Button variant="contained" color="primary" onClick={handleSaveNotes} >Save</Button>
                                     </Box>
                                 </Box>
                             </form>

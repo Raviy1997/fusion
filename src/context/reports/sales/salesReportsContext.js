@@ -183,7 +183,6 @@ const SalesReportProvider = ({ children }) => {
         includeCustomPo = 'No'
     }) => {
         setLoading(true)
-        console.log(locationGroup, salesPerson, myFacility, physician, daterange, reportByDate)
         try {
             const formData = new URLSearchParams()
 

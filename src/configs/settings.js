@@ -126,6 +126,7 @@ export default {
     getFacility: '/myteam/edit-facilities/',
     updateFacility: '/myteam/edit-facilities/',
     getMyDoctors: '/my-doctors/',
+    saveDoctorNotes: '/my-doctors/notes/',
 
 
     // BILL FACILITY URLs

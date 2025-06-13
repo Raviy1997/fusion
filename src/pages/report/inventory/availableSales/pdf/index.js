@@ -18,7 +18,7 @@ import {
 } from '@mui/material'
 
 
-const AvailableForsalePdfContent = (({ responseData, isFirstPage }) => {
+const AvailableForsalePdfContent = (({ responseData, isFirstPage, fullResponse }) => {
 
     const border = {
         border: '1px solid #ddd',
@@ -80,44 +80,6 @@ const AvailableForsalePdfContent = (({ responseData, isFirstPage }) => {
     const products = responseData?.products || []
 
     return (
-        // <div>
-        //     <table style={table} >
-        //         <tbody>
-        //             <tr>
-        //                 <td>
-        //                     <table style={tableHeader} className="tableHeader">
-        //                         <tbody>
-        //                             <tr>
-        //                                 <td>
-        //                                     <h1 style={heading}>Fusion Orthopedics</h1>
-        //                                     <h4 style={headingH4}>Available For Sale</h4>
-        //                                     <h5 style={headingH5}>Fusion Inventory</h5>
-        //                                 </td>
-        //                             </tr>
-        //                         </tbody>
-        //                     </table>
-        //                     <table style={tableContent} className="tableContent">
-        //                         <tbody>
-        //                             <tr>
-        //                                 <th style={border}>PART #</th>
-        //                                 <th style={border}>DESCRIPTION</th>
-        //                                 <th style={border}>QUANTITY</th>
-        //                             </tr>
-        //                             {products?.map((item, index) => (
-        //                                 <tr key={index}>
-        //                                     <td style={border}><p>{item?.part_number}</p></td>
-        //                                     <td style={border}><p>{item?.description}</p></td>
-        //                                     <td style={border}><p>{item?.qty}</p></td>
-        //                                 </tr>
-        //                             ))}
-        //                         </tbody>
-        //                     </table>
-        //                 </td>
-        //             </tr>
-        //         </tbody>
-        //     </table>
-
-        // </div >
         <div>
             <table style={table}>
                 <tbody>
@@ -130,7 +92,7 @@ const AvailableForsalePdfContent = (({ responseData, isFirstPage }) => {
                                             <td>
                                                 <h1 style={heading}>Fusion Orthopedics</h1>
                                                 <h4 style={headingH4}>Available For Sale</h4>
-                                                <h5 style={headingH5}>Fusion Inventory</h5>
+                                                <h5 style={headingH5}>{fullResponse?.loctionGroupName}</h5>
                                             </td>
                                         </tr>
                                     </tbody>

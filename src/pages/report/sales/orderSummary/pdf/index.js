@@ -1,25 +1,10 @@
-import React, { forwardRef, useState } from 'react'
-import { format } from 'date-fns';
-import { styled } from '@mui/material/styles'
-import { Icon } from '@iconify/react'
+import React from 'react'
 import {
-    Box, Button, Card, CardContent,
-    Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogActions,
-    ListItemIcon,
-    TextField,
-    ListItemText,
-    FormControl,
-    FormLabel,
-    FormControlLabel,
-    IconButton, Menu, MenuItem, Typography
+    Box
 } from '@mui/material'
 
 
-const OrderSummaryPdfContent = ((responseData) => {
-
+const OrderSummaryPdfContent = ({ responseData, isFirstPage }) => {
     const border = {
         border: '1px solid #ddd',
     };
@@ -37,6 +22,8 @@ const OrderSummaryPdfContent = ((responseData) => {
         color: '#fff'
 
     };
+
+    console.log(responseData, "responseData")
 
     const verticalAlign = {
         verticalAlign: 'baseline'
@@ -100,11 +87,9 @@ const OrderSummaryPdfContent = ((responseData) => {
         width: '90%', borderCollapse: 'collapse', margin: ' 30px auto 0px', textAlign: 'right'
     };
 
-    const grandTotal = `$${responseData?.responseData?.grand_total_subtotal}`;
+    const grandTotal = `$${responseData?.grand_total_subtotal}`;
 
-
-    const reports = responseData?.responseData?.reports || []
-    console.log(reports, "responseData")
+    const reports = responseData?.reports || []
 
     const rows = reports?.map(report => {
         const quantities = report.products.map(product => product.qty);
@@ -133,17 +118,23 @@ const OrderSummaryPdfContent = ((responseData) => {
                 <tbody>
                     <tr>
                         <td>
-                            <table style={tableHeader} className="tableHeader">
-                                <tbody>
-                                    <tr>
-                                        <td >
-                                            <h1 style={heading}>Fusion Orthopedics</h1>
-                                            <h4 style={headingH4}>Sales Commission Summary</h4>
-                                            <h5 style={headingH5}>05-01-2025 to 05-31-2025</h5>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                            {isFirstPage && (
+                                <table style={tableHeader} className="tableHeader">
+                                    <tbody>
+                                        <tr>
+                                            <td >
+                                                <h1 style={heading}>Fusion Orthopedics</h1>
+                                                {/* {isFirstPage && (
+                                                <h1 style={heading}>Fusion Orthopedics</h1>
+                                            )} */}
+
+                                                <h4 style={headingH4}>Sales Commission Summary</h4>
+                                                <h5 style={headingH5}>{responseData?.responseData?.daterange}</h5>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            )}
                         </td>
                     </tr>
                     <tr>
@@ -152,26 +143,30 @@ const OrderSummaryPdfContent = ((responseData) => {
                                 {rows?.length > 0 ? (
 
                                     <table style={tableContent} className="tableContent">
-                                        <thead style={headerbg}>
-                                            <tr>
-                                                <th style={th}>SO#</th>
-                                                <th style={th}>DOCTOR</th>
-                                                <th style={th}>CUSTOMER</th>
-                                                <th style={th}>CUSTOMER PO</th>
-                                                <th style={th}>SALES</th>
-                                                <th style={th}>TRAY NUMBER</th>
-                                                {responseData?.date_applied_to === 'dateCompleted'
-                                                    ? <th style={th}>DATE COMPLETED</th>
-                                                    : responseData?.date_applied_to === 'dateCreated'
-                                                        ? <th style={th}>Date Created</th>
-                                                        : <th style={th}>Date of Surgery</th>
-                                                }
+                                        {isFirstPage && (
+                                            <thead style={headerbg}>
+                                                <tr>
+                                                    <th style={th}>SO#</th>
+                                                    <th style={th}>DOCTOR</th>
+                                                    <th style={th}>CUSTOMER</th>
+                                                    {responseData?.responseData?.customerPo === 'Yes' && (
+                                                        <th style={th}>CUSTOMER PO</th>
+                                                    )}
+                                                    <th style={th}>SALES</th>
+                                                    <th style={th}>TRAY NUMBER</th>
+                                                    {responseData?.date_applied_to === 'dateCompleted'
+                                                        ? <th style={th}>DATE COMPLETED</th>
+                                                        : responseData?.date_applied_to === 'dateCreated'
+                                                            ? <th style={th}>Date Created</th>
+                                                            : <th style={th}>Date of Surgery</th>
+                                                    }
 
-                                                {/* <th style={th}>DATE COMPLETED</th> */}
-                                                <th style={th}>QUANTITY</th>
-                                                <th style={th}>TOTAL PRICE</th>
-                                            </tr>
-                                        </thead>
+                                                    {/* <th style={th}>DATE COMPLETED</th> */}
+                                                    <th style={th}>QUANTITY</th>
+                                                    <th style={th}>TOTAL PRICE</th>
+                                                </tr>
+                                            </thead>
+                                        )}
 
                                         <tbody>
                                             {rows?.map((row, idx) => (
@@ -179,8 +174,9 @@ const OrderSummaryPdfContent = ((responseData) => {
                                                     <td style={border}><p style={textOrg}>{row.soNumber}</p></td>
                                                     <td style={border}><p style={textOrg}>{row.doctor}</p></td>
                                                     <td style={border}><p style={textOrg}>{row.customer}</p></td>
-                                                    <td style={border}><p style={textOrg}>{row.customerPo}</p></td>
-
+                                                    {responseData?.customerPo === 'Yes' &&
+                                                        <td style={border}><p style={textOrg}>{row.customerPo}</p></td>
+                                                    }
                                                     <td style={{ ...border, ...verticalAlign }}>
                                                         <p style={textOrg}>{row.salesPerson}</p>
                                                         {row.salesItems.map((item, i) => (
@@ -211,7 +207,7 @@ const OrderSummaryPdfContent = ((responseData) => {
 
                                         <tfoot>
                                             <tr>
-                                                <td colSpan={8} style={border}><p style={textOrg}><b>Grand Total:</b></p></td>
+                                                <td colSpan={responseData?.customerPo === 'Yes' ? 8 : 7} style={border}><p style={textOrg}><b>Grand Total:</b></p></td>
                                                 <td style={border}><p style={textOrg}><b>{grandTotal}</b></p></td>
                                             </tr>
                                         </tfoot>
@@ -234,6 +230,6 @@ const OrderSummaryPdfContent = ((responseData) => {
 
         </div >
     )
-})
+}
 
 export default OrderSummaryPdfContent

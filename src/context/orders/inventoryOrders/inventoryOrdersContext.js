@@ -296,14 +296,18 @@ const InventoryOrdersProvider = ({ children }) => {
                 url: `${settingsConfig.getShipTracking}?toNum=${encodeURIComponent(toNum)}`,
                 method: 'GET',
                 token,
-                params: {
-                    toNum: toNum,
-                },
+                // params: {
+                //     toNum: toNum,
+                // },
             });
 
-            toast.success(response?.message);
-            setTrackingData(response);
-            return response;
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                toast.success(response?.message);
+                setTrackingData(response);
+                return response;
+            } else {
+                toast.error(response?.message);
+            }
         } catch (error) {
             console.error('Error fetching ship tracking:', error);
             toast.error(error?.response?.data?.message || 'Failed to fetch ship tracking');

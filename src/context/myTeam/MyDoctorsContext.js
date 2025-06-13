@@ -20,6 +20,7 @@ const defaultProvider = {
     fetchMyDoctors: () => Promise.resolve(),
     fetchFilteredMyDoctorsWithSalesTrends: () => Promise.resolve(),
     fetchFilteredDoctorDetails: () => Promise.resolve(),
+    createNotes: () => Promise.resolve(),
 }
 
 const MyDoctorsContext = createContext(defaultProvider)
@@ -101,12 +102,43 @@ const MyDoctorsProvider = ({ children }) => {
     }
 
 
+    const createNotes = async (npi, menuID, notes) => {
+        setLoading(true)
+
+        try {
+            const formData = new URLSearchParams()
+            formData.append('npi', npi || '')
+            formData.append('menuID', menuID || '')
+            formData.append('notes', notes || '')
+
+            const response = await apiRequest({
+                url: settingsConfig.saveDoctorNotes,
+                method: 'POST',
+                token,
+                data: formData,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            })
+
+            setMyDoctors(response?.data || [])
+            return response
+        } catch (error) {
+            console.error('Error fetching :', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch saved orders')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+
     const values = {
         loading,
         myDoctors,
         fetchMyDoctors,
         fetchFilteredMyDoctorsWithSalesTrends,
         fetchFilteredDoctorDetails,
+        createNotes,
         setLoading,
     }
 

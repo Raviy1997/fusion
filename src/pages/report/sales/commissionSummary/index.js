@@ -912,9 +912,11 @@ const CommissionSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
 
                                             <td style={{ ...border, ...verticalAlign }}>
                                                 <p style={textOrg}>{row.salesPerson}</p>
-                                                {row.salesItems.map((item, i) => (
-                                                    <p key={i}>{item}</p>
-                                                ))}
+                                                {responseData?.hide_line_items === 'No' &&
+                                                    row.salesItems.map((item, i) => (
+                                                        <p key={i}>{item}</p>
+                                                    ))
+                                                }
                                             </td>
 
                                             <td style={border}><p style={textOrg}>{row.trayNumber}</p></td>
