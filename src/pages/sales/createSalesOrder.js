@@ -22,6 +22,7 @@ import { useCart } from 'src/context/CartContext'
 import toast from 'react-hot-toast'
 import { useRouter } from 'next/router'
 import EditItemModal from './components/EditItemModal'
+import AddLapiLockItemModal from './components/AddLapiLockItemModal'
 
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
@@ -84,7 +85,15 @@ const createSalesOrder = () => {
     const cartProducts = billFacility?.billFacilities?.products || []
     const productBestPrice = billFacility?.productBestPrice?.data || []
     const updatedCartItem = billFacility?.updatedCartItem || null
+    const allograftProducts = billFacility?.billFacilities?.fb_allograft_products || []
+    const isPriceLocked = productBestPrice?.is_price_locked || 0
+    const lapiLockProducts = billFacility?.billFacilities?.ll_products || []
+    const implantsProducts = billFacility?.billFacilities?.implants || []
+    const allAddOns = billFacility?.billFacilities?.all_add_ons || []
 
+    const loggedInUserId = billFacility?.billFacilities?.logged_in_sysuser_id || null
+
+    const myRole = billFacility?.billFacilities?.my_role || null
 
     const [openAddFacilityModal, setopenAddFacilityModal] = useState(false)
     const [filteredProducts, setFilteredProducts] = useState([])
@@ -95,12 +104,64 @@ const createSalesOrder = () => {
 
     const [selectedFacility, setSelectedFacility] = useState("")
     const [selectedSalesRep, setSelectedSalesRep] = useState(null)
+    const [initialFacility, setInitialFacility] = useState(() => {
+        return localStorage.getItem('selectedFacility') || ''
+    })
+
+
+    const {
+        control: control,
+        handleSubmit: onSubmit,
+        setValue: setValue,
+        reset: reset,
+        getValues: getValues,
+        formState: { errors },
+        register
+    } = useForm({
+        // resolver: yupResolver(userInviteSchema),
+    });
+
+
+    // useEffect(() => {
+    //     if (salesRep && salesRep.length > 0) {
+    //         setSelectedSalesRep(salesRep[0])
+    //     }
+    // }, [salesRep])
+
+
+    // useEffect(() => {
+    //     if (salesRep && salesRep.length > 0) {
+    //         if (loggedInUserId) {
+    //             const defaultRep = salesRep.find(rep => console.log(parseInt(rep.id)) === console.log(parseInt(loggedInUserId)));
+    //             if (defaultRep) {
+    //                 setSelectedSalesRep(defaultRep);
+    //             }
+    //         }
+    //     }
+    // }, [salesRep, loggedInUserId]);
+
 
     useEffect(() => {
-        if (salesRep && salesRep.length > 0) {
-            setSelectedSalesRep(salesRep[0])
+        if (
+            billFacility?.billFacilities?.sales_rep_field_visible_status === 1 &&
+            salesRep?.length > 0
+        ) {
+            const defaultRep = salesRep.find(rep => rep.id === loggedInUserId);
+            if (defaultRep) {
+                setValue('salesRep', defaultRep);
+                setSelectedSalesRep(defaultRep);
+            }
         }
-    }, [salesRep])
+    }, [billFacility, salesRep, loggedInUserId, setValue]);
+
+
+
+    useEffect(() => {
+        if (billFacility?.billFacilities?.sales_rep_field_visible_status === 1) {
+            register('salesRep');
+        }
+    }, [billFacility, register]);
+
 
     const updatedCartProducts = cartProducts.map((cartProduct) => {
         const matchedBestPrice = productBestPrice?.best_prices?.find(
@@ -135,10 +196,10 @@ const createSalesOrder = () => {
 
     useEffect(() => {
         if (!selectedFacility) return;
-
         const selectedCustomer = customers.find(
-            (customer) => customer.Number === selectedFacility
+            (customer) => customer.Number === selectedFacility || initialFacility === customer.Number
         );
+        console.log(selectedCustomer, selectedFacility, ':selectedFacility')
 
         const productNumbers = cartProducts.map(product => product.product_number);
 
@@ -173,6 +234,10 @@ const createSalesOrder = () => {
     const handleClickOpenAddItem = () => setOpenAddItem(true)
     const handleClickCloseAddItem = () => setOpenAddItem(false)
 
+    const [openAddLapiLockItem, setOpenAddLapiLockItem] = useState(false)
+    const handleClickOpenAddLapiLockItem = () => setOpenAddLapiLockItem(true)
+    const handleClickCloseAddLapiLockItem = () => setOpenAddLapiLockItem(false)
+
 
     const handleSearchChange = (e) => {
         const value = e.target.value;
@@ -195,41 +260,47 @@ const createSalesOrder = () => {
         setopenAddFacilityModal(true);
     };
 
-    const {
-        control: control,
-        handleSubmit: onSubmit,
-        setValue: setValue,
-        reset: reset,
-        getValues: getValues,
-        formState: { errors }
-    } = useForm({
-        // resolver: yupResolver(userInviteSchema),
-    });
-
-
-    const hasFetchedRef = useRef(false);
 
     useEffect(() => {
-        const savedFacility = localStorage.getItem("selectedFacility");
+        if (initialFacility && customers.length > 0) {
+            const matchedCustomer = customers.find(
+                customer => String(customer.Number) === initialFacility
+            )
 
-        if (!hasFetchedRef.current && savedFacility && customers.length > 0) {
-            const selectedCustomer = customers.find(
-                (customer) => customer.Number === savedFacility
-            );
-
-            if (selectedCustomer) {
-                setValue("facility", savedFacility);
-                setSelectedFacility(savedFacility);
-
-                const payload = {
-                    customerName: selectedCustomer?.Name,
-                };
-
-                billFacility.fetchProductBestPrice(payload);
-                hasFetchedRef.current = true;
+            if (matchedCustomer) {
+                setValue('facility', matchedCustomer.Number)
+                setSelectedFacility(matchedCustomer.Name)
             }
         }
-    }, [customers]);
+    }, [customers, setValue, initialFacility])
+
+
+
+
+
+    // const hasFetchedRef = useRef(false);
+
+    // useEffect(() => {
+    //     const savedFacility = localStorage.getItem("selectedFacility");
+
+    //     if (!hasFetchedRef.current && savedFacility && customers.length > 0) {
+    //         const selectedCustomer = customers.find(
+    //             (customer) => customer.Number === savedFacility
+    //         );
+
+    //         if (selectedCustomer) {
+    //             setValue("facility", savedFacility);
+    //             setSelectedFacility(savedFacility);
+
+    //             const payload = {
+    //                 customerName: selectedCustomer?.Name,
+    //             };
+
+    //             billFacility.fetchProductBestPrice(payload);
+    //             hasFetchedRef.current = true;
+    //         }
+    //     }
+    // }, [customers]);
 
 
     useEffect(() => {
@@ -249,10 +320,53 @@ const createSalesOrder = () => {
 
         const customerName = selectedCustomer?.Name || '';
 
+        const cartPartNumbers = cartProducts.map(product => product.product_number);
+        if (cartPartNumbers.includes(partNumber)) {
+            toast.error(
+                <>
+                    Duplicate Item Detected
+                    <br />
+                    Item already added into the cart
+                </>
+            );
+            return;
+        }
+
+
+        const isPartNumberLapiLock = lapiLockProducts.includes(partNumber);
+        const cartHasItems = cartProducts.length > 0;
+        const cartHasOnlyNonLapiLock = cartProducts.some(
+            product => !lapiLockProducts.includes(product.product_number)
+        );
+
+        if (isPartNumberLapiLock && cartHasItems && cartHasOnlyNonLapiLock) {
+            toast.custom((t) => (
+                <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
+                    <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
+                    <Box className="warning-content">
+                        <strong>Conflicting Items Detected</strong>
+                        <br />
+                        You cannot add a LapiLock item to your Sales Order because it currently contains non-LapiLock items. Please clear your cart, add the LapiLock item first, and then proceed to add other parts.
+                    </Box>
+                </Box>
+            ), { duration: 3000 });
+            return;
+        }
+
+
+
         const res = await productsArray.fetchProductInformation(partNumber, customerName);
 
-        if (res.messageCode === 200) {
-            handleClickOpenAddItem();
+        if (res.messageCode === 200 && res.messageType === 'success') {
+            const productNum = res?.data?.product?.num;
+
+            if (lapiLockProducts.includes(productNum)) {
+                handleClickOpenAddLapiLockItem();
+            } else {
+                handleClickOpenAddItem();
+            }
+
+
             setProductDetails(res?.data);
         }
     };
@@ -280,6 +394,7 @@ const createSalesOrder = () => {
             removeFromCart(partId, numOfItem)
         }
     }
+
     const handleReviewSalesOrder = async () => {
         if (!selectedFacility) {
             toast.error(<>
@@ -333,7 +448,7 @@ const createSalesOrder = () => {
                     <Grid item xs={12} sm={4} lg={4} >
                         <Card sx={{ flex: 1, padding: 2, overflow: 'visible' }}>
                             <CardContent>
-                                {billFacility?.billFacilities?.sales_rep_field_visible_status === 1 &&
+                                {/* {billFacility?.billFacilities?.sales_rep_field_visible_status === 1 &&
                                     <>
                                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap' }}>
                                             <Typography variant='h4' sx={{ pb: 1 }}>
@@ -343,7 +458,10 @@ const createSalesOrder = () => {
                                         <Controller
                                             name='salesRep'
                                             control={control}
-                                            defaultValue={salesRep && salesRep[0] || null}
+                                            // defaultValue={salesRep && salesRep[0] || null}
+                                            defaultValue={() => {
+                                                return salesRep.find(rep => rep.id === loggedInUserId) || null;
+                                            }}
                                             render={({ field }) => {
                                                 const handleChange = (_, newValue) => {
                                                     field.onChange(newValue)
@@ -351,8 +469,6 @@ const createSalesOrder = () => {
                                                 }
 
                                                 const value = field.value || null
-                                                // const customers = [...(billFacility?.billFacilities?.customers || [])]
-                                                //     .sort((a, b) => a.Name.localeCompare(b.Name))
 
                                                 return (
                                                     <CustomAutocomplete
@@ -360,8 +476,8 @@ const createSalesOrder = () => {
                                                         filterSelectedOptions={false}
                                                         sx={{ width: '100%', mb: 6 }}
                                                         getOptionLabel={(option) =>
-                                                            option?.full_name
-                                                                ? option.full_name.charAt(0).toUpperCase() + option.full_name.slice(1)
+                                                            option?.name
+                                                                ? option.name.charAt(0).toUpperCase() + option.name.slice(1)
                                                                 : ''
                                                         }
                                                         value={value}
@@ -380,7 +496,62 @@ const createSalesOrder = () => {
                                             }}
                                         />
                                     </>
-                                }
+                                } */}
+
+                                <Box
+                                    sx={{
+                                        display:
+                                            billFacility?.billFacilities?.sales_rep_field_visible_status === 1
+                                                ? 'block'
+                                                : 'none'
+                                    }}
+                                >
+                                    <Box
+                                        sx={{
+                                            display: 'flex',
+                                            justifyContent: 'space-between',
+                                            alignItems: 'flex-start',
+                                            flexWrap: 'wrap'
+                                        }}
+                                    >
+                                        <Typography variant='h4' sx={{ pb: 1 }}>
+                                            Select Sales Rep
+                                        </Typography>
+                                    </Box>
+
+                                    <Controller
+                                        name='salesRep'
+                                        control={control}
+                                        render={({ field }) => {
+                                            const handleChange = (_, newValue) => {
+                                                field.onChange(newValue);
+                                                setSelectedSalesRep(newValue);
+                                            };
+
+                                            const value = field.value || null;
+
+                                            return (
+                                                <CustomAutocomplete
+                                                    options={salesRep}
+                                                    filterSelectedOptions={false}
+                                                    sx={{ width: '100%', mb: 6 }}
+                                                    getOptionLabel={(option) =>
+                                                        option?.name
+                                                            ? option.name.charAt(0).toUpperCase() + option.name.slice(1)
+                                                            : ''
+                                                    }
+                                                    value={value}
+                                                    onChange={handleChange}
+                                                    isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                                                    renderInput={(params) => (
+                                                        <CustomTextField {...params} label='' />
+                                                    )}
+                                                />
+                                            );
+                                        }}
+                                    />
+                                </Box>
+
 
                                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap' }}>
                                     <Typography variant='h4' sx={{ pb: 1 }}>
@@ -730,7 +901,80 @@ const createSalesOrder = () => {
                                         </Box>
                                     )}
 
-                                    {/* product info */}
+
+
+                                    {/* <Box className="data-table ">
+                                        <Box className="product-item-block" sx={{ width: '100%', overflow: 'auto', mb: 5, borderRadius: 2 }}>
+                                            <Box className="product-Item " sx={{ overflow: 'overlay', display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', gap: 4, p: 4 }}>
+
+                                                <Box className="product-image-icon" sx={{ width: "20%", display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4 }}>
+                                                    <IconButton sx={{ marginRight: 1 }}>
+                                                        <Icon icon="mdi:eye-outline" fontSize={35} />
+                                                    </IconButton>
+                                                </Box>
+                                                <Box className="product-image-block" sx={{ width: "30%", display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                                    <Box className="product-image" sx={{ width: "100px", height: "100px" }}>
+                                                        <img
+                                                            src={'/images/products/image-placeholder-icon.png'}
+                                                            alt="Product" width="100%" />
+
+                                                    </Box>
+                                                </Box>
+                                                <Box className="product-content" sx={{ width: "30%", wordBreak: 'break-all' }}>
+                                                    <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>LapiLock DynaBridge Implant System</Typography>
+                                                    <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>DB-LL-7000</Typography>
+                                                    <Box className="priceQuantity" sx={{ display: 'flex', alignItems: 'center', gap: 5, mt: 3, opacity: 0.5 }}>
+                                                        <Typography variant='div'>QTY: <b>1</b></Typography>
+                                                        <Typography variant='div'>
+                                                            Price: <b>$8900.00</b>
+                                                        </Typography>
+                                                    </Box>
+                                                </Box>
+
+                                                <Box className="action" sx={{ width: "25%", display: 'flex', alignItems: 'center', gap: 2, justifyContent: 'flex-end' }}>
+                                                    <IconButton onClick={() => handleClickOpenEditItem(product)} sx={{ background: '#FF8510', color: '#fff' }}>
+                                                        <Icon icon="mdi:square-edit-outline" />
+                                                    </IconButton>
+                                                    <IconButton onClick={() => handleRemoveCartItem(product?.product_number, product?.partId, 'one')} sx={{ background: '#E42728', color: '#fff' }}>
+                                                        <Icon icon="mdi:delete-outline" />
+                                                    </IconButton>
+                                                </Box>
+                                            </Box>
+                                        </Box>
+                                        <Box className="product-item-block  product-disable" sx={{ width: '100%', overflow: 'auto', mb: 5, borderRadius: 2 }}>
+                                            <Box className="product-Item" sx={{ overflow: 'overlay', display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', gap: 4, p: 4 }}>
+
+                                                <Box className="product-image-icon" sx={{ width: "20%", display: 'flex', alignItems: 'center', justifyContent: 'flex-end', flexDirection: 'row', gap: 4 }}>
+                                                    <IconButton sx={{ marginRight: 1 }}>
+                                                        <Icon icon="mdi:eye-off-outline" fontSize={25} />
+                                                    </IconButton>
+                                                </Box>
+                                                <Box className="product-image-block" sx={{ width: "30%", display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                                    <Box className="product-image" sx={{ width: "60px", height: "60px" }}>
+                                                        <img
+                                                            src={'/images/products/image-placeholder-icon.png'}
+                                                            alt="Product" width="100%" />
+
+                                                    </Box>
+                                                </Box>
+                                                <Box className="product-content" sx={{ width: "30%", wordBreak: 'break-all' }}>
+                                                    <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>LapiLock DynaBridge Implant System</Typography>
+                                                    <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>DB-LL-7000</Typography>
+                                                    <Typography variant='div' component="p" sx={{ opacity: 0.5 }}>Will not appear on invoice to facility</Typography>
+                                                </Box>
+
+                                                <Box className="action" sx={{ width: "25%", display: 'flex', alignItems: 'center', gap: 2, justifyContent: 'flex-end', opacity: '0' }}>
+                                                    <IconButton onClick={() => handleClickOpenEditItem(product)} sx={{ background: '#FF8510', color: '#fff' }}>
+                                                        <Icon icon="mdi:square-edit-outline" />
+                                                    </IconButton>
+                                                    <IconButton onClick={() => handleRemoveCartItem(product?.product_number, product?.partId, 'one')} sx={{ background: '#E42728', color: '#fff' }}>
+                                                        <Icon icon="mdi:delete-outline" />
+                                                    </IconButton>
+                                                </Box>
+                                            </Box>
+                                        </Box>
+                                    </Box> */}
+
 
 
                                 </Box>
@@ -772,11 +1016,14 @@ const createSalesOrder = () => {
             />
 
 
-            <AddItemModal open={openAddItem} handleOpen={handleClickOpenAddItem} handleClose={handleClickCloseAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} />
+            <AddItemModal open={openAddItem} handleOpen={handleClickOpenAddItem} handleClose={handleClickCloseAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} allograftProducts={allograftProducts} isPriceLocked={isPriceLocked} myRole={myRole} />
 
 
             <EditItemModal open={openEditItem} handleOpen={handleClickOpenEditItem} handleClose={handleClickCloseEditItem} productDetails={productDetails} />
 
+
+            <AddLapiLockItemModal open={openAddLapiLockItem} handleClose={handleClickCloseAddLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} openEditItem={openEditItem} handleOpenEditItem={handleClickOpenEditItem} handleCloseEditItem={handleClickCloseEditItem}
+            />
 
 
         </div >

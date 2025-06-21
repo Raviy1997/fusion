@@ -349,7 +349,18 @@ const UsersProvider = ({ children }) => {
         payload.append('facility_state', data.facility_state || '')
         payload.append('facility_zip', data.facility_zip || '')
         payload.append('facility_country', data.facility_country || '')
-        payload.append('facility_class_id', data.facility_class_id || '')
+        if (Array.isArray(data.facility_class_id)) {
+            const ids = data.facility_class_id.map(item =>
+                typeof item === 'object' ? item.id : item
+            );
+            payload.append('facility_class_id', JSON.stringify(ids));
+        } else {
+            const id = typeof data.facility_class_id === 'object'
+                ? data.facility_class_id.id
+                : data.facility_class_id;
+            payload.append('facility_class_id', JSON.stringify([id]));
+        }
+
         // payload.append('facility_name', JSON.stringify(data.facilityVisibility) || '')
         payload.append('myRegion', data.myRegion || '')
         payload.append('general_settings', JSON.stringify(data.general_settings || []))

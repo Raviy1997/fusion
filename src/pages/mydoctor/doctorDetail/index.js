@@ -5,7 +5,8 @@ import {
     Grid,
     DialogContent,
     DialogActions, FormLabel, IconButton, InputAdornment, Switch, Typography, Divider, Tooltip, TextareaAutosize, FormControlLabel, FormGroup, Checkbox,
-    MenuItem
+    MenuItem,
+    LinearProgress
 } from '@mui/material'
 import Head from 'next/head'
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -16,6 +17,14 @@ import * as d3 from "d3";
 import { useRouter } from 'next/router'
 import { useMyDoctors } from 'src/hooks/myTeam/myDoctors'
 import { useSpinner } from 'src/context/SpinnerContext'
+import { DataGrid } from '@mui/x-data-grid'
+import { useDispatch, useSelector } from 'react-redux'
+import Link from 'next/link'
+import CustomAvatar from 'src/@core/components/mui/avatar'
+import CustomChip from 'src/@core/components/mui/chip'
+import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
+import { CustomFooter } from 'src/@core/layouts/utils'
+
 
 const ReactApexChart = dynamic(() => import('react-apexcharts'), { ssr: false })
 
@@ -34,6 +43,102 @@ const doctorDetails = () => {
     const [doctorNpi, setDoctorNpi] = useState(null)
     const [communicationType, setCommunicationType] = useState('');
     const [notes, setNotes] = useState('');
+    const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 });
+    const fusionCases = myDoctor?.fusion_procedure_cases || []
+    const [searchText, setSearchText] = useState('')
+    const [filteredData, setFilteredData] = useState([])
+
+
+    const columns = [
+        {
+            flex: 0.25,
+            minWidth: 280,
+            field: 'procedure',
+            headerName: 'Procedure',
+            renderCell: ({ row }) => {
+                const { procedure_group } = row;
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <Typography variant='body2'>
+                            {procedure_group}
+                        </Typography>
+                    </Box>
+                )
+            }
+        },
+        {
+            flex: 0.15,
+            field: 'fusionCases',
+            minWidth: 100,
+            headerName: 'Fusion Cases',
+            renderCell: ({ row }) => {
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <Typography >
+                            {row?.fusion_case}
+                        </Typography>
+                    </Box>
+                )
+            }
+        },
+        {
+            flex: 0.15,
+            minWidth: 100,
+            headerName: 'Total Cases',
+            field: 'totalCases',
+            renderCell: ({ row }) => {
+                return (
+                    <Typography >
+                        {row?.total_case}
+                    </Typography>
+                )
+            }
+        },
+        {
+            flex: 0.15,
+            minWidth: 120,
+            field: 'fusionUsage',
+            headerName: '% Fusion Usage	',
+            renderCell: ({ row }) => {
+                return (
+                    <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+                        <LinearProgress
+                            color='primary'
+                            value={row?.fusion_usages}
+                            variant='determinate'
+                            sx={{
+                                mr: 3,
+                                height: 8,
+                                width: '100%',
+                                borderRadius: 8,
+                                backgroundColor: 'background.default',
+                                '& .MuiLinearProgress-bar': {
+                                    borderRadius: 8
+                                }
+                            }}
+                        />
+                        <Typography sx={{ color: 'text.secondary' }}>{`${row?.fusion_usages}%`}</Typography>
+                    </Box>
+                )
+            }
+        },
+        {
+            flex: 0.1,
+            minWidth: 300,
+            field: 'remainingOpportunityValue',
+            headerName: 'Remaining Opportunity Value',
+            renderCell: ({ row }) => {
+                return (
+                    <Typography>
+                        {row?.remaining_opp_value}
+                    </Typography>
+                )
+            }
+        },
+    ]
+
+
+
 
     const [barChartState, setBarChartState] = useState({
         series: [],
@@ -124,7 +229,7 @@ const doctorDetails = () => {
 
     useEffect(() => {
         if (myDoctor?.doctor_note_menu_list?.length) {
-            setCommunicationType(myDoctor.doctor_note_menu_list[0].menuID);
+            setCommunicationType(myDoctor?.doctor_note_menu_list[0]?.menuID);
         }
     }, [myDoctor]);
 
@@ -157,40 +262,87 @@ const doctorDetails = () => {
         };
     }, []);
 
+    // useEffect(() => {
+    //     if (!myDoctor) return;
+
+    //     setBarChartState(prev => ({
+    //         ...prev,
+    //         series: [
+    //             {
+    //                 name: `${Number(myDoctor?.previous_year) - 1}`,
+    //                 type: 'area',
+    //                 data: myDoctor?.two_year_ago_monthly_sales || [],
+    //             },
+    //             {
+    //                 name: myDoctor?.previous_year,
+    //                 type: 'area',
+    //                 data: myDoctor?.sales_trends?.monthly_last_year_sales || [],
+    //             },
+    //             {
+    //                 name: myDoctor?.current_year,
+    //                 type: 'area',
+    //                 data: myDoctor?.monthly_current_year_sales_till_Previous_month || [],
+    //             },
+    //             {
+    //                 name: `${myDoctor?.previous_year} MTD`,
+    //                 type: 'bar',
+    //                 data: myDoctor?.last_year_sales_MTD || [],
+    //             },
+    //             {
+    //                 name: `${myDoctor?.current_year} MTD`,
+    //                 type: 'bar',
+    //                 data: myDoctor?.current_year_sales_MTD || [],
+    //             },
+    //         ],
+    //     }));
+    // }, [myDoctor]);
+
     useEffect(() => {
         if (!myDoctor) return;
+
+        const {
+            two_year_ago_monthly_sales = [],
+            sales_trends,
+            monthly_current_year_sales_till_Previous_month = [],
+            last_year_sales_MTD = [],
+            current_year_sales_MTD = [],
+            previous_year,
+            current_year,
+        } = myDoctor;
 
         setBarChartState(prev => ({
             ...prev,
             series: [
                 {
-                    name: `${Number(myDoctor.previous_year) - 1}`,
+                    name: `${Number(previous_year) - 1}`,
                     type: 'area',
-                    data: myDoctor.two_year_ago_monthly_sales || [],
+                    data: Array.isArray(two_year_ago_monthly_sales) ? two_year_ago_monthly_sales : [],
                 },
                 {
-                    name: myDoctor.previous_year,
+                    name: previous_year,
                     type: 'area',
-                    data: myDoctor.sales_trends?.monthly_last_year_sales || [],
+                    data: sales_trends?.monthly_last_year_sales || [],
                 },
                 {
-                    name: myDoctor.current_year,
+                    name: current_year,
                     type: 'area',
-                    data: myDoctor.monthly_current_year_sales_till_Previous_month || [],
+                    data: monthly_current_year_sales_till_Previous_month || [],
                 },
                 {
-                    name: `${myDoctor.previous_year} MTD`,
+                    name: `${previous_year} MTD`,
                     type: 'bar',
-                    data: myDoctor.last_year_sales_MTD || [],
+                    data: last_year_sales_MTD || [],
                 },
                 {
-                    name: `${myDoctor.current_year} MTD`,
+                    name: `${current_year} MTD`,
                     type: 'bar',
-                    data: myDoctor.current_year_sales_MTD || [],
+                    data: current_year_sales_MTD || [],
                 },
-            ],
+            ]
         }));
     }, [myDoctor]);
+
+
 
     const formatCash = (n) => {
         if (n < 1e3) return n;
@@ -218,110 +370,163 @@ const doctorDetails = () => {
         }
     }
 
+
+    const handleSearch = (value) => {
+        setSearchText(value);
+
+        if (!value.trim()) {
+            setFilteredData(fusionCases);
+            return;
+        }
+
+        const lowercasedValue = value.toLowerCase();
+
+        const filtered = fusionCases.filter(order => {
+            const {
+                procedure_group,
+                fusion_case,
+                total_case,
+                fusion_usages,
+                remaining_opp_value
+            } = order;
+
+            return (
+                procedure_group?.toString().toLowerCase().includes(lowercasedValue) ||
+                fusion_case?.toString().toLowerCase().includes(lowercasedValue) ||
+                total_case?.toString().toLowerCase().includes(lowercasedValue) ||
+                fusion_usages?.toString().toLowerCase().includes(lowercasedValue) ||
+                remaining_opp_value?.toString().toLowerCase().includes(lowercasedValue)
+            );
+        });
+
+        setFilteredData(filtered);
+    };
+
+
     return (
         <div className="doctorDetails">
-            <Grid container spacing={8} sx={{ mb: 5 }}>
-                <Grid item xs={12} sm={7} md={7} lg={8}>
+            <Grid container spacing={8} sx={{ mb: 5, justifyContent: 'center' }}>
+                <Grid item xs={12} sm={10} md={10} lg={8}>
                     <Card sx={{ padding: 5, minHeight: 120, mb: 5 }}>
                         <Box display="flex" flexDirection="column" >
                             <Grid container spacing={5} sx={{ mb: 2 }}>
-                                <Grid className="leftSide" item xs={12} sm={12} md={12} lg={4}>
+                                <Grid className="leftSide" item xs={12} sm={6} md={6} lg={6}>
                                     <Box className="userInfo" sx={{ display: 'flex', gap: 4, alignItems: 'center' }} >
-                                        <Box className="rounded-img"><img width={60} height={60} src='/images/pages/user.jpg' />
+                                        <Box className="rounded-img"><img width={28} height={28} src='/images/pages/user-doctor-solid.svg' alt='Doctor' />
                                         </Box>
                                         <Box>
-                                            <Typography className="weight-600 mb_0" variant='h4' sx={{ display: 'block', lineHeight: 1.1 }}>{myDoctor?.full_name}</Typography>
-                                            <Typography variant='body' sx={{ pb: 1, display: 'block', fontSize: 14 }}>{myDoctor?.primary_soc_name}</Typography>
+                                            <Typography className="weight-600 mb_0" variant='h4' sx={{ display: 'block', lineHeight: 1 }}>{myDoctor?.full_name}</Typography>
+                                            <Typography variant='body' sx={{ pb: 1, display: 'block', fontSize: 14, lineHeight: 1 }}>{myDoctor?.primary_soc_name}</Typography>
                                         </Box>
                                     </Box>
 
                                 </Grid>
-                                <Grid className="rightSide" item xs={12} sm={12} md={12} lg={8} sx={{ display: 'flex', flexWrap: 'wrap', flexDirection: 'row', justifyContent: 'end', gap: 2, mb: 4 }}>
+                                <Grid className="rightSide" item xs={12} sm={6} md={6} lg={6} sx={{ display: 'flex', flexWrap: 'wrap', flexDirection: 'row', justifyContent: 'end', gap: 2, mb: 4 }}>
                                     <Box>
-                                        <Button variant="contained" sx={{ px: '7px', py: '22px', minWidth: '80px !important' }}><Icon icon="mdi:phone" /></Button>
+                                        <Button
+                                            variant="contained"
+                                            component="a"
+                                            sx={{ px: '7px', py: '12px', minWidth: '80px !important' }}
+                                            href={myDoctor?.phone ? `tel:${myDoctor?.phone}` : undefined}
+                                            disabled={!myDoctor?.phone}
+                                        >
+                                            <Icon icon="mdi:phone" />
+                                        </Button>
                                     </Box>
                                     <Box>
-                                        <Button variant="contained" sx={{ px: '7px', py: '22px', minWidth: '80px !important' }}> <Icon icon="mdi:email-outline" /></Button>
+                                        <Button
+                                            variant="contained"
+                                            component="a"
+                                            sx={{ px: '7px', py: '12px', minWidth: '80px !important' }}
+                                            href={myDoctor?.email ? `mailto:${myDoctor?.email}` : undefined}
+                                            disabled={!myDoctor?.email}
+                                        >
+                                            <Icon icon="mdi:email-outline" />
+                                        </Button>
                                     </Box>
                                 </Grid>
                             </Grid>
                             <Divider />
-                            <Box sx={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10, mb: 7, mt: 4 }}>
-                                <Box>
-                                    {myDoctor?.phone && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 14, alignItems: 'center', gap: 2 }}><Icon icon="mdi:phone" fontSize={18} />  {myDoctor?.phone}</Typography>)}
-                                    <Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 14, alignItems: 'center', gap: 2 }}><Icon icon="mdi:map-marker" fontSize={18} /> {myDoctor?.location}</Typography>
-                                </Box>
+                            <Grid container spacing={5} sx={{ display: 'flex', justifyContent: 'space-between', mb: 7, mt: 4 }}>
+                                <Grid className="leftSide" item xs={12} sm={6} md={6} lg={6}>
+                                    {myDoctor?.phone && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:phone" fontSize={18} />  {myDoctor?.phone}</Typography>)}
+                                    <Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:map-marker" fontSize={18} /> {myDoctor?.location}</Typography>
+                                </Grid>
 
-                                <Box>
-                                    {myDoctor?.email && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 14, alignItems: 'center', justifyContent: 'flex-end', gap: 2 }}><Icon icon="mdi:email-outline" fontSize={18} /> {myDoctor?.email}</Typography>)}
-                                    <Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 14, alignItems: 'center', justifyContent: 'flex-end', gap: 2 }}><Icon icon="mdi:card-account-details" fontSize={18} /> {myDoctor?.npi}</Typography>
-                                </Box>
-                            </Box>
+                                <Grid className="rightSide" item xs={12} sm={6} md={6} lg={6}>
+                                    {myDoctor?.email && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:email-outline" fontSize={18} /> {myDoctor?.email}</Typography>)}
+                                    <Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:card-account-details" fontSize={18} /> {myDoctor?.npi}</Typography>
+                                </Grid>
+                            </Grid>
 
 
-                            <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 10, mb: 7 }}>
-                                <Box>
+                            <Grid container spacing={5} sx={{ display: 'flex', justifyContent: 'space-between', mb: 3 }}>
+                                <Grid className="leftSide" item xs={12} sm={6} md={6} lg={6}>
                                     <Typography variant='div' sx={{ mb: 2, display: 'flex', fontSize: 14, alignItems: 'center', gap: 1 }}>Fusion YTD Sales</Typography>
                                     <Typography variant='div' sx={{ mb: 2, display: 'flex', fontSize: 14, alignItems: 'center', gap: 1 }}><strong class="sales-value text-org"> ${Number(myDoctor?.fusion_ytd_sales || 0).toFixed(2)}</strong> / year</Typography>
-                                </Box>
+                                </Grid>
 
-                                <Box>
+                                <Grid className="rightSide" item xs={12} sm={6} md={6} lg={6}>
                                     <Typography variant='div' sx={{ mb: 2, display: 'flex', fontSize: 14, alignItems: 'center', gap: 1 }}>Total Opportunity Value</Typography>
                                     <Typography variant='div' sx={{ mb: 2, display: 'flex', fontSize: 14, alignItems: 'center', gap: 1 }}><strong class="sales-value text-red">${myDoctor?.opportunity_value} </strong> / year</Typography>
-                                </Box>
-                            </Box>
-                            <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 10, mb: 7 }}>
-                                <Box>
-                                    <Typography variant='div' sx={{ mb: 2, display: 'flex', fontSize: 14, alignItems: 'center', gap: 1 }}>MoM Trends</Typography>
-                                    <Typography
-                                        variant="div"
-                                        sx={{
-                                            mb: 2,
-                                            display: 'flex',
-                                            fontSize: 14,
-                                            alignItems: 'center',
-                                            gap: 1,
-                                            color: myDoctor?.mom_change > 0 ? 'success.main' : 'error.main'
-                                        }}
-                                    >
-                                        <strong className="sales-value">
-                                            <Icon
-                                                icon={myDoctor?.mom_change > 0 ? 'mdi:arrow-up' : 'mdi:arrow-down'}
-                                                style={{ color: myDoctor?.mom_change > 0 ? '#4CAF50' : '#F44336' }}
-                                            />
-                                            ${Number(myDoctor?.mom_change || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                            ({myDoctor?.mom_percent}%)
-                                        </strong>
-                                    </Typography>
-                                </Box>
+                                </Grid>
+                            </Grid>
 
-                                <Box>
-                                    <Typography variant='div' sx={{ mb: 2, display: 'flex', fontSize: 14, alignItems: 'center', gap: 1 }}>YoY Trends</Typography>
-                                    <Typography
-                                        variant="div"
-                                        sx={{
-                                            mb: 2,
-                                            display: 'flex',
-                                            fontSize: 14,
-                                            alignItems: 'center',
-                                            gap: 1,
-                                            color: myDoctor?.yoy_change > 0 ? 'success.main' : 'error.main'
-                                        }}
-                                    >
-                                        <strong className="sales-value">
-                                            <Icon
-                                                icon={myDoctor?.yoy_change > 0 ? 'mdi:arrow-up' : 'mdi:arrow-down'}
-                                                style={{ color: myDoctor?.yoy_change > 0 ? '#4CAF50' : '#F44336' }}
-                                            />
-                                            ${Number(myDoctor?.yoy_change || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                            ({myDoctor?.yoy_percent}%)
-                                        </strong>
-                                    </Typography>
-                                </Box>
-                            </Box>
+                            <Grid container spacing={5} sx={{ display: 'flex', justifyContent: 'space-between', mb: 8 }}>
+                                <Grid className="leftSide" item xs={12} sm={6} md={6} lg={6}>
+                                    <Card sx={{ px: 6, py: 6 }}>
+                                        <Typography variant='div' sx={{ mb: 2, display: 'flex', fontSize: 14, alignItems: 'center', gap: 1 }}>MoM Trends</Typography>
+                                        <Typography
+                                            variant="div"
+                                            sx={{
+                                                mb: 2,
+                                                display: 'flex',
+                                                fontSize: 14,
+                                                alignItems: 'center',
+                                                gap: 1,
+                                                color: myDoctor?.mom_change > 0 ? 'success.main' : 'error.main'
+                                            }}
+                                        >
+                                            <strong className="sales-value">
+                                                <Icon
+                                                    icon={myDoctor?.mom_change > 0 ? 'mdi:arrow-up' : 'mdi:arrow-down'}
+                                                    style={{ color: myDoctor?.mom_change > 0 ? '#4CAF50' : '#F44336' }}
+                                                />
+                                                ${Number(myDoctor?.mom_change || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                                ({myDoctor?.mom_percent}%)
+                                            </strong>
+                                        </Typography>
+                                    </Card>
+                                </Grid>
 
+                                <Grid className="rightSide" item xs={12} sm={6} md={6} lg={6}>
+                                    <Card sx={{ px: 6, py: 6 }}>
+                                        <Typography variant='div' sx={{ mb: 2, display: 'flex', fontSize: 14, alignItems: 'center', gap: 1 }}>YoY Trends</Typography>
+                                        <Typography
+                                            variant="div"
+                                            sx={{
+                                                mb: 2,
+                                                display: 'flex',
+                                                fontSize: 14,
+                                                alignItems: 'center',
+                                                gap: 1,
+                                                color: myDoctor?.yoy_change > 0 ? 'success.main' : 'error.main'
+                                            }}
+                                        >
+                                            <strong className="sales-value">
+                                                <Icon
+                                                    icon={myDoctor?.yoy_change > 0 ? 'mdi:arrow-up' : 'mdi:arrow-down'}
+                                                    style={{ color: myDoctor?.yoy_change > 0 ? '#4CAF50' : '#F44336' }}
+                                                />
+                                                ${Number(myDoctor?.yoy_change || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                                ({myDoctor?.yoy_percent}%)
+                                            </strong>
+                                        </Typography>
+                                    </Card>
+                                </Grid>
+                            </Grid>
                         </Box>
-                        <Divider />
+
                         <Box className="trends-graph" sx={{ mt: 8 }}>
                             <Typography className="weight-600" variant='h4' sx={{ display: 'block', lineHeight: 1.1 }}>Sales Trend Graph</Typography>
 
@@ -331,9 +536,15 @@ const doctorDetails = () => {
                             </Box>
                             <Box className="fus-graph" sx={{ mb: 4 }}>
                                 <Typography variant='h5' sx={{ display: 'block', lineHeight: 1.1 }}> Graph</Typography>
-                                {barChartState && (
-                                    <ReactApexChart options={barChartState.options} series={barChartState.series} type="line" height={430} />
+                                {barChartState?.series?.length > 0 && barChartState.series.every(s => Array.isArray(s.data)) && (
+                                    <ReactApexChart
+                                        options={barChartState.options}
+                                        series={barChartState.series}
+                                        type="line"
+                                        height={430}
+                                    />
                                 )}
+
                             </Box>
                             <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5 }}>
                                 <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{Number(myDoctor?.previous_year) - 1}Total</small><span className='text-org'>${myDoctor?.two_year_ago_total_sales}</span></Typography>
@@ -345,7 +556,7 @@ const doctorDetails = () => {
 
                     </Card>
                 </Grid>
-                <Grid item xs={12} sm={5} md={5} lg={4}>
+                {/* <Grid item xs={12} sm={5} md={5} lg={4}>
                     <Card sx={{ padding: 5, minHeight: 120 }}>
                         <Box sx={{ mb: 5 }}>
                             <Typography className="weight-600" variant='h4' sx={{ display: 'block', lineHeight: 1.1, mb: 4 }}>Add a Note or Follow-up</Typography>
@@ -364,25 +575,6 @@ const doctorDetails = () => {
 
                                 </Box>
                             )}
-                            {/* <Box className="card-list" sx={{ pb: 6, mb: 6 }}>
-                                <Typography className="weight-600" variant='h6' sx={{ display: 'flex', justifyContent: 'space-between', gap: 5, lineHeight: 1.1, mb: 2 }}>Sarah Johnson <small>May 15, 2025 at 2:00 AM</small></Typography>
-                                <Typography variant='body' sx={{ display: 'block', lineHeight: 1.5, mb: 2 }}>Completed Lab for XRZ-2000 Natural Timeflex. Dr. Spencer shows high interest in the functionality and requested pricing.</Typography>
-                                <Typography className="badge text-org" variant='div' sx={{ display: 'inline-block', backgroundColor: ' #B5F7FF', color: '#00CFE8', fontWeight: 700 }}>Follow-up</Typography>
-
-                            </Box>
-                            <Box className="card-list" sx={{ pb: 6, mb: 6 }}>
-                                <Typography className="weight-600" variant='h6' sx={{ display: 'flex', justifyContent: 'space-between', gap: 5, lineHeight: 1.1, mb: 2 }}>David Wilson <small>May 15, 2025 at 2:00 AM</small></Typography>
-                                <Typography variant='body' sx={{ display: 'block', lineHeight: 1.5, mb: 2 }}>Will call for Lab</Typography>
-                                <Typography className="badge text-org" variant='div' sx={{ display: 'inline-block', backgroundColor: ' #FFE0C3', color: '#FF9F43', fontWeight: 700 }}>Scheduled for: May 15, 2025 at 2:00 AM</Typography>
-
-                            </Box>
-                            <Box className="card-list" sx={{ pb: 6, mb: 6 }}>
-                                <Typography className="weight-600" variant='h6' sx={{ display: 'flex', justifyContent: 'space-between', gap: 5, lineHeight: 1.1, mb: 2 }}>David Wilson <small>May 15, 2025 at 2:00 AM</small></Typography>
-                                <Typography variant='body' sx={{ display: 'block', lineHeight: 1.5, mb: 2 }}>Completed Lab for XRZ-2000 Natural Timeflex. Dr. Spencer shows high interest in the functionality and requested pricing.</Typography>
-                                <Typography className="badge text-org" variant='div' sx={{ display: 'inline-block', backgroundColor: ' #FBDCDC', color: '#EA5455', fontWeight: 700 }}>Initial Contact</Typography>
-
-                            </Box> */}
-
                         </Box>
                         <Box>
                             <Typography className="weight-600" variant='h4' sx={{ display: 'block', lineHeight: 1.1 }}>Interaction Type</Typography>
@@ -427,10 +619,57 @@ const doctorDetails = () => {
                         </Box>
 
                     </Card>
+                </Grid> */}
+            </Grid>
+
+            <Grid container spacing={8} sx={{ mb: 5, justifyContent: 'center' }}>
+                <Grid item xs={12} sm={10} md={10} lg={8}>
+                    <Card sx={{ padding: 5, minHeight: 120, mb: 5 }}>
+                        <Typography className="weight-600" variant='h4' sx={{ display: 'block', lineHeight: 1.1 }}>Fusion Cases by Procedure</Typography>
+
+                        <Box className="cus-tabel-data doctor_table_data" display="flex" flexDirection="column" sx={{ mt: 3 }} >
+                            <DataGrid
+                                autoHeight
+                                columns={columns}
+                                pageSizeOptions={[10, 25, 50]}
+                                paginationModel={paginationModel}
+                                slots={{
+                                    footer: () => <CustomFooter totalRecords={filteredData?.length || fusionCases?.length} />,
+                                    toolbar: QuickSearchToolbar,
+                                    noRowsOverlay: () => (
+                                        <Box
+                                            sx={{
+                                                display: 'flex',
+                                                justifyContent: 'center',
+                                                color: 'text.secondary',
+                                                padding: '5px'
+                                            }}
+                                        >
+                                            {searchText ? <Typography className='no-data-table'>No data available</Typography> : <Typography className='no-data-table'>No data available</Typography>}
+                                        </Box>
+                                    )
+                                }}
+                                onPaginationModelChange={setPaginationModel}
+                                rows={searchText ? filteredData : fusionCases}
+                                getRowId={row => row?.procedure_group}
+                                slotProps={{
+                                    baseButton: {
+                                        variant: 'outlined'
+                                    },
+                                    toolbar: {
+                                        value: searchText,
+                                        clearSearch: () => handleSearch(''),
+                                        onChange: event => handleSearch(event.target.value)
+                                    }
+                                }}
+
+                            />
+                        </Box>
+                    </Card>
                 </Grid>
             </Grid>
 
-        </div>
+        </div >
     )
 }
 

@@ -314,7 +314,6 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
 
 
 
-    console.log(responseData, "responseDataresponseDataresponseDataresponseDataresponseData")
 
 
     // const handlePdfExport = () => {
@@ -584,11 +583,14 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
 
 
     const handlePdfExport = () => {
+        if (!responseData || !responseData.reports || responseData.reports.length === 0) {
+            alert("No data available to export.");
+            return;
+        }
+
+        setPdfLoading(true);
+
         try {
-            if (!responseData || !responseData.reports || responseData.reports.length === 0) {
-                alert("No data available to export.");
-                return;
-            }
 
             const headerColor = '#000000';
             const textColor = '#fcb63a';
@@ -647,77 +649,86 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                 }
             ]);
 
-            const docDefinition = {
-                pageSize: 'A4',
-                pageOrientation: 'landscape',
-                pageMargins: [30, 40, 30, 30],
-                content: [
-                    { text: 'Fusion Orthopedics', style: 'header' },
-                    { text: 'Sales Commission Summary', style: 'subheader' },
-                    { text: responseData?.daterange || '', style: 'daterange' },
-                    {
-                        style: 'tableStyle',
-                        table: {
-                            headerRows: 0,
-                            widths: ['auto', 'auto', 'auto', ...(isCustomerPoEnabled ? ['auto'] : []), '*', 'auto', 'auto', 'auto', 'auto'],
-                            body: tableBody
+            setTimeout(() => {
+                const docDefinition = {
+                    pageSize: 'A4',
+                    pageOrientation: 'landscape',
+                    pageMargins: [30, 40, 30, 30],
+                    content: [
+                        { text: 'Fusion Orthopedics', style: 'header' },
+                        { text: 'Sales Commission Summary', style: 'subheader' },
+                        { text: responseData?.daterange || '', style: 'daterange' },
+                        {
+                            style: 'tableStyle',
+                            table: {
+                                headerRows: 0,
+                                widths: ['auto', 'auto', 'auto', ...(isCustomerPoEnabled ? ['auto'] : []), '*', 'auto', 'auto', 'auto', 'auto'],
+                                body: tableBody
+                            },
+                            layout: {
+                                fillColor: (rowIndex) => rowIndex === 0 ? headerColor : null,
+                                hLineColor: () => '#ccc',
+                                vLineColor: () => '#ccc',
+                                hLineWidth: () => 0.5,
+                                vLineWidth: () => 0.5,
+                                paddingLeft: () => 5,
+                                paddingRight: () => 5,
+                                paddingTop: () => 4,
+                                paddingBottom: () => 4
+                            }
+                        }
+                    ],
+                    styles: {
+                        header: {
+                            fontSize: 24,
+                            bold: true,
+                            alignment: 'center',
+                            margin: [0, 0, 0, 10]
                         },
-                        layout: {
-                            fillColor: (rowIndex) => rowIndex === 0 ? headerColor : null,
-                            hLineColor: () => '#ccc',
-                            vLineColor: () => '#ccc',
-                            hLineWidth: () => 0.5,
-                            vLineWidth: () => 0.5,
-                            paddingLeft: () => 5,
-                            paddingRight: () => 5,
-                            paddingTop: () => 4,
-                            paddingBottom: () => 4
+                        subheader: {
+                            fontSize: 18,
+                            alignment: 'center',
+                            margin: [0, 0, 0, 5]
+                        },
+                        daterange: {
+                            fontSize: 12,
+                            alignment: 'center',
+                            margin: [0, 0, 0, 15]
+                        },
+                        tableHeader: {
+                            fontSize: 10,
+                            bold: true,
+                            color: '#ffffff',
+                            fillColor: '#000000',
+                            alignment: 'center'
+                        },
+                        tableFooter: {
+                            fontSize: 12,
+                            bold: true,
+                            color: textColor
+                        },
+                        tableStyle: {
+                            margin: [0, 10, 0, 0]
                         }
                     }
-                ],
-                styles: {
-                    header: {
-                        fontSize: 24,
-                        bold: true,
-                        alignment: 'center',
-                        margin: [0, 0, 0, 10]
-                    },
-                    subheader: {
-                        fontSize: 18,
-                        alignment: 'center',
-                        margin: [0, 0, 0, 5]
-                    },
-                    daterange: {
-                        fontSize: 12,
-                        alignment: 'center',
-                        margin: [0, 0, 0, 15]
-                    },
-                    tableHeader: {
-                        fontSize: 10,
-                        bold: true,
-                        color: '#ffffff',
-                        fillColor: '#000000',
-                        alignment: 'center'
-                    },
-                    tableFooter: {
-                        fontSize: 12,
-                        bold: true,
-                        color: textColor
-                    },
-                    tableStyle: {
-                        margin: [0, 10, 0, 0]
-                    }
-                }
-            };
+                };
 
-            // for download
-            // pdfMake.createPdf(docDefinition).download('order-summary.pdf');
+                // for download
+                // pdfMake.createPdf(docDefinition).download('order-summary.pdf');
 
-            pdfMake.createPdf(docDefinition).open();
+                // pdfMake.createPdf(docDefinition).open();
 
+                pdfMake.createPdf(docDefinition).getBlob((blob) => {
+                    const blobUrl = URL.createObjectURL(blob);
+                    window.open(blobUrl, '_blank');
+                    setPdfLoading(false);
+                });
+
+            }, 0);
         } catch (error) {
             console.error("PDF Export Failed:", error);
-            alert("Failed to generate PDF. See console for details.");
+            // alert("Failed to generate PDF. See console for details.");
+            setPdfLoading(false);
         }
     };
 

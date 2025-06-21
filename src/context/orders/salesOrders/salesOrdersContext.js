@@ -79,7 +79,7 @@ const SalesOrdersProvider = ({ children }) => {
                 token
             })
 
-            setBillFacilities(response || [])
+            setBillFacilities(response?.data || [])
             return response
         } catch (error) {
             console.error('Error fetching bill facilities:', error)
@@ -349,7 +349,6 @@ const SalesOrdersProvider = ({ children }) => {
     }
 
     const fetchProductBestPrice = async (payload) => {
-        console.log(payload, "payload")
         setLoading(true)
 
         try {
@@ -567,7 +566,7 @@ const SalesOrdersProvider = ({ children }) => {
                 token,
             })
             console.log('Fetched Edit Item:', response)
-            setEditBillFacilities(response)
+            setEditBillFacilities(response?.data)
 
             return response
         } catch (error) {

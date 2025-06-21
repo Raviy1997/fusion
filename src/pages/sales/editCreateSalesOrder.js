@@ -96,7 +96,6 @@ const editCreateSalesOrder = () => {
     const productBestPrice = billFacility?.productBestPrice?.data?.best_prices || []
     const updatedCartItem = billFacility?.updatedCartItem || null
 
-    console.log(billFacility, "updatedcartItem")
 
     const [openAddFacilityModal, setopenAddFacilityModal] = useState(false)
     const [filteredProducts, setFilteredProducts] = useState([])
@@ -136,7 +135,6 @@ const editCreateSalesOrder = () => {
 
         return cartProduct;
     });
-
 
     useEffect(() => {
         if (cartProducts.length > 0) {
@@ -336,8 +334,8 @@ const editCreateSalesOrder = () => {
                                                 filterSelectedOptions={false}
                                                 sx={{ width: '100%', mb: 6 }}
                                                 getOptionLabel={(option) =>
-                                                    option?.full_name
-                                                        ? option.full_name.charAt(0).toUpperCase() + option.full_name.slice(1)
+                                                    option?.name
+                                                        ? option.name.charAt(0).toUpperCase() + option.name.slice(1)
                                                         : ''
                                                 }
                                                 value={value}

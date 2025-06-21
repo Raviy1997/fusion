@@ -1,5 +1,5 @@
 // ** React Imports
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 // ** Next Import
 import { useRouter } from 'next/router'
@@ -100,6 +100,7 @@ const AclGuard = props => {
   const auth = useAuth()
   const router = useRouter()
 
+  const [redirecting, setRedirecting] = useState(false)
   // ** Vars
   let ability
   useEffect(() => {
@@ -152,9 +153,17 @@ const AclGuard = props => {
     const isRestrictedPage = restrictedPaths.some(path => currentPath.startsWith(path))
     const hasAccess = isSettingsRoute ? canAccessSettings : allowedPathsNormalized.some(path => currentPath.startsWith(path))
 
-
+    console.log(hasAccess, "hasAccess")
 
     if ((isRestrictedPage && !hasAccess) || restrictSettings) {
+
+      if (!redirecting) {
+        setRedirecting(true)
+
+        setTimeout(() => {
+          router.replace('/')
+        }, 2000)
+      }
       return (
         <BlankLayout>
           <NotAuthorized />

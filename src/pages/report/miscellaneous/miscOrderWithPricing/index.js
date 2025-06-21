@@ -32,7 +32,6 @@ const SalesOrderWithPricingContent = () => {
     const border = {
         border: '1px solid #000',
         padding: '10px 10px',
-        minWidth: 140
     };
 
 
@@ -56,16 +55,26 @@ const SalesOrderWithPricingContent = () => {
     };
 
     const heading = {
-        fontWeight: 600,
-        fontSize: 22,
+        fontWeight: 700,
+        fontSize: 24,
         textAlign: 'center',
-        color: '#000'
+        color: '#000', marginBottom: '5px'
     };
 
+    const width6 = {
+        width: '60%', display: 'inline-block',
+    };
 
+    const borderRight = {
+        borderRight: '1px solid'
+    };
+
+    const width4 = {
+        width: '40%', display: 'inline-block',
+    };
 
     const tableContent = {
-        width: '90%', borderCollapse: 'collapse', margin: ' 30px auto 30px', border: '1px solid #000', color: '#000'
+        width: '95%', borderCollapse: 'collapse', margin: '30px auto 0px', border: '1px solid #000', color: '#000'
     };
 
     const address = {
@@ -76,8 +85,9 @@ const SalesOrderWithPricingContent = () => {
         color: '#000'
     }
     const tableHeader = {
-        width: '85%',
-        margin: ' 30px auto 30px', paddingBottom: 4
+        width: '95%',
+        margin: '10px auto 30px',
+        paddingBottom: 4
 
     }
 
@@ -113,11 +123,13 @@ const SalesOrderWithPricingContent = () => {
         margin: 'auto',
         borderRadius: '8px'
     };
-
+    const tableInner = {
+        width: '100%',
+    };
     const Icons = { color: 'inherit', marginLeft: '20px' }
 
     const socialIcons = {
-        width: '95%', borderCollapse: 'collapse', textAlign: 'right'
+        width: '95%', borderCollapse: 'collapse', textAlign: 'right', margin: 'auto'
     };
 
     const [orderPreview, setOrderPreview] = useState(null)
@@ -129,8 +141,6 @@ const SalesOrderWithPricingContent = () => {
         subject: '',
         messageBody: '',
     });
-
-    console.log(orderPreview, "orderPreview")
 
     useEffect(() => {
         const jsonData = JSON.parse(localStorage.getItem('orderWithPriceData'))
@@ -255,7 +265,7 @@ const SalesOrderWithPricingContent = () => {
                             </tr>
                         </tbody>
                     </table>
-                    <table>
+                    <table style={tableInner}>
                         <tbody>
                             <tr>
                                 <td>
@@ -291,67 +301,75 @@ const SalesOrderWithPricingContent = () => {
                                     <table style={tableContent} className="tableContent">
                                         <tbody>
                                             <tr>
-                                                <td style={alignTop} colSpan="3" className='alignTop'><p style={p}><span>Patient Number and Initials : </span> {orderPreviewSoData?.cf_PatientInitials_PatientNumber}</p> </td>
+                                                <td style={alignTop} colSpan="3" className='alignTop'><p style={p}><strong>Patient Number and Initials : </strong> <br /> {orderPreviewSoData?.cf_PatientInitials_PatientNumber}</p> </td>
                                                 <td style={padding0} colSpan="3">
-                                                    <p style={borderBottom}><span>PO Number : </span>{orderPreviewSoData && orderPreviewSoData?.po_num}</p>
-                                                    <p style={borderBottom}><span>Doctor : </span>{orderPreviewSoData && orderPreviewSoData?.cf_PhysicianName}</p>
-                                                    <p style={borderBottom0}><span>Surgery Date : </span>{orderPreviewSoData && orderPreviewSoData?.date}</p>
+                                                    <p style={borderBottom}><strong>PO Number : </strong>{orderPreviewSoData && orderPreviewSoData?.po_num}</p>
+                                                    <p style={borderBottom}><strong>Doctor : </strong>{orderPreviewSoData && orderPreviewSoData?.cf_PhysicianName}</p>
+                                                    <p style={{ ...borderBottom, ...width6, ...borderRight }}><strong>Surgery Date : </strong>{orderPreviewSoData && orderPreviewSoData?.date}</p>
+                                                    <p style={{ ...borderBottom, ...width4 }}><strong>Tray SN : </strong>{orderPreviewSoData?.cf_TrayNumber}</p>
+                                                    <p style={borderBottom0}><strong>Distributor : </strong>{orderPreviewSoData && orderPreviewSoData?.locationGroupName}</p>
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td style={border} colSpan="3"><p style={p}><span>Distributor : </span>{orderPreviewSoData && orderPreviewSoData?.locationGroupName}</p> </td>
-                                                <td style={border} colSpan="3"><p style={p}><span>Tray SN : </span>{orderPreviewSoData && orderPreviewSoData?.cf_TrayNumber}</p> </td>
+                                                <td style={border} colSpan="3"><p style={p}><strong>Surgery Facility Address: </strong><br />{orderPreviewSoData?.shipToName}<br />
+                                                    {orderPreviewSoData?.shipToAddress}<br />
+                                                    {orderPreviewSoData?.shipToCity}{orderPreviewSoData?.shipToState}{orderPreviewSoData?.shipToZip}<br />
+                                                    {orderPreviewSoData?.shipToCountry}</p>
+                                                </td>
+                                                <td style={padding0} colSpan="3">
+                                                    <p style={borderBottom}><strong>Representative : </strong>{orderPreviewSoData?.salesman_fullName}</p>
+                                                    <p style={borderBottom}><strong>Phone : </strong> {orderPreview?.sales_people?.phone}</p>
+                                                    <p style={borderBottom0}><strong>Email  : </strong>  {orderPreview?.sales_people?.email}</p>
+                                                </td>
                                             </tr>
                                             <tr>
-                                                <td style={border} colSpan="3"><p style={p}><span>Rep. Name : </span> {orderPreviewSoData && orderPreviewSoData?.salesman_fullName}</p> </td>
-                                                <td style={border} colSpan="3"><p style={p}><span>Facility Name : </span>{orderPreviewSoData && orderPreviewSoData?.customer_name}</p> </td>
+                                                <td style={border} colSpan="3"><p style={p}><strong>Facility Bill To Address : </strong><br />{orderPreviewSoData?.billToName}<br />
+                                                    {orderPreviewSoData?.billToAddress}<br />
+                                                    {orderPreviewSoData?.billToCity}{orderPreviewSoData?.billToState}{orderPreviewSoData?.billToZip}<br />
+                                                    {orderPreviewSoData?.billToCountry}</p>
+                                                </td>
+                                                <td style={border} colSpan="3"><p style={p}><strong>External Note : </strong>{orderPreviewSoData?.note}</p> </td>
                                             </tr>
                                             <tr>
-                                                <td style={border} colSpan="3" ><p style={p}><span>Rep. Phone : </span> {orderPreview?.sales_people?.phone}</p> </td>
-                                                <td style={border} colSpan="3"><p style={p}><span>Facility Phone : </span>{orderPreviewSoData && orderPreviewSoData?.customer_contact}</p> </td>
-                                            </tr>
-                                            <tr>
-                                                <td style={border} colSpan="3"><p style={p}><span>Rep. Email  : </span>  {orderPreview?.sales_people?.email}</p> </td>
-                                                <td style={border} colSpan="3"><p style={p}><span>Facility Email : </span>{orderPreviewSoData && orderPreviewSoData?.customer_email}</p> </td>
-
-                                            </tr>
-                                            <tr>
-                                                <td style={alignTop} colSpan="3" className='alignTop'><p style={p}><span>External Note  : </span>  {orderPreviewSoData && orderPreviewSoData?.cf_ExternalNote}</p> </td>
-                                                <td style={border} colSpan="3"><p style={p}><span>Facility Bill To Address : </span><br />
-                                                    {orderPreviewSoData && orderPreviewSoData?.billToName}<br />
-                                                    {orderPreviewSoData && orderPreviewSoData?.billToAddress}<br />
-                                                    {orderPreviewSoData && orderPreviewSoData?.billToCity}, {orderPreviewSoData && orderPreviewSoData?.billToState} {orderPreviewSoData && orderPreviewSoData?.billToZip} < br />
-                                                    {orderPreviewSoData && orderPreviewSoData?.billToCountry}
-                                                </p> </td>
-                                            </tr>
-                                            <tr>
-                                                <th style={border}><p style={p}><b>Part Number</b></p></th>
-                                                <th style={border}><p style={p}><b>GTIN Number</b></p></th>
-                                                <th style={border}><p style={p}><b>Product <br />Description</b></p></th>
-                                                <th style={border}><p style={p}><b>Price</b></p></th>
-                                                <th style={border}><p style={p}><b>QTY</b></p></th>
-                                                <th style={border}><p style={p}><b>Extension</b></p></th>
+                                                <th style={border}>Part Number</th>
+                                                <th style={border}>GTIN Number</th>
+                                                <th style={border}>Product Description</th>
+                                                {orderPreview?.so_type === 'with-price' &&
+                                                    <th style={border}>Price</th>
+                                                }
+                                                <th style={border}>QTY</th>
+                                                {orderPreview?.so_type === 'with-price' &&
+                                                    <th style={border}>Extension</th>
+                                                }
                                             </tr>
                                             {orderPreview?.products?.map((item, index) => (
                                                 <tr key={index}>
-                                                    <td style={border}><p>{item?.productNumber}</p></td>
-                                                    <td style={border}><p>{item?.upc}</p></td>
-                                                    <td style={border}><p>{item?.productDescription}</p></td>
-                                                    <td style={border}><p>${parseFloat(item?.productPrice).toFixed(2)}</p></td>
-                                                    <td style={border}><p>{item?.productQuantity}</p></td>
-                                                    <td style={border}><p>${parseFloat(item?.total_price).toFixed(2)}</p></td>
+                                                    <td style={border}><p style={centerP}>{item?.productNumber}</p></td>
+                                                    <td style={border}><p style={centerP}>{item?.upc}</p></td>
+                                                    <td style={border}><p style={centerP}>{item?.productDescription}</p></td>
+                                                    {orderPreview?.so_type === 'with-price' &&
+                                                        <td style={border}><p style={centerP}>${parseFloat(item?.productPrice).toFixed(2)}</p></td>
+                                                    }
+                                                    <td style={border}><p style={centerP}>{item?.productQuantity}</p></td>
+                                                    {orderPreview?.so_type === 'with-price' &&
+                                                        <td style={border}><p style={centerP}>{parseFloat(item?.total_price).toFixed(2)}</p></td>
+                                                    }
                                                 </tr>
                                             ))}
-                                            <tr>
-                                                <td style={border} colSpan="4"><p style={p}>Standard Day Air or Applicable Fees for 2nd day and Overnight may apply.</p></td>
-                                                <td style={border} ><p style={p}>Shipping /Handling</p></td>
-                                                <td style={border} ><p style={p}>${orderPreview?.fees}</p></td>
-                                            </tr>
-                                            <tr>
-                                                <td style={border} colSpan="4"></td>
-                                                <td style={border} ><p style={p}>Total</p></td>
-                                                <td style={border} ><p style={p}>${parseFloat(orderPreview?.subTotal).toFixed(2)}</p></td>
-                                            </tr>
+                                            {orderPreview?.so_type === 'with-price' &&
+                                                <>
+                                                    <tr>
+                                                        <td style={border} colSpan="4"><p style={p}>Standard Day Air or Applicable Fees for 2nd day and Overnight may apply.</p></td>
+                                                        <td style={border} ><p style={p}>Shipping /Handling</p></td>
+                                                        <td style={border} ><p style={{ ...p, ...centerP }}>${orderPreview?.fees}</p></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td style={border} colSpan="4"></td>
+                                                        <td style={border} ><p style={{ ...p, ...centerP }}>Total</p></td>
+                                                        <td style={border} ><p style={{ ...p, ...centerP }}>${parseFloat(orderPreview?.subTotal).toFixed(2)}</p></td>
+                                                    </tr>
+                                                </>
+                                            }
                                             <tr>
                                                 <td style={border} colSpan="3">
                                                     <p style={p} className='signature'>Customer Signature : </p>

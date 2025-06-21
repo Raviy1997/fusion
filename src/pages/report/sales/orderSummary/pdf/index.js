@@ -23,8 +23,6 @@ const OrderSummaryPdfContent = ({ responseData, isFirstPage }) => {
 
     };
 
-    console.log(responseData, "responseData")
-
     const verticalAlign = {
         verticalAlign: 'baseline'
 

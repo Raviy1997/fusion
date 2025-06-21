@@ -13,6 +13,7 @@ import { styled } from '@mui/material/styles'
 import { featuredProducts } from 'src/hooks/settings/featuredProducts'
 import { useCart } from 'src/context/CartContext'
 import { useBillFacility } from 'src/hooks/orders/salesOrders/salesOrder'
+import toast from 'react-hot-toast'
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
@@ -30,7 +31,7 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     }
 }))
 
-const AddItemModal = ({ open, handleClose, productDetails, onItemAdded }) => {
+const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograftProducts, isPriceLocked, myRole }) => {
     const product = featuredProducts()
     const billFacility = useBillFacility()
     const { handleAddToCartWithTracking, updateCartCounts } = useCart();
@@ -39,6 +40,10 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded }) => {
     const [price, setPrice] = useState('0.00')
     const [quantity, setQuantity] = useState(1)
     const [lot, setLot] = useState('')
+    const [isOverrideRequested, setIsOverrideRequested] = useState(false);
+
+
+
 
     const handleIncrement = () => setQuantity(prev => prev + 1)
 
@@ -81,13 +86,12 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded }) => {
         };
 
 
-        const canProceed = handleAddToCartWithTracking(updatedData);
+        // const canProceed = handleAddToCartWithTracking(updatedData);
 
-        if (!canProceed) {
-            return;
-        }
+        // if (!canProceed) {
+        //     return;
+        // }
 
-        console.log('Sending to cart:', updatedData);
         const res = await product.addToCartProduct(updatedData)
         if (res.messageCode === 200) {
             handleClose()
@@ -103,10 +107,59 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded }) => {
         }
     };
 
+    const isAllograft = Array.isArray(allograftProducts) &&
+        allograftProducts.includes(productDetails?.product?.num);
+
+    const isAvailable = Number(productDetails?.total?.avl_for_sale) > 0;
+
+    const isAddDisabled = isAllograft && !isAvailable;
+
+    // const handleRequestPriceOverride = () => {
+    //     setIsOverrideRequested(prev => !prev);
+    // };
+
+
+    const handleRequestPriceOverride = () => {
+        setIsOverrideRequested(prev => {
+            const isNowUnlocked = !prev;
+
+            toast.custom((t) => (
+                <Box
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        backgroundColor: '#00CFE8',
+                        color: '#fff',
+                        px: 3,
+                        py: 1.5,
+                        borderRadius: 1,
+                        boxShadow: 3,
+                        minWidth: 250,
+                        justifyContent: 'space-between'
+                    }}
+                >
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                        <Icon icon="mdi:information-outline" width={24} height={24} />
+                        <Typography sx={{
+                            fontWeight: 500,
+                            color: '#fff',
+                        }}>
+                            {isNowUnlocked ? 'Price Field Unlocked' : 'Price Field Locked'}
+                        </Typography>
+                    </Box>
+                    <IconButton size="small" onClick={() => toast.dismiss(t.id)} sx={{ color: '#fff' }}>
+                    </IconButton>
+                </Box>
+            ), { duration: 3000 });
+
+            return isNowUnlocked;
+        });
+    };
+
+
 
     return (
         <div>
-
             <Dialog
                 className="lg-modal-popup"
                 open={open}
@@ -124,13 +177,11 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded }) => {
                 </DialogTitle>
 
                 <DialogContent className='p-30' sx={{ width: '95%', my: '20px', mx: 'auto' }}>
-
                     <Grid container spacing={5} className="productInfoSec" sx={{ flexWrap: 'wrap' }}>
                         <Grid item className='productInfo'>
                             <Typography variant='h4' sx={{ color: '#fdb615', mb: 2 }}>{productDetails?.product?.description}  </Typography>
                             <Typography variant='h6' sx={{ opacity: 0.4, mb: 2 }}>{productDetails?.product?.num}</Typography>
                             <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: '#fdb615', mb: 2 }}>${Number(productDetails?.product?.best_price).toFixed(2)}</Typography>
-
                             <Box className="product-image" sx={{ width: '80%', display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around', gap: 4, pt: 5, pb: 5 }}>
                                 <img src={
                                     productDetails?.product?.image
@@ -138,35 +189,20 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded }) => {
                                         : '/images/products/image-placeholder-icon.png'
                                 } alt="Product" width="100%" />
                             </Box>
-
                         </Grid>
                         <Grid item className='productInfo'>
-
                             <Typography variant='h4' sx={{ mb: 2 }}>UPC:{productDetails?.product?.upc}</Typography>
                             <Typography variant='h6' sx={{ mb: 7, color: '#28C76F' }}>  Availability: {Object.keys(productDetails?.total || {}).length > 0 ? productDetails.total.avl_for_sale : 0}
                             </Typography>
-
-                            <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
+                            {/* <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                                 Unit Price
+                                {(myRole == 'Admin' || myRole == 'Price Specialist') &&
+                                    <Typography component="span" sx={{ cursor: 'pointer' }} onClick={handleRequestPriceOverride}>
+                                        <Icon icon="mdi:cash" fontSize={20} />Request Pricing Override
+                                    </Typography>
+                                }
                             </Typography>
                             <Box className="unitPrice" sx={{ mb: 5 }}>
-                                {/* <Icon icon='mdi:currency-usd' fontSize={20} /> */}
-                                {/* <CustomTextField
-                                    fullWidth
-                                    value={price}
-                                    onChange={(e) => {
-                                        const val = e.target.value
-
-                                        if (val === '' || /^[0-9]*\.?[0-9]*$/.test(val)) {
-                                            setPrice(val)
-                                        }
-                                    }}
-                                    inputProps={{
-                                        inputMode: 'decimal',
-                                        step: '0.01',
-                                        min: '0'
-                                    }}
-                                /> */}
                                 <CustomTextField
                                     fullWidth
                                     value={price}
@@ -177,20 +213,89 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded }) => {
                                         }
                                     }}
                                     InputProps={{
-                                        startAdornment: (
-                                            <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
-                                                <Icon icon='mdi:currency-usd' fontSize={20} color="#673ab7" />
-                                            </InputAdornment>
-                                        ),
-                                        inputMode: 'decimal'
-                                    }}
-                                    inputProps={{
+                                        ...{
+                                            startAdornment: (
+                                                <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
+                                                    <Icon icon='mdi:currency-usd' fontSize={20} color="#673ab7" />
+                                                </InputAdornment>
+                                            ),
+                                            inputMode: 'decimal'
+                                        },
+                                        readOnly: isPriceLocked === 1 && !isOverrideRequested,
                                         step: '0.01',
                                         min: '0',
                                     }}
                                 />
+                            </Box> */}
 
+                            <Typography
+                                variant="body2"
+                                sx={{
+                                    fontSize: '22px',
+                                    mb: 2,
+                                    mt: 3,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between'
+                                }}
+                            >
+                                Unit Price
+
+                                {/* {isPriceLocked === 1 &&
+                                    !(myRole === 'Admin' || myRole === 'Price Specialist') && (
+                                        <Typography
+                                            component="span"
+                                            sx={{ cursor: 'pointer' }}
+                                            onClick={handleRequestPriceOverride}
+                                        >
+                                            <Icon icon="mdi:cash" fontSize={20} /> Request Pricing Override
+                                        </Typography>
+                                    )} */}
+                                {isPriceLocked === 1 &&
+                                    !(myRole === 'Admin' || myRole === 'Price Specialist') && (
+                                        <Typography
+                                            variant="body2"
+                                            sx={{ cursor: 'pointer', display: 'flex', gap: 3 }}
+                                            onClick={handleRequestPriceOverride}
+                                        >
+                                            <Icon icon="mdi:cash" fontSize={20} /> Request Pricing Override
+                                        </Typography>
+                                    )}
+
+                            </Typography>
+
+                            <Box className="unitPrice" sx={{ mb: 5 }}>
+                                <CustomTextField
+                                    id="unit-price"
+                                    fullWidth
+                                    value={price}
+                                    onChange={(e) => {
+                                        const val = e.target.value;
+                                        if (!isNaN(Number(val))) {
+                                            setPrice(val);
+                                        }
+                                    }}
+                                    InputProps={{
+                                        startAdornment: (
+                                            <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
+                                                <Icon icon="mdi:currency-usd" fontSize={20} color="#673ab7" />
+                                            </InputAdornment>
+                                        ),
+                                        inputMode: 'decimal',
+                                        readOnly: (() => {
+                                            if (isPriceLocked === 1) {
+                                                if (myRole === 'Admin' || myRole === 'Price Specialist') return false;
+                                                return !isOverrideRequested;
+                                            } else {
+                                                return false;
+                                            }
+                                        })(),
+                                        step: '0.01',
+                                        min: '0',
+                                    }}
+                                />
                             </Box>
+
 
                             <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
                                 Quantity
@@ -200,26 +305,24 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded }) => {
                                     className="increment-sign"
                                     size="small"
                                     onClick={handleDecrement}
-                                    disabled={quantity === 1}
-                                    sx={{ color: quantity === 1 ? 'grey.400' : 'error.main' }}
+                                    disabled={quantity === 1 || isAddDisabled}
+                                    sx={{ color: quantity === 1 || isAddDisabled ? 'grey.400' : 'error.main' }}
                                 >
                                     <Icon icon="mdi:minus-thick" />
                                 </IconButton>
-
                                 <Typography className="inc-dec-valu" variant="body1" sx={{ mx: 1 }}>
                                     {quantity}
                                 </Typography>
-
                                 <IconButton
                                     className="decrement-sign"
                                     size="small"
                                     onClick={handleIncrement}
                                     color="primary"
+                                    disabled={isAddDisabled}
                                 >
                                     <Icon icon="mdi:plus-thick" />
                                 </IconButton>
                             </Box>
-
                             <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
                                 Lot #
                             </Typography>
@@ -239,21 +342,24 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded }) => {
                                         min: '0',
                                         style: { paddingLeft: '20px' }
                                     }}
+                                    disabled={isAddDisabled}
                                 />
                             </Box>
+                            {isAddDisabled && (
+                                <Typography sx={{ mt: 2 }}>
+                                    This item's availability is 0 for your distributorship, so it cannot be added to your Sales Order.
+                                </Typography>
+                            )}
                             <Box>
                                 <></>
                             </Box>
                         </Grid>
                     </Grid>
-
                 </DialogContent>
                 <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }} >
-                    <Button variant='contained' color='warning' type='submit' onClick={handleAdd}> Add </Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={handleAdd} disabled={isAddDisabled}> Add </Button>
                 </DialogActions >
             </Dialog >
-
-
         </div >
     )
 }

@@ -151,6 +151,7 @@ export default {
     getOverrideRequestDetails: '/override-requests/order-info/',
     approvedOverrideRequest: '/override-requests/approve-pending-order/',
     deniedOverrideRequest: '/override-requests/denied-pending-order/',
+    getLapiLockProductDetails: '/lapilock-products-details/',
 
 
 

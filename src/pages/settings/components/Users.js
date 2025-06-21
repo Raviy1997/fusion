@@ -885,7 +885,14 @@ const Users = () => {
                 secondary_area: rowData?.secondary_distribution_service_area || '',
                 legal_name: rowData?.distributor || '',
                 job_title: rowData?.jobTitle || '',
-                facilityVisibility: facilities?.filter(facility => facility.id === rowData?.facility_class_id) || [],
+                // facilityVisibility: facilities?.filter(facility => parseInt(facility.id) === parseInt(rowData?.facility_class_id)) || [],
+                facilityVisibility: facilities?.filter(facility => {
+                    const selectedIds = Array.isArray(rowData?.facility_class_id)
+                        ? rowData.facility_class_id.map(id => parseInt(id))
+                        : [parseInt(rowData?.facility_class_id)];
+
+                    return selectedIds.includes(parseInt(facility.id));
+                }) || [],
                 additionalDoctorVisibility: doctors?.filter(doctor => doctor.id === parseInt(rowData?.custom_doctor)) || [],
                 facilityName: rowData?.facility_locations.facility_name || '',
                 facilityPhone: rowData?.facility_locations.facility_phone || '',
@@ -1177,7 +1184,7 @@ const Users = () => {
             regionID: updatedRegion.regionID ?? data.regionID,
             regionName: updatedRegion.regionName ?? data.regionName,
             dist_or_salesrep: updatedRole,
-            facility_class_id: data.facilityVisibility[0]?.id,
+            facility_class_id: data.facilityVisibility,
             custom_doctor: data.additionalDoctorVisibility[0]?.id,
             facility_name: data.facilityName || "",
             facility_phone: data.facilityPhone || "",

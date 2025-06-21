@@ -677,12 +677,25 @@ body .MuiFormLabel-root {
 }
 
 body .MuiFormLabel-root.Mui-focused {
-  color: inherit;
+  color: inherit; 
 }
 body .MuiDataGrid-columnHeaderTitle {
-  font-weight: 700;
-  font-size: 12px;
-  text-transform: uppercase;
+    font-weight: 700;
+    font-size: 12px;
+    text-transform: uppercase;
+    line-height: 1.2;
+}
+.doctor_table_data  span.MuiLinearProgress-root {margin-bottom: 10px;}
+
+body .doctor_table_data .MuiDataGrid-row {
+    border-bottom: 1px solid #f6f6f7;
+    -webkit-transition: all 0.25s ease;
+    transition: all 0.25s ease;}
+
+body .doctor_table_data .MuiDataGrid-row:hover {
+    -webkit-transform: translateY(-4px);
+    -ms-transform: translateY(-4px);
+    transform: translateY(-4px);
 }
 .MuiMenuItem-root a {
   text-decoration: none;
@@ -837,7 +850,7 @@ body .select-location {
 }
 .product-info .product-image,
 .product-info .product-content,
-.product-info .action.MuiBox {
+.product-info .action {
   width: 33.33%;
 }
 
@@ -869,9 +882,13 @@ body .select-location {
 .MuiDialogContent-root .productInfo {
   width: 50%;
 }
-.MuiDialogContent-root .product-image {
-  min-height: 170px;
+.surgery-list .MuiButtonBase-root.MuiRadio-root {
+    padding: 5px;
 }
+body .surgery-list .MuiFormControlLabel-label {
+    line-height: 1.5;
+}
+
 .productInfo .incremen-decrement-block {
   margin: 0;
   left: 15px;
@@ -1195,7 +1212,9 @@ body #__next .general-tabel-header .MuiSelect-select {
 .MuiDialog-container .MuiTabPanel-root {
   padding: 10px;
 }
-
+body .surgery-list span.MuiButtonBase-root.MuiRadio-root.Mui-checked svg path {
+    fill: #FDB615;
+}
 /*********************************************************my-teams***************************************************/
 
 /*********************************************************product-page***************************************************/
@@ -1342,6 +1361,12 @@ body .inc-dec-valu {
   align-items: center;
   justify-content: center;
   font-size: 18px;
+}
+.required-title svg.iconify {
+    color: #FDB615;
+}
+body .required-title {
+    line-height: 1;
 }
 
 /*********************************************************reports-page***************************************************/
@@ -1851,10 +1876,21 @@ body .rs-input-group:not(.rs-input-group-disabled):hover {
   border-radius: 6px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
   opacity: 0.5;
-  margin-bottom: 8px;
+  margin-bottom: 0px;
 }
 .doctorDetails .userInfo img {
-  border-radius: 100%;
+  border-radius: 100%;background-color: transparent;
+    box-shadow: 0 0 0;
+}
+.doctorDetails .rounded-img {
+    padding: 10px;
+    text-align: center;
+    border: solid 2px #eee;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    display: flex ;   justify-content: center;
+    align-items: center;
 }
 
 .doctorsList {
@@ -1912,9 +1948,18 @@ body .rs-picker-daterange-header {
   padding: 0;
 }
 .myDoctorpage .MuiButtonBase-root.MuiTab-root {
-  width: 50%;
+  width: 49%;
   min-height: auto;
+    background: #e7e7e7;
+    border-radius: 5px;
+    padding: 10px;
+    overflow: hidden;
 }
+.myDoctorpage .MuiTabs-flexContainer {
+    gap: 2%;
+}
+
+
 .myDoctorpage span.MuiTabs-indicator {
   background: transparent;
   height: 0 !important;
@@ -1969,6 +2014,40 @@ body .myDoctorpage .MuiBox-root .MuiTabs-root {
 .page-break {
   page-break-after: always;
 }
+.create-order-data .data-table .product-item-block {
+    box-shadow: rgba(0, 0, 0, 0.05) 0 4px 20px 0;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+.create-order-data .data-table .product-item-block .product-image-icon svg.iconify {
+    color: #000;
+    fill: #000;
+}
+.create-order-data .data-table .product-item-block.product-disable {
+   background: rgb(255 133 16 / 10%);
+}
+
+.create-order-data .data-table .product-item-block:hover{transform: translateY(-4px);
+    transition: all 0.3s ease;}
+.conflicting-warning-message svg.warning-icon {
+    min-width: 30px;
+    min-height: 30px;
+}
+.conflicting-warning-message {
+    max-width: 320px;
+    background: #fff;
+    padding: 15px 30px;
+    background-color: #FFFFFF;
+    box-shadow: rgba(0, 0, 0, 0.05) 0 4px 20px 0;
+    border-radius: 6px;
+    width: 90%;
+}
+
+
+header.MuiPaper-root,.MuiDrawer-root.layout-vertical-nav,.MuiDialog-root.MuiModal-root {
+    z-index: 9;
+}
+
 
 @media (min-width: 0px) and (max-width: 567px) {
   .MuiDialogContent-root .productInfo {
@@ -2198,6 +2277,9 @@ body .myDoctorpage .MuiBox-root .MuiTabs-root {
   .cusPdfBlock .MuiCard-root .tableContentSec .tableContent {
     width: 1000px !important;
   }
+.create-order-data .data-table .product-item-block .product-Item {
+    width: 600px;
+}
 }
 @media (min-width: 568px) and (max-width: 767px) {
   body .inner-content {

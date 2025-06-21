@@ -17,6 +17,8 @@ import toast from 'react-hot-toast';
 const defaultProvider = {
     loading: true,
     setLoading: () => Boolean,
+    myDoctors: [],
+    setMyDoctors: () => Boolean,
     fetchMyDoctors: () => Promise.resolve(),
     fetchFilteredMyDoctorsWithSalesTrends: () => Promise.resolve(),
     fetchFilteredDoctorDetails: () => Promise.resolve(),
@@ -135,6 +137,7 @@ const MyDoctorsProvider = ({ children }) => {
     const values = {
         loading,
         myDoctors,
+        setMyDoctors,
         fetchMyDoctors,
         fetchFilteredMyDoctorsWithSalesTrends,
         fetchFilteredDoctorDetails,

@@ -19,6 +19,7 @@ const defaultProvider = {
     productInfo: null,
     addedProducts: [],
     loading: true,
+    llProductInfo: null,
     fetchFeaturedProducts: () => { },
     saveFeaturedProducts: () => Promise.resolve(),
     fetchProducts: () => Promise.resolve(),
@@ -26,6 +27,7 @@ const defaultProvider = {
     fetchProductInformation: () => Promise.resolve(),
     addToCartProduct: () => Promise.resolve(),
     removeCartItem: () => Promise.resolve(),
+    fetchLapiLockProductDetails: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -36,6 +38,7 @@ const FeaturedProductsProvider = ({ children }) => {
     const [products, setProducts] = useState(null)
     const [productsWithPartNumbers, setProductsWithPartNumbers] = useState(null)
     const [productInfo, setProductInfo] = useState(null)
+    const [llProductInfo, setLlProductInfo] = useState(null)
     const [loading, setLoading] = useState(false)
     const [addedProducts, setAddedProducts] = useState([]);
 
@@ -213,9 +216,15 @@ const FeaturedProductsProvider = ({ children }) => {
                 data: formData.toString()
             });
 
-            setProductInfo(response);
-            setLoading(false);
-            return response;
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                setProductInfo(response);
+                setLoading(false);
+                toast.success(response.message || 'Product added to cart successfully');
+                return response;
+            } else {
+                setLoading(false);
+                toast.error(response.message || 'Failed to add product to cart');
+            }
         } catch (error) {
             console.error('Error adding product to cart:', error);
             setLoading(false);
@@ -268,6 +277,152 @@ const FeaturedProductsProvider = ({ children }) => {
 
     }
 
+    // const fetchLapiLockProductDetails = async (productNumber, customerName, itemLine) => {
+    //     setLoading(true);
+
+    //     try {
+    //         const params = new URLSearchParams({
+    //             product_number: productNumber || '',
+    //             customer_name: '-Select Facility-' || '',
+    //             item_line: itemLine || 'No'
+    //         });
+
+    //         const response = await apiRequest({
+    //             url: `${settingsConfig.getLapiLockProductDetails}?${params.toString()}`,
+    //             method: 'GET',
+    //             token
+    //         });
+
+    //         return response;
+    //     } catch (error) {
+    //         console.error('Error fetching LAPI lock product details:', error);
+    //         toast.error(error?.response?.data?.message || 'Failed to fetch product details');
+    //     } finally {
+    //         setLoading(false);
+    //     }
+    // };
+
+
+    // const fetchLapiLockProductDetails = async ({ productNumber, customerName, itemLine = 'No', products = null }) => {
+    //     setLoading(true);
+
+    //     try {
+    //         let response;
+
+    //         if (productNumber && !products) {
+    //             const params = new URLSearchParams({
+    //                 product_number: productNumber,
+    //                 customer_name: customerName || '- Select Facility -',
+    //                 item_line: itemLine || 'No'
+    //             });
+
+    //             response = await apiRequest({
+    //                 url: `${settingsConfig.getLapiLockProductDetails}?${params.toString()}`,
+    //                 method: 'GET',
+    //                 token
+    //             });
+
+    //         } else if (Array.isArray(products)) {
+    //             const formData = new URLSearchParams();
+    //             formData.append('itemLine', itemLine || 'Yes');
+    //             formData.append('customer_name', customerName || '- Select Facility -');
+    //             formData.append('products', JSON.stringify(products));
+
+    //             response = await apiRequest({
+    //                 url: settingsConfig.getLapiLockProductDetails,
+    //                 method: 'POST',
+    //                 token,
+    //                 headers: {
+    //                     'Content-Type': 'application/x-www-form-urlencoded'
+    //                 },
+    //                 data: formData.toString()
+    //             });
+    //         } else {
+    //             throw new Error('Invalid parameters passed to fetchLapiLockProductDetails.');
+    //         }
+
+    //         if (response.messageCode === 200 && response.messageType === 'success') {
+    //             setProductInfo(response);
+    //             toast.success(response.message || 'Product details fetched successfully');
+    //             setLoading(false);
+    //             return response;
+    //         } else {
+    //             setLoading(false);
+    //             toast.error(response.message || 'Failed to fetch product details');
+    //         }
+
+    //     } catch (error) {
+    //         console.error('Error fetching LAPI lock product details:', error);
+    //         toast.error(error?.response?.data?.message || 'Failed to fetch product details');
+    //     } finally {
+    //         setLoading(false);
+    //     }
+    // };
+
+
+    const fetchLapiLockProductDetails = async (...args) => {
+        setLoading(true);
+
+        try {
+            let productNumber, customerName, itemLine = 'No', products = null;
+
+            if (typeof args[0] === 'object') {
+                ({ productNumber, customerName, itemLine = 'No', products = null } = args[0]);
+            } else {
+                [productNumber, customerName, itemLine = 'No', products = null] = args;
+            }
+
+            let response;
+
+            if (productNumber && !products) {
+                const params = new URLSearchParams({
+                    product_number: productNumber,
+                    customer_name: customerName || '- Select Facility -',
+                    item_line: itemLine || 'No'
+                });
+
+                response = await apiRequest({
+                    url: `${settingsConfig.getLapiLockProductDetails}?${params.toString()}`,
+                    method: 'GET',
+                    token
+                });
+
+            } else if (Array.isArray(products)) {
+                const formData = new URLSearchParams();
+                formData.append('itemLine', itemLine || 'Yes');
+                formData.append('customer_name', customerName || '- Select Facility -');
+                formData.append('products', JSON.stringify(products));
+
+                response = await apiRequest({
+                    url: settingsConfig.getLapiLockProductDetails,
+                    method: 'POST',
+                    token,
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    data: formData.toString()
+                });
+            } else {
+                throw new Error('Invalid parameters passed to fetchLapiLockProductDetails.');
+            }
+
+            if (response.messageCode === 200 && response.message === 'success') {
+                toast.success(response.message || 'Product details fetched successfully');
+                setLlProductInfo(response?.data)
+                return response;
+            } else {
+                toast.error(response.message || 'Failed to fetch product details');
+            }
+        } catch (error) {
+            console.error('Error fetching LAPI lock product details:', error);
+            toast.error(error?.response?.data?.message || 'Failed to fetch product details');
+        } finally {
+            setLoading(false);
+        }
+    }
+
+
+
 
     const values = {
         featuredProducts,
@@ -275,6 +430,7 @@ const FeaturedProductsProvider = ({ children }) => {
         productsWithPartNumbers,
         productInfo,
         loading,
+        llProductInfo,
         fetchFeaturedProducts,
         saveFeaturedProducts,
         fetchProducts,
@@ -282,6 +438,7 @@ const FeaturedProductsProvider = ({ children }) => {
         fetchProductInformation,
         addToCartProduct,
         removeCartItem,
+        fetchLapiLockProductDetails,
         setLoading
     }
 
