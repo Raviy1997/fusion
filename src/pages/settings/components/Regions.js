@@ -336,11 +336,11 @@ const Regions = () => {
                                 <Icon icon='mdi:plus'></Icon>
                                 Add New Region
                             </Button>
-                            <Button variant='outlined' className="MuiButton-outlinedSecondary"
+                            {/* <Button variant='outlined' className="MuiButton-outlinedSecondary"
                                 onClick={handleClickExportOpen}
                             >
                                 <Icon icon='mdi:tray-arrow-down'></Icon>
-                                Export All Regions</Button>
+                                Export All Regions</Button> */}
                         </Typography>
                     </Box>
                     <Box className="cus-tabel-data">

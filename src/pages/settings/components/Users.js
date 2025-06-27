@@ -588,7 +588,7 @@ const Users = () => {
     const { setLoading } = useSpinner()
 
     useEffect(() => {
-        // usersData.fetchUsersForApproval()
+        usersData.fetchUsersForApproval()
         smsData.fetchSMSData()
         usersData.fetchApprovedUsers()
         myFacilities.fetchMyFacilities()
@@ -1340,13 +1340,13 @@ const Users = () => {
                         <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#fdb615', }}>
                             Users List
                         </Typography>
-                        <Button variant='outlined'
+                        {/* <Button variant='outlined'
                             onClick={handleClickOpenExportUser}
                         >
 
                             <Icon icon='mdi:tray-arrow-down' width={20} height={20} />
                             Export All Users
-                        </Button>
+                        </Button> */}
                     </Box>
 
                     <Box className="cus-tabel-data">

@@ -178,7 +178,7 @@ const restockRequestInventoryConfirmation = () => {
         //     setOrderData(parsedResponseData);
         // sessionStorage.removeItem('responseData');
         if (parsedRequestInventory) {
-            setResponseData(parsedRequestInventory);
+            setResponseData(parsedRequestInventory?.data);
         } else {
             route.push('/inventory/createInventoryOrder/');
         }
@@ -213,8 +213,7 @@ const restockRequestInventoryConfirmation = () => {
     const [openReportModal, setOpenReportModal] = useState(false)
     const [responseData, setResponseData] = useState(null)
     const [orderData, setOrderData] = useState(null)
-
-
+    console.log(responseData, "responseDataresponseDataresponseData")
     // const [selectedCarrier, setSelectedCarrier] = useState(null)
     const [filteredServices, setFilteredServices] = useState([])
 
@@ -390,7 +389,7 @@ const restockRequestInventoryConfirmation = () => {
         }
     }
 
-    const isDisabled = responseData?.parts.length < 0
+    const isDisabled = responseData?.parts?.length < 0
 
     return (
         <div>

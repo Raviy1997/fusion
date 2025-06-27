@@ -2048,6 +2048,15 @@ header.MuiPaper-root,.MuiDrawer-root.layout-vertical-nav,.MuiDialog-root.MuiModa
     z-index: 9;
 }
 
+.rs-picker-daterange .rs-btn-close:focus, 
+.rs-picker-daterange .rs-btn-close:hover, 
+.rs-picker-daterange .rs-btn-close:focus svg path, 
+.rs-picker-daterange .rs-btn-close:hover svg path {
+    color: #fdb615 !important;
+    stroke: #fdb615 !important;
+    font-size: 12px;
+}
+
 
 @media (min-width: 0px) and (max-width: 567px) {
   .MuiDialogContent-root .productInfo {

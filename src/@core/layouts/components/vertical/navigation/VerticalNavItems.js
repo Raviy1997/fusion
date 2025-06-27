@@ -142,7 +142,58 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
   const sourceMenu = customMenuAccess ?? menuData;
   const showAll = !customMenuAccess;
 
-  const filterActive = (items) => showAll ? items : items.filter(item => item.isActive === 1);
+  // const filterActive = (items) => showAll ? items : items.filter(item => item.isActive === 1);
+
+  // const filterActive = (menuList = []) => {
+  //   if (!Array.isArray(menuList)) return [];
+
+  //   return menuList
+  //     .filter(item => item?.isActive === 1)
+  //     .map(item => ({
+  //       ...item,
+  //       menu_items: Array.isArray(item.menu_items)
+  //         ? item.menu_items.filter(sub => sub?.isActive === 1)
+  //         : []
+  //     }));
+  // };
+
+  // const filterActive = (menuList = []) => {
+  //   if (!Array.isArray(menuList)) return [];
+
+  //   return menuList
+  //     .filter(item => {
+  //       if (item?.isActive !== 1) return false;
+
+  //       // If there are no submenus, keep it
+  //       if (!Array.isArray(item.menu_items) || item.menu_items.length === 0) return true;
+
+  //       // Filter active submenus
+  //       const activeSubItems = item.menu_items.filter(sub => sub?.isActive === 1);
+
+  //       // If at least one submenu is active, keep it
+  //       return activeSubItems.length > 0;
+  //     })
+  //     .map(item => ({
+  //       ...item,
+  //       menu_items: Array.isArray(item.menu_items)
+  //         ? item.menu_items.filter(sub => sub?.isActive === 1)
+  //         : []
+  //     }));
+  // };
+
+  const filterActive = (menu = []) =>
+    menu.filter(menuItem => {
+      if (menuItem.isActive !== 1) return false;
+
+      // If no submenus, include it directly
+      if (!Array.isArray(menuItem.menu_items) || menuItem.menu_items.length === 0) return true;
+
+      // Include if it has at least one active submenu
+      const activeSubMenus = menuItem.menu_items.filter(sub => sub.isActive === 1);
+      return activeSubMenus.length > 0;
+    });
+
+
 
   useEffect(() => {
     if (settings.navCollapsed) {
@@ -152,7 +203,9 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
 
     const currentPath = normalizePath(router.asPath);
 
-    const sourceMenuItems = (customMenuAccess ?? menuData).flatMap(section => filterActive(section.menu));
+    // const sourceMenuItems = (customMenuAccess ?? menuData).flatMap(section => filterActive(section.menu));
+    const sourceMenuItems = (customMenuAccess ?? menuData)?.flatMap(section => filterActive(section?.menu ?? [])
+    );
 
     for (let menuItem of sourceMenuItems) {
       const menuPaths = menuPath[menuItem.main_menu_name] || [];
@@ -175,39 +228,72 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
 
   return (
     <Box className="vertical-sidebar">
-      {sourceMenu
+      {/* {sourceMenu
         // .filter((item) => item.menuSection !== 'Training Portal')
         .filter(section => section.menuSection !== 'Dashboard' && section.menuSection !== 'Training Portal')
         .map((section) => {
           if (section.menu.length === 0) return null;
 
-          const hasSubMenus = filterActive(section.menu).some((menuItem) => menuItem.menu_items.length > 0);
+          const hasSubMenus = filterActive(section.menu).some((menuItem) => menuItem.menu_items.length > 0); */}
+
+      {sourceMenu
+        .filter(section => section.menuSection !== 'Dashboard' && section.menuSection !== 'Training Portal')
+        .map(section => {
+          const filteredMenus = filterActive(section.menu);
+
+          if (filteredMenus.length === 0) return null;
+
+          const hasSubMenus = filteredMenus.some(menuItem => {
+            const subMenus = menuItem.menu_items || [];
+            return subMenus.filter(sub => sub.isActive === 1).length > 0;
+          });
 
           return (
             <Fragment key={section.sectionID}>
               {/* Section Title */}
-              {hasSubMenus && (
+              {/* {hasSubMenus && ( */}
+              {/* <ListItem>
+                <Link href={section.path || "#"} passHref legacyBehavior>
+                  <Box className="navigation-title">
+                    <Typography
+                      className="menu-title-sec-icon"
+                      variant="caption"
+                      sx={{ pl: 2, pt: 2, color: "text.secondary", width: "100%" }}
+                    >
+                      <Icon icon="mdi:dots-horizontal" fontSize="1.25rem" />
+                    </Typography>
+                    <Typography
+                      className="menu-title-sec"
+                      variant="caption"
+                      sx={{ pl: 2, pt: 2, color: "text.secondary", width: "100%" }}
+                    >
+                      {section.menuSection}
+                    </Typography>
+                  </Box>
+                </Link>
+              </ListItem> */}
+              {filterActive(section.menu).length > 1 ||
+                filterActive(section.menu).some(menu => filterActive(menu.menu_items || []).length > 0) ? (
                 <ListItem>
-                  <Link href={section.path || "#"} passHref legacyBehavior>
-                    <Box className="navigation-title">
-                      <Typography
-                        className="menu-title-sec-icon"
-                        variant="caption"
-                        sx={{ pl: 2, pt: 2, color: "text.secondary", width: "100%" }}
-                      >
-                        <Icon icon="mdi:dots-horizontal" fontSize="1.25rem" />
-                      </Typography>
-                      <Typography
-                        className="menu-title-sec"
-                        variant="caption"
-                        sx={{ pl: 2, pt: 2, color: "text.secondary", width: "100%" }}
-                      >
-                        {section.menuSection}
-                      </Typography>
-                    </Box>
-                  </Link>
+                  <Box className="navigation-title">
+                    <Typography
+                      className="menu-title-sec-icon"
+                      variant="caption"
+                      sx={{ pl: 2, pt: 2, color: "text.secondary", width: "100%" }}
+                    >
+                      <Icon icon="mdi:dots-horizontal" fontSize="1.25rem" />
+                    </Typography>
+                    <Typography
+                      className="menu-title-sec"
+                      variant="caption"
+                      sx={{ pl: 2, pt: 2, color: "text.secondary", width: "100%" }}
+                    >
+                      {section.menuSection}
+                    </Typography>
+                  </Box>
                 </ListItem>
-              )}
+              ) : null}
+              {/* )} */}
 
               {/* Menu Items */}
               {/* {section.menu.filter(menuItem => menuItem.isActive === 1).map((menuItem) => { */}

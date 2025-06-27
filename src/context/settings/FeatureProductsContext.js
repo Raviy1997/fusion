@@ -407,7 +407,7 @@ const FeaturedProductsProvider = ({ children }) => {
             }
 
             if (response.messageCode === 200 && response.message === 'success') {
-                toast.success(response.message || 'Product details fetched successfully');
+                // toast.success(response.message || 'Product details fetched successfully');
                 setLlProductInfo(response?.data)
                 return response;
             } else {

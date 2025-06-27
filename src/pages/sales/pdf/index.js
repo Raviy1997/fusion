@@ -131,7 +131,7 @@ const PdfContent = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                             <table style={tableContent} className="tableContent">
                                 <tbody>
                                     <tr>
-                                        <td style={alignTop} colspan="3" className='alignTop'><p style={p}><span>Patient Number and Initials : </span> 46654</p> </td>
+                                        <td style={alignTop} colspan="3" className='alignTop'><p style={p}><span>Patient Number and Initials : </span> {orderPreviewSoData?.cf_PatientInitials_PatientNumber}</p> </td>
                                         <td style={padding0} colspan="3">
                                             <p style={borderBottom}><span>PO Number : </span>{orderPreviewSoData && orderPreviewSoData?.po_num}</p>
                                             <p style={borderBottom}><span>Doctor : </span>{orderPreviewSoData && orderPreviewSoData?.cf_PhysicianName}</p>
@@ -158,7 +158,7 @@ const PdfContent = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                     <tr>
                                         <td style={alignTop} colspan="3" className='alignTop'><p style={p}><span>External Note  : </span>  {orderPreviewSoData && orderPreviewSoData?.cf_ExternalNote}</p> </td>
                                         <td style={border} colspan="3"><p style={p}><span>Facility Bill To Address : </span><br />
-                                            {orderPreviewSoData && orderPreviewSoData?.billToName}<br />
+                                            {/* {orderPreviewSoData && orderPreviewSoData?.billToName}<br /> */}
                                             {orderPreviewSoData && orderPreviewSoData?.billToAddress}<br />
                                             {orderPreviewSoData && orderPreviewSoData?.billToCity}, {orderPreviewSoData && orderPreviewSoData?.billToState} {orderPreviewSoData && orderPreviewSoData?.billToZip} < br />
                                             {orderPreviewSoData && orderPreviewSoData?.billToCountry}
@@ -174,29 +174,29 @@ const PdfContent = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                     </tr>
                                     {orderPreview?.products?.map((item, index) => (
                                         <tr key={index}>
-                                            <td style={border}><p>{item?.productNumber}</p></td>
+                                            <td style={border}><p>{item?.part_number}</p></td>
                                             <td style={border}><p>{item?.upc}</p></td>
-                                            <td style={border}><p>{item?.productDescription}</p></td>
-                                            <td style={border}><p>${parseFloat(item?.productPrice).toFixed(2)}</p></td>
-                                            <td style={border}><p>{item?.productQuantity}</p></td>
-                                            <td style={border}><p>${parseFloat(item?.total_price).toFixed(2)}</p></td>
+                                            <td style={border}><p>{item?.part_description}</p></td>
+                                            <td style={border}><p>{item?.unit_price}</p></td>
+                                            <td style={border}><p>{item?.qty}</p></td>
+                                            <td style={border}><p>{item?.total_price}</p></td>
                                         </tr>
                                     ))}
                                     <tr>
                                         <td style={border} colspan="4"><p style={p}>Standard Day Air or Applicable Fees for 2nd day and Overnight may apply.</p></td>
                                         <td style={border} ><p style={p}>Shipping /Handling</p></td>
-                                        <td style={border} ><p style={p}>${orderPreview?.fees}</p></td>
+                                        <td style={border} ><p style={p}>{orderPreview?.fees}</p></td>
                                     </tr>
                                     <tr>
                                         <td style={border} colspan="4"></td>
                                         <td style={border} ><p style={p}>Total</p></td>
-                                        <td style={border} ><p style={p}>${parseFloat(orderPreview?.subTotal).toFixed(2)}</p></td>
+                                        <td style={border} ><p style={p}>{orderPreview?.total}</p></td>
                                     </tr>
                                     <tr>
                                         <td style={border} colspan="3">
                                             <p style={p} className='signature'>Customer Signature : </p>
                                             <p style={signature}><img src={orderPreviewSoData && orderPreviewSoData?.signature} /></p>
-                                            {orderPreview && <p style={p}> Signed on {format(new Date(orderPreviewSoData && orderPreviewSoData?.signature_time), 'MM/dd/yyyy')}</p>}
+                                            {orderPreview && <p style={p}> Signed on {orderPreviewSoData?.signature_time ? format(new Date(orderPreviewSoData.signature_time), 'yyyy-MM-dd') : ''}</p>}
                                         </td>
                                         <td style={border} colspan="3"><p style={centerP}>SEND PO: ORDERS@FUSIONORTHOPEDICS.COM</p></td>
                                     </tr>

@@ -127,7 +127,14 @@ const AclGuard = props => {
 
   if (ability && auth.user && ability.can(aclAbilities.action, aclAbilities.subject)) {
 
-    const allowedPaths = getAllowedPaths(auth.user?.custom_menu_accessibility || [])
+    const rawMenuAccess =
+      auth.user?.custom_menu_accessibility && auth.user.custom_menu_accessibility.length > 0
+        ? auth.user.custom_menu_accessibility
+        : auth.user?.roleMenu || []
+
+
+    const allowedPaths = getAllowedPaths(rawMenuAccess)
+    // const allowedPaths = getAllowedPaths(auth.user?.custom_menu_accessibility || [])
     const restrictedPaths = Object.values(menuPath).flat().map(item => item.path.replace(/\/$/, ''))
     const allowedPathsNormalized = allowedPaths.map(p => p.replace(/\/$/, ''))
     const currentPath = router.pathname
@@ -152,8 +159,6 @@ const AclGuard = props => {
 
     const isRestrictedPage = restrictedPaths.some(path => currentPath.startsWith(path))
     const hasAccess = isSettingsRoute ? canAccessSettings : allowedPathsNormalized.some(path => currentPath.startsWith(path))
-
-    console.log(hasAccess, "hasAccess")
 
     if ((isRestrictedPage && !hasAccess) || restrictSettings) {
 

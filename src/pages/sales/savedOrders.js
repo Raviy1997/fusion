@@ -51,7 +51,8 @@ const savedOrders = () => {
     )
     const fusionAddress = billFacility?.salesWithoutPo?.data?.fusion_address || []
     const orderPreview = billFacility.orderPreview?.data || null
-    const orderPreviewSoData = orderPreview?.so ? JSON.parse(orderPreview.so) : null;
+
+    const orderPreviewSoData = orderPreview?.so;
     const orderPreviewSoFieldsData =
         orderPreviewSoData && Array.isArray(orderPreviewSoData) && orderPreviewSoData.length > 0
             ? orderPreviewSoData[0].fields
@@ -86,6 +87,8 @@ const savedOrders = () => {
         setAnchorEl(event.currentTarget)
         setSelectedRow(row)
         setSelectedSoNumber(row.so_num)
+        setSelectedEncryptedOrderId(row.encrypted_order_id)
+        setSelectedOrderId(row.order_id)
     }
 
     const handleMenuClose = () => {
@@ -103,11 +106,11 @@ const savedOrders = () => {
             headerName: 'Facility',
             renderCell: params => {
                 const { row } = params
-
                 return (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                         {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                            {console.log(row.is_this_metalogix_SO, "row")}
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
                                 {row.facility}
                                 <Icon className="edit-pencil" icon='mdi:pencil-outline' onClick={() => handleOpenEditModal(row.encrypted_so_num)}
@@ -289,6 +292,8 @@ const savedOrders = () => {
     const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
     const [selectedSoNumber, setSelectedSoNumber] = useState(null)
+    const [selectedOrderId, setSelectedOrderId] = useState(null)
+    const [selectedEncryptedOrderId, setSelectedEncryptedOrderId] = useState(null)
     const [selectedEncryptedSoNumber, setSelectedEncryptedSoNumber] = useState(null)
     const [selectedRow, setSelectedRow] = useState(null);
 
@@ -308,8 +313,9 @@ const savedOrders = () => {
                 ...prevData,
                 to: selectedRow?.customer_email || '',
                 cc: billFacility?.salesWithoutPo?.data?.rep_email || '',
-                so_num: selectedRow?.so_num || '',
+                so_num: selectedRow?.order_id || '',
                 is_this_mixed_metalogix_so: selectedRow?.is_this_metalogix_SO || '',
+                subject: 'Sales Order from Fusion Orthopedics'
             }));
         }
     }, [selectedRow, billFacility?.salesWithoutPo]);
@@ -426,7 +432,7 @@ const savedOrders = () => {
 
     const [openPreviewOrder, setOpenPreviewOrder] = useState(false)
     const handleClickOpenPreviewOrder = async () => {
-        const res = await billFacility.fetchOrderPreview(selectedSoNumber)
+        const res = await billFacility.fetchOrderPreview(selectedOrderId)
         if (res.messageCode === 200) {
             setAnchorEl(null)
             setOpenPreviewOrder(true)
@@ -437,6 +443,7 @@ const savedOrders = () => {
         setSelectedSoNumber(null)
         setAnchorEl(null)
         setOpenPreviewOrder(false)
+        setSelectedOrderId(null)
     }
 
     const [openEmailModal, setOpenEmailModal] = useState(false)
@@ -482,7 +489,7 @@ const savedOrders = () => {
     const handleCreateDuplicateOrder = async () => {
         const res = await billFacility.createDuplicateOrderPo({
             pageName: 'saved-order',
-            soNum: selectedSoNumber
+            soNum: selectedOrderId
         })
         if (res.messageCode === 200) {
             handleClickCloseDuplicateOrder()
@@ -493,7 +500,7 @@ const savedOrders = () => {
 
 
     const handleClickCreatePdf = async () => {
-        const res = await billFacility.fetchSingleProductPdf(selectedRow?.encrypted_so_num)
+        const res = await billFacility.fetchSingleProductPdf(selectedEncryptedOrderId)
         setAnchorEl(null)
         // if (res.messageCode === 200) {
 
@@ -516,7 +523,7 @@ const savedOrders = () => {
     }
 
     const handleClickCreateMetalogixPdf = async (type) => {
-        const res = await billFacility.fetchMetalogixProductsPdf(selectedRow?.encrypted_so_num, type);
+        const res = await billFacility.fetchMetalogixProductsPdf(selectedEncryptedOrderId, type);
         setAnchorEl(null)
         if (res) {
 
@@ -535,6 +542,14 @@ const savedOrders = () => {
             // }, 500);
 
             pdfCreated()
+        }
+    }
+
+    const handleClickLapilockPdf = async (type) => {
+        const res = await billFacility.fetchLapilockProductsPdf(selectedEncryptedOrderId, type);
+        setAnchorEl(null);
+        if (res) {
+            pdfCreated();
         }
     }
 
@@ -606,10 +621,10 @@ const savedOrders = () => {
                 const file = new File([pdfBlob], pdfFileName, { type: 'application/pdf' });
 
                 setPdfFile(file);
-                setFormData(prev => ({
-                    ...prev,
-                    attachedFile: file
-                }))
+                // setFormData(prev => ({
+                //     ...prev,
+                //     attachedFile: file
+                // }))
 
                 const blobUrl = pdf.output('bloburl');
                 setPdfBlobUrl(blobUrl)
@@ -737,7 +752,7 @@ const savedOrders = () => {
                             }}
 
                         />
-                        {console.log(selectedRow, "selectedRowselectedRow")}
+
                         <Menu
                             id='simple-menu'
                             anchorEl={anchorEl}
@@ -748,7 +763,8 @@ const savedOrders = () => {
                                 <ListItemIcon><Icon icon='mdi:eye-outline' fontSize={20} /></ListItemIcon>
                                 <ListItemText primary='Preview' />
                             </MenuItem>
-                            {selectedRow?.is_this_metalogix_SO === "Yes"
+
+                            {/* {selectedRow?.is_this_metalogix_SO === "Yes"
                                 ? [
                                     <MenuItem key="pdf-metalogix" onClick={() => handleClickCreateMetalogixPdf('Metalogix')}>
                                         <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
@@ -765,7 +781,40 @@ const savedOrders = () => {
                                         <ListItemText primary='Pdf' />
                                     </MenuItem>
                                 )
-                            }
+                            } */}
+                            {selectedRow?.submission_type === 'LapiLock_No' ? (
+                                <>
+                                    <MenuItem onClick={() => handleClickLapilockPdf('Condensed')}>
+                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                        <ListItemText primary='PDF - Condensed' />
+                                    </MenuItem>
+                                    <MenuItem onClick={() => handleClickLapilockPdf('Itemized')}>
+                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                        <ListItemText primary='PDF - Itemized' />
+                                    </MenuItem>
+                                </>
+                            ) : selectedRow?.is_this_mixed_metalogix_so === 'Yes' ? (
+                                <>
+                                    <MenuItem onClick={() => handleClickCreateMetalogixPdf('Metalogix')}>
+                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                        <ListItemText primary='PDF - Metalogix' />
+                                    </MenuItem>
+                                    <MenuItem onClick={() => handleClickCreateMetalogixPdf('Fusion')}>
+                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                        <ListItemText primary='PDF - Fusion' />
+                                    </MenuItem>
+                                </>
+                            ) : selectedRow?.submission_type === 'Lapilock-CodeOnly-ED' ? (
+                                <MenuItem onClick={() => handleClickLapilockPdf('Lapilock-CodeOnly-ED')}>
+                                    <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                    <ListItemText primary='PDF' />
+                                </MenuItem>
+                            ) : (
+                                <MenuItem onClick={handleClickCreatePdf}>
+                                    <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                    <ListItemText primary='PDF' />
+                                </MenuItem>
+                            )}
 
                             <MenuItem onClick={handleClickOpenEmailModal}>
                                 <ListItemIcon><Icon icon='mdi:email-outline' fontSize={20} /></ListItemIcon>
@@ -773,7 +822,7 @@ const savedOrders = () => {
                             </MenuItem>
                             <MenuItem onClick={handleClickOpenDuplicateOrder}>
                                 <ListItemIcon><Icon icon='mdi:content-copy' fontSize={20} /></ListItemIcon>
-                                <ListItemText primary=' Duplicate' />
+                                <ListItemText primary='Duplicate' />
                             </MenuItem>
                             <MenuItem onClick={handleClickOpenDeleteOrder}>
                                 <ListItemIcon><Icon icon='mdi:trash-can-outline' fontSize={20} /></ListItemIcon>
@@ -843,7 +892,7 @@ const savedOrders = () => {
                                                         <div className="logo"><img src="https://myaccount.fusionorthopedics.com/static/assets/images/Fusion_Color.png" /></div>
                                                     </td>
                                                     <td>
-                                                        <h1 className='textCenter'>Sales Order</h1></td>
+                                                        <h1 className='textCenter'>Sales Order Form</h1></td>
                                                     <td >
                                                         <p className='address'>{fusionAddress?.address_name} <br />
                                                             {fusionAddress?.address}<br />
@@ -856,41 +905,41 @@ const savedOrders = () => {
                                         <table className="tableContent">
                                             <tbody>
                                                 <tr>
-                                                    <td colspan="3" className='alignTop'><p><b>Patient Number and Initials : </b> 46654</p> </td>
+                                                    <td colspan="3" className='alignTop'><p><b>Patient Number and Initials : </b> <br />{orderPreviewSoData?.patient_initials_number}</p> </td>
                                                     <td colspan="3">
-                                                        <p><b>PO Number : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.po_num}</p>
-                                                        <p><b>Doctor : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.cf_PhysicianName}</p>
-                                                        <p><b>Surgery Date : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.date}</p>
+                                                        <p><b>PO Number : </b>{orderPreviewSoData && orderPreviewSoData?.po_num}</p>
+                                                        <p><b>Doctor : </b>{orderPreviewSoData && orderPreviewSoData?.physician_name}</p>
+                                                        <p><b>Surgery Date : </b>{orderPreviewSoData && orderPreviewSoData?.surgery_date}</p>
                                                     </td>
                                                 </tr>
                                                 <tr>
-                                                    <td colspan="3"><p><b>Distributor : </b> {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.locationGroupName}</p> </td>
-                                                    <td colspan="3"><p><b>Tray SN : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.cf_TrayNumber}</p> </td>
+                                                    <td colspan="3"><p><b>Distributor : </b> {orderPreviewSoData && orderPreviewSoData?.location_group_name}</p> </td>
+                                                    <td colspan="3"><p><b>Tray SN : </b>{orderPreviewSoData && orderPreviewSoData?.tray_number}</p> </td>
                                                 </tr>
                                                 <tr>
 
-                                                    <td colspan="3"><p><b>Facility Name : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.customer_name}</p> </td>
-                                                    <td colspan="3"><p><b>Rep. Name : </b> {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.salesman_fullName}</p> </td>
+                                                    <td colspan="3"><p><b>Facility Name : </b>{orderPreviewSoData && orderPreviewSoData?.customer_name}</p> </td>
+                                                    <td colspan="3"><p><b>Rep. Name : </b> {orderPreviewSoData && orderPreviewSoData?.salesman_full_name}</p> </td>
                                                 </tr>
                                                 <tr>
 
-                                                    <td colspan="3"><p><b>Facility Phone : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.customer_contact}</p> </td>
-                                                    <td colspan="3" ><p><b>Rep. Phone : </b>{orderPreview?.repContact?.phone}</p> </td>
+                                                    <td colspan="3"><p><b>Facility Phone : </b>{orderPreviewSoData && orderPreviewSoData?.customer_contact}</p> </td>
+                                                    <td colspan="3" ><p><b>Rep. Phone : </b>{orderPreview?.rep_phone}</p> </td>
                                                 </tr>
                                                 <tr>
-                                                    <td colspan="3"><p><b>Facility Email : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.customer_email}</p> </td>
-                                                    <td colspan="3"><p><b>Rep. Email  : </b>  {orderPreview?.repContact?.email}</p> </td>
+                                                    <td colspan="3"><p><b>Facility Email : </b>{orderPreviewSoData && orderPreviewSoData?.customer_email}</p> </td>
+                                                    <td colspan="3"><p><b>Rep. Email  : </b>  {orderPreview?.rep_email}</p> </td>
 
                                                 </tr>
                                                 <tr>
 
                                                     <td colspan="3"><p><b>Facility Bill To Address : </b><br />
-                                                        {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.billToName}<br />
-                                                        {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.billToAddress}<br />
-                                                        {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.billToCity}, {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.billToState} {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.billToZip} < br />
-                                                        {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.billToCountry}
+                                                        {orderPreviewSoData && orderPreviewSoData?.bill_to_name}<br />
+                                                        {orderPreviewSoData && orderPreviewSoData?.bill_to_address}<br />
+                                                        {orderPreviewSoData && orderPreviewSoData?.bill_to_city}, {orderPreviewSoData && orderPreviewSoData?.bill_to_state} {orderPreviewSoData && orderPreviewSoData?.bill_to_zip} < br />
+                                                        {/* {orderPreviewSoData && orderPreviewSoData?.billToCountry} */}
                                                     </p> </td>
-                                                    <td colspan="3" className='alignTop'><p><b>External Note  : </b>  {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.cf_ExternalNote}</p> </td>
+                                                    <td colspan="3" className='alignTop'><p><b>External Note  : </b>  {orderPreviewSoData && orderPreviewSoData?.external_note}</p> </td>
                                                 </tr>
                                                 <tr>
                                                     <th className='border textCenter'><p><b>Part Number</b></p></th>
@@ -900,31 +949,32 @@ const savedOrders = () => {
                                                     <th className='border textCenter'><p><b>QTY</b></p></th>
                                                     <th className='border textCenter'><p><b>Extension</b></p></th>
                                                 </tr>
-                                                {orderPreview?.orders?.map((item, index) => (
+                                                {orderPreview?.products?.map((item, index) => (
                                                     <tr key={index}>
                                                         <td className='border textCenter'><p>{item?.part_number}</p></td>
                                                         <td className='border textCenter'><p>{item?.upc}</p></td>
-                                                        <td className='border textCenter'><p>{item?.part_desc}</p></td>
-                                                        <td className='border textCenter'><p>${parseFloat(item?.price).toFixed(2)}</p></td>
+                                                        <td className='border textCenter'><p>{item?.part_description}</p></td>
+                                                        <td className='border textCenter'><p>{item?.unit_price}</p></td>
                                                         <td className='border textCenter'><p>{item?.qty}</p></td>
-                                                        <td className='border textCenter'><p>${parseFloat(item?.total_price).toFixed(2)}</p></td>
+                                                        <td className='border textCenter'><p>{item?.total_price}</p></td>
                                                     </tr>
                                                 ))}
 
                                                 <tr>
                                                     <td className='border textLeft' colspan="4"><p>Standard Day Air or Applicable Fees for 2nd day and Overnight may apply.</p></td>
                                                     <td className='border textCenter'><p>Shipping /Handling</p></td>
-                                                    <td className='border textCenter'><p>${orderPreview?.fees}</p></td>
+                                                    <td className='border textCenter'><p>{orderPreview?.fees}</p></td>
                                                 </tr>
                                                 <tr>
                                                     <td className='border textCenter' colspan="4"></td>
                                                     <td className='border textCenter'><p><b>Total</b></p></td>
-                                                    <td className='border textCenter'><p><b>${parseFloat(orderPreview?.subTotal).toFixed(2)}</b></p></td>
+                                                    <td className='border textCenter'><p><b>{orderPreview?.total}</b></p></td>
                                                 </tr>
                                                 <tr>
                                                     <td className='border' colspan="3"><p>Customer Signature:</p>
-                                                        <p className='signature'><img src={orderPreviewSoFieldsData && orderPreviewSoFieldsData?.signature} /></p>
-                                                        <p> Signed on {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.signature_time}</p>
+                                                        <p className='signature'><img src={orderPreviewSoData && orderPreviewSoData?.signature} /></p>
+                                                        <p> Signed on {orderPreviewSoData?.signature_time ? new Date(orderPreviewSoData.signature_time).toISOString().split('T')[0] : ''}
+                                                        </p>
                                                     </td>
                                                     <td className='border' colspan="3"><p>SEND PO: ORDERS@FUSIONORTHOPEDICS.COM</p></td>
                                                 </tr>
@@ -984,7 +1034,7 @@ const savedOrders = () => {
                 </DialogTitle>
 
                 <DialogContent >
-                    <Typography variant='h4' component='span' >{selectedRow?.facility || 'Unknown Facility'} - {selectedRow?.surgery_date || 'Unknown Date'}
+                    <Typography variant='h4' component='span' >{selectedRow?.facility || ''} - {selectedRow?.surgery_date || ''}
                     </Typography>
                     <form>
                         <CustomTextField
@@ -1101,9 +1151,6 @@ const savedOrders = () => {
                     </Button>
                 </DialogActions>
             </Dialog>
-
-
-
 
 
 

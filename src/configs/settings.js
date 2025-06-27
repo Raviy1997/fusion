@@ -142,6 +142,7 @@ export default {
     createDuplicateOrder: '/orders-with-po/duplicate-order/',
     getSingleProductPdf: '/fusion-so-estimate',
     getMetalogixProductPdf: '/metalogix-so-estimate',
+    getLapilockProductPdf: '/lapilock-so-estimate',
     getacuityDoctors: '/bill-facility-confirm/search-acuity-doctors/',
     updateCartItem: '/updatecartitem/',
     sendEmailOrder: '/email-order/',

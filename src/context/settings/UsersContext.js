@@ -305,7 +305,10 @@ const UsersProvider = ({ children }) => {
         try {
             if (isImpersonating) {
                 await revertImpersonation()
-                window.location.reload();
+                // window.location.reload();
+                router.replace('/').then(() => {
+                    window.location.reload()
+                })
             } else {
                 localStorage.removeItem('accessToken')
                 localStorage.removeItem('userData')

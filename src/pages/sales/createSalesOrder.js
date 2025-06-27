@@ -69,7 +69,7 @@ const createSalesOrder = () => {
     }, [])
 
     const handleItemAdded = () => {
-        billFacility.fetchBillFacilities()
+        // billFacility.fetchBillFacilities()
     }
 
 
@@ -140,17 +140,22 @@ const createSalesOrder = () => {
     //     }
     // }, [salesRep, loggedInUserId]);
 
-
     useEffect(() => {
         if (
             billFacility?.billFacilities?.sales_rep_field_visible_status === 1 &&
             salesRep?.length > 0
         ) {
             const defaultRep = salesRep.find(rep => rep.id === loggedInUserId);
-            if (defaultRep) {
-                setValue('salesRep', defaultRep);
-                setSelectedSalesRep(defaultRep);
+
+            const selectedRep = defaultRep || salesRep[0];
+
+            if (selectedRep) {
+                setValue('salesRep', selectedRep);
+                setSelectedSalesRep(selectedRep);
             }
+        } else {
+            setValue('salesRep', null);
+            setSelectedSalesRep(null);
         }
     }, [billFacility, salesRep, loggedInUserId, setValue]);
 
@@ -194,22 +199,46 @@ const createSalesOrder = () => {
     }, [cartProducts]);
 
 
-    useEffect(() => {
-        if (!selectedFacility) return;
-        const selectedCustomer = customers.find(
-            (customer) => customer.Number === selectedFacility || initialFacility === customer.Number
-        );
-        console.log(selectedCustomer, selectedFacility, ':selectedFacility')
 
-        const productNumbers = cartProducts.map(product => product.product_number);
+    // useEffect(() => {
+    //     if (!selectedFacility) return;
+    //     const selectedCustomer = customers.find(
+    //         (customer) => customer.Number === selectedFacility || initialFacility === customer.Number
+    //     );
+    //     console.log(selectedCustomer, "selectedCustomer")
+
+    //     const productNumbers = cartProducts.map(product => product.product_number);
+
+    //     const payload = {
+    //         customerName: selectedCustomer?.Name,
+    //         productNumbers
+    //     };
+
+    //     billFacility.fetchProductBestPrice(payload);
+    // }, [selectedFacility]);
+
+
+    useEffect(() => {
+        const activeFacility = selectedFacility || initialFacility;
+        if (!activeFacility || customers.length === 0) return;
+
+        const selectedCustomer = customers.find(customer =>
+            String(customer.Number) === String(activeFacility) ||
+            String(customer.Name) === String(activeFacility)
+        );
+
+        if (!selectedCustomer) return;
+
+        const productNumbers = cartProducts.map(product => product.product_number).filter(Boolean);
 
         const payload = {
-            customerName: selectedCustomer?.Name,
+            customerName: selectedCustomer.Name,
             productNumbers
         };
 
         billFacility.fetchProductBestPrice(payload);
-    }, [selectedFacility]);
+    }, [selectedFacility, initialFacility]);
+
 
 
 
@@ -314,11 +343,10 @@ const createSalesOrder = () => {
 
 
     const handleProductDetail = async (partNumber) => {
-        const selectedCustomer = selectedFacility
-            ? customers.find((customer) => customer.Number === selectedFacility)
-            : null;
-
-        const customerName = selectedCustomer?.Name || '';
+        if (!selectedFacility) return;
+        const selectedCustomer = customers.find(
+            (customer) => customer.Number === selectedFacility || initialFacility === customer.Number
+        );
 
         const cartPartNumbers = cartProducts.map(product => product.product_number);
         if (cartPartNumbers.includes(partNumber)) {
@@ -355,7 +383,7 @@ const createSalesOrder = () => {
 
 
 
-        const res = await productsArray.fetchProductInformation(partNumber, customerName);
+        const res = await productsArray.fetchProductInformation(partNumber, selectedCustomer?.Name);
 
         if (res.messageCode === 200 && res.messageType === 'success') {
             const productNum = res?.data?.product?.num;
@@ -403,13 +431,12 @@ const createSalesOrder = () => {
             </>)
         } else {
             const selectedCustomer = customers.find(
-                (customer) => customer.Number === selectedFacility
+                (customer) => customer.Name === selectedFacility
             );
-
 
             const res = await billFacility.billFacilityConfirm({
                 submissionType: 'Normal',
-                customerNumber: selectedFacility,
+                customerNumber: selectedCustomer?.Number || '',
                 soNum: '',
                 salesRepFieldVisibleStatus: billFacility?.billFacilities?.sales_rep_field_visible_status,
                 soSalesRepId: selectedSalesRep?.id || '',
@@ -425,10 +452,6 @@ const createSalesOrder = () => {
 
             }
         }
-
-
-
-
     }
 
     const disableButtons = cartProducts.length < 1
@@ -1022,8 +1045,7 @@ const createSalesOrder = () => {
             <EditItemModal open={openEditItem} handleOpen={handleClickOpenEditItem} handleClose={handleClickCloseEditItem} productDetails={productDetails} />
 
 
-            <AddLapiLockItemModal open={openAddLapiLockItem} handleClose={handleClickCloseAddLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} openEditItem={openEditItem} handleOpenEditItem={handleClickOpenEditItem} handleCloseEditItem={handleClickCloseEditItem}
-            />
+            <AddLapiLockItemModal open={openAddLapiLockItem} handleClose={handleClickCloseAddLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} />
 
 
         </div >

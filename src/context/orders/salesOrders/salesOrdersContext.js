@@ -44,6 +44,8 @@ const defaultProvider = {
     fetchOverrideRequestOrderDetails: () => Promise.resolve(),
     approvedOverrideRequestOrder: () => Promise.resolve(),
     deniedOverrideRequestOrder: () => Promise.resolve(),
+    fetchFilteredOrderWithPoDate: () => Promise.resolve(),
+    fetchLapilockProductsPdf: () => Promise.resolve(),
     setLoading: () => { }
 }
 
@@ -380,21 +382,21 @@ const SalesOrdersProvider = ({ children }) => {
         }
     }
 
-    const fetchOrderPreview = async (soNum) => {
+    const fetchOrderPreview = async (orderId) => {
         setLoading(true)
 
         try {
             const formData = new URLSearchParams()
-            formData.append('so_num', soNum)
+            formData.append('order_id', orderId)
 
             const response = await apiRequest({
-                url: settingsConfig.getOrderPreview,
-                method: 'POST',
+                url: `${settingsConfig.getOrderPreview}?order_id=${orderId}`,
+                method: 'GET',
                 token,
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded'
-                },
-                data: formData.toString()
+                // headers: {
+                //     'Content-Type': 'application/x-www-form-urlencoded'
+                // },
+                // data: formData.toString()
             })
             setOrderPreview(response)
             return response
@@ -592,10 +594,10 @@ const SalesOrdersProvider = ({ children }) => {
 
         try {
             const formData = new FormData()
-            formData.append('so_num', so_num)
+            formData.append('email-so-num', so_num)
             formData.append('is_this_mixed_metalogix_so', is_this_mixed_metalogix_so)
-            formData.append('to_email', to_email)
-            formData.append('cc_email', cc_email)
+            formData.append('to', to_email)
+            formData.append('cc', cc_email)
             formData.append('subject', subject)
             formData.append('message', message)
             if (attachment) {
@@ -791,6 +793,53 @@ const SalesOrdersProvider = ({ children }) => {
     }
 
 
+    const fetchFilteredOrderWithPoDate = async (daterange) => {
+        setLoading(true)
+
+        try {
+            const formData = new URLSearchParams()
+            formData.append('daterange', daterange)
+
+            const response = await apiRequest({
+                url: settingsConfig.getSalesWithPo,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+
+            setSalesWithPo(response || [])
+            return response
+        } catch (error) {
+            console.error('Error fetching filtered orders with PO date:', error)
+            toast.error(error.response?.data?.message || 'Failed to fetch orders')
+            throw error
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const fetchLapilockProductsPdf = async (estimateId, type) => {
+        setLoading(true)
+
+        try {
+            const response = await apiRequest({
+                url: `${settingsConfig.getLapilockProductPdf}/${estimateId}/${type}/`,
+                method: 'GET',
+                token,
+            })
+            setPdfResponse(response)
+            return response
+        } catch (error) {
+            console.error('Error fetching SO estimate PDF:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch estimate')
+        } finally {
+            setLoading(false)
+        }
+    }
+
 
     const values = {
         loading,
@@ -829,6 +878,8 @@ const SalesOrdersProvider = ({ children }) => {
         fetchOverrideRequestOrderDetails,
         approvedOverrideRequestOrder,
         deniedOverrideRequestOrder,
+        fetchFilteredOrderWithPoDate,
+        fetchLapilockProductsPdf,
         setLoading
     }
 

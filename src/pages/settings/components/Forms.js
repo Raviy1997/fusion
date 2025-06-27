@@ -139,15 +139,15 @@ const schema = yup.object().shape({
             return filtered.length > 0;
         }),
 
-    includeIndividuals: yup
-        .array()
-        .of(
-            yup.object().shape({
-                salesPeopleID: yup.mixed().required(),
-                salesPeopleName: yup.string().required()
-            })
-        )
-        .min(1, 'Please select at least one individual')
+    // includeIndividuals: yup
+    //     .array()
+    //     .of(
+    //         yup.object().shape({
+    //             salesPeopleID: yup.mixed().required(),
+    //             salesPeopleName: yup.string().required()
+    //         })
+    //     )
+    //     .min(1, 'Please select at least one individual')
 })
 
 
@@ -170,15 +170,15 @@ const documentSchema = yup.object().shape({
     icon: yup.array().of(yup.string()),
     category: yup.array().of(yup.string()),
     roles: yup.array().of(yup.string()),
-    includeIndividuals: yup
-        .array()
-        .of(
-            yup.object().shape({
-                salesPeopleID: yup.mixed().required(),
-                salesPeopleName: yup.string().required()
-            })
-        )
-        .min(1, 'Please select at least one individual')
+    // includeIndividuals: yup
+    //     .array()
+    //     .of(
+    //         yup.object().shape({
+    //             salesPeopleID: yup.mixed().required(),
+    //             salesPeopleName: yup.string().required()
+    //         })
+    //     )
+    //     .min(1, 'Please select at least one individual')
 });
 
 
@@ -421,7 +421,6 @@ const Forms = () => {
     const onSubmit = async (data) => {
 
         let selectedRoles = data.toRoles;
-
         const isOnlyDefaultSelected =
             selectedRoles.length === 1 &&
             selectedRoles[0]?.roleID === "0";
@@ -616,9 +615,21 @@ const Forms = () => {
     const handleEditFolderSubmit = async (data) => {
         if (!editingFormCategory) return
 
+
+        let selectedRoles = data.toRoles;
+
+        const isOnlyDefaultSelected =
+            selectedRoles.length === 1 &&
+            selectedRoles[0]?.roleID === "0";
+
+        if (isOnlyDefaultSelected) {
+            selectedRoles = visibilityRoleData;
+        }
+
+
         const formattedData = {
             name: data.name,
-            toRoles: data.toRoles,
+            toRoles: selectedRoles,
             includeIndividuals: data.includeIndividuals,
             formCategoryId: editingFormCategory.id
         }
@@ -888,8 +899,8 @@ const Forms = () => {
                                             <CustomTextField
                                                 {...params}
                                                 label="Include Individual(s)"
-                                                error={!!errors.includeIndividuals}
-                                                helperText={errors.includeIndividuals?.message}
+                                            // error={!!errors.includeIndividuals}
+                                            // helperText={errors.includeIndividuals?.message}
                                             />
                                         )}
                                     />
@@ -1008,8 +1019,8 @@ const Forms = () => {
                                             <CustomTextField
                                                 {...params}
                                                 label="Include Individual(s)"
-                                                error={!!errors.includeIndividuals}
-                                                helperText={errors.includeIndividuals?.message}
+                                            // error={!!errors.includeIndividuals}
+                                            // helperText={errors.includeIndividuals?.message}
                                             />
                                         )}
                                     />
@@ -1263,8 +1274,8 @@ const Forms = () => {
                                             <CustomTextField
                                                 {...params}
                                                 label="Include Individual(s)"
-                                                error={!!documentErrors.includeIndividuals}
-                                                helperText={documentErrors.includeIndividuals?.message}
+                                            // error={!!documentErrors.includeIndividuals}
+                                            // helperText={documentErrors.includeIndividuals?.message}
                                             />
                                         )}
                                     />
@@ -1569,8 +1580,8 @@ const Forms = () => {
                                             <CustomTextField
                                                 {...params}
                                                 label="Include Individual(s)"
-                                                error={!!documentErrors.includeIndividuals}
-                                                helperText={documentErrors.includeIndividuals?.message}
+                                            // error={!!documentErrors.includeIndividuals}
+                                            // helperText={documentErrors.includeIndividuals?.message}
                                             />
                                         )}
                                     />

@@ -68,6 +68,8 @@ const overrideRequest = () => {
     const [anchorEl, setAnchorEl] = useState(null)
     const [selectedRow, setSelectedRow] = useState(null)
     const [pdfLoading, setPdfLoading] = useState(false);
+    const [selectedOrderId, setSelectedOrderId] = useState(null)
+    const [selectedEncryptedOrderId, setSelectedEncryptedOrderId] = useState(null)
 
     useEffect(() => {
         setLoading(billFacility.loading || pdfLoading);
@@ -77,6 +79,8 @@ const overrideRequest = () => {
     const handleClick = (event, row) => {
         setAnchorEl(event.currentTarget)
         setSelectedRow(row)
+        setSelectedOrderId(row.order_id)
+        setSelectedEncryptedOrderId(row.encrypted_order_id)
     }
 
     const handleClose = () => {
@@ -87,12 +91,12 @@ const overrideRequest = () => {
     const sortedPendingOrders = [...pendingOrders].sort((a, b) => {
         const aSo = String(a?.so_num || '');
         const bSo = String(b?.so_num || '');
-        return bSo.localeCompare(aSo, undefined, { numeric: true }); // descending
+        return bSo.localeCompare(aSo, undefined, { numeric: true });
     });
 
     const fusionAddress = billFacility?.overrideRequest?.fusion_address || null
     const orderPreview = billFacility.orderPreview?.data || null
-    const orderPreviewSoData = orderPreview?.so ? JSON.parse(orderPreview.so) : null;
+    const orderPreviewSoData = orderPreview?.so;
     const orderPreviewSoFieldsData =
         orderPreviewSoData && Array.isArray(orderPreviewSoData) && orderPreviewSoData.length > 0
             ? orderPreviewSoData[0].fields
@@ -113,8 +117,8 @@ const overrideRequest = () => {
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                         {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.facility} <Icon icon="mdi:currency-usd" />
+                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600, display: 'flex', alignItems: 'center' }}>
+                                {row.facility} <img src="/images/pages/hand-holding-dollar-solid.svg" width={18} height={18} />
                             </Typography>
                         </Box>
                     </Box>
@@ -150,8 +154,8 @@ const overrideRequest = () => {
             field: 'total',
             headerName: 'Total',
             renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.total}
+                <Typography variant='body2' sx={{ color: 'text.primary', display: 'flex', alignItems: 'center' }}>
+                    <Icon icon="mdi:currency-usd" fontSize={17} />{params.row.total}
                 </Typography>
             )
         },
@@ -230,6 +234,7 @@ const overrideRequest = () => {
                                 </MenuItem>
                             )
                         } */}
+
                         {selectedRow?.submission_type === 'LapiLock_No' ? (
                             <>
                                 <MenuItem onClick={() => handleClickLapilockPdf('Condensed')}>
@@ -295,7 +300,7 @@ const overrideRequest = () => {
         is_this_mixed_metalogix_so: '',
         to: '',
         cc: '',
-        subject: 'Sales Order from Fusion Orthopedics',
+        subject: '',
         messageBody: '',
         attachedFile: null,
     });
@@ -306,8 +311,9 @@ const overrideRequest = () => {
                 ...prevData,
                 to: selectedRow?.customer_email || '',
                 cc: billFacility?.overrideRequest?.rep_email || '',
-                so_num: selectedRow?.so_num || '',
+                so_num: selectedOrderId || '',
                 is_this_mixed_metalogix_so: selectedRow?.is_this_metalogix_SO || '',
+                subject: 'Sales Order from Fusion Orthopedics'
             }));
         }
     }, [selectedRow, billFacility?.salesWithoutPo]);
@@ -330,7 +336,7 @@ const overrideRequest = () => {
 
 
     const handleClickCreatePdf = async () => {
-        const res = await billFacility.fetchSingleProductPdf(selectedRow?.encrypted_so_num)
+        const res = await billFacility.fetchSingleProductPdf(selectedEncryptedOrderId)
         setAnchorEl(null)
         // if (res.messageCode === 200) {
 
@@ -354,7 +360,7 @@ const overrideRequest = () => {
 
 
     const handleClickCreateMetalogixPdf = async (type) => {
-        const res = await billFacility.fetchMetalogixProductsPdf(selectedRow?.encrypted_so_num, type);
+        const res = await billFacility.fetchMetalogixProductsPdf(selectedEncryptedOrderId, type);
         setAnchorEl(null)
         if (res) {
 
@@ -373,6 +379,14 @@ const overrideRequest = () => {
             // }, 500);
 
             pdfCreated()
+        }
+    }
+
+    const handleClickLapilockPdf = async (type) => {
+        const res = await billFacility.fetchLapilockProductsPdf(selectedEncryptedOrderId, type);
+        setAnchorEl(null);
+        if (res) {
+            pdfCreated();
         }
     }
 
@@ -503,7 +517,6 @@ const overrideRequest = () => {
         setOpenDeleteOrder(true)
     }
 
-    console.log(selectedRow, "selectedroe")
     const handleClickCloseDeleteOrder = () => setOpenDeleteOrder(false)
 
     const [openDeniedOverrideRequest, setOpenDeniedOverrideRequest] = useState(false)
@@ -528,7 +541,7 @@ const overrideRequest = () => {
 
     const [openPreviewOrder, setOpenPreviewOrder] = useState(false)
     const handleClickOpenPreviewOrder = async () => {
-        const res = await billFacility.fetchOrderPreview(selectedRow?.so_num)
+        const res = await billFacility.fetchOrderPreview(selectedOrderId)
         if (res.messageCode === 200) {
             setAnchorEl(null)
             setOpenPreviewOrder(true)
@@ -558,7 +571,7 @@ const overrideRequest = () => {
     const handleCreateDuplicateOrder = async () => {
         const res = await billFacility.createDuplicateOrderPo({
             pageName: 'overrider-requests',
-            soNum: selectedRow?.so_num
+            soNum: selectedRow?.order_id
         })
         if (res.messageCode === 200) {
             handleClickCloseDuplicateOrder()
@@ -866,41 +879,41 @@ const overrideRequest = () => {
                                         <table className="tableContent">
                                             <tbody>
                                                 <tr>
-                                                    <td colspan="3" className='alignTop'><p><b>Patient Number and Initials : </b> 46654</p> </td>
+                                                    <td colspan="3" className='alignTop'><p><b>Patient Number and Initials : </b> {orderPreviewSoData?.patient_initials_number}</p> </td>
                                                     <td colspan="3">
-                                                        <p><b>PO Number : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.po_num}</p>
-                                                        <p><b>Doctor : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.cf_PhysicianName}</p>
-                                                        <p><b>Surgery Date : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.date}</p>
+                                                        <p><b>PO Number : </b>{orderPreviewSoData && orderPreviewSoData?.po_num}</p>
+                                                        <p><b>Doctor : </b>{orderPreviewSoData && orderPreviewSoData?.physician_name}</p>
+                                                        <p><b>Surgery Date : </b>{orderPreviewSoData && orderPreviewSoData?.surgery_date}</p>
                                                     </td>
                                                 </tr>
                                                 <tr>
-                                                    <td colspan="3"><p><b>Distributor : </b> {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.locationGroupName}</p> </td>
-                                                    <td colspan="3"><p><b>Tray SN : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.cf_TrayNumber}</p> </td>
+                                                    <td colspan="3"><p><b>Distributor : </b> {orderPreviewSoData && orderPreviewSoData?.location_group_name}</p> </td>
+                                                    <td colspan="3"><p><b>Tray SN : </b>{orderPreviewSoData && orderPreviewSoData?.tray_number}</p> </td>
                                                 </tr>
                                                 <tr>
 
-                                                    <td colspan="3"><p><b>Facility Name : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.customer_name}</p> </td>
-                                                    <td colspan="3"><p><b>Rep. Name : </b> {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.salesman_fullName}</p> </td>
+                                                    <td colspan="3"><p><b>Facility Name : </b>{orderPreviewSoData && orderPreviewSoData?.customer_name}</p> </td>
+                                                    <td colspan="3"><p><b>Rep. Name : </b> {orderPreviewSoData && orderPreviewSoData?.salesman_full_name}</p> </td>
                                                 </tr>
                                                 <tr>
 
-                                                    <td colspan="3"><p><b>Facility Phone : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.customer_contact}</p> </td>
-                                                    <td colspan="3" ><p><b>Rep. Phone : </b>{orderPreview?.repContact?.phone}</p> </td>
+                                                    <td colspan="3"><p><b>Facility Phone : </b>{orderPreviewSoData && orderPreviewSoData?.customer_contact}</p> </td>
+                                                    <td colspan="3" ><p><b>Rep. Phone : </b>{orderPreview?.rep_phone}</p> </td>
                                                 </tr>
                                                 <tr>
-                                                    <td colspan="3"><p><b>Facility Email : </b>{orderPreviewSoFieldsData && orderPreviewSoFieldsData?.customer_email}</p> </td>
-                                                    <td colspan="3"><p><b>Rep. Email  : </b>  {orderPreview?.repContact?.email}</p> </td>
+                                                    <td colspan="3"><p><b>Facility Email : </b>{orderPreviewSoData && orderPreviewSoData?.customer_email}</p> </td>
+                                                    <td colspan="3"><p><b>Rep. Email  : </b>  {orderPreview?.rep_email}</p> </td>
 
                                                 </tr>
                                                 <tr>
 
                                                     <td colspan="3"><p><b>Facility Bill To Address : </b><br />
-                                                        {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.billToName}<br />
-                                                        {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.billToAddress}<br />
-                                                        {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.billToCity}, {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.billToState} {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.billToZip} < br />
-                                                        {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.billToCountry}
+                                                        {orderPreviewSoData && orderPreviewSoData?.bill_to_name}<br />
+                                                        {orderPreviewSoData && orderPreviewSoData?.bill_to_address}<br />
+                                                        {orderPreviewSoData && orderPreviewSoData?.bill_to_city}, {orderPreviewSoData && orderPreviewSoData?.bill_to_state} {orderPreviewSoData && orderPreviewSoData?.bill_to_zip} < br />
+                                                        {/* {orderPreviewSoData && orderPreviewSoData?.billToCountry} */}
                                                     </p> </td>
-                                                    <td colspan="3" className='alignTop'><p><b>External Note  : </b>  {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.cf_ExternalNote}</p> </td>
+                                                    <td colspan="3" className='alignTop'><p><b>External Note  : </b>  {orderPreviewSoData && orderPreviewSoData?.external_note}</p> </td>
                                                 </tr>
                                                 <tr>
                                                     <th className='border textCenter'><p><b>Part Number</b></p></th>
@@ -910,31 +923,31 @@ const overrideRequest = () => {
                                                     <th className='border textCenter'><p><b>QTY</b></p></th>
                                                     <th className='border textCenter'><p><b>Extension</b></p></th>
                                                 </tr>
-                                                {orderPreview?.orders?.map((item, index) => (
+                                                {orderPreview?.products?.map((item, index) => (
                                                     <tr key={index}>
                                                         <td className='border textCenter'><p>{item?.part_number}</p></td>
                                                         <td className='border textCenter'><p>{item?.upc}</p></td>
-                                                        <td className='border textCenter'><p>{item?.part_desc}</p></td>
-                                                        <td className='border textCenter'><p>${parseFloat(item?.price).toFixed(2)}</p></td>
+                                                        <td className='border textCenter'><p>{item?.part_description}</p></td>
+                                                        <td className='border textCenter'><p>{item?.unit_price}</p></td>
                                                         <td className='border textCenter'><p>{item?.qty}</p></td>
-                                                        <td className='border textCenter'><p>${parseFloat(item?.total_price).toFixed(2)}</p></td>
+                                                        <td className='border textCenter'><p>{item?.total_price}</p></td>
                                                     </tr>
                                                 ))}
 
                                                 <tr>
                                                     <td className='border textLeft' colspan="4"><p>Standard Day Air or Applicable Fees for 2nd day and Overnight may apply.</p></td>
                                                     <td className='border textCenter'><p>Shipping /Handling</p></td>
-                                                    <td className='border textCenter'><p>${orderPreview?.fees}</p></td>
+                                                    <td className='border textCenter'><p>{orderPreview?.fees}</p></td>
                                                 </tr>
                                                 <tr>
                                                     <td className='border textCenter' colspan="4"></td>
                                                     <td className='border textCenter'><p><b>Total</b></p></td>
-                                                    <td className='border textCenter'><p><b>${parseFloat(orderPreview?.subTotal).toFixed(2)}</b></p></td>
+                                                    <td className='border textCenter'><p><b>{orderPreview?.total}</b></p></td>
                                                 </tr>
                                                 <tr>
                                                     <td className='border' colspan="3"><p>Customer Signature:</p>
-                                                        <p className='signature'><img src={orderPreviewSoFieldsData && orderPreviewSoFieldsData?.signature} /></p>
-                                                        <p> Signed on {orderPreviewSoFieldsData && orderPreviewSoFieldsData?.signature_time}</p>
+                                                        <p className='signature'><img src={orderPreviewSoData && orderPreviewSoData?.signature} /></p>
+                                                        <p> Signed on {orderPreviewSoData?.signature_time ? new Date(orderPreviewSoData.signature_time).toISOString().split('T')[0] : ''}</p>
                                                     </td>
                                                     <td className='border' colspan="3"><p>SEND PO: ORDERS@FUSIONORTHOPEDICS.COM</p></td>
                                                 </tr>

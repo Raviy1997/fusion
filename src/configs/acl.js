@@ -9,7 +9,7 @@ export const AppAbility = Ability
  */
 const defineRulesFor = (role, subject) => {
   const { can, rules } = new AbilityBuilder(AppAbility)
-  if (role === 'Admin' || role === 'Sales Rep' || role === 'testing role') {
+  if (role === 'Admin' || role === 'Sales Rep' || role === 'testing role' || role === 'Distributor' || role === 'National' || role === 'Regional') {
     can('manage', 'all')
   } else if (role === 'client') {
     can(['read'], 'acl-page')

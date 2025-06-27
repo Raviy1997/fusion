@@ -173,7 +173,7 @@ const UserDropdown = props => {
         id='customized-menu'
         MenuListProps={{ autoFocusItem: false }}
       >
-        {customSettingsAccesss.length > 0 && [
+        {customSettingsAccesss?.length > 0 && [
           <MenuItemStyled sx={{ p: 0 }} onClick={() => handleDropdownClose('/settings/')}>
             <Box sx={styles}>
               <Icon icon='tabler:settings' />

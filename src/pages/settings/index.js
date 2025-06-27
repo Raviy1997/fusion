@@ -97,7 +97,7 @@ const SettingPage = () => {
     { id: 'pricingRule', label: 'Pricing Rule', icon: 'mdi:currency-usd' },
     { id: 'regions', label: 'Regions', icon: 'mdi:map-marker-outline' },
     { id: 'resourceCenter', label: 'Resource Center', icon: 'mdi:file-document-outline' },
-    { id: 'royaltyReports', label: 'Royalty Reports', icon: 'mdi:format-list-bulleted' },
+    { id: 'royaltyReports', label: 'Royalty Report', icon: 'mdi:format-list-bulleted' },
     { id: 'sms', label: 'SMS', icon: 'mdi:chat-outline' },
     { id: 'trayMinder', label: 'TrayMinder', icon: 'mdi:lightning-bolt-outline' },
     { id: 'userRoles', label: 'User Roles', icon: 'mdi:account-multiple-outline' },

@@ -22,6 +22,7 @@ const index = () => {
 
 
     useEffect(() => {
+        formsData.fetchFormsCategory()
         formsData.fetchForms()
     }, [])
 
@@ -30,24 +31,126 @@ const index = () => {
         setLoading(formsData.loading);
     }, [formsData.loading, setLoading]);
 
-    const formsArray = formsData?.forms?.data?.typeformList || []
-    console.log(formsArray, "formsArray")
+
+
+    const folders = formsData?.formsCategory?.data?.activeFolders || []
+    const rawFormsArray = formsData?.forms?.data?.typeformList || []
+
+    const userData = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('userData')) : null
+    const userRole = userData?.role
+    const userId = userData?.userid
+
+    // ✅ Step 1: Get valid categories (folders)
+    const validCategories = useMemo(() => {
+        const categories = []
+
+        folders.forEach(folder => {
+            const folderRoleMatch = folder.activeRoles?.some(role => role.roleName === userRole)
+            const folderUserMatch = folder.activeIndividual?.some(ind => ind.userID === userId)
+
+            // ✅ CASE 1 & 2: Direct folder access
+            if (folderRoleMatch || folderUserMatch) {
+                console.log('✅ Folder matched directly:', folder.formName)
+                categories.push(folder)
+                return
+            }
+
+            // 🔁 CASE 3 & 4: Match via form
+            const matchingForms = rawFormsArray.filter(form => {
+                if (form.form_category_name !== folder.formName) return false
+
+                const formRoleMatch = form.activeRoles?.some(role => role.roleName === userRole)
+                const formUserMatch = form.activeIndividual?.some(ind => ind.userID === userId)
+
+                const shouldInclude = (formRoleMatch && formUserMatch) || formRoleMatch
+
+                if (shouldInclude) {
+                    console.log('📄 Matched by form:', {
+                        folder: folder.formName,
+                        form: form.type_form_name,
+                        formRoleMatch,
+                        formUserMatch
+                    })
+                }
+
+                return shouldInclude
+            })
+
+            if (matchingForms.length > 0) {
+                console.log('✅ Folder matched via form:', folder.formName)
+                categories.push(folder)
+            }
+        })
+
+        return categories
+    }, [folders, rawFormsArray, userRole, userId])
+
+    // ✅ Step 2: Get valid forms
+    const formsArray = useMemo(() => {
+        return rawFormsArray.filter(form => {
+            const roleMatch = form.activeRoles?.some(role => role.roleName === userRole)
+            const userMatch = form.activeIndividual?.some(ind => ind.userID === userId)
+            return roleMatch || userMatch
+        })
+    }, [rawFormsArray, userRole, userId])
+
+    // ✅ Step 3: Unique folder cards
     const uniqueCategories = useMemo(() => {
         const map = new Map()
-        formsArray.forEach(f => {
-            if (f.form_category_name && !map.has(f.form_category_name)) {
-                map.set(f.form_category_name, f)
+        validCategories.forEach(f => {
+            if (f.formName && !map.has(f.formName)) {
+                map.set(f.formName, f)
             }
         })
         return Array.from(map.values())
-    }, [formsArray])
+    }, [validCategories])
 
+    // ✅ Step 4: Get forms for selected folder
     const selectedForms = useMemo(() => {
         if (!selectedCategory) return []
         return formsArray.filter(f => f.form_category_name === selectedCategory)
     }, [formsArray, selectedCategory])
 
     const isCategoryView = selectedCategory === null
+
+
+
+
+    // const folders = formsData?.formsCategory?.data?.activeFolders || []
+    // const rawFormsArray = formsData?.forms?.data?.typeformList || []
+    // console.log(folders, "formsDataformsData")
+
+
+    // const userData = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('userData')) : null;
+    // const userRole = userData?.role;
+    // const userId = userData?.userid;
+
+    // const formsArray = useMemo(() => {
+    //     return rawFormsArray.filter(form => {
+    //         const individualMatch = form.activeIndividual?.some(ind => ind.userID === userId);
+    //         const roleMatch = form.activeRoles?.some(role => role.roleName === userRole);
+
+    //         return individualMatch && roleMatch;
+    //     });
+    // }, [rawFormsArray, userRole, userId]);
+
+
+    // const uniqueCategories = useMemo(() => {
+    //     const map = new Map()
+    //     formsArray.forEach(f => {
+    //         if (f.form_category_name && !map.has(f.form_category_name)) {
+    //             map.set(f.form_category_name, f)
+    //         }
+    //     })
+    //     return Array.from(map.values())
+    // }, [formsArray])
+
+    // const selectedForms = useMemo(() => {
+    //     if (!selectedCategory) return []
+    //     return formsArray.filter(f => f.form_category_name === selectedCategory)
+    // }, [formsArray, selectedCategory])
+
+    // const isCategoryView = selectedCategory === null
 
 
     useEffect(() => {
@@ -121,7 +224,7 @@ const index = () => {
 
                                         <CardContent sx={{ textAlign: 'center', width: '100%' }}>
                                             <Typography component="div" sx={{ fontSize: 15, textTransform: 'capitalize' }}>
-                                                {isCategoryView ? item.form_category_name : item.type_form_name}
+                                                {isCategoryView ? item.formName : item.type_form_name}
                                             </Typography>
 
                                             <Divider sx={{ my: 7, width: '90%', mx: 'auto' }} />
@@ -131,7 +234,7 @@ const index = () => {
                                                     variant="contained"
                                                     sx={{ backgroundColor: '#f7a847' }}
                                                     onClick={() => {
-                                                        setSelectedCategory(item.form_category_name)
+                                                        setSelectedCategory(item.formName)
                                                         setEmbedForm(null)
                                                     }}
                                                 >

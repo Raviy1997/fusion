@@ -311,7 +311,17 @@ const billFacilityConfirm = () => {
         is_item_has_override_price_request: responseData?.is_item_has_override_price_request || 'No',
         is_so_items_has_LMR_implant: '0',
     })
+    console.log(responseData, "is_so_items_has_LMR_implant")
 
+    useEffect(() => {
+        if (responseData) {
+            setPendingOverride(responseData?.is_item_has_override_price_request === 'Yes');
+            setFormData(prev => ({
+                ...prev,
+                is_so_items_has_LMR_implant: responseData?.is_so_items_has_LMR_implant || '0',
+            }));
+        }
+    }, [responseData])
 
     const handleClickSaveProgress = (override = false) => {
         if (responseData?.is_so_items_has_LMR_implant === 1) {
@@ -322,11 +332,11 @@ const billFacilityConfirm = () => {
                 setLmrProduct(lmrItem)
                 setActionType('save')
                 setOpenLmrFeedback(true)
-                setPendingOverride(true)
+                // setPendingOverride(true)
                 return
             }
         }
-
+        console.log("feedback", lmrFeedback, "pendingOverride", override)
         handleSaveProgress(lmrFeedback, override)
     }
 
@@ -335,6 +345,7 @@ const billFacilityConfirm = () => {
         setOpenLmrFeedback(false)
 
         if (actionType === 'save') {
+            console.log("feedback", feedback, "pendingOverride", pendingOverride)
             handleSaveProgress(feedback, pendingOverride)
         } else if (actionType === 'submit') {
             handleSubmitOrder(feedback)
@@ -366,7 +377,7 @@ const billFacilityConfirm = () => {
             customer_number: responseData?.customer_number,
             submission_type: 'Normal',
             so_sales_rep_id: responseData?.so_sales_rep_id,
-            so_sales_rep_username: responseData.so_sales_rep_username,
+            so_sales_rep_username: responseData?.so_sales_rep_username,
             is_this_metalogix_sales_order: formData?.is_this_metalogix_sales_order,
             is_item_has_override_price_request: responseData?.is_item_has_override_price_request || 'No',
             is_so_items_has_LMR_implant: formData?.is_so_items_has_LMR_implant,
@@ -406,7 +417,6 @@ const billFacilityConfirm = () => {
             btn_type: override ? 'Submit-Override-Request' : 'Save-Progress'
 
         })
-
 
         if (res.messageCode === 200) {
             await billFacility.fetchBillFacilities()
