@@ -17,7 +17,7 @@ const menuIcons = {
   "Dashboard": "mdi:home-outline",
   "Products": "mdi:cube",
   "TrayMinder": "mdi:lightning-bolt-outline",
-  "Sales Orders": "mdi:cash-check",
+  "Sales Orders Cases": "mdi:cash-check",
   "Inventory Orders": "mdi:cart-plus",
   "Sales": "mdi:shopping",
   "Inventory": "mdi:package-variant-closed",
@@ -37,7 +37,7 @@ const menuPath = {
   "TrayMinder": [
     { name: "TrayMinder", path: "/trayMinder/" }
   ],
-  "Sales Orders": [
+  "Sales Orders Cases": [
     { name: "Saved Orders", path: "/sales/orders-without-po/" },
     { name: "Submitted Orders", path: "/sales/orders-with-po/" },
     { name: "Create New Order", path: "/sales/bill-facility/" },
@@ -377,7 +377,7 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
                                     <Typography noWrap sx={{ fontWeight: isSubActive ? 600 : 400 }}>
                                       {subItem.menu_item_name}
                                       <Typography variant='span' sx={{ marginLeft: '10px' }}>
-                                        {menuItem.main_menu_name === 'Sales Orders' &&
+                                        {menuItem.main_menu_name === 'Sales Orders Cases' &&
                                           subItem.menu_item_name === 'Create New Order' &&
                                           cartCounts.bill_facility_items > 0 && (
                                             <Chip

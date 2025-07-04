@@ -204,7 +204,7 @@ const Users = () => {
             flex: 0.275,
             field: 'email',
             headerName: 'Email',
-            minWidth: '200px',
+            minWidth: 240,
             renderCell: params => {
                 const { row } = params
 
@@ -223,6 +223,7 @@ const Users = () => {
             flex: 0.275,
             field: 'first_name',
             headerName: 'First Name',
+            minWidth: 120,
             renderCell: params => {
                 const { row } = params
 
@@ -241,6 +242,7 @@ const Users = () => {
             flex: 0.275,
             field: 'last_name',
             headerName: 'Last Name',
+            minWidth: 120,
             renderCell: params => {
                 const { row } = params
 
@@ -260,6 +262,7 @@ const Users = () => {
             flex: 0.275,
             field: 'role',
             headerName: 'Role',
+            minWidth: 120,
             renderCell: params => {
                 const { row } = params
 
@@ -277,6 +280,7 @@ const Users = () => {
         {
             flex: 0.275,
             field: 'date_registered',
+            minWidth: 120,
             headerName: 'Date Registered',
             renderCell: params => {
                 const { row } = params
@@ -296,6 +300,7 @@ const Users = () => {
             flex: 0.125,
             field: 'actions',
             headerName: 'Actions',
+            minWidth: 120,
             sortable: false,
             renderCell: params => (
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
@@ -322,6 +327,7 @@ const Users = () => {
             flex: 0.350,
             field: 'email',
             headerName: 'Email',
+            minWidth: 240,
             renderCell: params => {
                 const { row } = params
 
@@ -340,6 +346,7 @@ const Users = () => {
             flex: 0.18,
             field: 'first_name',
             headerName: 'First Name',
+            minWidth: 120,
             renderCell: params => {
                 const { row } = params
 
@@ -358,6 +365,7 @@ const Users = () => {
             flex: 0.19,
             field: 'last_name',
             headerName: 'Last Name',
+            minWidth: 120,
             renderCell: params => {
                 const { row } = params
 
@@ -375,6 +383,7 @@ const Users = () => {
             flex: 0.275,
             field: 'location_group',
             headerName: 'Location Group',
+            minWidth: 120,
             renderCell: params => {
                 const { row } = params
 
@@ -392,6 +401,7 @@ const Users = () => {
             flex: 0.210,
             field: 'role',
             headerName: 'Role',
+            minWidth: 120,
             renderCell: params => {
                 const { row } = params
 
@@ -410,6 +420,7 @@ const Users = () => {
             flex: 0.150,
             field: 'status',
             headerName: 'Status',
+            minWidth: 120,
             renderCell: params => {
                 const { row } = params
 
@@ -428,6 +439,7 @@ const Users = () => {
         {
             flex: 0.190,
             field: 'last_activity',
+            minWidth: 120,
             headerName: 'Last Activity',
             renderCell: params => {
                 const { row } = params
@@ -446,6 +458,7 @@ const Users = () => {
         {
             flex: 0.150,
             field: 'actions',
+            minWidth: 120,
             headerName: 'Actions',
             sortable: false,
             renderCell: params => {
@@ -525,7 +538,7 @@ const Users = () => {
             flex: 0.275,
             field: 'user',
             headerName: 'User',
-            minWidth: '200px',
+            minWidth: 200,
             renderCell: params => {
                 const { row } = params
 
@@ -543,6 +556,7 @@ const Users = () => {
         {
             flex: 0.275,
             field: 'url_name',
+            minWidth: 200,
             headerName: 'URL Name',
             renderCell: params => {
                 const { row } = params
@@ -562,6 +576,7 @@ const Users = () => {
             flex: 0.275,
             field: 'data_time',
             headerName: 'Date and Time',
+            minWidth: 200,
             renderCell: params => {
                 const { row } = params
 
@@ -866,7 +881,7 @@ const Users = () => {
                 : rowData.custom_menu_accessibility || [];
 
             if (rowData?.custom_menu_accessibility !== null) {
-                setUpdatedUserRolesData(storedCustomMenu);
+                setUpdatedUserRolesData(rowData.custom_menu_accessibility);
             } else {
                 setUpdatedUserRolesData(res.data);
             }
@@ -1297,11 +1312,11 @@ const Users = () => {
                         Approval Requests
                     </Typography>
 
-                    <Box className="cus-tabel-data">
+                    <Box className="cus-tabel-data no-searchbar">
                         <DataGrid
                             autoHeight
                             columns={columns}
-                            pageSizeOptions={[7, 10, 25, 50]}
+                            pageSizeOptions={[10, 25, 50, 100]}
                             paginationModel={paginationModel}
                             slots={{
                                 footer: () => (

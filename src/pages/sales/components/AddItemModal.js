@@ -43,8 +43,6 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
     const [isOverrideRequested, setIsOverrideRequested] = useState(false);
 
 
-
-
     const handleIncrement = () => setQuantity(prev => prev + 1)
 
     const handleDecrement = () => {
@@ -94,7 +92,7 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
 
         const res = await product.addToCartProduct(updatedData)
         if (res.messageCode === 200) {
-            handleClose()
+            handleCloseModal()
             setLot('')
             setPrice('0.00')
             setQuantity(1)
@@ -156,14 +154,17 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
         });
     };
 
-
+    const handleCloseModal = () => {
+        setIsOverrideRequested(false)
+        handleClose()
+    }
 
     return (
         <div>
             <Dialog
                 className="lg-modal-popup"
                 open={open}
-                onClose={handleClose}
+                onClose={handleCloseModal}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
             >
@@ -171,7 +172,7 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
                     <Typography variant='h6' component='span' color="white">
                         Add Item
                     </Typography>
-                    <CustomCloseButton className="cus-secondary-greenclose" aria-label='close' onClick={handleClose}>
+                    <CustomCloseButton className="cus-secondary-greenclose" aria-label='close' onClick={handleCloseModal}>
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>

@@ -43,8 +43,8 @@ const salesCommissionSummary = () => {
 
 
     const defaultOption = {
-        LocationGroupID: "0",
-        LocationGroupName: "All distributors, select one from the list",
+        id: "0",
+        name: "All distributors, select one from the list",
         isDefault: true,
     };
 
@@ -76,7 +76,7 @@ const salesCommissionSummary = () => {
     const selectedSalesPersonId = reports?.reportsInfo?.selected_sales_person
 
     const selectedLocation = updatedLocationGroupsData.find(
-        loc => loc.LocationGroupID === selectedLgId
+        loc => loc.id === selectedLgId
     );
 
 
@@ -153,15 +153,15 @@ const salesCommissionSummary = () => {
         let myFacility = []
         let physician = []
 
-        const isAllDistributorsSelected = data.distributors.some(d => d.LocationGroupID === "0")
+        const isAllDistributorsSelected = data.distributors.some(d => d.id === "0")
         const isAllSalesPersonSelected = data.salesPerson.some(sp => sp.id === "0")
         const isAllFacilitiesSelected = data.facilities.some(f => f.id === "0")
         const isAllPhysiciansSelected = data.physicians.some(p => p.npi === "0")
 
         if (isAllDistributorsSelected) {
-            locationGroup = locationGroupsData.map(d => d.LocationGroupID).filter(Boolean)
+            locationGroup = locationGroupsData.map(d => d.id).filter(Boolean)
         } else {
-            locationGroup = data.distributors.map(d => d.LocationGroupID).filter(Boolean)
+            locationGroup = data.distributors.map(d => d.id).filter(Boolean)
         }
 
         if (isAllSalesPersonSelected) {
@@ -207,23 +207,14 @@ const salesCommissionSummary = () => {
 
 
     useEffect(() => {
-        // if (selectedDistributors && selectedDistributors.length > 0) {
-        //     const isDefaultSelected = selectedDistributors.some(d => d.LocationGroupID === "0");
-
-        //     const ids = isDefaultSelected ? [] : selectedDistributors.map(d => d.LocationGroupID);
-
-        //     reports.fetchSalesPerson(ids).then(() => {
-        //         setHasFetchedFilteredData(true);
-        //     });
-        // }
         if (selectedDistributors && selectedDistributors.length > 0) {
-            const isDefaultSelected = selectedDistributors.some(d => d.LocationGroupID === "0");
-            const ids = isDefaultSelected ? [] : selectedDistributors.map(d => d.LocationGroupID);
+            const isDefaultSelected = selectedDistributors.some(d => d.id === "0");
+            const ids = isDefaultSelected ? [] : selectedDistributors.map(d => d.id);
 
             const areSame =
                 ids.length === prevIdsRef.current.length &&
                 ids.every((id, i) => id === prevIdsRef.current[i]);
-
+            console.log(selectedDistributors, "ids")
             if (!areSame) {
                 prevIdsRef.current = ids;
                 reports.fetchSalesPerson(ids).then(() => {
@@ -234,51 +225,8 @@ const salesCommissionSummary = () => {
     }, [selectedDistributors]);
 
 
-    // useEffect(() => {
-    //     const isDefaultSelected = selectedDistributors?.some(d => d.LocationGroupID === "0");
-
-    //     if (isDefaultSelected || !hasFetchedFilteredData) {
-    //         setDynamicSalesPersonOptions([defaultSalesPersonOption, ...salesPersonData]);
-    //         setValue('salesPerson', [defaultSalesPersonOption]);
-    //     } else {
-    //         if (filteredSalesPersonData && filteredSalesPersonData.length > 0) {
-    //             setDynamicSalesPersonOptions([defaultSalesPersonOption, ...filteredSalesPersonData]);
-    //             setValue('salesPerson', [defaultSalesPersonOption]);
-    //         } else {
-    //             setDynamicSalesPersonOptions([]);
-    //             setValue('salesPerson', []);
-    //         }
-    //     }
-    // }, [filteredSalesPersonData, salesPersonData, hasFetchedFilteredData, selectedDistributors, setValue]);
-
-    // useEffect(() => {
-    //     const isDefaultSelected = selectedDistributors?.some(d => d.LocationGroupID === "0");
-
-    //     const sortedSalesData = (isDefaultSelected || !hasFetchedFilteredData)
-    //         ? [...salesPersonData]
-    //         : [...filteredSalesPersonData];
-
-    //     const sorted = sortedSalesData.sort((a, b) => a.name.localeCompare(b.name));
-
-    //     const finalOptions = sorted.length > 1 ? [defaultSalesPersonOption, ...sorted] : [...sorted]
-    //     console.log(finalOptions, "finalOptions")
-    //     setDynamicSalesPersonOptions(finalOptions);
-
-    //     if (isSalesRep && selectedSalesPersonId) {
-    //         console.log(selectedSalesPersonId, "selectedSalesPersonId")
-    //         const match = finalOptions.find(opt => opt.id === selectedSalesPersonId);
-    //         if (match) {
-    //             setValue('salesPerson', [match]);
-    //         } else {
-    //             setValue('salesPerson', finalOptions.length > 1 ? [defaultSalesPersonOption] : []);
-    //         }
-    //     } else {
-    //         setValue('salesPerson', finalOptions.length > 1 ? [defaultSalesPersonOption] : []);
-    //     }
-    // }, [filteredSalesPersonData, salesPersonData, hasFetchedFilteredData, selectedDistributors, selectedSalesPersonId, setValue]);
-
     useEffect(() => {
-        const isDefaultSelected = selectedDistributors?.some(d => d.LocationGroupID === "0");
+        const isDefaultSelected = selectedDistributors?.some(d => d.id === "0");
 
         const sortedSalesData = (isDefaultSelected || !hasFetchedFilteredData)
             ? [...salesPersonData]
@@ -413,7 +361,7 @@ const salesCommissionSummary = () => {
                                                 getOptionLabel={(option) => option?.LocationGroupName || option.label || ''}
                                                 value={value}
                                                 onChange={handleChange}
-                                                isOptionEqualToValue={(option, value) => option.LocationGroupID === value.LocationGroupID}
+                                                isOptionEqualToValue={(option, value) => option.id === value.id}
                                                 renderInput={(params) => (
                                                     <CustomTextField
                                                         {...params}
@@ -489,10 +437,10 @@ const salesCommissionSummary = () => {
                                                     filterSelectedOptions={false}
                                                     sx={{ width: '100%', mb: 6 }}
                                                     disabled={isSalesRep}
-                                                    getOptionLabel={(option) => option?.LocationGroupName || option.label || ''}
+                                                    getOptionLabel={(option) => option?.id || option.label || ''}
                                                     value={value}
                                                     onChange={handleChange}
-                                                    isOptionEqualToValue={(option, value) => option.LocationGroupID === value.LocationGroupID}
+                                                    isOptionEqualToValue={(option, value) => option.id === value.id}
                                                     disableClearable
                                                     openOnFocus={!isSalesRep}
                                                     readOnly={isSalesRep}
@@ -522,7 +470,7 @@ const salesCommissionSummary = () => {
 
                                                             return (
                                                                 <Chip
-                                                                    label={option.LocationGroupName}
+                                                                    label={option.name}
                                                                     {...getTagProps({ index })}
                                                                     onDelete={isDefault || isSalesRep ? undefined : getTagProps({ index }).onDelete}
                                                                     sx={{

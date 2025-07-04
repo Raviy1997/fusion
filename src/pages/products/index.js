@@ -216,7 +216,7 @@ const index = () => {
                 </Typography>
             </Box>
 
-            <Grid container spacing={7}>
+            {/* <Grid container spacing={7}>
                 <Grid item xs={12} sm={12} md={5} lg={5} sx={{ pb: 6 }}>
                     <Box className="fus-search-sec" sx={{ position: 'relative' }}>
                         <TextField
@@ -284,14 +284,14 @@ const index = () => {
                         )}
                     </Box>
                 </Grid>
-            </Grid >
+            </Grid > */}
 
             <Box className="product-grid-sec" sx={{ flexGrow: 1, mt: 4 }}>
                 <Grid container spacing={7} >
                     {/* Left Section - Category List */}
                     <Grid item xs={12} sm={12} md={12} lg={12}>
 
-                        <Card className="sidebar-left" sx={{ mb: 5 }} >
+                        <Card className="sidebar-left" sx={{ mb: 8 }} >
                             <CardContent>
                                 <List className="product-sidebar sidebar-shop-list" component="nav" aria-label="main mailbox">
                                     {productsData?.map((product) => {
@@ -343,50 +343,118 @@ const index = () => {
 
                         </Card>
                         {/* Right Section - Product List */}
-                        < Grid container className="product-grid-block" spacing={7}>
-                            {productsListWithPartNumbers.map((product) => (
-                                <Grid className="product-item" item key={product?.id}>
-                                    <Card
+                        < Box className="product-grid-block">
+                            <Box className="fus-search-sec" sx={{ position: 'relative', mb: 6 }}>
+                                <TextField
+                                    fullWidth
+                                    className="fus-search-field"
+                                    placeholder="Search by Part # or Description"
+                                    variant="outlined"
+                                    value={searchTerm}
+                                    onChange={handleSearchChange}
+                                    InputProps={{
+                                        endAdornment: (
+                                            <InputAdornment position="end">
+                                                <IconButton color="inherit">
+                                                    <Icon icon="mdi:search" />
+                                                </IconButton>
+                                            </InputAdornment>
+                                        ),
+                                    }}
+                                />
+
+                                {filteredProducts.length > 0 && (
+                                    <Box
                                         sx={{
-                                            display: 'flex',
-                                            flexDirection: 'column',
-                                            justifyContent: 'space-between',
-                                            height: '100%',
+                                            position: 'absolute',
+                                            top: '100%',
+                                            left: 0,
+                                            width: '100%',
+                                            maxHeight: 420,
+                                            overflowY: 'auto',
+                                            backgroundColor: '#fff',
+                                            border: '1px solid #d4d4d4',
+                                            boxShadow: 3,
+                                            zIndex: 10,
                                         }}
                                     >
-                                        <CardContent sx={{ textAlign: 'center' }}>
-                                            <Box display="flex" justifyContent="center" mb={2}>
-                                                <img
-                                                    src={
-                                                        product?.imageThumbnail
-                                                            ? `data:image/jpeg;base64,${product?.imageThumbnail}`
-                                                            : '/images/products/image-placeholder-icon.png'
-                                                    }
-                                                    alt={product?.name}
-                                                    style={{ maxHeight: 180, objectFit: 'contain' }}
-                                                />
+                                        {filteredProducts.map((item, index) => (
 
-                                            </Box>
-                                            <Box sx={{ textAlign: 'left' }}>
-                                                <Typography className="fus-product-price" variant="div" sx={{ fontWeight: '700', fontSize: 14 }}>
-                                                    $ {product?.price}
-                                                </Typography>
-                                                <Typography className="fus-product-title" variant="body1" sx={{ mt: 3, fontWeight: '600', fontSize: 16 }} onClick={() => handleProductDetail(product?.partNum)}>
-                                                    {product?.description}
-                                                </Typography>
-                                                <Typography className="fus-product-code" variant="div" sx={{ fontWeight: '400', fontSize: 12 }}>
-                                                    {product?.partNum}
-                                                </Typography>
-                                            </Box>
-                                        </CardContent>
-                                        <CardActions className="poduct-action" sx={{ px: 2, pb: 2, pt: 0, }}>
-                                            <Button className="primary-btn" fullWidth sx={{ backgroundColor: '#fdb615', color: '#fff', fontSize: '10px' }} onClick={() => handleToSalesOrder(product?.partNum, product?.partId)}>+ TO SALES ORDER</Button>
-                                            <Button className="secondary-btn" fullWidth sx={{ backgroundColor: '#F6F6F6', color: '#000', fontSize: '10px' }} onClick={() => handleToInventoryOrder(product?.partNum)}>+ TO INVENTORY ORDER</Button>
-                                        </CardActions>
-                                    </Card>
-                                </Grid>
-                            ))}
-                        </Grid>
+                                            <Box
+                                                key={index}
+                                                sx={{
+                                                    px: 3,
+                                                    py: 3,
+                                                    borderBottom: '1px solid #d4d4d4',
+                                                    cursor: 'pointer',
+                                                    '&:hover': {
+                                                        backgroundColor: '#e9e9e9',
+                                                    },
+                                                }}
+                                                onClick={() => {
+                                                    setSearchTerm(item);
+                                                    setFilteredProducts([]);
+
+                                                    const partNumber = item.split(' - ')[0]?.trim();
+
+                                                    if (partNumber) {
+                                                        productsArray.fetchProductsByPartNumbers([partNumber]);
+                                                    } else if (defaultProductList.length > 0) {
+                                                        productsArray.fetchProductsByPartNumbers(defaultProductList);
+                                                    }
+                                                }}
+                                            >
+                                                {item}
+                                            </Box>))}
+                                    </Box>
+                                )}
+                            </Box>
+                            <Grid container className="product-grid" spacing={7}>
+                                {productsListWithPartNumbers.map((product) => (
+                                    <Grid className="product-item" item key={product?.id}>
+                                        <Card
+                                            sx={{
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                justifyContent: 'space-between',
+                                                height: '100%',
+                                            }}
+                                        >
+                                            <CardContent sx={{ textAlign: 'center' }}>
+                                                <Box display="flex" justifyContent="center" mb={2}>
+                                                    <img
+                                                        src={
+                                                            product?.imageThumbnail
+                                                                ? `data:image/jpeg;base64,${product?.imageThumbnail}`
+                                                                : '/images/products/image-placeholder-icon.png'
+                                                        }
+                                                        alt={product?.name}
+                                                        style={{ maxHeight: 180, objectFit: 'contain' }}
+                                                    />
+
+                                                </Box>
+                                                <Box sx={{ textAlign: 'left' }}>
+                                                    <Typography className="fus-product-price" variant="div" sx={{ fontWeight: '700', fontSize: 14 }}>
+                                                        $ {product?.price}
+                                                    </Typography>
+                                                    <Typography className="fus-product-title" variant="body1" sx={{ mt: 3, fontWeight: '600', fontSize: 16 }} onClick={() => handleProductDetail(product?.partNum)}>
+                                                        {product?.description}
+                                                    </Typography>
+                                                    <Typography className="fus-product-code" variant="div" sx={{ fontWeight: '400', fontSize: 12 }}>
+                                                        {product?.partNum}
+                                                    </Typography>
+                                                </Box>
+                                            </CardContent>
+                                            <CardActions className="poduct-action" sx={{ px: 2, pb: 2, pt: 0, }}>
+                                                <Button className="primary-btn" fullWidth sx={{ backgroundColor: '#fdb615', color: '#fff', fontSize: '10px' }} onClick={() => handleToSalesOrder(product?.partNum, product?.partId)}>+ TO SALES ORDER</Button>
+                                                <Button className="secondary-btn" fullWidth sx={{ backgroundColor: '#F6F6F6', color: '#000', fontSize: '10px' }} onClick={() => handleToInventoryOrder(product?.partNum)}>+ TO INVENTORY ORDER</Button>
+                                            </CardActions>
+                                        </Card>
+                                    </Grid>
+                                ))}
+
+                            </Grid>
+                        </Box>
                     </Grid>
                 </Grid>
             </Box>

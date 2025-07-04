@@ -28,6 +28,8 @@ const defaultProvider = {
     addToCartProduct: () => Promise.resolve(),
     removeCartItem: () => Promise.resolve(),
     fetchLapiLockProductDetails: () => Promise.resolve(),
+    addToCartLapiLockProduct: () => Promise.resolve(),
+    removeLapiLockCartItem: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -422,6 +424,70 @@ const FeaturedProductsProvider = ({ children }) => {
     }
 
 
+    const addToCartLapiLockProduct = async (cartItems, submissionType) => {
+        setLoading(true);
+
+        const formData = new URLSearchParams();
+        formData.append('cart_items', JSON.stringify(cartItems));
+        formData.append('submission_type', submissionType);
+
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.addToCartLapiLockProduct,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            });
+
+            if (response.messageCode === 200 && response.message === 'success') {
+                setProductInfo(response);
+                toast.success(response.messageType || 'Product added to cart successfully');
+                return response;
+            } else {
+                toast.error(response.message || 'Failed to add product to cart');
+            }
+        } catch (error) {
+            console.error('Error adding product to cart:', error);
+            toast.error(error.response?.data?.message || 'Something went wrong');
+            throw error;
+        } finally {
+            setLoading(false);
+        }
+    };
+
+
+
+    const removeLapiLockCartItem = async ({
+        productNumbers = [],
+        submissionType = ''
+    }) => {
+        setLoading(true);
+
+        try {
+            const encodedProductNumbers = encodeURIComponent(JSON.stringify(productNumbers));
+            const encodedSubmissionType = encodeURIComponent(submissionType);
+
+            const url = `${settingsConfig.addToCartLapiLockProduct}?product_numbers=${encodedProductNumbers}&submission_type=${encodedSubmissionType}`;
+
+            const response = await apiRequest({
+                url,
+                method: 'GET',
+                token
+            });
+
+            toast.success('LapiLock items updated successfully');
+            return response;
+        } catch (error) {
+            console.error('Error updating LapiLock items:', error);
+            toast.error(error.response?.data?.message || 'Failed to update items');
+            throw error;
+        } finally {
+            setLoading(false);
+        }
+    };
 
 
     const values = {
@@ -439,6 +505,8 @@ const FeaturedProductsProvider = ({ children }) => {
         addToCartProduct,
         removeCartItem,
         fetchLapiLockProductDetails,
+        addToCartLapiLockProduct,
+        removeLapiLockCartItem,
         setLoading
     }
 

@@ -18,6 +18,7 @@ body header .MuiToolbar-root {
   max-width: 100%;
 }
 
+
 #__next h1,
 #__next h2,
 #__next h3,
@@ -378,6 +379,9 @@ body.route-changing,
 body.route-changing * {
   pointer-events: none !important;
   user-select: none !important;
+}
+header.MuiPaper-elevation.MuiAppBar-positionSticky.layout-navbar {
+    z-index: 8; 
 }
 
 /***************************************************************Navitems***********************************************************/
@@ -798,13 +802,15 @@ body .edit-pencil {
   color: #b8c2cc;
   cursor: pointer;
 }
-
+ 
 .cus-tabel-data .MuiTablePagination-select {
   display: flex;
   align-items: center;
   font-size: 14px;
 }
-
+.cus-tabel-data  .MuiTablePagination-toolbar .MuiInputBase-root {
+    margin-right: 15px;
+}
 .cus-tabel-data .MuiTablePagination-selectLabel,
 .cus-tabel-data .MuiTablePagination-displayedRows,
 .cus-tabel-data .MuiTypography-caption,
@@ -816,16 +822,13 @@ body .MuiTablePagination-toolbar .MuiTablePagination-selectLabel,
 body .MuiTablePagination-toolbar .MuiInputBase-root,
 body .MuiTablePagination-toolbar .MuiTablePagination-displayedRows,
 body .MuiTablePagination-toolbar .MuiTablePagination-actions {
-  min-height: 40px;
+  min-height: 33px;
   vertical-align: middle;
   display: inline-flex !important;
   align-items: center;
 }
 
-body .MuiTablePagination-toolbar .MuiInputBase-root {
-  border: 1px solid #d9d9d9 !important;
-  line-height: normal;
-}
+
 .actions-btn button.MuiButtonBase-root {
   padding: 0;
   min-width: 30px;
@@ -848,11 +851,7 @@ body .select-location {
   border-bottom: 1px solid #f8f7fa;
   margin-bottom: 15px;
 }
-.product-info .product-image,
-.product-info .product-content,
-.product-info .action {
-  width: 33.33%;
-}
+
 
 .unitPrice,
 .lot {
@@ -1385,6 +1384,7 @@ body .reports-block.custom-wrrpr .dateRange {
   max-width: 100%;
 }
 
+
 .sales-action button.MuiButtonBase-root {
   padding: 10px 10px;
   min-width: fit-content;
@@ -1414,20 +1414,7 @@ body .reports-block.custom-wrrpr .dateRange {
   padding: 5px;
   border-left: 1px solid #fff !important;
 }
-.data-table .product-info {
-  box-shadow: rgba(0, 0, 0, 0.05) 0 4px 20px 0;
-  cursor: pointer;
-  -webkit-transition: all 0.3s ease;
-  transition: all 0.3s ease;
-}
 
-.data-table .product-info:hover {
-  -webkit-transform: translateY(-4px);
-  -ms-transform: translateY(-4px);
-  transform: translateY(-4px);
-  -webkit-transition: all 0.3s ease;
-  transition: all 0.3s ease;
-}
 
 body .reports-block .MuiFormLabel-root,
 body .reset-password .MuiFormLabel-root {
@@ -2057,6 +2044,29 @@ header.MuiPaper-root,.MuiDrawer-root.layout-vertical-nav,.MuiDialog-root.MuiModa
     font-size: 12px;
 }
 
+.cus-tabel-data .custom-pagination-dv .MuiTablePagination-toolbar .MuiInputBase-root {
+    border: 0;
+    border-radius: 4px;
+}
+.cus-tabel-data .custom-pagination-dv .MuiTablePagination-selectLabel {
+    display: none !important;
+}
+
+
+.cus-tabel-data .custom-pagination-dv .MuiTablePagination-toolbar .MuiInputBase-root:before {
+    content: "Show";
+    font-size: 14px;
+}
+
+.cus-tabel-data .custom-pagination-dv .MuiSelect-select.MuiTablePagination-select {
+    border: 1px solid #d9d9d9;
+    border-radius: 4px;
+    margin-left: 10px;
+}
+
+.eye-off svg.iconify {
+    color: #000;
+}
 
 @media (min-width: 0px) and (max-width: 567px) {
   .MuiDialogContent-root .productInfo {
@@ -2089,9 +2099,6 @@ header.MuiPaper-root,.MuiDrawer-root.layout-vertical-nav,.MuiDialog-root.MuiModa
   .inner-content .col-6 {
     width: 100%;
     max-width: 100%;
-  }
-  .cus-tabel-data .MuiTablePagination-toolbar {
-    justify-content: center;
   }
   .adminSetting {
     flex-direction: column;
@@ -2362,6 +2369,23 @@ header.MuiPaper-root,.MuiDrawer-root.layout-vertical-nav,.MuiDialog-root.MuiModa
   .product-grid-sec {
     min-height: 80vh;
   }
+.cus-tabel-data .MuiFormControl-root {
+    width: 50%;
+}
+.cus-tabel-data.no-searchbar  .MuiDataGrid-main {
+    padding-top: 60px;
+}
+.cus-tabel-data .custom-pagination-dv .MuiTablePagination-toolbar .MuiInputBase-root {
+    position: absolute;
+    top: 18px;
+    right: 0;
+    margin: 0;
+}
+
+.cus-tabel-data .custom-pagination-dv  .MuiTablePagination-toolbar {
+    position: static;
+}
+
   .layout-content-wrapper {
     padding-left: 10px;
   }

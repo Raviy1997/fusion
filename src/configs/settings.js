@@ -25,6 +25,7 @@ export default {
     getProductInfo: '/products/info/',
 
     addToCartProduct: '/add-to-cart/',
+    addToCartLapiLockProduct: '/bill-facility/update-lapilock-items/',
 
 
 
@@ -153,7 +154,7 @@ export default {
     approvedOverrideRequest: '/override-requests/approve-pending-order/',
     deniedOverrideRequest: '/override-requests/denied-pending-order/',
     getLapiLockProductDetails: '/lapilock-products-details/',
-
+    getFacilityPricingStatus: 'bill-facility/facility-pricing-status/',
 
 
     // Inventory Orders URLs

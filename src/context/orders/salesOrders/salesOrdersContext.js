@@ -22,6 +22,7 @@ const defaultProvider = {
     exportCsvResponse: null,
     overrideRequest: [],
     overrideRequestOrderDetails: null,
+    facilityPricingStatus: null,
     fetchBillFacilities: () => Promise.resolve(),
     fetchSalesWithoutPo: () => Promise.resolve(),
     deleteSalesOrderWithoutPo: () => Promise.resolve(),
@@ -46,6 +47,7 @@ const defaultProvider = {
     deniedOverrideRequestOrder: () => Promise.resolve(),
     fetchFilteredOrderWithPoDate: () => Promise.resolve(),
     fetchLapilockProductsPdf: () => Promise.resolve(),
+    fetchFacilityPricingStatus: () => Promise.resolve(),
     setLoading: () => { }
 }
 
@@ -67,6 +69,9 @@ const SalesOrdersProvider = ({ children }) => {
     const [exportCsvResponse, setExportCsvResponse] = useState(null)
     const [overrideRequest, setOverrideRequest] = useState([])
     const [overrideRequestOrderDetails, setOverrideRequestOrderDetails] = useState([])
+    const [facilityPricingStatus, setFacilityPricingStatus] = useState(null)
+
+
 
 
     const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
@@ -841,6 +846,28 @@ const SalesOrdersProvider = ({ children }) => {
     }
 
 
+    const fetchFacilityPricingStatus = async (customerName) => {
+        setLoading(true);
+
+        try {
+            const encodedName = encodeURIComponent(customerName);
+            const response = await apiRequest({
+                url: `${settingsConfig.getFacilityPricingStatus}?customer_name=${encodedName}`,
+                method: 'GET',
+                token,
+            });
+
+            setFacilityPricingStatus(response?.data);
+            return response;
+        } catch (error) {
+            console.error('Error fetching facility pricing status:', error);
+            toast.error(error?.response?.data?.message || 'Failed to fetch pricing status');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+
     const values = {
         loading,
         billFacilities,
@@ -856,6 +883,7 @@ const SalesOrdersProvider = ({ children }) => {
         exportCsvResponse,
         overrideRequest,
         overrideRequestOrderDetails,
+        facilityPricingStatus,
         fetchBillFacilities,
         fetchSalesWithoutPo,
         deleteSalesOrderWithoutPo,
@@ -880,6 +908,7 @@ const SalesOrdersProvider = ({ children }) => {
         deniedOverrideRequestOrder,
         fetchFilteredOrderWithPoDate,
         fetchLapilockProductsPdf,
+        fetchFacilityPricingStatus,
         setLoading
     }
 

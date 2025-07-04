@@ -86,7 +86,9 @@ export const CustomFooter = ({ totalRecords }) => (
         Total {totalRecords} records
       </Typography>
     </Box>
-    <GridPagination />
+    <Box className="custom-pagination-dv">
+      <GridPagination />
+    </Box>
   </GridFooterContainer>
 );
 

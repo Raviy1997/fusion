@@ -59,7 +59,8 @@ const MenuProps = {
 
 const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProducts, implantsProducts, allAddOns, isPriceLocked, myRole, selectedFacility, customers }) => {
     const productsArray = featuredProducts()
-    console.log(selectedFacility, "selectedFacility")
+    const billFacility = useBillFacility()
+
     const [searchImplantTerm, setSearchImplantTerm] = useState('');
     const [filteredImplants, setFilteredImplants] = useState([]);
     const [isInputFocused, setIsInputFocused] = useState(false);
@@ -76,12 +77,25 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
     const [pendingAddOn, setPendingAddOn] = useState(null);
     const [editingItemId, setEditingItemId] = useState(null);
     const [cartTotalWithBestPrice, setCartTotalWithBestPrice] = useState("0.00");
+    const [submissionType, setSubmissionType] = useState("LapiLock_No")
+
+    const wrapperRef = useRef(null);
+    const skipEffectRef = useRef(false);
+    const skipNextCalculationRef = useRef(false);
+
+    const { product } = productDetails || {};
 
 
     // const llProductDetails = productsArray?.llProductInfo?.products_details || null;
 
     const [isOverrideRequested, setIsOverrideRequested] = useState(false);
     const [openEditItem, setOpenEditItem] = useState(false)
+
+    const [openLlOnly, setOpenLlOnly] = useState(false)
+    const [openLlWithExpanded, setOpenLlWithExpanded] = useState(false)
+
+    const [hiddenModal, setHiddenModal] = useState(null);
+
 
     const selectedCustomer = customers.find(customer =>
         String(customer.Number) === String(selectedFacility) ||
@@ -141,6 +155,116 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
         setOpenEditItem(false)
     }
 
+    const handleClickOpenLlCodeOnly = () => {
+        setOpenLlOnly(true)
+    }
+
+    const closeLlCodeOnly = () => {
+        setOpenLlOnly(false);
+        if (hiddenModal === 'LlWithExpanded') {
+            setOpenLlWithExpanded(true);
+            setHiddenModal(null);
+        }
+    };
+
+    const closeLlWithExpanded = () => {
+        setOpenLlWithExpanded(false);
+        if (hiddenModal === 'LlCodeOnly') {
+            setOpenLlOnly(true);
+            setHiddenModal(null);
+        }
+    };
+
+
+    // const handleClickCloseLlCodeOnly = () => {
+    //     setOpenLlOnly(false)
+    //     skipEffectRef.current = true; // prevent the default effect from triggering again
+    //     setCartTotalWithBestPrice(Number(product?.best_price || 0).toFixed(2));
+    //     if (hiddenModal === 'LlWithExpanded') {
+    //         setOpenLlWithExpanded(true);
+    //         setHiddenModal(null);
+    //     }
+    // }
+
+
+    const handleClickOpenLlWithExpanded = () => {
+        setOpenLlWithExpanded(true)
+    }
+
+    // const handleClickCloseLlWithExpanded = () => {
+    //     setOpenLlWithExpanded(false)
+    //     skipEffectRef.current = true;
+    //     setCartTotalWithBestPrice(Number(product?.best_price || 0).toFixed(2));
+    //     if (hiddenModal === 'LlCodeOnly') {
+    //         setOpenLlOnly(true);
+    //         setHiddenModal(null);
+    //     }
+    // }
+
+
+    const handleYesClickInLlCodeOnly = () => {
+        skipEffectRef.current = true;
+        updateCartTotalWithBestPrice(product, cartItems);
+        closeLlCodeOnly();
+    };
+
+    const handleYesClickInLlWithExpanded = () => {
+        skipEffectRef.current = true;
+        updateCartTotalWithBestPrice(product, cartItems);
+        closeLlWithExpanded();
+    };
+
+
+    const handleCloseLlCodeOnlyWithReset = () => {
+        setOpenLlOnly(false);
+        skipEffectRef.current = true;
+        // setCartTotalWithBestPrice(Number(product?.best_price || 0).toFixed(2));
+        if (hiddenModal === 'LlWithExpanded') {
+            setOpenLlWithExpanded(true);
+            setHiddenModal(null);
+        }
+    };
+
+    const handleNoClickInLlCodeOnly = () => {
+        handleCloseLlCodeOnlyWithReset(); // ← with reset
+    };
+
+    const handleNoClickInLlWithExpanded = () => {
+        handleCloseLlWithExpandedWithReset(); // ← with reset
+    };
+
+
+    const handleCloseLlWithExpandedWithReset = () => {
+        setOpenLlWithExpanded(false);
+        skipEffectRef.current = true;
+        // setCartTotalWithBestPrice(Number(product?.best_price || 0).toFixed(2));
+        if (hiddenModal === 'LlCodeOnly') {
+            setOpenLlOnly(true);
+            setHiddenModal(null);
+        }
+    };
+
+
+    useEffect(() => {
+        if (cartItems.length > 0) {
+            if (invoiceFormat === 'No') {
+                if (openLlWithExpanded) {
+                    setOpenLlWithExpanded(false);
+                    setHiddenModal('LlWithExpanded');
+                }
+                handleClickOpenLlCodeOnly();
+            } else if (invoiceFormat === 'Lapilock-CodeOnly-ED') {
+                if (openLlOnly) {
+                    setOpenLlOnly(false);
+                    setHiddenModal('LlCodeOnly');
+                }
+                handleClickOpenLlWithExpanded();
+            }
+        }
+    }, [invoiceFormat]);
+
+
+
     const handleIncrement = () => {
         setQuantity(prev => {
             const updated = prev + 1;
@@ -158,10 +282,6 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
     };
 
 
-    const wrapperRef = useRef(null);
-
-    const { product } = productDetails || {};
-
     useEffect(() => {
         if (invoiceFormat === 'ImplantAddOn-Only') {
             setPrice('0.00');
@@ -171,17 +291,6 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
             setPrice(Number(product.best_price).toFixed(2));
         }
     }, [productDetails, cartTotalWithBestPrice, invoiceFormat]);
-
-
-    // useEffect(() => {
-    //     if (invoiceFormat === 'ImplantAddOn-Only') {
-    //         setPrice('0.00');
-    //     } else if (Number(cartTotalWithBestPrice) > 0) {
-    //         setPrice(Number(cartTotalWithBestPrice).toFixed(2));
-    //     } else if (product?.best_price) {
-    //         setPrice(Number(product.best_price).toFixed(2));
-    //     }
-    // }, [productDetails, cartTotalWithBestPrice, invoiceFormat]);
 
 
     const updateCartTotalWithBestPrice = (product, cartItems) => {
@@ -204,18 +313,35 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
         setCartTotalWithBestPrice(total);
     };
 
-    useEffect(() => {
-        updateCartTotalWithBestPrice(product, cartItems);
-    }, [product, cartItems, invoiceFormat]);
 
 
     // useEffect(() => {
-    //     if (invoiceFormat === 'No' || invoiceFormat === 'Lapilock-CodeOnly-ED') {
-    //         cartItems
+    //     updateCartTotalWithBestPrice(product, cartItems);
+    // }, [product, cartItems, invoiceFormat]);
+
+
+
+    // useEffect(() => {
+    //     if (skipEffectRef.current) {
+    //         skipEffectRef.current = false;
+    //         return;
     //     }
+    //     updateCartTotalWithBestPrice(product, cartItems);
+    // }, [product, cartItems, invoiceFormat]);
 
-    // }, [cartItems])
+    const prevInvoiceFormatRef = useRef(invoiceFormat);
 
+    useEffect(() => {
+        const prevInvoiceFormat = prevInvoiceFormatRef.current;
+        const validPrevious = prevInvoiceFormat === 'ImplantAddOn-Only' || prevInvoiceFormat === 'Yes';
+        const validCurrent = invoiceFormat === 'Lapilock-CodeOnly-ED' || invoiceFormat === 'No';
+
+        if (validPrevious && validCurrent && !skipEffectRef.current) {
+            updateCartTotalWithBestPrice(product, cartItems);
+        }
+
+        prevInvoiceFormatRef.current = invoiceFormat;
+    }, [invoiceFormat, product, cartItems]);
 
     useEffect(() => {
         function handleClickOutside(event) {
@@ -229,6 +355,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
             document.removeEventListener('mousedown', handleClickOutside);
         };
     }, []);
+
 
     useEffect(() => {
         setInvoiceFormat('No');
@@ -475,7 +602,6 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
     //     handleClickCloseEditItem()
     //     setSearchImplantTerm('')
     // }
-    console.log(allAddOns, "implantsProducts")
 
 
     const handleAddOrEditCartItem = async () => {
@@ -567,23 +693,94 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
         return selected.length > 0;
     };
 
+    const handleAdd = async () => {
+        const hasImplantItem = cartItems.some(item => item.item_type === "Implant");
+        const hasAddOnItem = cartItems.some(item => item.product_type === "Add-ons");
 
-    const handleAdd = () => {
-        if (!isAnyAddOnSelected()) {
-            toast.error("No line item selected. At least one line item must be selected to continue.");
+        if (!hasImplantItem && !hasAddOnItem) {
+            toast.error("No line item selected. At least one Implant or Add-ons item must be selected to continue.");
             return;
+        }
+
+
+        const productItem = {
+            product_type: "Normal",
+            item_type: "Normal",
+            partId: product?.partId,
+            product_number: product?.num,
+            product_name: product?.description,
+            upc: "",
+            qnt: quantity,
+            image: product?.image,
+            unit_price: price,
+            availability: productDetails?.total?.avl_for_sale === undefined ? 0 : productDetails?.total?.avl_for_sale,
+            uom: product?.uom,
+            lot_num: "",
+            note: "",
+            total_price: price,
+            default_unit_price: product?.best_price
+        };
+
+        const updatedCartItems = [...cartItems, productItem];
+
+        const res = await productsArray.addToCartLapiLockProduct(updatedCartItems, submissionType)
+        if (res.messageCode === 200 && res.message === 'success') {
+            billFacility.fetchBillFacilities()
+            handleCloseWithReset()
         }
 
     };
 
+
+    // const handleCheckboxChange = (e, name, value) => {
+    //     setValue(name, value);
+
+    //     const currentValues = getValues();
+    //     const noneSelected = currentValues.none;
+
+    //     if (name === 'none' && value === true) return;
+    //     if (noneSelected && name !== 'none') return;
+
+    //     if (value) {
+    //         setPendingAddOn(name);
+    //         handleProductDetail(e, name);
+    //     } else {
+    //         const item = cartItems.find(i => i.product_number === name);
+    //         if (item) {
+    //             handleRemoveCartItem(item.partId);
+    //         }
+    //     }
+    // };
+
+
     const handleCheckboxChange = (e, name, value) => {
-        setValue(name, value);
-
         const currentValues = getValues();
-        const noneSelected = currentValues.none;
 
-        if (name === 'none' && value === true) return;
-        if (noneSelected && name !== 'none') return;
+        if (name === 'none') {
+            setValue('none', value);
+
+            if (value === true) {
+                Object.keys(currentValues).forEach(key => {
+                    if (key !== 'none') setValue(key, false);
+                });
+
+                cartItems.forEach(item => {
+                    if (item.product_number !== 'none') {
+                        handleRemoveCartItem(item.partId);
+                    }
+                });
+
+                setPendingAddOn('none');
+            }
+
+            return;
+        }
+
+        if (value === true && currentValues.none === true) {
+            setValue('none', false);
+        }
+
+        setValue(name, value);
 
         if (value) {
             setPendingAddOn(name);
@@ -598,6 +795,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
 
 
 
+
     const handleRemoveCartItem = (partId) => {
         setCartItems(prevItems =>
             prevItems.filter(item => item.partId !== partId)
@@ -605,6 +803,26 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
     };
 
     const lastFetchKey = useRef(null)
+
+
+    useEffect(() => {
+        switch (invoiceFormat) {
+            case 'Yes':
+                setSubmissionType('LapiLock_Yes');
+                break;
+            case 'No':
+                setSubmissionType('LapiLock_No');
+                break;
+            case 'ImplantAddOn-Only':
+                setSubmissionType('LapiLock_ImplantAddOnOnly');
+                break;
+            case 'Lapilock-CodeOnly-ED':
+                setSubmissionType('Lapilock-CodeOnly-ED');
+                break;
+            default:
+                setSubmissionType('Unknown');
+        }
+    }, [invoiceFormat]);
 
 
     useEffect(() => {
@@ -625,7 +843,6 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                     itemLine: invoiceFormat
                 })
 
-                console.log('Fetched LapiLock details:', res)
 
                 if (res?.messageCode === 200 && res?.message === 'success') {
                     const productData = res?.data?.products_default_price || {}
@@ -654,12 +871,11 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
     }, [invoiceFormat, selectedFacilityName])
 
 
-    console.log(cartItems, "cartItems", invoiceFormat)
 
     const handleCloseWithReset = () => {
         setCartItems([])
         setIsOverrideRequested(false)
-        setInvoiceFormat('No');
+        // setInvoiceFormat('No');
         setSearchImplantTerm('')
         lastFetchKey.current = null
         setCartTotalWithBestPrice('0.00')
@@ -683,7 +899,13 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                 open={open}
                 onClose={handleCloseWithReset}
                 aria-labelledby='customized-dialog-title'
-                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+                sx={{
+                    '& .MuiDialog-paper': {
+                        overflow: 'visible',
+                        visibility: hiddenModal ? 'hidden' : 'visible',
+                        pointerEvents: hiddenModal ? 'none' : 'auto',
+                    }
+                }}
             >
                 <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#1f9d57", }}>
                     <Typography variant='h6' component='span' color="white">
@@ -705,9 +927,9 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                 ${
                                     invoiceFormat === 'ImplantAddOn-Only'
                                         ? '0.00'
-                                        : (Number(cartTotalWithBestPrice) > 0
-                                            ? Number(cartTotalWithBestPrice).toFixed(2)
-                                            : Number(product?.best_price || 0).toFixed(2))
+                                        : (Number(cartTotalWithBestPrice) > 0 &&
+                                            // ? Number(cartTotalWithBestPrice).toFixed(2)
+                                            Number(product?.best_price || 0).toFixed(2))
                                 }
                             </Typography>
 
@@ -1091,7 +1313,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                                     <Checkbox
                                                         {...field}
                                                         checked={field.value}
-                                                        onChange={e => handleCheckboxChange('none', e.target.checked)}
+                                                        onChange={e => handleCheckboxChange(e, 'none', e.target.checked)}
                                                         sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
                                                     />
                                                 }
@@ -1113,6 +1335,8 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
             </Dialog >
 
 
+
+            {/* EDIT ITEM MODAL */}
             <Dialog
                 className="lg-modal-popup"
                 open={openEditItem}
@@ -1297,6 +1521,78 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                     <Button variant='contained' color='warning' type='submit' onClick={handleAddOrEditCartItem}> Save </Button>
                 </DialogActions >
             </Dialog >
+
+
+
+            {/* LAPILOCK CODE ONLY */}
+            <Dialog
+                className="lg-modal-popup"
+                open={openLlOnly}
+                onClose={closeLlCodeOnly}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
+                    <Typography variant='h6' component='span' color="white">
+                        Warning: Implant and Add-On Pricing Adjustment Needed
+                    </Typography>
+                    <CustomCloseButton aria-label='close' onClick={closeLlCodeOnly}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+
+                <DialogContent className='p-30' sx={{ width: '95%', my: '20px', mx: 'auto' }}>
+
+                    <Grid container spacing={5} className="productInfoSec" sx={{ flexWrap: 'wrap' }}>
+                        <Typography variant='h6' >You have selected "LapiLock Code Only".
+                            This means that individual implants/add-ons will not appear on the facility invoice.<br /><br />
+                            Would you like to add the current pricing associated with these implants/add-ons to the  <span id="parent-ll-code"></span> total instead? </Typography>
+
+                    </Grid>
+
+                </DialogContent>
+                <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }} >
+                    <Button variant='outlined' type='submit' onClick={handleYesClickInLlCodeOnly}> Yes </Button>
+                    <Button variant='contained' color='warning' onClick={handleNoClickInLlCodeOnly}> No </Button>
+                </DialogActions >
+            </Dialog >
+
+
+
+            {/* LAPILOCK WITH EXPANDED DESCRIPTION */}
+            <Dialog
+                className="lg-modal-popup"
+                open={openLlWithExpanded}
+                onClose={closeLlWithExpanded}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
+                    <Typography variant='h6' component='span' color="white">
+                        Action Needed: Implant/Add-On Pricing Adjustment
+                    </Typography>
+                    <CustomCloseButton aria-label='close' onClick={closeLlWithExpanded}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+
+                <DialogContent className='p-30' sx={{ width: '95%', my: '20px', mx: 'auto' }}>
+
+                    <Grid container spacing={5} className="productInfoSec" sx={{ flexWrap: 'wrap' }}>
+                        <Typography variant='h6' >You have selected "LapiLock Code Only w/ Expanded Description"<br /><br />
+                            This means that individual implants/add-ons will not have associated pricing on the facility invoice.<br /><br />
+                            Would you like to add the current pricing associated with these implants/add-ons to the <span id="parent-ll-code-2nd-popup"></span> total instead? </Typography>
+
+                    </Grid>
+
+                </DialogContent>
+                <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }} >
+                    <Button variant='outlined' type='submit' onClick={handleYesClickInLlWithExpanded} > Yes </Button>
+                    <Button variant='contained' color='warning' onClick={handleNoClickInLlWithExpanded}> No </Button>
+                </DialogActions >
+            </Dialog >
+
+
 
 
         </div >
