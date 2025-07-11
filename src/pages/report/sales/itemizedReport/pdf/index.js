@@ -99,9 +99,8 @@ const ItemizedSalesPdfContent = (responseData) => {
         width: '90%', borderCollapse: 'collapse', margin: ' 30px auto 0px', textAlign: 'right'
     };
 
-
-    const dateRange = responseData?.daterange || '';
-    const reports = responseData?.reports || [];
+    const dateRange = responseData?.responseData?.daterange || '';
+    const reports = responseData?.responseData?.reports || [];
 
 
     return (

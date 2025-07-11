@@ -14,6 +14,8 @@ const defaultProvider = {
     requestInventoryData: [],
     productRequestInventoryData: null,
     trackingData: null,
+    filteredSavedOrders: [],
+    filteredSubmittedOrders: [],
     fetchSavedOrders: () => Promise.resolve(),
     fetchSubmittedOrders: () => Promise.resolve(),
     fetchRequestInventory: () => Promise.resolve(),
@@ -28,6 +30,8 @@ const defaultProvider = {
     fetchRestockRequestInventoryDetails: () => Promise.resolve(),
     restockRequestNotNeeded: () => Promise.resolve(),
     restockRequestPlaceOrder: () => Promise.resolve(),
+    fetchFilteredSavedOrders: () => Promise.resolve(),
+    fetchFilteredSubmittedOrders: () => Promise.resolve(),
     setLoading: () => { }
 }
 
@@ -41,6 +45,9 @@ const InventoryOrdersProvider = ({ children }) => {
     const [requestInventoryData, setRequestInventoryData] = useState([])
     const [productRequestInventoryData, setProductRequestInventoryData] = useState(null)
     const [trackingData, setTrackingData] = useState(null)
+    const [filteredSavedOrders, setFilteredSavedOrders] = useState([])
+    const [filteredSubmittedOrders, setFilteredSubmittedOrders] = useState([])
+
 
     const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
 
@@ -64,6 +71,39 @@ const InventoryOrdersProvider = ({ children }) => {
         }
     }
 
+    const fetchFilteredSavedOrders = async (salesPersonIds, locationGroupIds) => {
+        console.log(salesPersonIds, locationGroupIds, "Dsdsdsdsds")
+        setLoading(true)
+
+        try {
+            const formData = new URLSearchParams()
+            formData.append('salesperson', salesPersonIds)
+            formData.append('location_group', locationGroupIds)
+            const response = await apiRequest({
+                url: settingsConfig.getSavedOrders,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                setFilteredSavedOrders(response?.data || [])
+                toast.success(response?.data?.message)
+                return response
+            } else {
+                toast.error(response?.message)
+            }
+        } catch (error) {
+            console.error('Error fetching :', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch saved orders')
+        } finally {
+            setLoading(false)
+        }
+    }
+
     const fetchSubmittedOrders = async () => {
         setLoading(true)
 
@@ -76,6 +116,40 @@ const InventoryOrdersProvider = ({ children }) => {
 
             setsubmittedOrders(response || [])
             return response
+        } catch (error) {
+            console.error('Error fetching :', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch submitted orders')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const fetchFilteredSubmittedOrders = async (formattedRange, salesPersonIds, locationGroupIds) => {
+        setLoading(true)
+
+        try {
+            const formData = new URLSearchParams()
+            formData.append('daterange', formattedRange)
+            formData.append('salesperson', salesPersonIds)
+            formData.append('location_group', locationGroupIds)
+
+            const response = await apiRequest({
+                url: settingsConfig.getSubmittedOrders,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                setFilteredSubmittedOrders(response?.data || [])
+                toast.success(response?.data?.message)
+                return response
+            } else {
+                toast.error(response.message)
+            }
         } catch (error) {
             console.error('Error fetching :', error)
             toast.error(error?.response?.data?.message || 'Failed to fetch submitted orders')
@@ -489,6 +563,8 @@ const InventoryOrdersProvider = ({ children }) => {
         submittedOrders,
         requestInventoryData,
         trackingData,
+        filteredSavedOrders,
+        filteredSubmittedOrders,
         fetchSavedOrders,
         fetchSubmittedOrders,
         fetchRequestInventory,
@@ -503,6 +579,8 @@ const InventoryOrdersProvider = ({ children }) => {
         fetchRestockRequestInventoryDetails,
         restockRequestNotNeeded,
         restockRequestPlaceOrder,
+        fetchFilteredSavedOrders,
+        fetchFilteredSubmittedOrders,
         setLoading
     }
 

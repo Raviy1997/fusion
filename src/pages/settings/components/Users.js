@@ -1,5 +1,5 @@
 // ** React Imports
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 // ** MUI Imports
 import { styled } from '@mui/material/styles'
@@ -621,6 +621,7 @@ const Users = () => {
     const regionData = smsData?.sms?.data?.regionList || []
     const approvedUsers = usersData?.approvedUsers || []
     const facilities = myFacilities?.myFacilities?.fullqbclass_list || []
+    console.log(usersData?.approvedUsers, "usersDatausersDatausersData")
     const doctors = [
         {
             "id": 1,
@@ -694,11 +695,14 @@ const Users = () => {
     const [radioValue, setRadioValue] = useState('url')
     const [approvalStatus, setApprovalStatus] = useState(null);
     const [updatedUserRolesData, setUpdatedUserRolesData] = useState([])
+    const [initialUserRolesData, setInitialUserRolesData] = useState([])
+    const [defaultMenuData, setDefaultMenuData] = useState([]);
+
     const [showSSN, setShowSSN] = useState(false)
     const [selectedUser, setSelectedUser] = useState(null)
     const [openDeactivate, setOpenDeactivate] = useState(false)
     const [hideFacilityFields, setHideFacilityFields] = useState(false)
-
+    const originalUserRolesData = useRef([]);
     const [userApprovalData, setUserApprovalData] = useState(null)
 
     const [openExportUser, setOpenExportUser] = useState(false)
@@ -872,7 +876,7 @@ const Users = () => {
         const res = await roles.getRoleMenuDetails(roleData?.roleID);
 
         if (res.messageCode === 200) {
-
+            console.log(rowData?.custom_menu_accessibility, "rowData?.custom_menu_accessibility")
             const defaultRole = visibilityRoleData.find(role => role.roleName === rowData.iam);
             const regionDataObj = regionData.find(region => region.regionName === rowData.regionName);
 
@@ -880,12 +884,21 @@ const Users = () => {
                 ? JSON.parse(rowData.custom_menu_accessibility)
                 : rowData.custom_menu_accessibility || [];
 
-            if (rowData?.custom_menu_accessibility !== null) {
-                setUpdatedUserRolesData(rowData.custom_menu_accessibility);
-            } else {
-                setUpdatedUserRolesData(res.data);
-            }
+            // if (rowData?.custom_menu_accessibility !== null) {
+            //     setUpdatedUserRolesData(rowData.custom_menu_accessibility);
+            // } else {
+            //     setUpdatedUserRolesData(res.data);
+            // }
+            const updatedDataToUse = rowData?.custom_menu_accessibility && rowData?.custom_menu_accessibility.length > 0 ? storedCustomMenu : res.data;
 
+            setUpdatedUserRolesData(updatedDataToUse);
+
+            setInitialUserRolesData(updatedDataToUse);
+            if (!storedCustomMenu?.length) {
+                setDefaultMenuData(JSON.parse(JSON.stringify(res.data)));
+            } else {
+                setDefaultMenuData([]);
+            }
             if (defaultRole === 'Facility ') {
                 setHideFacilityFields(true)
             }
@@ -1145,8 +1158,7 @@ const Users = () => {
         });
     };
 
-
-
+    const isRolesChanged = JSON.stringify(updatedUserRolesData) !== JSON.stringify(initialUserRolesData);
 
     const checkboxOptions = [
         'Announcement',
@@ -1177,6 +1189,28 @@ const Users = () => {
         //     ? data.facilityVisibility[0]
         // : {};
 
+        let items = null;
+
+        // CASE 1: custom_menu_accessibility was null originally (so we used defaultMenuData)
+        // and user has not changed anything
+        const isUsingDefaultAndUnchanged =
+            JSON.stringify(initialUserRolesData) === JSON.stringify(defaultMenuData) &&
+            JSON.stringify(updatedUserRolesData) === JSON.stringify(defaultMenuData);
+
+        // CASE 2: User changed the roles (even if it was originally default)
+        const isUserChangedRoles =
+            JSON.stringify(updatedUserRolesData) !== JSON.stringify(initialUserRolesData);
+
+        // CASE 3: custom_menu_accessibility existed (tracked because defaultMenuData is empty)
+        const hadCustomMenu =
+            defaultMenuData.length === 0;
+
+        // ✅ Final condition
+        if (isUserChangedRoles || hadCustomMenu) {
+            items = updatedUserRolesData;
+        }
+
+
 
         const updatedData = {
             ...data,
@@ -1195,7 +1229,8 @@ const Users = () => {
             ship_city: city,
             ship_state: state,
             ship_zip: zip,
-            items: updatedUserRolesData,
+            // items: isRolesChanged ? updatedUserRolesData : null,
+            items,
             regionID: updatedRegion.regionID ?? data.regionID,
             regionName: updatedRegion.regionName ?? data.regionName,
             dist_or_salesrep: updatedRole,

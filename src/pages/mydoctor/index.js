@@ -113,154 +113,10 @@ const myDoctor = () => {
   };
 
 
-
-
-
-
-  //   const initMap = async (map) => {
-  //   if (!window.google || !Array.isArray(doctorsArray)) return;
-
-  //   const { AdvancedMarkerElement } = await google.maps.importLibrary("marker");
-
-  //   // Clear previous markers and clusterers
-  //   if (map._markerClusterer) {
-  //     map._markerClusterer.clearMarkers();
-  //     map._markerClusterer = null;
-  //   }
-  //   if (map._markers) {
-  //     map._markers.forEach(marker => marker.setMap(null));
-  //     map._markers = [];
-  //   }
-
-  //   const infoWindow = new google.maps.InfoWindow();
-
-  //   // Standard icon for valued markers
-  //   const icon = {
-  //     path: google.maps.SymbolPath.CIRCLE,
-  //     scale: 20,
-  //     fillColor: '#fdb615',
-  //     fillOpacity: 1,
-  //     strokeWeight: 0,
-  //     strokeColor: '#333',
-  //   };
-
-  //   // Gray icon for $0 value markers
-  //   const grayIcon = {
-  //     ...icon,
-  //     fillColor: '#cccccc'
-  //   };
-
-  //   const uniqueDoctors = [];
-  //   const seen = new Set();
-  //   for (const item of doctorsArray) {
-  //     const key = item.npi || item.encrypted_npi;
-  //     if (!seen.has(key)) {
-  //       seen.add(key);
-  //       uniqueDoctors.push(item);
-  //     }
-  //   }
-
-  //   if (uniqueDoctors.length > 0) {
-  //     const centerCoords = getCenterCoordinate(uniqueDoctors);
-  //     map.setCenter(centerCoords);
-  //   }
-
-  //   const markers = [];
-
-  //   uniqueDoctors.forEach((item) => {
-  //     const {
-  //       latitude: lat,
-  //       longitude: lng,
-  //       remaining_value,
-  //       full_name,
-  //       location,
-  //       npi,
-  //       encrypted_npi,
-  //     } = item;
-
-  //     if (typeof lat !== 'number' || typeof lng !== 'number') return;
-
-  //     const marker = new google.maps.Marker({
-  //       position: { lat, lng },
-  //       icon: remaining_value > 0 ? icon : grayIcon,
-  //       label: remaining_value > 0 ? {
-  //         text: `$${formatCash(remaining_value)}`,
-  //         color: 'black',
-  //         fontSize: '14px',
-  //         fontWeight: 'bold',
-  //       } : undefined,
-  //       title: full_name,
-  //     });
-
-  //     if (remaining_value > 0) {
-  //       marker.remainingOpportunity = remaining_value;
-  //       markers.push(marker); // only cluster valued markers
-  //     }
-
-  //     marker.addListener('click', () => {
-  //       const content = `
-  //         <div>
-  //           <h4 style="cursor:pointer" onclick="doctorDashboard('${encrypted_npi}', '${npi}')">${full_name}</h4>
-  //           <p>${USDollar.format(remaining_value)}<br>${location}</p>
-  //         </div>`;
-  //       infoWindow.setContent(content);
-  //       infoWindow.open(map, marker);
-  //     });
-
-  //     marker.setMap(map); // show all markers on map
-  //   });
-
-  //   const renderer = {
-  //     render: ({ position, markers }) => {
-  //       const radius = 28;
-  //       const total = markers.reduce((sum, m) => sum + (m.remainingOpportunity || 0), 0);
-  //       const text = `$${formatCash(total)}`;
-
-  //       const svg = `
-  //         <svg xmlns="http://www.w3.org/2000/svg" width="${radius * 2}" height="${radius * 2}">
-  //           <circle cx="${radius}" cy="${radius}" r="${radius}" fill="#fdb615" />
-  //           <text x="50%" y="50%" text-anchor="middle" dy=".3em"
-  //                 fill="black" font-size="13" font-family="Arial" font-weight="bold">
-  //             ${text}
-  //           </text>
-  //         </svg>
-  //       `;
-
-  //       const encoded = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
-
-  //       return new google.maps.Marker({
-  //         position,
-  //         icon: {
-  //           url: encoded,
-  //           scaledSize: new google.maps.Size(radius * 2, radius * 2),
-  //           anchor: new google.maps.Point(radius, radius),
-  //         },
-  //       });
-  //     },
-  //   };
-
-  //   const clusterer = new MarkerClusterer({
-  //     map,
-  //     markers,
-  //     renderer,
-  //     onClusterClick: (event) => {
-  //       const total = event.markers.reduce((sum, m) => sum + (m.remainingOpportunity || 0), 0);
-  //       infoWindow.setContent(`<b>Total Value:</b> $${formatCash(total)}`);
-  //       infoWindow.setPosition(event.cluster.position);
-  //       infoWindow.open(event.map);
-  //     },
-  //     algorithmOptions: {
-  //       maxZoom: 12,       // Less aggressive zoom
-  //       radius: 80,        // Spread out clusters
-  //       minClusterSize: 2  // Don't cluster singles
-  //     },
-  //   });
-
-  //   map._markers = markers;
-  //   map._markerClusterer = clusterer;
-  //   map.setOptions({ scrollwheel: true });
-  // };
-
+  let currentBounds = null;
+  let currentZoom = null;
+  let clusterer = null;
+  let zoomingIn = false;
 
 
   const initMap = async (map) => {
@@ -270,16 +126,6 @@ const myDoctor = () => {
     map.setCenter(centerCoords);
     map.setZoom(5);
     map.setOptions({ scrollwheel: true });
-
-
-    if (map._markerClusterer) {
-      map._markerClusterer.clearMarkers();
-      map._markerClusterer = null;
-    }
-    if (map._markers) {
-      map._markers.forEach(marker => marker.setMap(null));
-      map._markers = [];
-    }
 
     const infoWindow = new google.maps.InfoWindow();
 
@@ -302,20 +148,13 @@ const myDoctor = () => {
       }
     }
 
-    if (uniqueDoctors.length > 0) {
-      const centerCoords = getCenterCoordinate(uniqueDoctors);
-      map.setCenter(centerCoords);
-    }
-
-
-
     const markers = uniqueDoctors
       .filter(item => typeof item.latitude === 'number' && typeof item.longitude === 'number')
-      .map((item) => {
+      .map(item => {
         const {
           latitude: lat,
           longitude: lng,
-          remaining_value,
+          opportunity_value,
           full_name,
           location,
           npi,
@@ -326,7 +165,7 @@ const myDoctor = () => {
           position: { lat, lng },
           icon,
           label: {
-            text: `$${formatCash(remaining_value)}`,
+            text: `$${formatCash(opportunity_value)}`,
             color: 'black',
             fontSize: '14px',
             fontWeight: 'bold',
@@ -334,13 +173,13 @@ const myDoctor = () => {
           title: full_name,
         });
 
-        marker.remainingOpportunity = remaining_value;
+        marker.remainingOpportunity = opportunity_value;
 
         marker.addListener('click', () => {
           const content = `
           <div>
             <h4 style="cursor:pointer" onclick="doctorDashboard('${encrypted_npi}', '${npi}')">${full_name}</h4>
-            <p>${USDollar.format(remaining_value)}<br>${location}</p>
+            <p>${USDollar.format(opportunity_value)}<br>${location}</p>
           </div>`;
           infoWindow.setContent(content);
           infoWindow.open(map, marker);
@@ -349,73 +188,318 @@ const myDoctor = () => {
         return marker;
       });
 
-    const renderer = {
-      render: ({ position, markers }) => {
-        const radius = 28;
-        const total = markers.reduce((sum, m) => sum + (m.remainingOpportunity || 0), 0);
-        const text = `$${formatCash(total)}`;
-
-        const svg = `
-        <svg xmlns="http://www.w3.org/2000/svg" width="${radius * 2}" height="${radius * 2}">
-          <circle cx="${radius}" cy="${radius}" r="${radius}" fill="#fdb615" />
-          <text x="50%" y="50%" text-anchor="middle" dy=".3em"
-                fill="black" font-size="13" font-family="Arial" font-weight="bold">
-            ${text}
-          </text>
-        </svg>
-      `;
-
-        const encoded = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
-
-        return new google.maps.Marker({
-          position,
-          icon: {
-            url: encoded,
-            scaledSize: new google.maps.Size(radius * 2, radius * 2),
-            anchor: new google.maps.Point(radius, radius),
-          },
-        });
-      },
+    const generateClusterSvg = (label, color, radius = 28) => {
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="${radius * 2}" height="${radius * 2}">
+        <circle cx="${radius}" cy="${radius}" r="${radius}" fill="${color}" />
+        <text x="50%" y="50%" text-anchor="middle" dy=".3em"
+              fill="black" font-size="13" font-family="Arial" font-weight="bold">
+          ${label}
+        </text>
+      </svg>
+    `)}`;
     };
 
-    const clusterer = new MarkerClusterer({
-      map,
-      markers,
-      renderer,
-      onClusterClick: (event) => {
-        const total = event.markers.reduce((sum, m) => sum + (m.remainingOpportunity || 0), 0);
-        infoWindow.setContent(`<b>Total Value:</b> $${formatCash(total)}`);
-        infoWindow.setPosition(event.cluster.position);
-        infoWindow.open(event.map);
-      },
-      algorithmOptions: {
-        maxZoom: 14,
-        radius: 60,
-      },
-    });
+    let topSalesInView = 1;
 
-    map._markers = markers;
-    map._markerClusterer = clusterer;
-    map.setOptions({ scrollwheel: true });
+    const updateTopSalesInView = () => {
+      const bounds = map.getBounds();
+      const visibleMarkers = markers.filter(marker => bounds?.contains(marker.getPosition()));
+      const top = visibleMarkers.reduce((max, m) => Math.max(max, m.remainingOpportunity || 0), 0);
+      topSalesInView = top || 1;
+    };
+
+    // const createClusterer = () => {
+    //   if (clusterer) {
+    //     clusterer.clearMarkers();
+    //   }
+
+    // const renderer = {
+    //   render: ({ position, markers }) => {
+    //     const total = markers.reduce((sum, m) => sum + (m.remainingOpportunity || 0), 0);
+    //     const percent = (total / topSalesInView) * 100;
+    //     const label = `$${formatCash(total)}`;
+
+    //     let color = '#fff176';
+    //     if (percent > 75) color = '#e53e3e';
+    //     else if (percent > 50) color = '#feb6b6';
+    //     else if (percent > 25) color = '#ffa726';
+
+    //     return new google.maps.Marker({
+    //       position,
+    //       icon: {
+    //         url: generateClusterSvg(label, color),
+    //         scaledSize: new google.maps.Size(56, 56),
+    //         anchor: new google.maps.Point(28, 28),
+    //       },
+    //     });
+    //   },
+    // };
+
+    //   clusterer = new MarkerClusterer({
+    //     map,
+    //     markers,
+    //     renderer,
+    //     algorithmOptions: {
+    //       maxZoom: 14,
+    //       radius: 60,
+    //     },
+    //   });
+
+    //   // clusterer.addListener('clusterclick', (event) => {
+    //   //   const { markers, position } = event;
+
+    //   //   const total = markers.reduce((sum, m) => sum + (m.remainingOpportunity || 0), 0);
+
+    //   //   if (markers.length > 0) {
+    //   //     const bounds = new google.maps.LatLngBounds();
+    //   //     markers.forEach(marker => bounds.extend(marker.getPosition()));
+    //   //     map.fitBounds(bounds);
+
+    //   //     const listener = google.maps.event.addListener(map, 'idle', () => {
+    //   //       if (map.getZoom() > 16) {
+    //   //         map.setZoom(16);
+    //   //       }
+    //   //       google.maps.event.removeListener(listener);
+    //   //     });
+    //   //   }
+
+    //   //   if (position) {
+    //   //     infoWindow.setContent(`<b>Total Value:</b> $${formatCash(total)}`);
+    //   //     infoWindow.setPosition(position);
+    //   //     infoWindow.open(map);
+    //   //   }
+    //   // });
+
+    //   // clusterer.addListener('clusterclick', (event) => {
+    //   //   const { markers, position } = event;
+
+    //   //   const total = markers.reduce((sum, m) => sum + (m.remainingOpportunity || 0), 0);
+
+    //   //   if (markers.length > 0) {
+    //   //     const bounds = new google.maps.LatLngBounds();
+    //   //     markers.forEach(marker => bounds.extend(marker.getPosition()));
+
+    //   //     // Fit bounds to cluster markers
+    //   //     map.fitBounds(bounds);
+
+    //   //     // After map finishes zooming
+    //   //     const listener = google.maps.event.addListenerOnce(map, 'idle', () => {
+    //   //       // Limit max zoom
+    //   //       if (map.getZoom() > 16) {
+    //   //         map.setZoom(16);
+    //   //       }
+
+    //   //       // Update sales + recreate clusterer at this zoom level
+    //   //       updateTopSalesInView();
+    //   //       createClusterer(); // recreate clusters at new zoom level
+
+    //   //       // Optional: open infoWindow
+    //   //       if (position) {
+    //   //         infoWindow.setContent(`<b>Total Value:</b> $${formatCash(total)}`);
+    //   //         infoWindow.setPosition(position);
+    //   //         infoWindow.open(map);
+    //   //       }
+
+    //   //       google.maps.event.removeListener(listener); // clean up
+    //   //     });
+    //   //   }
+    //   // });
+    //   clusterer.addListener('clusterclick', (event) => {
+    //     const { markers, position } = event;
+    //     const total = markers.reduce((sum, m) => sum + (m.remainingOpportunity || 0), 0);
+
+    //     if (markers.length > 0) {
+    //       const bounds = new google.maps.LatLngBounds();
+    //       markers.forEach(marker => bounds.extend(marker.getPosition()));
+
+    //       zoomingIn = true; // start of zoom in
+    //       map.fitBounds(bounds);
+
+    //       const listener = google.maps.event.addListenerOnce(map, 'idle', () => {
+    //         // Cap zoom
+    //         if (map.getZoom() > 16) {
+    //           map.setZoom(16);
+    //         }
+
+    //         // Wait for that zoom to settle before recreating
+    //         google.maps.event.addListenerOnce(map, 'idle', () => {
+    //           zoomingIn = false; // zoom finished
+
+    //           updateTopSalesInView();
+    //           createClusterer(); // recreate clusters once after zoom completes
+
+    //           if (position) {
+    //             infoWindow.setContent(`<b>Total Value:</b> $${formatCash(total)}`);
+    //             infoWindow.setPosition(position);
+    //             infoWindow.open(map);
+    //           }
+    //         });
+
+    //         google.maps.event.removeListener(listener);
+    //       });
+    //     }
+    //   });
+
+
+    // };
+
+    // const optimizeIdle = () => {
+    //   const bounds = map.getBounds()?.toJSON();
+    //   const zoom = map.getZoom();
+
+    //   const isSameBounds =
+    //     currentBounds &&
+    //     bounds &&
+    //     currentBounds.north === bounds.north &&
+    //     currentBounds.south === bounds.south &&
+    //     currentBounds.east === bounds.east &&
+    //     currentBounds.west === bounds.west;
+
+    //   if (zoom === currentZoom && isSameBounds) return;
+
+    //   currentBounds = bounds;
+    //   currentZoom = zoom;
+
+    //   updateTopSalesInView();
+    //   if (clusterer) {
+    //     createClusterer(); // Smooth repaint
+    //   } else {
+    //     createClusterer(); // First-time init
+    //   }
+    // };
+
+
+
+
+    const createClusterer = () => {
+      if (!clusterer) {
+
+        const renderer = {
+          render: ({ position, markers }) => {
+            const total = markers.reduce((sum, m) => sum + (m.remainingOpportunity || 0), 0);
+            const percent = (total / topSalesInView) * 100;
+            const label = `$${formatCash(total)}`;
+
+            let color = '#fff176';
+            if (percent > 75) color = '#e53e3e';
+            else if (percent > 50) color = '#feb6b6';
+            else if (percent > 25) color = '#ffa726';
+
+            return new google.maps.Marker({
+              position,
+              icon: {
+                url: generateClusterSvg(label, color),
+                scaledSize: new google.maps.Size(56, 56),
+                anchor: new google.maps.Point(28, 28),
+              },
+            });
+          },
+        };
+        clusterer = new MarkerClusterer({
+          map,
+          markers,
+          renderer,
+          algorithmOptions: {
+            maxZoom: 14,
+            radius: 60,
+          },
+        });
+
+        clusterer.addListener('clusterclick', (event) => {
+          const { markers, position } = event;
+          const total = markers.reduce((sum, m) => sum + (m.remainingOpportunity || 0), 0);
+
+          if (markers.length > 0) {
+            const bounds = new google.maps.LatLngBounds();
+            markers.forEach(marker => bounds.extend(marker.getPosition()));
+
+            zoomingIn = true;
+            map.fitBounds(bounds);
+
+            const listener = google.maps.event.addListenerOnce(map, 'idle', () => {
+              if (map.getZoom() > 16) {
+                map.setZoom(16);
+              }
+
+              google.maps.event.addListenerOnce(map, 'idle', () => {
+                zoomingIn = false;
+                updateTopSalesInView();
+                clusterer.clearMarkers();
+                clusterer.addMarkers(markers);
+
+                if (position) {
+                  infoWindow.setContent(`<b>Total Value:</b> $${formatCash(total)}`);
+                  infoWindow.setPosition(position);
+                  infoWindow.open(map);
+                }
+              });
+
+              google.maps.event.removeListener(listener);
+            });
+          }
+        });
+      } else {
+        clusterer.clearMarkers();
+        clusterer.addMarkers(markers);
+      }
+    };
+
+
+
+    const optimizeIdle = () => {
+
+      if (zoomingIn) return;
+
+      const bounds = map.getBounds()?.toJSON();
+      const zoom = map.getZoom();
+
+      const isSameBounds =
+        currentBounds &&
+        bounds &&
+        currentBounds.north === bounds.north &&
+        currentBounds.south === bounds.south &&
+        currentBounds.east === bounds.east &&
+        currentBounds.west === bounds.west;
+
+      if (zoom === currentZoom && isSameBounds) return;
+
+      currentBounds = bounds;
+      currentZoom = zoom;
+
+      updateTopSalesInView();
+      createClusterer();
+    };
+
+
+    updateTopSalesInView();
+    createClusterer();
+
+    google.maps.event.addListener(map, 'idle', optimizeIdle);
+
+    const legend = document.getElementById('legend');
+    if (legend && !document.getElementById('map-legend-content')) {
+      legend.innerHTML = `
+      <div id="map-legend-content" >
+        <strong>Sales Growth Opportunity</strong>
+        <div><span style="background:#e53e3e;width:12px;height:12px;display:inline-block;margin-right:4px"></span> Top 25% (75–100%)</div>
+        <div><span style="background:#feb6b6;width:12px;height:12px;display:inline-block;margin-right:4px"></span> High (50–75%)</div>
+        <div><span style="background:#ffa726;width:12px;height:12px;display:inline-block;margin-right:4px"></span> Medium (25–50%)</div>
+        <div><span style="background:#fff176;width:12px;height:12px;display:inline-block;margin-right:4px"></span> Low (0–25%)</div>
+      </div>
+    `;
+      map.controls[window.google.maps.ControlPosition.RIGHT_BOTTOM].push(legend);
+    }
   };
-
-
-
 
 
   // const initMap = async (map) => {
   //   if (!window.google || !Array.isArray(doctorsArray)) return;
 
-  //   const { AdvancedMarkerElement } = await google.maps.importLibrary("marker");
-
-  //   if (map._markerClusterer) {
-  //     map._markerClusterer.clearMarkers();
-  //     map._markerClusterer = null;
-  //   }
-  //   if (map._markers) {
-  //     map._markers.forEach((marker) => marker.setMap(null));
-  //     map._markers = [];
-  //   }
+  //   const centerCoords = getCenterCoordinate(doctorsArray);
+  //   map.setCenter(centerCoords);
+  //   map.setZoom(5);
+  //   map.setOptions({ scrollwheel: true });
 
   //   const infoWindow = new google.maps.InfoWindow();
 
@@ -440,11 +524,11 @@ const myDoctor = () => {
 
   //   const markers = uniqueDoctors
   //     .filter(item => typeof item.latitude === 'number' && typeof item.longitude === 'number')
-  //     .map((item) => {
+  //     .map(item => {
   //       const {
   //         latitude: lat,
   //         longitude: lng,
-  //         remaining_value,
+  //         opportunity_value,
   //         full_name,
   //         location,
   //         npi,
@@ -455,7 +539,7 @@ const myDoctor = () => {
   //         position: { lat, lng },
   //         icon,
   //         label: {
-  //           text: `$${formatCash(remaining_value)}`,
+  //           text: `$${formatCash(opportunity_value)}`,
   //           color: 'black',
   //           fontSize: '14px',
   //           fontWeight: 'bold',
@@ -463,13 +547,377 @@ const myDoctor = () => {
   //         title: full_name,
   //       });
 
-  //       marker.remainingOpportunity = remaining_value;
+  //       marker.remainingOpportunity = opportunity_value;
 
   //       marker.addListener('click', () => {
   //         const content = `
   //         <div>
   //           <h4 style="cursor:pointer" onclick="doctorDashboard('${encrypted_npi}', '${npi}')">${full_name}</h4>
-  //           <p>${USDollar.format(remaining_value)}<br>${location}</p>
+  //           <p>${USDollar.format(opportunity_value)}<br>${location}</p>
+  //         </div>`;
+  //         infoWindow.setContent(content);
+  //         infoWindow.open(map, marker);
+  //       });
+
+  //       return marker;
+  //     });
+
+  //   const legend = document.getElementById('legend');
+  //   if (legend && !document.getElementById('map-legend-content')) {
+  //     legend.innerHTML = `
+  //     <div id="map-legend-content" >
+  //       <strong>Sales Growth Opportunity</strong>
+  //       <div><span style="background:#e53e3e;width:12px;height:12px;display:inline-block;margin-right:4px"></span> Top 25% (75–100%)</div>
+  //       <div><span style="background:#feb6b6;width:12px;height:12px;display:inline-block;margin-right:4px"></span> High (50–75%)</div>
+  //       <div><span style="background:#ffa726;width:12px;height:12px;display:inline-block;margin-right:4px"></span> Medium (25–50%)</div>
+  //       <div><span style="background:#fff176;width:12px;height:12px;display:inline-block;margin-right:4px"></span> Low (0–25%)</div>
+  //     </div>
+  //   `;
+  //     map.controls[window.google.maps.ControlPosition.RIGHT_BOTTOM].push(legend);
+  //   }
+
+  //   let topSalesInView = 1;
+
+  //   const generateClusterSvg = (label, color, radius = 28) => {
+  //     return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+  //     <svg xmlns="http://www.w3.org/2000/svg" width="${radius * 2}" height="${radius * 2}">
+  //       <circle cx="${radius}" cy="${radius}" r="${radius}" fill="${color}" />
+  //       <text x="50%" y="50%" text-anchor="middle" dy=".3em"
+  //             fill="black" font-size="13" font-family="Arial" font-weight="bold">
+  //         ${label}
+  //       </text>
+  //     </svg>
+  //   `)}`;
+  //   };
+
+  //   const createClusterer = () => {
+  //     if (map._markerClusterer) {
+  //       map._markerClusterer.clearMarkers();
+  //     }
+
+  //     const renderer = {
+  //       render: ({ position, markers }) => {
+  //         const total = markers.reduce((sum, m) => sum + (m.remainingOpportunity || 0), 0);
+  //         const percent = (total / topSalesInView) * 100;
+  //         const label = `$${formatCash(total)}`;
+
+  //         let color = '#fff176';
+  //         if (percent > 75) color = '#e53e3e';
+  //         else if (percent > 50) color = '#feb6b6';
+  //         else if (percent > 25) color = '#ffa726';
+
+  //         return new google.maps.Marker({
+  //           position,
+  //           icon: {
+  //             url: generateClusterSvg(label, color),
+  //             scaledSize: new google.maps.Size(56, 56),
+  //             anchor: new google.maps.Point(28, 28),
+  //           },
+  //         });
+  //       },
+  //     };
+
+  //     const clusterer = new MarkerClusterer({
+  //       map,
+  //       markers,
+  //       renderer,
+  //       algorithmOptions: {
+  //         maxZoom: 14,
+  //         radius: 60,
+  //       }
+  //     });
+
+  //     clusterer.addListener('clusterclick', (event) => {
+  //       const { markers, position, map } = event;
+
+  //       const total = markers.reduce((sum, m) => sum + (m.remainingOpportunity || 0), 0);
+  //       console.log(markers, 'cluster markers');
+
+  //       if (markers.length > 0) {
+  //         const bounds = new google.maps.LatLngBounds();
+  //         markers.forEach(marker => bounds.extend(marker.getPosition()));
+  //         map.fitBounds(bounds);
+
+  //         const listener = google.maps.event.addListener(map, 'idle', () => {
+  //           if (map.getZoom() > 16) {
+  //             map.setZoom(16);
+  //           }
+  //           google.maps.event.removeListener(listener);
+  //         });
+  //       }
+
+  //       if (position) {
+  //         infoWindow.setContent(`<b>Total Value:</b> $${formatCash(total)}`);
+  //         infoWindow.setPosition(position);
+  //         infoWindow.open(map);
+  //       }
+  //     });
+
+  //   };
+
+  //   map._markers = markers;
+  //   console.log(map._markers, "markers")
+
+  //   const calculateTopSales = () => {
+  //     const bounds = map.getBounds();
+  //     const visibleMarkers = markers.filter(marker => bounds?.contains(marker.getPosition()));
+  //     const top = visibleMarkers.reduce((max, m) => Math.max(max, m.remainingOpportunity || 0), 0);
+  //     topSalesInView = top || 1;
+  //   };
+
+  //   // Calculate on initial load
+  //   google.maps.event.addListenerOnce(map, 'idle', () => {
+  //     calculateTopSales();
+  //     createClusterer();
+  //   });
+
+  //   // Recalculate and repaint on movement
+  //   google.maps.event.addListener(map, 'idle', () => {
+  //     calculateTopSales();
+  //     createClusterer();
+  //   });
+  // };
+
+
+
+  // const initMap = async (map) => {
+  //   if (!window.google || !Array.isArray(doctorsArray)) return;
+
+  //   const centerCoords = getCenterCoordinate(doctorsArray);
+  //   map.setCenter(centerCoords);
+  //   map.setZoom(5);
+  //   map.setOptions({ scrollwheel: true });
+
+  //   // Clean up old clusters and markers
+  //   if (map._markerClusterer) {
+  //     map._markerClusterer.clearMarkers();
+  //     map._markerClusterer = null;
+  //   }
+  //   if (map._markers) {
+  //     map._markers.forEach(marker => marker.setMap(null));
+  //     map._markers = [];
+  //   }
+
+  //   const infoWindow = new google.maps.InfoWindow();
+
+  //   const icon = {
+  //     path: google.maps.SymbolPath.CIRCLE,
+  //     scale: 20,
+  //     fillColor: '#fdb615',
+  //     fillOpacity: 1,
+  //     strokeWeight: 0,
+  //     strokeColor: '#333',
+  //   };
+
+  //   // Remove duplicates
+  //   const uniqueDoctors = [];
+  //   const seen = new Set();
+  //   for (const item of doctorsArray) {
+  //     const key = item.npi || item.encrypted_npi;
+  //     if (!seen.has(key)) {
+  //       seen.add(key);
+  //       uniqueDoctors.push(item);
+  //     }
+  //   }
+
+  //   if (uniqueDoctors.length > 0) {
+  //     const centerCoords = getCenterCoordinate(uniqueDoctors);
+  //     map.setCenter(centerCoords);
+  //   }
+
+  //   const markers = uniqueDoctors
+  //     .filter(item => typeof item.latitude === 'number' && typeof item.longitude === 'number')
+  //     .map((item) => {
+  //       const {
+  //         latitude: lat,
+  //         longitude: lng,
+  //         opportunity_value,
+  //         full_name,
+  //         location,
+  //         npi,
+  //         encrypted_npi,
+  //       } = item;
+
+  //       const marker = new google.maps.Marker({
+  //         position: { lat, lng },
+  //         icon,
+  //         label: {
+  //           text: `$${formatCash(opportunity_value)}`,
+  //           color: 'black',
+  //           fontSize: '14px',
+  //           fontWeight: 'bold',
+  //         },
+  //         title: full_name,
+  //       });
+
+  //       marker.remainingOpportunity = opportunity_value;
+
+  //       marker.addListener('click', () => {
+  //         const content = `
+  //         <div>
+  //           <h4 style="cursor:pointer" onclick="doctorDashboard('${encrypted_npi}', '${npi}')">${full_name}</h4>
+  //           <p>${USDollar.format(opportunity_value)}<br>${location}</p>
+  //         </div>`;
+  //         infoWindow.setContent(content);
+  //         infoWindow.open(map, marker);
+  //       });
+
+  //       return marker;
+  //     });
+
+  //   // Renderer with dynamic color based on top visible cluster
+  //   const renderer = {
+  //     render: ({ position, markers }) => {
+  //       const radius = 28;
+  //       const total = markers.reduce((sum, m) => sum + (m.remainingOpportunity || 0), 0);
+  //       const text = `$${formatCash(total)}`;
+
+  //       const percent = (total / topSalesInView) * 100;
+
+  //       let color;
+  //       if (percent <= 25) color = '#fff176';       // Yellow
+  //       else if (percent <= 50) color = '#ffa726';  // Orange
+  //       else if (percent <= 75) color = '#feb6b6';  // Coral Red
+  //       else color = '#e53e3e';                     // Deep Red
+
+  //       const svg = `
+  //       <svg xmlns="http://www.w3.org/2000/svg" width="${radius * 2}" height="${radius * 2}">
+  //         <circle cx="${radius}" cy="${radius}" r="${radius}" fill="${color}" />
+  //         <text x="50%" y="50%" text-anchor="middle" dy=".3em"
+  //               fill="black" font-size="13" font-family="Arial" font-weight="bold">
+  //           ${text}
+  //         </text>
+  //       </svg>`;
+
+  //       const encoded = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+
+  //       return new google.maps.Marker({
+  //         position,
+  //         icon: {
+  //           url: encoded,
+  //           scaledSize: new google.maps.Size(radius * 2, radius * 2),
+  //           anchor: new google.maps.Point(radius, radius),
+  //         },
+  //       });
+  //     },
+  //   };
+
+  //   const clusterer = new MarkerClusterer({
+  //     map,
+  //     markers,
+  //     renderer,
+  //     onClusterClick: (event) => {
+  //       const total = event.markers.reduce((sum, m) => sum + (m.remainingOpportunity || 0), 0);
+  //       infoWindow.setContent(`<b>Total Value:</b> $${formatCash(total)}`);
+  //       infoWindow.setPosition(event.cluster.position);
+  //       infoWindow.open(event.map);
+  //     },
+  //     algorithmOptions: {
+  //       maxZoom: 14,
+  //       radius: 60,
+  //     },
+  //   });
+
+  //   map._markers = markers;
+  //   map._markerClusterer = clusterer;
+
+  //   // Legend setup
+  //   const legend = document.getElementById("legend");
+  //   if (legend) {
+  //     map.controls[google.maps.ControlPosition.RIGHT_BOTTOM].push(legend);
+  //   }
+
+  //   // Track top visible value and refresh clusters
+  //   google.maps.event.addListener(map, 'idle', () => {
+  //     const bounds = map.getBounds();
+  //     const visibleMarkers = markers.filter(marker => bounds?.contains(marker.getPosition()));
+  //     const maxInView = visibleMarkers.reduce((max, m) =>
+  //       m.remainingOpportunity > max ? m.remainingOpportunity : max, 0
+  //     );
+  //     topSalesInView = maxInView || 1;
+  //     clusterer.repaint(); // refresh with new top context
+  //   });
+  // };
+
+
+  // const initMap = async (map) => {
+  //   if (!window.google || !Array.isArray(doctorsArray)) return;
+
+  //   const centerCoords = getCenterCoordinate(doctorsArray);
+  //   map.setCenter(centerCoords);
+  //   map.setZoom(5);
+  //   map.setOptions({ scrollwheel: true });
+
+
+  //   if (map._markerClusterer) {
+  //     map._markerClusterer.clearMarkers();
+  //     map._markerClusterer = null;
+  //   }
+  //   if (map._markers) {
+  //     map._markers.forEach(marker => marker.setMap(null));
+  //     map._markers = [];
+  //   }
+
+  //   const infoWindow = new google.maps.InfoWindow();
+
+  //   const icon = {
+  //     path: google.maps.SymbolPath.CIRCLE,
+  //     scale: 20,
+  //     fillColor: '#fdb615',
+  //     fillOpacity: 1,
+  //     strokeWeight: 0,
+  //     strokeColor: '#333',
+  //   };
+
+  //   const uniqueDoctors = [];
+  //   const seen = new Set();
+  //   for (const item of doctorsArray) {
+  //     const key = item.npi || item.encrypted_npi;
+  //     if (!seen.has(key)) {
+  //       seen.add(key);
+  //       uniqueDoctors.push(item);
+  //     }
+  //   }
+
+  //   if (uniqueDoctors.length > 0) {
+  //     const centerCoords = getCenterCoordinate(uniqueDoctors);
+  //     map.setCenter(centerCoords);
+  //   }
+
+
+
+  //   const markers = uniqueDoctors
+  //     .filter(item => typeof item.latitude === 'number' && typeof item.longitude === 'number')
+  //     .map((item) => {
+  //       const {
+  //         latitude: lat,
+  //         longitude: lng,
+  //         opportunity_value,
+  //         full_name,
+  //         location,
+  //         npi,
+  //         encrypted_npi,
+  //       } = item;
+
+  //       const marker = new google.maps.Marker({
+  //         position: { lat, lng },
+  //         icon,
+  //         label: {
+  //           text: `$${formatCash(opportunity_value)}`,
+  //           color: 'black',
+  //           fontSize: '14px',
+  //           fontWeight: 'bold',
+  //         },
+  //         title: full_name,
+  //       });
+
+  //       marker.remainingOpportunity = opportunity_value;
+
+  //       marker.addListener('click', () => {
+  //         const content = `
+  //         <div>
+  //           <h4 style="cursor:pointer" onclick="doctorDashboard('${encrypted_npi}', '${npi}')">${full_name}</h4>
+  //           <p>${USDollar.format(opportunity_value)}<br>${location}</p>
   //         </div>`;
   //         infoWindow.setContent(content);
   //         infoWindow.open(map, marker);
@@ -485,14 +933,14 @@ const myDoctor = () => {
   //       const text = `$${formatCash(total)}`;
 
   //       const svg = `
-  //     <svg xmlns="http://www.w3.org/2000/svg" width="${radius * 2}" height="${radius * 2}">
-  //       <circle cx="${radius}" cy="${radius}" r="${radius}" fill="#fdb615" />
-  //       <text x="50%" y="50%" text-anchor="middle" dy=".3em"
-  //             fill="black" font-size="13" font-family="Arial" font-weight="bold">
-  //         ${text}
-  //       </text>
-  //     </svg>
-  //   `;
+  //       <svg xmlns="http://www.w3.org/2000/svg" width="${radius * 2}" height="${radius * 2}">
+  //         <circle cx="${radius}" cy="${radius}" r="${radius}" fill="#fdb615" />
+  //         <text x="50%" y="50%" text-anchor="middle" dy=".3em"
+  //               fill="black" font-size="13" font-family="Arial" font-weight="bold">
+  //           ${text}
+  //         </text>
+  //       </svg>
+  //     `;
 
   //       const encoded = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 
@@ -506,9 +954,6 @@ const myDoctor = () => {
   //       });
   //     },
   //   };
-
-
-
 
   //   const clusterer = new MarkerClusterer({
   //     map,
@@ -531,214 +976,6 @@ const myDoctor = () => {
   //   map.setOptions({ scrollwheel: true });
   // };
 
-
-
-
-  // const initMap = (map) => {
-  //   if (!window.google || !Array.isArray(doctorsArray)) return;
-
-  //   // Clear previous markers and clusters if needed
-  //   if (map._markerClusterer) {
-  //     map._markerClusterer.clearMarkers();
-  //     map._markerClusterer = null;
-  //   }
-  //   if (map._markers) {
-  //     map._markers.forEach(marker => marker.setMap(null));
-  //     map._markers = [];
-  //   }
-
-  //   const infoWindow = new google.maps.InfoWindow();
-
-  //   const icon = {
-  //     path: google.maps.SymbolPath.CIRCLE,
-  //     scale: 20,
-  //     fillColor: '#fdb615',
-  //     fillOpacity: 1,
-  //     strokeWeight: 0,
-  //     strokeColor: '#333',
-  //   };
-
-  //   // Ensure markers are unique by NPI (or encrypted_npi if preferred)
-  //   const uniqueDoctors = [];
-  //   const seen = new Set();
-  //   for (const item of doctorsArray) {
-  //     const key = item.npi || item.encrypted_npi;
-  //     if (!seen.has(key)) {
-  //       seen.add(key);
-  //       uniqueDoctors.push(item);
-  //     }
-  //   }
-
-  //   const markers = uniqueDoctors
-  //     .filter(item => typeof item.latitude === 'number' && typeof item.longitude === 'number')
-  //     .map((item) => {
-  //       const {
-  //         latitude: lat,
-  //         longitude: lng,
-  //         remaining_value,
-  //         full_name,
-  //         location,
-  //         npi,
-  //         encrypted_npi,
-  //       } = item;
-
-  //       const marker = new google.maps.Marker({
-  //         position: { lat, lng },
-  //         icon,
-  //         label: {
-  //           text: `$${formatCash(remaining_value)}`,
-  //           color: 'black',
-  //           fontSize: '14px',
-  //           fontWeight: 'bold',
-  //         },
-  //         title: full_name,
-  //       });
-
-  //       marker.remainingOpportunity = remaining_value;
-
-  //       marker.addListener('click', () => {
-  //         const content = `
-  //               <div>
-  //                 <h4 style="cursor:pointer" onclick="doctorDashboard('${encrypted_npi}', '${npi}')">${full_name}</h4>
-  //                 <p>${USDollar.format(remaining_value)}<br>${location}</p>
-  //               </div>`;
-  //         infoWindow.setContent(content);
-  //         infoWindow.open(map, marker);
-  //       });
-
-  //       return marker;
-  //     });
-
-  //   // Custom cluster icon generator
-  //   const generateCustomClusterIcon = (total, count) => {
-  //     // If count < 10, blue; else red; else default fdb615
-  //     let color = '#fdb615';
-  //     if (count < 10) color = '#2196f3';
-  //     else color = '#ea5455';
-
-  //     const radius = 26;
-  //     const label = `$${formatCash(total)}`;
-  //     const fontSize = 14;
-  //     const svg = `
-  //         <svg width="${radius * 2}" height="${radius * 2}" xmlns="http://www.w3.org/2000/svg">
-  //           <circle cx="${radius}" cy="${radius}" r="${radius}" fill="${color}" />
-  //           <text x="50%" y="50%" text-anchor="middle" fill="black" font-size="${fontSize}" dy=".3em">${label}</text>
-  //         </svg>`;
-  //     return `data:image/svg+xml;base64,${btoa(svg)}`;
-  //   };
-
-  //   const calculator = (markers) => {
-  //     // Only count visible markers (not hidden by clusterer)
-  //     const total = markers.reduce((sum, m) => sum + (m.remainingOpportunity || 0), 0);
-  //     const count = markers.length;
-  //     return {
-  //       text: '',
-  //       index: 1,
-  //       title: `$${formatCash(total)} in this cluster`,
-  //       url: generateCustomClusterIcon(total, count),
-  //       width: 64,
-  //       height: 64,
-  //       anchorText: [32, 32],
-  //     };
-  //   };
-
-  //   const clusterer = new MarkerClusterer({
-  //     map,
-  //     markers,
-  //     calculator,
-  //     maxZoom: 14,
-  //     zoomOnClick: true, // set to true for default cluster behavior
-  //     averageCenter: true,
-  //     gridSize: 60,
-  //     ignoreHidden: true,
-  //   });
-
-  //   // Save markers and clusterer for future cleanup
-  //   map._markers = markers;
-  //   map._markerClusterer = clusterer;
-
-  //   map.setOptions({ scrollwheel: true });
-  // };
-
-
-  // const initMap = (map, mydoctors) => {
-  //   if (typeof window === 'undefined' || !window.google || !Array.isArray(mydoctors)) return;
-
-  //   const centerCoords = { lat: 39.8283, lng: -98.5795 };
-
-  //   const infoWindow = new google.maps.InfoWindow();
-
-  //   const USDollar = new Intl.NumberFormat('en-US', {
-  //     style: 'currency',
-  //     currency: 'USD',
-  //   });
-
-  //   const icon = {
-  //     path: google.maps.SymbolPath.CIRCLE,
-  //     scale: 20,
-  //     fillColor: '#fdb615',
-  //     fillOpacity: 1,
-  //     strokeWeight: 0,
-  //     strokeColor: '#333',
-  //   };
-
-  //   const markers = mydoctors.map((item) => {
-  //     const { latitude: lat, longitude: lng, remaining_value, full_name, location, npi, encrypted_npi } = item;
-
-  //     const marker = new google.maps.Marker({
-  //       position: { lat, lng },
-  //       icon,
-  //       label: {
-  //         text: `$${formatCash(remaining_value)}`,
-  //         color: 'black',
-  //         fontSize: '14px',
-  //         fontWeight: 'bold',
-  //       },
-  //       title: full_name,
-  //     });
-
-  //     marker.remainingOpportunity = remaining_value;
-
-  //     marker.addListener('click', () => {
-  //       const content = `
-  //       <div>
-  //         <h4 style="cursor:pointer" onclick="window.open('/my-doctor/${encrypted_npi}/', '_blank')">${full_name}</h4>
-  //         <p>${USDollar.format(remaining_value)}<br>${location}</p>
-  //       </div>
-  //     `;
-  //       infoWindow.setContent(content);
-  //       infoWindow.open(map, marker);
-  //     });
-
-  //     return marker;
-  //   });
-
-  //   const calculator = (markers) => {
-  //     const total = markers.reduce((sum, m) => sum + (m.remainingOpportunity || 0), 0);
-  //     const label = `$${formatCash(total)}`;
-  //     const color = '#fdb615';
-  //     return {
-  //       text: '',
-  //       index: 1,
-  //       title: `${label} in this cluster`,
-  //       url: generateClusterIcon(total, color),
-  //       width: 64,
-  //       height: 64,
-  //       anchorText: [32, 32],
-  //     };
-  //   };
-
-  //   const clusterer = new MarkerClusterer({
-  //     map,
-  //     markers,
-  //     calculator,
-  //     maxZoom: 14,
-  //     zoomOnClick: true,
-  //     averageCenter: true,
-  //     gridSize: 60,
-  //     ignoreHidden: true,
-  //   });
-  // };
 
 
   const initMapTrends = (map, mydoctors) => {
@@ -1044,15 +1281,16 @@ const myDoctor = () => {
         <Typography sx={{ mt: 1, fontWeight: '700', fontSize: 14, lineHeight: 1 }}>Fusion</Typography>
       </Box>
       <Box>
-        <Typography sx={{ fontSize: 16, fontWeight: 600, cursor: 'pointer', lineHeight: 1 }} onClick={() => doctorDashboard(doctor?.encrypted_npi, doctor?.npi)}>{doctor.full_name}</Typography>
+        <Typography sx={{ fontSize: 16, fontWeight: 600, cursor: 'pointer', lineHeight: 1 }} >{doctor.full_name}</Typography>
         <Typography sx={{ fontSize: 14, lineHeight: 1 }}>{doctor.primary_soc_name}</Typography>
+        <Icon icon="mdi:eye-outline" onClick={() => doctorDashboard(doctor?.encrypted_npi, doctor?.npi)} />
         {isTrend ? (
           <Typography sx={{ fontSize: 14, fontWeight: '700', lineHeight: 1, color: doctor.trend_type === 'up' ? '#28C76F' : '#EA5455' }}>
             ${doctor.change} ({doctor.percent}%)
           </Typography>
         ) : (
-          <Typography sx={{ fontSize: 14, fontWeight: '700', color: '#fdb615', lineHeight: 1 }}>
-            ${doctor.remaining_value} / year
+          <Typography sx={{ fontSize: 14, fontWeight: '700', color: '#FF0000', lineHeight: 1 }}>
+            ${doctor.opportunity_value} / year
           </Typography>
         )}
       </Box>
@@ -1153,6 +1391,23 @@ const myDoctor = () => {
                   center={centerCoords}
                   zoom={4}
                 />
+                <div id="legend" style={{
+                  background: 'white',
+                  padding: '10px',
+                  fontSize: '12px',
+                  border: '1px solid #ccc',
+                  borderRadius: '4px',
+                  lineHeight: '1.5',
+                  boxShadow: '0 2px 6px rgba(0,0,0,0.3)',
+                  margin: '10px'
+                }}>
+                  <strong>Sales Growth Opportunity</strong>
+                  <div><span style={{ background: '#e53e3e', width: 12, height: 12, display: 'inline-block', marginRight: 4 }}></span> Top 25% (75–100%)</div>
+                  <div><span style={{ background: '#feb6b6', width: 12, height: 12, display: 'inline-block', marginRight: 4 }}></span> High (50–75%)</div>
+                  <div><span style={{ background: '#ffa726', width: 12, height: 12, display: 'inline-block', marginRight: 4 }}></span> Medium (25–50%)</div>
+                  <div><span style={{ background: '#fff176', width: 12, height: 12, display: 'inline-block', marginRight: 4 }}></span> Low (0–25%)</div>
+                </div>
+
               </Box>
               <Box
                 sx={{

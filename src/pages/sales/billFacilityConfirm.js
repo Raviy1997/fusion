@@ -383,7 +383,7 @@ const billFacilityConfirm = () => {
     const handleSaveProgress = async (feedback = {}, override = false) => {
         const res = await billFacility.saveOrderInBillFacilityConfirm({
             customer_number: responseData?.customer_number,
-            submission_type: 'Normal',
+            submission_type: responseData?.submission_type,
             so_sales_rep_id: responseData?.so_sales_rep_id,
             so_sales_rep_username: responseData?.so_sales_rep_username,
             is_this_metalogix_sales_order: formData?.is_this_metalogix_sales_order,

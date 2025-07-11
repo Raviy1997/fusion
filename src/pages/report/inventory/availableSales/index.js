@@ -14,7 +14,8 @@ import {
     FormControl,
     FormLabel,
     FormControlLabel,
-    IconButton, Menu, MenuItem, Typography
+    IconButton, Menu, MenuItem, Typography,
+    CircularProgress
 } from '@mui/material'
 
 
@@ -25,7 +26,12 @@ import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import Spinner from 'src/@core/components/spinner';
 // import autoTable from "jspdf-autotable";
+import * as pdfMake from "pdfmake/build/pdfmake";
+import * as pdfFonts from "pdfmake/build/vfs_fonts";
+import { useSalesReports } from 'src/hooks/reports/sales/useSales';
+import { useSpinner } from 'src/context/SpinnerContext';
 
+pdfMake.vfs = pdfFonts.vfs;
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
@@ -68,6 +74,11 @@ const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
     const pdfRef = useRef();
     const pageRefs = useRef([]);
     const [pdfLoading, setPdfLoading] = useState(false)
+
+    const [reportLoading, setReportLoading] = useState(true)
+    const [pdfFile, setPdfFile] = useState(null);
+    const report = useSalesReports()
+    const { setLoading } = useSpinner()
 
     const border = {
         border: '1px solid #ddd',
@@ -122,7 +133,7 @@ const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
 
     const [responseData, setResponseData] = useState(null)
     const [visibleRows, setVisibleRows] = useState([]);
-    const [loading, setLoading] = useState(true)
+
 
     const [formData, setFormData] = useState({
         to: '',
@@ -139,6 +150,11 @@ const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
             [name]: value,
         }));
     };
+
+    useEffect(() => {
+        setLoading(report.loading)
+    }, [report.loading])
+
     const products = responseData?.products || []
 
     useEffect(() => {
@@ -176,7 +192,7 @@ const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
 
     useEffect(() => {
         const timeout = setTimeout(() => {
-            setLoading(false)
+            setReportLoading(false)
         }, 100)
 
         return () => clearTimeout(timeout)
@@ -192,37 +208,156 @@ const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
         paginatedProducts.push(products.slice(i, i + ITEMS_PER_PAGE));
     }
 
-    const handlePdfExport = async () => {
+    // const handlePdfExport = async () => {
+    //     setPdfLoading(true);
+
+    //     try {
+    //         const pdf = new jsPDF("p", "mm", "a4");
+    //         const pageElements = pageRefs.current;
+
+    //         for (let i = 0; i < pageElements.length; i++) {
+    //             const canvas = await html2canvas(pageElements[i], {
+    //                 scale: 1.5,
+    //                 useCORS: true,
+    //             });
+
+    //             const imgData = canvas.toDataURL("image/png");
+    //             const pdfWidth = pdf.internal.pageSize.getWidth();
+    //             const pdfHeight = pdf.internal.pageSize.getHeight();
+
+    //             const imgProps = pdf.getImageProperties(imgData);
+    //             const imgHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+    //             if (i !== 0) pdf.addPage();
+    //             pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, imgHeight);
+    //         }
+
+    //         const blob = pdf.output("blob");
+    //         const blobUrl = URL.createObjectURL(blob);
+    //         window.open(blobUrl, "_blank");
+
+    //     } catch (error) {
+    //         console.error("Error generating PDF:", error);
+    //     } finally {
+    //         setPdfLoading(false);
+    //     }
+    // };
+
+
+
+    const handlePdfExport = (isTriggeredFromEmail = false) => {
         setPdfLoading(true);
 
         try {
-            const pdf = new jsPDF("p", "mm", "a4");
-            const pageElements = pageRefs.current;
+            const headerColor = '#000000';
+            const borderColor = '#dddddd';
+            const textColor = '#333333';
 
-            for (let i = 0; i < pageElements.length; i++) {
-                const canvas = await html2canvas(pageElements[i], {
-                    scale: 1.5,
-                    useCORS: true,
-                });
+            const { loctionGroupName, products = [] } = responseData || {};
+            const tableBody = [];
 
-                const imgData = canvas.toDataURL("image/png");
-                const pdfWidth = pdf.internal.pageSize.getWidth();
-                const pdfHeight = pdf.internal.pageSize.getHeight();
+            // Header row
+            tableBody.push([
+                { text: 'PART #', style: 'tableHeader' },
+                { text: 'DESCRIPTION', style: 'tableHeader' },
+                { text: 'QTY', style: 'tableHeader' }
+            ]);
 
-                const imgProps = pdf.getImageProperties(imgData);
-                const imgHeight = (imgProps.height * pdfWidth) / imgProps.width;
+            // Data rows
+            products.forEach(product => {
+                tableBody.push([
+                    { text: product.part_number || '-', style: 'tableCell' },
+                    { text: product.description || '-', style: 'tableCell' },
+                    { text: `${product.qty ?? '-'}`, style: 'tableCell' }
+                ]);
+            });
 
-                if (i !== 0) pdf.addPage();
-                pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, imgHeight);
-            }
+            const docDefinition = {
+                pageSize: 'A4',
+                pageMargins: [40, 40, 40, 30],
+                content: [
+                    {
+                        text: 'Fusion Orthopedics',
+                        style: 'header'
+                    },
+                    {
+                        text: 'Available For Sale',
+                        style: 'subheader'
+                    },
+                    {
+                        text: loctionGroupName || '',
+                        style: 'locationHeader'
+                    },
+                    {
+                        style: 'productTable',
+                        table: {
+                            headerRows: 0,
+                            widths: ['30%', '50%', '20%'],
+                            body: tableBody
+                        },
+                        layout: {
+                            fillColor: (rowIndex) => (rowIndex === 0 ? headerColor : null),
+                            hLineColor: () => borderColor,
+                            vLineColor: () => borderColor,
+                            hLineWidth: () => 0.5,
+                            vLineWidth: () => 0.5,
+                            paddingLeft: () => 6,
+                            paddingRight: () => 6,
+                            paddingTop: () => 4,
+                            paddingBottom: () => 4
+                        }
+                    }
+                ],
+                styles: {
+                    header: {
+                        fontSize: 22,
+                        bold: true,
+                        alignment: 'center',
+                        margin: [0, 0, 0, 5]
+                    },
+                    subheader: {
+                        fontSize: 16,
+                        alignment: 'center',
+                        margin: [0, 0, 0, 5]
+                    },
+                    locationHeader: {
+                        fontSize: 14,
+                        alignment: 'center',
+                        margin: [0, 0, 0, 15]
+                    },
+                    tableHeader: {
+                        fontSize: 10,
+                        bold: true,
+                        color: '#ffffff',
+                        alignment: 'left'
+                    },
+                    tableCell: {
+                        fontSize: 9,
+                        color: textColor
+                    },
+                    productTable: {
+                        margin: [0, 10, 0, 0]
+                    }
+                },
+                defaultStyle: {
+                    fontSize: 10
+                }
+            };
 
-            const blob = pdf.output("blob");
-            const blobUrl = URL.createObjectURL(blob);
-            window.open(blobUrl, "_blank");
-
+            const randomId = Math.floor(100000 + Math.random() * 900000);
+            pdfMake.createPdf(docDefinition).getBlob((blob) => {
+                const blobUrl = URL.createObjectURL(blob);
+                const file = new File([blob], `available-for-sale-${randomId}.pdf`, { type: 'application/pdf' });
+                setPdfFile(file);
+                if (isTriggeredFromEmail) {
+                    setOpenEmailModal(true);
+                } else {
+                    window.open(blobUrl, '_blank');
+                }
+                setPdfLoading(false);
+            });
         } catch (error) {
-            console.error("Error generating PDF:", error);
-        } finally {
+            console.error('PDF Export Failed:', error);
             setPdfLoading(false);
         }
     };
@@ -273,13 +408,19 @@ const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
 
 
     const [openEmailModal, setOpenEmailModal] = useState(false)
-    const handleClickOpenEmailModal = async () => {
-        setOpenEmailModal(true)
 
+    const handleClickOpenEmailModal = async () => {
+        handlePdfExport(true);
     }
+
     const handleClickCloseEmailModal = () => {
         setOpenEmailModal(false)
-
+        setFormData({
+            to: '',
+            cc: '',
+            subject: '',
+            messageBody: ''
+        })
     }
 
 
@@ -290,14 +431,18 @@ const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
             to,
             cc,
             subject,
+            messageBody,
         } = formData;
 
-        console.log('formData', formData)
+        const res = await report.sendEmailReport({ to, cc, subject, messageBody, pdfFile })
+        if (res.messageCode === 200 && res.messageType === 'success') {
+            handleClickCloseEmailModal()
+        }
     };
 
     return (
         <>
-            {(pdfLoading || loading) && <Spinner />}
+            {(pdfLoading || reportLoading) && <Spinner />}
             <div className='cusPdfBlock' ref={ref}>
                 <Card style={table}>
                     <table style={socialIcons} className="socialIcons pdf">
@@ -308,7 +453,7 @@ const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                         style={{ ...Icons, pointerEvents: isDisabled ? 'none' : 'auto', opacity: isDisabled ? 0.5 : 1 }}
                                         className="Icons"
                                         href="#"
-                                        onClick={isDisabled ? undefined : handlePdfExport}
+                                        onClick={isDisabled ? undefined : () => handlePdfExport(false)}
                                     >
                                         <Icon icon="mdi:printer-outline" width={20} height={20} />
                                     </a>
@@ -317,7 +462,7 @@ const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                         style={{ ...Icons, pointerEvents: isDisabled ? 'none' : 'auto', opacity: isDisabled ? 0.5 : 1 }}
                                         className="Icons"
                                         href="#"
-                                        onClick={isDisabled ? undefined : handlePdfExport}
+                                        onClick={isDisabled ? undefined : () => handlePdfExport(false)}
                                     >
                                         <Icon icon="mdi:file-pdf-box" width={20} height={20} />
                                     </a>
@@ -354,7 +499,7 @@ const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                     </div>
 
                                 </td>
-                                <td colspan="4">
+                                <td colSpan="4">
                                     <h1 style={heading}>Available For Sale <br /> {responseData?.loctionGroupName}</h1></td>
                                 <td>
                                     <p style={address} className='address'>{responseData?.fusion_address?.address_name} <br />
@@ -412,7 +557,7 @@ const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                             )}
                     </div>
 
-                </Card>
+                </Card >
 
                 {responseData && (
                     <Box sx={{ position: 'absolute', top: '-9999px', left: '-9999px', width: '210mm', padding: '20px' }} ref={pdfRef}>
@@ -427,7 +572,8 @@ const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                         ))}
                     </Box>
 
-                )}
+                )
+                }
 
 
                 <Dialog
@@ -488,7 +634,12 @@ const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                     </DialogContent>
                     <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
                         <Button onClick={handleClickCloseEmailModal} variant='outlined'>Cancel</Button>
-                        <Button variant='contained' color='warning' onClick={handleSend}>Send</Button>
+                        <Button variant='contained' color='warning' onClick={handleSend}
+                            disabled={report.loading}
+                            startIcon={report.loading ? <CircularProgress size={20} color="inherit" /> : null}
+                        >
+                            {report.loading ? 'Sending...' : 'Send'}
+                        </Button>
                     </DialogActions>
 
                 </Dialog>

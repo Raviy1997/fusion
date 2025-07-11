@@ -7,7 +7,7 @@ import { DateRangePicker } from 'rsuite'
 import { useSalesReports } from 'src/hooks/reports/sales/useSales'
 import { useSpinner } from 'src/context/SpinnerContext'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { id } from 'date-fns/locale'
 import { format, startOfMonth, startOfWeek, endOfMonth, endOfWeek, subDays, addMonths } from 'date-fns'
 import { useRouter } from 'next/router'
@@ -20,6 +20,7 @@ const salesCommissionSummary = () => {
     const router = useRouter()
     const containerRef = useRef(null)
     const prevIdsRef = useRef([]);
+    const didMountRef = useRef(false);
 
 
     useEffect(() => {
@@ -36,7 +37,7 @@ const salesCommissionSummary = () => {
     const filteredSalesPersonData = reports?.salesPerson?.sales_persons || [];
     const salesPersonData = reports?.reportsInfo?.sales_persons || [];
     const facilitiesData = reports?.reportsInfo?.my_facilities || [];
-    const physiciansData = reports?.reportsInfo?.all_physicians?.my_doctors || [];
+    const physiciansData = reports?.reportsInfo?.my_physicians || [];
 
 
 
@@ -203,60 +204,159 @@ const salesCommissionSummary = () => {
     }
 
 
-    const selectedDistributors = watch('distributors')
-
+    const watchedDistributors = useWatch({ control, name: 'distributors' }) || [];
+    const watchedSalesPerson = useWatch({ control, name: 'salesPerson' }) || [];
 
     useEffect(() => {
-        if (selectedDistributors && selectedDistributors.length > 0) {
-            const isDefaultSelected = selectedDistributors.some(d => d.id === "0");
-            const ids = isDefaultSelected ? [] : selectedDistributors.map(d => d.id);
-
-            const areSame =
-                ids.length === prevIdsRef.current.length &&
-                ids.every((id, i) => id === prevIdsRef.current[i]);
-            console.log(selectedDistributors, "ids")
-            if (!areSame) {
-                prevIdsRef.current = ids;
-                reports.fetchSalesPerson(ids).then(() => {
-                    setHasFetchedFilteredData(true);
-                });
-            }
+        if (!didMountRef.current) {
+            didMountRef.current = true;
+            return;
         }
-    }, [selectedDistributors]);
 
+        const currentIds = watchedDistributors.map(d => d.id).sort();
+        const prevIds = prevIdsRef.current;
+
+        const areSame =
+            currentIds.length === prevIds.length &&
+            currentIds.every((id, idx) => id === prevIds[idx]);
+
+        if (!areSame) {
+            prevIdsRef.current = currentIds;
+
+            const isDefaultSelected = currentIds.includes("0");
+            const idsToSend = isDefaultSelected ? [] : currentIds;
+
+            reports.fetchSalesPerson(idsToSend).then(() => {
+                setHasFetchedFilteredData(true);
+            });
+        }
+    }, [watchedDistributors]);
+
+
+    const arraysAreEqual = (arr1 = [], arr2 = []) =>
+        arr1.length === arr2.length && arr1.every((item, idx) => String(item.id) === String(arr2[idx].id));
+
+    // useEffect(() => {
+    //     const isDefaultSelected = watchedDistributors.some(d => d.id === "0");
+
+    //     const sortedSalesData =
+    //         isDefaultSelected || !hasFetchedFilteredData
+    //             ? [...salesPersonData]
+    //             : [...filteredSalesPersonData];
+
+    //     const sorted = sortedSalesData.sort((a, b) => a.name.localeCompare(b.name));
+
+    //     const shouldAddDefault = sorted.length > 0 || isSalesRep;
+
+    //     const finalOptions = shouldAddDefault
+    //         ? [defaultSalesPersonOption, ...sorted]
+    //         : [];
+
+    //     setDynamicSalesPersonOptions(prev => {
+    //         const optionsEqual =
+    //             prev.length === finalOptions.length &&
+    //             prev.every((opt, i) => String(opt.id) === String(finalOptions[i].id));
+    //         return optionsEqual ? prev : finalOptions;
+    //     });
+
+    //     let matched;
+
+    //     if (watchedSalesPerson.length > 0) {
+    //         matched = finalOptions.find(opt =>
+    //             watchedSalesPerson.some(sel => String(sel.id) === String(opt.id))
+    //         );
+    //     }
+
+    //     if (!matched) {
+    //         if (isSalesRep && selectedSalesPersonId) {
+    //             matched = finalOptions.find(opt => String(opt.id) === String(selectedSalesPersonId));
+    //         } else {
+    //             matched = finalOptions.find(opt => opt.isDefault);
+    //         }
+    //     }
+
+    //     const intended = matched ? [matched] : [];
+
+    //     // Set only if nothing is selected
+    //     if (watchedSalesPerson.length === 0 && intended.length > 0) {
+    //         setValue('salesPerson', intended, {
+    //             shouldValidate: false,
+    //             shouldDirty: false,
+    //         });
+    //     }
+
+    // }, [
+    //     filteredSalesPersonData,
+    //     salesPersonData,
+    //     hasFetchedFilteredData,
+    //     selectedSalesPersonId,
+    //     isSalesRep,
+    //     watchedDistributors.map(d => d.id).join(','),
+    // ]);
 
     useEffect(() => {
-        const isDefaultSelected = selectedDistributors?.some(d => d.id === "0");
+        const isDefaultSelected = watchedDistributors.some(d => d.id === "0");
 
-        const sortedSalesData = (isDefaultSelected || !hasFetchedFilteredData)
-            ? [...salesPersonData]
-            : [...filteredSalesPersonData];
+        // Determine data source: full or filtered
+        const sortedSalesData =
+            isDefaultSelected || !hasFetchedFilteredData
+                ? [...salesPersonData]
+                : [...filteredSalesPersonData];
 
+        // Alphabetically sort
         const sorted = sortedSalesData.sort((a, b) => a.name.localeCompare(b.name));
 
         const shouldAddDefault = sorted.length > 0 || isSalesRep;
 
+        // Add default option to the beginning
         const finalOptions = shouldAddDefault
             ? [defaultSalesPersonOption, ...sorted]
             : [];
 
-        setDynamicSalesPersonOptions(finalOptions);
+        // Set updated options to state only if changed
+        setDynamicSalesPersonOptions(prev => {
+            const optionsEqual =
+                prev.length === finalOptions.length &&
+                prev.every((opt, i) => String(opt.id) === String(finalOptions[i].id));
+            return optionsEqual ? prev : finalOptions;
+        });
 
-        const match = finalOptions.find(opt => String(opt.id) === String(selectedSalesPersonId));
+        // Check if all currently selected salesPersons still exist in finalOptions
+        const allSelectedValid = watchedSalesPerson.every(sel =>
+            finalOptions.some(opt => String(opt.id) === String(sel.id))
+        );
 
-        if (isSalesRep && selectedSalesPersonId && match) {
-            setValue('salesPerson', [match]);
+        let intended = [];
+
+        if (allSelectedValid && watchedSalesPerson.length > 0) {
+            // Keep current selection
+            intended = watchedSalesPerson;
         } else {
-            const defaultMatch = finalOptions.find(opt => opt.isDefault);
-            setValue('salesPerson', defaultMatch ? [defaultMatch] : []);
+            // Fallback to assigned sales rep or default
+            const fallback =
+                isSalesRep && selectedSalesPersonId
+                    ? finalOptions.find(opt => String(opt.id) === String(selectedSalesPersonId))
+                    : finalOptions.find(opt => opt.isDefault);
+
+            if (fallback) {
+                intended = [fallback];
+            }
+        }
+
+        // Only update if changed
+        if (!arraysAreEqual(watchedSalesPerson, intended)) {
+            setValue('salesPerson', intended, {
+                shouldValidate: false,
+                shouldDirty: false,
+            });
         }
     }, [
         filteredSalesPersonData,
         salesPersonData,
         hasFetchedFilteredData,
-        selectedDistributors,
         selectedSalesPersonId,
-        setValue
+        isSalesRep,
+        watchedDistributors.map(d => d.id).join(','),
     ]);
 
     const predefinedRanges = [
@@ -299,6 +399,11 @@ const salesCommissionSummary = () => {
         }
     ];
 
+    const renderCount = useRef(0);
+    useEffect(() => {
+        renderCount.current += 1;
+        console.log("Render count:", renderCount.current);
+    });
 
 
     const getContainer = () => containerRef.current
@@ -404,24 +509,20 @@ const salesCommissionSummary = () => {
                                         const handleChange = (_, newValue = []) => {
                                             const justSelected = newValue.at(-1);
 
-                                            // If user clears all → set default
                                             if (newValue.length === 0) {
                                                 field.onChange([defaultOption]);
                                                 return;
                                             }
 
-                                            // If default option selected → reset to default only
                                             if (justSelected?.isDefault) {
                                                 field.onChange([defaultOption]);
                                                 return;
                                             }
 
-                                            // Remove default if others are selected
                                             const filtered = newValue.filter(opt => !opt?.isDefault);
                                             field.onChange(filtered);
                                         };
 
-                                        // Decide initial value
                                         const value =
                                             field.value?.length > 0
                                                 ? field.value
@@ -437,7 +538,7 @@ const salesCommissionSummary = () => {
                                                     filterSelectedOptions={false}
                                                     sx={{ width: '100%', mb: 6 }}
                                                     disabled={isSalesRep}
-                                                    getOptionLabel={(option) => option?.id || option.label || ''}
+                                                    getOptionLabel={(option) => option?.name || option.label || ''}
                                                     value={value}
                                                     onChange={handleChange}
                                                     isOptionEqualToValue={(option, value) => option.id === value.id}

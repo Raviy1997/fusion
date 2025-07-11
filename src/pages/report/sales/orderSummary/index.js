@@ -14,7 +14,8 @@ import {
     FormControl,
     FormLabel,
     FormControlLabel,
-    IconButton, Menu, MenuItem, Typography
+    IconButton, Menu, MenuItem, Typography,
+    CircularProgress
 } from '@mui/material'
 import CustomTextField from 'src/@core/components/mui/text-field';
 import OrderSummaryPdfContent from './pdf';
@@ -23,6 +24,8 @@ import html2canvas from 'html2canvas';
 import Spinner from 'src/@core/components/spinner';
 import * as pdfMake from "pdfmake/build/pdfmake";
 import * as pdfFonts from "pdfmake/build/vfs_fonts";
+import { useSalesReports } from 'src/hooks/reports/sales/useSales';
+import { useSpinner } from 'src/context/SpinnerContext';
 
 pdfMake.vfs = pdfFonts.vfs;
 
@@ -53,7 +56,10 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
     const pageRefs = useRef([]);
     const [pdfLoading, setPdfLoading] = useState(false)
     const [responseData, setResponseData] = useState(null)
-    const [loading, setLoading] = useState(true)
+    const [reportLoading, setReportLoading] = useState(true)
+    const [pdfFile, setPdfFile] = useState(null);
+    const report = useSalesReports()
+    const { setLoading } = useSpinner()
 
     const [formData, setFormData] = useState({
         to: '',
@@ -70,6 +76,10 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
             [name]: value,
         }));
     };
+
+    useEffect(() => {
+        setLoading(report.loading)
+    }, [report.loading])
 
 
     useEffect(() => {
@@ -173,13 +183,11 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
 
     useEffect(() => {
         const timeout = setTimeout(() => {
-            setLoading(false)
+            setReportLoading(false)
         }, 100)
 
         return () => clearTimeout(timeout)
     }, [reports])
-
-
 
     const rows = responseData?.reports?.map(report => {
         const quantities = report.products.map(product => product.qty);
@@ -582,97 +590,338 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
 
 
 
-    const handlePdfExport = () => {
-        if (!responseData || !responseData.reports || responseData.reports.length === 0) {
-            alert("No data available to export.");
-            return;
-        }
+    // const handlePdfExport = () => {
+    //     // if (!responseData || !responseData.reports || responseData.reports.length === 0) {
+    //     //     alert("No data available to export.");
+    //     //     return;
+    //     // }
 
+    //     setPdfLoading(true);
+
+    //     try {
+
+    //         const headerColor = '#000000';
+    //         const textColor = '#fcb63a';
+
+    //         const isCustomerPoEnabled = responseData?.customerPo === 'Yes';
+
+    //         const headers = [
+    //             { text: 'SO#', style: 'tableHeader' },
+    //             { text: 'DOCTOR', style: 'tableHeader' },
+    //             { text: 'CUSTOMER', style: 'tableHeader' },
+    //             ...(isCustomerPoEnabled ? [{ text: 'CUSTOMER PO', style: 'tableHeader' }] : []),
+    //             { text: 'SALES', style: 'tableHeader' },
+    //             { text: 'TRAY NUMBER', style: 'tableHeader' },
+    //             { text: 'DATE COMPLETED', style: 'tableHeader' },
+    //             { text: 'QUANTITY', style: 'tableHeader' },
+    //             { text: 'TOTAL PRICE', style: 'tableHeader' },
+    //         ];
+
+    //         const tableBody = [headers];
+
+    //         for (const report of responseData.reports) {
+    //             const salesItems = report.products.map(p => p.description || '-').join('\n');
+    //             const quantities = report.products.map(p => p.qty ?? '-').join('\n');
+    //             const prices = report.products.map(p => `$${p.unit_price}`).join('\n');
+
+    //             const row = [
+    //                 { text: report.so_num || '-', color: textColor },
+    //                 { text: report.doctor || '-', color: textColor },
+    //                 { text: report.customer || '-', color: textColor },
+    //                 ...(isCustomerPoEnabled ? [{ text: report.customerPo || '-', color: textColor }] : []),
+    //                 { text: `${report.salesman || '-'}\n${salesItems}`, color: textColor },
+    //                 { text: report.tray_number || '-', color: textColor },
+    //                 { text: report.applied_date || '-', color: textColor },
+    //                 { text: quantities, color: textColor },
+    //                 { text: `$${report.subtotal.toFixed(2)}\n${prices}`, color: textColor }
+    //             ];
+
+    //             tableBody.push(row);
+    //         }
+
+    //         const colCount = isCustomerPoEnabled ? 8 : 7;
+
+    //         tableBody.push([
+    //             {
+    //                 text: 'Grand Total:',
+    //                 colSpan: colCount,
+    //                 style: 'tableFooter',
+    //                 alignment: 'right',
+    //                 border: [true, true, false, true]
+    //             },
+    //             ...Array(colCount - 1).fill(''),
+    //             {
+    //                 text: `$${responseData?.grand_total_subtotal || '0.00'}`,
+    //                 style: 'tableFooter',
+    //                 border: [false, true, true, true]
+    //             }
+    //         ]);
+
+    //         setTimeout(() => {
+    //             const docDefinition = {
+    //                 pageSize: 'A4',
+    //                 pageOrientation: 'landscape',
+    //                 pageMargins: [30, 40, 30, 30],
+    //                 content: [
+    //                     { text: 'Fusion Orthopedics', style: 'header' },
+    //                     { text: 'Sales Commission Summary', style: 'subheader' },
+    //                     { text: responseData?.daterange || '', style: 'daterange' },
+    //                     {
+    //                         style: 'tableStyle',
+    //                         table: {
+    //                             headerRows: 0,
+    //                             widths: ['auto', 'auto', 'auto', ...(isCustomerPoEnabled ? ['auto'] : []), '*', 'auto', 'auto', 'auto', 'auto'],
+    //                             body: tableBody
+    //                         },
+    //                         layout: {
+    //                             fillColor: (rowIndex) => rowIndex === 0 ? headerColor : null,
+    //                             hLineColor: () => '#ccc',
+    //                             vLineColor: () => '#ccc',
+    //                             hLineWidth: () => 0.5,
+    //                             vLineWidth: () => 0.5,
+    //                             paddingLeft: () => 5,
+    //                             paddingRight: () => 5,
+    //                             paddingTop: () => 4,
+    //                             paddingBottom: () => 4
+    //                         }
+    //                     }
+    //                 ],
+    //                 styles: {
+    //                     header: {
+    //                         fontSize: 24,
+    //                         bold: true,
+    //                         alignment: 'center',
+    //                         margin: [0, 0, 0, 10]
+    //                     },
+    //                     subheader: {
+    //                         fontSize: 18,
+    //                         alignment: 'center',
+    //                         margin: [0, 0, 0, 5]
+    //                     },
+    //                     daterange: {
+    //                         fontSize: 12,
+    //                         alignment: 'center',
+    //                         margin: [0, 0, 0, 15]
+    //                     },
+    //                     tableHeader: {
+    //                         fontSize: 10,
+    //                         bold: true,
+    //                         color: '#ffffff',
+    //                         fillColor: '#000000',
+    //                         alignment: 'center'
+    //                     },
+    //                     tableFooter: {
+    //                         fontSize: 12,
+    //                         bold: true,
+    //                         color: textColor
+    //                     },
+    //                     tableStyle: {
+    //                         margin: [0, 10, 0, 0]
+    //                     }
+    //                 }
+    //             };
+
+    //             // for download
+    //             // pdfMake.createPdf(docDefinition).download('order-summary.pdf');
+
+    //             // pdfMake.createPdf(docDefinition).open();
+
+    //             pdfMake.createPdf(docDefinition).getBlob((blob) => {
+    //                 const blobUrl = URL.createObjectURL(blob);
+    //                 window.open(blobUrl, '_blank');
+    //                 setPdfLoading(false);
+    //             });
+
+    //         }, 0);
+    //     } catch (error) {
+    //         console.error("PDF Export Failed:", error);
+    //         // alert("Failed to generate PDF. See console for details.");
+    //         setPdfLoading(false);
+    //     }
+    // };
+
+
+    const handlePdfExport = (isTriggeredFromEmail = false) => {
         setPdfLoading(true);
 
         try {
-
             const headerColor = '#000000';
             const textColor = '#fcb63a';
 
-            const isCustomerPoEnabled = responseData?.customerPo === 'Yes';
+            // const isDist = responseData?.total_dist_status === 'Yes' && responseData?.my_role !== 'Sales Rep';
+            // const isTotalRepStatus = responseData?.total_rep_status === 'Yes';
+            const showCustomerPo = responseData?.customerPo === 'Yes'
 
             const headers = [
                 { text: 'SO#', style: 'tableHeader' },
                 { text: 'DOCTOR', style: 'tableHeader' },
                 { text: 'CUSTOMER', style: 'tableHeader' },
-                ...(isCustomerPoEnabled ? [{ text: 'CUSTOMER PO', style: 'tableHeader' }] : []),
+                // { text: 'CUST. PO', style: 'tableHeader' },
+                ...(showCustomerPo ? [{ text: 'CUST. PO', style: 'tableHeader' }] : []),
                 { text: 'SALES', style: 'tableHeader' },
-                { text: 'TRAY NUMBER', style: 'tableHeader' },
+                { text: 'TRAY NO.', style: 'tableHeader' },
                 { text: 'DATE COMPLETED', style: 'tableHeader' },
                 { text: 'QUANTITY', style: 'tableHeader' },
-                { text: 'TOTAL PRICE', style: 'tableHeader' },
+                { text: 'TOTAL PRICE', style: 'tableHeader' }
             ];
+
+            // if (isDist) headers.push({ text: 'DIST % 1', style: 'tableHeader' });
+            // if (isTotalRepStatus) headers.push({ text: 'REP % 1', style: 'tableHeader' });
 
             const tableBody = [headers];
 
             for (const report of responseData.reports) {
                 const salesItems = report.products.map(p => p.description || '-').join('\n');
-                const quantities = report.products.map(p => p.qty ?? '-').join('\n');
+                // const quantities = report.products.map(p => `${p.qty ?? '-'} ea`).join('\n');
+                const quantities = {
+                    stack: [
+                        { text: 'Fulfilled', style: 'tableCell' },
+                        ...report.products.map(p => ({
+                            text: `${p.qty ?? '-'} ea`,
+                            style: 'tableSubCell'
+                        }))
+                    ]
+                };
+
+
                 const prices = report.products.map(p => `$${p.unit_price}`).join('\n');
 
                 const row = [
-                    { text: report.so_num || '-', color: textColor },
-                    { text: report.doctor || '-', color: textColor },
-                    { text: report.customer || '-', color: textColor },
-                    ...(isCustomerPoEnabled ? [{ text: report.customerPo || '-', color: textColor }] : []),
-                    { text: `${report.salesman || '-'}\n${salesItems}`, color: textColor },
-                    { text: report.tray_number || '-', color: textColor },
-                    { text: report.applied_date || '-', color: textColor },
-                    { text: quantities, color: textColor },
-                    { text: `$${report.subtotal.toFixed(2)}\n${prices}`, color: textColor }
+                    { text: report.so_num || '-', style: 'tableCell' },
+                    { text: report.doctor || '-', style: 'tableCell' },
+                    { text: report.customer || '-', style: 'tableCell' },
+                    // { text: report.customerPo || '-', style: 'tableCell' },
+                    ...(showCustomerPo ? [{ text: report.customerPo || '-', style: 'tableCell' }] : []),
+                    // { text: `${report.salesman || '-'}\n${salesItems}`, style: 'tableCell' },
+                    {
+                        stack: [
+                            { text: report.salesman || '-', style: 'tableCell' },
+                            ...(report.products?.length > 0
+                                ? report.products.map(p => ({
+                                    text: p.description || '-',
+                                    style: 'tableSubCell'
+                                }))
+                                : [{ text: '-', style: 'tableSubCell' }]
+                            )
+                        ]
+                    },
+
+                    { text: report.tray_number || '-', style: 'tableCell' },
+                    { text: report.applied_date || '-', style: 'tableCell' },
+                    { ...quantities },
+                    // { text: `$${report.subtotal?.toFixed(2) || '0.00'}\n${prices}`, style: 'tableCell' }
+                    {
+                        stack: [
+                            { text: `$${report.subtotal?.toFixed(2) || '0.00'}`, style: 'tablePriceCell' },
+                            ...(report.products?.length > 0
+                                ? report.products.map(p => ({
+                                    text: `$${p.unit_price ?? '0.00'}`,
+                                    style: 'tableSubCell'
+                                }))
+                                : [{ text: '-', style: 'tableSubCell' }]
+                            )
+                        ]
+                    },
+
                 ];
+
+                // if (isDist) {
+                //     row.push({ text: `${report.dist}`, style: 'distReptableCell' });
+                // }
+
+                // if (isTotalRepStatus) {
+                //     row.push({ text: `${report.rep}`, style: 'distReptableCell' });
+                // }
 
                 tableBody.push(row);
             }
 
-            const colCount = isCustomerPoEnabled ? 8 : 7;
+            const totalPriceIndex = headers.findIndex(h => h.text === 'TOTAL PRICE');
+            const distIndex = headers.findIndex(h => h.text === 'DIST % 1');
+            const repIndex = headers.findIndex(h => h.text === 'REP % 1');
 
-            tableBody.push([
-                {
-                    text: 'Grand Total:',
-                    colSpan: colCount,
-                    style: 'tableFooter',
-                    alignment: 'right',
-                    border: [true, true, false, true]
-                },
-                ...Array(colCount - 1).fill(''),
-                {
-                    text: `$${responseData?.grand_total_subtotal || '0.00'}`,
-                    style: 'tableFooter',
-                    border: [false, true, true, true]
-                }
-            ]);
+            const grandTotalRow = Array(headers.length).fill({ text: '', style: 'tableFooter' });
+            grandTotalRow[0] = {
+                text: 'Grand Total:',
+                style: 'tableFooter',
+                alignment: 'left'
+            };
+            grandTotalRow[totalPriceIndex] = {
+                text: `${grandTotal || '0.00'}`,
+                style: 'tableFooterContent',
+                // alignment: 'right'
+            };
 
+            // const commissionTotalRow = Array(headers.length).fill({ text: '', style: 'tableFooter' });
+            // commissionTotalRow[0] = {
+            //     text: 'Commission Total:',
+            //     style: 'tableFooter',
+            //     alignment: 'left'
+            // };
+
+            // if (isDist && distIndex !== -1) {
+            //     commissionTotalRow[distIndex] = {
+            //         text: `${grandTotalDist || '0.00'}`,
+            //         style: 'tableFooterContent',
+            //         // alignment: 'right'
+            //     };
+            // }
+
+            // if (isTotalRepStatus && repIndex !== -1) {
+            //     commissionTotalRow[repIndex] = {
+            //         text: `${grandTotalRep || '0.00'}`,
+            //         style: 'tableFooterContent',
+            //         // alignment: 'right'
+            //     };
+            // }
+
+
+            tableBody.push(grandTotalRow);
+            // tableBody.push(commissionTotalRow);
+
+            const colCount = headers.length;
+
+            const widths = [
+                'auto',
+                65,
+                100,
+                ...(showCustomerPo ? [50] : []),
+                // 50,
+                150,
+                50,
+                100,
+                50,
+                65,
+                // ...(isDist ? [55] : []),
+                // ...(isTotalRepStatus ? [55] : [])
+            ];
             setTimeout(() => {
                 const docDefinition = {
                     pageSize: 'A4',
                     pageOrientation: 'landscape',
-                    pageMargins: [30, 40, 30, 30],
+                    pageMargins: [40, 40, 40, 30],
                     content: [
                         { text: 'Fusion Orthopedics', style: 'header' },
-                        { text: 'Sales Commission Summary', style: 'subheader' },
-                        { text: responseData?.daterange || '', style: 'daterange' },
+                        { text: 'Sales Order Summary', style: 'subheader' },
+                        {
+                            text: responseData?.daterange || '',
+                            style: 'daterange'
+                        },
                         {
                             style: 'tableStyle',
                             table: {
                                 headerRows: 0,
-                                widths: ['auto', 'auto', 'auto', ...(isCustomerPoEnabled ? ['auto'] : []), '*', 'auto', 'auto', 'auto', 'auto'],
+                                widths,
                                 body: tableBody
                             },
                             layout: {
-                                fillColor: (rowIndex) => rowIndex === 0 ? headerColor : null,
+                                fillColor: (rowIndex) => (rowIndex === 0 ? headerColor : null),
                                 hLineColor: () => '#ccc',
                                 vLineColor: () => '#ccc',
                                 hLineWidth: () => 0.5,
                                 vLineWidth: () => 0.5,
-                                paddingLeft: () => 5,
-                                paddingRight: () => 5,
+                                paddingLeft: () => 6,
+                                paddingRight: () => 6,
                                 paddingTop: () => 4,
                                 paddingBottom: () => 4
                             }
@@ -703,36 +952,62 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                             alignment: 'center'
                         },
                         tableFooter: {
-                            fontSize: 12,
+                            fontSize: 10,
                             bold: true,
+                            color: textColor,
+                            alignment: 'right'
+                        },
+                        tableFooterContent: {
+                            fontSize: 9,
+                            bold: true,
+                            color: textColor,
+                            // alignment: 'right'
+                        },
+                        tablePriceCell: {
+                            fontSize: 9,
+                            color: textColor,
+                            marginBottom: 5
+                        },
+                        tableCell: {
+                            fontSize: 9,
                             color: textColor
+                        },
+                        distReptableCell: {
+                            fontSize: 9,
                         },
                         tableStyle: {
                             margin: [0, 10, 0, 0]
+                        },
+                        tableSubCell: {
+                            fontSize: 8,
+                            // color: textColor,
+                            margin: [0, 2, 0, 0]
                         }
+
+                    },
+                    defaultStyle: {
+                        wordBreak: 'break-word'
                     }
                 };
 
-                // for download
-                // pdfMake.createPdf(docDefinition).download('order-summary.pdf');
-
-                // pdfMake.createPdf(docDefinition).open();
-
+                const randomId = Math.floor(100000 + Math.random() * 900000);
                 pdfMake.createPdf(docDefinition).getBlob((blob) => {
                     const blobUrl = URL.createObjectURL(blob);
-                    window.open(blobUrl, '_blank');
+                    const file = new File([blob], `order-summary-${randomId}.pdf`, { type: 'application/pdf' });
+                    setPdfFile(file);
+                    if (isTriggeredFromEmail) {
+                        setOpenEmailModal(true);
+                    } else {
+                        window.open(blobUrl, '_blank');
+                    }
                     setPdfLoading(false);
                 });
-
             }, 0);
         } catch (error) {
-            console.error("PDF Export Failed:", error);
-            // alert("Failed to generate PDF. See console for details.");
+            console.error('PDF Export Failed:', error);
             setPdfLoading(false);
         }
     };
-
-
 
     // const handlePdfExport = async () => {
     //     setPdfLoading(true);
@@ -782,10 +1057,6 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
     //         setPdfLoading(false);
     //     }
     // };
-
-
-
-
 
 
     const handleExport = (e) => {
@@ -889,12 +1160,17 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
 
     const [openEmailModal, setOpenEmailModal] = useState(false)
     const handleClickOpenEmailModal = async () => {
-        setOpenEmailModal(true)
+        handlePdfExport(true)
 
     }
     const handleClickCloseEmailModal = () => {
         setOpenEmailModal(false)
-
+        setFormData({
+            to: '',
+            cc: '',
+            subject: '',
+            messageBody: ''
+        })
     }
 
 
@@ -905,16 +1181,20 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
             to,
             cc,
             subject,
+            messageBody,
         } = formData;
 
-        console.log('formData', formData)
+        const res = await report.sendEmailReport({ to, cc, subject, messageBody, pdfFile })
+        if (res.messageCode === 200 && res.messageType === 'success') {
+            handleClickCloseEmailModal()
+        }
     };
 
 
 
     return (
         <>
-            {(pdfLoading || loading) && <Spinner />}
+            {(pdfLoading || reportLoading) && <Spinner />}
             <div className='cusPdfBlock' ref={ref}>
                 <Card style={table}>
                     <table style={socialIcons} className="socialIcons pdf">
@@ -925,7 +1205,7 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                         style={{ ...Icons, pointerEvents: isDisabled ? 'none' : 'auto', opacity: isDisabled ? 0.5 : 1 }}
                                         className="Icons"
                                         href="#"
-                                        onClick={isDisabled ? undefined : handlePdfExport}
+                                        onClick={isDisabled ? undefined : () => handlePdfExport(false)}
                                     >
                                         <Icon icon="mdi:printer-outline" width={20} height={20} />
                                     </a>
@@ -934,7 +1214,7 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                         style={{ ...Icons, pointerEvents: isDisabled ? 'none' : 'auto', opacity: isDisabled ? 0.5 : 1 }}
                                         className="Icons"
                                         href="#"
-                                        onClick={isDisabled ? undefined : handlePdfExport}
+                                        onClick={isDisabled ? undefined : () => handlePdfExport(false)}
                                     >
                                         <Icon icon="mdi:file-pdf-box" width={20} height={20} />
                                     </a>
@@ -1137,7 +1417,7 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                             <td style={border}><p style={textOrg}>{row.dateCompleted}</p></td>
 
                                             <td style={{ ...border, ...verticalAlign }}>
-                                                <p style={textOrg}>{row.status}</p>
+                                                <p style={textOrg}>FulFilled</p>
                                                 {row.quantities.map((qty, i) => (
                                                     <p key={i}>{qty}</p>
                                                 ))}
@@ -1281,7 +1561,12 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                     </DialogContent>
                     <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
                         <Button onClick={handleClickCloseEmailModal} variant='outlined'>Cancel</Button>
-                        <Button variant='contained' color='warning' onClick={handleSend}>Send</Button>
+                        <Button variant='contained' color='warning' onClick={handleSend}
+                            disabled={report.loading}
+                            startIcon={report.loading ? <CircularProgress size={20} color="inherit" /> : null}
+                        >
+                            {report.loading ? 'Sending...' : 'Send'}
+                        </Button>
                     </DialogActions>
 
                 </Dialog>

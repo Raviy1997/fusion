@@ -13,7 +13,8 @@ export default {
     // MISCELLANEOUS REPORT URLS
     getRoyaltyReport: '/reports/royalty-report/',
     getSalesOrderWithPricing: '/report/sales-orders-with-pricing/',
-    getSalesOrderWithoutPricing: '/report/sales-orders-without-pricing/'
+    getSalesOrderWithoutPricing: '/report/sales-orders-without-pricing/',
+    sendEmailReport: '/report/sales-commission-summary/email-report/'
 
 
 }

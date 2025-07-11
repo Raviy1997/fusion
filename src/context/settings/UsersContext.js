@@ -313,6 +313,8 @@ const UsersProvider = ({ children }) => {
                 localStorage.removeItem('accessToken')
                 localStorage.removeItem('userData')
                 setUser(null)
+                localStorage.clear()
+                sessionStorage.clear()
                 router.push('/login')
             }
         } catch (error) {

@@ -19,6 +19,7 @@ export default {
     // Featured Products URLs
     getFeaturedProducts: '/settings/featured-products/',
     saveFeaturedProducts: '/settings/featured-products/',
+    syncProductTree: '/settings/products-sync/',
 
     getProducts: '/products/',
     getProductsWithPartNumbers: '/products/',

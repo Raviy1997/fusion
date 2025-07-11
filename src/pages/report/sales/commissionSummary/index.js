@@ -14,7 +14,8 @@ import {
     FormControl,
     FormLabel,
     FormControlLabel,
-    IconButton, Menu, MenuItem, Typography
+    IconButton, Menu, MenuItem, Typography,
+    CircularProgress
 } from '@mui/material'
 import CommissionSummaryPdfContent from './pdfReport';
 import jsPDF from 'jspdf';
@@ -22,7 +23,12 @@ import html2canvas from 'html2canvas';
 import { useRouter } from 'next/router';
 import Spinner from 'src/@core/components/spinner';
 import CustomTextField from 'src/@core/components/mui/text-field';
+import * as pdfMake from "pdfmake/build/pdfmake";
+import * as pdfFonts from "pdfmake/build/vfs_fonts";
+import { useSpinner } from 'src/context/SpinnerContext';
+import { useSalesReports } from 'src/hooks/reports/sales/useSales';
 
+pdfMake.vfs = pdfFonts.vfs;
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
@@ -44,6 +50,11 @@ const CommissionSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
     const pdfRef = useRef();
     const [pdfLoading, setPdfLoading] = useState(false)
     const [responseData, setResponseData] = useState(null)
+    const [reportLoading, setReportLoading] = useState(true)
+    const [pdfFile, setPdfFile] = useState(null);
+    const report = useSalesReports()
+    const { setLoading } = useSpinner()
+
 
     const [formData, setFormData] = useState({
         to: '',
@@ -51,6 +62,11 @@ const CommissionSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
         subject: '',
         messageBody: '',
     });
+
+
+    useEffect(() => {
+        setLoading(report.loading)
+    }, [report.loading])
 
 
     const handleChange = (e) => {
@@ -77,7 +93,6 @@ const CommissionSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
         }
     }, [responseData]);
 
-    console.log(responseData, 'responseData', responseData?.daterange)
 
     const border = {
         border: '1px solid #ddd',
@@ -436,12 +451,20 @@ const CommissionSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
     //     "message": "success"
     // }
 
+    const reports = responseData?.reports || [];
 
-    const reports = responseData?.data?.reports || [];
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            setReportLoading(false)
+        }, 100)
+
+        return () => clearTimeout(timeout)
+    }, [reports])
+
     const isDisabled = reports.length === 0;
 
 
-    const rows = responseData?.data?.reports?.map(report => {
+    const rows = reports?.map(report => {
         const quantities = report.products.map(product => product.qty);
         const prices = report.products.map(product => `$${product.unit_price}`);
         const salesItems = report.products.map(product => product.description);
@@ -464,18 +487,18 @@ const CommissionSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
         };
     });
 
-    const grandTotal = `$${responseData?.data?.grand_total_subtotal}`;
-    const grandTotalDist = `$${responseData?.data?.grand_total_dist}`;
-    const grandTotalRep = `$${responseData?.data?.grand_total_rep}`;
+    const grandTotal = `$${responseData?.grand_total_subtotal}`;
+    const grandTotalDist = `$${responseData?.grand_total_dist}`;
+    const grandTotalRep = `$${responseData?.grand_total_rep}`;
 
 
     // Working fine
     // const handleExport = () => {
-    //     const reports = responseData?.data?.reports || [];
+    //     const reports = responseData?.reports || [];
     //     const csvRows = [];
 
-    //     const showDist = responseData?.data?.total_dist_status === 'Yes' && responseData?.data?.my_role !== 'Sales Rep';
-    //     const showRep = responseData?.data?.total_rep_status === 'Yes';
+    //     const showDist = responseData?.total_dist_status === 'Yes' && responseData?.my_role !== 'Sales Rep';
+    //     const showRep = responseData?.total_rep_status === 'Yes';
 
     //     const headerRow = [
     //         'SO #',
@@ -566,11 +589,11 @@ const CommissionSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
     const handleExport = (e) => {
         e.preventDefault();
 
-        const reports = responseData?.data?.reports || [];
+        const reports = responseData?.reports || [];
         const csvRows = [];
 
-        const showDist = responseData?.data?.total_dist_status === 'Yes' && responseData?.data?.my_role !== 'Sales Rep';
-        const showRep = responseData?.data?.total_rep_status === 'Yes';
+        const showDist = responseData?.total_dist_status === 'Yes' && responseData?.my_role !== 'Sales Rep';
+        const showRep = responseData?.total_rep_status === 'Yes';
 
         const csvSafe = (text) => {
             if (text == null) return '';
@@ -746,57 +769,1250 @@ const CommissionSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
     // reader.readAsDataURL(pdfBlob);
 
 
-    const handlePdfExport = async (e) => {
+    // working code
+    // const handlePdfExport = async (e) => {
 
+    //     setPdfLoading(true);
+    //     try {
+    //         const input = pdfRef.current;
+    //         if (!input) return;
+
+    //         const canvas = await html2canvas(input, { scale: 2 });
+    //         const imgData = canvas.toDataURL("image/png");
+
+    //         const pdf = new jsPDF("p", "mm", "a4");
+    //         const pdfWidth = pdf.internal.pageSize.getWidth();
+    //         const pdfHeight = pdf.internal.pageSize.getHeight();
+
+    //         const imgProps = pdf.getImageProperties(imgData);
+    //         const imgHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+    //         let heightLeft = imgHeight;
+    //         let position = 0;
+
+    //         pdf.addImage(imgData, "PNG", 0, position, pdfWidth, imgHeight);
+    //         heightLeft -= pdfHeight;
+
+    //         while (heightLeft > 0) {
+    //             position -= pdfHeight;
+    //             pdf.addPage();
+    //             pdf.addImage(imgData, "PNG", 0, position, pdfWidth, imgHeight);
+    //             heightLeft -= pdfHeight;
+    //         }
+
+    //         const pdfBlob = pdf.output("blob");
+    //         const blobUrl = URL.createObjectURL(pdfBlob);
+    //         window.open(blobUrl, "_blank");
+
+    //     } catch (error) {
+    //         console.error("Error generating PDF:", error);
+    //     } finally {
+    //         setPdfLoading(false);
+    //     }
+
+
+    // };
+
+
+
+
+    // const handlePdfExport = () => {
+    //     setPdfLoading(true);
+
+    //     try {
+
+    //         const headerColor = '#000000';
+    //         const textColor = '#fcb63a';
+
+    //         const isCustomerPoEnabled = responseData?.customerPo === 'Yes';
+    //         const isDist = responseData?.total_dist_status === 'Yes' && responseData?.my_role !== 'Sales Rep'
+    //         const isTotalRepStatus = responseData?.total_rep_status
+
+    //         const headers = [
+    //             { text: 'SO#', style: 'tableHeader' },
+    //             { text: 'DOCTOR', style: 'tableHeader' },
+    //             { text: 'CUSTOMER', style: 'tableHeader' },
+    //             { text: 'CUST. PO', style: 'tableHeader' },
+    //             { text: 'SALES', style: 'tableHeader' },
+    //             { text: 'TRAY NUMBER', style: 'tableHeader' },
+    //             { text: 'DATE COMPLETED', style: 'tableHeader' },
+    //             { text: 'QUANTITY', style: 'tableHeader' },
+    //             { text: 'TOTAL PRICE', style: 'tableHeader' },
+    //             { text: 'DIST % 1', style: 'tableHeader' },
+    //             { text: 'REP % 1', style: 'tableHeader' },
+
+    //         ];
+
+    //         const tableBody = [headers];
+
+    //         for (const report of responseData.reports) {
+    //             const salesItems = report.products.map(p => p.description || '-').join('\n');
+    //             const quantities = report.products.map(p => p.qty ?? '-').join('\n');
+    //             const prices = report.products.map(p => `$${p.unit_price}`).join('\n');
+
+    //             const row = [
+    //                 { text: report.so_num || '-', color: textColor },
+    //                 { text: report.doctor || '-', color: textColor },
+    //                 { text: report.customer || '-', color: textColor },
+    //                 { text: report.customerPo || '-', color: textColor },
+    //                 { text: `${report.salesman || '-'}\n${salesItems}`, color: textColor },
+    //                 { text: report.tray_number || '-', color: textColor },
+    //                 { text: report.applied_date || '-', color: textColor },
+    //                 { text: quantities, color: textColor },
+    //                 { text: `$${report.subtotal.toFixed(2)}\n${prices}`, color: textColor }
+    //             ];
+
+    //             tableBody.push(row);
+    //         }
+
+    //         const colCount = isCustomerPoEnabled ? 8 : 7;
+
+    //         tableBody.push([
+    //             {
+    //                 text: 'Grand Total:',
+    //                 colSpan: colCount,
+    //                 style: 'tableFooter',
+    //                 alignment: 'right',
+    //                 border: [true, true, false, true]
+    //             },
+    //             ...Array(colCount - 1).fill(''),
+    //             {
+    //                 text: `$${responseData?.grand_total_subtotal || '0.00'}`,
+    //                 style: 'tableFooter',
+    //                 border: [false, true, true, true]
+    //             }
+    //         ]);
+
+    //         setTimeout(() => {
+    //             const docDefinition = {
+    //                 pageSize: 'A4',
+    //                 pageOrientation: 'landscape',
+    //                 pageMargins: [30, 40, 30, 30],
+    //                 content: [
+    //                     { text: 'Fusion Orthopedics', style: 'header' },
+    //                     { text: 'Sales Commission Summary', style: 'subheader' },
+    //                     { text: responseData?.daterange || '', style: 'daterange' },
+    //                     {
+    //                         style: 'tableStyle',
+    //                         table: {
+    //                             headerRows: 0,
+    //                             widths: ['auto', 'auto', 'auto', ...(isCustomerPoEnabled ? ['auto'] : []), '*', 'auto', 'auto', 'auto', 'auto'],
+    //                             body: tableBody
+    //                         },
+    //                         layout: {
+    //                             fillColor: (rowIndex) => rowIndex === 0 ? headerColor : null,
+    //                             hLineColor: () => '#ccc',
+    //                             vLineColor: () => '#ccc',
+    //                             hLineWidth: () => 0.5,
+    //                             vLineWidth: () => 0.5,
+    //                             paddingLeft: () => 5,
+    //                             paddingRight: () => 5,
+    //                             paddingTop: () => 4,
+    //                             paddingBottom: () => 4
+    //                         }
+    //                     }
+    //                 ],
+    //                 styles: {
+    //                     header: {
+    //                         fontSize: 24,
+    //                         bold: true,
+    //                         alignment: 'center',
+    //                         margin: [0, 0, 0, 10]
+    //                     },
+    //                     subheader: {
+    //                         fontSize: 18,
+    //                         alignment: 'center',
+    //                         margin: [0, 0, 0, 5]
+    //                     },
+    //                     daterange: {
+    //                         fontSize: 12,
+    //                         alignment: 'center',
+    //                         margin: [0, 0, 0, 15]
+    //                     },
+    //                     tableHeader: {
+    //                         fontSize: 10,
+    //                         bold: true,
+    //                         color: '#ffffff',
+    //                         fillColor: '#000000',
+    //                         alignment: 'center'
+    //                     },
+    //                     tableFooter: {
+    //                         fontSize: 12,
+    //                         bold: true,
+    //                         color: textColor
+    //                     },
+    //                     tableStyle: {
+    //                         margin: [0, 10, 0, 0]
+    //                     }
+    //                 }
+    //             };
+
+    //             // for download
+    //             // pdfMake.createPdf(docDefinition).download('order-summary.pdf');
+
+    //             // pdfMake.createPdf(docDefinition).open();
+
+    //             pdfMake.createPdf(docDefinition).getBlob((blob) => {
+    //                 const blobUrl = URL.createObjectURL(blob);
+    //                 window.open(blobUrl, '_blank');
+    //                 setPdfLoading(false);
+    //             });
+
+    //         }, 0);
+    //     } catch (error) {
+    //         console.error("PDF Export Failed:", error);
+    //         // alert("Failed to generate PDF. See console for details.");
+    //         setPdfLoading(false);
+    //     }
+    // };
+
+
+
+    // const handlePdfExport = () => {
+    //     setPdfLoading(true);
+
+    //     try {
+    //         const headerColor = '#000000';
+    //         const textColor = '#fcb63a';
+
+    //         const isDist = responseData?.total_dist_status === 'Yes' && responseData?.my_role !== 'Sales Rep';
+    //         const isTotalRepStatus = responseData?.total_rep_status;
+
+    //         // Header Row Setup
+    //         const headers = [
+    //             { text: 'SO#', style: 'tableHeader' },
+    //             { text: 'DOCTOR', style: 'tableHeader' },
+    //             { text: 'CUSTOMER', style: 'tableHeader' },
+    //             { text: 'CUST. PO', style: 'tableHeader' },
+    //             { text: 'SALES', style: 'tableHeader' },
+    //             { text: 'TRAY NUMBER', style: 'tableHeader' },
+    //             { text: 'DATE COMPLETED', style: 'tableHeader' },
+    //             { text: 'QUANTITY', style: 'tableHeader' },
+    //             { text: 'TOTAL PRICE', style: 'tableHeader' }
+    //         ];
+
+    //         if (isDist) headers.push({ text: 'DIST % 1', style: 'tableHeader' });
+    //         if (isTotalRepStatus) headers.push({ text: 'REP % 1', style: 'tableHeader' });
+
+    //         const tableBody = [headers];
+
+    //         // Rows
+    //         for (const report of responseData.reports) {
+    //             const salesItems = report.products.map(p => p.description || '-').join('\n');
+    //             const quantities = report.products.map(p => p.qty ?? '-').join('\n');
+    //             const prices = report.products.map(p => `$${p.unit_price}` || '-').join('\n');
+
+    //             const row = [
+    //                 { text: report.so_num || '-', color: textColor },
+    //                 { text: report.doctor || '-', color: textColor },
+    //                 { text: report.customer || '-', color: textColor },
+    //                 { text: report.customerPo || '-', color: textColor },
+    //                 { text: `${report.salesman || '-'}\n${salesItems}`, color: textColor },
+    //                 { text: report.tray_number || '-', color: textColor },
+    //                 { text: report.applied_date || '-', color: textColor },
+    //                 { text: quantities, color: textColor },
+    //                 { text: `$${report.subtotal?.toFixed(2) || '0.00'}\n${prices}`, color: textColor }
+    //             ];
+
+    //             if (isDist) row.push({ text: `$${report.total_dist || '0.00'}`, color: textColor });
+    //             if (isTotalRepStatus) row.push({ text: `$${report.total_rep || '0.00'}`, color: textColor });
+
+    //             tableBody.push(row);
+    //         }
+
+    //         // Dynamic width array (must match number of columns in each row!)
+    //         const widths = [
+    //             'auto', 'auto', 'auto', 'auto', '*', 'auto', 'auto', 'auto', 'auto'
+    //         ];
+    //         if (isDist) widths.push('auto');
+    //         if (isTotalRepStatus) widths.push('auto');
+
+    //         // Grand Total Footer Row
+    //         const totalCols = widths.length;
+
+    //         const footerRow = [
+    //             {
+    //                 text: 'Grand Total:',
+    //                 colSpan: totalCols - 1,
+    //                 style: 'tableFooter',
+    //                 alignment: 'right',
+    //                 border: [true, true, false, true]
+    //             },
+    //             ...Array(totalCols - 2).fill(''),
+    //             {
+    //                 text: `$${responseData?.grand_total_subtotal || '0.00'}`,
+    //                 style: 'tableFooter',
+    //                 border: [false, true, true, true]
+    //             }
+    //         ];
+
+    //         if (isDist) {
+    //             footerRow.push({
+    //                 text: `$${responseData?.grand_total_dist || '0.00'}`,
+    //                 style: 'tableFooter',
+    //                 border: [false, true, true, true]
+    //             });
+    //         }
+
+    //         if (isTotalRepStatus) {
+    //             footerRow.push({
+    //                 text: `$${responseData?.grand_total_rep || '0.00'}`,
+    //                 style: 'tableFooter',
+    //                 border: [false, true, true, true]
+    //             });
+    //         }
+
+    //         // Ensure footer row has exact number of columns
+    //         tableBody.push(footerRow.slice(0, widths.length));
+
+    //         // PDF generation
+    //         setTimeout(() => {
+    //             const docDefinition = {
+    //                 pageSize: 'A4',
+    //                 pageOrientation: 'landscape',
+    //                 pageMargins: [30, 40, 30, 30],
+    //                 content: [
+    //                     { text: 'Fusion Orthopedics', style: 'header' },
+    //                     { text: 'Sales Commission Summary', style: 'subheader' },
+    //                     { text: responseData?.daterange || '', style: 'daterange' },
+    //                     {
+    //                         style: 'tableStyle',
+    //                         table: {
+    //                             headerRows: 1,
+    //                             widths: widths,
+    //                             body: tableBody
+    //                         },
+    //                         layout: {
+    //                             fillColor: (rowIndex) => rowIndex === 0 ? headerColor : null,
+    //                             hLineColor: () => '#ccc',
+    //                             vLineColor: () => '#ccc',
+    //                             hLineWidth: () => 0.5,
+    //                             vLineWidth: () => 0.5,
+    //                             paddingLeft: () => 5,
+    //                             paddingRight: () => 5,
+    //                             paddingTop: () => 4,
+    //                             paddingBottom: () => 4
+    //                         }
+    //                     }
+    //                 ],
+    //                 styles: {
+    //                     header: {
+    //                         fontSize: 24,
+    //                         bold: true,
+    //                         alignment: 'center',
+    //                         margin: [0, 0, 0, 10]
+    //                     },
+    //                     subheader: {
+    //                         fontSize: 18,
+    //                         alignment: 'center',
+    //                         margin: [0, 0, 0, 5]
+    //                     },
+    //                     daterange: {
+    //                         fontSize: 12,
+    //                         alignment: 'center',
+    //                         margin: [0, 0, 0, 15]
+    //                     },
+    //                     tableHeader: {
+    //                         fontSize: 10,
+    //                         bold: true,
+    //                         color: '#ffffff',
+    //                         fillColor: '#000000',
+    //                         alignment: 'center'
+    //                     },
+    //                     tableFooter: {
+    //                         fontSize: 12,
+    //                         bold: true,
+    //                         color: textColor
+    //                     },
+    //                     tableStyle: {
+    //                         margin: [0, 10, 0, 0]
+    //                     }
+    //                 }
+    //             };
+
+    //             pdfMake.createPdf(docDefinition).getBlob((blob) => {
+    //                 const blobUrl = URL.createObjectURL(blob);
+    //                 window.open(blobUrl, '_blank');
+    //                 setPdfLoading(false);
+    //             });
+    //         }, 0);
+    //     } catch (error) {
+    //         console.error("PDF Export Failed:", error);
+    //         setPdfLoading(false);
+    //     }
+    // };
+
+
+    // const handlePdfExport = () => {
+    //     setPdfLoading(true);
+
+    //     try {
+    //         const headerColor = '#000000';
+    //         const textColor = '#fcb63a';
+
+    //         const isDist =
+    //             responseData?.total_dist_status === 'Yes' &&
+    //             responseData?.my_role !== 'Sales Rep';
+
+    //         const isTotalRepStatus = responseData?.total_rep_status === 'Yes';
+
+    //         const headers = [
+    //             { text: 'SO#', style: 'tableHeader' },
+    //             { text: 'DOCTOR', style: 'tableHeader' },
+    //             { text: 'CUSTOMER', style: 'tableHeader' },
+    //             { text: 'CUST. PO', style: 'tableHeader' },
+    //             { text: 'SALES', style: 'tableHeader' },
+    //             { text: 'TRAY NO.', style: 'tableHeader' },
+    //             { text: 'DATE COMPLETED', style: 'tableHeader' },
+    //             { text: 'QUANTITY', style: 'tableHeader' },
+    //             { text: 'TOTAL PRICE', style: 'tableHeader' },
+    //         ];
+
+    //         if (isDist) headers.push({ text: 'DIST % 1', style: 'tableHeader' });
+    //         if (isTotalRepStatus) headers.push({ text: 'REP % 1', style: 'tableHeader' });
+
+    //         const tableBody = [headers];
+
+    //         for (const report of responseData.reports) {
+    //             const salesItems = report.products.map(p => p.description || '-').join('\n');
+    //             const quantities = report.products.map(p => `${p.qty ?? '-'} ea`).join('\n');
+    //             const prices = report.products.map(p => `$${p.unit_price}`).join('\n');
+
+    //             const row = [
+    //                 { text: report.so_num || '-', style: 'tableCell' },
+    //                 { text: report.doctor || '-', style: 'tableCell' },
+    //                 { text: report.customer || '-', style: 'tableCell' },
+    //                 { text: report.customerPo || '-', style: 'tableCell' },
+    //                 { text: `${report.salesman || '-'}\n${salesItems}`, style: 'tableCell' },
+    //                 { text: report.tray_number || '-', style: 'tableCell' },
+    //                 { text: report.dateCompleted || '-', style: 'tableCell' },
+    //                 { text: quantities, style: 'tableCell' },
+    //                 { text: `$${report.subtotal?.toFixed(2) || '0.00'}\n${prices}`, style: 'tableCell' },
+    //             ];
+
+    //             if (isDist) {
+    //                 row.push({
+    //                     text: `$${report.total_dist || '0.00'}`,
+    //                     style: 'tableCell',
+    //                 });
+    //             }
+
+    //             if (isTotalRepStatus) {
+    //                 row.push({
+    //                     text: `$${report.total_rep || '0.00'}`,
+    //                     style: 'tableCell',
+    //                 });
+    //             }
+
+    //             tableBody.push(row);
+    //         }
+
+    //         const colCount = headers.length;
+
+    //         const footerRow = [
+    //             {
+    //                 text: 'Grand Total:',
+    //                 colSpan: colCount - (isDist ? 2 : isTotalRepStatus ? 1 : 0),
+    //                 alignment: 'right',
+    //                 style: 'tableFooter',
+    //                 border: [true, true, false, true],
+    //             },
+    //             ...Array(colCount - (isDist ? 2 : isTotalRepStatus ? 1 : 0) - 1).fill(''),
+    //             {
+    //                 text: `$${responseData?.grand_total_subtotal || '0.00'}`,
+    //                 style: 'tableFooter',
+    //                 border: [false, true, true, true],
+    //             },
+    //         ];
+
+    //         if (isDist) {
+    //             footerRow.push({
+    //                 text: `$${responseData?.grand_total_dist || '0.00'}`,
+    //                 style: 'tableFooter',
+    //                 border: [true, true, true, true],
+    //             });
+    //         }
+
+    //         if (isTotalRepStatus) {
+    //             footerRow.push({
+    //                 text: `$${responseData?.grand_total_rep || '0.00'}`,
+    //                 style: 'tableFooter',
+    //                 border: [true, true, true, true],
+    //             });
+    //         }
+
+    //         tableBody.push(footerRow);
+
+    //         setTimeout(() => {
+    //             const docDefinition = {
+    //                 pageSize: 'A4',
+    //                 pageOrientation: 'landscape',
+    //                 pageMargins: [40, 40, 40, 30],
+    //                 content: [
+    //                     { text: 'Fusion Orthopedics', style: 'header' },
+    //                     { text: 'Sales Commission Summary', style: 'subheader' },
+    //                     {
+    //                         text: responseData?.daterange || '',
+    //                         style: 'daterange',
+    //                     },
+    //                     {
+    //                         style: 'tableStyle',
+    //                         table: {
+    //                             headerRows: 1,
+    //                             widths: Array(colCount).fill('*'),
+    //                             body: tableBody,
+    //                         },
+    //                         layout: {
+    //                             fillColor: (rowIndex) => (rowIndex === 0 ? headerColor : null),
+    //                             hLineColor: () => '#ccc',
+    //                             vLineColor: () => '#ccc',
+    //                             hLineWidth: () => 0.5,
+    //                             vLineWidth: () => 0.5,
+    //                             paddingLeft: () => 6,
+    //                             paddingRight: () => 6,
+    //                             paddingTop: () => 4,
+    //                             paddingBottom: () => 4,
+    //                         },
+    //                     },
+    //                 ],
+    //                 styles: {
+    //                     header: {
+    //                         fontSize: 24,
+    //                         bold: true,
+    //                         alignment: 'center',
+    //                         margin: [0, 0, 0, 10],
+    //                     },
+    //                     subheader: {
+    //                         fontSize: 18,
+    //                         alignment: 'center',
+    //                         margin: [0, 0, 0, 5],
+    //                     },
+    //                     daterange: {
+    //                         fontSize: 12,
+    //                         alignment: 'center',
+    //                         margin: [0, 0, 0, 15],
+    //                     },
+    //                     tableHeader: {
+    //                         fontSize: 10,
+    //                         bold: true,
+    //                         color: '#ffffff',
+    //                         fillColor: '#000000',
+    //                         alignment: 'center',
+    //                     },
+    //                     tableFooter: {
+    //                         fontSize: 11,
+    //                         bold: true,
+    //                         color: textColor,
+    //                         alignment: 'right',
+    //                     },
+    //                     tableCell: {
+    //                         fontSize: 9,
+    //                         color: textColor,
+    //                     },
+    //                     tableStyle: {
+    //                         margin: [0, 10, 0, 0],
+    //                     },
+    //                 },
+    //                 defaultStyle: {
+    //                     wordBreak: 'break-word',
+    //                 },
+    //             };
+
+    //             pdfMake.createPdf(docDefinition).getBlob((blob) => {
+    //                 const blobUrl = URL.createObjectURL(blob);
+    //                 window.open(blobUrl, '_blank');
+    //                 setPdfLoading(false);
+    //             });
+    //         }, 0);
+    //     } catch (error) {
+    //         console.error('PDF Export Failed:', error);
+    //         setPdfLoading(false);
+    //     }
+    // };
+
+
+
+    // const handlePdfExport = () => {
+    //     setPdfLoading(true);
+
+    //     try {
+    //         const headerColor = '#000000';
+    //         const textColor = '#fcb63a';
+
+    //         const isDist = responseData?.total_dist_status === 'Yes' && responseData?.my_role !== 'Sales Rep';
+    //         const isTotalRepStatus = responseData?.total_rep_status === 'Yes';
+
+    //         const headers = [
+    //             { text: 'SO#', style: 'tableHeader' },
+    //             { text: 'DOCTOR', style: 'tableHeader' },
+    //             { text: 'CUSTOMER', style: 'tableHeader' },
+    //             { text: 'CUST. PO', style: 'tableHeader' },
+    //             { text: 'SALES', style: 'tableHeader' },
+    //             { text: 'TRAY NO.', style: 'tableHeader' },
+    //             { text: 'DATE COMPLETED', style: 'tableHeader' },
+    //             { text: 'QUANTITY', style: 'tableHeader' },
+    //             { text: 'TOTAL PRICE', style: 'tableHeader' }
+    //         ];
+
+    //         if (isDist) headers.push({ text: 'DIST % 1', style: 'tableHeader' });
+    //         if (isTotalRepStatus) headers.push({ text: 'REP % 1', style: 'tableHeader' });
+
+    //         const tableBody = [headers];
+
+    //         for (const report of responseData.reports) {
+    //             const salesItems = report.products.map(p => p.description || '-').join('\n');
+    //             const quantities = report.products.map(p => `${p.qty ?? '-'} ea`).join('\n');
+    //             const prices = report.products.map(p => `$${p.unit_price}`).join('\n');
+
+    //             const row = [
+    //                 { text: report.so_num || '-', style: 'tableCell' },
+    //                 { text: report.doctor || '-', style: 'tableCell' },
+    //                 { text: report.customer || '-', style: 'tableCell' },
+    //                 { text: report.customerPo || '-', style: 'tableCell' },
+    //                 { text: `${report.salesman || '-'}\n${salesItems}`, style: 'tableCell' },
+    //                 { text: report.tray_number || '-', style: 'tableCell' },
+    //                 { text: report.dateCompleted || '-', style: 'tableCell' },
+    //                 { text: quantities, style: 'tableCell' },
+    //                 { text: `$${report.subtotal?.toFixed(2) || '0.00'}\n${prices}`, style: 'tableCell' }
+    //             ];
+
+    //             if (isDist) {
+    //                 row.push({ text: `$${report.total_dist || '0.00'}`, style: 'tableCell' });
+    //             }
+
+    //             if (isTotalRepStatus) {
+    //                 row.push({ text: `$${report.total_rep || '0.00'}`, style: 'tableCell' });
+    //             }
+
+    //             tableBody.push(row);
+    //         }
+
+    //         // Construct Footer Rows
+    //         const colCount = headers.length;
+    //         const footerRow1 = new Array(colCount).fill('');
+    //         const footerRow2 = new Array(colCount).fill('');
+
+    //         // Grand Total
+    //         footerRow1[0] = {
+    //             text: 'Grand Total:',
+    //             style: 'tableFooter',
+    //             alignment: 'left',
+    //             border: [true, true, false, true]
+    //         };
+    //         footerRow1[8] = {
+    //             text: `$${responseData?.grand_total_subtotal || '0.00'}`,
+    //             style: 'tableFooter',
+    //             alignment: 'right',
+    //             border: [false, true, true, true]
+    //         };
+
+    //         // Commission Total
+    //         footerRow2[0] = {
+    //             text: 'Commission Total:',
+    //             style: 'tableFooter',
+    //             alignment: 'left',
+    //             border: [true, true, false, true]
+    //         };
+
+    //         if (isDist) {
+    //             const distIndex = 9;
+    //             footerRow2[distIndex] = {
+    //                 text: `$${responseData?.grand_total_dist || '0.00'}`,
+    //                 style: 'tableFooter',
+    //                 alignment: 'right',
+    //                 border: [false, true, true, true]
+    //             };
+    //         }
+
+    //         if (isTotalRepStatus) {
+    //             const repIndex = isDist ? 10 : 9;
+    //             footerRow2[repIndex] = {
+    //                 text: `$${responseData?.grand_total_rep || '0.00'}`,
+    //                 style: 'tableFooter',
+    //                 alignment: 'right',
+    //                 border: [false, true, true, true]
+    //             };
+    //         }
+
+    //         tableBody.push(footerRow1);
+    //         tableBody.push(footerRow2);
+
+    //         setTimeout(() => {
+    //             const docDefinition = {
+    //                 pageSize: 'A4',
+    //                 pageOrientation: 'landscape',
+    //                 pageMargins: [40, 40, 40, 30],
+    //                 content: [
+    //                     { text: 'Fusion Orthopedics', style: 'header' },
+    //                     { text: 'Sales Commission Summary', style: 'subheader' },
+    //                     {
+    //                         text: responseData?.daterange || '',
+    //                         style: 'daterange'
+    //                     },
+    //                     {
+    //                         style: 'tableStyle',
+    //                         table: {
+    //                             headerRows: 1,
+    //                             widths: Array(colCount).fill('*'),
+    //                             body: tableBody
+    //                         },
+    //                         layout: {
+    //                             fillColor: (rowIndex) => rowIndex === 0 ? headerColor : null,
+    //                             hLineColor: () => '#ccc',
+    //                             vLineColor: () => '#ccc',
+    //                             hLineWidth: () => 0.5,
+    //                             vLineWidth: () => 0.5,
+    //                             paddingLeft: () => 6,
+    //                             paddingRight: () => 6,
+    //                             paddingTop: () => 4,
+    //                             paddingBottom: () => 4
+    //                         }
+    //                     }
+    //                 ],
+    //                 styles: {
+    //                     header: {
+    //                         fontSize: 24,
+    //                         bold: true,
+    //                         alignment: 'center',
+    //                         margin: [0, 0, 0, 10]
+    //                     },
+    //                     subheader: {
+    //                         fontSize: 18,
+    //                         alignment: 'center',
+    //                         margin: [0, 0, 0, 5]
+    //                     },
+    //                     daterange: {
+    //                         fontSize: 12,
+    //                         alignment: 'center',
+    //                         margin: [0, 0, 0, 15]
+    //                     },
+    //                     tableHeader: {
+    //                         fontSize: 10,
+    //                         bold: true,
+    //                         color: '#ffffff',
+    //                         fillColor: '#000000',
+    //                         alignment: 'center'
+    //                     },
+    //                     tableFooter: {
+    //                         fontSize: 11,
+    //                         bold: true,
+    //                         color: textColor
+    //                     },
+    //                     tableCell: {
+    //                         fontSize: 9,
+    //                         color: textColor
+    //                     },
+    //                     tableStyle: {
+    //                         margin: [0, 10, 0, 0]
+    //                     }
+    //                 },
+    //                 defaultStyle: {
+    //                     wordBreak: 'break-word'
+    //                 }
+    //             };
+
+    //             pdfMake.createPdf(docDefinition).getBlob((blob) => {
+    //                 const blobUrl = URL.createObjectURL(blob);
+    //                 window.open(blobUrl, '_blank');
+    //                 setPdfLoading(false);
+    //             });
+    //         }, 0);
+    //     } catch (error) {
+    //         console.error('PDF Export Failed:', error);
+    //         setPdfLoading(false);
+    //     }
+    // };
+
+
+    // const handlePdfExport = () => {
+    //     setPdfLoading(true);
+
+    //     try {
+    //         const headerColor = '#000000';
+    //         const textColor = '#fcb63a';
+
+    //         const isDist = responseData?.total_dist_status === 'Yes' && responseData?.my_role !== 'Sales Rep';
+    //         const isTotalRepStatus = responseData?.total_rep_status === 'Yes';
+
+    //         const headers = [
+    //             { text: 'SO#', style: 'tableHeader' },
+    //             { text: 'DOCTOR', style: 'tableHeader' },
+    //             { text: 'CUSTOMER', style: 'tableHeader' },
+    //             { text: 'CUST. PO', style: 'tableHeader' },
+    //             { text: 'SALES', style: 'tableHeader' },
+    //             { text: 'TRAY NO.', style: 'tableHeader' },
+    //             { text: 'DATE COMPLETED', style: 'tableHeader' },
+    //             { text: 'QUANTITY', style: 'tableHeader' },
+    //             { text: 'TOTAL PRICE', style: 'tableHeader' },
+    //         ];
+
+    //         if (isDist) headers.push({ text: 'DIST % 1', style: 'tableHeader' });
+    //         if (isTotalRepStatus) headers.push({ text: 'REP % 1', style: 'tableHeader' });
+
+    //         const tableBody = [headers];
+
+    //         for (const report of responseData.reports) {
+    //             const salesItems = report.products.map(p => p.description || '-').join('\n');
+    //             const quantities = report.products.map(p => `${p.qty ?? '-'} ea`).join('\n');
+    //             const prices = report.products.map(p => `$${p.unit_price}`).join('\n');
+
+    //             const row = [
+    //                 { text: report.so_num || '-', style: 'tableCell' },
+    //                 { text: report.doctor || '-', style: 'tableCell' },
+    //                 { text: report.customer || '-', style: 'tableCell' },
+    //                 { text: report.customerPo || '-', style: 'tableCell' },
+    //                 { text: `${report.salesman || '-'}\n${salesItems}`, style: 'tableCell' },
+    //                 { text: report.tray_number || '-', style: 'tableCell' },
+    //                 { text: report.dateCompleted || '-', style: 'tableCell' },
+    //                 { text: quantities, style: 'tableCell' },
+    //                 { text: `$${report.subtotal?.toFixed(2) || '0.00'}\n${prices}`, style: 'tableCell' },
+    //             ];
+
+    //             if (isDist) {
+    //                 row.push({
+    //                     text: `$${report.total_dist || '0.00'}`,
+    //                     style: 'tableCell',
+    //                 });
+    //             }
+
+    //             if (isTotalRepStatus) {
+    //                 row.push({
+    //                     text: `$${report.total_rep || '0.00'}`,
+    //                     style: 'tableCell',
+    //                 });
+    //             }
+
+    //             tableBody.push(row);
+    //         }
+
+    //         const colCount = headers.length;
+
+    //         const totalRow = Array(colCount).fill('');
+    //         totalRow[8] = {
+    //             text: `Grand Total:\n$${responseData?.grand_total_subtotal || '0.00'}`,
+    //             style: 'tableFooter',
+    //             alignment: 'right',
+    //         };
+    //         if (isDist) {
+    //             totalRow[9] = {
+    //                 text: `$${responseData?.grand_total_dist || '0.00'}`,
+    //                 style: 'tableFooter',
+    //                 alignment: 'right',
+    //             };
+    //         }
+    //         if (isTotalRepStatus) {
+    //             totalRow[10] = {
+    //                 text: `$${responseData?.grand_total_rep || '0.00'}`,
+    //                 style: 'tableFooter',
+    //                 alignment: 'right',
+    //             };
+    //         }
+
+    //         const commissionRow = Array(colCount).fill('');
+    //         if (isDist) {
+    //             commissionRow[9] = {
+    //                 text: `Commission Total:\n$${responseData?.grand_total_dist || '0.00'}`,
+    //                 style: 'tableFooter',
+    //                 alignment: 'right',
+    //             };
+    //         }
+    //         if (isTotalRepStatus) {
+    //             commissionRow[10] = {
+    //                 text: `$${responseData?.grand_total_rep || '0.00'}`,
+    //                 style: 'tableFooter',
+    //                 alignment: 'right',
+    //             };
+    //         }
+
+    //         tableBody.push(totalRow);
+    //         tableBody.push(commissionRow);
+
+    // const widths = [
+    //     'auto', // SO#
+    //     55,     // Doctor
+    //     70,     // Customer
+    //     50,     // Cust. PO
+    //     100,    // Sales
+    //     45,     // Tray No.
+    //     60,     // Date Completed
+    //     50,     // Quantity
+    //     65,     // Total Price
+    //     ...(isDist ? [55] : []),
+    //     ...(isTotalRepStatus ? [55] : [])
+    // ];
+
+    //         const docDefinition = {
+    //             pageSize: 'A4',
+    //             pageOrientation: 'landscape',
+    //             pageMargins: [40, 40, 40, 30],
+    //             content: [
+    //                 { text: 'Fusion Orthopedics', style: 'header' },
+    //                 { text: 'Sales Commission Summary', style: 'subheader' },
+    //                 { text: responseData?.daterange || '', style: 'daterange' },
+    //                 {
+    //                     style: 'tableStyle',
+    //                     table: {
+    //                         headerRows: 0,
+    //                         widths,
+    //                         body: tableBody,
+    //                     },
+    //                     layout: {
+    //                         fillColor: (rowIndex) => rowIndex === 0 ? headerColor : null,
+    //                         hLineColor: () => '#ccc',
+    //                         vLineColor: () => '#ccc',
+    //                         hLineWidth: () => 0.5,
+    //                         vLineWidth: () => 0.5,
+    //                         paddingLeft: () => 6,
+    //                         paddingRight: () => 6,
+    //                         paddingTop: () => 4,
+    //                         paddingBottom: () => 4,
+    //                     },
+    //                 },
+    //             ],
+    //             styles: {
+    //                 header: {
+    //                     fontSize: 24,
+    //                     bold: true,
+    //                     alignment: 'center',
+    //                     margin: [0, 0, 0, 10],
+    //                 },
+    //                 subheader: {
+    //                     fontSize: 18,
+    //                     alignment: 'center',
+    //                     margin: [0, 0, 0, 5],
+    //                 },
+    //                 daterange: {
+    //                     fontSize: 12,
+    //                     alignment: 'center',
+    //                     margin: [0, 0, 0, 15],
+    //                 },
+    //                 tableHeader: {
+    //                     fontSize: 10,
+    //                     bold: true,
+    //                     color: '#ffffff',
+    //                     fillColor: '#000000',
+    //                     alignment: 'center',
+    //                 },
+    //                 tableFooter: {
+    //                     fontSize: 11,
+    //                     bold: true,
+    //                     color: textColor,
+    //                 },
+    //                 tableCell: {
+    //                     fontSize: 9,
+    //                     color: textColor,
+    //                 },
+    //                 tableStyle: {
+    //                     margin: [0, 10, 0, 0],
+    //                 },
+    //             },
+    //             defaultStyle: {
+    //                 wordBreak: 'break-word',
+    //             },
+    //         };
+
+    //         pdfMake.createPdf(docDefinition).getBlob((blob) => {
+    //             const blobUrl = URL.createObjectURL(blob);
+    //             window.open(blobUrl, '_blank');
+    //             setPdfLoading(false);
+    //         });
+    //     } catch (error) {
+    //         console.error('PDF Export Failed:', error);
+    //         setPdfLoading(false);
+    //     }
+    // };
+
+
+
+    const handlePdfExport = (isTriggeredFromEmail = false) => {
         setPdfLoading(true);
+
         try {
-            const input = pdfRef.current;
-            if (!input) return;
+            const headerColor = '#000000';
+            const textColor = '#fcb63a';
 
-            const canvas = await html2canvas(input, { scale: 2 });
-            const imgData = canvas.toDataURL("image/png");
+            const isDist = responseData?.total_dist_status === 'Yes' && responseData?.my_role !== 'Sales Rep';
+            const isTotalRepStatus = responseData?.total_rep_status === 'Yes';
 
-            const pdf = new jsPDF("p", "mm", "a4");
-            const pdfWidth = pdf.internal.pageSize.getWidth();
-            const pdfHeight = pdf.internal.pageSize.getHeight();
+            const headers = [
+                { text: 'SO#', style: 'tableHeader' },
+                { text: 'DOCTOR', style: 'tableHeader' },
+                { text: 'CUSTOMER', style: 'tableHeader' },
+                { text: 'CUST. PO', style: 'tableHeader' },
+                { text: 'SALES', style: 'tableHeader' },
+                { text: 'TRAY NO.', style: 'tableHeader' },
+                { text: 'DATE COMPLETED', style: 'tableHeader' },
+                { text: 'QUANTITY', style: 'tableHeader' },
+                { text: 'TOTAL PRICE', style: 'tableHeader' }
+            ];
 
-            const imgProps = pdf.getImageProperties(imgData);
-            const imgHeight = (imgProps.height * pdfWidth) / imgProps.width;
+            if (isDist) headers.push({ text: 'DIST % 1', style: 'tableHeader' });
+            if (isTotalRepStatus) headers.push({ text: 'REP % 1', style: 'tableHeader' });
 
-            let heightLeft = imgHeight;
-            let position = 0;
+            const tableBody = [headers];
 
-            pdf.addImage(imgData, "PNG", 0, position, pdfWidth, imgHeight);
-            heightLeft -= pdfHeight;
+            for (const report of responseData.reports) {
+                const salesItems = report.products.map(p => p.description || '-').join('\n');
+                // const quantities = report.products.map(p => `${p.qty ?? '-'} ea`).join('\n');
+                const quantities = {
+                    stack: [
+                        { text: 'Fulfilled', style: 'tableCell' },
+                        ...report.products.map(p => ({
+                            text: `${p.qty ?? '-'} ea`,
+                            style: 'tableSubCell'
+                        }))
+                    ]
+                };
 
-            while (heightLeft > 0) {
-                position -= pdfHeight;
-                pdf.addPage();
-                pdf.addImage(imgData, "PNG", 0, position, pdfWidth, imgHeight);
-                heightLeft -= pdfHeight;
+
+                const prices = report.products.map(p => `$${p.unit_price}`).join('\n');
+
+                const row = [
+                    { text: report.so_num || '-', style: 'tableCell' },
+                    { text: report.doctor || '-', style: 'tableCell' },
+                    { text: report.customer || '-', style: 'tableCell' },
+                    { text: report.customerPo || '-', style: 'tableCell' },
+                    // { text: `${report.salesman || '-'}\n${salesItems}`, style: 'tableCell' },
+                    {
+                        stack: [
+                            { text: report.salesman || '-', style: 'tableCell' },
+                            ...(report.products?.length > 0
+                                ? report.products.map(p => ({
+                                    text: p.description || '-',
+                                    style: 'tableSubCell'
+                                }))
+                                : [{ text: '-', style: 'tableSubCell' }]
+                            )
+                        ]
+                    },
+
+                    { text: report.tray_number || '-', style: 'tableCell' },
+                    { text: report.dateCompleted || '-', style: 'tableCell' },
+                    { ...quantities },
+                    // { text: `$${report.subtotal?.toFixed(2) || '0.00'}\n${prices}`, style: 'tableCell' }
+                    {
+                        stack: [
+                            { text: `$${report.subtotal?.toFixed(2) || '0.00'}`, style: 'tablePriceCell' },
+                            ...(report.products?.length > 0
+                                ? report.products.map(p => ({
+                                    text: `$${p.unit_price ?? '0.00'}`,
+                                    style: 'tableSubCell'
+                                }))
+                                : [{ text: '-', style: 'tableSubCell' }]
+                            )
+                        ]
+                    },
+
+                ];
+
+                if (isDist) {
+                    row.push({ text: `${report.dist}`, style: 'distReptableCell' });
+                }
+
+                if (isTotalRepStatus) {
+                    row.push({ text: `${report.rep}`, style: 'distReptableCell' });
+                }
+
+                tableBody.push(row);
             }
 
-            const pdfBlob = pdf.output("blob");
-            const blobUrl = URL.createObjectURL(pdfBlob);
-            window.open(blobUrl, "_blank");
+            const totalPriceIndex = headers.findIndex(h => h.text === 'TOTAL PRICE');
+            const distIndex = headers.findIndex(h => h.text === 'DIST % 1');
+            const repIndex = headers.findIndex(h => h.text === 'REP % 1');
 
+            const grandTotalRow = Array(headers.length).fill({ text: '', style: 'tableFooter' });
+            grandTotalRow[0] = {
+                text: 'Grand Total:',
+                style: 'tableFooter',
+                alignment: 'left'
+            };
+            grandTotalRow[totalPriceIndex] = {
+                text: `${grandTotal || '0.00'}`,
+                style: 'tableFooterContent',
+                // alignment: 'right'
+            };
+
+            const commissionTotalRow = Array(headers.length).fill({ text: '', style: 'tableFooter' });
+            commissionTotalRow[0] = {
+                text: 'Commission Total:',
+                style: 'tableFooter',
+                alignment: 'left'
+            };
+
+            if (isDist && distIndex !== -1) {
+                commissionTotalRow[distIndex] = {
+                    text: `${grandTotalDist || '0.00'}`,
+                    style: 'tableFooterContent',
+                    // alignment: 'right'
+                };
+            }
+
+            if (isTotalRepStatus && repIndex !== -1) {
+                commissionTotalRow[repIndex] = {
+                    text: `${grandTotalRep || '0.00'}`,
+                    style: 'tableFooterContent',
+                    // alignment: 'right'
+                };
+            }
+
+
+            tableBody.push(grandTotalRow);
+            tableBody.push(commissionTotalRow);
+
+            const colCount = headers.length;
+
+            const widths = [
+                'auto',
+                55,
+                70,
+                50,
+                100,
+                45,
+                60,
+                50,
+                65,
+                ...(isDist ? [55] : []),
+                ...(isTotalRepStatus ? [55] : [])
+            ];
+            setTimeout(() => {
+                const docDefinition = {
+                    pageSize: 'A4',
+                    pageOrientation: 'landscape',
+                    pageMargins: [40, 40, 40, 30],
+                    content: [
+                        { text: 'Fusion Orthopedics', style: 'header' },
+                        { text: 'Sales Commission Summary', style: 'subheader' },
+                        {
+                            text: responseData?.daterange || '',
+                            style: 'daterange'
+                        },
+                        {
+                            style: 'tableStyle',
+                            table: {
+                                headerRows: 0,
+                                widths,
+                                body: tableBody
+                            },
+                            layout: {
+                                fillColor: (rowIndex) => (rowIndex === 0 ? headerColor : null),
+                                hLineColor: () => '#ccc',
+                                vLineColor: () => '#ccc',
+                                hLineWidth: () => 0.5,
+                                vLineWidth: () => 0.5,
+                                paddingLeft: () => 6,
+                                paddingRight: () => 6,
+                                paddingTop: () => 4,
+                                paddingBottom: () => 4
+                            }
+                        }
+                    ],
+                    styles: {
+                        header: {
+                            fontSize: 24,
+                            bold: true,
+                            alignment: 'center',
+                            margin: [0, 0, 0, 10]
+                        },
+                        subheader: {
+                            fontSize: 18,
+                            alignment: 'center',
+                            margin: [0, 0, 0, 5]
+                        },
+                        daterange: {
+                            fontSize: 12,
+                            alignment: 'center',
+                            margin: [0, 0, 0, 15]
+                        },
+                        tableHeader: {
+                            fontSize: 10,
+                            bold: true,
+                            color: '#ffffff',
+                            fillColor: '#000000',
+                            alignment: 'center'
+                        },
+                        tableFooter: {
+                            fontSize: 10,
+                            bold: true,
+                            color: textColor,
+                            alignment: 'right'
+                        },
+                        tableFooterContent: {
+                            fontSize: 9,
+                            bold: true,
+                            color: textColor,
+                            // alignment: 'right'
+                        },
+                        tablePriceCell: {
+                            fontSize: 9,
+                            color: textColor,
+                            marginBottom: 5
+                        },
+                        tableCell: {
+                            fontSize: 9,
+                            color: textColor
+                        },
+                        distReptableCell: {
+                            fontSize: 9,
+                        },
+                        tableStyle: {
+                            margin: [0, 10, 0, 0]
+                        },
+                        tableSubCell: {
+                            fontSize: 8,
+                            // color: textColor,
+                            margin: [0, 2, 0, 0]
+                        }
+
+                    },
+                    defaultStyle: {
+                        wordBreak: 'break-word'
+                    }
+                };
+                const randomId = Math.floor(100000 + Math.random() * 900000);
+
+                pdfMake.createPdf(docDefinition).getBlob((blob) => {
+                    const blobUrl = URL.createObjectURL(blob);
+                    const file = new File([blob], `commission-summary-${randomId}.pdf`, { type: 'application/pdf' });
+                    setPdfFile(file);
+                    if (isTriggeredFromEmail) {
+                        setOpenEmailModal(true);
+                    } else {
+                        window.open(blobUrl, '_blank');
+                    }
+                    setPdfLoading(false);
+                });
+            }, 0);
         } catch (error) {
-            console.error("Error generating PDF:", error);
-        } finally {
+            console.error('PDF Export Failed:', error);
             setPdfLoading(false);
         }
-
-
     };
+
+
+
+
+
+
+
+
+
+
+
+
 
     const [openEmailModal, setOpenEmailModal] = useState(false)
     const handleClickOpenEmailModal = async () => {
-        setOpenEmailModal(true)
+        handlePdfExport(true)
 
     }
     const handleClickCloseEmailModal = () => {
         setOpenEmailModal(false)
-
+        setFormData({
+            to: '',
+            cc: '',
+            subject: '',
+            messageBody: ''
+        })
     }
 
 
@@ -810,12 +2026,15 @@ const CommissionSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
             messageBody,
         } = formData;
 
-        console.log('formData', formData)
+        const res = await report.sendEmailReport({ to, cc, subject, messageBody, pdfFile })
+        if (res.messageCode === 200 && res.messageType === 'success') {
+            handleClickCloseEmailModal()
+        }
     };
 
     return (
         <>
-            {pdfLoading && <Spinner />}
+            {(pdfLoading || reportLoading) && <Spinner />}
             <div className='cusPdfBlock' ref={ref}>
                 <Card style={table}>
                     <table style={socialIcons} className="socialIcons pdf">
@@ -830,7 +2049,7 @@ const CommissionSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                         style={{ ...Icons, pointerEvents: isDisabled ? 'none' : 'auto', opacity: isDisabled ? 0.5 : 1 }}
                                         className="Icons"
                                         href="#"
-                                        onClick={isDisabled ? undefined : handlePdfExport}
+                                        onClick={isDisabled ? undefined : () => handlePdfExport(false)}
                                     >
                                         <Icon icon="mdi:printer-outline" width={20} height={20} />
                                     </a>
@@ -839,7 +2058,7 @@ const CommissionSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                         style={{ ...Icons, pointerEvents: isDisabled ? 'none' : 'auto', opacity: isDisabled ? 0.5 : 1 }}
                                         className="Icons"
                                         href="#"
-                                        onClick={isDisabled ? undefined : handlePdfExport}
+                                        onClick={isDisabled ? undefined : () => handlePdfExport(false)}
                                     >
                                         <Icon icon="mdi:file-pdf-box" width={20} height={20} />
                                     </a>
@@ -1060,7 +2279,12 @@ const CommissionSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                     </DialogContent>
                     <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
                         <Button onClick={handleClickCloseEmailModal} variant='outlined'>Cancel</Button>
-                        <Button variant='contained' color='warning' onClick={handleSend}>Send</Button>
+                        <Button variant='contained' color='warning' onClick={handleSend}
+                            disabled={report.loading}
+                            startIcon={report.loading ? <CircularProgress size={20} color="inherit" /> : null}
+                        >
+                            {report.loading ? 'Sending...' : 'Send'}
+                        </Button>
                     </DialogActions>
 
                 </Dialog >

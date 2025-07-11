@@ -41,7 +41,7 @@ const salesOrderSummary = () => {
     const filteredSalesPersonData = reports?.salesPerson?.sales_persons || [];
     const salesPersonData = reports?.orderSummaryInfo?.sales_persons || [];
     const facilitiesData = reports?.orderSummaryInfo?.my_facilities || [];
-    const physiciansData = reports?.orderSummaryInfo?.all_physicians?.my_doctors || [];
+    const physiciansData = reports?.orderSummaryInfo?.my_physicians || [];
 
 
 
@@ -320,8 +320,6 @@ const salesOrderSummary = () => {
             appearance: 'default'
         }
     ];
-
-
 
     const getContainer = () => containerRef.current
 

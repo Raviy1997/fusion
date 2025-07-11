@@ -8,7 +8,8 @@ import { useSalesReports } from 'src/hooks/reports/sales/useSales'
 import { Controller, useForm } from 'react-hook-form'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 import { DateRangePicker } from 'rsuite'
-import { format, startOfToday, endOfToday, startOfYesterday, endOfYesterday, startOfMonth, endOfMonth, subMonths, startOfYear, endOfYear, subYears } from 'date-fns';
+import { format, startOfMonth, startOfWeek, endOfMonth, endOfWeek, subDays, addMonths } from 'date-fns'
+
 
 const ITEM_HEIGHT = 48
 const ITEM_PADDING_TOP = 8
@@ -120,33 +121,40 @@ const salesOrderSummary = () => {
     const predefinedRanges = [
         {
             label: 'Today',
-            value: [startOfToday(), endOfToday()]
+            value: [new Date(), new Date()],
+            placement: 'left'
         },
         {
             label: 'Yesterday',
-            value: [startOfYesterday(), endOfYesterday()]
+            value: [subDays(new Date(), 1), subDays(new Date(), 1)],
+            placement: 'left'
         },
         {
-            label: 'This Month',
-            value: [startOfMonth(new Date()), endOfMonth(new Date())]
+            label: 'This month',
+            value: [startOfMonth(new Date()), endOfMonth(new Date())],
+            placement: 'left'
         },
         {
-            label: 'Last Month',
-            value: [
-                startOfMonth(subMonths(new Date(), 1)),
-                endOfMonth(subMonths(new Date(), 1))
-            ]
+            label: 'Last month',
+            value: [startOfMonth(addMonths(new Date(), -1)), endOfMonth(addMonths(new Date(), -1))],
+            placement: 'left'
         },
         {
-            label: 'This Year',
-            value: [startOfYear(new Date()), endOfYear(new Date())]
+            label: 'This year',
+            value: [new Date(new Date().getFullYear(), 0, 1), new Date()],
+            placement: 'left'
         },
         {
-            label: 'Last Year',
-            value: [
-                startOfYear(subYears(new Date(), 1)),
-                endOfYear(subYears(new Date(), 1))
-            ]
+            label: 'Last year',
+            value: [new Date(new Date().getFullYear() - 1, 0, 1), new Date(new Date().getFullYear(), 0, 0)],
+            placement: 'left'
+        },
+
+        {
+            label: 'Cancel',
+            closeOverlay: false,
+            value: null,
+            appearance: 'default'
         }
     ];
 

@@ -433,12 +433,20 @@ const createSalesOrder = () => {
 
     useEffect(() => {
         if (!hasInitializedFacility.current && initialFacility && customers.length > 0) {
-            const matchedCustomer = customers.find(
-                customer => String(customer.Number) === String(initialFacility)
-            );
+            // const matchedCustomer = customers.find(
+            //     customer => String(customer.Number) === String(initialFacility)
 
+            // );
+            const activeFacility = selectedFacility || initialFacility;
+            if (!activeFacility || customers.length === 0) return;
+
+            const matchedCustomer = customers.find(customer =>
+                String(customer.Number) === String(activeFacility) ||
+                String(customer.Name) === String(activeFacility)
+            );
             if (matchedCustomer) {
                 setValue('facility', matchedCustomer.Number);
+                console.log(matchedCustomer.Number, initialFacility, "selectedCustomer?.Number")
                 setSelectedFacility(matchedCustomer.Number);
                 hasInitializedFacility.current = true;
             }
@@ -587,6 +595,7 @@ const createSalesOrder = () => {
         }
     }
 
+
     const handleReviewSalesOrder = async () => {
         if (!selectedFacility) {
             toast.error(<>
@@ -595,9 +604,11 @@ const createSalesOrder = () => {
             </>)
         } else {
             const selectedCustomer = customers.find(
-                (customer) => customer.Name === selectedFacility
+                (customer) => customer.Name === selectedFacility || customer.Number === selectedFacility
             );
+            console.log(selectedFacility, "selectedCustomer?.Number")
 
+            console.log(selectedCustomer?.Number, "selectedCustomer?.Number")
             const res = await billFacility.billFacilityConfirm({
                 submissionType: submissionType,
                 customerNumber: selectedCustomer?.Number || '',

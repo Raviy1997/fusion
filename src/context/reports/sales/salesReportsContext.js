@@ -29,6 +29,7 @@ const defaultProvider = {
     fetchFilteredMiscRoyaltyReport: () => Promise.resolve(),
     fetchFilteredSalesOrderWithPricing: () => Promise.resolve(),
     fetchFilteredSalesOrderWithoutPricing: () => Promise.resolve(),
+    sendEmailReport: () => Promise.resolve(),
     setLoading: () => { }
 }
 
@@ -271,7 +272,7 @@ const SalesReportProvider = ({ children }) => {
             }
 
             if (myProductItemNumbers.length > 0) {
-                const productItemNumbersStr = myProductItemNumbers.join(';')
+                const productItemNumbersStr = myProductItemNumbers.join('|')
                 formData.append('item-number', productItemNumbersStr)
             }
 
@@ -495,6 +496,42 @@ const SalesReportProvider = ({ children }) => {
         }
     }
 
+    const sendEmailReport = async ({ to, cc, subject, messageBody, pdfFile }) => {
+        setLoading(true);
+
+        try {
+            const formData = new FormData();
+            formData.append('to', to);
+            formData.append('cc', cc);
+            formData.append('subject', subject);
+            formData.append('message', messageBody);
+            formData.append('attachment', pdfFile);
+
+            const response = await apiRequest({
+                url: reportConfig.sendEmailReport,
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+                token,
+                data: formData,
+            });
+
+            if (response?.messageCode === 200 && response?.messageType === "success") {
+                return response;
+            } else {
+                toast.error(response?.message || 'Failed to send Sales Order email report');
+                return response;
+            }
+        } catch (error) {
+            console.error('Error sending email report:', error);
+            toast.error(error?.response?.message || 'Failed to send email report');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+
 
     const values = {
         loading,
@@ -518,6 +555,7 @@ const SalesReportProvider = ({ children }) => {
         fetchFilteredMiscRoyaltyReport,
         fetchFilteredSalesOrderWithPricing,
         fetchFilteredSalesOrderWithoutPricing,
+        sendEmailReport,
         setLoading
     }
 

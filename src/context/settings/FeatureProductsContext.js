@@ -30,6 +30,7 @@ const defaultProvider = {
     fetchLapiLockProductDetails: () => Promise.resolve(),
     addToCartLapiLockProduct: () => Promise.resolve(),
     removeLapiLockCartItem: () => Promise.resolve(),
+    syncProductTree: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -489,6 +490,23 @@ const FeaturedProductsProvider = ({ children }) => {
         }
     };
 
+    const syncProductTree = async () => {
+        setLoading(true)
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.syncProductTree,
+                method: 'GET',
+                token
+            })
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                toast.success(response.message)
+            }
+        } catch (error) {
+            console.error('Error fetching featured products:', error)
+        } finally {
+            setLoading(false)
+        }
+    }
 
     const values = {
         featuredProducts,
@@ -507,6 +525,7 @@ const FeaturedProductsProvider = ({ children }) => {
         fetchLapiLockProductDetails,
         addToCartLapiLockProduct,
         removeLapiLockCartItem,
+        syncProductTree,
         setLoading
     }
 

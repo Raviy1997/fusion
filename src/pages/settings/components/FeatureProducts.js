@@ -43,8 +43,6 @@ const FeatureProducts = () => {
         products.fetchFeaturedProducts()
     }, [])
 
-    console.log(products)
-
     useEffect(() => {
         if (activeProducts) {
             const active = activeProducts.flatMap(item => {
@@ -106,6 +104,11 @@ const FeatureProducts = () => {
         })
     }
 
+
+    const handleSyncProducts = async () => {
+        const res = await products.syncProductTree()
+    }
+
     return (
         <div>
             <Card>
@@ -130,6 +133,7 @@ const FeatureProducts = () => {
                                     borderColor: 'orange'
                                 }
                             }}
+                            onClick={handleSyncProducts}
                         >
                             Sync Product Tree
                         </Button>

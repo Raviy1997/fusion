@@ -14,13 +14,20 @@ import {
     FormControl,
     FormLabel,
     FormControlLabel,
-    IconButton, Menu, MenuItem, Typography
+    IconButton, Menu, MenuItem, Typography,
+    CircularProgress
 } from '@mui/material'
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import ItemizedSalesPdfContent from './pdf';
 import CustomTextField from 'src/@core/components/mui/text-field';
 import Spinner from 'src/@core/components/spinner'
+import * as pdfMake from "pdfmake/build/pdfmake";
+import * as pdfFonts from "pdfmake/build/vfs_fonts";
+import { useSalesReports } from 'src/hooks/reports/sales/useSales';
+import { useSpinner } from 'src/context/SpinnerContext';
+
+pdfMake.vfs = pdfFonts.vfs;
 
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
@@ -44,8 +51,12 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
     const pdfRef = useRef();
     const [pdfLoading, setPdfLoading] = useState(false)
     const [responseData, setResponseData] = useState(null)
+    const [reportLoading, setReportLoading] = useState(true)
 
-    console.log(responseData, "responseData")
+    const [pdfFile, setPdfFile] = useState(null);
+    const report = useSalesReports()
+    const { setLoading } = useSpinner()
+
     const [formData, setFormData] = useState({
         to: '',
         cc: '',
@@ -61,6 +72,13 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
             [name]: value,
         }));
     };
+
+
+
+    useEffect(() => {
+        setLoading(report.loading)
+    }, [report.loading])
+
 
     useEffect(() => {
         if (!responseData) {
@@ -161,55 +179,216 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
 
 
 
-
     const dateRange = responseData?.daterange || '';
     const reports = responseData?.reports || [];
     const isDisabled = reports.length === 0;
 
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            setReportLoading(false)
+        }, 100)
 
-    const handlePdfExport = async (e) => {
+        return () => clearTimeout(timeout)
+    }, [reports])
 
+    // const handlePdfExport = async (e) => {
+
+    //     setPdfLoading(true);
+    //     try {
+    //         const input = pdfRef.current;
+    //         if (!input) return;
+
+    //         const canvas = await html2canvas(input, { scale: 2 });
+    //         const imgData = canvas.toDataURL("image/png");
+
+    //         const pdf = new jsPDF("p", "mm", "a4");
+    //         const pdfWidth = pdf.internal.pageSize.getWidth();
+    //         const pdfHeight = pdf.internal.pageSize.getHeight();
+
+    //         const imgProps = pdf.getImageProperties(imgData);
+    //         const imgHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+    //         let heightLeft = imgHeight;
+    //         let position = 0;
+
+    //         pdf.addImage(imgData, "PNG", 0, position, pdfWidth, imgHeight);
+    //         heightLeft -= pdfHeight;
+
+    //         while (heightLeft > 0) {
+    //             position -= pdfHeight;
+    //             pdf.addPage();
+    //             pdf.addImage(imgData, "PNG", 0, position, pdfWidth, imgHeight);
+    //             heightLeft -= pdfHeight;
+    //         }
+
+    //         const pdfBlob = pdf.output("blob");
+    //         const blobUrl = URL.createObjectURL(pdfBlob);
+    //         window.open(blobUrl, "_blank");
+
+    //     } catch (error) {
+    //         console.error("Error generating PDF:", error);
+    //     } finally {
+    //         setPdfLoading(false);
+    //     }
+
+
+    // };
+
+
+    const handlePdfExport = (isTriggeredFromEmail = false) => {
         setPdfLoading(true);
+
         try {
-            const input = pdfRef.current;
-            if (!input) return;
+            const { daterange = '', reports = [] } = responseData || {};
 
-            const canvas = await html2canvas(input, { scale: 2 });
-            const imgData = canvas.toDataURL("image/png");
+            const tableBody = [];
 
-            const pdf = new jsPDF("p", "mm", "a4");
-            const pdfWidth = pdf.internal.pageSize.getWidth();
-            const pdfHeight = pdf.internal.pageSize.getHeight();
+            // Define headers
+            const headers = [
+                'Facility',
+                'Facility PО #',
+                'Type',
+                'SO #',
+                'Item Number',
+                'Description',
+                'Date',
+                'Qty',
+                'Unit Price',
+                'Total',
+                'Sales Rep',
+                'Physician'
+            ];
 
-            const imgProps = pdf.getImageProperties(imgData);
-            const imgHeight = (imgProps.height * pdfWidth) / imgProps.width;
+            tableBody.push(headers.map(header => ({
+                text: header,
+                style: 'tableHeader'
+            })));
 
-            let heightLeft = imgHeight;
-            let position = 0;
-
-            pdf.addImage(imgData, "PNG", 0, position, pdfWidth, imgHeight);
-            heightLeft -= pdfHeight;
-
-            while (heightLeft > 0) {
-                position -= pdfHeight;
-                pdf.addPage();
-                pdf.addImage(imgData, "PNG", 0, position, pdfWidth, imgHeight);
-                heightLeft -= pdfHeight;
+            // Add data rows
+            if (reports.length > 0) {
+                reports.forEach(report => {
+                    tableBody.push([
+                        { text: report.facility || '-', style: 'tableCell' },
+                        { text: report.facility_po || '-', style: 'tableCell' },
+                        { text: report.type || '-', style: 'tableCell' },
+                        { text: report.so_num || '-', style: 'tableCell' },
+                        { text: report.part_number || '-', style: 'tableCell' },
+                        { text: report.part_description || '-', style: 'tableCell' },
+                        { text: report.invoice_date || '-', style: 'tableCell' },
+                        { text: report.qty?.toString() || '-', style: 'tableCell' },
+                        { text: report.unit_price?.toString() || '-', style: 'tableCell' },
+                        { text: report.total?.toString() || '-', style: 'tableCell' },
+                        { text: report.sales_rep || '-', style: 'tableCell' },
+                        { text: report.physician || '-', style: 'tableCell' }
+                    ]);
+                });
+            } else {
+                tableBody.push([
+                    { text: 'No data available', colSpan: headers.length, alignment: 'center', style: 'noData' },
+                    ...Array(headers.length - 1).fill({})
+                ]);
             }
 
-            const pdfBlob = pdf.output("blob");
-            const blobUrl = URL.createObjectURL(pdfBlob);
-            window.open(blobUrl, "_blank");
+            const docDefinition = {
+                pageSize: 'A4',
+                pageOrientation: 'landscape',
+                pageMargins: 20,
+                content: [
+                    {
+                        text: 'Fusion Orthopedics',
+                        style: 'title'
+                    },
+                    {
+                        text: 'Itemized Sales Report',
+                        style: 'subTitle'
+                    },
+                    {
+                        text: daterange,
+                        style: 'dateRange'
+                    },
+                    {
+                        style: 'tableWrapper',
+                        table: {
+                            headerRows: 0,
+                            // widths: Array(headers.length).fill('*'),
+                            widths: [
+                                80, 55, 40, 50, 65, 90, 55, 30, 50, 55, 60, 60
+                            ],
+                            body: tableBody
+                        },
+                        layout: {
+                            fillColor: (rowIndex) => rowIndex === 0 ? '#000000' : null,
+                            hLineColor: () => '#ddd',
+                            vLineColor: () => '#ddd',
+                            hLineWidth: () => 0.5,
+                            vLineWidth: () => 0.5,
+                            paddingLeft: () => 5,
+                            paddingRight: () => 5,
+                            paddingTop: () => 6,
+                            paddingBottom: () => 6
+                        }
+                    }
+                ],
+                styles: {
+                    title: {
+                        fontSize: 18,
+                        bold: true,
+                        alignment: 'center',
+                        margin: [0, 0, 0, 10]
+                    },
+                    subTitle: {
+                        fontSize: 14,
+                        bold: true,
+                        alignment: 'center',
+                        margin: [0, 0, 0, 10]
+                    },
+                    dateRange: {
+                        fontSize: 10,
+                        alignment: 'center',
+                        margin: [0, 0, 0, 20]
+                    },
+                    tableWrapper: {
+                        margin: [0, 0, 0, 0]
+                    },
+                    tableHeader: {
+                        bold: true,
+                        fontSize: 10,
+                        color: '#FFFFFF',
+                        fillColor: '#000000',
+                        alignment: 'left'
+                    },
+                    tableCell: {
+                        fontSize: 9,
+                        color: '#fcb63a'
+                    },
+                    noData: {
+                        fontSize: 11,
+                        italics: true,
+                        color: '#999999'
+                    }
+                },
+                defaultStyle: {
+                    fontSize: 10
+                }
+            };
 
+            const randomId = Math.floor(100000 + Math.random() * 900000);
+            pdfMake.createPdf(docDefinition).getBlob((blob) => {
+                const blobUrl = URL.createObjectURL(blob);
+                const file = new File([blob], `itemized-report-${randomId}.pdf`, { type: 'application/pdf' });
+                setPdfFile(file);
+                if (isTriggeredFromEmail) {
+                    setOpenEmailModal(true);
+                } else {
+                    window.open(blobUrl, '_blank');
+                }
+                setPdfLoading(false);
+            });
         } catch (error) {
-            console.error("Error generating PDF:", error);
-        } finally {
+            console.error('PDF Export Failed:', error);
             setPdfLoading(false);
         }
-
-
     };
-
 
     const handleExport = (e) => {
         e.preventDefault();
@@ -282,12 +461,16 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
 
     const [openEmailModal, setOpenEmailModal] = useState(false)
     const handleClickOpenEmailModal = async () => {
-        setOpenEmailModal(true)
-
+        handlePdfExport(true)
     }
     const handleClickCloseEmailModal = () => {
         setOpenEmailModal(false)
-
+        setFormData({
+            to: '',
+            cc: '',
+            subject: '',
+            messageBody: ''
+        })
     }
 
 
@@ -301,14 +484,17 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
             messageBody,
         } = formData;
 
-        console.log('formData', formData)
+        const res = await report.sendEmailReport({ to, cc, subject, messageBody, pdfFile })
+        if (res.messageCode === 200 && res.messageType === 'success') {
+            handleClickCloseEmailModal()
+        }
     };
 
 
 
     return (
         <>
-            {pdfLoading && <Spinner />}
+            {(pdfLoading || reportLoading) && <Spinner />}
 
             <div className='cusPdfBlock' ref={ref}>
                 <Card style={table}>
@@ -322,7 +508,7 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                                                 style={{ ...Icons, pointerEvents: isDisabled ? 'none' : 'auto', opacity: isDisabled ? 0.5 : 1 }}
                                                 className="Icons"
                                                 href="#"
-                                                onClick={isDisabled ? undefined : handlePdfExport}
+                                                onClick={isDisabled ? undefined : () => handlePdfExport(false)}
                                             >
                                                 <Icon icon="mdi:printer-outline" width={20} height={20} />
                                             </a>
@@ -331,7 +517,7 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                                                 style={{ ...Icons, pointerEvents: isDisabled ? 'none' : 'auto', opacity: isDisabled ? 0.5 : 1 }}
                                                 className="Icons"
                                                 href="#"
-                                                onClick={isDisabled ? undefined : handlePdfExport}
+                                                onClick={isDisabled ? undefined : () => handlePdfExport(false)}
                                             >
                                                 <Icon icon="mdi:file-pdf-box" width={20} height={20} />
                                             </a>
@@ -492,7 +678,12 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                     </DialogContent>
                     <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
                         <Button onClick={handleClickCloseEmailModal} variant='outlined'>Cancel</Button>
-                        <Button variant='contained' color='warning' onClick={handleSend}>Send</Button>
+                        <Button variant='contained' color='warning' onClick={handleSend}
+                            disabled={report.loading}
+                            startIcon={report.loading ? <CircularProgress size={20} color="inherit" /> : null}
+                        >
+                            {report.loading ? 'Sending...' : 'Send'}
+                        </Button>
                     </DialogActions>
 
                 </Dialog>

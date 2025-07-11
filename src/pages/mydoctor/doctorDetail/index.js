@@ -48,6 +48,7 @@ const doctorDetails = () => {
     const [searchText, setSearchText] = useState('')
     const [filteredData, setFilteredData] = useState([])
 
+    console.log(myDoctor, "myDoctor")
 
     const columns = [
         {
@@ -66,71 +67,72 @@ const doctorDetails = () => {
                 )
             }
         },
-        {
-            flex: 0.15,
-            field: 'fusionCases',
-            minWidth: 100,
-            headerName: 'Fusion Cases',
-            renderCell: ({ row }) => {
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Typography >
-                            {row?.fusion_case}
-                        </Typography>
-                    </Box>
-                )
-            }
-        },
-        {
-            flex: 0.15,
-            minWidth: 100,
-            headerName: 'Total Cases',
-            field: 'totalCases',
-            renderCell: ({ row }) => {
-                return (
-                    <Typography >
-                        {row?.total_case}
-                    </Typography>
-                )
-            }
-        },
-        {
-            flex: 0.15,
-            minWidth: 120,
-            field: 'fusionUsage',
-            headerName: '% Fusion Usage	',
-            renderCell: ({ row }) => {
-                return (
-                    <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-                        <LinearProgress
-                            color='primary'
-                            value={row?.fusion_usages}
-                            variant='determinate'
-                            sx={{
-                                mr: 3,
-                                height: 8,
-                                width: '100%',
-                                borderRadius: 8,
-                                backgroundColor: 'background.default',
-                                '& .MuiLinearProgress-bar': {
-                                    borderRadius: 8
-                                }
-                            }}
-                        />
-                        <Typography sx={{ color: 'text.secondary' }}>{`${row?.fusion_usages}%`}</Typography>
-                    </Box>
-                )
-            }
-        },
+        // {
+        //     flex: 0.15,
+        //     field: 'fusionCases',
+        //     minWidth: 100,
+        //     headerName: 'Fusion Cases',
+        //     renderCell: ({ row }) => {
+        //         return (
+        //             <Box sx={{ display: 'flex', alignItems: 'center' }}>
+        //                 <Typography >
+        //                     {row?.fusion_case}
+        //                 </Typography>
+        //             </Box>
+        //         )
+        //     }
+        // },
+        // {
+        //     flex: 0.15,
+        //     minWidth: 100,
+        //     headerName: 'Total Cases',
+        //     field: 'totalCases',
+        //     renderCell: ({ row }) => {
+        //         return (
+        //             <Typography >
+        //                 {row?.total_case}
+        //             </Typography>
+        //         )
+        //     }
+        // },
+        // {
+        //     flex: 0.15,
+        //     minWidth: 120,
+        //     field: 'fusionUsage',
+        //     headerName: '% Fusion Usage	',
+        //     renderCell: ({ row }) => {
+        //         return (
+        //             <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+        //                 <LinearProgress
+        //                     color='primary'
+        //                     value={row?.fusion_usages}
+        //                     variant='determinate'
+        //                     sx={{
+        //                         mr: 3,
+        //                         height: 8,
+        //                         width: '100%',
+        //                         borderRadius: 8,
+        //                         backgroundColor: 'background.default',
+        //                         '& .MuiLinearProgress-bar': {
+        //                             borderRadius: 8
+        //                         }
+        //                     }}
+        //                 />
+        //                 <Typography sx={{ color: 'text.secondary' }}>{`${row?.fusion_usages}%`}</Typography>
+        //             </Box>
+        //         )
+        //     }
+        // },
         {
             flex: 0.1,
             minWidth: 300,
-            field: 'remainingOpportunityValue',
-            headerName: 'Remaining Opportunity Value',
+            field: 'opportunityValue',
+            headerName: 'Opportunity Value',
             renderCell: ({ row }) => {
+                const { opportunity_value } = row;
                 return (
                     <Typography>
-                        {row?.remaining_opp_value}
+                        {opportunity_value}
                     </Typography>
                 )
             }
@@ -450,12 +452,12 @@ const doctorDetails = () => {
                             <Grid container spacing={5} sx={{ display: 'flex', justifyContent: 'space-between', mb: 7, mt: 4 }}>
                                 <Grid className="leftSide" item xs={12} sm={6} md={6} lg={6}>
                                     {myDoctor?.phone && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:phone" fontSize={18} />  {myDoctor?.phone}</Typography>)}
-                                    <Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:map-marker" fontSize={18} /> {myDoctor?.location}</Typography>
+                                    <Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:card-account-details" fontSize={18} /> {myDoctor?.npi}</Typography>
                                 </Grid>
 
                                 <Grid className="rightSide" item xs={12} sm={6} md={6} lg={6}>
                                     {myDoctor?.email && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:email-outline" fontSize={18} /> {myDoctor?.email}</Typography>)}
-                                    <Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:card-account-details" fontSize={18} /> {myDoctor?.npi}</Typography>
+                                    <Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:map-marker" fontSize={18} /> {myDoctor?.location}</Typography>
                                 </Grid>
                             </Grid>
 

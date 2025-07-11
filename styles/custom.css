@@ -384,6 +384,12 @@ header.MuiPaper-elevation.MuiAppBar-positionSticky.layout-navbar {
     z-index: 8; 
 }
 
+.MuiAutocomplete-popper .MuiAutocomplete-option {
+    text-transform: capitalize;
+}
+
+
+
 /***************************************************************Navitems***********************************************************/
 .user-pofile .user-name {
   text-align: end;
@@ -456,12 +462,7 @@ body .expanded.MuiBox-root {
   background: transparent;
   z-index: -1;
 }
-.layout-vertical-nav span.MuiSwitch-root.MuiSwitch-sizeMedium {
-  position: relative;
-  right: -5px;
-  width: 55px;
-  height: 48px;
-}
+
 
 .vertical-sidebar .MuiListItem-root .MuiListItemButton-root {
   width: 100%;
@@ -506,9 +507,19 @@ body .nav-items .vertical-sidebar .MuiListItemButton-root.active svg {
 
 .layout-vertical-nav .MuiSwitch-switchBase span.MuiSwitch-thumb {
   background-color: #fdb615;
+}
+
+.MuiSwitch-root span.MuiButtonBase-root.MuiSwitch-switchBase {
+    padding: 0 !important;
+    top: 13px;
+    right: 16px;
+    border-radius: 0;
+}
+body .MuiSwitch-switchBase span.MuiSwitch-thumb {
   top: 2px;
   position: relative;
 }
+
 
 .layout-vertical-nav .MuiSwitch-switchBase.Mui-checked span.MuiSwitch-thumb {
   background: #fff;
@@ -1788,7 +1799,7 @@ body .rs-picker-popup-daterange .rs-btn.rs-btn-primary {
 }
 
 .rs-picker-daterange > .rs-input-group.rs-input-group-inside .rs-input {
-  min-height: 40px;
+  min-height: 37px;
 }
 body .rs-picker-popup-daterange button.rs-btn.rs-btn-link {
   color: inherit;
@@ -1802,7 +1813,6 @@ body .rs-picker-popup-daterange .rs-stack .rs-stack-item .rs-picker-toolbar.rs-s
   display: block;
 }
 .dateRange .rs-picker-input-group.rs-input-group-inside .rs-input {
-  max-width: 160px;
   background: transparent;
   color: inherit;
 }
@@ -2068,6 +2078,43 @@ header.MuiPaper-root,.MuiDrawer-root.layout-vertical-nav,.MuiDialog-root.MuiModa
     color: #000;
 }
 
+.dropdown-list  .MuiInputBase-inputSizeSmall {
+    display: none;
+}
+body .dropdown-list .MuiFormControl-root .MuiAutocomplete-inputRoot {
+    padding-top: 3px !important;
+    padding-bottom: 3px !important;
+}
+body .dropdown-list .dateRange .rs-picker-toggle-wrapper {
+    width: 100%;
+}
+
+
+body .badge-light-primary {
+    color: #013047;
+    background-color: rgba(115,103,240,.12);
+}
+
+
+body .badge-light-danger {
+    color: #ea5455;
+    background-color: rgba(234,84,85,.12);
+}
+body .badge-light-success { 
+    color: #28c76f;
+    background-color: rgba(40,199,111,.12);
+}
+body .badge-light-yellow {
+    color: #FDB615;
+    background-color: rgba(253, 182, 21,.12);
+}
+
+.doctor-trends .cus-tabel-data .MuiPaper-root.MuiPaper-elevation {
+    box-shadow: 0 0 0;
+    border: 1px solid rgba(47, 43, 61, 0.12);
+}
+
+
 @media (min-width: 0px) and (max-width: 567px) {
   .MuiDialogContent-root .productInfo {
     width: 100%;
@@ -2173,6 +2220,7 @@ header.MuiPaper-root,.MuiDrawer-root.layout-vertical-nav,.MuiDialog-root.MuiModa
   body .rs-picker-popup.rs-picker-popup-daterange .rs-calendar:first-child {
     border: 0;
   }
+
 }
 
 @media (min-width: 0px) and (max-width: 767px) {
@@ -2180,6 +2228,13 @@ header.MuiPaper-root,.MuiDrawer-root.layout-vertical-nav,.MuiDialog-root.MuiModa
     gap: 2px;
     flex-wrap: wrap;
   }
+body .dropdown-list {
+    display: block;
+}
+body .dropdown-list .dateRange {
+    width: 100%;
+    min-width: 100%;
+}
 
   .lmr-satisfaction .MuiBox-root {
     width: 30%;
@@ -2223,6 +2278,9 @@ header.MuiPaper-root,.MuiDrawer-root.layout-vertical-nav,.MuiDialog-root.MuiModa
     justify-content: flex-start;
     text-align: left;
   }
+body .dropdown-list .dateRange .rs-picker-input-group.rs-input-group-inside .rs-input {
+    font-size: 13px;
+}
   .data-table .product-info .product-infoItem {
     width: 500px;
     overflow: overlay;

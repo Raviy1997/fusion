@@ -23,6 +23,8 @@ const defaultProvider = {
     overrideRequest: [],
     overrideRequestOrderDetails: null,
     facilityPricingStatus: null,
+    filteredSalesWithoutPo: [],
+    filteredSalesWithPo: [],
     fetchBillFacilities: () => Promise.resolve(),
     fetchSalesWithoutPo: () => Promise.resolve(),
     deleteSalesOrderWithoutPo: () => Promise.resolve(),
@@ -48,6 +50,8 @@ const defaultProvider = {
     fetchFilteredOrderWithPoDate: () => Promise.resolve(),
     fetchLapilockProductsPdf: () => Promise.resolve(),
     fetchFacilityPricingStatus: () => Promise.resolve(),
+    fetchFilteredSalesWithoutPo: () => Promise.resolve(),
+    fetchFilteredSalesWithPo: () => Promise.resolve(),
     setLoading: () => { }
 }
 
@@ -70,6 +74,9 @@ const SalesOrdersProvider = ({ children }) => {
     const [overrideRequest, setOverrideRequest] = useState([])
     const [overrideRequestOrderDetails, setOverrideRequestOrderDetails] = useState([])
     const [facilityPricingStatus, setFacilityPricingStatus] = useState(null)
+    const [filteredSalesWithoutPo, setFilteredSalesWithoutPo] = useState([])
+    const [filteredSalesWithPo, setFilteredSalesWithPo] = useState([])
+
 
 
 
@@ -110,6 +117,73 @@ const SalesOrdersProvider = ({ children }) => {
 
             setSalesWithoutPo(response || [])
             return response
+        } catch (error) {
+            console.error('Error fetching bill facilities:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch bill facilities')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+
+    const fetchFilteredSalesWithoutPo = async (salesPersonIds, locationGroupIds) => {
+        setLoading(true)
+
+        try {
+            const formData = new URLSearchParams()
+            formData.append('salesperson', salesPersonIds)
+            formData.append('location_group', locationGroupIds)
+
+            const response = await apiRequest({
+                url: settingsConfig.getSalesWithoutPo,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                setFilteredSalesWithoutPo(response?.data || [])
+                toast.success(response?.data?.message)
+                return response
+            } else {
+                toast.error(response.message)
+            }
+        } catch (error) {
+            console.error('Error fetching bill facilities:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch bill facilities')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+
+    const fetchFilteredSalesWithPo = async (formattedRange, salesPersonIds, locationGroupIds) => {
+        setLoading(true)
+
+        try {
+            const formData = new URLSearchParams()
+            formData.append('daterange', formattedRange)
+            formData.append('salesperson', salesPersonIds)
+            formData.append('location_group', locationGroupIds)
+
+            const response = await apiRequest({
+                url: settingsConfig.getSalesWithPo,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                setFilteredSalesWithPo(response?.data || [])
+                toast.success(response?.data?.message)
+                return response
+            } else {
+                toast.error(response.message)
+            }
         } catch (error) {
             console.error('Error fetching bill facilities:', error)
             toast.error(error?.response?.data?.message || 'Failed to fetch bill facilities')
@@ -884,6 +958,8 @@ const SalesOrdersProvider = ({ children }) => {
         overrideRequest,
         overrideRequestOrderDetails,
         facilityPricingStatus,
+        filteredSalesWithoutPo,
+        filteredSalesWithPo,
         fetchBillFacilities,
         fetchSalesWithoutPo,
         deleteSalesOrderWithoutPo,
@@ -909,6 +985,8 @@ const SalesOrdersProvider = ({ children }) => {
         fetchFilteredOrderWithPoDate,
         fetchLapilockProductsPdf,
         fetchFacilityPricingStatus,
+        fetchFilteredSalesWithoutPo,
+        fetchFilteredSalesWithPo,
         setLoading
     }
 
