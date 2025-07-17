@@ -730,7 +730,7 @@ body .MuiInputBase-root.Mui-readOnly.MuiInputBase-readOnly {
 body .MuiInputBase-colorPrimary {
   border: 1px solid #d9d9d9;
 }
-body .MuiInputBase-root.MuiFilledInput-root.MuiInputBase-formControl {
+body .MuiInputBase-root.MuiInputBase-formControl {
   /* padding-top: 0px !important;
   padding-bottom: 0px !important; */
   min-height: 42px;
@@ -1148,10 +1148,6 @@ body .cus-tabel-data .MuiDataGrid-row.Mui-hovered {
 }
 .cus-tabel-data .MuiDataGrid-selectedRowCount {
   font-size: 14px;
-}
-
-.cus-tabel-data .MuiDataGrid-main {
-  margin-top: 10px;
 }
 
 body .MuiMenuItem-root.Mui-selected {
@@ -2114,6 +2110,29 @@ body .badge-light-yellow {
     border: 1px solid rgba(47, 43, 61, 0.12);
 }
 
+body .fo-box-shadow {
+    border: solid 1px #eee;
+    border-radius: 8px;
+    box-shadow: 0px 8px 10px 0px #0000001A;
+}
+
+
+.step-product-list .step-product-item  .productInfo {
+    border-right: 1px solid #babfc7;padding:15px 10px;
+}
+.productInfoSec .fus-search-sec.cus-step-search .MuiInputBase-formControl .MuiInputBase-input,
+.productInfoSec .fus-search-sec.cus-step-search .MuiInputAdornment-root button.MuiButtonBase-root  {
+    display: none;
+}
+
+.productInfoSec .MuiInputBase-root.MuiInputBase-adornedEnd {
+ padding: 2px !important;
+    border: 0px;
+    outline: 0;
+}
+
+ 
+
 
 @media (min-width: 0px) and (max-width: 567px) {
   .MuiDialogContent-root .productInfo {
@@ -2220,7 +2239,15 @@ body .badge-light-yellow {
   body .rs-picker-popup.rs-picker-popup-daterange .rs-calendar:first-child {
     border: 0;
   }
-
+body .step-product-list  .step-product-item .step-product-info {
+    flex-direction: column;
+    align-items: flex-start;
+}
+body .step-product-list .step-product-item  {
+        border-right: 0px;
+        border-bottom: 1px solid #babfc7;
+        padding: 0px 0 15px;
+}
 }
 
 @media (min-width: 0px) and (max-width: 767px) {
@@ -2354,6 +2381,7 @@ body .dropdown-list .dateRange .rs-picker-input-group.rs-input-group-inside .rs-
 .create-order-data .data-table .product-item-block .product-Item {
     width: 600px;
 }
+
 }
 @media (min-width: 568px) and (max-width: 767px) {
   body .inner-content {
@@ -2379,7 +2407,16 @@ body .dropdown-list .dateRange .rs-picker-input-group.rs-input-group-inside .rs-
     flex-basis: 50%;
     max-width: 50%;
   }
+.step-product-list .step-product-item {
+    overflow: scroll;
+    width: 100%;
 }
+
+.step-product-list .step-product-item .step-product-info  {
+    width: 380px !important;
+}
+}
+
 
 @media (min-width: 768px) and (max-width: 991px) {
   body .fo-announcement-text-title,

@@ -11,6 +11,7 @@ import { Icon } from '@iconify/react'
 import CustomTextField from 'src/@core/components/mui/text-field'
 import { styled } from '@mui/material/styles'
 import { useBillFacility } from 'src/hooks/orders/salesOrders/salesOrder'
+import toast from 'react-hot-toast'
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
@@ -29,7 +30,7 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
 }))
 
 
-const EditItemModal = ({ open, handleClose, productDetails }) => {
+const EditItemModal = ({ open, handleClose, productDetails, onItemAdded, allograftProducts, isPriceLocked, myRole }) => {
     const billFacility = useBillFacility()
 
     const handleEditCartItem = async () => {
@@ -56,6 +57,8 @@ const EditItemModal = ({ open, handleClose, productDetails }) => {
     const [price, setPrice] = useState('0.00')
     const [quantity, setQuantity] = useState(1)
     const [lot, setLot] = useState('')
+    const [isOverrideRequested, setIsOverrideRequested] = useState(false);
+
 
     const handleIncrement = () => setQuantity(prev => prev + 1)
 
@@ -71,6 +74,42 @@ const EditItemModal = ({ open, handleClose, productDetails }) => {
     }, [productDetails])
 
 
+    const handleRequestPriceOverride = () => {
+        setIsOverrideRequested(prev => {
+            const isNowUnlocked = !prev;
+
+            toast.custom((t) => (
+                <Box
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        backgroundColor: '#00CFE8',
+                        color: '#fff',
+                        px: 3,
+                        py: 1.5,
+                        borderRadius: 1,
+                        boxShadow: 3,
+                        minWidth: 250,
+                        justifyContent: 'space-between'
+                    }}
+                >
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                        <Icon icon="mdi:information-outline" width={24} height={24} />
+                        <Typography sx={{
+                            fontWeight: 500,
+                            color: '#fff',
+                        }}>
+                            {isNowUnlocked ? 'Price Field Unlocked' : 'Price Field Locked'}
+                        </Typography>
+                    </Box>
+                    <IconButton size="small" onClick={() => toast.dismiss(t.id)} sx={{ color: '#fff' }}>
+                    </IconButton>
+                </Box>
+            ), { duration: 3000 });
+
+            return isNowUnlocked;
+        });
+    };
     return (
         <div>
 
@@ -113,9 +152,42 @@ const EditItemModal = ({ open, handleClose, productDetails }) => {
                             <Typography variant='h6' sx={{ mb: 7, color: '#28C76F' }}>Availability: {Object.keys(productDetails?.total || {}).length > 0 ? productDetails.total.avl_for_sale : 0}
                             </Typography>
 
-                            <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
+                            <Typography
+                                variant="body2"
+                                sx={{
+                                    fontSize: '22px',
+                                    mb: 2,
+                                    mt: 3,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between'
+                                }}
+                            >
                                 Unit Price
+
+                                {/* {isPriceLocked === 1 &&
+                                                               !(myRole === 'Admin' || myRole === 'Price Specialist') && (
+                                                                   <Typography
+                                                                       component="span"
+                                                                       sx={{ cursor: 'pointer' }}
+                                                                       onClick={handleRequestPriceOverride}
+                                                                   >
+                                                                       <Icon icon="mdi:cash" fontSize={20} /> Request Pricing Override
+                                                                   </Typography>
+                                                               )} */}
+                                {isPriceLocked === 1 &&
+                                    !(myRole === 'Admin' || myRole === 'Price Specialist') && (
+                                        <Typography
+                                            variant="body2"
+                                            sx={{ cursor: 'pointer', display: 'flex', gap: 3 }}
+                                            onClick={handleRequestPriceOverride}
+                                        >
+                                            <Icon icon="mdi:cash" fontSize={20} /> Request Pricing Override
+                                        </Typography>
+                                    )}
+
                             </Typography>
+
                             <Box className="unitPrice" sx={{ mb: 5 }}>
                                 <Icon icon='mdi:currency-usd' fontSize={20} />
                                 <CustomTextField
@@ -133,7 +205,15 @@ const EditItemModal = ({ open, handleClose, productDetails }) => {
                                                 <Icon icon='mdi:currency-usd' fontSize={20} color="#673ab7" />
                                             </InputAdornment>
                                         ),
-                                        inputMode: 'decimal'
+                                        inputMode: 'decimal',
+                                        readOnly: (() => {
+                                            if (isPriceLocked === 1) {
+                                                if (myRole === 'Admin' || myRole === 'Price Specialist') return false;
+                                                return !isOverrideRequested;
+                                            } else {
+                                                return false;
+                                            }
+                                        })(),
                                     }}
                                     inputProps={{
                                         step: '0.01',

@@ -76,6 +76,11 @@ const addPo = () => {
     const [isSwitchOn, setIsSwitchOn] = useState(false);
     const debounceRef = useRef(null);
 
+    const submissionType = responseData?.submission_type || ''
+    const lapiLockProducts = responseData?.ll_products || []
+    const llImplantsAddOnsDescriptionWithQty = responseData?.ll_implants_addOns_description_with_qty || ''
+    const isItemHasOverridePriceRequest = responseData?.is_item_has_override_price_request || []
+
     const handleSearchInputChange = (event, inputValue, reason) => {
         if (reason === 'input') {
             setSearchInput(inputValue);
@@ -149,7 +154,7 @@ const addPo = () => {
         setLoading(isLoading)
     }, [billFacility.loading, setLoading])
 
-    console.log(responseData?.so_sales_rep_id, "responseData?.so_sales_rep_id")
+    console.log(responseData, "responseData?.so_sales_rep_id")
     useEffect(() => {
         const data = sessionStorage.getItem('addPoData')
         if (data) {
@@ -1194,7 +1199,7 @@ const addPo = () => {
                                     onChange={handleSwitchChange}
                                 />
                             </Box>
-                            <table className="table table-bordered">
+                            {/* <table className="table table-bordered">
                                 <thead className="thead-dark">
                                     <tr>
                                         <th>Product</th>
@@ -1226,8 +1231,289 @@ const addPo = () => {
                                         </tr>
                                     ))}
                                 </tbody>
+                            </table> */}
+                            <table className="table table-bordered">
+                                <thead className="thead-dark">
+                                    <tr>
+                                        <th>Product</th>
+                                        {!isSwitchOn && <th>Price</th>}
+                                        <th>QTY</th>
+                                        {!isSwitchOn && <th>Total</th>}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {/* {cartItems?.map((item, index) => (
+                                        <tr key={index}>
+                                            <td>
+                                                <p>{item.product_name}</p>
+                                                <span className="text-muted">{item.product_number}</span>
+                                            </td>
+                                            {!isSwitchOn && (
+                                                <td>
+                                                    <strong>${parseFloat(item.unit_price).toLocaleString()}</strong>
+                                                </td>
+                                            )}
+                                            <td>
+                                                <strong>{item.qnt}</strong>
+                                            </td>
+                                            {!isSwitchOn && (
+                                                <td>
+                                                    <strong>${parseFloat(item.total_price).toLocaleString()}</strong>
+                                                </td>
+                                            )}
+                                        </tr>
+                                    ))} */}
+                                    {/* {submissionType !== "LapiLock_No" && submissionType !== "Lapilock-CodeOnly-ED" ? (
+                                        cartItems?.map((item, index) => {
+                                            const showStrike =
+                                                item.default_unit_price !== undefined &&
+                                                item.unit_price !== undefined &&
+                                                item.is_override_price === true &&
+                                                Number(item.unit_price) !== Number(item.default_unit_price);
+
+                                            if (submissionType === "Normal" || submissionType === "LapiLock_Yes") {
+                                                return (
+                                                    <tr key={index}>
+                                                        <td scope="row" className="product-name">
+                                                            <p>{item.product_name}</p>
+                                                            <span className="text-muted">{item.product_number}</span>
+                                                        </td>
+                                                        <td className="price-data">
+                                                            <div className="series-info">
+                                                                <strong>
+                                                                    {showStrike && (
+                                                                        <>
+                                                                            <s>${Number(item.default_unit_price).toFixed(2)}</s>{" "}
+                                                                        </>
+                                                                    )}
+                                                                    ${Number(item.unit_price || 0).toFixed(2)}
+                                                                </strong>
+                                                            </div>
+                                                        </td>
+                                                        <td>
+                                                            <div className="series-info">
+                                                                <strong>{item.qnt}</strong>
+                                                            </div>
+                                                        </td>
+                                                        <td className="price-data">
+                                                            <div className="series-info">
+                                                                <strong>${Number(item.total_price || 0).toFixed(2)}</strong>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            } else {
+                                                if (!lapiLockProducts.includes(item.product_number)) {
+                                                    return (
+                                                        <tr key={index}>
+                                                            <td scope="row" className="product-name">
+                                                                <p>{item.product_name}</p>
+                                                                <span className="text-muted">{item.product_number}</span>
+                                                            </td>
+                                                            <td className="price-data">
+                                                                <div className="series-info">
+                                                                    <strong>
+                                                                        {showStrike && (
+                                                                            <>
+                                                                                <s>${Number(item.default_unit_price).toFixed(2)}</s>{" "}
+                                                                            </>
+                                                                        )}
+                                                                        ${Number(item.unit_price || 0).toFixed(2)}
+                                                                    </strong>
+                                                                </div>
+                                                            </td>
+                                                            <td>
+                                                                <div className="series-info">
+                                                                    <strong>{item.qnt}</strong>
+                                                                </div>
+                                                            </td>
+                                                            <td className="price-data">
+                                                                <div className="series-info">
+                                                                    <strong>${Number(item.total_price || 0).toFixed(2)}</strong>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                } else {
+                                                    return null;
+                                                }
+                                            }
+                                        })
+                                    ) : (
+                                        cartItems
+                                            ?.filter((item) => item.product_type === "Normal")
+                                            .map((item, index) => {
+                                                const showStrike =
+                                                    item.default_unit_price !== undefined &&
+                                                    item.unit_price !== undefined &&
+                                                    item.is_override_price === true &&
+                                                    Number(item.unit_price) !== Number(item.default_unit_price);
+
+                                                const isLapiCodeOnlyED =
+                                                    submissionType === "Lapilock-CodeOnly-ED" &&
+                                                    lapiLockProducts.includes(item.product_number);
+
+                                                return (
+                                                    <tr key={index}>
+                                                        <td scope="row" className="product-name">
+                                                            {console.log(item, "items")}
+                                                            <p>
+                                                                {item.product_name}
+                                                                <br />
+                                                                {/* {isLapiCodeOnlyED && llImplantsAddOnsDescriptionWithQty && (
+                                                                    <span
+                                                                        dangerouslySetInnerHTML={{
+                                                                            __html: llImplantsAddOnsDescriptionWithQty,
+                                                                        }}
+                                                                    />
+                                                                )} */}
+                                    {/* </p>
+                                                            <span className="text-muted">{item.product_number}</span>
+                                                        </td>
+                                                        <td className="price-data">
+                                                            <div className="series-info">
+                                                                <strong>
+                                                                    {showStrike && (
+                                                                        <>
+                                                                            <s>${Number(item.default_unit_price).toFixed(2)}</s>{" "}
+                                                                        </>
+                                                                    )}
+                                                                    ${Number(item.unit_price || 0).toFixed(2)}
+                                                                </strong>
+                                                            </div>
+                                                        </td>
+                                                        <td>
+                                                            <div className="series-info">
+                                                                <strong>{item.qnt}</strong>
+                                                            </div>
+                                                        </td>
+                                                        <td className="price-data">
+                                                            <div className="series-info">
+                                                                <strong>${Number(item.total_price || 0).toFixed(2)}</strong>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            })
+                                    )} */}
+
+
+                                    {(submissionType !== "LapiLock_No" && submissionType !== "Lapilock-CodeOnly-ED" && submissionType !== 'capcode') ? (
+                                        cartItems?.map((item, index) => {
+                                            if (submissionType === "LapiLock_Yes" || submissionType === "Normal") {
+                                                return (
+                                                    <tr key={index}>
+                                                        <td>
+                                                            <p>{item.product_name}</p>
+                                                            <span className="text-muted">{item.product_number}</span>
+                                                        </td>
+                                                        {!isSwitchOn && (
+                                                            <td>
+                                                                <strong>
+                                                                    {/* Override price logic */}
+                                                                    {isItemHasOverridePriceRequest === 'Yes' && item.unit_price !== item.default_unit_price && (
+                                                                        <>
+                                                                            <s>${parseFloat(item.default_unit_price).toFixed(2)}</s>{' '}
+                                                                        </>
+                                                                    )}
+                                                                    ${parseFloat(item.unit_price).toFixed(2)}
+                                                                </strong>
+                                                            </td>
+                                                        )}
+                                                        <td>
+                                                            <strong>{item.qnt}</strong>
+                                                        </td>
+                                                        {!isSwitchOn && (
+                                                            <td>
+                                                                <strong>${parseFloat(item.total_price).toFixed(2)}</strong>
+                                                            </td>
+                                                        )}
+                                                    </tr>
+                                                );
+                                            } else if (!lapiLockProducts.includes(item.product_number)) {
+                                                return (
+                                                    <tr key={index}>
+                                                        <td>
+                                                            <p>{item.product_name}</p>
+                                                            <span className="text-muted">{item.product_number}</span>
+                                                        </td>
+
+                                                        {!isSwitchOn && (
+                                                            <td>
+                                                                <strong>
+                                                                    {/* {isItemHasOverridePriceRequest === 'Yes' && item.unit_price !== item.default_unit_price && (
+                                                                        <>
+                                                                            <s>${parseFloat(item.default_unit_price).toFixed(2)}</s>{' '}
+                                                                        </>
+                                                                    )} */}
+                                                                    ${parseFloat(item.unit_price).toFixed(2)}
+                                                                </strong>
+                                                            </td>
+                                                        )}
+                                                        <td>
+                                                            <strong>{item.qnt}</strong>
+                                                        </td>
+                                                        {!isSwitchOn && (
+                                                            <td>
+                                                                <strong>${parseFloat(item.total_price).toFixed(2)}</strong>
+                                                            </td>
+                                                        )}
+                                                    </tr>
+                                                );
+                                            } else if (!lapiLockProducts.includes(item.product_number)) {
+
+                                            }
+                                            else {
+                                                return null;
+                                            }
+                                        })
+                                    ) : (
+                                        cartItems?.map((item, index) => {
+                                            if (item.product_type === "Normal") {
+
+                                                return (
+                                                    <tr key={index}>
+                                                        <td>
+                                                            <p>
+                                                                {item.product_name}
+                                                                <br />
+                                                                {submissionType === "Lapilock-CodeOnly-ED" && lapiLockProducts.includes(item.product_number) || submissionType === 'capcode' && (
+                                                                    <span dangerouslySetInnerHTML={{ __html: llImplantsAddOnsDescriptionWithQty }} />
+                                                                )}
+                                                            </p>
+                                                            <span className="text-muted">{item.product_number}</span>
+                                                        </td>
+                                                        {!isSwitchOn && (
+                                                            <td>
+                                                                <strong>
+                                                                    {isItemHasOverridePriceRequest === 'Yes' && item.unit_price !== item.default_unit_price && (
+                                                                        <>
+                                                                            <s>${parseFloat(item.default_unit_price).toFixed(2)}</s>{' '}
+                                                                        </>
+                                                                    )}
+                                                                    ${parseFloat(item.unit_price).toFixed(2)}
+                                                                </strong>
+                                                            </td>
+                                                        )}
+                                                        <td>
+                                                            <strong>{item.qnt}</strong>
+                                                        </td>
+                                                        {!isSwitchOn && (
+                                                            <td>
+                                                                <strong>${parseFloat(item.total_price).toFixed(2)}</strong>
+                                                            </td>
+                                                        )}
+                                                    </tr>
+                                                );
+                                            } else {
+                                                return null;
+                                            }
+                                        })
+                                    )}
+                                </tbody>
                             </table>
                         </Box>
+
                         {!isSwitchOn && (
                             <Box className="billFactoryTotal" display="flex" flexDirection="column" sx={{ textAlign: 'right' }}>
                                 <Typography variant="div" sx={{ fontSize: '16px', mb: 4 }}>

@@ -262,6 +262,11 @@ const overrideRequest = () => {
                                 <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
                                 <ListItemText primary='PDF' />
                             </MenuItem>
+                        ) : selectedRow?.submission_type === 'capcode' ? (
+                            <MenuItem onClick={() => handleClickLapilockPdf('capcode')}>
+                                <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                <ListItemText primary='PDF' />
+                            </MenuItem>
                         ) : (
                             <MenuItem onClick={handleClickCreatePdf}>
                                 <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>

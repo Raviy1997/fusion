@@ -24,6 +24,8 @@ export default {
     getProducts: '/products/',
     getProductsWithPartNumbers: '/products/',
     getProductInfo: '/products/info/',
+    getCapCodeProductInfo: '/bill-facility/cap-code-rule/',
+    getCapCodeImplantInfo: '/bill-facility/cap-code-rule/implant-info/',
 
     addToCartProduct: '/add-to-cart/',
     addToCartLapiLockProduct: '/bill-facility/update-lapilock-items/',

@@ -610,10 +610,9 @@ const Users = () => {
     }, [])
 
     useEffect(() => {
-        const isLoading = smsData.loading || roles.loading;
+        const isLoading = smsData.loading || roles.loading || usersData.loading;
         setLoading(isLoading);
-    }, [smsData.loading, roles.loading]);
-
+    }, [smsData.loading, roles.loading, usersData.loading]);
 
 
     const userApproval = usersData?.usersForApproval?.data || []
@@ -1163,6 +1162,7 @@ const Users = () => {
     const checkboxOptions = [
         'Announcement',
         'CAP Codes',
+        'Distributors',
         'Featured Products',
         'Forms',
         'Fusion Address',
@@ -1211,6 +1211,7 @@ const Users = () => {
         }
 
 
+        console.log(items, "itemsitemsitemsitems")
 
         const updatedData = {
             ...data,

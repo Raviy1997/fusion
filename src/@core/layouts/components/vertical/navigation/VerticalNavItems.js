@@ -484,38 +484,38 @@ const menuIcons = {
 };
 
 const menuPath = {
-  "2": [{ name: "Products", path: "/products/" }],
-  "14": [{ name: "TrayMinder", path: "/trayMinder/" }],
+  "2": [{ name: "2", path: "/products/" }],
+  "14": [{ name: "14", path: "/trayMinder/" }],
   "5": [
-    { name: "Saved Orders", path: "/sales/orders-without-po/" },
-    { name: "Submitted Orders", path: "/sales/orders-with-po/" },
-    { name: "Create New Order", path: "/sales/bill-facility/" },
-    { name: "Override Requests", path: "/sales/override-requests/" }
+    { name: "1", path: "/sales/orders-without-po/" },
+    { name: "2", path: "/sales/orders-with-po/" },
+    { name: "13", path: "/sales/bill-facility/" },
+    { name: "17", path: "/sales/override-requests/" }
   ],
   "6": [
-    { name: "Saved Orders", path: "/inventory/savedOrders/" },
-    { name: "Submitted Orders", path: "/inventory/submittedOrders/" },
-    { name: "Create New Order", path: "/inventory/createInventoryOrder/" }
+    { name: "3", path: "/inventory/savedOrders/" },
+    { name: "4", path: "/inventory/submittedOrders/" },
+    { name: "14", path: "/inventory/createInventoryOrder/" }
   ],
   "7": [
-    { name: "Commission Summary", path: "/report/sales/sales-commission-summary/" },
-    { name: "Order Summary", path: "/report/sales/sales-order-summary/" },
-    { name: "Itemized Sales", path: "/report/sales/itemizedSales/" }
+    { name: "5", path: "/report/sales/sales-commission-summary/" },
+    { name: "6", path: "/report/sales/sales-order-summary/" },
+    { name: "16", path: "/report/sales/itemizedSales/" }
   ],
-  "8": [{ name: "Available For Sale", path: "/report/inventory/availableForSale/" }],
+  "8": [{ name: "7", path: "/report/inventory/availableForSale/" }],
   "9": [
-    { name: "Sales Order With Prcing", path: "/report/miscellaneous/salesOrderWithPricing/" },
-    { name: "Sales Order Without Prcing", path: "/report/miscellaneous/salesOrderWithoutPricing/" },
-    { name: "Royalty Report", path: "/report/miscellaneous/royaltyReport/" }
+    { name: "8", path: "/report/miscellaneous/salesOrderWithPricing/" },
+    { name: "9", path: "/report/miscellaneous/salesOrderWithoutPricing/" },
+    { name: "15", path: "/report/miscellaneous/royaltyReport/" }
   ],
-  "15": [{ name: "Doctor Trends", path: "/report/doctor/" }],
+  "15": [{ name: "15", path: "/report/doctor/" }],
   "10": [
-    { name: "My Distributor", path: "/myteam/mydistributors/" },
-    { name: "My Physicians", path: "/my-doctors/" },
-    { name: "My Facilities", path: "/myteam/myfacilities/" }
+    { name: "10", path: "/myteam/mydistributors/" },
+    { name: "11", path: "/my-doctors/" },
+    { name: "12 Facilities", path: "/myteam/myfacilities/" }
   ],
-  "11": [{ name: "Forms", path: "/forms/" }],
-  "12": [{ name: "Resource Center", path: "/resourceCenter/" }]
+  "11": [{ name: "11", path: "/forms/" }],
+  "12": [{ name: "12", path: "/resourceCenter/" }]
 };
 
 const MenuItemTextWrapper = styled(Box)(({ theme }) => ({
@@ -557,21 +557,60 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
       return menuItem.menu_items.some(sub => sub.isActive === 1);
     });
 
+  // const buildDynamicMenuMaps = (menu) => {
+  //   const icons = {};
+  //   const paths = {};
+
+  //   for (const section of menu) {
+  //     for (const mainItem of section.menu) {
+  //       const id = String(mainItem.main_menu_id);
+  //       const subItems = mainItem.menu_items || [];
+  //       icons[id] = menuIcons[id] || "mdi:help-circle-outline";
+  //       paths[id] = [...subItems, { menu_item_name: mainItem.main_menu_name }].map(item => {
+  //         const match = menuPath[id]?.find(p => parseInt(p.name) === parseInt(item.menu_item_id));
+  //         console.log(match, "subPath")
+  //         return { name: item.menu_item_id, path: match?.path || "#" };
+  //       });
+  //     }
+  //   }
+  //   return { icons, paths };
+  // };
+
   const buildDynamicMenuMaps = (menu) => {
     const icons = {};
     const paths = {};
 
     for (const section of menu) {
       for (const mainItem of section.menu) {
-        const id = String(mainItem.main_menu_id);
+        const mainId = String(mainItem.main_menu_id);
         const subItems = mainItem.menu_items || [];
-        icons[id] = menuIcons[id] || "mdi:help-circle-outline";
-        paths[id] = [...subItems, { menu_item_name: mainItem.main_menu_name }].map(item => {
-          const match = menuPath[id]?.find(p => p.name === item.menu_item_name);
-          return { name: item.menu_item_name, path: match?.path || "#" };
-        });
+
+        icons[mainId] = menuIcons[mainId] || "mdi:help-circle-outline";
+
+        const mappedPaths = [];
+
+        if (subItems.length > 0) {
+          for (const item of subItems) {
+            const match = menuPath[mainId]?.find(p => parseInt(p.name) === item.menu_item_id);
+            mappedPaths.push({
+              name: item.menu_item_name,
+              id: item.menu_item_id,
+              path: match?.path || "#"
+            });
+          }
+        } else {
+          const match = menuPath[mainId]?.find(p => parseInt(p.name) === mainItem.main_menu_id);
+          mappedPaths.push({
+            name: mainItem.main_menu_name,
+            id: mainItem.main_menu_id,
+            path: match?.path || "#"
+          });
+        }
+
+        paths[mainId] = mappedPaths;
       }
     }
+
     return { icons, paths };
   };
 
@@ -591,11 +630,20 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
       const id = String(menuItem.main_menu_id);
       const paths = menuPathsMap[id] || [];
 
-      const topLevelPath = paths.find(p => p.name === menuItem.main_menu_name)?.path;
+      // const topLevelPath = paths.find(p => p.name === menuItem.main_menu_name)?.path;
+      const topLevelPath = paths.find(p => parseInt(p.id) === menuItem.main_menu_id)?.path;
+
       const isTopLevelActive = topLevelPath && currentPath.startsWith(normalizePath(topLevelPath));
 
+      // const hasActiveChild = menuItem.menu_items?.some(sub => {
+      //   const subPath = paths.find(p => parseInt(p.name) === parseInt(sub.menu_item_id))?.path;
+      //   console.log(subPath, "subPath")
+      //   console.log(currentPath, "currentPath")
+      //   return subPath && currentPath.startsWith(normalizePath(subPath));
+      // });
+
       const hasActiveChild = menuItem.menu_items?.some(sub => {
-        const subPath = paths.find(p => p.name === sub.menu_item_name)?.path;
+        const subPath = paths.find(p => parseInt(p.id) === sub.menu_item_id)?.path;
         return subPath && currentPath.startsWith(normalizePath(subPath));
       });
 
@@ -609,7 +657,11 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
   return (
     <Box className="vertical-sidebar">
       {sourceMenu
-        .filter(section => section.menuSection !== 'Dashboard' && section.menuSection !== 'Training Portal')
+        .filter(section => section.menuSection !== 'Dashboard' && section.menuSection !== 'Training Portal').sort((a, b) => {
+          if (a.sortID === 1) return -1
+          if (b.sortID === 1) return 1
+          return a.sortID - b.sortID
+        })
         .map(section => {
           const menus = filterActive(section.menu);
           if (menus.length === 0) return null;
@@ -671,7 +723,9 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
                           <Collapse in={shouldExpand}>
                             {filterActive(menuItem.menu_items)
                               .map(subItem => {
-                                const subPath = paths.find(p => p.name === subItem.menu_item_name)?.path || "#";
+                                // const subPath = paths.find(p => p.name === subItem.menu_item_name)?.path || "#";
+                                const subPath = paths.find(p => parseInt(p.id) === subItem.menu_item_id)?.path || "#";
+
                                 const isSubActive = currentPath.startsWith(normalizePath(subPath));
                                 return (
 
@@ -683,12 +737,13 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
                                     >
                                       <Typography noWrap sx={{ fontWeight: isSubActive ? 600 : 400 }}>
                                         {subItem.menu_item_name}
-                                        {(menuItem.main_menu_name === 'Sales Orders Cases' && subItem.menu_item_name === 'Create New Order' && cartCounts.bill_facility_items > 0) && (
+                                        {((menuItem.main_menu_id === 5 && subItem.menu_item_id === 13) && cartCounts.bill_facility_items > 0) && (
                                           <Chip size="small" label={cartCounts.bill_facility_items} color="success" sx={{ ml: 1, height: 22, minWidth: 22 }} />
                                         )}
-                                        {(menuItem.main_menu_name === 'Inventory Orders' && subItem.menu_item_name === 'Create New Order' && cartCounts.inventory_request_items > 0) && (
-                                          <Chip size="small" label={cartCounts.inventory_request_items} color="error" sx={{ ml: 1, height: 22, minWidth: 22 }} />
-                                        )}
+                                        {((menuItem.main_menu_id === 6 && subItem.menu_item_id === 14)
+                                          && cartCounts.inventory_request_items > 0) && (
+                                            <Chip size="small" label={cartCounts.inventory_request_items} color="error" sx={{ ml: 1, height: 22, minWidth: 22 }} />
+                                          )}
                                       </Typography>
                                     </MenuNavLink>
                                   </ListItem>

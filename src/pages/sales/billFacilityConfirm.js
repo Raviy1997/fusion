@@ -87,6 +87,9 @@ const billFacilityConfirm = () => {
     const lapiLockProducts = responseData?.ll_products || []
     const llImplantsAddOnsDescriptionWithQty = responseData?.ll_implants_addOns_description_with_qty || ''
     const isItemHasOverridePriceRequest = responseData?.is_item_has_override_price_request || []
+    const submissionTypeEd = responseData?.submission_type_ed;
+    const lapilockWithCapCodes = responseData?.lapilock_with_cap_codes;
+
 
     const handleSearchInputChange = (event, inputValue, reason) => {
         if (reason === 'input') {
@@ -104,9 +107,6 @@ const billFacilityConfirm = () => {
             }, 500);
         }
     };
-
-
-    console.log(responseData, "responseData")
 
 
     // useEffect(() => {
@@ -231,7 +231,6 @@ const billFacilityConfirm = () => {
     const trayNumbers = responseData?.serial_numbers || []
     // const physicians = billFacility?.acuityDoctors?.data?.searched_doctors || []
 
-    console.log(cartItems, "cartItems")
 
     const handleSwitchChange = (event) => {
         setIsSwitchOn(event.target.checked);
@@ -319,7 +318,9 @@ const billFacilityConfirm = () => {
         is_item_has_override_price_request: responseData?.is_item_has_override_price_request || 'No',
         is_so_items_has_LMR_implant: '0',
     })
-    console.log(responseData, "is_so_items_has_LMR_implant")
+
+
+    console.log(responseData, "responseDataresponseDataresponseData")
 
     useEffect(() => {
         if (responseData) {
@@ -425,8 +426,7 @@ const billFacilityConfirm = () => {
             btn_type: override ? 'Submit-Override-Request' : 'Save-Progress'
 
         })
-
-        if (res.messageCode === 200) {
+        if (res?.messageCode === 200) {
             await billFacility.fetchBillFacilities()
             localStorage.setItem('addedProducts', JSON.stringify([]))
             sessionStorage.removeItem('billFacilityData');
@@ -482,7 +482,6 @@ const billFacilityConfirm = () => {
             // btn_type: 'Save-Progress'
         })
 
-        console.log(res, "responsedataaaaaaa")
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             await billFacility.fetchBillFacilities()
             localStorage.setItem('addedProducts', JSON.stringify([]))
@@ -1398,7 +1397,7 @@ const billFacilityConfirm = () => {
                                     )} */}
 
 
-                                    {(submissionType !== "LapiLock_No" && submissionType !== "Lapilock-CodeOnly-ED") ? (
+                                    {/* {(submissionType !== "LapiLock_No" && submissionType !== "Lapilock-CodeOnly-ED" && submissionType !== 'capcode') ? (
                                         cartItems?.map((item, index) => {
                                             if (submissionType === "LapiLock_Yes" || submissionType === "Normal") {
                                                 return (
@@ -1409,9 +1408,9 @@ const billFacilityConfirm = () => {
                                                         </td>
                                                         {!isSwitchOn && (
                                                             <td>
-                                                                <strong>
-                                                                    {/* Override price logic */}
-                                                                    {isItemHasOverridePriceRequest === 'Yes' && item.unit_price !== item.default_unit_price && (
+                                                                <strong> */}
+                                    {/* Override price logic */}
+                                    {/* {isItemHasOverridePriceRequest === 'Yes' && item.unit_price !== item.default_unit_price && (
                                                                         <>
                                                                             <s>${parseFloat(item.default_unit_price).toFixed(2)}</s>{' '}
                                                                         </>
@@ -1437,17 +1436,16 @@ const billFacilityConfirm = () => {
                                                             <p>{item.product_name}</p>
                                                             <span className="text-muted">{item.product_number}</span>
                                                         </td>
-                                                        {console.log(item, 'itemsssss')}
 
                                                         {!isSwitchOn && (
                                                             <td>
-                                                                <strong>
-                                                                    {/* {isItemHasOverridePriceRequest === 'Yes' && item.unit_price !== item.default_unit_price && (
+                                                                <strong> */}
+                                    {/* {isItemHasOverridePriceRequest === 'Yes' && item.unit_price !== item.default_unit_price && (
                                                                         <>
                                                                             <s>${parseFloat(item.default_unit_price).toFixed(2)}</s>{' '}
                                                                         </>
                                                                     )} */}
-                                                                    ${parseFloat(item.unit_price).toFixed(2)}
+                                    {/* ${parseFloat(item.unit_price).toFixed(2)}
                                                                 </strong>
                                                             </td>
                                                         )}
@@ -1461,20 +1459,24 @@ const billFacilityConfirm = () => {
                                                         )}
                                                     </tr>
                                                 );
-                                            } else {
+                                            } else if (!lapiLockProducts.includes(item.product_number)) {
+
+                                            }
+                                            else {
                                                 return null;
                                             }
                                         })
                                     ) : (
                                         cartItems?.map((item, index) => {
                                             if (item.product_type === "Normal") {
+
                                                 return (
                                                     <tr key={index}>
                                                         <td>
                                                             <p>
                                                                 {item.product_name}
                                                                 <br />
-                                                                {submissionType === "Lapilock-CodeOnly-ED" && lapiLockProducts.includes(item.product_number) && (
+                                                                {submissionType === "Lapilock-CodeOnly-ED" && lapiLockProducts.includes(item.product_number) || submissionType === 'capcode' && (
                                                                     <span dangerouslySetInnerHTML={{ __html: llImplantsAddOnsDescriptionWithQty }} />
                                                                 )}
                                                             </p>
@@ -1506,7 +1508,120 @@ const billFacilityConfirm = () => {
                                                 return null;
                                             }
                                         })
+                                    )} */}
+
+
+                                    {(submissionType !== "LapiLock_No" &&
+                                        submissionType !== "Lapilock-CodeOnly-ED" &&
+                                        submissionType !== "capcode") ? (
+                                        cartItems?.map((item, index) => {
+                                            const isLapiLocked = lapilockWithCapCodes.includes(item.product_number);
+
+                                            if (submissionType === "LapiLock_Yes" || submissionType === "Normal") {
+                                                return (
+                                                    <tr key={index}>
+                                                        <td>
+                                                            <p>{item.product_name}</p>
+                                                            <span className="text-muted">{item.product_number}</span>
+                                                        </td>
+                                                        {!isSwitchOn && (
+                                                            <td>
+                                                                <strong>
+                                                                    {isItemHasOverridePriceRequest === 'Yes' &&
+                                                                        item.unit_price !== item.default_unit_price && (
+                                                                            <>
+                                                                                <s>${parseFloat(item.default_unit_price).toFixed(2)}</s>{' '}
+                                                                            </>
+                                                                        )}
+                                                                    ${parseFloat(item.unit_price).toFixed(2)}
+                                                                </strong>
+                                                            </td>
+                                                        )}
+                                                        <td><strong>{item.qnt}</strong></td>
+                                                        {!isSwitchOn && (
+                                                            <td><strong>${parseFloat(item.total_price).toFixed(2)}</strong></td>
+                                                        )}
+                                                    </tr>
+                                                );
+                                            } else if (!isLapiLocked) {
+                                                return (
+                                                    <tr key={index}>
+                                                        <td>
+                                                            <p>{item.product_name}</p>
+                                                            <span className="text-muted">{item.product_number}</span>
+                                                        </td>
+                                                        {!isSwitchOn && (
+                                                            <td>
+                                                                <strong>
+                                                                    {isItemHasOverridePriceRequest === 'Yes' &&
+                                                                        item.unit_price !== item.default_unit_price && (
+                                                                            <>
+                                                                                <s>${parseFloat(item.default_unit_price).toFixed(2)}</s>{' '}
+                                                                            </>
+                                                                        )}
+                                                                    ${parseFloat(item.unit_price).toFixed(2)}
+                                                                </strong>
+                                                            </td>
+                                                        )}
+                                                        <td><strong>{item.qnt}</strong></td>
+                                                        {!isSwitchOn && (
+                                                            <td><strong>${parseFloat(item.total_price).toFixed(2)}</strong></td>
+                                                        )}
+                                                    </tr>
+                                                );
+                                            }
+
+                                            return null;
+                                        })
+                                    ) : (
+                                        cartItems?.map((item, index) => {
+                                            const isLapiLocked = lapilockWithCapCodes.includes(item.product_number);
+                                            // const shouldShowAddOns = submissionTypeEd.includes(submissionType)
+                                            const shouldShowAddOns = submissionTypeEd.includes(submissionType) && isLapiLocked;
+
+                                            // (submissionType === "Lapilock-CodeOnly-ED" || submissionType === "capcode") &&
+                                            // isLapiLocked;
+
+                                            if (item.product_type === "Normal") {
+                                                return (
+                                                    <tr key={index}>
+                                                        <td>
+                                                            <p>
+                                                                {item.product_name}
+                                                                <br />
+                                                                {shouldShowAddOns && (
+                                                                    <span
+                                                                        dangerouslySetInnerHTML={{ __html: llImplantsAddOnsDescriptionWithQty }}
+                                                                    />
+                                                                )}
+                                                            </p>
+                                                            <span className="text-muted">{item.product_number}</span>
+                                                        </td>
+                                                        {!isSwitchOn && (
+                                                            <td>
+                                                                <strong>
+                                                                    {isItemHasOverridePriceRequest === 'Yes' &&
+                                                                        item.unit_price !== item.default_unit_price && (
+                                                                            <>
+                                                                                <s>${parseFloat(item.default_unit_price).toFixed(2)}</s>{' '}
+                                                                            </>
+                                                                        )}
+                                                                    ${parseFloat(item.unit_price).toFixed(2)}
+                                                                </strong>
+                                                            </td>
+                                                        )}
+                                                        <td><strong>{item.qnt}</strong></td>
+                                                        {!isSwitchOn && (
+                                                            <td><strong>${parseFloat(item.total_price).toFixed(2)}</strong></td>
+                                                        )}
+                                                    </tr>
+                                                );
+                                            }
+
+                                            return null;
+                                        })
                                     )}
+
                                 </tbody>
                             </table>
                         </Box>
@@ -1530,7 +1645,7 @@ const billFacilityConfirm = () => {
                                     <Typography variant='div' sx={{ fontSize: '14px', textDecoration: 'underline' }} onClick={handleClickOpenOpenCustomerSignature}>Add Customer Signature</Typography>
                                 </Grid>
                                 <Grid className="rightSide" item xs={12} sm={12} md={8} lg={8} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'end', gap: 4 }}>
-                                    <Button variant="contained" onClick={handleClickSaveProgress}>Save Progress</Button>
+                                    <Button variant="contained" onClick={() => handleClickSaveProgress(false)}>Save Progress</Button>
                                     {responseData?.is_item_has_override_price_request === 'Yes' && responseData?.my_role !== 'Admin' && responseData?.my_role != 'Price Specialist' ?
                                         (
                                             <Button variant="outlined" disabled={!isFormValid()} onClick={handleClickOpenOverriderRequest}>Submit Override Request</Button>

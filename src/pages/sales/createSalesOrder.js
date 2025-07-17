@@ -24,6 +24,8 @@ import { useRouter } from 'next/router'
 import EditItemModal from './components/EditItemModal'
 import AddLapiLockItemModal from './components/AddLapiLockItemModal'
 import EditLapiLockItemModal from './components/EditLapiLockItemModal'
+import AddCapCodesModal from './components/AddCapCodesModal'
+import EditCapCodesModal from './components/EditCapCodesModal'
 
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
@@ -104,6 +106,7 @@ const createSalesOrder = () => {
     // const isPriceLocked = productBestPrice?.is_price_locked || 0
     const lapiLockProducts = billFacility?.billFacilities?.ll_products || []
     const implantsProducts = billFacility?.billFacilities?.implants || []
+    const capCodeProducts = billFacility?.billFacilities?.cap_codes || []
     const allAddOns = billFacility?.billFacilities?.all_add_ons || []
     const submissionType = billFacility?.billFacilities?.submission_type || ''
     const isPriceLocked = billFacility?.facilityPricingStatus?.is_price_locked || 0
@@ -371,22 +374,29 @@ const createSalesOrder = () => {
 
     const handleClickOpenEditItem = async (product) => {
         const prodNumber = String(product?.product_number);
-        const matched = lapiLockProducts.map(String).includes(prodNumber);
-
+        const isLapiLock = lapiLockProducts.map(String).includes(prodNumber);
+        const isCapCode = capCodeProducts.map(String).includes(String(prodNumber));
         const selectedCustomer = customers.find(
             (customer) => customer.Number === selectedFacility || initialFacility === customer.Number
         );
 
-        if (matched) {
+        if (isLapiLock) {
             // const res = await productsArray.fetchProductInformation(product?.product_number, selectedCustomer?.Name);
             // if (res.messageCode === 200 && res.messageType === 'success') {
-            // setProductDetails(res?.data);
             handleClickOpenEditLapiLockItem();
+            setProductDetails(updatedCartProducts)
             // }
-        } else {
-            setOpenEditItem(true);
+        } else if (isCapCode) {
+            const res = await productsArray.fetchCapCodeProductInformation(prodNumber, selectedCustomer?.Name)
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                setProductDetails(res?.data);
+                handleClickEditOpenCapCode()
+            }
         }
-        setProductDetails(product);
+        else {
+            setOpenEditItem(true);
+            setProductDetails(product);
+        }
 
     };
 
@@ -405,6 +415,13 @@ const createSalesOrder = () => {
     const handleClickOpenEditLapiLockItem = () => setOpenEditLapiLockItem(true)
     const handleClickCloseEditLapiLockItem = () => setOpenEditLapiLockItem(false)
 
+    const [openStepAdd, setOpenStepAdd] = useState(false)
+    const handleClickStepAdd = () => setOpenStepAdd(true)
+    const handleClickCloseStepAdd = () => setOpenStepAdd(false)
+
+    const [openCapCode, setOpenCapCode] = useState(false)
+    const handleClickEditOpenCapCode = () => setOpenCapCode(true)
+    const handleClickEditCloseCapCode = () => setOpenCapCode(false)
 
     const handleSearchChange = (e) => {
         const value = e.target.value;
@@ -446,7 +463,6 @@ const createSalesOrder = () => {
             );
             if (matchedCustomer) {
                 setValue('facility', matchedCustomer.Number);
-                console.log(matchedCustomer.Number, initialFacility, "selectedCustomer?.Number")
                 setSelectedFacility(matchedCustomer.Number);
                 hasInitializedFacility.current = true;
             }
@@ -507,7 +523,7 @@ const createSalesOrder = () => {
 
 
     const handleProductDetail = async (partNumber) => {
-        if (!selectedFacility) return;
+        // if (!selectedFacility) return;
         const selectedCustomer = customers.find(
             (customer) => customer.Number === selectedFacility || initialFacility === customer.Number
         );
@@ -530,6 +546,10 @@ const createSalesOrder = () => {
         const cartHasOnlyNonLapiLock = cartProducts.some(
             product => !lapiLockProducts.includes(product.product_number)
         );
+        const isCapCode = capCodeProducts.includes(partNumber);
+        const cartHasOnlyCapCode = cartProducts.some(
+            product => !capCodeProducts.includes(product.product_number)
+        );
 
         if (isPartNumberLapiLock && cartHasItems && cartHasOnlyNonLapiLock) {
             toast.custom((t) => (
@@ -545,16 +565,37 @@ const createSalesOrder = () => {
             return;
         }
 
+        if (isCapCode && cartHasItems && cartHasOnlyCapCode) {
+            toast.custom((t) => (
+                <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
+                    <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
+                    <Box className="warning-content">
+                        <strong>Conflicting Items Detected</strong>
+                        <br />
+                        You cannot add CapCode item to your Sales Order because it currently contains non-CapCode items. Please clear your cart, add the CapCode item first, and then proceed to add other parts as needed. This sequence ensures capatibility and accuracy in processing your order.
+                    </Box>
+                </Box>
+            ), { duration: 3000 });
+            return;
+        }
 
+        let res = null;
 
-        const res = await productsArray.fetchProductInformation(partNumber, selectedCustomer?.Name);
+        if (capCodeProducts.includes(partNumber)) {
+            res = await productsArray.fetchCapCodeProductInformation(partNumber, selectedCustomer?.Name)
+        } else {
+            res = await productsArray.fetchProductInformation(partNumber, selectedCustomer?.Name);
+        }
 
-        if (res.messageCode === 200 && res.messageType === 'success') {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             const productNum = res?.data?.product?.num;
 
             if (lapiLockProducts.includes(productNum)) {
                 handleClickOpenAddLapiLockItem();
-            } else {
+            } else if (capCodeProducts.includes(partNumber)) {
+                handleClickStepAdd()
+            }
+            else {
                 handleClickOpenAddItem();
             }
 
@@ -564,7 +605,8 @@ const createSalesOrder = () => {
     };
 
 
-    let isSelectedFacilityPriceLocked = parseInt(productBestPrice?.is_price_locked) || 0
+    let isSelectedFacilityPriceLocked = parseInt(isPriceLocked) || 0
+    console.log(isSelectedFacilityPriceLocked, "isSelectedFacilityPriceLocked")
 
     const totalPrice = updatedCartProducts.reduce((sum, item) => {
         return sum + parseFloat(item.total_price || "0");
@@ -606,9 +648,7 @@ const createSalesOrder = () => {
             const selectedCustomer = customers.find(
                 (customer) => customer.Name === selectedFacility || customer.Number === selectedFacility
             );
-            console.log(selectedFacility, "selectedCustomer?.Number")
 
-            console.log(selectedCustomer?.Number, "selectedCustomer?.Number")
             const res = await billFacility.billFacilityConfirm({
                 submissionType: submissionType,
                 customerNumber: selectedCustomer?.Number || '',
@@ -942,7 +982,6 @@ const createSalesOrder = () => {
                                                         setFilteredProducts([]);
 
                                                         const partNumber = item.split(' - ')[0]?.trim();
-
                                                         handleProductDetail(partNumber)
                                                     }}
                                                 >
@@ -1033,7 +1072,21 @@ const createSalesOrder = () => {
                                     } */}
 
                                     {updatedCartProducts.length > 0 ? updatedCartProducts
-                                        .filter(product => product.product_type === 'Normal').map((product, index) => {
+                                        // .filter(product => product.product_type === 'Normal')
+                                        .filter(product => {
+                                            return (
+                                                product.product_type === 'Normal' ||
+                                                (
+                                                    product.product_type === 'capcode' && product.item_type === 'Implant'
+                                                ) ||
+                                                (
+                                                    product.product_type === 'Normal' &&
+                                                    product.item_type === 'Normal' &&
+                                                    capCodeProducts.includes(product.product_number)
+                                                )
+                                            );
+                                        })
+                                        .map((product, index) => {
                                             const roundToTwo = (num) => Math.round(num * 100) / 100;
 
                                             const defaultUnitPrice = Number(product?.default_unit_price || 0);
@@ -1043,6 +1096,7 @@ const createSalesOrder = () => {
                                             const showStrikePrice =
                                                 isSelectedFacilityPriceLocked === 1 &&
                                                 roundToTwo(totalPrice) !== roundToTwo(totalDefaultPrice);
+                                            console.log(showStrikePrice, isSelectedFacilityPriceLocked, totalPrice, totalDefaultPrice, "showStrikePrice");
 
                                             const relatedSubProducts = updatedCartProducts.filter(sub => {
                                                 return (
@@ -1053,258 +1107,354 @@ const createSalesOrder = () => {
                                             const llProductNumbers = updatedCartProducts
                                                 .filter(p => p.product_type === 'LapiLock')
                                                 .map(p => p.product_number);
-                                            return (
-                                                <Box key={index} className='product-info' sx={{ mb: 5, width: '100%', overflow: 'auto', p: 4 }}>
-                                                    <Box className='product-item-block' sx={{ mb: 5, width: '100%', overflow: 'auto', borderRadius: 2 }}>
-                                                        <Box className="product-Item" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4, p: 4, width: '100%' }}>
-                                                            <Box className={`product-icon-block ${submissionType !== 'Normal' ? 'eye-off' : ''}`} sx={{ width: "15%", display: 'flex' }}>
-                                                                {
-                                                                    submissionType === 'LapiLock_ImplantAddOnOnly' ? (
-                                                                        <IconButton sx={{ marginRight: 1 }}>
-                                                                            <Icon icon="mdi:eye-off-outline eye-off" fontSize={25} />
-                                                                        </IconButton>
-                                                                    ) : submissionType === 'Normal' ? (
-                                                                        <IconButton sx={{ marginRight: 1 }}>
-                                                                            <Icon icon="mdi:cash" fontSize={25} />
-                                                                        </IconButton>
-                                                                    ) : (
-                                                                        <Box
-                                                                            className="product-image-icon"
-                                                                            sx={{
-                                                                                display: 'flex',
-                                                                                alignItems: 'center',
-                                                                                justifyContent: 'flex-end',
-                                                                                flexDirection: 'row',
-                                                                                gap: 4,
+
+
+                                            if (
+                                                product.product_type === 'Normal' &&
+                                                product.item_type === 'Normal' &&
+                                                capCodeProducts.includes(product.product_number)
+                                            ) {
+                                                return (
+                                                    <Box key={index} className='product-info' sx={{ width: '100%', overflow: 'auto', p: 4 }}>
+                                                        <Box className='product-item-block' sx={{ width: '100%', overflow: 'auto', mb: 5, borderRadius: 2 }}>
+                                                            <Box className="product-Item" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4, p: 4, width: '100%' }}>
+                                                                <Box className='product-icon-block eye-off' sx={{ width: "15%", display: 'flex' }}>
+                                                                    <IconButton sx={{ marginRight: 1 }}>
+                                                                        <Icon icon="mdi:eye-outline" fontSize={25} />
+                                                                    </IconButton>
+                                                                </Box>
+                                                                <Box className="product-image-block" sx={{ width: "22%", display: 'flex', justifyContent: 'center' }}>
+                                                                    <Box className="product-image" sx={{ width: "100px", height: "100px", borderRadius: 1, overflow: 'hidden' }}>
+                                                                        <img src={
+                                                                            product?.image
+                                                                                ? `data:image/jpeg;base64,${product?.image}`
+                                                                                : '/images/products/image-placeholder-icon.png'
+                                                                        } alt="Product" width="100%" />
+                                                                    </Box>
+                                                                </Box>
+
+                                                                <Box className="product-content" sx={{ width: "35%", wordBreak: 'break-all' }}>
+                                                                    <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>{product?.product_name}  </Typography>
+                                                                    <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>{product?.product_number}</Typography>
+                                                                    <Box className="priceQuantity" sx={{ display: 'flex', alignItems: 'center', gap: 5, mt: 3, opacity: 0.5 }}>
+
+                                                                        <Typography variant='div'>QTY : <b>{product?.qnt}</b></Typography>
+                                                                        <Typography variant='div'>
+
+                                                                            Price: {
+
+                                                                                <>
+                                                                                    <b>${Number(product.total_price).toFixed(2)}</b>
+                                                                                </>
+                                                                            }
+
+                                                                        </Typography>
+                                                                    </Box>
+                                                                </Box>
+                                                                <Box className="action" sx={{ width: "20%", display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
+                                                                    <IconButton onClick={() => handleClickOpenEditItem(product)} sx={{ background: '#FF8510', color: '#fff' }}>
+                                                                        <Icon icon="mdi:square-edit-outline"></Icon>
+                                                                    </IconButton>
+
+                                                                    {submissionType === 'capcode' ? (
+                                                                        <IconButton sx={{ background: '#E42728', color: '#fff' }}
+                                                                            // onClick={() => {
+                                                                            //     const allProductNumbers = updatedCartProducts.map(p => p.product_number);
+                                                                            //     handleRemoveLapiLockCartItem(allProductNumbers);
+                                                                            onClick={() => {
+                                                                                const productNumbersToRemove = [];
+
+                                                                                updatedCartProducts.forEach(product => {
+                                                                                    if (
+                                                                                        product.product_type === 'Normal' &&
+                                                                                        product.item_type === 'Normal' &&
+                                                                                        capCodeProducts.includes(product.product_number)
+                                                                                    ) {
+                                                                                        productNumbersToRemove.push(product.product_number);
+                                                                                    } else if (
+                                                                                        product.product_type === 'capcode' &&
+                                                                                        product.item_type === 'Implant'
+                                                                                    ) {
+                                                                                        productNumbersToRemove.push(product.product_number);
+                                                                                    }
+                                                                                });
+
+                                                                                handleRemoveLapiLockCartItem(productNumbersToRemove);
                                                                             }}
                                                                         >
-                                                                            <IconButton sx={{ marginRight: 1 }}>
-                                                                                <Icon icon="mdi:eye-outline" fontSize={35} />
-                                                                            </IconButton>
-                                                                        </Box>
-                                                                    )
-                                                                }
-
-                                                                {/* <img src={
-                                                                    product?.image
-                                                                        ? `data:image/jpeg;base64,${product?.image}`
-                                                                        : '/images/products/image-placeholder-icon.png'
-                                                                } alt="Product" width="100" height="100" /> */}
-                                                            </Box>
-                                                            <Box className="product-image-block" sx={{ width: "30%", display: 'flex', justifyContent: 'center' }}>
-                                                                <Box className="product-image" sx={{ width: "100px", height: "100px", borderRadius: 1, overflow: 'hidden' }}>
-                                                                    <img src={
-                                                                        product?.image
-                                                                            ? `data:image/jpeg;base64,${product?.image}`
-                                                                            : '/images/products/image-placeholder-icon.png'
-                                                                    } alt="Product" width="100%" />
+                                                                            <Icon icon="mdi:delete-outline"></Icon>
+                                                                        </IconButton>
+                                                                    ) :
+                                                                        <IconButton sx={{ background: '#E42728', color: '#fff' }} onClick={() => handleRemoveCartItem(product?.product_number, product?.partId, 'one')}>
+                                                                            <Icon icon="mdi:delete-outline"></Icon>
+                                                                        </IconButton>
+                                                                    }
                                                                 </Box>
-                                                            </Box>
-
-                                                            <Box className="product-content" sx={{ width: "35%", wordBreak: 'break-all' }}>
-                                                                <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>{product?.product_name}  </Typography>
-                                                                <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>{product?.product_number}</Typography>
-                                                                <Box className="priceQuantity" sx={{ display: 'flex', alignItems: 'center', gap: 5, mt: 3, opacity: 0.5 }}>
-                                                                    {submissionType === 'LapiLock_ImplantAddOnOnly' ? (<Typography variant='div' component="p" sx={{ opacity: 0.5 }}>Will not appear on invoice to facility</Typography>) :
-                                                                        (
-                                                                            <>
-                                                                                <Typography variant='div'>QTY : <b>{product?.qnt}</b></Typography>
-                                                                                <Typography variant='div'>
-                                                                                    {/* Price: {
-                                                                                        isSelectedFacilityPriceLocked == 1 &&
-                                                                                            Number(product?.default_unit_price) * Number(product?.qnt) !== Number(product?.total_price)
-                                                                                            ? <>
-                                                                                                <s>${(Number(product?.default_unit_price) * Number(product?.qnt)).toFixed(2)}</s>{' '}
-                                                                                                <b>${Number(product?.total_price).toFixed(2)}</b>
-                                                                                            </>
-                                                                                            : <b>${Number(product?.total_price).toFixed(2)}</b>
-                                                                                    } */}
-                                                                                    {/* Price: {
-                                                                                        isSelectedFacilityPriceLocked == 1 &&
-                                                                                            product?.default_unit_price !== undefined &&
-                                                                                            Number(product?.default_unit_price || 0) * Number(product?.qnt || 0) !== Number(product?.total_price || 0)
-                                                                                            ? (
-                                                                                                <>
-                                                                                                    <s>
-                                                                                                        ${(
-                                                                                                            Number(product?.default_unit_price || 0) *
-                                                                                                            Number(product?.qnt || 0)
-                                                                                                        ).toFixed(2)}
-                                                                                                    </s>{' '}ddd
-                                                                                                    <b>${Number(product?.total_price || 0).toFixed(2)}</b>
-                                                                                                </>
-                                                                                            )
-                                                                                            : (
-                                                                                                showStrikePrice
-                                                                                                &&
-                                                                                                (
-                                                                                                    <>
-                                                                                                        <s>{showStrikePrice}</s>
-                                                                                                        <b>${Number(product?.total_price || 0).toFixed(2)}</b>
-                                                                                                    </>
-                                                                                                )
-                                                                                            )
-                                                                                    } */}
-                                                                                    Price: {
-                                                                                        isSelectedFacilityPriceLocked == 1 &&
-                                                                                            product?.default_unit_price !== undefined &&
-                                                                                            Number(product?.default_unit_price || 0) * Number(product?.qnt || 0) !== Number(product?.total_price || 0)
-                                                                                            ? (
-                                                                                                <>
-                                                                                                    <s>
-                                                                                                        ${(
-                                                                                                            Number(product?.default_unit_price || 0) *
-                                                                                                            Number(product?.qnt || 0)
-                                                                                                        ).toFixed(2)}
-                                                                                                    </s>{' '}
-                                                                                                    <b>${Number(product?.total_price || 0).toFixed(2)}</b>
-                                                                                                </>
-                                                                                            )
-                                                                                            : (
-                                                                                                //     !showStrikePrice
-                                                                                                //         ? (
-                                                                                                //             <>
-                                                                                                //                 <s>{Number(showStrikePrice).toFixed(2)}</s>{' '}
-                                                                                                //                 <b>${Number(product?.total_price || 0).toFixed(2)}</b>
-                                                                                                //             </>
-                                                                                                //         )
-                                                                                                //         : (
-                                                                                                //             <b>${Number(product?.total_price || 0).toFixed(2)}</b>
-                                                                                                //         )
-                                                                                                <>
-                                                                                                    {showStrikePrice ? (
-                                                                                                        <>
-                                                                                                            <s>${Number(product.default_unit_price).toFixed(2)}</s>{' '}
-                                                                                                            <b>${Number(product.total_price).toFixed(2)}</b>
-                                                                                                        </>
-                                                                                                    ) : (
-                                                                                                        <b>${Number(product.total_price).toFixed(2)}</b>
-                                                                                                    )}
-                                                                                                </>
-                                                                                            )
-                                                                                    }
-
-                                                                                </Typography>
-                                                                            </>
-                                                                        )}
-                                                                </Box>
-                                                            </Box>
-                                                            <Box className="action" sx={{ width: "20%", display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
-                                                                <IconButton onClick={() => handleClickOpenEditItem(product)} sx={{ background: '#FF8510', color: '#fff' }}>
-                                                                    <Icon icon="mdi:square-edit-outline"></Icon>
-                                                                </IconButton>
-                                                                {submissionType === 'LapiLock_ImplantAddOnOnly' || submissionType === 'LapiLock_No' || submissionType === 'Lapilock-CodeOnly-ED' || submissionType === 'LapiLock_Yes' ? (
-                                                                    <IconButton sx={{ background: '#E42728', color: '#fff' }} onClick={() => {
-                                                                        const allProductNumbers = updatedCartProducts.map(p => p.product_number);
-                                                                        handleRemoveLapiLockCartItem(allProductNumbers);
-                                                                    }}>
-                                                                        <Icon icon="mdi:delete-outline"></Icon>
-                                                                    </IconButton>
-                                                                ) :
-                                                                    <IconButton sx={{ background: '#E42728', color: '#fff' }} onClick={() => handleRemoveCartItem(product?.product_number, product?.partId, 'one')}>
-                                                                        <Icon icon="mdi:delete-outline"></Icon>
-                                                                    </IconButton>
-                                                                }
                                                             </Box>
                                                         </Box>
                                                     </Box>
+                                                )
+                                            } else if (
+                                                product.product_type === 'capcode' &&
+                                                product.item_type === 'Implant'
+                                            ) {
+                                                const subText =
+                                                    submissionType === 'capcode' && 'Only description/QTY will appear on invoice to facility'
 
+                                                return (
+                                                    <Box key={product.product_number} className="product-item-block product-disable" sx={{ width: '100%', overflow: 'auto', mb: 5, borderRadius: 2 }}>
+                                                        <Box className="product-Item" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4, p: 4 }}>
+                                                            <Box className="product-image-icon eye-off" sx={{ width: "15%", display: 'flex', justifyContent: 'flex-end' }}>
+                                                                <IconButton sx={{ marginRight: 1 }}>
+                                                                    <Icon className='eye-off' icon="mdi:eye-off-outline" fontSize={25} />
+                                                                </IconButton>
+                                                            </Box>
+                                                            <Box className="product-image-block" sx={{ width: "22%", display: 'flex', justifyContent: 'center' }}>
+                                                                <Box className="product-image" sx={{ width: "70px", height: "70px", borderRadius: 1, overflow: 'hidden' }}>
+                                                                    <img
+                                                                        src={
+                                                                            product?.image
+                                                                                ? product.image.startsWith('data:;base64')
+                                                                                    ? product.image
+                                                                                    : `data:image/jpeg;base64,${product.image}`
+                                                                                : '/images/products/image-placeholder-icon.png'
+                                                                        }
+                                                                        alt="Product"
+                                                                        width="100%"
+                                                                    />
 
-
-
-                                                    {relatedSubProducts.map(sub => {
-                                                        const isSimpleRender =
-                                                            submissionType === 'LapiLock_No' || submissionType === 'Lapilock-CodeOnly-ED';
-
-                                                        if (isSimpleRender) {
-                                                            const subText =
-                                                                submissionType === 'Lapilock-CodeOnly-ED'
-                                                                    ? 'Only description/QTY will appear on invoice to facility'
-                                                                    : 'Will not appear on invoice to facility';
-
-                                                            return (
-                                                                <Box key={sub.product_number} className="product-item-block product-disable" sx={{ width: '100%', overflow: 'auto', mb: 5, borderRadius: 2 }}>
-                                                                    <Box className="product-Item" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', gap: 4, p: 4 }}>
-                                                                        <Box className="product-image-icon eye-off" sx={{ width: "15%", display: 'flex', justifyContent: 'flex-end' }}>
+                                                                </Box>
+                                                            </Box>
+                                                            <Box className="product-content" sx={{ width: "35%", wordBreak: 'break-all' }}>
+                                                                <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>{product?.product_name}</Typography>
+                                                                <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>{product?.product_number}</Typography>
+                                                                <Typography variant='div' component="p" sx={{ opacity: 0.5 }}>{subText}</Typography>
+                                                            </Box>
+                                                        </Box>
+                                                    </Box>
+                                                );
+                                            } else if (product.product_type === 'Normal') {
+                                                return (
+                                                    <Box key={index} className='product-info' sx={{ width: '100%', overflow: 'auto', p: 4 }}>
+                                                        <Box className='product-item-block' sx={{ width: '100%', overflow: 'auto', mb: 5, borderRadius: 2 }}>
+                                                            <Box className="product-Item" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4, p: 4, width: '100%' }}>
+                                                                <Box className={`product-icon-block ${submissionType !== 'Normal' ? 'eye-off' : ''}`} sx={{ width: "15%", display: 'flex' }}>
+                                                                    {
+                                                                        submissionType === 'LapiLock_ImplantAddOnOnly' ? (
                                                                             <IconButton sx={{ marginRight: 1 }}>
-                                                                                <Icon className='eye-off' icon="mdi:eye-off-outline" fontSize={25} />
+                                                                                <Icon icon="mdi:eye-off-outline eye-off" fontSize={25} />
                                                                             </IconButton>
-                                                                        </Box>
-                                                                        <Box className="product-image-block" sx={{ width: "30%", display: 'flex', justifyContent: 'center' }}>
-                                                                            <Box className="product-image" sx={{ width: "70px", height: "70px", borderRadius: 1, overflow: 'hidden' }}>
-                                                                                <img
-                                                                                    src={sub?.image ? `data:image/jpeg;base64,${sub.image}` : '/images/products/image-placeholder-icon.png'}
-                                                                                    alt="Product"
-                                                                                    width="100%"
-                                                                                />
+                                                                        ) : submissionType === 'Normal' ? (
+                                                                            <IconButton sx={{ marginRight: 1 }}>
+                                                                                <Icon icon="mdi:cash" fontSize={25} />
+                                                                            </IconButton>
+                                                                        ) : (
+                                                                            <Box
+                                                                                className="product-image-icon"
+                                                                                sx={{
+                                                                                    display: 'flex',
+                                                                                    alignItems: 'center',
+                                                                                    justifyContent: 'flex-end',
+                                                                                    flexDirection: 'row',
+                                                                                    gap: 4,
+                                                                                }}
+                                                                            >
+                                                                                <IconButton sx={{ marginRight: 1 }}>
+                                                                                    <Icon icon="mdi:eye-outline" fontSize={35} />
+                                                                                </IconButton>
                                                                             </Box>
-                                                                        </Box>
-                                                                        <Box className="product-content" sx={{ width: "35%", wordBreak: 'break-all' }}>
-                                                                            <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>{sub?.product_name}</Typography>
-                                                                            <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>{sub?.product_number}</Typography>
-                                                                            <Typography variant='div' component="p" sx={{ opacity: 0.5 }}>{subText}</Typography>
-                                                                        </Box>
+                                                                        )
+                                                                    }
+                                                                </Box>
+                                                                <Box className="product-image-block" sx={{ width: "22%", display: 'flex', justifyContent: 'center' }}>
+                                                                    <Box className="product-image" sx={{ width: "100px", height: "100px", borderRadius: 1, overflow: 'hidden' }}>
+                                                                        <img src={
+                                                                            product?.image
+                                                                                ? `data:image/jpeg;base64,${product?.image}`
+                                                                                : '/images/products/image-placeholder-icon.png'
+                                                                        } alt="Product" width="100%" />
                                                                     </Box>
                                                                 </Box>
-                                                            );
-                                                        } else {
-                                                            const quantity = Number(sub?.qnt || 0);
-                                                            const totalPrice = Number(sub?.total_price || 0);
-                                                            const defaultUnitPrice = Number(sub?.default_unit_price || 0);
-                                                            const totalDefaultPrice = defaultUnitPrice * quantity;
-                                                            const showStrike =
-                                                                isSelectedFacilityPriceLocked === 1 &&
-                                                                Math.round(totalPrice * 100) / 100 !== Math.round(totalDefaultPrice * 100) / 100;
-                                                            return (
-                                                                <Box key={sub.product_number} className="product-item-block" sx={{ width: '100%', overflow: 'auto', mb: 5, borderRadius: 2 }}>
-                                                                    <Box className="product-Item" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', gap: 4, p: 4 }}>
-                                                                        <Box className="product-image-icon" sx={{ width: "20%", display: 'flex', justifyContent: 'flex-end' }}>
-                                                                            <IconButton sx={{ marginRight: 1 }}>
-                                                                                <Icon icon="mdi:eye-outline" fontSize={25} />
-                                                                            </IconButton>
-                                                                        </Box>
-                                                                        <Box className="product-image-block" sx={{ width: "30%", display: 'flex', justifyContent: 'center' }}>
-                                                                            <Box className="product-image" sx={{ width: "100px", height: "100px" }}>
-                                                                                <img
-                                                                                    src={sub?.image ? `data:image/jpeg;base64,${sub.image}` : '/images/products/image-placeholder-icon.png'}
-                                                                                    alt="Product"
-                                                                                    width="100%"
-                                                                                />
+
+                                                                <Box className="product-content" sx={{ width: "35%", wordBreak: 'break-all' }}>
+                                                                    <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>{product?.product_name}  </Typography>
+                                                                    <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>{product?.product_number}</Typography>
+                                                                    <Box className="priceQuantity" sx={{ display: 'flex', alignItems: 'center', gap: 5, mt: 3, opacity: 0.5 }}>
+                                                                        {submissionType === 'LapiLock_ImplantAddOnOnly' ? (<Typography variant='div' component="p" sx={{ opacity: 0.5 }}>Will not appear on invoice to facility</Typography>) :
+                                                                            (
+                                                                                <>
+                                                                                    <Typography variant='div'>QTY : <b>{product?.qnt}</b></Typography>
+                                                                                    <Typography variant='div'>
+
+                                                                                        Price: {
+                                                                                            isSelectedFacilityPriceLocked == 1 &&
+                                                                                                product?.default_unit_price !== undefined &&
+                                                                                                Number(product?.default_unit_price || 0) * Number(product?.qnt || 0) !== Number(product?.total_price || 0)
+                                                                                                ? (
+                                                                                                    <>
+                                                                                                        <s>
+                                                                                                            ${(
+                                                                                                                Number(product?.default_unit_price || 0) *
+                                                                                                                Number(product?.qnt || 0)
+                                                                                                            ).toFixed(2)}
+                                                                                                        </s>{' '}
+                                                                                                        <b>${Number(product?.total_price || 0).toFixed(2)}</b>
+                                                                                                    </>
+                                                                                                )
+                                                                                                : (
+
+                                                                                                    <>
+                                                                                                        {showStrikePrice ? (
+                                                                                                            <>
+                                                                                                                <s>${Number(product.default_unit_price).toFixed(2)}</s>{' '}
+                                                                                                                <b>${Number(product.total_price).toFixed(2)}</b>
+                                                                                                            </>
+                                                                                                        ) : (
+                                                                                                            <b>${Number(product.total_price).toFixed(2)}</b>
+                                                                                                        )}
+                                                                                                    </>
+                                                                                                )
+                                                                                        }
+
+                                                                                    </Typography>
+                                                                                </>
+                                                                            )}
+                                                                    </Box>
+                                                                </Box>
+                                                                <Box className="action" sx={{ width: "20%", display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
+                                                                    <IconButton onClick={() => handleClickOpenEditItem(product)} sx={{ background: '#FF8510', color: '#fff' }}>
+                                                                        <Icon icon="mdi:square-edit-outline"></Icon>
+                                                                    </IconButton>
+
+                                                                    {submissionType === 'LapiLock_ImplantAddOnOnly' || submissionType === 'LapiLock_No' || submissionType === 'Lapilock-CodeOnly-ED' || submissionType === 'LapiLock_Yes' ? (
+                                                                        <IconButton sx={{ background: '#E42728', color: '#fff' }} onClick={() => {
+                                                                            const allProductNumbers = updatedCartProducts.map(p => p.product_number);
+                                                                            handleRemoveLapiLockCartItem(allProductNumbers);
+                                                                        }}>
+                                                                            <Icon icon="mdi:delete-outline"></Icon>
+                                                                        </IconButton>
+                                                                    ) :
+                                                                        <IconButton sx={{ background: '#E42728', color: '#fff' }} onClick={() => handleRemoveCartItem(product?.product_number, product?.partId, 'one')}>
+                                                                            <Icon icon="mdi:delete-outline"></Icon>
+                                                                        </IconButton>
+                                                                    }
+                                                                </Box>
+                                                            </Box>
+                                                        </Box>
+
+
+
+
+                                                        {relatedSubProducts.map(sub => {
+                                                            const isSimpleRender =
+                                                                (submissionType === 'LapiLock_No' || submissionType === 'Lapilock-CodeOnly-ED') &&
+                                                                sub.product_type === 'LapiLock';
+                                                            console.log((submissionType === 'LapiLock_Yes' || submissionType === 'LapiLock_ImplantAddOnOnly') &&
+                                                                sub.product_type === 'LapiLock')
+                                                            if (isSimpleRender) {
+                                                                const subText =
+                                                                    submissionType === 'Lapilock-CodeOnly-ED'
+                                                                        ? 'Only description/QTY will appear on invoice to facility'
+                                                                        : 'Will not appear on invoice to facility';
+
+                                                                return (
+                                                                    <Box key={sub.product_number} className="product-item-block product-disable" sx={{ width: '100%', overflow: 'auto', mb: 5, borderRadius: 2 }}>
+                                                                        <Box className="product-Item" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4, p: 4 }}>
+                                                                            <Box className="product-image-icon eye-off" sx={{ width: "15%", display: 'flex', justifyContent: 'flex-end' }}>
+                                                                                <IconButton sx={{ marginRight: 1 }}>
+                                                                                    <Icon className='eye-off' icon="mdi:eye-off-outline" fontSize={25} />
+                                                                                </IconButton>
+                                                                            </Box>
+                                                                            <Box className="product-image-block" sx={{ width: "22%", display: 'flex', justifyContent: 'center' }}>
+                                                                                <Box className="product-image" sx={{ width: "70px", height: "70px", borderRadius: 1, overflow: 'hidden' }}>
+                                                                                    <img
+                                                                                        src={
+                                                                                            sub?.image
+                                                                                                ? sub.image.startsWith('data:;base64')
+                                                                                                    ? sub.image
+                                                                                                    : `data:image/jpeg;base64,${sub.image}`
+                                                                                                : '/images/products/image-placeholder-icon.png'
+                                                                                        }
+                                                                                        alt="Product"
+                                                                                        width="100%"
+                                                                                    />
+
+                                                                                </Box>
+                                                                            </Box>
+                                                                            <Box className="product-content" sx={{ width: "35%", wordBreak: 'break-all' }}>
+                                                                                <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>{sub?.product_name}</Typography>
+                                                                                <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>{sub?.product_number}</Typography>
+                                                                                <Typography variant='div' component="p" sx={{ opacity: 0.5 }}>{subText}</Typography>
                                                                             </Box>
                                                                         </Box>
-                                                                        <Box className="product-content" sx={{ width: "30%", wordBreak: 'break-all' }}>
-                                                                            <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>{sub?.product_name}</Typography>
-                                                                            <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>{sub?.product_number}</Typography>
+                                                                    </Box>
+                                                                );
+                                                            } else if (
+                                                                (submissionType === 'LapiLock_Yes' || submissionType === 'LapiLock_ImplantAddOnOnly') &&
+                                                                sub.product_type === 'LapiLock') {
+                                                                const quantity = Number(sub?.qnt || 0);
+                                                                const totalPrice = Number(sub?.total_price || 0);
+                                                                const defaultUnitPrice = Number(sub?.default_unit_price || 0);
+                                                                const totalDefaultPrice = defaultUnitPrice * quantity;
+                                                                const showStrike =
+                                                                    isSelectedFacilityPriceLocked === 1 &&
+                                                                    Math.round(totalPrice * 100) / 100 !== Math.round(totalDefaultPrice * 100) / 100;
 
-                                                                            <Box className="priceQuantity" sx={{ display: 'flex', alignItems: 'center', gap: 5, mt: 3, opacity: 0.5 }}>
-                                                                                <Typography variant='div'>QTY: <b>{quantity}</b></Typography>
-                                                                                <Typography variant='div'>
-                                                                                    Price: {
-                                                                                        showStrike ? (
-                                                                                            <>
-                                                                                                <s>${totalDefaultPrice.toFixed(2)}</s>{' '}
+                                                                return (
+                                                                    <Box key={sub.product_number} className="product-item-block" sx={{ width: '100%', overflow: 'auto', mb: 5, borderRadius: 2 }}>
+                                                                        <Box className="product-Item" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', gap: 4, p: 4 }}>
+                                                                            <Box className="product-image-icon" sx={{ width: "20%", display: 'flex', justifyContent: 'flex-end' }}>
+                                                                                <IconButton sx={{ marginRight: 1 }}>
+                                                                                    <Icon icon="mdi:eye-outline" fontSize={25} />
+                                                                                </IconButton>
+                                                                            </Box>
+                                                                            <Box className="product-image-block" sx={{ width: "30%", display: 'flex', justifyContent: 'center' }}>
+                                                                                <Box className="product-image" sx={{ width: "100px", height: "100px" }}>
+                                                                                    <img
+                                                                                        src={sub?.image ? `data:image/jpeg;base64,${sub.image}` : '/images/products/image-placeholder-icon.png'}
+                                                                                        alt="Product"
+                                                                                        width="100%"
+                                                                                    />
+                                                                                </Box>
+                                                                            </Box>
+                                                                            <Box className="product-content" sx={{ width: "30%", wordBreak: 'break-all' }}>
+                                                                                <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>{sub?.product_name}</Typography>
+                                                                                <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>{sub?.product_number}</Typography>
+
+                                                                                <Box className="priceQuantity" sx={{ display: 'flex', alignItems: 'center', gap: 5, mt: 3, opacity: 0.5 }}>
+                                                                                    <Typography variant='div'>QTY: <b>{quantity}</b></Typography>
+                                                                                    <Typography variant='div'>
+                                                                                        Price: {
+                                                                                            showStrike ? (
+                                                                                                <>
+                                                                                                    <s>${totalDefaultPrice.toFixed(2)}</s>{' '}
+                                                                                                    <b>${totalPrice.toFixed(2)}</b>
+                                                                                                </>
+                                                                                            ) : (
                                                                                                 <b>${totalPrice.toFixed(2)}</b>
-                                                                                            </>
-                                                                                        ) : (
-                                                                                            <b>${totalPrice.toFixed(2)}</b>
-                                                                                        )
-                                                                                    }
-                                                                                </Typography>
+                                                                                            )
+                                                                                        }
+                                                                                    </Typography>
+                                                                                </Box>
+                                                                            </Box>
+                                                                            <Box className="action" sx={{ width: "20%", display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
+
+
+
                                                                             </Box>
                                                                         </Box>
-                                                                        <Box className="action" sx={{ width: "20%", display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
-
-
-
-                                                                        </Box>
                                                                     </Box>
-                                                                </Box>
-                                                            );
-                                                        }
-                                                    })}
-                                                </Box>
+                                                                );
+                                                            } else {
+                                                                return null
+                                                            }
+                                                        })}
+                                                    </Box>
 
-                                            );
+                                                );
+                                            } else {
+                                                return null
+                                            }
                                         }) : (
                                         // <Box className="product-info" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 4, p: 4, width: '100%' }}>
                                         //     <Typography variant="body1" sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: '16px' }}>
@@ -1431,13 +1581,142 @@ const createSalesOrder = () => {
             <AddItemModal open={openAddItem} handleOpen={handleClickOpenAddItem} handleClose={handleClickCloseAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} allograftProducts={allograftProducts} isPriceLocked={isPriceLocked} myRole={myRole} />
 
 
-            <EditItemModal open={openEditItem} handleOpen={handleClickOpenEditItem} handleClose={handleClickCloseEditItem} productDetails={productDetails} />
-
+            <EditItemModal open={openEditItem} handleOpen={handleClickOpenEditItem} handleClose={handleClickCloseEditItem} productDetails={productDetails} onItemAdded={handleItemAdded} allograftProducts={allograftProducts} isPriceLocked={isPriceLocked} myRole={myRole} />
 
             <AddLapiLockItemModal open={openAddLapiLockItem} handleClose={handleClickCloseAddLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} />
 
 
             <EditLapiLockItemModal open={openEditLapiLockItem} handleClose={handleClickCloseEditLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} submission={submissionType} cartProducts={cartProducts} />
+
+
+            <AddCapCodesModal open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} />
+            <EditCapCodesModal open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={cartProducts} />
+
+            {/* <Dialog
+                className="lg-modal-popup"
+                open={openStepAdd}
+                onClose={handleClickCloseStepAdd}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#1f9d57", }}>
+                    <Typography variant='h6' component='span' color="white">
+                        Step 1/3
+                    </Typography>
+                    <CustomCloseButton className="cus-secondary-greenclose" aria-label='close' onClick={handleClickCloseStepAdd}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+
+                <DialogContent className='p-30' sx={{ width: '95%', my: '20px', mx: 'auto' }}>
+                    <Grid container spacing={7} className="productInfoSec" sx={{ flexWrap: 'wrap' }}>
+                        <Grid item className='productInfo'>
+                            <Typography variant='h4' sx={{ color: '#fdb615', mb: 2 }}>FuzeFix Mini x1</Typography>
+                            <Typography variant='h6' sx={{ opacity: 0.4, mb: 2 }}>CP-FX-1001</Typography>
+                            <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: '#fdb615', mb: 2 }}>$0.00</Typography>
+
+                            <Box className="product-list" sx={{ mb: 5, mt: 5 }}>
+                                <label>Search & <span>Add Screws </span></label>
+                                <CustomTextField
+                                    id="select-product"
+                                    fullWidth
+                                />
+                            </Box>
+                        </Grid>
+                        <Grid item className='productInfo'>
+                            <Typography
+                                variant="body2"
+                                sx={{
+                                    fontSize: '22px',
+                                    mb: 2,
+                                    mt: 3,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between'
+                                }}
+                            >
+                                Unit Price
+                                {isPriceLocked === 1 &&
+                                    !(myRole === 'Admin' || myRole === 'Price Specialist') && (
+                                        <Typography
+                                            variant="body2"
+                                            sx={{ cursor: 'pointer', display: 'flex', gap: 3 }}
+                                            onClick={handleRequestPriceOverride}
+                                        >
+                                            <Icon icon="mdi:cash" fontSize={20} /> Request Pricing Override
+                                        </Typography>
+                                    )}
+
+                            </Typography>
+
+                            <Box className="unitPrice" sx={{ mb: 5 }}>
+                                <CustomTextField
+                                    id="unit-price"
+                                    fullWidth
+
+                                    InputProps={{
+                                        startAdornment: (
+                                            <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
+                                                <Icon icon="mdi:currency-usd" fontSize={20} color="#673ab7" />
+                                            </InputAdornment>
+                                        ),
+                                        inputMode: 'decimal',
+                                        readOnly: (() => {
+                                            if (isPriceLocked === 1) {
+                                                if (myRole === 'Admin' || myRole === 'Price Specialist') return false;
+                                                return !isOverrideRequested;
+                                            } else {
+                                                return false;
+                                            }
+                                        })(),
+                                        step: '0.01',
+                                        min: '0',
+                                    }}
+                                />
+                            </Box>
+                            <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
+                                Selected Items
+                            </Typography>
+                            <Box className="step-product-list">
+                                <Card className="step-product-item" sx={{ display: 'flex', alignItems: 'center', gap: 7, mb: 4, width: '100% !important', border: '1px solid #BABFC7 ', py: 4, px: 4 }}>
+                                    <Box className="product-image" sx={{ width: '80%', maxWidth: '100px', display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around' }}>
+                                        <img src='/images/products/image-placeholder-icon.png' alt="Product" width="100%" />
+                                    </Box>
+                                    <Box className='productInfo'>
+                                        <Typography variant='h6' sx={{ mb: 2 }}>FuzeFix Mini x1</Typography>
+                                        <Typography variant='h6' sx={{ mb: 2 }}>CP-FX-1001</Typography>
+                                        <Typography variant="body2" sx={{ mb: 2, mt: 3 }}>
+                                            Quantity
+                                        </Typography>
+                                        <Box className="incremen-decrement-block" sx={{ display: 'flex', alignItems: 'center', mt: 1 }}>
+                                            <IconButton
+                                                className="increment-sign"
+                                                size="small"
+                                            >
+                                                <Icon icon="mdi:minus-thick" />
+                                            </IconButton>
+                                            <Typography className="inc-dec-valu" variant="body1" sx={{ mx: 1 }}>
+                                                1
+                                            </Typography>
+                                            <IconButton
+                                                className="decrement-sign"
+                                                size="small"
+                                            >
+                                                <Icon icon="mdi:plus-thick" />
+                                            </IconButton>
+                                        </Box>
+                                    </Box>
+                                </Card>
+                            </Box>
+
+                        </Grid>
+                    </Grid>
+                </DialogContent>
+                <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5, display: 'flex', justifyContent: 'space-between' }}  >
+                    <Button variant='contained' color='warning' type='submit' >Next</Button>
+                    <Button variant='contained' color='warning' type='submit' >Previous</Button>
+                </DialogActions >
+            </Dialog > */}
+
         </div >
     )
 }

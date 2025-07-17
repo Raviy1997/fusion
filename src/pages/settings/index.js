@@ -39,6 +39,7 @@ import FeatureProducts from './components/FeatureProducts'
 import LMRFeedback from './components/LMRFeedback'
 import { useAuth } from 'src/hooks/authentication/useAuth'
 import CapCodes from './components/CapCodes'
+import Distributors from './components/Distributors'
 
 
 
@@ -82,13 +83,13 @@ const SettingPage = () => {
 
   const menuData = userData?.user?.roleMenu || [];
   const customSettingsAccesss = JSON.parse(userData?.user?.general_menu_accessibility) || null;
-
   const [settingsValue, setSettingsValue] = useState('');
 
 
   const menuItems = [
     { id: 'announcement', label: 'Announcement', icon: 'mdi:volume-high' },
     { id: 'capCodes', label: 'CAP Codes', icon: 'mdi:school' },
+    { id: 'distributors', label: 'Distributors', icon: 'mdi:school' },
     { id: 'featuredProducts', label: 'Featured Products', icon: 'mdi:view-grid-outline' },
     { id: 'forms', label: 'Forms', icon: 'mdi:cloud-arrow-up-outline' },
     { id: 'fusionAddress', label: 'Fusion Address', icon: 'mdi:navigation-outline' },
@@ -127,6 +128,7 @@ const SettingPage = () => {
   const tabContentMap = {
     announcement: (<Announcement />),
     capCodes: (<CapCodes />),
+    distributors: (<Distributors />),
     featuredProducts: (<FeatureProducts />),
     fusionAddress: (<FusionAddress />),
     lmrFeedback: (<LMRFeedback />),

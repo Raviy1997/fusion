@@ -31,6 +31,8 @@ const defaultProvider = {
     addToCartLapiLockProduct: () => Promise.resolve(),
     removeLapiLockCartItem: () => Promise.resolve(),
     syncProductTree: () => Promise.resolve(),
+    fetchCapCodeProductInformation: () => Promise.resolve(),
+    fetchCapCodeImplantInfo: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -141,7 +143,7 @@ const FeaturedProductsProvider = ({ children }) => {
         try {
             const urlEncodedData = new URLSearchParams();
             urlEncodedData.append('product_number', partNumber);
-            urlEncodedData.append('customer_name', selectedCustomer);
+            urlEncodedData.append('customer_name', selectedCustomer || null);
 
             const response = await apiRequest({
                 url: settingsConfig.getProductInfo,
@@ -508,6 +510,72 @@ const FeaturedProductsProvider = ({ children }) => {
         }
     }
 
+    const fetchCapCodeProductInformation = async (partNumber, selectedCustomer) => {
+        setLoading(true)
+
+        try {
+            const queryParams = new URLSearchParams({
+                sku: partNumber,
+                customer_name: selectedCustomer || null
+            });
+
+            const response = await apiRequest({
+                url: `${settingsConfig.getCapCodeProductInfo}?${queryParams.toString()}`,
+                method: 'GET',
+                token
+            });
+
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                setProductInfo(response);
+                setLoading(false);
+                return response;
+            } else {
+                toast.error(response.message || 'Failed to fetch product information');
+            }
+        } catch (error) {
+            console.error('Error fetching products by part numbers:', error);
+            setLoading(false);
+            toast.error(error.response?.data?.message || 'Something went wrong');
+            throw error;
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const fetchCapCodeImplantInfo = async (partNumber) => {
+        setLoading(true);
+
+        try {
+            const queryParams = new URLSearchParams({
+                product_number: partNumber
+            });
+
+            const response = await apiRequest({
+                url: `${settingsConfig.getCapCodeImplantInfo}?${queryParams.toString()}`,
+                method: 'GET',
+                token
+            });
+
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                setProductInfo(response);
+                setLoading(false);
+                return response;
+            } else {
+                toast.error(response.message || 'Failed to fetch implant information');
+            }
+
+        } catch (error) {
+            console.error('Error fetching implant info:', error);
+            setLoading(false);
+            toast.error(error.response?.data?.message || 'Something went wrong');
+            throw error;
+        } finally {
+            setLoading(false);
+        }
+    };
+
+
+
     const values = {
         featuredProducts,
         products,
@@ -526,6 +594,8 @@ const FeaturedProductsProvider = ({ children }) => {
         addToCartLapiLockProduct,
         removeLapiLockCartItem,
         syncProductTree,
+        fetchCapCodeProductInformation,
+        fetchCapCodeImplantInfo,
         setLoading
     }
 

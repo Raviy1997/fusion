@@ -19,7 +19,7 @@ const Footer = props => {
       component='footer'
       className='layout-footer'
       sx={{
-        zIndex: 10,
+        zIndex: 1,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',

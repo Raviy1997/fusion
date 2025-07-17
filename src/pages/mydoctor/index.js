@@ -1283,7 +1283,6 @@ const myDoctor = () => {
       <Box>
         <Typography sx={{ fontSize: 16, fontWeight: 600, cursor: 'pointer', lineHeight: 1 }} >{doctor.full_name}</Typography>
         <Typography sx={{ fontSize: 14, lineHeight: 1 }}>{doctor.primary_soc_name}</Typography>
-        <Icon icon="mdi:eye-outline" onClick={() => doctorDashboard(doctor?.encrypted_npi, doctor?.npi)} />
         {isTrend ? (
           <Typography sx={{ fontSize: 14, fontWeight: '700', lineHeight: 1, color: doctor.trend_type === 'up' ? '#28C76F' : '#EA5455' }}>
             ${doctor.change} ({doctor.percent}%)
@@ -1293,6 +1292,11 @@ const myDoctor = () => {
             ${doctor.opportunity_value} / year
           </Typography>
         )}
+      </Box>
+      <Box sx={{ marginLeft: 'auto' }}>
+        <IconButton >
+          <Icon icon="mdi:eye-outline" color={'#000'} fontSize={20} onClick={() => doctorDashboard(doctor?.encrypted_npi, doctor?.npi)} />
+        </IconButton>
       </Box>
     </Box>
   )

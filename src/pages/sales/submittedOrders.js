@@ -195,7 +195,7 @@ const submittedOrders = () => {
                         </Box>
                         {isPending && (
                             <Box component="span" title="Override Request">
-                                <i className="fa-solid fa-hand-holding-dollar" style={{ fontSize: '1.2rem' }}></i>
+                                <img src="/images/pages/hand-holding-dollar-solid.svg" width={18} height={18} />
                             </Box>
                         )}
                     </Box>
@@ -1358,6 +1358,11 @@ const submittedOrders = () => {
                                 </>
                             ) : selectedRow?.submission_type === 'Lapilock-CodeOnly-ED' ? (
                                 <MenuItem onClick={() => handleClickLapilockPdf('Lapilock-CodeOnly-ED')}>
+                                    <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                    <ListItemText primary='PDF' />
+                                </MenuItem>
+                            ) : selectedRow?.submission_type === 'capcode' ? (
+                                <MenuItem onClick={() => handleClickLapilockPdf('capcode')}>
                                     <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
                                     <ListItemText primary='PDF' />
                                 </MenuItem>

@@ -78,13 +78,12 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
     const [editingItemId, setEditingItemId] = useState(null);
     const [cartTotalWithBestPrice, setCartTotalWithBestPrice] = useState("0.00");
     const [submissionType, setSubmissionType] = useState("LapiLock_No")
-
     const wrapperRef = useRef(null);
     const skipEffectRef = useRef(false);
     const skipNextCalculationRef = useRef(false);
 
     const { product } = productDetails || {};
-
+    console.log(product, "productDetails")
 
     // const llProductDetails = productsArray?.llProductInfo?.products_details || null;
 
@@ -218,7 +217,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
     const handleCloseLlCodeOnlyWithReset = () => {
         setOpenLlOnly(false);
         skipEffectRef.current = true;
-        // setCartTotalWithBestPrice(Number(product?.best_price || 0).toFixed(2));
+        setCartTotalWithBestPrice(Number(product?.best_price || 0).toFixed(2));
         if (hiddenModal === 'LlWithExpanded') {
             setOpenLlWithExpanded(true);
             setHiddenModal(null);
@@ -237,7 +236,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
     const handleCloseLlWithExpandedWithReset = () => {
         setOpenLlWithExpanded(false);
         skipEffectRef.current = true;
-        // setCartTotalWithBestPrice(Number(product?.best_price || 0).toFixed(2));
+        setCartTotalWithBestPrice(Number(product?.best_price || 0).toFixed(2));
         if (hiddenModal === 'LlCodeOnly') {
             setOpenLlOnly(true);
             setHiddenModal(null);
@@ -287,8 +286,8 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
             setPrice('0.00');
         } else if (Number(cartTotalWithBestPrice) > 0) {
             setPrice(Number(cartTotalWithBestPrice).toFixed(2));
-        } else if (product?.best_price) {
-            setPrice(Number(product.best_price).toFixed(2));
+        } else if (product?.price) {
+            setPrice(Number(product.price).toFixed(2));
         }
     }, [productDetails, cartTotalWithBestPrice, invoiceFormat]);
 
@@ -761,7 +760,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
 
             if (value === true) {
                 Object.keys(currentValues).forEach(key => {
-                    if (key !== 'none') setValue(key, false);
+                    if (key !== 'none' && key !== 'invoiceFormat') setValue(key, false);
                 });
 
                 cartItems.forEach(item => {
@@ -927,12 +926,9 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                 ${
                                     invoiceFormat === 'ImplantAddOn-Only'
                                         ? '0.00'
-                                        : (Number(cartTotalWithBestPrice) > 0 &&
-                                            // ? Number(cartTotalWithBestPrice).toFixed(2)
-                                            Number(product?.best_price || 0).toFixed(2))
+                                        : (Number(cartTotalWithBestPrice) ? Number(cartTotalWithBestPrice).toFixed(2) : Number(product?.price || 0).toFixed(2))
                                 }
                             </Typography>
-
 
                             <Box className="product-image" sx={{ width: '100%', display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around', gap: 4, pt: 5, pb: 5 }}>
                                 <img src={
@@ -1429,12 +1425,15 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                         ),
                                         inputMode: 'decimal',
                                         readOnly: (() => {
+                                            if ((invoiceFormat === 'No' || invoiceFormat === 'Lapilock-CodeOnly-ED') && myRole === 'Admin') {
+                                                return true;
+                                            }
+
                                             if (isPriceLocked === 1) {
                                                 if (myRole === 'Admin' || myRole === 'Price Specialist') return false;
                                                 return !isOverrideRequested;
-                                            } else {
-                                                return false;
                                             }
+                                            return false;
                                         })(),
                                         step: '0.01',
                                         min: '0',

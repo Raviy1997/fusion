@@ -93,8 +93,15 @@ const SalesOrdersProvider = ({ children }) => {
                 token
             })
 
-            setBillFacilities(response?.data || [])
-            return response
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setBillFacilities(response?.data || [])
+                // toast.success(response?.message)
+                return response
+            } else {
+                toast.error(response?.message || 'Failed to fetch bill facilities')
+            }
+            // setBillFacilities(response?.data || [])
+            // return response
         } catch (error) {
             console.error('Error fetching bill facilities:', error)
             toast.error(error?.response?.data?.message || 'Failed to fetch bill facilities')
@@ -332,6 +339,7 @@ const SalesOrdersProvider = ({ children }) => {
             formData.append('lmr-comments', formDataValues.lmr_comments || '')
             formData.append('btn-type', formDataValues.btn_type || 'Save-Progress')
 
+            console.log(formData.toString(), " formData.toString()")
             const response = await apiRequest({
                 url: settingsConfig.saveOrderInBillFacilityConfirm,
                 method: 'POST',

@@ -55,8 +55,8 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
 
 
     useEffect(() => {
-        if (productDetails?.product?.best_price) {
-            setPrice(Number(productDetails.product.best_price).toFixed(2))
+        if (productDetails?.product?.price) {
+            setPrice(Number(productDetails.product.price).toFixed(2))
         }
     }, [productDetails])
 
@@ -79,7 +79,7 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
             lot_num: lot || '',
             note: '',
             total_price: price * quantity,
-            default_unit_price: productData?.best_price || price,
+            default_unit_price: productData?.price,
             product_image: productData?.image || '',
         };
 
@@ -182,7 +182,7 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
                         <Grid item className='productInfo'>
                             <Typography variant='h4' sx={{ color: '#fdb615', mb: 2 }}>{productDetails?.product?.description}  </Typography>
                             <Typography variant='h6' sx={{ opacity: 0.4, mb: 2 }}>{productDetails?.product?.num}</Typography>
-                            <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: '#fdb615', mb: 2 }}>${Number(productDetails?.product?.best_price).toFixed(2)}</Typography>
+                            <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: '#fdb615', mb: 2 }}>${Number(productDetails?.product?.price).toFixed(2)}</Typography>
                             <Box className="product-image" sx={{ width: '80%', display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around', gap: 4, pt: 5, pb: 5 }}>
                                 <img src={
                                     productDetails?.product?.image

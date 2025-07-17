@@ -69,6 +69,7 @@ const savedOrders = () => {
     const salesPersonData = billFacility?.salesWithoutPo?.data?.sales_persons || [];
     const filteredOrders = billFacility?.filteredSalesWithoutPo?.orders || [];
 
+    console.log(billFacility?.salesWithoutPo?.data, "billFacility?.salesWithoutPo?.data")
     // const finalOrders = filteredOrders.length > 0
     //     ? [...filteredOrders].sort((a, b) => Number(b.so_num) - Number(a.so_num))
     //     : defaultOrders;
@@ -143,6 +144,10 @@ const savedOrders = () => {
                                 {row.facility}
                                 <Icon className="edit-pencil" icon='mdi:pencil-outline' onClick={() => handleOpenEditModal(row.encrypted_so_num)}
                                 ></Icon>
+                                {row.order_status == 'override-request' &&
+                                    (<Box component="span" title="Override Request">
+                                        <img src="/images/pages/hand-holding-dollar-solid.svg" width={18} height={18} />
+                                    </Box>)}
                             </Typography>
                         </Box>
                     </Box>
@@ -734,7 +739,7 @@ const savedOrders = () => {
     const handlefetchAddPO = async () => {
         const res = await billFacility.fetchAddPo(selectedRow?.so_num)
         if (res) {
-            sessionStorage.setItem('addPoData', JSON.stringify(res))
+            sessionStorage.setItem('addPoData', JSON.stringify(res?.data))
             router.push('/sales/orders-without-po/add-po')
 
         }
@@ -1177,6 +1182,7 @@ const savedOrders = () => {
                             } */}
                             {selectedRow?.submission_type === 'LapiLock_No' ? (
                                 <>
+                                    {console.log(selectedRow?.submission_type, "selectedRow?.submission_type")}
                                     <MenuItem onClick={() => handleClickLapilockPdf('Condensed')}>
                                         <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
                                         <ListItemText primary='PDF - Condensed' />
@@ -1199,6 +1205,11 @@ const savedOrders = () => {
                                 </>
                             ) : selectedRow?.submission_type === 'Lapilock-CodeOnly-ED' ? (
                                 <MenuItem onClick={() => handleClickLapilockPdf('Lapilock-CodeOnly-ED')}>
+                                    <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                    <ListItemText primary='PDF' />
+                                </MenuItem>
+                            ) : selectedRow?.submission_type === 'capcode' ? (
+                                <MenuItem onClick={() => handleClickLapilockPdf('capcode')}>
                                     <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
                                     <ListItemText primary='PDF' />
                                 </MenuItem>

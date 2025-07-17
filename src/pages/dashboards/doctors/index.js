@@ -56,15 +56,15 @@ const index = () => {
                     <Box className="general-header-title">
                         <Typography className="content-header-title" variant='h2' sx={{ pb: 2 }}>
                             Dashboards <small>Last updated 0/04/2025 at 11:52AM</small>
-                            <Icon icon='mdi:reload' width={20} height={20} />
+                            <IconButton sx={{ mt: -1 }}> <Icon icon='mdi:reload' width={20} height={20} /></IconButton>
                         </Typography>
                     </Box>
                 </Grid>
                 <Grid item xs={12} sm={3} sx={{ display: 'flex', justifyContent: 'flex-end;' }}>
                     <Box>
-                        <Typography variant='div' sx={{ fontWeight: 700, }}> % </Typography>
+                        <Typography variant='div' sx={{ fontWeight: 700, fontSize: 16 }}> % </Typography>
                         <Switch defaultChecked />
-                        <Typography variant='div' sx={{ fontWeight: 700, }}> $ </Typography>
+                        <Typography variant='div' sx={{ fontWeight: 700, fontSize: 16 }}> $ </Typography>
                     </Box>
                 </Grid>
             </Grid>
@@ -137,7 +137,15 @@ const index = () => {
                             </Grid>
                         </Grid>
                         <Grid item xs={12} md={12} >
+                            <Box className="trends-graph" sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5, mb: 4, mt: 7 }}>
+                                <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>2024 YTD</small><span className='text-org'>$ 11,711</span></Typography>
+                                <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>2025 YTD</small>$ $11,711</Typography>
+                            </Box>
                             <Typography variant='div' sx={{ fontSize: 18 }}>Doctor Sales Trends Graph Bar</Typography>
+                            <Box className="trends-graph" sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5, mb: 4, mt: 7 }}>
+                                <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>2024 YTD</small> <span className='text-org'>$ 11,711</span> </Typography>
+                                <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>2025 YTD</small>$ 11,711</Typography>
+                            </Box>
                         </Grid>
                     </Grid>
                 </CardContent>

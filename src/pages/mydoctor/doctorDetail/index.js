@@ -414,7 +414,8 @@ const doctorDetails = () => {
                             <Grid container spacing={5} sx={{ mb: 2 }}>
                                 <Grid className="leftSide" item xs={12} sm={6} md={6} lg={6}>
                                     <Box className="userInfo" sx={{ display: 'flex', gap: 4, alignItems: 'center' }} >
-                                        <Box className="rounded-img"><img width={28} height={28} src='/images/pages/user-doctor-solid.svg' alt='Doctor' />
+                                        <Box className="rounded-img">
+                                            <Icon icon="mdi:account" color={'#000'} fontSize={50} />
                                         </Box>
                                         <Box>
                                             <Typography className="weight-600 mb_0" variant='h4' sx={{ display: 'block', lineHeight: 1 }}>{myDoctor?.full_name}</Typography>
@@ -474,9 +475,9 @@ const doctorDetails = () => {
                                 </Grid>
                             </Grid>
 
-                            <Grid container spacing={5} sx={{ display: 'flex', justifyContent: 'space-between', mb: 8 }}>
+                            <Grid container className="trends-block" spacing={5} sx={{ display: 'flex', justifyContent: 'space-between', mb: 8 }}>
                                 <Grid className="leftSide" item xs={12} sm={6} md={6} lg={6}>
-                                    <Card sx={{ px: 6, py: 6 }}>
+                                    <Card className="fo-box-shadow" sx={{ px: 6, py: 6 }}>
                                         <Typography variant='div' sx={{ mb: 2, display: 'flex', fontSize: 14, alignItems: 'center', gap: 1 }}>MoM Trends</Typography>
                                         <Typography
                                             variant="div"
@@ -502,7 +503,7 @@ const doctorDetails = () => {
                                 </Grid>
 
                                 <Grid className="rightSide" item xs={12} sm={6} md={6} lg={6}>
-                                    <Card sx={{ px: 6, py: 6 }}>
+                                    <Card className="fo-box-shadow" sx={{ px: 6, py: 6 }}>
                                         <Typography variant='div' sx={{ mb: 2, display: 'flex', fontSize: 14, alignItems: 'center', gap: 1 }}>YoY Trends</Typography>
                                         <Typography
                                             variant="div"
