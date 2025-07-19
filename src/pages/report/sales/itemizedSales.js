@@ -56,7 +56,20 @@ const salesOrderSummary = () => {
     }, [reports.loading])
 
     const facilitiesData = reports?.filteredItemizedSales?.customers || [];
-    const productNumbersData = reports?.filteredItemizedSales?.product_list || [];
+    const productNumbersData = reports?.filteredItemizedSales?.products_list || [];
+    // const stateData = reports?.filteredItemizedSales?.state_list || []
+    const stateData = (reports?.filteredItemizedSales?.state_list || []).sort((a, b) =>
+        a.name.localeCompare(b.name)
+    );
+
+    console.log(reports?.filteredItemizedSales, "reports?.filteredItemizedSales");
+
+
+    const defaultStateOption = {
+        number: "0",
+        name: "All states, select one from the list...",
+        isDefault: true,
+    }
 
     const defaultFacilityOption = {
         number: "0",
@@ -70,6 +83,7 @@ const salesOrderSummary = () => {
         isDefault: true,
     }
 
+    const updatedStateData = [defaultStateOption, ...stateData]
     const updatedFacilitiesData = [defaultFacilityOption, ...facilitiesData]
     const productItemNumbersData = [defaultProductNumber, ...productNumbersData]
 
@@ -84,6 +98,7 @@ const salesOrderSummary = () => {
     } = useForm({
         // resolver: yupResolver(schema),
         defaultValues: {
+            state: [defaultStateOption],
             facilities: [defaultFacilityOption],
             productItemNumbers: [defaultProductNumber],
         }
@@ -159,12 +174,20 @@ const salesOrderSummary = () => {
     ];
 
     const onSubmit = async (data) => {
+        let myState = []
         let myFacility = []
         let myProductItemNumbers = []
 
+        const isAllStateSelected = data.state.some(f => f.number === "0")
         const isAllFacilitiesSelected = data.facilities.some(f => f.number === "0")
         const isAllProductItemNumbersSelected = data.productItemNumbers.some(f => f.num === "All items, select one from the list")
 
+
+        if (isAllStateSelected) {
+            myState = stateData.map(f => f.name).filter(Boolean)
+        } else {
+            myState = data.state.map(f => f.name).filter(Boolean)
+        }
 
         if (isAllFacilitiesSelected) {
             myFacility = facilitiesData.map(f => f.name).filter(Boolean)
@@ -178,18 +201,15 @@ const salesOrderSummary = () => {
             myProductItemNumbers = data.productItemNumbers.map(f => f.num).filter(Boolean)
         }
 
-
-
-
-
         const daterange = `${format(new Date(startDateRange), 'MM-dd-yyyy')} to ${format(new Date(endDateRange), 'MM-dd-yyyy')}`
         const res = await reports.fetchFilteredItemizedSales({
+            myState,
             myFacility,
             myProductItemNumbers,
             daterange,
         })
 
-        if (res.messageCode === 200 && res.messageType === "success") {
+        if (res?.messageCode === 200 && res?.messageType === "success") {
             localStorage.setItem('itemizesSalesReportData', JSON.stringify(res.data));
 
             window.open('/report/sales/itemizedReport/', '_blank');
@@ -221,6 +241,76 @@ const salesOrderSummary = () => {
                     <Card sx={{ padding: 5 }}>
                         <form onSubmit={handleSubmit(onSubmit)}>
                             <Box display="flex" flexDirection="column" sx={{ mb: 3 }}>
+                                <Controller
+                                    name="state"
+                                    control={control}
+                                    render={({ field }) => {
+
+                                        const handleChange = (_, newValue = []) => {
+                                            const defaultOption = updatedStateData.find(opt => opt.isDefault);
+
+                                            if (newValue.length === 0) {
+                                                field.onChange([defaultOption]);
+                                                return;
+                                            }
+
+                                            const justSelected = newValue.at(-1);
+                                            if (justSelected?.isDefault) {
+                                                field.onChange([defaultOption]);
+                                                return;
+                                            }
+
+                                            const filtered = newValue.filter(opt => !opt?.isDefault);
+                                            field.onChange(filtered);
+                                        };
+
+                                        const value = field.value || [];
+
+                                        return (
+                                            <CustomAutocomplete
+                                                multiple
+                                                options={updatedStateData}
+                                                filterSelectedOptions={false}
+                                                sx={{ width: '100%', mb: 6 }}
+                                                getOptionLabel={(option) => option?.name || option.label || ''}
+                                                value={value}
+                                                onChange={handleChange}
+                                                isOptionEqualToValue={(option, value) => option.code === value.code}
+                                                renderInput={(params) => (
+                                                    <CustomTextField
+                                                        {...params}
+                                                        label="Select State"
+                                                        error={!!errors.state}
+                                                        helperText={errors.state?.message}
+                                                    />
+                                                )}
+                                                renderTags={(value, getTagProps) =>
+                                                    value.map((option, index) => {
+                                                        const isDefault = option?.isDefault;
+
+                                                        return (
+                                                            <Chip
+                                                                label={option.name}
+                                                                {...getTagProps({ index })}
+                                                                onDelete={isDefault ? undefined : getTagProps({ index }).onDelete}
+                                                                sx={{
+                                                                    backgroundColor: '#fdb615',
+                                                                    color: 'white',
+                                                                    fontWeight: 'bold',
+                                                                    '& .MuiChip-deleteIcon': {
+                                                                        display: isDefault ? 'none' : 'inline',
+                                                                    },
+                                                                }}
+                                                            />
+                                                        );
+                                                    })
+                                                }
+                                            />
+
+                                        );
+                                    }}
+                                />
+
                                 <Controller
                                     name="facilities"
                                     control={control}

@@ -948,7 +948,7 @@ const createSalesOrder = () => {
                                             ),
                                         }}
                                     />
-
+                                    {console.log(filteredProducts, "filteredProducts")}
                                     {filteredProducts.length > 0 && (
                                         <Box
                                             sx={{

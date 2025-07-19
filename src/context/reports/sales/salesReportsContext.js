@@ -105,7 +105,6 @@ const SalesReportProvider = ({ children }) => {
         hideLineItems = 'No'
     }) => {
         setLoading(true)
-        console.log(locationGroup, salesPerson, myFacility, physician, daterange, hideLineItems)
         try {
             const formData = new URLSearchParams()
 
@@ -256,6 +255,7 @@ const SalesReportProvider = ({ children }) => {
     }
 
     const fetchFilteredItemizedSales = async ({
+        myState = [],
         myFacility = [],
         myProductItemNumbers = [],
         daterange = '',
@@ -266,14 +266,19 @@ const SalesReportProvider = ({ children }) => {
             const formData = new URLSearchParams()
 
 
+            if (myState.length > 0) {
+                const stateStr = myState.join(';')
+                formData.append('states', stateStr)
+            }
+
             if (myFacility.length > 0) {
                 const facilityStr = myFacility.join(';')
-                formData.append('facility', facilityStr)
+                formData.append('facilities', facilityStr)
             }
 
             if (myProductItemNumbers.length > 0) {
-                const productItemNumbersStr = myProductItemNumbers.join('|')
-                formData.append('item-number', productItemNumbersStr)
+                const productItemNumbersStr = myProductItemNumbers.join(';')
+                formData.append('item_numbers', productItemNumbersStr)
             }
 
             if (daterange) {

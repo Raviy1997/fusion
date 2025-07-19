@@ -120,6 +120,10 @@ export default {
     updateCapCodes: '/settings/update-cap-code-rules/',
 
 
+    // Distributors/LocationGroups URLs
+    getLocationGroups: '/settings/location-groups/',
+
+
     // MY TEAM URLs
     getMyFacilities: '/myteam/myfacilities/',
     saveFacility: '/myteam/myfacilities/',

@@ -64,7 +64,7 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
         messageBody: '',
     });
 
-
+    console.log(responseData, "responseData")
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData((prevData) => ({
@@ -245,6 +245,7 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
 
             // Define headers
             const headers = [
+                'State',
                 'Facility',
                 'Facility PО #',
                 'Type',
@@ -268,6 +269,7 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
             if (reports.length > 0) {
                 reports.forEach(report => {
                     tableBody.push([
+                        { text: report.state || '-', style: 'tableCell' },
                         { text: report.facility || '-', style: 'tableCell' },
                         { text: report.facility_po || '-', style: 'tableCell' },
                         { text: report.type || '-', style: 'tableCell' },
@@ -292,7 +294,7 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
             const docDefinition = {
                 pageSize: 'A4',
                 pageOrientation: 'landscape',
-                pageMargins: 20,
+                pageMargins: 10,
                 content: [
                     {
                         text: 'Fusion Orthopedics',
@@ -312,7 +314,7 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                             headerRows: 0,
                             // widths: Array(headers.length).fill('*'),
                             widths: [
-                                80, 55, 40, 50, 65, 90, 55, 30, 50, 55, 60, 60
+                                50, 80, 50, 40, 20, 65, 90, 55, 20, 50, 40, 60, 60
                             ],
                             body: tableBody
                         },
@@ -393,7 +395,6 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
     const handleExport = (e) => {
         e.preventDefault();
 
-        const reports = responseData?.data?.reports || [];
         const csvRows = [];
 
         const csvSafe = (text) => {
@@ -407,6 +408,7 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
 
         // Define header row based on your table columns
         const headerRow = [
+            'State',
             'Facility',
             'Facility PO #',
             'Type',
@@ -424,9 +426,9 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
 
         csvRows.push([]);
 
-        // Add data rows
         reports.forEach((item) => {
             const row = [
+                csvSafe(item?.state),
                 csvSafe(item?.facility),
                 csvSafe(item?.facility_po),
                 csvSafe(item?.type),
@@ -445,7 +447,6 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
 
         });
 
-        // Generate CSV and trigger download
         const csvContent = csvRows.map(row => row.join(',')).join('\n');
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
@@ -560,6 +561,8 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                                     <table style={tableContent} className="tableContent">
                                         <thead style={headerbg}>
                                             <tr>
+
+                                                <th style={th}>State</th>
                                                 <th style={th}>Facility</th>
                                                 <th style={th}>Facility PО #</th>
                                                 <th style={th}>Type </th>
@@ -577,6 +580,7 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                                         <tbody>
                                             {reports?.map((item, index) => (
                                                 <tr key={index}>
+                                                    <td style={border}><p style={textOrg}>{item?.state}</p></td>
                                                     <td style={border}><p style={textOrg}>{item?.facility}</p></td>
                                                     <td style={border}><p style={textOrg}>{item?.facility_po}</p></td>
                                                     <td style={border}><p style={textOrg}>{item?.type}</p></td>

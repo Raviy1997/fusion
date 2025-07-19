@@ -68,6 +68,8 @@ const billFacilityConfirm = () => {
     const [physicians, setPhysicians] = useState([]);
     const [searchInput, setSearchInput] = useState('');
     const [pendingOverride, setPendingOverride] = useState(false);
+    const [selectedScheduleOption, setSelectedScheduleOption] = useState('facilityFusion');
+    const [pendingMetalogixSelect, setPendingMetalogixSelect] = useState(false);
 
     const [signatureData, setSignatureData] = useState('');
 
@@ -114,6 +116,19 @@ const billFacilityConfirm = () => {
     //         billFacility.fetchSearchAcuityDoctor(responseData?.so_sales_rep_id, null)
     //     }
     // }, [responseData?.so_sales_rep_id])
+
+    const handleCloseWarningModal = () => {
+        if (pendingMetalogixSelect) {
+            setSelectedScheduleOption('facilityFusion');
+            setValue('scheduleOption', 'facilityFusion');
+            setFormData(prev => ({
+                ...prev,
+                is_this_metalogix_sales_order: 'No',
+            }));
+        }
+        setOpenMetalogixWarningModal(false);
+        setPendingMetalogixSelect(false);
+    };
 
 
     const handleClickOpenAddItem = (option) => {
@@ -166,6 +181,20 @@ const billFacilityConfirm = () => {
     const handleClickCloseOverriderRequest = () => {
         setOpenOverrideWarningModal(false);
     };
+
+
+
+
+    const handleUnderstandClick = () => {
+        setFormData(prev => ({
+            ...prev,
+            is_this_metalogix_sales_order: selectedScheduleOption === 'facilityMetalogix' ? 'Yes' : 'No'
+        }));
+        setOpenMetalogixWarningModal(false);
+    };
+
+
+
 
     useEffect(() => {
         const isLoading = billFacility.loading
@@ -319,8 +348,6 @@ const billFacilityConfirm = () => {
         is_so_items_has_LMR_implant: '0',
     })
 
-
-    console.log(responseData, "responseDataresponseDataresponseData")
 
     useEffect(() => {
         if (responseData) {
@@ -585,37 +612,7 @@ const billFacilityConfirm = () => {
 
                             <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
                                 <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 2 }}>What company should the invoice be sent from?</Typography>
-                                {/* <Controller
-                                name="scheduleOption"
-                                control={control}
-                                defaultValue="facilityFusion"
-                                render={({ field }) => (
-                                    <FormControl>
-                                        <RadioGroup row {...field}>
-                                            <Box className="cus-radiobtn" sx={{ display: 'flex', flexDirection: 'column' }}>
-                                                <FormControlLabel
-                                                    value="facilityFusion"
-                                                    control={<Radio />}
-                                                    label="Invoice facility from Fusion Orthopedics"
-                                                    sx={{
-                                                        '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                        '& svg': { height: 20, width: 20 }
-                                                    }}
-                                                />
-                                                <FormControlLabel
-                                                    value="scheduleForLater"
-                                                    control={<Radio />}
-                                                    label="facilityMetalogix"
-                                                    sx={{
-                                                        '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                        '& svg': { height: 20, width: 20 }
-                                                    }}
-                                                />
-                                            </Box>
-                                        </RadioGroup>
-                                    </FormControl>
-                                )}
-                            /> */}
+
                                 {/* <Controller
                                     name="scheduleOption"
                                     control={control}
@@ -628,117 +625,29 @@ const billFacilityConfirm = () => {
                                                 onChange={(e) => {
                                                     const value = e.target.value;
                                                     field.onChange(value);
-
-                                                    setFormData((prev) => ({
-                                                        ...prev,
-                                                        is_this_metalogix_sales_order: value === 'facilityMetalogix' ? 'Yes' : 'No'
-                                                    }));
-                                                }}
-                                            >
-                                                <Box className="cus-radiobtn" sx={{ display: 'flex', flexDirection: 'column' }}>
-                                                    <FormControlLabel
-                                                        value="facilityFusion"
-                                                        control={<Radio />}
-                                                        label="Invoice facility from Fusion Orthopedics"
-                                                        sx={{
-                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                            '& svg': { height: 20, width: 20 }
-                                                        }}
-                                                    />
-                                                    <FormControlLabel
-                                                        value="facilityMetalogix"
-                                                        control={<Radio />}
-                                                        label="Invoice facility from Metalogix"
-                                                        sx={{
-                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                            '& svg': { height: 20, width: 20 }
-                                                        }}
-                                                    />
-                                                </Box>
-                                            </RadioGroup>
-                                        </FormControl>
-                                    )}
-                                /> */}
-                                {/* <Controller
-                                    name="scheduleOption"
-                                    control={control}
-                                    defaultValue="facilityFusion"
-                                    render={({ field }) => (
-                                        <FormControl>
-                                            <RadioGroup
-                                                row
-                                                {...field}
-                                                onChange={(e) => {
-                                                    const value = e.target.value;
-                                                    field.onChange(value);
-
-                                                    setFormData((prev) => ({
-                                                        ...prev,
-                                                        is_this_metalogix_sales_order: value === 'facilityMetalogix' ? 'Yes' : 'No',
-                                                    }));
+                                                    setSelectedScheduleOption(value);
 
                                                     if (value === 'facilityMetalogix') {
-                                                        const isMixed = responseData?.items?.some(item => !responseData?.metalogix_items?.includes(item.product_number));
-                                                        if (isMixed) {
-                                                            setOpenMetalogixWarningModal(true);
-                                                        }
-                                                    }
-                                                }}
-                                            >
-                                                <Box className="cus-radiobtn" sx={{ display: 'flex', flexDirection: 'column' }}>
-                                                    <FormControlLabel
-                                                        value="facilityFusion"
-                                                        control={<Radio />}
-                                                        label="Invoice facility from Fusion Orthopedics"
-                                                        sx={{
-                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                            '& svg': { height: 20, width: 20 }
-                                                        }}
-                                                    />
-                                                    <FormControlLabel
-                                                        value="facilityMetalogix"
-                                                        control={<Radio />}
-                                                        label="Invoice facility from Metalogix"
-                                                        sx={{
-                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                            '& svg': { height: 20, width: 20 }
-                                                        }}
-                                                    />
-                                                </Box>
-                                            </RadioGroup>
-                                        </FormControl>
-                                    )}
-                                /> */}
-                                <Controller
-                                    name="scheduleOption"
-                                    control={control}
-                                    defaultValue="facilityFusion"
-                                    render={({ field }) => (
-                                        <FormControl>
-                                            <RadioGroup
-                                                row
-                                                {...field}
-                                                onChange={(e) => {
-                                                    const value = e.target.value;
-                                                    field.onChange(value);
-
-                                                    setFormData((prev) => ({
-                                                        ...prev,
-                                                        is_this_metalogix_sales_order: value === 'facilityMetalogix' ? 'Yes' : 'No',
-                                                    }));
-
-                                                    if (value === 'facilityMetalogix') {
-                                                        const metalogixItems = responseData?.metalogix_items || [];
+                                                        const metalogixItems = responseData?.metalogix_products || [];
                                                         const soItems = responseData?.items || [];
 
-                                                        const isMixed = soItems.some(
-                                                            (item) => !metalogixItems.includes(item.product_number)
+                                                        const soProductNumbers = soItems.map(item => item.product_number?.trim());
+
+                                                        const allAreMetalogix = soProductNumbers.every(productNumber =>
+                                                            metalogixItems.includes(productNumber)
                                                         );
-                                                        if (isMixed) {
+
+                                                        if (!allAreMetalogix) {
                                                             setOpenMetalogixWarningModal(true);
                                                         }
+                                                    } else {
+                                                        setFormData(prev => ({
+                                                            ...prev,
+                                                            is_this_metalogix_sales_order: 'No'
+                                                        }));
                                                     }
                                                 }}
+
                                             >
                                                 <Box
                                                     className="cus-radiobtn"
@@ -766,8 +675,72 @@ const billFacilityConfirm = () => {
                                             </RadioGroup>
                                         </FormControl>
                                     )}
-                                />
+                                /> */}
+                                <Controller
+                                    name="scheduleOption"
+                                    control={control}
+                                    defaultValue="facilityFusion"
+                                    render={({ field }) => (
+                                        <FormControl>
+                                            <RadioGroup
+                                                row
+                                                {...field}
+                                                value={selectedScheduleOption}
+                                                onChange={(e) => {
+                                                    const value = e.target.value;
+                                                    field.onChange(value);
+                                                    setSelectedScheduleOption(value);
 
+                                                    if (value === 'facilityMetalogix') {
+                                                        const metalogixItems = responseData?.metalogix_products || [];
+                                                        const soItems = responseData?.items || [];
+
+                                                        const soProductNumbers = soItems.map(item => item.product_number?.trim());
+                                                        const allAreMetalogix = soProductNumbers.every(productNumber =>
+                                                            metalogixItems.includes(productNumber)
+                                                        );
+
+                                                        if (!allAreMetalogix) {
+                                                            setPendingMetalogixSelect(true);
+                                                            setOpenMetalogixWarningModal(true);
+                                                            return;
+                                                        }
+                                                        setFormData(prev => ({
+                                                            ...prev,
+                                                            is_this_metalogix_sales_order: 'Yes',
+                                                        }));
+                                                    } else {
+                                                        setFormData(prev => ({
+                                                            ...prev,
+                                                            is_this_metalogix_sales_order: 'No',
+                                                        }));
+                                                    }
+                                                }}
+                                            >
+                                                <Box className="cus-radiobtn" sx={{ display: 'flex', flexDirection: 'column' }}>
+                                                    <FormControlLabel
+                                                        value="facilityFusion"
+                                                        control={<Radio />}
+                                                        label="Invoice facility from Fusion Orthopedics"
+                                                        sx={{
+                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
+                                                            '& svg': { height: 20, width: 20 },
+                                                        }}
+                                                    />
+                                                    <FormControlLabel
+                                                        value="facilityMetalogix"
+                                                        control={<Radio />}
+                                                        label="Invoice facility from Metalogix"
+                                                        sx={{
+                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
+                                                            '& svg': { height: 20, width: 20 },
+                                                        }}
+                                                    />
+                                                </Box>
+                                            </RadioGroup>
+                                        </FormControl>
+                                    )}
+                                />
                             </Box>
                         }
                         <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
@@ -1788,7 +1761,7 @@ const billFacilityConfirm = () => {
 
             <Dialog
                 open={openMetalogixWarningModal}
-                onClose={() => setOpenMetalogixWarningModal(false)}
+                onClose={handleCloseWarningModal}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
             >
@@ -1797,7 +1770,7 @@ const billFacilityConfirm = () => {
                         Alert: Fusion Products Detected
 
                     </Typography>
-                    <CustomCloseButton aria-label='close' onClick={() => setOpenMetalogixWarningModal(false)}>
+                    <CustomCloseButton aria-label='close' onClick={handleCloseWarningModal}>
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
@@ -1809,7 +1782,7 @@ const billFacilityConfirm = () => {
                 </DialogContent>
 
                 <DialogActions>
-                    <Button type='submit' variant='contained' color='warning' onClick={() => setOpenMetalogixWarningModal(false)}>
+                    <Button type='submit' variant='contained' color='warning' onClick={handleUnderstandClick}>
                         I Understand
                     </Button>
                 </DialogActions>

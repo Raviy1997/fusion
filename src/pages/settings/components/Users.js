@@ -620,7 +620,7 @@ const Users = () => {
     const regionData = smsData?.sms?.data?.regionList || []
     const approvedUsers = usersData?.approvedUsers || []
     const facilities = myFacilities?.myFacilities?.fullqbclass_list || []
-    console.log(usersData?.approvedUsers, "usersDatausersDatausersData")
+
     const doctors = [
         {
             "id": 1,
@@ -875,7 +875,6 @@ const Users = () => {
         const res = await roles.getRoleMenuDetails(roleData?.roleID);
 
         if (res.messageCode === 200) {
-            console.log(rowData?.custom_menu_accessibility, "rowData?.custom_menu_accessibility")
             const defaultRole = visibilityRoleData.find(role => role.roleName === rowData.iam);
             const regionDataObj = regionData.find(region => region.regionName === rowData.regionName);
 
@@ -932,8 +931,6 @@ const Users = () => {
 
 
             };
-
-            console.log("formData", formData)
 
             resetEdit(formData)
             setOpenEditUser(true)
@@ -1179,7 +1176,6 @@ const Users = () => {
     ];
 
     const onsubmitEditUser = async (data) => {
-        console.log("Form submitted data:", data);
 
         const updatedRegion = data.inRegions || {};
 
@@ -1210,8 +1206,6 @@ const Users = () => {
             items = updatedUserRolesData;
         }
 
-
-        console.log(items, "itemsitemsitemsitems")
 
         const updatedData = {
             ...data,
@@ -1247,8 +1241,6 @@ const Users = () => {
             userID: userId
 
         };
-
-        console.log("Updated data:", updatedData);
 
         const res = await usersData.updateUser(updatedData)
         if (res?.messageCode === 200) {
@@ -2280,7 +2272,7 @@ const Users = () => {
                                                     renderInput={(params) => (
                                                         <CustomTextField
                                                             {...params}
-                                                            label="In Region"
+                                                            label="My region is"
                                                             error={!!errorsEdit.inRegions}
                                                             helperText={
                                                                 errorsEdit.inRegions?.message ||

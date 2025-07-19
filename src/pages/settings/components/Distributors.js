@@ -48,6 +48,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { useSpinner } from 'src/context/SpinnerContext'
 import { CustomFooter } from 'src/@core/layouts/utils'
 import { userRoles } from 'src/hooks/settings/userRole'
+import { distributors, useDistributors } from 'src/hooks/settings/distributorLocationGroups'
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
@@ -67,14 +68,13 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
 
 
 const schema = yup.object().shape({
-    role: yup.string().required('Role is required'),
-    description: yup.string().required('Description is required'),
+    locationGroupName: yup.string().required('Location Group is required'),
 })
 
 const columns = [
     {
-        flex: 0.275,
-        minWidth: 150,
+        flex: 0.1,
+        minWidth: 50,
         field: 'id',
         headerName: '#Id',
         renderCell: params => {
@@ -82,10 +82,9 @@ const columns = [
 
             return (
                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                    {/* {renderClient(params)} */}
                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                            Role Id
+                            {row.fblocationGroupID}
                         </Typography>
                     </Box>
                 </Box>
@@ -93,138 +92,78 @@ const columns = [
         }
     },
     {
-        flex: 0.2,
+        flex: 0.1,
         minWidth: 180,
         headerName: 'Role',
         field: 'role_name',
         valueGetter: params => new Date(params.value),
-        renderCell: params => (
-            <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                Role
-            </Typography>
-        )
+        renderCell: params => {
+            const { row } = params
+            return (
+                <>
+                    <Typography variant='body2' sx={{ color: 'text.primary' }} >
+                        {row.locationGroupName}
+                    </ Typography >
+                </>)
+        }
     },
-    {
-        flex: 0.2,
-        minWidth: 180,
-        field: 'roleDescription',
-        headerName: 'Description',
-        renderCell: params => (
-            <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                Role Description
-            </Typography>
-        )
-    },
-    {
-        flex: 0.125,
-        field: 'actions',
-        minWidth: 180,
-        headerName: 'Actions',
-        sortable: false,
-        renderCell: params => (
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-                <IconButton
-                    onClick={() => handleClickEditOpen(params.row)}
-                    sx={{
-                        color: 'orange',
-                        '&:hover': {
-                            backgroundColor: 'rgba(255, 165, 0, 0.2)',
-                        },
-                    }}
-                >
-                    <Icon icon='mdi:square-edit-outline' width={20} height={20} />
-                </IconButton>
-                {/* <IconButton onClick={handleDeleteRole} sx={{
-                        color: 'red', '&:hover': {
-                            backgroundColor: 'rgba(255, 0, 0, 0.1)',
-                        },
-                    }}>
-                        <Icon icon='mdi:delete-outline' width={20} height={20} />
-                    </IconButton> */}
-            </Box>
-        )
-    },
+    // {
+    //     flex: 0.125,
+    //     field: 'actions',
+    //     minWidth: 180,
+    //     headerName: 'Actions',
+    //     sortable: false,
+    //     renderCell: params => (
+    //         <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+    //             <IconButton
+    //                 onClick={() => handleClickEditOpen(params.row)}
+    //                 sx={{
+    //                     color: 'orange',
+    //                     '&:hover': {
+    //                         backgroundColor: 'rgba(255, 165, 0, 0.2)',
+    //                     },
+    //                 }}
+    //             >
+    //                 <Icon icon='mdi:square-edit-outline' width={20} height={20} />
+    //             </IconButton>
+    //         </Box>
+    //     )
+    // },
 
 ]
 
 
-const rows = [
-    { id: 1, role_name: 'Snow', roleDescription: 'Jon', Actions: 35 },
-    { id: 2, role_name: 'Snow', roleDescription: 'Jon', Actions: 35 },
-    { id: 3, role_name: 'Snow', roleDescription: 'Jon', Actions: 35 },
-    { id: 4, role_name: 'Snow', roleDescription: 'Jon', Actions: 35 },
-    { id: 5, role_name: 'Snow', roleDescription: 'Jon', Actions: 35 },
-];
 
 
 const paginationModel = { page: 0, pageSize: 5 };
 
 const Distributors = () => {
-
-    const roles = userRoles()
-
+    const distributorsLocationGroups = useDistributors()
     const { setLoading } = useSpinner()
 
     const [searchText, setSearchText] = useState('')
     const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
-    const [openAddRole, setOpenAddRole] = useState(false)
-    const [openEditRole, setOpenEditRole] = useState(false)
-    const [deleteRole, setDeleteRole] = useState(false)
-    const [updatedUserRolesData, setUpdatedUserRolesData] = useState([])
-    const [selectedRole, setSelectedRole] = useState(null);
+    const [openAddLocation, setOpenAddLocation] = useState(false)
 
 
-    // const handleAddRoleClickOpen = () => setOpenAddRole(true)
-    const handleCloseAddRole = () => {
-        setFormData({
-            accessibility: {}
-        })
+    // const handleAddLocationClickOpen = () => setOpenAddLocation(true)
+    const handleCloseAddLocation = () => {
         reset()
-        setOpenAddRole(false)
+        setOpenAddLocation(false)
     }
 
-    const handleDeleteRole = async () => setDeleteRole(true)
-
-    const handleClickEditOpen = async (roleData) => {
-        setSelectedRole(roleData);
-
-        reset({
-            role: roleData.roleName,
-            description: roleData.roleDescription,
-        });
-
-        const res = await roles.getRoleMenuDetails(roleData?.roleID)
-        if (res.messageCode === 200) {
-            setUpdatedUserRolesData(res?.data)
-        }
-        setOpenEditRole(true);
-    };
-
-    const handleEditClose = () => {
-        // reset();
-        setOpenEditRole(false);
-    };
-    const handleCloseDeleteRole = () => setDeleteRole(false)
-
-    const [formData, setFormData] = useState({
-        accessibility: {}
-    });
 
 
     useEffect(() => {
-        roles.fetchRoleMenu()
-        roles.fetchRoles()
+        distributorsLocationGroups.fetchLocationGroups()
     }, [])
 
     useEffect(() => {
-        setLoading(roles.loading);
-    }, [roles.loading, setLoading]);
+        setLoading(distributorsLocationGroups.loading)
+    }, [distributorsLocationGroups.loading, setLoading]);
 
-
-    const userRolesData = roles?.roles?.data || []
-    const userRoleTableData = roles?.roleMenu?.data || []
-
+    const locationGroupsData = distributorsLocationGroups?.locationGroups?.locationGroups || []
 
     const {
         control,
@@ -234,94 +173,31 @@ const Distributors = () => {
     } = useForm({
         resolver: yupResolver(schema),
         defaultValues: {
-            role: '',
-            description: ''
+            locationGroupName: '',
         }
     })
 
-    const handleAddRoleClickOpen = () => {
-        const prefilledData = userRolesData.map(section => ({
-            ...section,
-            menu: section.menu.map(mainMenu => ({
-                ...mainMenu,
-                isActive: mainMenu.isActive ?? 0,
-                menu_items: mainMenu.menu_items.map(menuItem => ({
-                    ...menuItem,
-                    isActive: menuItem.isActive ?? 0
-                }))
-            }))
-        }));
-
-        setUpdatedUserRolesData(prefilledData);
-        setOpenAddRole(true);
+    const handleAddLocationClickOpen = () => {
+        setOpenAddLocation(true);
     };
 
 
-    useEffect(() => {
-        if (!openAddRole) {
-            reset({
-                role: '',
-                description: ''
-            });
-        }
-    }, [openAddRole, reset]);
+    // useEffect(() => {
+    //     if (!openAddLocation) {
+    //         reset({
+    //             locationGroupName: '',
+    //         });
+    //     }
+    // }, [openAddLocation, reset]);
 
 
-    useEffect(() => {
-        if (!openEditRole) {
-            reset({
-                role: '',
-                description: ''
-            });
-        }
-    }, [openEditRole, reset]);
 
 
-    const handleChange = (sectionIndex, menuIndex, menuItemIndex, type) => {
-        setUpdatedUserRolesData(prevData => {
-            const updatedData = [...prevData];
-
-            if (type === "mainMenu") {
-                updatedData[sectionIndex].menu[menuIndex].isActive = updatedData[sectionIndex].menu[menuIndex].isActive ? 0 : 1;
-            } else if (type === "menuItem") {
-                updatedData[sectionIndex].menu[menuIndex].menu_items[menuItemIndex].isActive =
-                    updatedData[sectionIndex].menu[menuIndex].menu_items[menuItemIndex].isActive ? 0 : 1;
-            }
-
-            return updatedData;
-        });
-    };
-
-
-    const onSubmit = async ({ role, description }) => {
-        const payload = {
-            roleName: role,
-            description,
-            accessibility: updatedUserRolesData
-        }
-
-        const res = await roles.saveRole(payload)
-        if (res.messageCode === 200) {
-            handleCloseAddRole()
-        }
-    }
-
-    const onSubmitEditRole = async ({ role, description }) => {
-        const payload = {
-            roleID: selectedRole.roleID,
-            roleName: role,
-            description,
-            accessibility: updatedUserRolesData
-        }
-
-        const res = await roles.updateRole(payload)
-        if (res.messageCode === 200) {
-            setOpenEditRole(false);
-            setSelectedRole(null);
-
-            setTimeout(() => {
-                reset();
-            }, 300);
+    const onSubmit = async (data) => {
+        console.log('Form Data:', data)
+        const res = await distributorsLocationGroups.saveLocationGroup(data?.locationGroupName)
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
+            handleCloseAddLocation()
         }
     }
 
@@ -335,9 +211,9 @@ const Distributors = () => {
 
         const lowercasedValue = value.toLowerCase()
 
-        const filtered = userRoleTableData.filter((item) => {
+        const filtered = locationGroupsData.filter((item) => {
             return (
-                (item.roleName && item.roleName.toLowerCase().includes(lowercasedValue))
+                (item.locationGroupName && item.locationGroupName.toLowerCase().includes(lowercasedValue))
             )
         })
 
@@ -360,7 +236,7 @@ const Distributors = () => {
                             Distributors
                         </Typography>
 
-                        <Button variant='contained' onClick={handleAddRoleClickOpen}
+                        <Button variant='contained' onClick={handleAddLocationClickOpen}
                         >
                             <Icon icon='mdi:plus'></Icon>
                             Add
@@ -368,14 +244,51 @@ const Distributors = () => {
                     </Box>
 
                     <Box className="cus-tabel-data">
-                        <Paper sx={{ height: 400, width: '100%', boxShadow: '0 0 0', borderRadius: '0' }}>
+                        <Paper sx={{ height: 400, width: '100%', boxShadow: '0 0 0', borderRadius: '0', overflow: 'overlay' }}>
                             <DataGrid
-                                rows={rows}
+                                // autoHeight
                                 columns={columns}
-                                initialState={{ pagination: { paginationModel } }}
-                                pageSizeOptions={[5, 10]}
-                                checkboxSelection
-                                sx={{ border: 0 }}
+                                pageSizeOptions={[10, 25, 50, 100]}
+                                paginationModel={paginationModel}
+                                slots={{
+                                    toolbar: QuickSearchToolbar,
+                                    footer: () => (
+                                        <CustomFooter
+                                            totalRecords={
+                                                searchText ? filteredData?.length : locationGroupsData?.length
+                                            }
+                                        />
+                                    ),
+                                    noRowsOverlay: () => (
+                                        <Box
+                                            sx={{
+                                                display: 'flex',
+                                                justifyContent: 'center',
+                                                alignItems: 'center',
+                                                height: '100%',
+                                                color: 'text.secondary',
+                                                p: 2
+                                            }}
+                                        >
+                                            <Typography className='no-data-table'>
+                                                {searchText ? 'No matching records found.' : 'No data available'}
+                                            </Typography>
+                                        </Box>
+                                    )
+                                }}
+                                onPaginationModelChange={setPaginationModel}
+                                rows={searchText ? filteredData : locationGroupsData}
+                                getRowId={row => row.locationGroupName}
+                                slotProps={{
+                                    baseButton: {
+                                        variant: 'outlined'
+                                    },
+                                    toolbar: {
+                                        value: searchText,
+                                        clearSearch: () => handleSearch(''),
+                                        onChange: event => handleSearch(event.target.value)
+                                    }
+                                }}
                             />
                         </Paper>
                     </Box>
@@ -383,19 +296,18 @@ const Distributors = () => {
             </Card>
 
 
-
-            {/* ADD USER ROLE MODAL */}
+            {/* ADD LOCATION GROUP  MODAL */}
             <Dialog
-                open={openAddRole}
-                onClose={handleCloseAddRole}
+                open={openAddLocation}
+                onClose={handleCloseAddLocation}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible', } }}
             >
                 <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
                     <Typography variant='h6' component='span' color="white">
-                        Add User Role
+                        Add Location Group
                     </Typography>
-                    <CustomCloseButton aria-label='close' onClick={handleCloseAddRole}>
+                    <CustomCloseButton aria-label='close' onClick={handleCloseAddLocation}>
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
@@ -407,260 +319,25 @@ const Distributors = () => {
                             overflowY: 'auto',
                         }}>
                         <Controller
-                            name="role"
+                            name="locationGroupName"
                             control={control}
                             render={({ field }) => (
                                 <CustomTextField
                                     {...field}
                                     fullWidth
-                                    label="Role"
-                                    error={Boolean(errors.role)}
-                                    helperText={errors.role?.message}
+                                    label="Location Group Name"
+                                    error={Boolean(errors.locationGroupName)}
+                                    helperText={errors.locationGroupName?.message}
                                     sx={{ mb: 4 }}
                                 />
                             )}
                         />
-
-                        <Controller
-                            name="description"
-                            control={control}
-                            render={({ field }) => (
-                                <CustomTextField
-                                    {...field}
-                                    fullWidth
-                                    label="Description"
-                                    error={Boolean(errors.description)}
-                                    helperText={errors.description?.message}
-                                    sx={{ mb: 4 }}
-                                />
-                            )}
-                        />
-                        <Typography>
-                            Choose User Accessibility
-                        </Typography>
-
-
-                        <FormGroup>
-
-                            {updatedUserRolesData.sort((a, b) => a.sortID - b.sortID).map((section, sectionIndex) => (
-                                <Box key={section.sectionID} sx={{ mb: 2 }}>
-                                    {(section.menuSection === 'Orders' || section.menuSection === 'Reports' || section.menuSection === 'Other' || section.menuSection === 'Training Portal') && (
-                                        <Typography color="orange" gutterBottom sx={{ marginBottom: 0 }}>
-                                            {section.menuSection}
-                                        </Typography>
-                                    )}
-
-                                    <FormGroup>
-                                        {section.menu
-                                            .filter(mainMenu => mainMenu.main_menu_name !== 'Submissions' && mainMenu.main_menu_name !== 'Documentation')
-                                            .map((menu, menuIndex) => (
-                                                <Box key={menu.main_menu_id}>
-                                                    <FormControlLabel
-                                                        label={menu.main_menu_name}
-                                                        control={
-                                                            <Checkbox
-                                                                checked={menu.isActive === 1}
-                                                                onChange={() => handleChange(sectionIndex, menuIndex, null, "mainMenu")}
-                                                                sx={{
-                                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                                    '& svg': { height: 20, width: 20 }
-                                                                }}
-                                                            />
-                                                        }
-                                                    />
-
-                                                    {menu.menu_items.length > 0 && (
-                                                        <Box sx={{ display: 'flex', flexDirection: 'column', pl: 6 }}>
-                                                            {menu.menu_items.map((item, itemIndex) => (
-                                                                <FormControlLabel
-                                                                    key={item.menu_item_id}
-                                                                    label={item.menu_item_name}
-                                                                    control={
-                                                                        <Checkbox
-                                                                            checked={item.isActive === 1}
-                                                                            onChange={() => handleChange(sectionIndex, menuIndex, itemIndex, "menuItem")}
-                                                                            sx={{
-                                                                                '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                                                '& svg': { height: 20, width: 20 }
-                                                                            }}
-                                                                        />
-                                                                    }
-                                                                />
-                                                            ))}
-                                                        </Box>
-                                                    )}
-                                                </Box>
-                                            ))}
-                                    </FormGroup>
-                                </Box>
-                            ))}
-
-
-                        </FormGroup>
-
                     </DialogContent>
                     <DialogActions >
-                        <Button onClick={handleCloseAddRole} variant='outlined'>Close</Button>
+                        <Button onClick={handleCloseAddLocation} variant='outlined'>Close</Button>
                         <Button variant='contained' color='warning' type='submit'>Save</Button>
                     </DialogActions >
                 </form>
-            </Dialog >
-
-
-
-
-            {/* EDIT ROLE MODAL */}
-            <Dialog
-                open={openEditRole}
-                onClose={handleEditClose}
-                aria-labelledby='customized-dialog-title'
-                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
-            >
-                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
-                    <Typography variant='h6' component='span' color="white">
-                        Edit User Role
-                    </Typography>
-                    <CustomCloseButton aria-label='close' onClick={handleEditClose}>
-                        <Icon icon='tabler:x' fontSize='1.25rem' />
-                    </CustomCloseButton>
-                </DialogTitle>
-                <form onSubmit={handleSubmit(onSubmitEditRole)} noValidate>
-                    <DialogContent
-                        sx={{
-                            maxHeight: '70vh',
-                            overflowY: 'auto',
-                        }}>
-                        <Controller
-                            name="role"
-                            control={control}
-                            defaultValue={selectedRole?.roleName || ''}
-                            render={({ field }) => (
-                                <CustomTextField
-                                    {...field}
-                                    fullWidth
-                                    label="Role"
-                                    error={Boolean(errors.role)}
-                                    helperText={errors.role?.message}
-                                    sx={{ mb: 4 }}
-                                />
-                            )}
-                        />
-
-                        {/* Description Field */}
-                        <Controller
-                            name="description"
-                            control={control}
-                            defaultValue={selectedRole?.description || ''}
-                            render={({ field }) => (
-                                <CustomTextField
-                                    {...field}
-                                    fullWidth
-                                    label="Description"
-                                    error={Boolean(errors.description)}
-                                    helperText={errors.description?.message}
-                                    sx={{ mb: 4 }}
-                                />
-                            )}
-                        />
-
-                        <Typography>
-                            Choose User Accessibility
-                        </Typography>
-
-                        <FormGroup>
-                            {updatedUserRolesData.sort((a, b) => a.sortID - b.sortID).map((section, sectionIndex) => (
-                                <Box key={section.sectionID} sx={{ mb: 2 }}>
-                                    {(section.menuSection === 'Orders' || section.menuSection === 'Reports' || section.menuSection === 'Other' || section.menuSection === 'Training Portal') && (
-                                        <Typography color="orange" gutterBottom sx={{ marginBottom: 0 }}>
-                                            {section.menuSection}
-                                        </Typography>
-                                    )}
-
-                                    <FormGroup>
-                                        {section.menu
-                                            .filter(mainMenu => mainMenu.main_menu_name !== 'Submissions' && mainMenu.main_menu_name !== 'Documentation')
-                                            .map((menu, menuIndex) => (
-                                                <Box key={menu.main_menu_id}>
-                                                    <FormControlLabel
-                                                        label={menu.main_menu_name}
-                                                        control={
-                                                            <Checkbox
-                                                                checked={menu.isActive === 1}
-                                                                onChange={() => handleChange(sectionIndex, menuIndex, null, "mainMenu")}
-                                                                sx={{
-                                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                                    '& svg': { height: 20, width: 20 }
-                                                                }}
-                                                            />
-                                                        }
-                                                    />
-
-                                                    {menu.menu_items.length > 0 && (
-                                                        <Box sx={{ display: 'flex', flexDirection: 'column', pl: 6 }}>
-                                                            {menu.menu_items.map((item, itemIndex) => (
-                                                                <FormControlLabel
-                                                                    key={item.menu_item_id}
-                                                                    label={item.menu_item_name}
-                                                                    control={
-                                                                        <Checkbox
-                                                                            checked={item.isActive === 1}
-                                                                            onChange={() => handleChange(sectionIndex, menuIndex, itemIndex, "menuItem")}
-                                                                            sx={{
-                                                                                '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                                                '& svg': { height: 20, width: 20 }
-                                                                            }}
-                                                                        />
-                                                                    }
-                                                                />
-                                                            ))}
-                                                        </Box>
-                                                    )}
-                                                </Box>
-                                            ))}
-                                    </FormGroup>
-                                </Box>
-                            ))}
-                        </FormGroup>
-
-                    </DialogContent>
-                    <DialogActions >
-                        <Button onClick={handleEditClose} variant='outlined'>Close</Button>
-                        <Button variant='contained' color='warning' type='submit'>Save</Button>
-                    </DialogActions >
-                </form>
-            </Dialog >
-
-
-
-            {/*  DELETE ROLE MODAL */}
-            <Dialog
-                open={deleteRole}
-                onClose={handleCloseDeleteRole}
-                aria-labelledby='customized-dialog-title'
-                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
-            >
-                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
-                    <Typography variant='h6' component='span' color="white">
-                        Delete User Role
-                    </Typography>
-                    <CustomCloseButton aria-label='close' onClick={handleCloseDeleteRole}>
-                        <Icon icon='tabler:x' fontSize='1.25rem' />
-                    </CustomCloseButton>
-                </DialogTitle>
-                <DialogContent>
-                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>
-                        Are you sure to delete this role?
-                    </Typography>
-
-                </DialogContent>
-                <DialogActions >
-                    <Button onClick={handleCloseDeleteRole} variant='outlined'
-                    // sx={{ color: '#000', borderColor: '#000', '&:hover': { borderColor: '#000' } }}
-                    >No</Button>
-                    <Button variant='contained' color='warning' onClick={handleCloseDeleteRole} >
-                        Yes
-                    </Button>
-                </DialogActions >
             </Dialog >
         </>
 
