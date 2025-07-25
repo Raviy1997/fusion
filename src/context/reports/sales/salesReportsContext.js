@@ -59,8 +59,12 @@ const SalesReportProvider = ({ children }) => {
                 token
             })
 
-            setReportsInfo(response.data || [])
-            return response
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                setReportsInfo(response.data || [])
+                return response
+            } else {
+                toast.error(response.message)
+            }
         } catch (error) {
             console.error('Error fetching reports information:', error)
             toast.error(error?.response?.data?.message || 'Failed to fetch reports information')

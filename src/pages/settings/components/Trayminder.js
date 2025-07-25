@@ -76,7 +76,7 @@ const Trayminder = () => {
     }, [groupData.loading, setLoading]);
 
     const trayMinderData = groupData?.trayMinders?.myTrays || []
-    const filterTrayMinderData = groupData?.filterdTrayMinders?.myTrays || []
+    const filterTrayMinderData = groupData?.filterdTrayMinders?.data?.myTrays || []
 
     const locationGroups = groupData?.trayMinders?.location_groups || []
 
@@ -84,12 +84,12 @@ const Trayminder = () => {
         const selectedId = event.target.value
         setSelectedLocation(selectedId)
 
-        const selectedLocationObj = locationGroups.find(location => location.LocationGroupID === selectedId)
+        const selectedLocationObj = locationGroups.find(location => location.lg_id === selectedId)
 
         if (selectedLocationObj) {
             await groupData.fetchTrayMindersWithLocation(
-                selectedLocationObj.LocationGroupID,
-                selectedLocationObj.LocationGroupName
+                selectedLocationObj.lg_id,
+                selectedLocationObj.lg_name
             )
         } else {
             groupData.clearFilteredTrayMinders([])
@@ -98,7 +98,7 @@ const Trayminder = () => {
     }
 
     const filteredLocations = locationGroups?.filter(location => {
-        const nameWithoutBracket = location.LocationGroupName.replace(/\(.*?\)\s*/g, '')
+        const nameWithoutBracket = location.lg_name.replace(/\(.*?\)\s*/g, '')
         return nameWithoutBracket.toLowerCase().includes(searchTerm.toLowerCase())
     })
 
@@ -146,9 +146,9 @@ const Trayminder = () => {
                                         return '-Select Location-'
                                     }
                                     const selectedLocationObj = locationGroups.find(
-                                        location => location.LocationGroupID === selected
+                                        location => location.lg_id === selected
                                     )
-                                    return selectedLocationObj?.LocationGroupName || ''
+                                    return selectedLocationObj?.lg_name || ''
                                 },
                                 MenuProps: {
                                     PaperProps: {
@@ -176,8 +176,8 @@ const Trayminder = () => {
                                 -Select Location-
                             </MenuItem>
                             {filteredLocations?.map((location, index) => (
-                                <MenuItem key={index} value={location.LocationGroupID}>
-                                    {location.LocationGroupName}
+                                <MenuItem key={index} value={location.lg_id}>
+                                    {location.lg_name}
                                 </MenuItem>
                             ))}
                         </CustomTextField>

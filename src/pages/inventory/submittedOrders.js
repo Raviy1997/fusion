@@ -62,13 +62,16 @@ const submittedOrders = () => {
     }, [])
 
     useEffect(() => {
-        setLoading(inventory.loading) || setLoading(reports.loading)
+        setLoading(inventory.loading || reports.loading)
     }, [inventory.loading, reports.loading]);
 
 
 
     // const submittedOrders = inventory?.submittedOrders?.data?.orders || []
-    const submittedOrders = [...(inventory?.submittedOrders?.data?.orders || [])].sort(
+    // const submittedOrders = [...(inventory?.submittedOrders?.data?.orders || [])].sort(
+    //     (a, b) => Number(b.toNum) - Number(a.toNum)
+    // )
+    const defaultOrders = [...(inventory?.submittedOrders?.data?.orders || [])].sort(
         (a, b) => Number(b.toNum) - Number(a.toNum)
     )
     const shipTrackingData = inventory?.trackingData?.data || null
@@ -82,14 +85,16 @@ const submittedOrders = () => {
     const selectedSalesPersonRaw = inventory?.submittedOrders?.data?.selected_sales_person;
     const filteredSalesPersonData = reports?.salesPerson?.sales_persons || [];
     const salesPersonData = inventory?.submittedOrders?.data?.sales_persons || [];
-    const filteredOrders = inventory?.filteredSalesWithPo?.orders || [];
+    const filteredOrders = inventory?.filteredSubmittedOrders?.orders || [];
 
-
+    console.log(inventory, "inventory")
     const selectedLocation = locationGroupsData.find(
-        loc => String(loc?.LocationGroupID) === String(selectedLgId)
+        loc => String(loc?.lg_id) === String(selectedLgId)
     );
 
-    const selectedSalesPersonId = selectedSalesPersonRaw?.replace(/[\[\]']+/g, '') || '';
+    const selectedSalesPersonIds = selectedSalesPersonRaw
+        ? selectedSalesPersonRaw.split(';').map(id => id.trim()).filter(Boolean)
+        : [];
 
     const [startDate, setStartDate] = useState(startOfMonth(new Date()));
     const [endDate, setEndDate] = useState(endOfMonth(new Date()));
@@ -235,7 +240,6 @@ const submittedOrders = () => {
     const [hasFetchedFilteredData, setHasFetchedFilteredData] = useState(false);
     const [isFilteringApplied, setIsFilteringApplied] = useState(false);
 
-
     const [openViewDetailsModal, setOpenViewDetailsModal] = useState(false)
 
     const handleOpenViewDetailsModal = async () => {
@@ -260,9 +264,13 @@ const submittedOrders = () => {
     }, [myRole]);
 
 
+    // const finalOrders = isFilteringApplied
+    //     ? [...filteredOrders].sort((a, b) => Number(b.so_num) - Number(a.so_num))
+    //     : submittedOrders;
+
     const finalOrders = isFilteringApplied
-        ? [...filteredOrders].sort((a, b) => Number(b.so_num) - Number(a.so_num))
-        : submittedOrders;
+        ? [...filteredOrders].sort((a, b) => Number(b.toNum) - Number(a.toNum))
+        : defaultOrders;
 
     const displayOrders = searchText ? filteredData : finalOrders;
 
@@ -319,8 +327,8 @@ const submittedOrders = () => {
     const getContainer = () => containerRef.current
 
     const defaultOption = {
-        LocationGroupID: "0",
-        LocationGroupName: "All distributors, select one from the list",
+        lg_id: "0",
+        lg_name: "All distributors, select one from the list",
         isDefault: true,
     };
 
@@ -333,8 +341,8 @@ const submittedOrders = () => {
     const updatedLocationGroupsData = [defaultOption, ...locationGroupsData];
 
     useEffect(() => {
-        if (isSalesRep && selectedLocation) {
-            setValue('distributors', [selectedLocation]);
+        if (isSalesRep && selectedLocation && selectedLocation?.lg_id) {
+            setValue('distributors', selectedLocation);
         }
     }, [locationGroupsData, selectedLgId]);
 
@@ -347,10 +355,7 @@ const submittedOrders = () => {
         watch
     } = useForm({
         defaultValues: {
-            distributors:
-                isSalesRep && selectedLocation
-                    ? [selectedLocation]
-                    : [defaultOption],
+            distributors: isSalesRep && selectedLocation ? selectedLocation : defaultOption,
             salesPerson: []
         },
     })
@@ -364,18 +369,15 @@ const submittedOrders = () => {
             return;
         }
 
-        const currentIds = watchedDistributors.map(d => d.LocationGroupID).sort();
-        const prevIds = prevIdsRef.current;
+        const currentId = watchedDistributors?.lg_id;
+        if (!currentId) return;
 
-        const areSame =
-            currentIds.length === prevIds.length &&
-            currentIds.every((id, idx) => id === prevIds[idx]);
+        if (prevIdsRef.current !== currentId) {
+            prevIdsRef.current = currentId;
 
-        if (!areSame) {
-            prevIdsRef.current = currentIds;
-
-            const isDefaultSelected = currentIds.includes("0");
-            const idsToSend = isDefaultSelected ? [] : currentIds;
+            const idsToSend = currentId === '0'
+                ? locationGroupsData?.map((item) => item.lg_id) || []
+                : [currentId];
 
             reports.fetchSalesPerson(idsToSend).then(() => {
                 setHasFetchedFilteredData(true);
@@ -387,7 +389,7 @@ const submittedOrders = () => {
         arr1.length === arr2.length && arr1.every((item, idx) => String(item.id) === String(arr2[idx].id));
 
     useEffect(() => {
-        const isDefaultSelected = watchedDistributors.some(d => d.id === "0");
+        const isDefaultSelected = watchedDistributors.lg_id;
 
         // Determine data source: full or filtered
         const sortedSalesData =
@@ -426,11 +428,16 @@ const submittedOrders = () => {
         } else {
             // Fallback to assigned sales rep or default
             const fallback =
-                isSalesRep && selectedSalesPersonId
-                    ? finalOptions.find(opt => String(opt.id) === String(selectedSalesPersonId))
+                isSalesRep && selectedSalesPersonIds.length > 0
+                    ? finalOptions.filter(opt => selectedSalesPersonIds.includes(String(opt.id)))
                     : finalOptions.find(opt => opt.isDefault);
 
-            if (fallback) {
+            // if (fallback) {
+            //     intended = [fallback];
+            // }
+            if (Array.isArray(fallback) && fallback.length > 0) {
+                intended = fallback;
+            } else if (fallback) {
                 intended = [fallback];
             }
         }
@@ -446,30 +453,45 @@ const submittedOrders = () => {
         filteredSalesPersonData,
         salesPersonData,
         hasFetchedFilteredData,
-        selectedSalesPersonId,
+        selectedSalesPersonIds.join(','),
         isSalesRep,
-        watchedDistributors.map(d => d.id).join(','),
+        watchedDistributors?.lg_id
     ]);
+
 
 
 
     const handleApplyFunction = () => {
         setIsFilteringApplied(true)
 
-        const selectedDistributors = watch('distributors') || [];
-        const selectedSalesPersons = watch('salesPerson') || [];
 
-        const isDefaultDistributorSelected = selectedDistributors.some(d => d.isDefault);
-        const isDefaultSalespersonSelected = selectedSalesPersons.some(s => s.isDefault);
+        const selectedDistributor = watch('distributors');
+        const selectedSalesPerson = watch('salesPerson');
 
+        const isDistributorArray = Array.isArray(selectedDistributor);
+        const isSalesPersonArray = Array.isArray(selectedSalesPerson);
+
+        const isDefaultDistributorSelected = isDistributorArray
+            ? selectedDistributor.some(d => d.lg_id === '0')
+            : selectedDistributor?.lg_id === '0';
+
+        const isDefaultSalespersonSelected = isSalesPersonArray
+            ? selectedSalesPerson.some(s => s.id === '0')
+            : selectedSalesPerson?.id === '0';
 
         const distributorIds = isDefaultDistributorSelected
-            ? locationGroupsData.map(d => d.LocationGroupID).join(';')
-            : selectedDistributors.map(d => d.LocationGroupID).join(';');
+            ? locationGroupsData.map(d => d.lg_id).join(';')
+            : isDistributorArray
+                ? selectedDistributor.map(d => d.lg_id).join(';')
+                : selectedDistributor?.lg_id || '';
 
         const salesPersonIds = isDefaultSalespersonSelected
             ? salesPersonData.map(s => s.id).join(';')
-            : selectedSalesPersons.map(s => s.id).join(';');
+            : isSalesPersonArray
+                ? selectedSalesPerson.map(s => s.id).join(';')
+                : selectedSalesPerson?.id || '';
+
+
         const formattedRange = `${format(startDateRange, 'MM-dd-yyyy')} to ${format(endDateRange, 'MM-dd-yyyy')}`
 
         inventory.fetchFilteredSubmittedOrders(formattedRange, salesPersonIds, distributorIds);
@@ -487,7 +509,7 @@ const submittedOrders = () => {
                                 </Typography>
                             </Box>
                         </Grid>
-                        <Grid item xs={12} sm={12} md={9} sx={{ display: 'flex', gap: 2, justifyContent: 'flex-end' }} className="dropdown-list">
+                        <Grid item className="submitted-dateRange" xs={12} sm={12} md={9} sx={{ display: 'flex', gap: 2, justifyContent: 'flex-end' }} >
                             <Box className="dateRange" ref={containerRef} sx={{
                                 position: 'relative', overflow: 'visible',
                                 mb: 5, width: 'fit-content'
@@ -499,17 +521,32 @@ const submittedOrders = () => {
                                     placeholder="Placement left"
                                     character=" – "
                                     value={[startDateRange, endDateRange]}
+                                    // onChange={(range) => {
+                                    //     setStartDateRange(range[0])
+                                    //     setEndDateRange(range[1])
+                                    // }}
                                     onChange={(range) => {
-                                        setStartDateRange(range[0])
-                                        setEndDateRange(range[1])
+                                        const [start, end] = range
+
+                                        setStartDateRange(start)
+                                        setEndDateRange(end)
+
+                                        if (roleReady && myRole !== 'Admin') return;
+                                        if (start && end) {
+                                            setIsFilteringApplied(true)
+                                            const formattedRange = `${format(start, 'MM-dd-yyyy')} to ${format(end, 'MM-dd-yyyy')}`
+                                            // inventory.fetchFilteredSubmittedOrders(formattedRange, salesPersonIds, distributorIds);
+                                            inventory.fetchFilteredSubmittedOrders(formattedRange, '', '');
+                                        }
                                     }}
+
                                     container={getContainer}
                                 />
                             </Box>
                             {roleReady && myRole !== 'Admin' && (
                                 <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'anchor-center' }}>
                                     <Grid item xs={12} sm={4} md={4} lg={4}>
-                                        <Controller
+                                        {/* <Controller
                                             name="distributors"
                                             control={control}
                                             render={({ field }) => {
@@ -545,10 +582,10 @@ const submittedOrders = () => {
                                                             filterSelectedOptions={false}
                                                             sx={{ width: '100%', mb: 5 }}
                                                             disabled={isSalesRep}
-                                                            getOptionLabel={(option) => option?.LocationGroupName || option.label || ''}
+                                                            getOptionLabel={(option) => option?.lg_name || option.label || ''}
                                                             value={value}
                                                             onChange={handleChange}
-                                                            isOptionEqualToValue={(option, value) => option.LocationGroupID === value.LocationGroupID}
+                                                            isOptionEqualToValue={(option, value) => option.lg_id === value.lg_id}
                                                             disableClearable
                                                             openOnFocus={!isSalesRep}
                                                             readOnly={isSalesRep}
@@ -577,7 +614,7 @@ const submittedOrders = () => {
 
                                                                     return (
                                                                         <Chip
-                                                                            label={option.LocationGroupName}
+                                                                            label={option.lg_name}
                                                                             {...getTagProps({ index })}
                                                                             onDelete={isDefault || isSalesRep ? undefined : getTagProps({ index }).onDelete}
                                                                             sx={{
@@ -596,11 +633,74 @@ const submittedOrders = () => {
                                                     </>
                                                 );
                                             }}
+                                        /> */}
+                                        <Controller
+                                            name="distributors"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue) => {
+                                                    if (!newValue) {
+                                                        field.onChange(defaultOption);
+                                                        return;
+                                                    }
+
+                                                    if (newValue?.isDefault) {
+                                                        field.onChange(defaultOption);
+                                                        return;
+                                                    }
+
+                                                    field.onChange(newValue);
+                                                };
+
+                                                const matchedValue =
+                                                    updatedLocationGroupsData.find(
+                                                        opt => String(opt.lg_id) === String(field.value?.lg_id)
+                                                    ) || defaultOption
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        options={updatedLocationGroupsData}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 5 }}
+                                                        disabled={isSalesRep}
+                                                        getOptionLabel={(option) => {
+                                                            if (typeof option === 'string') return option;
+                                                            if (!option || typeof option !== 'object') return '';
+                                                            return option.lg_name || option.label || '';
+                                                        }}
+                                                        value={matchedValue}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) => option?.lg_id === value?.lg_id}
+                                                        disableClearable
+                                                        openOnFocus={!isSalesRep}
+                                                        readOnly={isSalesRep}
+                                                        onOpen={(event) => {
+                                                            if (isSalesRep) event.preventDefault();
+                                                        }}
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label="Distributors"
+                                                                error={!!errors.distributors}
+                                                                helperText={errors.distributors?.message}
+                                                                InputProps={{
+                                                                    ...params.InputProps,
+                                                                    readOnly: isSalesRep,
+                                                                    style: {
+                                                                        backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
+                                                                        pointerEvents: isSalesRep ? 'none' : 'auto'
+                                                                    }
+                                                                }}
+                                                            />
+                                                        )}
+                                                    />
+                                                );
+                                            }}
                                         />
                                     </Grid>
 
                                     <Grid item xs={12} sm={4} md={4} lg={4} >
-                                        <Controller
+                                        {/* <Controller
                                             name="salesPerson"
                                             control={control}
                                             render={({ field }) => {
@@ -686,6 +786,55 @@ const submittedOrders = () => {
                                                     </>
                                                 );
                                             }}
+                                        /> */}
+                                        <Controller
+                                            name="salesPerson"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const value = field.value?.[0] || null;
+
+                                                const handleChange = (_, newValue) => {
+                                                    if (!newValue) return;
+
+                                                    const selectedOption = newValue?.isDefault
+                                                        ? dynamicSalesPersonOptions.find(opt => opt.isDefault)
+                                                        : newValue;
+
+                                                    field.onChange(selectedOption ? [selectedOption] : []);
+                                                };
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        options={dynamicSalesPersonOptions}
+                                                        filterSelectedOptions={false}
+                                                        value={value}
+                                                        onChange={handleChange}
+                                                        sx={{ width: '100%', mb: 5 }}
+                                                        disabled={isSalesRep}
+                                                        getOptionLabel={(option) => option?.name || option?.label || ''}
+                                                        isOptionEqualToValue={(option, val) => String(option?.id) === String(val?.id)}
+                                                        noOptionsText={
+                                                            dynamicSalesPersonOptions.length === 0 ? "No results found" : "Loading..."
+                                                        }
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label="Salesperson"
+                                                                error={!!errors.salesPerson}
+                                                                helperText={errors.salesPerson?.message}
+                                                                InputProps={{
+                                                                    ...params.InputProps,
+                                                                    readOnly: isSalesRep,
+                                                                    style: {
+                                                                        backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
+                                                                        pointerEvents: isSalesRep ? 'none' : 'auto'
+                                                                    }
+                                                                }}
+                                                            />
+                                                        )}
+                                                    />
+                                                );
+                                            }}
                                         />
                                     </Grid>
                                     <Grid item xs={12} sm={4} md={4} lg={4} >
@@ -745,7 +894,7 @@ const submittedOrders = () => {
             <ViewDetailsModal open={openViewDetailsModal} handleClose={handleCloseViewDetailsModal} shipTrackingData={shipTrackingData} selectedToNum={selectedToNumStatus} statusLabels={statusLabels} />
 
 
-        </div>
+        </div >
     )
 }
 

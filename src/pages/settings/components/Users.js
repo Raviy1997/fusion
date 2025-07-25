@@ -57,6 +57,7 @@ import { useSms } from 'src/hooks/settings/sms'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 import { userRoles } from 'src/hooks/settings/userRole'
 import { useMyFacilities } from 'src/hooks/myTeam/myFacilities'
+import toast from 'react-hot-toast'
 
 
 const schema = yup.object().shape({
@@ -696,6 +697,7 @@ const Users = () => {
     const [updatedUserRolesData, setUpdatedUserRolesData] = useState([])
     const [initialUserRolesData, setInitialUserRolesData] = useState([])
     const [defaultMenuData, setDefaultMenuData] = useState([]);
+    const [inputValue, setInputValue] = useState('');
 
     const [showSSN, setShowSSN] = useState(false)
     const [selectedUser, setSelectedUser] = useState(null)
@@ -974,6 +976,7 @@ const Users = () => {
         handleSubmit: handleSubmitEdit,
         setValue: setValueEdit,
         reset: resetEdit,
+        getValues: getValuesEdit,
         register: registerEdit,
         formState: { errors: errorsEdit }
     } = useForm({
@@ -1310,7 +1313,6 @@ const Users = () => {
         a.click()
         URL.revokeObjectURL(url)
     }
-
 
     return (
         <>
@@ -1834,7 +1836,7 @@ const Users = () => {
                                 />
                             </Grid>
 
-                            <Grid item xs={12} sm={12} md={12}>
+                            <Grid item xs={12} sm={6} md={6}>
                                 <Controller
                                     name="roles"
                                     control={controlEdit}
@@ -1869,6 +1871,44 @@ const Users = () => {
                                     }}
                                 />
 
+                            </Grid>
+                            <Grid item xs={12} sm={6} md={6}>
+                                <Controller
+                                    name="ProductCateogries"
+                                    control={controlEdit}
+                                    render={({ field }) => {
+                                        const handleChange = (_, newValue) => {
+                                            const updatedRegion = newValue ? {
+                                                regionID: newValue.regionID,
+                                                regionName: newValue.regionName
+                                            } : null;
+                                            field.onChange(updatedRegion);
+                                        };
+
+                                        return (
+                                            <CustomAutocomplete
+                                                options={regionData}
+                                                value={field.value ?? null}
+                                                onChange={handleChange}
+                                                getOptionLabel={(option) => option?.regionName || ''}
+                                                isOptionEqualToValue={(option, value) => option.regionID === value?.regionID}
+                                                filterSelectedOptions
+                                                disableClearable={false}
+                                                renderInput={(params) => (
+                                                    <CustomTextField
+                                                        {...params}
+                                                        label="Product Cateogries"
+                                                        error={!!errorsEdit.inRegions}
+                                                        helperText={
+                                                            errorsEdit.inRegions?.message ||
+                                                            errorsEdit.inRegions?.regionName?.message
+                                                        }
+                                                    />
+                                                )}
+                                            />
+                                        );
+                                    }}
+                                />
                             </Grid>
                             {hideFacilityFields &&
                                 (
@@ -2247,44 +2287,83 @@ const Users = () => {
 
                             <Grid item xs={12} sm={6} md={6}>
 
-                                <Grid item xs={12} sm={6} md={6}>
-                                    <Controller
-                                        name="inRegions"
-                                        control={controlEdit}
-                                        render={({ field }) => {
-                                            const handleChange = (_, newValue) => {
-                                                const updatedRegion = newValue ? {
-                                                    regionID: newValue.regionID,
-                                                    regionName: newValue.regionName
-                                                } : null;
-                                                field.onChange(updatedRegion);
-                                            };
+                                <Controller
+                                    name="inRegions"
+                                    control={controlEdit}
+                                    render={({ field }) => {
+                                        // const handleChange = (_, newValue) => {
+                                        //     const updatedRegion = newValue ? {
+                                        //         regionID: newValue.regionID,
+                                        //         regionName: newValue.regionName
+                                        //     } : null;
+                                        //     field.onChange(updatedRegion);
+                                        // };
 
-                                            return (
-                                                <CustomAutocomplete
-                                                    options={regionData}
-                                                    value={field.value ?? null}
-                                                    onChange={handleChange}
-                                                    getOptionLabel={(option) => option?.regionName || ''}
-                                                    isOptionEqualToValue={(option, value) => option.regionID === value?.regionID}
-                                                    filterSelectedOptions
-                                                    disableClearable={false}
-                                                    renderInput={(params) => (
-                                                        <CustomTextField
-                                                            {...params}
-                                                            label="My region is"
-                                                            error={!!errorsEdit.inRegions}
-                                                            helperText={
-                                                                errorsEdit.inRegions?.message ||
-                                                                errorsEdit.inRegions?.regionName?.message
-                                                            }
-                                                        />
-                                                    )}
-                                                />
-                                            );
-                                        }}
-                                    />
-                                </Grid>
+                                        // const handleChange = (_, newValue) => {
+                                        //     const original = getValuesEdit('inRegions');
+
+                                        //     if (newValue?.regionID !== original?.regionID) {
+                                        //         toast.error('Please don’t change the region manually. It will automatically reset based on the default location group');
+
+                                        //         setTimeout(() => {
+                                        //             setValueEdit('inRegions', original, { shouldValidate: false });
+                                        //         }, 0);
+
+                                        //         return;
+                                        //     }
+
+                                        //     field.onChange(newValue);
+                                        // };
+                                        const handleChange = (_, newValue) => {
+                                            const original = getValuesEdit('inRegions');
+
+                                            if (newValue?.regionID !== original?.regionID) {
+                                                toast.error('Please don’t change the region manually. It will automatically reset based on the default location group');
+                                                return; // Don't let Autocomplete update its value
+                                            }
+
+                                            field.onChange(newValue);
+                                        };
+
+                                        const handleInputChange = (event, newInputValue) => {
+                                            // Block typing or dropdown label change by overriding inputValue
+                                            const selected = getValuesEdit('inRegions');
+                                            setInputValue(selected?.regionName || '');
+                                        };
+
+                                        useEffect(() => {
+                                            // Ensure input always reflects selected region
+                                            const selected = getValuesEdit('inRegions');
+                                            setInputValue(selected?.regionName || '');
+                                        }, []);
+
+                                        return (
+                                            <CustomAutocomplete
+                                                options={regionData}
+                                                value={field.value ?? null}
+                                                onChange={handleChange}
+                                                inputValue={inputValue}
+                                                onInputChange={handleInputChange}
+                                                getOptionLabel={(option) => option?.regionName || ''}
+                                                isOptionEqualToValue={(option, value) => option?.regionID === value?.regionID}
+
+                                                filterSelectedOptions
+                                                disableClearable={false}
+                                                renderInput={(params) => (
+                                                    <CustomTextField
+                                                        {...params}
+                                                        label="My region is"
+                                                        error={!!errorsEdit.inRegions}
+                                                        helperText={
+                                                            errorsEdit.inRegions?.message ||
+                                                            errorsEdit.inRegions?.regionName?.message
+                                                        }
+                                                    />
+                                                )}
+                                            />
+                                        );
+                                    }}
+                                />
 
                             </Grid>
                             <Grid item xs={12} sm={12} md={12}>

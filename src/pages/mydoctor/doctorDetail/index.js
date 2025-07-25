@@ -415,7 +415,7 @@ const doctorDetails = () => {
                                 <Grid className="leftSide" item xs={12} sm={6} md={6} lg={6}>
                                     <Box className="userInfo" sx={{ display: 'flex', gap: 4, alignItems: 'center' }} >
                                         <Box className="rounded-img">
-                                            <Icon icon="mdi:account" color={'#000'} fontSize={50} />
+                                            <img width={28} height={28} src='/images/pages/user-doctor-black.svg' alt='Doctor' />
                                         </Box>
                                         <Box>
                                             <Typography className="weight-600 mb_0" variant='h4' sx={{ display: 'block', lineHeight: 1 }}>{myDoctor?.full_name}</Typography>

@@ -222,8 +222,6 @@ const requestInventoryConfirmation = () => {
     const [filteredAddresses, setFilteredAddresses] = useState([])
     const [uniqueCarriers, setUniqueCarriers] = useState([])
 
-    console.log(responseData, "responsedata")
-
     const selectedLocationGroup = watch('locationGroup')
     const selectedCarrier = watch('carrier')
 
@@ -338,12 +336,11 @@ const requestInventoryConfirmation = () => {
         route.push('/inventory/createInventoryOrder/')
     }
 
-    console.log(orderData, "orderData")
-
     const handleSaveProgressOrder = async () => {
         const requestData = {
             locationGroup: responseData?.fusion_address?.location_group,
             addressName: selectedAddress?.addressName,
+            address: selectedAddress?.address,
             addressId: selectedAddress?.addressId,
             addressCity: selectedAddress?.city,
             addressState: selectedAddress?.state,
@@ -354,13 +351,15 @@ const requestInventoryConfirmation = () => {
             carrierService: selectedCarrier?.carrierservice_name,
             parts: partsData,
             orderId: orderData?.orderId || '',
-
+            type: 'Ship',
+            isThisAllograftInventoryOrder: responseData?.is_this_allograft_inventory_order || false,
         }
         const res = await inventory.saveProgressInventoryOrder(requestData)
         if (res?.messageCode === 200) {
             sessionStorage.removeItem('requestInventory');
             sessionStorage.removeItem('responseData');
             removeFromCart();
+            inventory.fetchRequestInventory()
             route.push('/inventory/createInventoryOrder/')
         }
     }
@@ -369,6 +368,7 @@ const requestInventoryConfirmation = () => {
         const requestData = {
             locationGroup: responseData?.fusion_address?.location_group,
             addressName: selectedAddress?.addressName,
+            address: selectedAddress?.address,
             addressId: selectedAddress?.addressId,
             addressCity: selectedAddress?.city,
             addressState: selectedAddress?.state,
@@ -379,11 +379,14 @@ const requestInventoryConfirmation = () => {
             carrierService: selectedCarrier?.carrierservice_name,
             parts: partsData,
             orderId: orderData?.orderId || '',
+            type: 'Ship',
+            isThisAllograftInventoryOrder: responseData?.is_this_allograft_inventory_order || false,
         }
         const res = await inventory.placeInventoryOrder(requestData)
         if (res?.messageCode === 200) {
             sessionStorage.removeItem('requestInventory');
             removeFromCart();
+            inventory.fetchRequestInventory()
             route.push('/inventory/createInventoryOrder/')
         }
     }

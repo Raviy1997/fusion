@@ -69,14 +69,13 @@ const savedOrders = () => {
     const salesPersonData = billFacility?.salesWithoutPo?.data?.sales_persons || [];
     const filteredOrders = billFacility?.filteredSalesWithoutPo?.orders || [];
 
-    console.log(billFacility?.salesWithoutPo?.data, "billFacility?.salesWithoutPo?.data")
     // const finalOrders = filteredOrders.length > 0
     //     ? [...filteredOrders].sort((a, b) => Number(b.so_num) - Number(a.so_num))
     //     : defaultOrders;
 
 
     const selectedLocation = locationGroupsData.find(
-        loc => String(loc?.id) === String(selectedLgId)
+        loc => String(loc?.lg_id) === String(selectedLgId)
     );
 
     const selectedSalesPersonId = selectedSalesPersonRaw?.replace(/[\[\]']+/g, '') || '';
@@ -746,8 +745,8 @@ const savedOrders = () => {
     }
 
     const defaultOption = {
-        id: "0",
-        name: "All distributors, select one from the list",
+        lg_id: "0",
+        lg_name: "All distributors, select one from the list",
         isDefault: true,
     };
 
@@ -768,22 +767,44 @@ const savedOrders = () => {
         watch
     } = useForm({
         defaultValues: {
-            distributors:
-                isSalesRep && selectedLocation
-                    ? [selectedLocation]
-                    : [defaultOption],
+            distributors: isSalesRep && selectedLocation ? selectedLocation : defaultOption,
             salesPerson: []
         },
     })
 
     useEffect(() => {
-        if (isSalesRep && selectedLocation) {
-            setValue('distributors', [selectedLocation]);
+        if (isSalesRep && selectedLocation && selectedLocation?.lg_id) {
+            setValue('distributors', selectedLocation);
         }
     }, [locationGroupsData, selectedLgId]);
 
     const watchedDistributors = useWatch({ control, name: 'distributors' }) || [];
     const watchedSalesPerson = useWatch({ control, name: 'salesPerson' }) || [];
+
+    // useEffect(() => {
+    //     if (!didMountRef.current) {
+    //         didMountRef.current = true;
+    //         return;
+    //     }
+
+    //     const currentIds = watchedDistributors.lg_id;
+    //     const prevIds = prevIdsRef.current;
+
+    //     const areSame =
+    //         currentIds.length === prevIds.length &&
+    //         currentIds.every((id, idx) => id === prevIds[idx]);
+
+    //     if (!areSame) {
+    //         prevIdsRef.current = currentIds;
+
+    //         const isDefaultSelected = currentIds.includes("0");
+    //         const idsToSend = isDefaultSelected ? [] : currentIds;
+
+    //         reports.fetchSalesPerson(idsToSend).then(() => {
+    //             setHasFetchedFilteredData(true);
+    //         });
+    //     }
+    // }, [watchedDistributors]);
 
     useEffect(() => {
         if (!didMountRef.current) {
@@ -791,18 +812,15 @@ const savedOrders = () => {
             return;
         }
 
-        const currentIds = watchedDistributors.map(d => d.LocationGroupID).sort();
-        const prevIds = prevIdsRef.current;
+        const currentId = watchedDistributors?.lg_id;
+        if (!currentId) return;
 
-        const areSame =
-            currentIds.length === prevIds.length &&
-            currentIds.every((id, idx) => id === prevIds[idx]);
+        if (prevIdsRef.current !== currentId) {
+            prevIdsRef.current = currentId;
 
-        if (!areSame) {
-            prevIdsRef.current = currentIds;
-
-            const isDefaultSelected = currentIds.includes("0");
-            const idsToSend = isDefaultSelected ? [] : currentIds;
+            const idsToSend = currentId === '0'
+                ? locationGroupsData?.map((item) => item.lg_id) || []
+                : [currentId];
 
             reports.fetchSalesPerson(idsToSend).then(() => {
                 setHasFetchedFilteredData(true);
@@ -815,7 +833,7 @@ const savedOrders = () => {
         arr1.length === arr2.length && arr1.every((item, idx) => String(item.id) === String(arr2[idx].id));
 
     useEffect(() => {
-        const isDefaultSelected = watchedDistributors.some(d => d.id === "0");
+        const isDefaultSelected = watchedDistributors.lg_id;
 
         // Determine data source: full or filtered
         const sortedSalesData =
@@ -876,27 +894,37 @@ const savedOrders = () => {
         hasFetchedFilteredData,
         selectedSalesPersonId,
         isSalesRep,
-        watchedDistributors.map(d => d.id).join(','),
+        watchedDistributors?.lg_id
     ]);
-
 
     const handleApplyFunction = () => {
         setIsFilteringApplied(true)
 
-        const selectedDistributors = watch('distributors') || [];
-        const selectedSalesPersons = watch('salesPerson') || [];
+        const selectedDistributor = watch('distributors');
+        const selectedSalesPerson = watch('salesPerson');
 
-        const isDefaultDistributorSelected = selectedDistributors.some(d => d.isDefault);
-        const isDefaultSalespersonSelected = selectedSalesPersons.some(s => s.isDefault);
+        const isDistributorArray = Array.isArray(selectedDistributor);
+        const isSalesPersonArray = Array.isArray(selectedSalesPerson);
 
+        const isDefaultDistributorSelected = isDistributorArray
+            ? selectedDistributor.some(d => d.lg_id === '0')
+            : selectedDistributor?.lg_id === '0';
+
+        const isDefaultSalespersonSelected = isSalesPersonArray
+            ? selectedSalesPerson.some(s => s.id === '0')
+            : selectedSalesPerson?.id === '0';
 
         const distributorIds = isDefaultDistributorSelected
-            ? locationGroupsData.map(d => d.id).join(';')
-            : selectedDistributors.map(d => d.id).join(';');
+            ? locationGroupsData.map(d => d.lg_id).join(';')
+            : isDistributorArray
+                ? selectedDistributor.map(d => d.lg_id).join(';')
+                : selectedDistributor?.lg_id || '';
 
         const salesPersonIds = isDefaultSalespersonSelected
             ? salesPersonData.map(s => s.id).join(';')
-            : selectedSalesPersons.map(s => s.id).join(';');
+            : isSalesPersonArray
+                ? selectedSalesPerson.map(s => s.id).join(';')
+                : selectedSalesPerson?.id || '';
 
 
         billFacility.fetchFilteredSalesWithoutPo(salesPersonIds, distributorIds);
@@ -917,11 +945,11 @@ const savedOrders = () => {
                             </Box>
                         </Grid>
 
-                        <Grid item xs={12} sm={12} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
+                        <Grid item xs={12} sm={12} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} >
                             {roleReady && myRole !== 'Admin' && (
                                 <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'anchor-center' }}>
                                     <Grid item xs={12} sm={4} md={4} lg={4}>
-                                        <Controller
+                                        {/* <Controller
                                             name="distributors"
                                             control={control}
                                             render={({ field }) => {
@@ -957,10 +985,10 @@ const savedOrders = () => {
                                                             filterSelectedOptions={false}
                                                             sx={{ width: '100%', mb: 6 }}
                                                             disabled={isSalesRep}
-                                                            getOptionLabel={(option) => option?.name || option.label || ''}
+                                                            getOptionLabel={(option) => option?.lg_name || option.label || ''}
                                                             value={value}
                                                             onChange={handleChange}
-                                                            isOptionEqualToValue={(option, value) => option.id === value.id}
+                                                            isOptionEqualToValue={(option, value) => option.lg_id === value.lg_id}
                                                             disableClearable
                                                             openOnFocus={!isSalesRep}
                                                             readOnly={isSalesRep}
@@ -989,7 +1017,7 @@ const savedOrders = () => {
 
                                                                     return (
                                                                         <Chip
-                                                                            label={option.name}
+                                                                            label={option.lg_name}
                                                                             {...getTagProps({ index })}
                                                                             onDelete={isDefault || isSalesRep ? undefined : getTagProps({ index }).onDelete}
                                                                             sx={{
@@ -1008,11 +1036,76 @@ const savedOrders = () => {
                                                     </>
                                                 );
                                             }}
+                                        /> */}
+
+                                        <Controller
+                                            name="distributors"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue) => {
+                                                    if (!newValue) {
+                                                        field.onChange(defaultOption);
+                                                        return;
+                                                    }
+
+                                                    if (newValue?.isDefault) {
+                                                        field.onChange(defaultOption);
+                                                        return;
+                                                    }
+
+                                                    field.onChange(newValue);
+                                                };
+
+                                                const matchedValue =
+                                                    updatedLocationGroupsData.find(
+                                                        opt => String(opt.lg_id) === String(field.value?.lg_id)
+                                                    ) || defaultOption
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        options={updatedLocationGroupsData}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 6 }}
+                                                        disabled={isSalesRep}
+                                                        getOptionLabel={(option) => {
+                                                            if (typeof option === 'string') return option;
+                                                            if (!option || typeof option !== 'object') return '';
+                                                            return option.lg_name || option.label || '';
+                                                        }}
+                                                        value={matchedValue}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) => option?.lg_id === value?.lg_id}
+                                                        disableClearable
+                                                        openOnFocus={!isSalesRep}
+                                                        readOnly={isSalesRep}
+                                                        onOpen={(event) => {
+                                                            if (isSalesRep) event.preventDefault();
+                                                        }}
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label="Distributors"
+                                                                error={!!errors.distributors}
+                                                                helperText={errors.distributors?.message}
+                                                                InputProps={{
+                                                                    ...params.InputProps,
+                                                                    readOnly: isSalesRep,
+                                                                    style: {
+                                                                        backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
+                                                                        pointerEvents: isSalesRep ? 'none' : 'auto'
+                                                                    }
+                                                                }}
+                                                            />
+                                                        )}
+                                                    />
+                                                );
+                                            }}
                                         />
+
                                     </Grid>
 
-                                    <Grid item xs={12} sm={4} md={4} lg={4} >
-                                        <Controller
+                                    <Grid item xs={12} sm={4} md={4} lg={4} className="">
+                                        {/* <Controller
                                             name="salesPerson"
                                             control={control}
                                             render={({ field }) => {
@@ -1097,7 +1190,58 @@ const savedOrders = () => {
                                                     </>
                                                 );
                                             }}
+                                        /> */}
+                                        <Controller
+                                            name="salesPerson"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const value = field.value?.[0] || null;
+
+                                                const handleChange = (_, newValue) => {
+                                                    if (!newValue) return;
+
+                                                    const selectedOption = newValue?.isDefault
+                                                        ? dynamicSalesPersonOptions.find(opt => opt.isDefault)
+                                                        : newValue;
+
+                                                    field.onChange(selectedOption ? [selectedOption] : []);
+                                                };
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        options={dynamicSalesPersonOptions}
+                                                        filterSelectedOptions={false}
+                                                        value={value}
+                                                        onChange={handleChange}
+                                                        sx={{ width: '100%', mb: 6 }}
+                                                        disabled={isSalesRep}
+                                                        getOptionLabel={(option) => option?.name || option?.label || ''}
+                                                        isOptionEqualToValue={(option, val) => String(option?.id) === String(val?.id)}
+                                                        noOptionsText={
+                                                            dynamicSalesPersonOptions.length === 0 ? "No results found" : "Loading..."
+                                                        }
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label="Salesperson"
+                                                                error={!!errors.salesPerson}
+                                                                helperText={errors.salesPerson?.message}
+                                                                InputProps={{
+                                                                    ...params.InputProps,
+                                                                    readOnly: isSalesRep,
+                                                                    style: {
+                                                                        backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
+                                                                        pointerEvents: isSalesRep ? 'none' : 'auto'
+                                                                    }
+                                                                }}
+                                                            />
+                                                        )}
+                                                    />
+                                                );
+                                            }}
                                         />
+
+
                                     </Grid>
                                     <Grid item xs={12} sm={4} md={4} lg={4} >
                                         <Button sx={{ width: '100%', minWidth: '100%' }} className="left-btn" variant='contained' disabled={isSalesRep} onClick={handleApplyFunction}>
@@ -1182,7 +1326,6 @@ const savedOrders = () => {
                             } */}
                             {selectedRow?.submission_type === 'LapiLock_No' ? (
                                 <>
-                                    {console.log(selectedRow?.submission_type, "selectedRow?.submission_type")}
                                     <MenuItem onClick={() => handleClickLapilockPdf('Condensed')}>
                                         <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
                                         <ListItemText primary='PDF - Condensed' />

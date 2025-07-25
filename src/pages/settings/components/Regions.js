@@ -90,7 +90,7 @@ const Regions = () => {
             field: 'region_name',
             headerName: 'Region Name',
             renderCell: params => {
-                const { region_name } = params.row;
+                const { region_name, regionID } = params.row;
 
                 return (
                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
@@ -139,20 +139,19 @@ const Regions = () => {
     ];
 
 
-    const groupData = locationGroup()
+    // const groupData = locationGroup()
     const regionList = regions()
     const { setLoading } = useSpinner()
 
 
     useEffect(() => {
-        groupData.fetchTrayMinders()
+        // groupData.fetchTrayMinders()
         regionList.fetchRegions()
     }, [])
-    console.log(groupData.loading, regionList.loading)
 
     useEffect(() => {
-        setLoading(groupData.loading || regionList.loading);
-    }, [groupData.loading, regionList.loading, setLoading]);
+        setLoading(regionList.loading);
+    }, [regionList.loading, setLoading]);
 
 
 
@@ -165,7 +164,11 @@ const Regions = () => {
     const [openExportAllRegions, setOpenExportAllRegions] = useState(false)
     const [anchorEl, setAnchorEl] = useState(null)
     const [selectedRow, setSelectedRow] = useState(null)
+    const [locationGroup, setLocationGroup] = useState(null)
+    const [oldRegionsResponse, setOldRegionsResponse] = useState([])
 
+    const [pendingDistributor, setPendingDistributor] = useState(null);
+    const [pendingNewValue, setPendingNewValue] = useState([]);
 
     const handleEditClose = () => {
         reset()
@@ -179,6 +182,16 @@ const Regions = () => {
     const handleClickExportOpen = () => setOpenExportAllRegions(true)
     const handleClickExportClose = () => setOpenExportAllRegions(false)
 
+    const [openRegionWarning, setOpenRegionWarning] = useState(false)
+    const handleClickOpenRegionWarning = (modalType) => {
+        setOpenRegionWarning(true)
+        if (modalType === 'edit') {
+            setOpenEdit(false);
+        } else {
+            setOpenAddRole(false);
+        }
+    }
+
 
     const handleClick = (event, row) => {
         event.stopPropagation()
@@ -191,12 +204,12 @@ const Regions = () => {
     }
 
 
-    const locationGroupsData = groupData?.trayMinders?.location_groups || [];
-    const regionsData = regionList?.trayMinders?.data || [];
+    const locationGroupsData = regionList?.trayMinders?.data?.location_groups || [];
+    const regionsData = regionList?.trayMinders?.data?.user_region_list || [];
 
     const defaultOption = {
         LocationGroupID: "0",
-        LocationGroupName: "All distributors, select one from the list",
+        LocationGroupName: "Select Distributor",
         isDefault: true,
     };
 
@@ -227,7 +240,7 @@ const Regions = () => {
             selectedDistributors[0]?.LocationGroupID === "0";
 
         if (isOnlyDefaultSelected) {
-            selectedDistributors = locationGroupsData;
+            selectedDistributors = [defaultOption];
         }
 
         const formattedData = {
@@ -235,11 +248,12 @@ const Regions = () => {
             tp_link: data.portalLink,
             distributor_lg_name_lg_id: selectedDistributors
         }
-
+        console.log(formattedData, "formattedData")
         const res = await regionList.addRegion(formattedData)
         if (res.messageCode === 200) {
             reset()
             handleCloseAddRole()
+            setSelectedRow(null)
         }
     }
 
@@ -275,11 +289,12 @@ const Regions = () => {
             tp_link: data.portalLink,
             distributor_lg_name_lg_id: selectedDistributors
         }
-        console.log(formattedData)
+
         const res = await regionList.updateRegion(formattedData)
         if (res.messageCode === 200) {
             reset()
             handleEditClose()
+            setSelectedRow(null)
         }
     }
 
@@ -314,6 +329,68 @@ const Regions = () => {
         })
         setFilteredData(filtered)
     }
+
+
+    const handleRegionWarningProceed = () => {
+
+        setOpenRegionWarning(false);
+
+        if (pendingDistributor && pendingNewValue.length) {
+            const updated = pendingNewValue.filter(opt => !opt?.isDefault);
+            setValue('distributors', updated);
+        }
+
+        setPendingDistributor(null);
+        setPendingNewValue([]);
+        setOpenEdit(true);
+
+
+        // setOpenRegionWarning(false);
+        // setOpenEdit(true);
+    };
+
+    const handleClickCloseRegionWarning = () => {
+        setOpenRegionWarning(false);
+        setPendingDistributor(null);
+        setPendingNewValue([]);
+        setOpenEdit(true);
+    };
+
+
+    const handleDistributorChange = ({ field, defaultOption, modalType }) => {
+        return async (_, newValue = []) => {
+            const previousValue = field.value || [];
+            const justSelected = newValue.find(
+                item => !previousValue.some(prev => prev.LocationGroupID === item.LocationGroupID)
+            );
+
+            if (justSelected?.isDefault) {
+                field.onChange([defaultOption]);
+                return;
+            }
+
+            if (justSelected) {
+                const regionId = modalType === 'add' ? 0 : selectedRow?.regionID || 0;
+                const response = await regionList.validateRegionLocationGroup(justSelected?.LocationGroupID, regionId);
+
+                if (
+                    response.messageCode === 200 &&
+                    response.messageType === 'success' &&
+                    response?.data?.old_regions.length > 0
+                ) {
+                    setPendingDistributor(justSelected);
+                    setPendingNewValue(newValue);
+                    setLocationGroup(justSelected);
+                    setOldRegionsResponse(response?.data?.old_regions || []);
+                    handleClickOpenRegionWarning(modalType);
+                    return;
+                }
+            }
+
+            const filtered = newValue.filter(opt => !opt?.isDefault);
+            field.onChange(filtered);
+        };
+    };
 
     return (
         <>
@@ -449,19 +526,6 @@ const Regions = () => {
                             control={control}
                             render={({ field }) => {
                                 const defaultOption = updatedLocationGroupsData.find(opt => opt.isDefault);
-
-                                const handleChange = (_, newValue = []) => {
-                                    const justSelected = newValue.at(-1);
-
-                                    if (justSelected?.isDefault) {
-                                        field.onChange([defaultOption]);
-                                        return;
-                                    }
-
-                                    const filtered = newValue.filter(opt => !opt?.isDefault);
-                                    field.onChange(filtered);
-                                };
-
                                 const value = field.value || [];
 
                                 return (
@@ -472,7 +536,7 @@ const Regions = () => {
                                         sx={{ width: '100%', mb: 4 }}
                                         getOptionLabel={(option) => option?.LocationGroupName || option.label || ''}
                                         value={value}
-                                        onChange={handleChange}
+                                        onChange={handleDistributorChange({ field, defaultOption, modalType: 'add' })}
                                         isOptionEqualToValue={(option, value) => option.LocationGroupID === value.LocationGroupID}
                                         renderInput={(params) => (
                                             <CustomTextField
@@ -495,7 +559,6 @@ const Regions = () => {
                 </form>
             </Dialog >
 
-
             <Dialog
                 open={openEdit}
                 onClose={handleEditClose}
@@ -510,78 +573,134 @@ const Regions = () => {
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
+                <Box sx={{ pointerEvents: openRegionWarning ? 'none' : 'auto', opacity: openRegionWarning ? 0.4 : 1 }}>
+                    <form onSubmit={handleSubmit(handleEditRegionSubmit)} noValidate>
+                        <DialogContent >
+                            <CustomTextField
+                                fullWidth
+                                label='Name'
+                                {...register('name')}
+                                error={!!errors.name}
+                                helperText={errors.name?.message}
+                                sx={{ mb: 4 }}
+                            />
 
-                <form onSubmit={handleSubmit(handleEditRegionSubmit)} noValidate>
-                    <DialogContent >
-                        <CustomTextField
-                            fullWidth
-                            label='Name'
-                            {...register('name')}
-                            error={!!errors.name}
-                            helperText={errors.name?.message}
-                            sx={{ mb: 4 }}
-                        />
+                            <CustomTextField
+                                fullWidth
+                                label='Training Portal Link'
+                                {...register('portalLink')}
+                                error={!!errors.portalLink}
+                                helperText={errors.portalLink?.message}
+                                sx={{ mb: 4 }}
+                            />
 
-                        <CustomTextField
-                            fullWidth
-                            label='Training Portal Link'
-                            {...register('portalLink')}
-                            error={!!errors.portalLink}
-                            helperText={errors.portalLink?.message}
-                            sx={{ mb: 4 }}
-                        />
+                            <Controller
+                                name="distributors"
+                                control={control}
+                                render={({ field }) => {
+                                    const defaultOption = updatedLocationGroupsData.find(opt => opt.isDefault);
 
-                        <Controller
-                            name="distributors"
-                            control={control}
-                            render={({ field }) => {
-                                const defaultOption = updatedLocationGroupsData.find(opt => opt.isDefault);
+                                    // const handleChange = async (_, newValue = []) => {
+                                    //     const justSelected = newValue.at(-1);
 
-                                const handleChange = (_, newValue = []) => {
-                                    const justSelected = newValue.at(-1);
+                                    //     if (justSelected?.isDefault) {
+                                    //         field.onChange([defaultOption]);
+                                    //         return;
+                                    //     }
 
-                                    if (justSelected?.isDefault) {
-                                        field.onChange([defaultOption]);
-                                        return;
-                                    }
+                                    //     if (justSelected) {
+                                    //         await validateDistributor(justSelected)
 
-                                    const filtered = newValue.filter(opt => !opt?.isDefault);
-                                    field.onChange(filtered);
-                                };
+                                    //         const filtered = newValue.filter(opt => !opt?.isDefault);
+                                    //         field.onChange(filtered);
+                                    //     }
+                                    // };
 
-                                const value = field.value || [];
+                                    // const handleChange = async (_, newValue = []) => {
+                                    //     const previousValue = field.value || [];
+                                    //     const justSelected = newValue.find(
+                                    //         item => !previousValue.some(prev => prev.LocationGroupID === item.LocationGroupID)
+                                    //     );
 
-                                return (
-                                    <CustomAutocomplete
-                                        multiple
-                                        options={updatedLocationGroupsData}
-                                        filterSelectedOptions={false}
-                                        sx={{ width: '100%', mb: 4 }}
-                                        getOptionLabel={(option) => option?.LocationGroupName || option.label || ''}
-                                        value={value}
-                                        onChange={handleChange}
-                                        isOptionEqualToValue={(option, value) => option.LocationGroupID === value.LocationGroupID}
-                                        renderInput={(params) => (
-                                            <CustomTextField
-                                                {...params}
-                                                label="Distributors"
-                                                error={!!errors.distributors}
-                                                helperText={errors.distributors?.message}
-                                            />
-                                        )}
-                                    />
-                                );
-                            }}
-                        />
-                    </DialogContent>
+                                    //     if (justSelected?.isDefault) {
+                                    //         field.onChange([defaultOption]);
+                                    //         return;
+                                    //     }
 
-                    <DialogActions >
-                        <Button onClick={handleEditClose} variant='outlined'>Close</Button>
-                        <Button variant='contained' color='warning' type='submit'>Save</Button>
-                    </DialogActions >
-                </form>
+                                    //     if (justSelected) {
+                                    //         await validateDistributor(justSelected, 'edit');
+
+                                    //         const filtered = newValue.filter(opt => !opt?.isDefault);
+                                    //         field.onChange(filtered);
+                                    //     } else {
+                                    //         const filtered = newValue.filter(opt => !opt?.isDefault);
+                                    //         field.onChange(filtered);
+                                    //     }
+                                    // };
+                                    // const handleChange = async (_, newValue = []) => {
+                                    //     const previousValue = field.value || [];
+                                    //     const justSelected = newValue.find(
+                                    //         item => !previousValue.some(prev => prev.LocationGroupID === item.LocationGroupID)
+                                    //     );
+
+                                    //     if (justSelected?.isDefault) {
+                                    //         field.onChange([defaultOption]);
+                                    //         return;
+                                    //     }
+
+                                    //     if (justSelected) {
+                                    //         const regionId = 'add' === 'add' ? 0 : selectedRow?.regionID || 0;
+                                    //         const response = await regionList.validateRegionLocationGroup(justSelected?.LocationGroupID, regionId);
+
+                                    //         if (response.messageCode === 200 && response.messageType === 'success' && response?.data?.old_regions.length > 0) {
+                                    //             setPendingDistributor(justSelected);
+                                    //             setPendingNewValue(newValue);
+                                    //             setLocationGroup(justSelected);
+                                    //             setOldRegionsResponse(response?.data?.old_regions || []);
+                                    //             handleClickOpenRegionWarning();
+                                    //             return;
+                                    //         }
+                                    //     }
+
+                                    //     const filtered = newValue.filter(opt => !opt?.isDefault);
+                                    //     field.onChange(filtered);
+                                    // };
+
+                                    const value = field.value || [];
+
+                                    return (
+                                        <CustomAutocomplete
+                                            multiple
+                                            options={updatedLocationGroupsData}
+                                            filterSelectedOptions={false}
+                                            sx={{ width: '100%', mb: 4 }}
+                                            getOptionLabel={(option) => option?.LocationGroupName || option.label || ''}
+                                            value={value}
+                                            // onChange={handleChange}
+                                            onChange={handleDistributorChange({ field, defaultOption, modalType: 'edit' })}
+                                            isOptionEqualToValue={(option, value) => option.LocationGroupID === value.LocationGroupID}
+                                            renderInput={(params) => (
+                                                <CustomTextField
+                                                    {...params}
+                                                    label="Distributors"
+                                                    error={!!errors.distributors}
+                                                    helperText={errors.distributors?.message}
+                                                />
+                                            )}
+                                        />
+                                    );
+                                }}
+                            />
+                        </DialogContent>
+
+                        <DialogActions >
+                            <Button onClick={handleEditClose} variant='outlined'>Close</Button>
+                            <Button variant='contained' color='warning' type='submit'>Save</Button>
+                        </DialogActions >
+                    </form>
+
+                </Box>
             </Dialog >
-
 
             <Dialog
                 open={openDeleteRegion}
@@ -634,6 +753,39 @@ const Regions = () => {
                         <Button variant='contained' color='warning' type='submit'>Yes</Button>
                     </DialogActions >
                 </form>
+            </Dialog >
+
+
+
+
+
+            <Dialog
+                className="lg-modal-popup"
+                open={openRegionWarning}
+                onClose={handleClickCloseRegionWarning}
+                aria-labelledby='customized-dialog-title'
+                hideBackdrop
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible', zIndex: (theme) => theme.zIndex.modal + 1 } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
+                    <Typography variant='h6' component='span' color="white">Warning: {locationGroup?.LocationGroupName} Is Already Assigned to a Region</Typography>
+                    <CustomCloseButton aria-label='close' onClick={handleClickCloseRegionWarning}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+                <DialogContent >
+                    <Typography>{locationGroup?.LocationGroupName} is currently assigned to {oldRegionsResponse.join(', ')}. Do you want to proceed with moving {locationGroup?.LocationGroupName} to ?
+                    </Typography>
+                </DialogContent>
+                <DialogActions >
+                    <Button onClick={handleClickCloseRegionWarning} variant='outlined'>Cancel</Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={() => {
+                        // setValue('distributors', updated);
+                        // const updated = [...(getValues('distributors') || []), locationGroup];
+                        handleRegionWarningProceed();
+                    }}>Proceed</Button>
+                </DialogActions >
+
             </Dialog >
 
         </>

@@ -44,8 +44,8 @@ const salesCommissionSummary = () => {
 
 
     const defaultOption = {
-        id: "0",
-        name: "All distributors, select one from the list",
+        lg_id: "0",
+        lg_name: "All distributors, select one from the list",
         isDefault: true,
     };
 
@@ -77,7 +77,7 @@ const salesCommissionSummary = () => {
     const selectedSalesPersonId = reports?.reportsInfo?.selected_sales_person
 
     const selectedLocation = updatedLocationGroupsData.find(
-        loc => loc.id === selectedLgId
+        loc => String(loc?.lg_id) === String(selectedLgId)
     );
 
 
@@ -213,7 +213,7 @@ const salesCommissionSummary = () => {
             return;
         }
 
-        const currentIds = watchedDistributors.map(d => d.id).sort();
+        const currentIds = watchedDistributors.map(d => d.lg_id).sort();
         const prevIds = prevIdsRef.current;
 
         const areSame =
@@ -295,7 +295,7 @@ const salesCommissionSummary = () => {
     // ]);
 
     useEffect(() => {
-        const isDefaultSelected = watchedDistributors.some(d => d.id === "0");
+        const isDefaultSelected = watchedDistributors.some(d => d.lg_id === "0");
 
         // Determine data source: full or filtered
         const sortedSalesData =
@@ -356,7 +356,7 @@ const salesCommissionSummary = () => {
         hasFetchedFilteredData,
         selectedSalesPersonId,
         isSalesRep,
-        watchedDistributors.map(d => d.id).join(','),
+        watchedDistributors.map(d => d.lg_id).join(','),
     ]);
 
     const predefinedRanges = [
@@ -538,10 +538,10 @@ const salesCommissionSummary = () => {
                                                     filterSelectedOptions={false}
                                                     sx={{ width: '100%', mb: 6 }}
                                                     disabled={isSalesRep}
-                                                    getOptionLabel={(option) => option?.name || option.label || ''}
+                                                    getOptionLabel={(option) => option?.lg_name || option.label || ''}
                                                     value={value}
                                                     onChange={handleChange}
-                                                    isOptionEqualToValue={(option, value) => option.id === value.id}
+                                                    isOptionEqualToValue={(option, value) => option.lg_id === value.lg_id}
                                                     disableClearable
                                                     openOnFocus={!isSalesRep}
                                                     readOnly={isSalesRep}
@@ -571,7 +571,7 @@ const salesCommissionSummary = () => {
 
                                                             return (
                                                                 <Chip
-                                                                    label={option.name}
+                                                                    label={option.lg_name}
                                                                     {...getTagProps({ index })}
                                                                     onDelete={isDefault || isSalesRep ? undefined : getTagProps({ index }).onDelete}
                                                                     sx={{

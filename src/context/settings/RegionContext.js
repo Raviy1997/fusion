@@ -14,6 +14,7 @@ const defaultProvider = {
     addRegion: () => Promise.resolve(),
     updateRegion: () => Promise.resolve(),
     deleteRegion: () => Promise.resolve(),
+    validateRegionLocationGroup: () => Promise.resolve(),
     setLoading: () => { }
 }
 
@@ -77,14 +78,21 @@ const RegionProvider = ({ children }) => {
 
     const updateRegion = async (payload) => {
         setLoading(true)
-        const formBody = new URLSearchParams();
-        formBody.append('region_id', payload.region_id);
-        formBody.append('region_name', payload.region_name);
-        formBody.append('tp_link', payload.tp_link);
+        const formattedPayload = {
+            ...payload,
+            distributor_lg_name_lg_id: payload.distributor_lg_name_lg_id.map(item => ({
+                LocationGroupID: parseInt(item.LocationGroupID, 10),
+                LocationGroupName: item.LocationGroupName
+            }))
+        }
+        const formBody = new URLSearchParams()
+        formBody.append('region_id', formattedPayload.region_id)
+        formBody.append('region_name', formattedPayload.region_name)
+        formBody.append('tp_link', formattedPayload.tp_link)
         formBody.append(
             'distributor_lg_name_lg_id',
-            JSON.stringify(payload.distributor_lg_name_lg_id)
-        );
+            JSON.stringify(formattedPayload.distributor_lg_name_lg_id)
+        )
 
         try {
             const response = await apiRequest({
@@ -135,6 +143,28 @@ const RegionProvider = ({ children }) => {
         }
     }
 
+    const validateRegionLocationGroup = async (locationGroupId, regionID) => {
+        setLoading(true);
+
+        try {
+            const response = await apiRequest({
+                url: `${settingsConfig.validateRegionLocationGroup}?dist_id=${locationGroupId}&region_id=${regionID}`,
+                method: 'GET',
+                token
+            });
+
+            // toast.success(response?.message);
+            // fetchRegions();
+            return response;
+        } catch (error) {
+            console.error('Error validating region:', error);
+            toast.error(error?.response?.data?.message || 'Validation failed');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+
     const values = {
         loading,
         trayMinders,
@@ -142,6 +172,7 @@ const RegionProvider = ({ children }) => {
         addRegion,
         updateRegion,
         deleteRegion,
+        validateRegionLocationGroup,
         setLoading
     }
 

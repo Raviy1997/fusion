@@ -89,7 +89,7 @@ const SettingPage = () => {
   const menuItems = [
     { id: 'announcement', label: 'Announcement', icon: 'mdi:volume-high' },
     { id: 'capCodes', label: 'CAP Codes', icon: 'mdi:school' },
-    { id: 'distributors', label: 'Distributors', icon: 'mdi:school' },
+    // { id: 'distributors', label: 'Distributors', icon: 'mdi:school' },
     { id: 'featuredProducts', label: 'Featured Products', icon: 'mdi:view-grid-outline' },
     { id: 'forms', label: 'Forms', icon: 'mdi:cloud-arrow-up-outline' },
     { id: 'fusionAddress', label: 'Fusion Address', icon: 'mdi:navigation-outline' },
@@ -128,7 +128,7 @@ const SettingPage = () => {
   const tabContentMap = {
     announcement: (<Announcement />),
     capCodes: (<CapCodes />),
-    distributors: (<Distributors />),
+    // distributors: (<Distributors />),
     featuredProducts: (<FeatureProducts />),
     fusionAddress: (<FusionAddress />),
     lmrFeedback: (<LMRFeedback />),

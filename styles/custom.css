@@ -1838,7 +1838,8 @@ body .rs-picker .rs-input {
 
 body .rs-picker .rs-input-group.rs-input-group-inside {
   background: transparent;
-  color: inherit;
+  color: inherit;padding: 0;
+    min-height: 42px;
 }
 
 .dateRange .rs-picker-popup.rs-picker-popup-daterange {
@@ -1847,7 +1848,7 @@ body .rs-picker .rs-input-group.rs-input-group-inside {
 }
 
 .rs-picker.rs-picker-date .rs-input {
-  background: transparent;
+  background: transparent; 
   color: inherit !important;
 }
 body .rs-input-group:focus-within,
@@ -1865,10 +1866,9 @@ body .rs-input-group:not(.rs-input-group-disabled):hover {
   cursor: pointer;
 }
 
-.userInfo img {
+.doctorsList .userInfo img {
   border-radius: 6px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-  opacity: 0.5;
+  opacity: 0.3;
   margin-bottom: 0px;
 }
 .doctorDetails .userInfo img {
@@ -2074,9 +2074,7 @@ header.MuiPaper-root,.MuiDrawer-root.layout-vertical-nav,.MuiDialog-root.MuiModa
     color: #000;
 }
 
-.dropdown-list  .MuiInputBase-inputSizeSmall {
-    display: none;
-}
+
 body .dropdown-list .MuiFormControl-root .MuiAutocomplete-inputRoot {
     padding-top: 3px !important;
     padding-bottom: 3px !important;
@@ -2132,13 +2130,20 @@ body .fo-box-shadow {
 }
 
  
+.rs-picker-daterange .rs-input-group-addon .rs-btn-close svg.rs-icon {
+    width: 15px;
+    height: 15px;
+}
 
 
 @media (min-width: 0px) and (max-width: 567px) {
   .MuiDialogContent-root .productInfo {
-    width: 100%;
+    width: 100%; 
     min-width: 100%;
   }
+.general-title .MuiGrid-root.MuiGrid-item {
+    width: 100%;display:block;
+}
 
   .doctorDetails .rightSide .MuiTypography-root.MuiTypography-div {
     justify-content: flex-start;

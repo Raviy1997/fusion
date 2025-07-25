@@ -606,7 +606,6 @@ const createSalesOrder = () => {
 
 
     let isSelectedFacilityPriceLocked = parseInt(isPriceLocked) || 0
-    console.log(isSelectedFacilityPriceLocked, "isSelectedFacilityPriceLocked")
 
     const totalPrice = updatedCartProducts.reduce((sum, item) => {
         return sum + parseFloat(item.total_price || "0");
@@ -948,7 +947,6 @@ const createSalesOrder = () => {
                                             ),
                                         }}
                                     />
-                                    {console.log(filteredProducts, "filteredProducts")}
                                     {filteredProducts.length > 0 && (
                                         <Box
                                             sx={{
@@ -1096,7 +1094,6 @@ const createSalesOrder = () => {
                                             const showStrikePrice =
                                                 isSelectedFacilityPriceLocked === 1 &&
                                                 roundToTwo(totalPrice) !== roundToTwo(totalDefaultPrice);
-                                            console.log(showStrikePrice, isSelectedFacilityPriceLocked, totalPrice, totalDefaultPrice, "showStrikePrice");
 
                                             const relatedSubProducts = updatedCartProducts.filter(sub => {
                                                 return (
@@ -1349,8 +1346,6 @@ const createSalesOrder = () => {
                                                             const isSimpleRender =
                                                                 (submissionType === 'LapiLock_No' || submissionType === 'Lapilock-CodeOnly-ED') &&
                                                                 sub.product_type === 'LapiLock';
-                                                            console.log((submissionType === 'LapiLock_Yes' || submissionType === 'LapiLock_ImplantAddOnOnly') &&
-                                                                sub.product_type === 'LapiLock')
                                                             if (isSimpleRender) {
                                                                 const subText =
                                                                     submissionType === 'Lapilock-CodeOnly-ED'

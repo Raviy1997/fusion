@@ -100,7 +100,7 @@ const FeaturedProductsProvider = ({ children }) => {
                 method: 'GET',
                 token
             })
-            setProducts(response)
+            setProducts(response?.data)
         } catch (error) {
             console.error('Error fetching featured products:', error)
         }

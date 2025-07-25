@@ -72,7 +72,6 @@ const InventoryOrdersProvider = ({ children }) => {
     }
 
     const fetchFilteredSavedOrders = async (salesPersonIds, locationGroupIds) => {
-        console.log(salesPersonIds, locationGroupIds, "Dsdsdsdsds")
         setLoading(true)
 
         try {
@@ -234,12 +233,12 @@ const InventoryOrdersProvider = ({ children }) => {
         }
     }
 
-    const requestInventoryConfirmation = async (parts) => {
+    const requestInventoryConfirmation = async (parts, orderId) => {
         setLoading(true)
         try {
             const formData = new URLSearchParams()
             formData.append('items', JSON.stringify(parts))
-            formData.append('orderId', '')
+            formData.append('orderId', orderId)
 
             const response = await apiRequest({
                 url: settingsConfig.requestInventoryConfirmation,
@@ -265,10 +264,10 @@ const InventoryOrdersProvider = ({ children }) => {
         setLoading(true);
         try {
             const formData = new URLSearchParams();
-            formData.append("locationGroupName", data.addressName || "");
+            formData.append("locationGroupName", data.locationGroup || "");
             formData.append("addressID", data.addressId || "");
             formData.append("addressName", data.addressName || "");
-            formData.append("address", data.addressName || "");
+            formData.append("address", data.address || "");
             formData.append("city", data.addressCity || "");
             formData.append("zip", data.addressZip || "");
             formData.append("state", data.addressState || "");
@@ -277,7 +276,7 @@ const InventoryOrdersProvider = ({ children }) => {
             formData.append('orderId', data.orderId || "");
             formData.append('type', data.type || "");
             formData.append('customer_name', data.customer_name || "");
-            formData.append('is_this_allograft_inventory_order', data.is_this_allograft_inventory_order || "");
+            formData.append('is_this_allograft_inventory_order', data.isThisAllograftInventoryOrder || "");
             formData.append("carrier", data.carrier || "");
             formData.append("carrier-service", data.carrierService || "")
             formData.append("notes", data.notes || "");
@@ -317,10 +316,12 @@ const InventoryOrdersProvider = ({ children }) => {
 
 
     const saveProgressInventoryOrder = async (data) => {
+
+        console.log(data, "Data in saveProgressInventoryOrder")
         setLoading(true);
         try {
             const formData = new URLSearchParams();
-            formData.append("locationGroupName", data.addressName || "");
+            formData.append("locationGroupName", data.locationGroup || "");
             formData.append("addressID", data.addressId || "");
             formData.append("addressName", data.addressName || "");
             formData.append("address", data.address || "");
@@ -332,7 +333,7 @@ const InventoryOrdersProvider = ({ children }) => {
             formData.append('orderId', data.orderId || "");
             formData.append('type', data.type || "");
             formData.append('customer_name', data.customer_name || "");
-            formData.append('is_this_allograft_inventory_order', data.is_this_allograft_inventory_order || "");
+            formData.append('is_this_allograft_inventory_order', data.isThisAllograftInventoryOrder || "");
             formData.append("carrier", data.carrier || "");
             formData.append("carrier-service", data.carrierService || "")
             formData.append("notes", data.notes || "");
@@ -342,6 +343,7 @@ const InventoryOrdersProvider = ({ children }) => {
             formData.append("no-charge-po", data.noChargePo || "")
             formData.append("arrive-by-date", data.arriveByDate || "")
             formData.append("parts", JSON.stringify(data.parts));
+
 
             const response = await apiRequest({
                 url: settingsConfig.saveProgressInventoryOrder,

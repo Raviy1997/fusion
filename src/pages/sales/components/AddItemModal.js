@@ -31,7 +31,7 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     }
 }))
 
-const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograftProducts, isPriceLocked, myRole }) => {
+const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograftProducts, isPriceLocked, myRole, flag, setFlag }) => {
     const product = featuredProducts()
     const billFacility = useBillFacility()
     const { handleAddToCartWithTracking, updateCartCounts } = useCart();
@@ -97,6 +97,7 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
             setPrice('0.00')
             setQuantity(1)
             // handleAddToCartWithTracking(updatedData);
+            if (setFlag) setFlag(true);
 
             if (typeof onItemAdded === 'function') {
                 onItemAdded();

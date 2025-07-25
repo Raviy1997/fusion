@@ -19,7 +19,15 @@ const createInventoryOrder = () => {
     const [responseData, setResponseData] = useState(null);
     const [cartProducts, setCartProducts] = useState([])
 
-    console.log(cartProducts, "cartProducts")
+    const [orderId, setOrderId] = useState(null)
+
+    useEffect(() => {
+        if (router.isReady) {
+            const queryOrderId = router.query.orderId
+            setOrderId(queryOrderId ? queryOrderId : '')
+        }
+    }, [router.isReady, router.query.orderId])
+
     const searchProductList = responseData?.product_list || inventory?.requestInventoryData?.product_list || [];
     const allograftProduct = inventory?.requestInventoryData?.fb_allograft_products
 
@@ -50,7 +58,6 @@ const createInventoryOrder = () => {
             return Array.from(partsMap.values());
         });
     }, [inventory?.requestInventoryData?.part]);
-
 
     useEffect(() => {
         const storedData = sessionStorage.getItem('responseData')
@@ -177,18 +184,41 @@ const createInventoryOrder = () => {
             const latestParts = inventory?.requestInventoryData?.part || [];
 
             setCartProducts(prev => prev.filter(p => p.partId !== partId));
-
+            if (numOfItem === 'all') {
+                setCartProducts([])
+            }
         }
+
     }
 
-    const handleIncrement = () => setQuantity(prev => prev + 1)
+    // const handleIncrement = () => setQuantity(prev => prev + 1)
 
-    const handleDecrement = () => {
-        if (quantity > 1) setQuantity(prev => prev - 1)
-    }
+    // const handleDecrement = () => {
+    //     if (quantity > 1) setQuantity(prev => prev - 1)
+    // }
+    const handleIncrement = (partId) => {
+        setCartProducts(prev =>
+            prev.map(product =>
+                product.partId === partId
+                    ? { ...product, qty: Number(product.qty) + 1 }
+                    : product
+            )
+        );
+    };
+
+    const handleDecrement = (partId) => {
+        setCartProducts(prev =>
+            prev.map(product =>
+                product.partId === partId && product.qty > 1
+                    ? { ...product, qty: product.qty - 1 }
+                    : product
+            )
+        );
+    };
+
 
     const handleClickCheckout = async () => {
-        const res = await inventory.requestInventoryConfirmation(cartProducts)
+        const res = await inventory.requestInventoryConfirmation(cartProducts, orderId)
         if (res) {
             sessionStorage.setItem('requestInventory', JSON.stringify(res?.data))
             router.push('/inventory/requestInventoryConfirmation/')
@@ -310,8 +340,8 @@ const createInventoryOrder = () => {
                                         {/* Product Image (Placeholder) */}
                                         <Box className="item-img" sx={{ padding: 5, height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                             <img src={
-                                                product?.image
-                                                    ? product?.image
+                                                product?.image && !product.image.includes('/static/assets/images/image-placeholder-icon.png')
+                                                    ? product.image
                                                     : '/images/products/image-placeholder-icon.png'
                                             } alt="Product" width="100" height="100" />
                                         </Box>
@@ -325,21 +355,21 @@ const createInventoryOrder = () => {
                                                 <IconButton
                                                     className="increment-sign"
                                                     size="small"
-                                                    onClick={handleDecrement}
-                                                    disabled={quantity === 1}
-                                                    sx={{ color: quantity === 1 ? 'grey.400' : 'error.main' }}
+                                                    onClick={() => handleDecrement(product.partId)}
+                                                    disabled={product.qty === 1}
+                                                    sx={{ color: product.qty === 1 ? 'grey.400' : 'error.main' }}
                                                 >
                                                     <Icon icon="mdi:minus-thick" />
                                                 </IconButton>
 
                                                 <Typography className="inc-dec-valu" variant="body1" sx={{ mx: 1 }}>
-                                                    {quantity}
+                                                    {product.qty}
                                                 </Typography>
 
                                                 <IconButton
                                                     className="decrement-sign"
                                                     size="small"
-                                                    onClick={handleIncrement}
+                                                    onClick={() => handleIncrement(product.partId)}
                                                     color="primary"
                                                 >
                                                     <Icon icon="mdi:plus-thick" />

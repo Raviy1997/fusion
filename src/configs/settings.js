@@ -59,6 +59,7 @@ export default {
     addRegion: '/settings/add-region/',
     updateRegion: '/settings/add-region/',
     deleteRegion: '/settings/add-region/',
+    validateRegionLocationGroup: '/settings/region/validate-region-location-group/',
 
 
     // ResourceCenter URLs

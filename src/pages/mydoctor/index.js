@@ -1277,11 +1277,15 @@ const myDoctor = () => {
       sx={{ my: 3, display: 'flex', gap: 4, cursor: 'pointer', alignItems: 'center' }}
     >
       <Box sx={{ textAlign: 'center', mb: 2 }}>
-        <img width={28} height={28} src='/images/pages/user-doctor-solid.svg' alt='Doctor' />
+        <img width={28} height={28} src='/images/pages/user-doctor-black.svg' alt='Doctor' />
         <Typography sx={{ mt: 1, fontWeight: '700', fontSize: 14, lineHeight: 1 }}>Fusion</Typography>
       </Box>
       <Box>
-        <Typography sx={{ fontSize: 16, fontWeight: 600, cursor: 'pointer', lineHeight: 1 }} >{doctor.full_name}</Typography>
+        <Typography sx={{
+          fontSize: 16, fontWeight: 600, cursor: 'pointer', lineHeight: 1, ':hover': {
+            color: '#fdb615'
+          },
+        }} >{doctor.full_name}</Typography>
         <Typography sx={{ fontSize: 14, lineHeight: 1 }}>{doctor.primary_soc_name}</Typography>
         {isTrend ? (
           <Typography sx={{ fontSize: 14, fontWeight: '700', lineHeight: 1, color: doctor.trend_type === 'up' ? '#28C76F' : '#EA5455' }}>
