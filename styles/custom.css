@@ -254,7 +254,6 @@ body button.MuiButton-root {
   font-size: 14px;
   font-weight: 400;
   line-height: 1.5;
-  min-width: 80px;
   gap: 5px;
 }
 
@@ -317,6 +316,12 @@ body .MuiFormLabel-root {
   font-weight: 300;
   line-height: 1.2;
 }
+
+body .MuiDataGrid-root .MuiDataGrid-cell:not(.MuiDataGrid-cellCheckbox):first-of-type,
+body .MuiDataGrid-root .MuiDataGrid-columnHeader:not(.MuiDataGrid-columnHeaderCheckbox):first-of-type {
+    padding-left: 10px;
+}
+
 
 hr {
   margin-top: 1rem;
@@ -917,6 +922,9 @@ body .productInfo .data-table {
 .fus-search-sec .MuiInputBase-formControl .MuiInputBase-input {
   padding: 10px 13px;
 }
+body .fus-search-sec .MuiInputBase-formControl .MuiButtonBase-root.MuiChip-root.MuiChip-filled {
+    width: 65%;
+}
 
 nav.MuiList-root.product-sidebar.sidebar-shop-list {
   height: 70vh;
@@ -1208,8 +1216,8 @@ body .training-portal .MuiIconButton-root {
   align-items: center;
 }
 
-.general-header-title {
-  margin-bottom: 15px;
+.MuiGrid-container.general-header-title {
+    margin-bottom: 25px;
 }
 
 body #__next .general-tabel-header .MuiSelect-select {
@@ -2085,7 +2093,7 @@ body .dropdown-list .dateRange .rs-picker-toggle-wrapper {
 
 
 body .badge-light-primary {
-    color: #013047;
+    color: #12648d;
     background-color: rgba(115,103,240,.12);
 }
 
@@ -2101,6 +2109,9 @@ body .badge-light-success {
 body .badge-light-yellow {
     color: #FDB615;
     background-color: rgba(253, 182, 21,.12);
+}
+.doctorTrendsGraph text {
+    fill:#5f9ea0;
 }
 
 .doctor-trends .cus-tabel-data .MuiPaper-root.MuiPaper-elevation {
@@ -2134,9 +2145,26 @@ body .fo-box-shadow {
     width: 15px;
     height: 15px;
 }
+.doctor-trends .cus-tabel-data  .MuiDataGrid-row:hover {
+    -webkit-transform: translateY(-4px);
+    -ms-transform: translateY(-4px);
+    transform: translateY(-4px);
+}
+
+.doctor-trends .cus-tabel-data  .MuiDataGrid-row {
+    transition: 0.5s;
+}
+.doctor-trends .MuiPaper-root.MuiCard-root{height:100%;}
 
 
 @media (min-width: 0px) and (max-width: 567px) {
+body label:empty {
+    display: none;
+}
+.MuiTablePagination-toolbar, .MuiDataGrid-footerContainer .MuiBox-root {
+    justify-content: center;
+}
+
   .MuiDialogContent-root .productInfo {
     width: 100%; 
     min-width: 100%;
@@ -2248,11 +2276,7 @@ body .step-product-list  .step-product-item .step-product-info {
     flex-direction: column;
     align-items: flex-start;
 }
-body .step-product-list .step-product-item  {
-        border-right: 0px;
-        border-bottom: 1px solid #babfc7;
-        padding: 0px 0 15px;
-}
+
 }
 
 @media (min-width: 0px) and (max-width: 767px) {
@@ -2386,6 +2410,19 @@ body .dropdown-list .dateRange .rs-picker-input-group.rs-input-group-inside .rs-
 .create-order-data .data-table .product-item-block .product-Item {
     width: 600px;
 }
+body .step-product-list .step-product-item  {
+        border-right: 0px;
+        border-bottom: 1px solid #babfc7;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 20px; gap: 10px;
+}
+.step-product-list .step-product-item .productInfo {
+    border-right: 0px;
+    padding: 15px 0 10px;
+    border-top: 1px solid #babfc7;
+    margin-top: 15px;   width: 100%;
+}
 
 }
 @media (min-width: 568px) and (max-width: 767px) {
@@ -2477,7 +2514,7 @@ body .dropdown-list .dateRange .rs-picker-input-group.rs-input-group-inside .rs-
 }
 .cus-tabel-data .custom-pagination-dv .MuiTablePagination-toolbar .MuiInputBase-root {
     position: absolute;
-    top: 18px;
+    top: 12px;
     right: 0;
     margin: 0;
 }
@@ -2512,7 +2549,6 @@ body .dropdown-list .dateRange .rs-picker-input-group.rs-input-group-inside .rs-
 
   .cus-tabel-data .MuiBox-root .MuiInputBase-root.MuiFilledInput-root {
     width: 100%;
-    min-width: 410px;
   }
 
   .product-grid-sec .sidebar-left {

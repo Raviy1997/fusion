@@ -487,7 +487,7 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
                                 '& .MuiTab-root': {
                                     textTransform: 'none',
                                     fontWeight: '400',
-                                    color: '#000',
+                                    // color: '#000',
                                     '&.Mui-selected': {
                                         backgroundColor: '#FFB300',
                                         color: '#fff',

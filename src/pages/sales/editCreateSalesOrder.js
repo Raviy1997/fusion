@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
     Box, Button, Card, CardContent, Divider, IconButton, InputAdornment,
     Dialog,
@@ -22,6 +22,10 @@ import { useCart } from 'src/context/CartContext'
 import toast from 'react-hot-toast'
 import { useRouter } from 'next/router'
 import EditItemModal from './components/EditItemModal'
+import AddLapiLockItemModal from './components/AddLapiLockItemModal'
+import EditLapiLockItemModal from './components/EditLapiLockItemModal'
+import AddCapCodesModal from './components/AddCapCodesModal'
+import EditCapCodesModal from './components/EditCapCodesModal'
 
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
@@ -66,7 +70,7 @@ const editCreateSalesOrder = () => {
 
     useEffect(() => {
         billFacility.fetchBillFacilities()
-        billFacility.fetchSalesWithoutPo()
+        // billFacility.fetchSalesWithoutPo()
     }, [])
 
 
@@ -88,13 +92,28 @@ const editCreateSalesOrder = () => {
     }, [billFacility.loading, productsArray.loading, setLoading])
 
 
-    // const productsList = billFacility?.billFacilities?.product_list || []
-    const searchProductList = billFacility?.billFacilities?.product_list || []
-    const customers = billFacility?.billFacilities?.customers || []
-    const salesRep = billFacility?.billFacilities?.sales_reps || []
+    // const productsList = billFacility?.editBillFacilities?.product_list || []
+    const searchProductList = billFacility?.editBillFacilities?.product_list || []
+    const customers = billFacility?.editBillFacilities?.customers || []
+    const salesRep = billFacility?.editBillFacilities?.sales_reps || []
     const cartProducts = billFacility?.editBillFacilities?.products || []
     const productBestPrice = billFacility?.productBestPrice?.data?.best_prices || []
     const updatedCartItem = billFacility?.updatedCartItem || null
+
+    const allograftProducts = billFacility?.editBillFacilities?.fb_allograft_products || []
+    // const isPriceLocked = productBestPrice?.is_price_locked || 0
+    const lapiLockProducts = billFacility?.editBillFacilities?.ll_products || []
+    const implantsProducts = billFacility?.editBillFacilities?.implants || []
+    const capCodeProducts = billFacility?.editBillFacilities?.cap_codes || []
+    const allAddOns = billFacility?.editBillFacilities?.all_add_ons || []
+    const submissionType = billFacility?.editBillFacilities?.submission_type || ''
+    const isPriceLocked = billFacility?.facilityPricingStatus?.is_price_locked || 0
+    const myRole = billFacility?.editBillFacilities?.my_role || null
+
+    let isSelectedFacilityPriceLocked = parseInt(isPriceLocked) || 0
+    const selectedSalesRepId = billFacility?.editBillFacilities?.so_sales_rep_id || ""
+    const selectedFacilityId = billFacility?.editBillFacilities?.facility || ""
+    const soNum = billFacility?.editBillFacilities?.soNum || ''
 
 
     const [openAddFacilityModal, setopenAddFacilityModal] = useState(false)
@@ -106,12 +125,15 @@ const editCreateSalesOrder = () => {
 
     const [selectedFacility, setSelectedFacility] = useState("")
     const [selectedSalesRep, setSelectedSalesRep] = useState(null)
+    const [initialFacility, setInitialFacility] = useState(() => {
+        return localStorage.getItem('selectedFacility') || ''
+    })
 
-    useEffect(() => {
-        if (salesRep && salesRep.length > 0) {
-            setSelectedSalesRep(salesRep[0])
-        }
-    }, [salesRep])
+    // useEffect(() => {
+    //     if (salesRep && salesRep.length > 0) {
+    //         setSelectedSalesRep(salesRep[0])
+    //     }
+    // }, [salesRep])
 
     const updatedCartProducts = cartProducts.map((cartProduct) => {
         const matchedBestPrice = productBestPrice.find(
@@ -143,22 +165,72 @@ const editCreateSalesOrder = () => {
     }, [cartProducts]);
 
 
+    const {
+        control: control,
+        handleSubmit: onSubmit,
+        setValue: setValue,
+        reset: reset,
+        getValues: getValues,
+        formState: { errors },
+        watch
+    } = useForm({
+        // resolver: yupResolver(userInviteSchema),
+        defaultValues: {
+            facility: selectedFacilityId,
+            salesRep: selectedSalesRepId
+        }
+    });
+
+
+
+    // useEffect(() => {
+    //     if (!selectedFacility) return;
+    //     const selectedCustomer = customers.find(
+    //         (customer) => parseInt(customer.Number) === parseInt(selectedFacility?.Number)
+    //     );
+
+    //     const productNumbers = cartProducts.map(product => product.product_number);
+
+    //     const payload = {
+    //         customerName: selectedCustomer?.Name,
+    //         productNumbers
+    //     };
+
+    //     billFacility.fetchProductBestPrice(payload);
+    // }, [selectedFacility]);
+
+
+    const isInitialRender = useRef(true)
+
+    // Called only on user change
+    const handleFacilityChange = (event) => {
+        const selectedNumber = event.target.value
+        const selectedCustomer = customers.find(
+            (customer) => parseInt(customer.Number) === parseInt(selectedNumber)
+        )
+        setSelectedFacility(selectedCustomer)
+    }
+
+    const hasUserChanged = useRef(false)
     useEffect(() => {
-        if (!selectedFacility) return;
+        if (!watch('facility') || !hasUserChanged.current) return
 
         const selectedCustomer = customers.find(
-            (customer) => customer.Number === selectedFacility
-        );
+            (c) => c.Number === watch('facility')
+        )
 
-        const productNumbers = cartProducts.map(product => product.product_number);
+        const productNumbers = cartProducts.map(product => product.product_number)
 
         const payload = {
             customerName: selectedCustomer?.Name,
             productNumbers
-        };
+        }
 
-        billFacility.fetchProductBestPrice(payload);
-    }, [selectedFacility]);
+        billFacility.fetchProductBestPrice(payload)
+
+        hasUserChanged.current = false // reset for next user change
+    }, [watch('facility')])
+
 
 
 
@@ -171,16 +243,64 @@ const editCreateSalesOrder = () => {
     }
 
     const [openEditItem, setOpenEditItem] = useState(false)
-    const handleClickOpenEditItem = (product) => {
-        setProductDetails(product)
-        setOpenEditItem(true)
-    }
+    // const handleClickOpenEditItem = (product) => {
+    //     setProductDetails(product)
+    //     setOpenEditItem(true)
+    // }
+
+
+    const handleClickOpenEditItem = async (product) => {
+        const prodNumber = String(product?.product_number);
+        const isLapiLock = lapiLockProducts.map(String).includes(prodNumber);
+        const isCapCode = capCodeProducts.map(String).includes(String(prodNumber));
+        const selectedCustomer = customers.find(
+            (customer) => customer.Number === selectedFacility || initialFacility === customer.Number
+        );
+
+        if (isLapiLock) {
+            // const res = await productsArray.fetchProductInformation(product?.product_number, selectedCustomer?.Name);
+            // if (res.messageCode === 200 && res.messageType === 'success') {
+            handleClickOpenEditLapiLockItem();
+            setProductDetails(updatedCartProducts)
+            // }
+        } else if (isCapCode) {
+            const res = await productsArray.fetchCapCodeProductInformation(prodNumber, selectedCustomer?.Name)
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                setProductDetails(res?.data);
+                handleClickEditOpenCapCode()
+            }
+        }
+        else {
+            setOpenEditItem(true);
+            setProductDetails(product);
+        }
+
+    };
+
+
     const handleClickCloseEditItem = () => setOpenEditItem(false)
 
 
     const [openAddItem, setOpenAddItem] = useState(false)
     const handleClickOpenAddItem = () => setOpenAddItem(true)
     const handleClickCloseAddItem = () => setOpenAddItem(false)
+
+
+    const [openAddLapiLockItem, setOpenAddLapiLockItem] = useState(false)
+    const handleClickOpenAddLapiLockItem = () => setOpenAddLapiLockItem(true)
+    const handleClickCloseAddLapiLockItem = () => setOpenAddLapiLockItem(false)
+
+    const [openEditLapiLockItem, setOpenEditLapiLockItem] = useState(false)
+    const handleClickOpenEditLapiLockItem = () => setOpenEditLapiLockItem(true)
+    const handleClickCloseEditLapiLockItem = () => setOpenEditLapiLockItem(false)
+
+    const [openStepAdd, setOpenStepAdd] = useState(false)
+    const handleClickStepAdd = () => setOpenStepAdd(true)
+    const handleClickCloseStepAdd = () => setOpenStepAdd(false)
+
+    const [openCapCode, setOpenCapCode] = useState(false)
+    const handleClickEditOpenCapCode = () => setOpenCapCode(true)
+    const handleClickEditCloseCapCode = () => setOpenCapCode(false)
 
 
     const handleSearchChange = (e) => {
@@ -204,40 +324,116 @@ const editCreateSalesOrder = () => {
         setopenAddFacilityModal(true);
     };
 
-    const {
-        control: control,
-        handleSubmit: onSubmit,
-        setValue: setValue,
-        reset: reset,
-        getValues: getValues,
-        formState: { errors }
-    } = useForm({
-        // resolver: yupResolver(userInviteSchema),
-    });
+
+
+    // useEffect(() => {
+    //     if (customers.length > 0 && !getValues('customer')) {
+    //         // setValue('customer', customers[0])
+    //     }
+    //     if (salesRep.length > 0 && !getValues('salesRep')) {
+    //         // setValue('salesRep', salesRep[0])
+    //     }
+    // }, [customers, getValues, setValue])
+
+    useEffect(() => {
+        if (selectedSalesRepId && salesRep?.length) {
+            const match = salesRep.find(rep => rep.id === selectedSalesRepId)
+            if (match) {
+                setSelectedSalesRep(match)
+                setValue('salesRep', match)
+            }
+        }
+    }, [selectedSalesRepId, salesRep, setValue])
 
 
     useEffect(() => {
-        if (customers.length > 0 && !getValues('customer')) {
-            setValue('customer', customers[0])
+        if (selectedFacilityId) {
+            const match = customers?.find(cust => parseInt(cust.Number) === parseInt(selectedFacilityId)) || null;
+            if (match) {
+                setSelectedFacility(match)
+                setValue('facility', selectedFacilityId)
+            }
         }
-        if (salesRep.length > 0 && !getValues('salesRep')) {
-            setValue('salesRep', salesRep[0])
-        }
-    }, [customers, getValues, setValue])
-
+    }, [selectedFacilityId, customers, setValue])
 
     const handleProductDetail = async (partNumber) => {
+        // if (!selectedFacility) return;
+        const selectedCustomer = customers.find(
+            (customer) => customer.Number === selectedFacility || initialFacility === customer.Number
+        );
 
-        const selectedCustomer = selectedFacility
-            ? customers.find((customer) => customer.Number === selectedFacility)
-            : null;
+        const cartPartNumbers = cartProducts.map(product => product.product_number);
+        if (cartPartNumbers.includes(partNumber)) {
+            toast.error(
+                <>
+                    Duplicate Item Detected
+                    <br />
+                    Item already added into the cart
+                </>
+            );
+            return;
+        }
 
-        const customerName = selectedCustomer?.Name || '';
 
-        const res = await productsArray.fetchProductInformation(partNumber, customerName);
+        const isPartNumberLapiLock = lapiLockProducts.includes(partNumber);
+        const cartHasItems = cartProducts.length > 0;
+        const cartHasOnlyNonLapiLock = cartProducts.some(
+            product => !lapiLockProducts.includes(product.product_number)
+        );
+        const isCapCode = capCodeProducts.includes(partNumber);
+        const cartHasOnlyCapCode = cartProducts.some(
+            product => !capCodeProducts.includes(product.product_number)
+        );
 
-        if (res.messageCode === 200) {
-            handleClickOpenAddItem();
+        if (isPartNumberLapiLock && cartHasItems && cartHasOnlyNonLapiLock) {
+            toast.custom((t) => (
+                <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
+                    <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
+                    <Box className="warning-content">
+                        <strong>Conflicting Items Detected</strong>
+                        <br />
+                        You cannot add a LapiLock item to your Sales Order because it currently contains non-LapiLock items. Please clear your cart, add the LapiLock item first, and then proceed to add other parts.
+                    </Box>
+                </Box>
+            ), { duration: 3000 });
+            return;
+        }
+
+        if (isCapCode && cartHasItems && cartHasOnlyCapCode) {
+            toast.custom((t) => (
+                <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
+                    <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
+                    <Box className="warning-content">
+                        <strong>Conflicting Items Detected</strong>
+                        <br />
+                        You cannot add CapCode item to your Sales Order because it currently contains non-CapCode items. Please clear your cart, add the CapCode item first, and then proceed to add other parts as needed. This sequence ensures capatibility and accuracy in processing your order.
+                    </Box>
+                </Box>
+            ), { duration: 3000 });
+            return;
+        }
+
+        let res = null;
+
+        if (capCodeProducts.includes(partNumber)) {
+            res = await productsArray.fetchCapCodeProductInformation(partNumber, selectedCustomer?.Name)
+        } else {
+            res = await productsArray.fetchProductInformation(partNumber, selectedCustomer?.Name);
+        }
+
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
+            const productNum = res?.data?.product?.num;
+
+            if (lapiLockProducts.includes(productNum)) {
+                handleClickOpenAddLapiLockItem();
+            } else if (capCodeProducts.includes(partNumber)) {
+                handleClickStepAdd()
+            }
+            else {
+                handleClickOpenAddItem();
+            }
+
+
             setProductDetails(res?.data);
         }
     };
@@ -269,9 +465,9 @@ const editCreateSalesOrder = () => {
 
 
             const res = await billFacility.billFacilityConfirm({
-                submissionType: 'Normal',
-                customerNumber: selectedFacility,
-                soNum: '',
+                submissionType: submissionType,
+                customerNumber: selectedFacility?.Number,
+                soNum: soNum,
                 salesRepFieldVisibleStatus: 1,
                 soSalesRepId: selectedSalesRep.id,
                 soSalesRepUsername: selectedSalesRep?.username,
@@ -286,10 +482,6 @@ const editCreateSalesOrder = () => {
 
             }
         }
-
-
-
-
     }
 
     const disableButtons = cartProducts.length < 1
@@ -325,7 +517,7 @@ const editCreateSalesOrder = () => {
                                         }
 
                                         const value = field.value || null
-                                        // const customers = [...(billFacility?.billFacilities?.customers || [])]
+                                        // const customers = [...(billFacility?.editBillFacilities?.customers || [])]
                                         //     .sort((a, b) => a.Name.localeCompare(b.Name))
 
                                         return (
@@ -377,14 +569,12 @@ const editCreateSalesOrder = () => {
                                             const selectedCustomer = customers.find(
                                                 (customer) => customer.Number === selectedNumber
                                             )
-
+                                            hasUserChanged.current = true
                                             field.onChange(selectedNumber)
                                             setSelectedFacility(selectedNumber)
                                         }
 
-                                        const selectedCustomer = customers.find(
-                                            (c) => c.Number === field.value
-                                        )
+                                        const selectedCustomer = customers.find(c => c.Number === field.value)
 
                                         return (
                                             <CustomTextField
@@ -511,7 +701,7 @@ const editCreateSalesOrder = () => {
 
                                     {/* product info */}
 
-                                    {updatedCartProducts.length > 0 ? updatedCartProducts.map((product) =>
+                                    {/* {updatedCartProducts.length > 0 ? updatedCartProducts.map((product) =>
                                         <Box className="product-info" sx={{ mb: 5, display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', gap: 4, p: 2, width: '100%' }}>
                                             <Box className="product-image" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4, }}>
                                                 <IconButton sx={{ marginRight: 1 }}>
@@ -546,7 +736,408 @@ const editCreateSalesOrder = () => {
                                                 Items haven't been added yet!
                                             </Typography>
                                         </Box>
-                                    }
+                                    } */}
+
+
+
+
+                                    {updatedCartProducts.length > 0 ? updatedCartProducts
+                                        // .filter(product => product.product_type === 'Normal')
+                                        .filter(product => {
+                                            return (
+                                                product.product_type === 'Normal' ||
+                                                (
+                                                    product.product_type === 'capcode' && product.item_type === 'Implant'
+                                                ) ||
+                                                (
+                                                    product.product_type === 'Normal' &&
+                                                    product.item_type === 'Normal' &&
+                                                    capCodeProducts.includes(product.product_number)
+                                                )
+                                            );
+                                        })
+                                        .map((product, index) => {
+                                            const roundToTwo = (num) => Math.round(num * 100) / 100;
+
+                                            const defaultUnitPrice = Number(product?.default_unit_price || 0);
+                                            const quantity = Number(product?.qnt || 0);
+                                            const totalPrice = Number(product?.total_price || 0);
+                                            const totalDefaultPrice = defaultUnitPrice * quantity;
+                                            const showStrikePrice =
+                                                isSelectedFacilityPriceLocked === 1 &&
+                                                roundToTwo(totalPrice) !== roundToTwo(totalDefaultPrice);
+
+                                            const relatedSubProducts = updatedCartProducts.filter(sub => {
+                                                return (
+                                                    sub.product_type === 'LapiLock'
+                                                );
+
+                                            });
+                                            const llProductNumbers = updatedCartProducts
+                                                .filter(p => p.product_type === 'LapiLock')
+                                                .map(p => p.product_number);
+
+
+                                            if (
+                                                product.product_type === 'Normal' &&
+                                                product.item_type === 'Normal' &&
+                                                capCodeProducts.includes(product.product_number)
+                                            ) {
+                                                return (
+                                                    <Box key={index} className='product-info' sx={{ width: '100%', overflow: 'auto', p: 4 }}>
+                                                        <Box className='product-item-block' sx={{ width: '100%', overflow: 'auto', mb: 5, borderRadius: 2 }}>
+                                                            <Box className="product-Item" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4, p: 4, width: '100%' }}>
+                                                                <Box className='product-icon-block eye-off' sx={{ width: "15%", display: 'flex' }}>
+                                                                    <IconButton sx={{ marginRight: 1 }}>
+                                                                        <Icon icon="mdi:eye-outline" fontSize={25} />
+                                                                    </IconButton>
+                                                                </Box>
+                                                                <Box className="product-image-block" sx={{ width: "22%", display: 'flex', justifyContent: 'center' }}>
+                                                                    <Box className="product-image" sx={{ width: "100px", height: "100px", borderRadius: 1, overflow: 'hidden' }}>
+                                                                        <img src={
+                                                                            product?.image
+                                                                                ? `data:image/jpeg;base64,${product?.image}`
+                                                                                : '/images/products/image-placeholder-icon.png'
+                                                                        } alt="Product" width="100%" />
+                                                                    </Box>
+                                                                </Box>
+
+                                                                <Box className="product-content" sx={{ width: "35%", wordBreak: 'break-all' }}>
+                                                                    <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>{product?.product_name}  </Typography>
+                                                                    <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>{product?.product_number}</Typography>
+                                                                    <Box className="priceQuantity" sx={{ display: 'flex', alignItems: 'center', gap: 5, mt: 3, opacity: 0.5 }}>
+
+                                                                        <Typography variant='div'>QTY : <b>{product?.qnt}</b></Typography>
+                                                                        <Typography variant='div'>
+
+                                                                            Price: {
+
+                                                                                <>
+                                                                                    <b>${Number(product.total_price).toFixed(2)}</b>
+                                                                                </>
+                                                                            }
+
+                                                                        </Typography>
+                                                                    </Box>
+                                                                </Box>
+                                                                <Box className="action" sx={{ width: "20%", display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
+                                                                    <IconButton onClick={() => handleClickOpenEditItem(product)} sx={{ background: '#FF8510', color: '#fff' }}>
+                                                                        <Icon icon="mdi:square-edit-outline"></Icon>
+                                                                    </IconButton>
+
+                                                                    {submissionType === 'capcode' ? (
+                                                                        <IconButton sx={{ background: '#E42728', color: '#fff' }}
+                                                                            // onClick={() => {
+                                                                            //     const allProductNumbers = updatedCartProducts.map(p => p.product_number);
+                                                                            //     handleRemoveLapiLockCartItem(allProductNumbers);
+                                                                            onClick={() => {
+                                                                                const productNumbersToRemove = [];
+
+                                                                                updatedCartProducts.forEach(product => {
+                                                                                    if (
+                                                                                        product.product_type === 'Normal' &&
+                                                                                        product.item_type === 'Normal' &&
+                                                                                        capCodeProducts.includes(product.product_number)
+                                                                                    ) {
+                                                                                        productNumbersToRemove.push(product.product_number);
+                                                                                    } else if (
+                                                                                        product.product_type === 'capcode' &&
+                                                                                        product.item_type === 'Implant'
+                                                                                    ) {
+                                                                                        productNumbersToRemove.push(product.product_number);
+                                                                                    }
+                                                                                });
+
+                                                                                handleRemoveLapiLockCartItem(productNumbersToRemove);
+                                                                            }}
+                                                                        >
+                                                                            <Icon icon="mdi:delete-outline"></Icon>
+                                                                        </IconButton>
+                                                                    ) :
+                                                                        <IconButton sx={{ background: '#E42728', color: '#fff' }} onClick={() => handleRemoveCartItem(product?.product_number, product?.partId, 'one')}>
+                                                                            <Icon icon="mdi:delete-outline"></Icon>
+                                                                        </IconButton>
+                                                                    }
+                                                                </Box>
+                                                            </Box>
+                                                        </Box>
+                                                    </Box>
+                                                )
+                                            } else if (
+                                                product.product_type === 'capcode' &&
+                                                product.item_type === 'Implant'
+                                            ) {
+                                                const subText =
+                                                    submissionType === 'capcode' && 'Only description/QTY will appear on invoice to facility'
+
+                                                return (
+                                                    <Box key={product.product_number} className="product-item-block product-disable" sx={{ width: '100%', overflow: 'auto', mb: 5, borderRadius: 2 }}>
+                                                        <Box className="product-Item" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4, p: 4 }}>
+                                                            <Box className="product-image-icon eye-off" sx={{ width: "15%", display: 'flex', justifyContent: 'flex-end' }}>
+                                                                <IconButton sx={{ marginRight: 1 }}>
+                                                                    <Icon className='eye-off' icon="mdi:eye-off-outline" fontSize={25} />
+                                                                </IconButton>
+                                                            </Box>
+                                                            <Box className="product-image-block" sx={{ width: "22%", display: 'flex', justifyContent: 'center' }}>
+                                                                <Box className="product-image" sx={{ width: "70px", height: "70px", borderRadius: 1, overflow: 'hidden' }}>
+                                                                    <img
+                                                                        src={
+                                                                            product?.image
+                                                                                ? product.image.startsWith('data:;base64')
+                                                                                    ? product.image
+                                                                                    : `data:image/jpeg;base64,${product.image}`
+                                                                                : '/images/products/image-placeholder-icon.png'
+                                                                        }
+                                                                        alt="Product"
+                                                                        width="100%"
+                                                                    />
+
+                                                                </Box>
+                                                            </Box>
+                                                            <Box className="product-content" sx={{ width: "35%", wordBreak: 'break-all' }}>
+                                                                <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>{product?.product_name}</Typography>
+                                                                <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>{product?.product_number}</Typography>
+                                                                <Typography variant='div' component="p" sx={{ opacity: 0.5 }}>{subText}</Typography>
+                                                            </Box>
+                                                        </Box>
+                                                    </Box>
+                                                );
+                                            } else if (product.product_type === 'Normal') {
+                                                return (
+                                                    <Box key={index} className='product-info' sx={{ width: '100%', overflow: 'auto', p: 4 }}>
+                                                        <Box className='product-item-block' sx={{ width: '100%', overflow: 'auto', mb: 5, borderRadius: 2 }}>
+                                                            <Box className="product-Item" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4, p: 4, width: '100%' }}>
+                                                                <Box className={`product-icon-block ${submissionType !== 'Normal' ? 'eye-off' : ''}`} sx={{ width: "15%", display: 'flex' }}>
+                                                                    {
+                                                                        submissionType === 'LapiLock_ImplantAddOnOnly' ? (
+                                                                            <IconButton sx={{ marginRight: 1 }}>
+                                                                                <Icon icon="mdi:eye-off-outline eye-off" fontSize={25} />
+                                                                            </IconButton>
+                                                                        ) : submissionType === 'Normal' ? (
+                                                                            <IconButton sx={{ marginRight: 1 }}>
+                                                                                <Icon icon="mdi:cash" fontSize={25} />
+                                                                            </IconButton>
+                                                                        ) : (
+                                                                            <Box
+                                                                                className="product-image-icon"
+                                                                                sx={{
+                                                                                    display: 'flex',
+                                                                                    alignItems: 'center',
+                                                                                    justifyContent: 'flex-end',
+                                                                                    flexDirection: 'row',
+                                                                                    gap: 4,
+                                                                                }}
+                                                                            >
+                                                                                <IconButton sx={{ marginRight: 1 }}>
+                                                                                    <Icon icon="mdi:eye-outline" fontSize={35} />
+                                                                                </IconButton>
+                                                                            </Box>
+                                                                        )
+                                                                    }
+                                                                </Box>
+                                                                <Box className="product-image-block" sx={{ width: "22%", display: 'flex', justifyContent: 'center' }}>
+                                                                    <Box className="product-image" sx={{ width: "100px", height: "100px", borderRadius: 1, overflow: 'hidden' }}>
+                                                                        <img src={
+                                                                            product?.image
+                                                                                ? `data:image/jpeg;base64,${product?.image}`
+                                                                                : '/images/products/image-placeholder-icon.png'
+                                                                        } alt="Product" width="100%" />
+                                                                    </Box>
+                                                                </Box>
+
+                                                                <Box className="product-content" sx={{ width: "35%", wordBreak: 'break-all' }}>
+                                                                    <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>{product?.product_name}  </Typography>
+                                                                    <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>{product?.product_number}</Typography>
+                                                                    <Box className="priceQuantity" sx={{ display: 'flex', alignItems: 'center', gap: 5, mt: 3, opacity: 0.5 }}>
+                                                                        {submissionType === 'LapiLock_ImplantAddOnOnly' ? (<Typography variant='div' component="p" sx={{ opacity: 0.5 }}>Will not appear on invoice to facility</Typography>) :
+                                                                            (
+                                                                                <>
+                                                                                    <Typography variant='div'>QTY : <b>{product?.qnt}</b></Typography>
+                                                                                    <Typography variant='div'>
+
+                                                                                        Price: {
+                                                                                            isSelectedFacilityPriceLocked == 1 &&
+                                                                                                product?.default_unit_price !== undefined &&
+                                                                                                Number(product?.default_unit_price || 0) * Number(product?.qnt || 0) !== Number(product?.total_price || 0)
+                                                                                                ? (
+                                                                                                    <>
+                                                                                                        <s>
+                                                                                                            ${(
+                                                                                                                Number(product?.default_unit_price || 0) *
+                                                                                                                Number(product?.qnt || 0)
+                                                                                                            ).toFixed(2)}
+                                                                                                        </s>{' '}
+                                                                                                        <b>${Number(product?.total_price || 0).toFixed(2)}</b>
+                                                                                                    </>
+                                                                                                )
+                                                                                                : (
+
+                                                                                                    <>
+                                                                                                        {showStrikePrice ? (
+                                                                                                            <>
+                                                                                                                <s>${Number(product.default_unit_price).toFixed(2)}</s>{' '}
+                                                                                                                <b>${Number(product.total_price).toFixed(2)}</b>
+                                                                                                            </>
+                                                                                                        ) : (
+                                                                                                            <b>${Number(product.total_price).toFixed(2)}</b>
+                                                                                                        )}
+                                                                                                    </>
+                                                                                                )
+                                                                                        }
+
+                                                                                    </Typography>
+                                                                                </>
+                                                                            )}
+                                                                    </Box>
+                                                                </Box>
+                                                                <Box className="action" sx={{ width: "20%", display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
+                                                                    <IconButton onClick={() => handleClickOpenEditItem(product)} sx={{ background: '#FF8510', color: '#fff' }}>
+                                                                        <Icon icon="mdi:square-edit-outline"></Icon>
+                                                                    </IconButton>
+
+                                                                    {submissionType === 'LapiLock_ImplantAddOnOnly' || submissionType === 'LapiLock_No' || submissionType === 'Lapilock-CodeOnly-ED' || submissionType === 'LapiLock_Yes' ? (
+                                                                        <IconButton sx={{ background: '#E42728', color: '#fff' }} onClick={() => {
+                                                                            const allProductNumbers = updatedCartProducts.map(p => p.product_number);
+                                                                            handleRemoveLapiLockCartItem(allProductNumbers);
+                                                                        }}>
+                                                                            <Icon icon="mdi:delete-outline"></Icon>
+                                                                        </IconButton>
+                                                                    ) :
+                                                                        <IconButton sx={{ background: '#E42728', color: '#fff' }} onClick={() => handleRemoveCartItem(product?.product_number, product?.partId, 'one')}>
+                                                                            <Icon icon="mdi:delete-outline"></Icon>
+                                                                        </IconButton>
+                                                                    }
+                                                                </Box>
+                                                            </Box>
+                                                        </Box>
+
+
+
+
+                                                        {relatedSubProducts.map(sub => {
+                                                            const isSimpleRender =
+                                                                (submissionType === 'LapiLock_No' || submissionType === 'Lapilock-CodeOnly-ED') &&
+                                                                sub.product_type === 'LapiLock';
+                                                            if (isSimpleRender) {
+                                                                const subText =
+                                                                    submissionType === 'Lapilock-CodeOnly-ED'
+                                                                        ? 'Only description/QTY will appear on invoice to facility'
+                                                                        : 'Will not appear on invoice to facility';
+
+                                                                return (
+                                                                    <Box key={sub.product_number} className="product-item-block product-disable" sx={{ width: '100%', overflow: 'auto', mb: 5, borderRadius: 2 }}>
+                                                                        <Box className="product-Item" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4, p: 4 }}>
+                                                                            <Box className="product-image-icon eye-off" sx={{ width: "15%", display: 'flex', justifyContent: 'flex-end' }}>
+                                                                                <IconButton sx={{ marginRight: 1 }}>
+                                                                                    <Icon className='eye-off' icon="mdi:eye-off-outline" fontSize={25} />
+                                                                                </IconButton>
+                                                                            </Box>
+                                                                            <Box className="product-image-block" sx={{ width: "22%", display: 'flex', justifyContent: 'center' }}>
+                                                                                <Box className="product-image" sx={{ width: "70px", height: "70px", borderRadius: 1, overflow: 'hidden' }}>
+                                                                                    <img
+                                                                                        src={
+                                                                                            sub?.image
+                                                                                                ? sub.image.startsWith('data:;base64')
+                                                                                                    ? sub.image
+                                                                                                    : `data:image/jpeg;base64,${sub.image}`
+                                                                                                : '/images/products/image-placeholder-icon.png'
+                                                                                        }
+                                                                                        alt="Product"
+                                                                                        width="100%"
+                                                                                    />
+
+                                                                                </Box>
+                                                                            </Box>
+                                                                            <Box className="product-content" sx={{ width: "35%", wordBreak: 'break-all' }}>
+                                                                                <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>{sub?.product_name}</Typography>
+                                                                                <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>{sub?.product_number}</Typography>
+                                                                                <Typography variant='div' component="p" sx={{ opacity: 0.5 }}>{subText}</Typography>
+                                                                            </Box>
+                                                                        </Box>
+                                                                    </Box>
+                                                                );
+                                                            } else if (
+                                                                (submissionType === 'LapiLock_Yes' || submissionType === 'LapiLock_ImplantAddOnOnly') &&
+                                                                sub.product_type === 'LapiLock') {
+                                                                const quantity = Number(sub?.qnt || 0);
+                                                                const totalPrice = Number(sub?.total_price || 0);
+                                                                const defaultUnitPrice = Number(sub?.default_unit_price || 0);
+                                                                const totalDefaultPrice = defaultUnitPrice * quantity;
+                                                                const showStrike =
+                                                                    isSelectedFacilityPriceLocked === 1 &&
+                                                                    Math.round(totalPrice * 100) / 100 !== Math.round(totalDefaultPrice * 100) / 100;
+
+                                                                return (
+                                                                    <Box key={sub.product_number} className="product-item-block" sx={{ width: '100%', overflow: 'auto', mb: 5, borderRadius: 2 }}>
+                                                                        <Box className="product-Item" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', gap: 4, p: 4 }}>
+                                                                            <Box className="product-image-icon" sx={{ width: "20%", display: 'flex', justifyContent: 'flex-end' }}>
+                                                                                <IconButton sx={{ marginRight: 1 }}>
+                                                                                    <Icon icon="mdi:eye-outline" fontSize={25} />
+                                                                                </IconButton>
+                                                                            </Box>
+                                                                            <Box className="product-image-block" sx={{ width: "30%", display: 'flex', justifyContent: 'center' }}>
+                                                                                <Box className="product-image" sx={{ width: "100px", height: "100px" }}>
+                                                                                    <img
+                                                                                        src={sub?.image ? `data:image/jpeg;base64,${sub.image}` : '/images/products/image-placeholder-icon.png'}
+                                                                                        alt="Product"
+                                                                                        width="100%"
+                                                                                    />
+                                                                                </Box>
+                                                                            </Box>
+                                                                            <Box className="product-content" sx={{ width: "30%", wordBreak: 'break-all' }}>
+                                                                                <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>{sub?.product_name}</Typography>
+                                                                                <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>{sub?.product_number}</Typography>
+
+                                                                                <Box className="priceQuantity" sx={{ display: 'flex', alignItems: 'center', gap: 5, mt: 3, opacity: 0.5 }}>
+                                                                                    <Typography variant='div'>QTY: <b>{quantity}</b></Typography>
+                                                                                    <Typography variant='div'>
+                                                                                        Price: {
+                                                                                            showStrike ? (
+                                                                                                <>
+                                                                                                    <s>${totalDefaultPrice.toFixed(2)}</s>{' '}
+                                                                                                    <b>${totalPrice.toFixed(2)}</b>
+                                                                                                </>
+                                                                                            ) : (
+                                                                                                <b>${totalPrice.toFixed(2)}</b>
+                                                                                            )
+                                                                                        }
+                                                                                    </Typography>
+                                                                                </Box>
+                                                                            </Box>
+                                                                            <Box className="action" sx={{ width: "20%", display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
+
+
+
+                                                                            </Box>
+                                                                        </Box>
+                                                                    </Box>
+                                                                );
+                                                            } else {
+                                                                return null
+                                                            }
+                                                        })}
+                                                    </Box>
+
+                                                );
+                                            } else {
+                                                return null
+                                            }
+                                        }) : (
+                                        // <Box className="product-info" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 4, p: 4, width: '100%' }}>
+                                        //     <Typography variant="body1" sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: '16px' }}>
+                                        //         Items haven't been added yet!
+                                        //     </Typography>
+                                        // </Box>
+                                        <Box className="product-info" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 4, p: 4, width: '100%' }}>
+                                            <Box className="product-item-block" sx={{ width: '100%', overflow: 'auto', mb: 5, px: 5, py: 8, borderRadius: 2 }}>
+                                                <Typography variant="body1" sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: '16px', justifyContent: 'center' }}>
+                                                    Items haven't been added yet!
+                                                </Typography>
+                                            </Box>
+                                        </Box>
+
+                                    )}
+
                                     {/* product info */}
 
 
@@ -594,7 +1185,14 @@ const editCreateSalesOrder = () => {
 
             <EditItemModal open={openEditItem} handleOpen={handleClickOpenEditItem} handleClose={handleClickCloseEditItem} productDetails={productDetails} />
 
+            <AddLapiLockItemModal open={openAddLapiLockItem} handleClose={handleClickCloseAddLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} />
 
+
+            <EditLapiLockItemModal open={openEditLapiLockItem} handleClose={handleClickCloseEditLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} submission={submissionType} cartProducts={cartProducts} />
+
+
+            <AddCapCodesModal open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} />
+            <EditCapCodesModal open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={cartProducts} />
 
         </div >
     )

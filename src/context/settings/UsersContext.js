@@ -376,8 +376,8 @@ const UsersProvider = ({ children }) => {
         payload.append('items', JSON.stringify(data.items || []))
         payload.append('custom_doctor', data.custom_doctor || '')
         payload.append('userID', data.userID || '')
+        payload.append('product_categories', JSON.stringify(data.productCategories || []))
 
-        console.log([...payload.entries()], "dsdsd")
 
         try {
             const response = await apiRequest({

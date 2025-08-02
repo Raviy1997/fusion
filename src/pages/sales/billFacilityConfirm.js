@@ -91,7 +91,7 @@ const billFacilityConfirm = () => {
     const isItemHasOverridePriceRequest = responseData?.is_item_has_override_price_request || []
     const submissionTypeEd = responseData?.submission_type_ed;
     const lapilockWithCapCodes = responseData?.lapilock_with_cap_codes;
-
+    const allSurgeryTypes = responseData?.all_surgery_types || [];
 
     const handleSearchInputChange = (event, inputValue, reason) => {
         if (reason === 'input') {
@@ -346,6 +346,7 @@ const billFacilityConfirm = () => {
         is_this_metalogix_sales_order: "No",
         is_item_has_override_price_request: responseData?.is_item_has_override_price_request || 'No',
         is_so_items_has_LMR_implant: '0',
+        surgeryTypes: []
     })
 
 
@@ -372,7 +373,6 @@ const billFacilityConfirm = () => {
                 return
             }
         }
-        console.log("feedback", lmrFeedback, "pendingOverride", override)
         handleSaveProgress(lmrFeedback, override)
     }
 
@@ -381,7 +381,6 @@ const billFacilityConfirm = () => {
         setOpenLmrFeedback(false)
 
         if (actionType === 'save') {
-            console.log("feedback", feedback, "pendingOverride", pendingOverride)
             handleSaveProgress(feedback, pendingOverride)
         } else if (actionType === 'submit') {
             handleSubmitOrder(feedback)
@@ -450,7 +449,8 @@ const billFacilityConfirm = () => {
             doctor_satisfaction: feedback?.satisfaction || '',
             lmr_comments: feedback?.comments || '',
             invoice_facility: formData?.is_this_metalogix_sales_order === 'Yes' ? 'Invoice facility from Metalogix' : 'Invoice facility from Fusion Orthopedics',
-            btn_type: override ? 'Submit-Override-Request' : 'Save-Progress'
+            btn_type: override ? 'Submit-Override-Request' : 'Save-Progress',
+            surgeryTypes: formData?.surgeryTypes
 
         })
         if (res?.messageCode === 200) {
@@ -458,6 +458,7 @@ const billFacilityConfirm = () => {
             localStorage.setItem('addedProducts', JSON.stringify([]))
             sessionStorage.removeItem('billFacilityData');
             updateCartCounts()
+            localStorage.removeItem("selectedFacility");
             route.push('/sales/orders-without-po/')
 
         }
@@ -505,6 +506,7 @@ const billFacilityConfirm = () => {
             doctor_satisfaction: feedback?.satisfaction || '',
             lmr_comments: feedback?.comments || '',
             invoice_facility: formData?.is_this_metalogix_sales_order === 'Yes' ? 'Invoice facility from Metalogix' : 'Invoice facility from Fusion Orthopedics',
+            surgeryTypes: formData?.surgeryTypes
 
             // btn_type: 'Save-Progress'
         })
@@ -513,6 +515,7 @@ const billFacilityConfirm = () => {
             await billFacility.fetchBillFacilities()
             localStorage.setItem('addedProducts', JSON.stringify([]))
             sessionStorage.removeItem('billFacilityData');
+            localStorage.removeItem("selectedFacility");
             updateCartCounts()
             const stockRes = await inventory.fetchRestockRequestInventoryDetails(res?.data?.sales_order_id, cartItems)
             if (stockRes?.messageCode === 200 && stockRes?.messageType === 'success') {
@@ -1045,17 +1048,17 @@ const billFacilityConfirm = () => {
                                             control={control}
                                             render={({ field }) => {
                                                 const handleChange = (_, newValue = null) => {
-                                                    field.onChange(newValue); // Update the selected doctor value
-                                                    setFormData(prev => ({ ...prev, doctor: newValue })); // Update formData state
-                                                    // Update search input when an option is selected
+                                                    field.onChange(newValue);
+                                                    setFormData(prev => ({ ...prev, doctor: newValue }));
+
                                                     setSearchInput(newValue ? newValue.full_name : '');
                                                 };
 
-                                                const value = field.value || null; // The selected doctor value (ID or full name)
+                                                const value = field.value || null;
 
                                                 return (
                                                     <CustomAutocomplete
-                                                        multiple={false} // Ensure only one selection
+                                                        multiple={false}
                                                         options={(physicians || []).flatMap(group =>
                                                             (group.options || []).map(option => ({
                                                                 ...option,
@@ -1121,6 +1124,45 @@ const billFacilityConfirm = () => {
                                             value={formData.patientDetails}
                                             onChange={(e) => handleChange('patientDetails', e.target.value)}
 
+                                        />
+                                    </Box>
+                                </Grid>
+
+                                <Grid item xs={12} sm={6}>
+                                    <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                        <label>Surgery Type <span className='astrick-sign'>*</span> </label>
+                                        <Controller
+                                            name="surgeryType"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue = []) => {
+                                                    field.onChange(newValue);
+                                                    setFormData(prev => ({ ...prev, surgeryTypes: newValue }));
+                                                };
+
+                                                const value = field.value || [];
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        multiple
+                                                        options={allSurgeryTypes}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 4 }}
+                                                        getOptionLabel={(option) => option?.name || ''}
+                                                        value={value}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) => option.id === value.id}
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label=""
+                                                                error={!!errors.surgeryType}
+                                                                helperText={errors.surgeryType?.message}
+                                                            />
+                                                        )}
+                                                    />
+                                                );
+                                            }}
                                         />
                                     </Box>
                                 </Grid>

@@ -218,74 +218,11 @@ const createSalesOrder = () => {
         }
     }, [cartProducts]);
 
-
-
-    // useEffect(() => {
-    //     if (!selectedFacility) return;
-    //     const selectedCustomer = customers.find(
-    //         (customer) => customer.Number === selectedFacility || initialFacility === customer.Number
-    //     );
-    //     console.log(selectedCustomer, "selectedCustomer")
-
-    //     const productNumbers = cartProducts.map(product => product.product_number);
-
-    //     const payload = {
-    //         customerName: selectedCustomer?.Name,
-    //         productNumbers
-    //     };
-
-    //     billFacility.fetchProductBestPrice(payload);
-    // }, [selectedFacility]);
-
     const isFirstRender = useRef(true);
     const initialCartWasEmpty = useRef(true);
     const lastFacility = useRef(null);
     const lastCartProducts = useRef([]);
     const hasUserChangedFacility = useRef(false);
-
-    // useEffect(() => {
-    //     const activeFacility = selectedFacility || initialFacility;
-    //     if (!activeFacility || customers.length === 0) return;
-
-    //     const selectedCustomer = customers.find(customer =>
-    //         String(customer.Number) === String(activeFacility) ||
-    //         String(customer.Name) === String(activeFacility)
-    //     );
-
-    //     if (!selectedCustomer) return;
-
-    //     const sameFacility = lastFacility.current === selectedCustomer.Name;
-    //     const sameCart = JSON.stringify(cartProducts) === JSON.stringify(lastCartProducts.current);
-
-    //     if (sameFacility && sameCart) return;
-
-    //     const productNumbers = cartProducts.map(p => p.product_number).filter(Boolean);
-    //     const payload = {
-    //         customerName: selectedCustomer.Name,
-    //         productNumbers,
-    //     };
-
-    //     if (isFirstRender.current) {
-    //         initialCartWasEmpty.current = cartProducts.length === 0;
-
-    //         if (initialCartWasEmpty.current) {
-    //             billFacility.fetchFacilityPricingStatus(selectedCustomer.Name);
-    //         }
-
-    //         isFirstRender.current = false;
-    //     } else {
-    //         if (hasUserChangedFacility.current) {
-    //             if (cartProducts.length > 0) {
-    //                 billFacility.fetchProductBestPrice(payload);
-    //             } else {
-    //                 billFacility.fetchFacilityPricingStatus(selectedCustomer.Name);
-    //             }
-    //         }
-    //     }
-
-    //     lastFacility.current = selectedCustomer.Name;
-    //     lastCartProducts.current = cartProducts;
-    // }, [selectedFacility, initialFacility, customers, cartProducts]);
 
     useEffect(() => {
         const activeFacility = selectedFacility || initialFacility;

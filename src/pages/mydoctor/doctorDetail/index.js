@@ -48,7 +48,6 @@ const doctorDetails = () => {
     const [searchText, setSearchText] = useState('')
     const [filteredData, setFilteredData] = useState([])
 
-    console.log(myDoctor, "myDoctor")
 
     const columns = [
         {

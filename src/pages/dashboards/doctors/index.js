@@ -116,14 +116,14 @@ const index = () => {
             <Card sx={{ padding: 0, width: 'auto', mb: 7 }}>
                 <CardContent>
                     <Grid container spacing={0}>
-                        <Grid item xs={12} sm={12} md={5} sx={{ display: 'flex', alignItems: 'center' }} >
+                        <Grid item xs={12} sm={6} md={5} sx={{ display: 'flex', alignItems: 'center' }} >
                             <Box mb={2} >
                                 <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Doctor Sales Trends</Typography>
                             </Box>
                         </Grid>
-                        <Grid item xs={12} sm={12} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
-                            <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'anchor-center' }}>
-                                <Grid item xs={12} sm={4} md={4} lg={4}>
+                        <Grid item xs={12} sm={6} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
+                            <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
+                                <Grid item xs={12} sm={7} md={7} lg={4}>
                                     <CustomTextField
                                         fullWidth
                                         label="Doctors"
@@ -131,8 +131,8 @@ const index = () => {
                                         name="Doctors"
                                     />
                                 </Grid>
-                                <Grid item xs={12} sm={4} md={4} lg={4} >
-                                    <Button sx={{ width: '100%', minWidth: '100%', mb: 2, mt: 5 }} className="left-btn" variant='contained'> Apply   </Button>
+                                <Grid item xs={12} sm={4} md={3} lg={4}  >
+                                    <Button sx={{ width: '100%', minWidth: '100%', mb: 2 }} className="left-btn" variant='contained'>Apply</Button>
                                 </Grid>
                             </Grid>
                         </Grid>
@@ -279,7 +279,7 @@ const index = () => {
                             </Box>
                         </Grid>
                         <Grid item xs={12} sm={12} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
-                            <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'anchor-center' }}>
+                            <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
                                 <Grid item xs={12} sm={4} md={4} lg={4}>
                                     <CustomTextField
                                         fullWidth
@@ -297,7 +297,7 @@ const index = () => {
                                     />
                                 </Grid>
                                 <Grid item xs={12} sm={4} md={4} lg={4} >
-                                    <Button sx={{ width: '100%', minWidth: '100%', mb: 2, mt: 5 }} className="left-btn" variant='contained'>  Apply   </Button>
+                                    <Button sx={{ width: '100%', minWidth: '100%', mb: 2 }} className="left-btn" variant='contained'>Apply</Button>
                                 </Grid>
                             </Grid>
                         </Grid>

@@ -47,9 +47,6 @@ const addPo = () => {
     const route = useRouter()
     const billFacility = useBillFacility()
     const { setLoading } = useSpinner()
-    console.log(billFacility?.acuityDoctors, "billfacility")
-
-
 
     const [openAddItem, setOpenAddItem] = useState(false);
     const [openCustomerSignature, setOpenCustomerSignature] = useState(false);
@@ -58,6 +55,10 @@ const addPo = () => {
     const [actionType, setActionType] = useState(null)
     const [lmrFeedback, setLmrFeedback] = useState(null)
     const [openMetalogixWarningModal, setOpenMetalogixWarningModal] = useState(false);
+    const [openOverrideWarningModal, setOpenOverrideWarningModal] = useState(false);
+    const [pendingOverride, setPendingOverride] = useState(false);
+    const [selectedScheduleOption, setSelectedScheduleOption] = useState('facilityFusion');
+    const [pendingMetalogixSelect, setPendingMetalogixSelect] = useState(false);
     const [physicians, setPhysicians] = useState([]);
     const [searchInput, setSearchInput] = useState('');
 
@@ -80,6 +81,24 @@ const addPo = () => {
     const lapiLockProducts = responseData?.ll_products || []
     const llImplantsAddOnsDescriptionWithQty = responseData?.ll_implants_addOns_description_with_qty || ''
     const isItemHasOverridePriceRequest = responseData?.is_item_has_override_price_request || []
+
+    const submissionTypeEd = responseData?.submission_type_ed;
+    const lapilockWithCapCodes = responseData?.lapilock_with_cap_codes;
+    const allSurgeryTypes = responseData?.all_surgery_types || [];
+    const selectSurgeryType = responseData?.sales_order?.surgery_type || []
+
+
+    const mappedSurgeryTypes = (selectSurgeryType || []).map(item => ({
+        id: item.surgery_type_id,
+        name: item.surgery_type_name
+    }))
+
+    useEffect(() => {
+        if (mappedSurgeryTypes.length > 0) {
+            setValue("surgeryType", mappedSurgeryTypes)
+            setFormData(prev => ({ ...prev, surgeryTypes: mappedSurgeryTypes }))
+        }
+    }, [selectSurgeryType])
 
     const handleSearchInputChange = (event, inputValue, reason) => {
         if (reason === 'input') {
@@ -105,6 +124,19 @@ const addPo = () => {
     //     }
     // }, [responseData?.so_sales_rep_id])
 
+
+    const handleCloseWarningModal = () => {
+        if (pendingMetalogixSelect) {
+            setSelectedScheduleOption('facilityFusion');
+            setValue('scheduleOption', 'facilityFusion');
+            setFormData(prev => ({
+                ...prev,
+                is_this_metalogix_sales_order: 'No',
+            }));
+        }
+        setOpenMetalogixWarningModal(false);
+        setPendingMetalogixSelect(false);
+    };
 
     const handleClickOpenAddItem = (option) => {
         setCheckedOption(option);
@@ -149,12 +181,30 @@ const addPo = () => {
         setOpenLmrFeedback(false);
     };
 
+    const handleClickOpenOverriderRequest = () => {
+        setOpenOverrideWarningModal(true);
+    };
+
+    const handleClickCloseOverriderRequest = () => {
+        setOpenOverrideWarningModal(false);
+    };
+
+    const handleUnderstandClick = () => {
+        setFormData(prev => ({
+            ...prev,
+            is_this_metalogix_sales_order: selectedScheduleOption === 'facilityMetalogix' ? 'Yes' : 'No'
+        }));
+        setOpenMetalogixWarningModal(false);
+    };
+
+
+
     useEffect(() => {
         const isLoading = billFacility.loading
         setLoading(isLoading)
     }, [billFacility.loading, setLoading])
 
-    console.log(responseData, "responseData?.so_sales_rep_id")
+    console.log(selectSurgeryType, "responseData?.so_sales_rep_id")
     useEffect(() => {
         const data = sessionStorage.getItem('addPoData')
         if (data) {
@@ -300,13 +350,23 @@ const addPo = () => {
         is_bill_shipping_handling: "No",
         is_bill_processing: "No",
         is_this_metalogix_sales_order: "No",
-        is_item_has_override_price_request: 'No',
+        is_item_has_override_price_request: responseData?.is_item_has_override_price_request || 'No',
         is_so_items_has_LMR_implant: '0',
+        surgeryTypes: []
     })
 
     console.log(responseData, "responseData")
+    useEffect(() => {
+        if (responseData) {
+            setPendingOverride(responseData?.is_item_has_override_price_request === 'Yes');
+            setFormData(prev => ({
+                ...prev,
+                is_so_items_has_LMR_implant: responseData?.is_so_items_has_LMR_implant || '0',
+            }));
+        }
+    }, [responseData])
 
-    const handleClickSaveProgress = () => {
+    const handleClickSaveProgress = (override = false) => {
         if (responseData.is_so_items_has_LMR_implant === 1) {
             const lmrItem = cartItems.find(item =>
                 item.product_name?.toUpperCase().includes("LMR")
@@ -319,7 +379,7 @@ const addPo = () => {
             }
         }
 
-        handleSaveProgress(lmrFeedback)
+        handleSaveProgress(lmrFeedback, override)
     }
 
     const handleFeedbackSubmit = (feedback) => {
@@ -327,12 +387,13 @@ const addPo = () => {
         setOpenLmrFeedback(false)
 
         if (actionType === 'save') {
-            handleSaveProgress(feedback)
+            handleSaveProgress(feedback, pendingOverride)
         } else if (actionType === 'submit') {
             handleSubmitOrder(feedback)
         }
 
         setActionType(null)
+        setPendingOverride(false);
     }
 
 
@@ -353,10 +414,10 @@ const addPo = () => {
     }
 
     console.log(responseData, 'responseData')
-    const handleSaveProgress = async (feedback = {}) => {
+    const handleSaveProgress = async (feedback = {}, override = false) => {
         const res = await billFacility.saveOrderInBillFacilityConfirm({
             customer_number: responseData?.customer_number,
-            submission_type: 'Normal',
+            submission_type: submissionType,
             so_sales_rep_id: responseData?.so_sales_rep_id,
             so_sales_rep_username: responseData.so_sales_rep_username,
             is_this_metalogix_sales_order: formData?.is_this_metalogix_sales_order,
@@ -395,13 +456,16 @@ const addPo = () => {
             doctor_satisfaction: feedback?.satisfaction || '',
             lmr_comments: feedback?.comments || '',
             invoice_facility: formData?.is_this_metalogix_sales_order === 'Yes' ? 'Invoice facility from Metalogix' : 'Invoice facility from Fusion Orthopedics',
-            btn_type: 'Save-Progress'
+            btn_type: override ? 'Submit-Override-Request' : 'Save-Progress',
+            surgeryTypes: formData?.surgeryTypes
+
         })
 
 
         if (res.messageCode === 200) {
             await billFacility.fetchBillFacilities()
             localStorage.setItem('addedProducts', JSON.stringify([]))
+            localStorage.removeItem("selectedFacility");
             sessionStorage.removeItem('billFacilityData');
             route.push('/sales/orders-without-po/')
 
@@ -411,7 +475,7 @@ const addPo = () => {
     const handleSubmitOrder = async (feedback = {}) => {
         const res = await billFacility.createOrderInBillFacilityConfirm({
             customer_number: responseData?.customer_number,
-            submission_type: 'Normal',
+            submission_type: submissionType,
             so_sales_rep_id: responseData?.so_sales_rep_id,
             so_sales_rep_username: responseData.so_sales_rep_username,
             is_this_metalogix_sales_order: formData?.is_this_metalogix_sales_order,
@@ -450,6 +514,7 @@ const addPo = () => {
             doctor_satisfaction: feedback?.satisfaction || '',
             lmr_comments: feedback?.comments || '',
             invoice_facility: formData?.is_this_metalogix_sales_order === 'Yes' ? 'Invoice facility from Metalogix' : 'Invoice facility from Fusion Orthopedics',
+            surgeryTypes: formData?.surgeryTypes
 
             // btn_type: 'Save-Progress'
         })
@@ -457,6 +522,7 @@ const addPo = () => {
 
         if (res.messageCode === 200) {
             await billFacility.fetchBillFacilities()
+            localStorage.removeItem("selectedFacility");
             localStorage.setItem('addedProducts', JSON.stringify([]))
             sessionStorage.removeItem('billFacilityData');
             route.push('/sales/orders-with-po/')
@@ -675,7 +741,7 @@ const addPo = () => {
                                         </FormControl>
                                     )}
                                 /> */}
-                                <Controller
+                                {/* <Controller
                                     name="scheduleOption"
                                     control={control}
                                     defaultValue="facilityFusion"
@@ -711,6 +777,71 @@ const addPo = () => {
                                                     className="cus-radiobtn"
                                                     sx={{ display: 'flex', flexDirection: 'column' }}
                                                 >
+                                                    <FormControlLabel
+                                                        value="facilityFusion"
+                                                        control={<Radio />}
+                                                        label="Invoice facility from Fusion Orthopedics"
+                                                        sx={{
+                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
+                                                            '& svg': { height: 20, width: 20 },
+                                                        }}
+                                                    />
+                                                    <FormControlLabel
+                                                        value="facilityMetalogix"
+                                                        control={<Radio />}
+                                                        label="Invoice facility from Metalogix"
+                                                        sx={{
+                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
+                                                            '& svg': { height: 20, width: 20 },
+                                                        }}
+                                                    />
+                                                </Box>
+                                            </RadioGroup>
+                                        </FormControl>
+                                    )}
+                                /> */}
+                                <Controller
+                                    name="scheduleOption"
+                                    control={control}
+                                    defaultValue="facilityFusion"
+                                    render={({ field }) => (
+                                        <FormControl>
+                                            <RadioGroup
+                                                row
+                                                {...field}
+                                                value={selectedScheduleOption}
+                                                onChange={(e) => {
+                                                    const value = e.target.value;
+                                                    field.onChange(value);
+                                                    setSelectedScheduleOption(value);
+
+                                                    if (value === 'facilityMetalogix') {
+                                                        const metalogixItems = responseData?.metalogix_products || [];
+                                                        const soItems = responseData?.items || [];
+
+                                                        const soProductNumbers = soItems.map(item => item.product_number?.trim());
+                                                        const allAreMetalogix = soProductNumbers.every(productNumber =>
+                                                            metalogixItems.includes(productNumber)
+                                                        );
+
+                                                        if (!allAreMetalogix) {
+                                                            setPendingMetalogixSelect(true);
+                                                            setOpenMetalogixWarningModal(true);
+                                                            return;
+                                                        }
+                                                        setFormData(prev => ({
+                                                            ...prev,
+                                                            is_this_metalogix_sales_order: 'Yes',
+                                                        }));
+                                                    } else {
+                                                        setFormData(prev => ({
+                                                            ...prev,
+                                                            is_this_metalogix_sales_order: 'No',
+                                                        }));
+                                                    }
+                                                }}
+                                            >
+                                                <Box className="cus-radiobtn" sx={{ display: 'flex', flexDirection: 'column' }}>
                                                     <FormControlLabel
                                                         value="facilityFusion"
                                                         control={<Radio />}
@@ -1120,6 +1251,45 @@ const addPo = () => {
                                     </Box>
                                 </Grid>
 
+                                <Grid item xs={12} sm={6}>
+                                    <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                        <label>Surgery Type <span className='astrick-sign'>*</span> </label>
+                                        <Controller
+                                            name="surgeryType"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue = []) => {
+                                                    field.onChange(newValue);
+                                                    setFormData(prev => ({ ...prev, surgeryTypes: newValue }));
+                                                };
+
+                                                const value = field.value || [];
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        multiple
+                                                        options={allSurgeryTypes}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 4 }}
+                                                        getOptionLabel={(option) => option?.name || ''}
+                                                        value={value}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) => option.id === value.id}
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label=""
+                                                                error={!!errors.surgeryType}
+                                                                helperText={errors.surgeryType?.message}
+                                                            />
+                                                        )}
+                                                    />
+                                                );
+                                            }}
+                                        />
+                                    </Box>
+                                </Grid>
+
                                 <Grid item xs={12} sm={12}>
                                     <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
                                         <label>Note (To Fusion Billing)</label>
@@ -1398,7 +1568,7 @@ const addPo = () => {
                                     )} */}
 
 
-                                    {(submissionType !== "LapiLock_No" && submissionType !== "Lapilock-CodeOnly-ED" && submissionType !== 'capcode') ? (
+                                    {/* {(submissionType !== "LapiLock_No" && submissionType !== "Lapilock-CodeOnly-ED" && submissionType !== 'capcode') ? (
                                         cartItems?.map((item, index) => {
                                             if (submissionType === "LapiLock_Yes" || submissionType === "Normal") {
                                                 return (
@@ -1409,9 +1579,9 @@ const addPo = () => {
                                                         </td>
                                                         {!isSwitchOn && (
                                                             <td>
-                                                                <strong>
-                                                                    {/* Override price logic */}
-                                                                    {isItemHasOverridePriceRequest === 'Yes' && item.unit_price !== item.default_unit_price && (
+                                                                <strong> */}
+                                    {/* Override price logic */}
+                                    {/* {isItemHasOverridePriceRequest === 'Yes' && item.unit_price !== item.default_unit_price && (
                                                                         <>
                                                                             <s>${parseFloat(item.default_unit_price).toFixed(2)}</s>{' '}
                                                                         </>
@@ -1440,13 +1610,13 @@ const addPo = () => {
 
                                                         {!isSwitchOn && (
                                                             <td>
-                                                                <strong>
-                                                                    {/* {isItemHasOverridePriceRequest === 'Yes' && item.unit_price !== item.default_unit_price && (
+                                                                <strong> */}
+                                    {/* {isItemHasOverridePriceRequest === 'Yes' && item.unit_price !== item.default_unit_price && (
                                                                         <>
                                                                             <s>${parseFloat(item.default_unit_price).toFixed(2)}</s>{' '}
                                                                         </>
                                                                     )} */}
-                                                                    ${parseFloat(item.unit_price).toFixed(2)}
+                                    {/* ${parseFloat(item.unit_price).toFixed(2)}
                                                                 </strong>
                                                             </td>
                                                         )}
@@ -1509,7 +1679,120 @@ const addPo = () => {
                                                 return null;
                                             }
                                         })
+                                    )} */}
+
+
+                                    {(submissionType !== "LapiLock_No" &&
+                                        submissionType !== "Lapilock-CodeOnly-ED" &&
+                                        submissionType !== "capcode") ? (
+                                        cartItems?.map((item, index) => {
+                                            const isLapiLocked = lapilockWithCapCodes.includes(item.product_number);
+
+                                            if (submissionType === "LapiLock_Yes" || submissionType === "Normal") {
+                                                return (
+                                                    <tr key={index}>
+                                                        <td>
+                                                            <p>{item.product_name}</p>
+                                                            <span className="text-muted">{item.product_number}</span>
+                                                        </td>
+                                                        {!isSwitchOn && (
+                                                            <td>
+                                                                <strong>
+                                                                    {isItemHasOverridePriceRequest === 'Yes' &&
+                                                                        item.unit_price !== item.default_unit_price && (
+                                                                            <>
+                                                                                <s>${parseFloat(item.default_unit_price).toFixed(2)}</s>{' '}
+                                                                            </>
+                                                                        )}
+                                                                    ${parseFloat(item.unit_price).toFixed(2)}
+                                                                </strong>
+                                                            </td>
+                                                        )}
+                                                        <td><strong>{item.qnt}</strong></td>
+                                                        {!isSwitchOn && (
+                                                            <td><strong>${parseFloat(item.total_price).toFixed(2)}</strong></td>
+                                                        )}
+                                                    </tr>
+                                                );
+                                            } else if (!isLapiLocked) {
+                                                return (
+                                                    <tr key={index}>
+                                                        <td>
+                                                            <p>{item.product_name}</p>
+                                                            <span className="text-muted">{item.product_number}</span>
+                                                        </td>
+                                                        {!isSwitchOn && (
+                                                            <td>
+                                                                <strong>
+                                                                    {isItemHasOverridePriceRequest === 'Yes' &&
+                                                                        item.unit_price !== item.default_unit_price && (
+                                                                            <>
+                                                                                <s>${parseFloat(item.default_unit_price).toFixed(2)}</s>{' '}
+                                                                            </>
+                                                                        )}
+                                                                    ${parseFloat(item.unit_price).toFixed(2)}
+                                                                </strong>
+                                                            </td>
+                                                        )}
+                                                        <td><strong>{item.qnt}</strong></td>
+                                                        {!isSwitchOn && (
+                                                            <td><strong>${parseFloat(item.total_price).toFixed(2)}</strong></td>
+                                                        )}
+                                                    </tr>
+                                                );
+                                            }
+
+                                            return null;
+                                        })
+                                    ) : (
+                                        cartItems?.map((item, index) => {
+                                            const isLapiLocked = lapilockWithCapCodes.includes(item.product_number);
+                                            // const shouldShowAddOns = submissionTypeEd.includes(submissionType)
+                                            const shouldShowAddOns = submissionTypeEd.includes(submissionType) && isLapiLocked;
+
+                                            // (submissionType === "Lapilock-CodeOnly-ED" || submissionType === "capcode") &&
+                                            // isLapiLocked;
+
+                                            if (item.product_type === "Normal") {
+                                                return (
+                                                    <tr key={index}>
+                                                        <td>
+                                                            <p>
+                                                                {item.product_name}
+                                                                <br />
+                                                                {shouldShowAddOns && (
+                                                                    <span
+                                                                        dangerouslySetInnerHTML={{ __html: llImplantsAddOnsDescriptionWithQty }}
+                                                                    />
+                                                                )}
+                                                            </p>
+                                                            <span className="text-muted">{item.product_number}</span>
+                                                        </td>
+                                                        {!isSwitchOn && (
+                                                            <td>
+                                                                <strong>
+                                                                    {isItemHasOverridePriceRequest === 'Yes' &&
+                                                                        item.unit_price !== item.default_unit_price && (
+                                                                            <>
+                                                                                <s>${parseFloat(item.default_unit_price).toFixed(2)}</s>{' '}
+                                                                            </>
+                                                                        )}
+                                                                    ${parseFloat(item.unit_price).toFixed(2)}
+                                                                </strong>
+                                                            </td>
+                                                        )}
+                                                        <td><strong>{item.qnt}</strong></td>
+                                                        {!isSwitchOn && (
+                                                            <td><strong>${parseFloat(item.total_price).toFixed(2)}</strong></td>
+                                                        )}
+                                                    </tr>
+                                                );
+                                            }
+
+                                            return null;
+                                        })
                                     )}
+
                                 </tbody>
                             </table>
                         </Box>
@@ -1534,7 +1817,7 @@ const addPo = () => {
                                     <Typography variant='div' sx={{ fontSize: '14px', textDecoration: 'underline' }} onClick={handleClickOpenOpenCustomerSignature}>Add Customer Signature</Typography>
                                 </Grid>
                                 <Grid className="rightSide" item xs={12} sm={12} md={8} lg={8} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'end', gap: 4 }}>
-                                    <Button variant="contained" onClick={handleClickSaveProgress}>Save Progress</Button>
+                                    <Button variant="contained" onClick={() => handleClickSaveProgress(false)}>Save Progress</Button>
                                     <Button variant="outlined" disabled={!isFormValid()}
                                         onClick={handleClickSubmit}>Submit Order</Button>
                                 </Grid>
@@ -1669,7 +1952,7 @@ const addPo = () => {
 
             <Dialog
                 open={openMetalogixWarningModal}
-                onClose={() => setOpenMetalogixWarningModal(false)}
+                onClose={handleCloseWarningModal}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
             >
@@ -1678,7 +1961,7 @@ const addPo = () => {
                         Alert: Fusion Products Detected
 
                     </Typography>
-                    <CustomCloseButton aria-label='close' onClick={() => setOpenMetalogixWarningModal(false)}>
+                    <CustomCloseButton aria-label='close' onClick={handleCloseWarningModal}>
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
@@ -1690,9 +1973,45 @@ const addPo = () => {
                 </DialogContent>
 
                 <DialogActions>
-                    <Button type='submit' variant='contained' color='warning' onClick={() => setOpenMetalogixWarningModal(false)}>
+                    <Button type='submit' variant='contained' color='warning' onClick={handleUnderstandClick}>
                         I Understand
                     </Button>
+                </DialogActions>
+            </Dialog>
+
+
+            <Dialog
+                open={openOverrideWarningModal}
+                onClose={handleClickCloseOverriderRequest}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
+                    <Typography variant='h6' component='span' color="white">
+                        Pricing Override Request
+                    </Typography>
+                    <CustomCloseButton aria-label='close' onClick={handleClickCloseOverriderRequest}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+                <DialogContent>
+
+                    <Typography>
+                        This Sales Order will remain pending until the pricing override request is reviewed
+                        by Fusion's Pricing Team. No further action is required from you at this time.
+                    </Typography>
+                </DialogContent>
+
+                <DialogActions>
+                    {/* {responseData?.is_so_items_has_LMR_implant === 1 ? ('') : (
+                    )} */}
+                    <Button variant='contained' color='warning' onClick={() => {
+                        handleClickSaveProgress(true)
+                        handleClickCloseOverriderRequest()
+                    }}>
+                        I Understand
+                    </Button>
+
                 </DialogActions>
             </Dialog>
 

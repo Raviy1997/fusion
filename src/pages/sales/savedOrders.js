@@ -30,6 +30,7 @@ import PdfContent from './pdf';
 import { useRouter } from 'next/router'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 import { useSalesReports } from 'src/hooks/reports/sales/useSales'
+import { CustomFooter } from 'src/@core/layouts/utils'
 
 // const dataGridStyles = {
 //     '& .MuiDataGrid-columnHeaderTitle': {
@@ -735,6 +736,7 @@ const savedOrders = () => {
         }
     };
 
+    console.log(selectedRow, "selectedRow")
     const handlefetchAddPO = async () => {
         const res = await billFacility.fetchAddPo(selectedRow?.so_num)
         if (res) {
@@ -1277,7 +1279,8 @@ const savedOrders = () => {
                                     >
                                         {searchText ? <Typography className='no-data-table'>No data available</Typography> : <Typography className='no-data-table'>No data available</Typography>}
                                     </Box>
-                                )
+                                ),
+                                footer: () => <CustomFooter totalRecords={displayOrders?.length} />,
                             }}
                             onPaginationModelChange={setPaginationModel}
                             rows={displayOrders}

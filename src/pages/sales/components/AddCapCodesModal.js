@@ -51,17 +51,18 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
     const [filteredImplants, setFilteredImplants] = useState([]);
     const [cartItems, setCartItems] = useState([]);
     const [isInputFocused, setIsInputFocused] = useState(false);
-    const [activeStep, setActiveStep] = useState(0);
+    const [activeStep, setActiveStep] = useState(1);
     const [submissionType, setSubmissionType] = useState("capcode")
-
+    const [stepWiseSelectedImplants, setStepWiseSelectedImplants] = useState({});
     const totalSteps = steps?.length || 0;
+
     const handleNext = () => {
         if (activeStep < totalSteps - 1) {
             const currentStep = Array.isArray(steps) && steps.length > activeStep ? steps[activeStep] : {};
             const categoryName = currentStep.category_name;
 
             const hasSelectedItem = cartItems.some(
-                item => item.step_number === activeStep + 1
+                item => item.step_number === activeStep
             );
 
             if (!hasSelectedItem) {
@@ -101,7 +102,7 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
     const [lot, setLot] = useState('')
     const [price, setPrice] = useState(bestPrice)
 
-
+    console.log(currentStep, "currentStep")
     useEffect(() => {
         if (product_info) {
             const isAlreadyInCart = cartItems.some(item =>
@@ -169,26 +170,52 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
 
     useEffect(() => {
         setSearchTerm('');
-        setSelectedImplants([]);
+        // setSelectedImplants([]);
         setFilteredImplants([]);
+
+        const stepImplants = stepWiseSelectedImplants[activeStep] || [];
+        setSelectedImplants(stepImplants);
     }, [activeStep]);
+
 
     const handleProductDetail = async (e, productNum) => {
         e.preventDefault();
-        const res = await productsArray.fetchCapCodeImplantInfo(productNum)
+
+        const existingCapcodeItems = cartItems.filter(
+            item => item.step_number === activeStep && item.product_type === 'capcode'
+        );
+
+        const currentTotalQty = existingCapcodeItems.reduce(
+            (sum, item) => sum + (parseInt(item.qnt) || 0), 0
+        );
+
+        if (currentTotalQty + 1 > quantityLimit) {
+            toast.error(
+                `Only ${quantityLimit} ${currentStep.category_name} allowed. Limit exceeded!`,
+                {
+                    position: 'top-center',
+                    duration: 4000,
+                }
+            );
+            return false;
+        }
+
+        const res = await productsArray.fetchCapCodeImplantInfo(productNum);
+
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             const product_info = res?.data?.product_info;
-            const product_image = product_info.image == "" || product_info.image == undefined ? prd_image_placeholder : `data:;base64,${product_info.image}`;
+            const product_image = product_info.image === "" || product_info.image === undefined
+                ? prd_image_placeholder
+                : `data:;base64,${product_info.image}`;
 
             const partId = product_info.partId;
 
             const isAlreadyAdded = cartItems.some(item =>
-                item.partId === product_info.partId && item.product_type === 'Normal'
+                item.partId === partId && item.product_type === 'Normal'
             );
+            if (isAlreadyAdded) return false;
 
-            if (isAlreadyAdded) return;
-            console.log(isAlreadyAdded, product_info.partId, partId, "alreadyInCart")
-            const porductInfor = {
+            const productInfoObj = {
                 product_type: 'capcode',
                 item_type: 'Implant',
                 partId: product_info.partId,
@@ -204,11 +231,14 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
                 note: '',
                 total_price: 0.0,
                 default_unit_price: 0.0,
-                step_number: activeStep + 1
+                step_number: activeStep
             };
 
-            setCartItems(prev => [...prev, porductInfor]);
+            setCartItems(prev => [...prev, productInfoObj]);
+            return true;
         }
+
+        return false;
     };
 
 
@@ -260,13 +290,75 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
 
     const handleCloseModal = () => {
         handleClose()
-        setActiveStep(0);
+        setActiveStep(1);
         setSelectedImplants([]);
         setFilteredImplants([]);
+        setStepWiseSelectedImplants({})
         setCartItems([]);
         setSearchTerm('');
         setPrice('0.00');
     }
+
+    console.log(cartItems, "cartItems")
+
+
+    const handleUpdateCartItemQty = (
+        product_number,
+        newQty,
+        quantityLimit,
+    ) => {
+        const stepItems = cartItems.filter(
+            item => item.step_number === activeStep && item.product_type === 'capcode'
+        );
+
+        let totalQty = 0;
+
+        stepItems.forEach(item => {
+            if (item.product_number === product_number) {
+                totalQty += parseInt(newQty || 0);
+            } else {
+                totalQty += parseInt(item.qnt || 0);
+            }
+        });
+
+        if (totalQty > quantityLimit) {
+            toast.error(
+                `Only ${quantityLimit} ${currentStep.category_name} allowed for ${product_number}. Limit exceeded!`,
+                {
+                    position: 'top-center',
+                    duration: 4000,
+                }
+            );
+
+            const originalQty = stepItems.find(item => item.product_number === product_number)?.qnt || 1;
+
+            const rollbackItems = cartItems.map(item => {
+                if (item.product_number === product_number && item.step_number === activeStep) {
+                    return {
+                        ...item,
+                        qnt: originalQty
+                    };
+                }
+                return item;
+            });
+
+            setCartItems(rollbackItems);
+            return;
+        }
+
+        const updatedItems = cartItems.map(item => {
+            if (item.product_number === product_number && item.step_number === activeStep) {
+                return {
+                    ...item,
+                    qnt: newQty
+                };
+            }
+            return item;
+        });
+
+        setCartItems(updatedItems);
+    };
+
 
     return (
         <div>
@@ -278,7 +370,7 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
                 <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#1f9d57", }}>
                     <Typography variant='h6' component='span' color="white">
-                        Step {activeStep + 1}/{totalSteps}
+                        Step {activeStep}/{totalSteps}
                     </Typography>
                     <CustomCloseButton className="cus-secondary-greenclose" aria-label='close' onClick={handleCloseModal}>
                         <Icon icon='tabler:x' fontSize='1.25rem' />
@@ -293,109 +385,14 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
                             <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: '#fdb615', mb: 2 }}>${Number(product_info?.best_price).toFixed(2)}</Typography>
 
                             <Box className="product-list" sx={{ mb: 5, mt: 5 }}>
-                                {/* <label>Search & <span>Add Screws </span></label> */}
-                                {/* <label>Search & <span>Add {steps[activeStep]?.category_name}</span></label> */}
-
                                 <label>
                                     Search &{' '}
                                     <span>Add {Array.isArray(steps) && steps[activeStep]?.category_name || ''}</span>
                                 </label>
                                 <Box ref={wrapperRef} className="fus-search-sec cus-step-search" sx={{ position: 'relative', mb: 4 }}>
-
-                                    {/* <Autocomplete
-                                        multiple
-                                        disableCloseOnSelect
-                                        options={
-                                            selectedImplants.length >= quantityLimit
-                                                ? []
-                                                : filteredImplants.length
-                                                    ? filteredImplants
-                                                    : implantsProducts
-                                        }
-                                        value={selectedImplants}
-                                        getOptionLabel={(option) =>
-                                            option?.num && option?.description
-                                                ? `${option.num} - ${option.description}`
-                                                : ''
-                                        }
-                                        onChange={async (event, newValue) => {
-                                            if (newValue.length <= quantityLimit) {
-                                                setSelectedImplants(newValue);
-
-                                                const newlyAdded = newValue[newValue.length - 1];
-
-                                                if (newlyAdded?.num) {
-                                                    await handleProductDetail(event, newlyAdded.num);
-                                                }
-                                            }
-                                        }}
-
-                                        onInputChange={(event, newInputValue, reason) => {
-                                            if (reason === 'input') {
-                                                setSearchTerm(newInputValue);
-                                                if (!newInputValue.trim()) {
-                                                    setFilteredImplants(implantsProducts);
-                                                }
-                                            }
-                                        }}
-                                        onFocus={() => {
-                                            setIsInputFocused(true);
-                                            if (!searchTerm.trim()) {
-                                                setFilteredImplants(implantsProducts);
-                                            }
-                                        }}
-                                        onBlur={() => setIsInputFocused(false)}
-                                        renderInput={(params) => (
-                                            <TextField
-                                                {...params}
-                                                placeholder="Search by Implant Part # or Description"
-                                                variant="outlined"
-                                                InputProps={{
-                                                    ...params.InputProps,
-                                                    endAdornment: (
-                                                        <InputAdornment position="end">
-                                                            <IconButton color="inherit">
-                                                                <Icon icon="mdi:search" />
-                                                            </IconButton>
-                                                        </InputAdornment>
-                                                    )
-                                                }}
-                                            />
-                                        )}
-                                        renderTags={(value, getTagProps) =>
-                                            value.map((option, index) => (
-                                                <Chip
-                                                    {...getTagProps({ index })}
-                                                    label={`${option.num} - ${option.description}`}
-                                                    sx={{
-                                                        backgroundColor: '#f9a825',
-                                                        color: '#fff',
-                                                        fontWeight: 500
-                                                    }}
-                                                    onDelete={() => {
-                                                        const updatedImplants = selectedImplants.filter(item => item.num !== option.num);
-                                                        setSelectedImplants(updatedImplants);
-
-                                                        setCartItems(prev =>
-                                                            prev.filter(item => item.product_number !== option.num)
-                                                        );
-                                                    }}
-                                                />
-                                            ))
-                                        }
-
-                                        ListboxProps={{
-                                            style: { maxHeight: 200, overflowY: 'auto' }
-                                        }}
-                                        noOptionsText={
-                                            selectedImplants.length >= quantityLimit
-                                                ? `You can only select ${quantityLimit} item${quantityLimit > 1 ? 's' : ''}`
-                                                : 'No results found'
-                                        }
-                                    /> */}
                                     <Autocomplete
                                         multiple
-                                        disableCloseOnSelect
+                                        disableCloseOnSelect={false}
                                         options={
                                             selectedImplants?.length >= quantityLimit
                                                 ? []
@@ -411,12 +408,18 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
                                         }
                                         onChange={async (event, newValue) => {
                                             if (newValue.length <= quantityLimit) {
-                                                setSelectedImplants(newValue);
-
                                                 const newlyAdded = newValue[newValue.length - 1];
 
                                                 if (newlyAdded?.num) {
-                                                    await handleProductDetail(event, newlyAdded.num);
+                                                    const isAdded = await handleProductDetail(event, newlyAdded.num);
+
+                                                    if (isAdded) {
+                                                        setSelectedImplants(newValue);
+                                                        setStepWiseSelectedImplants(prev => ({
+                                                            ...prev,
+                                                            [activeStep]: newValue
+                                                        }));
+                                                    }
                                                 }
 
                                                 if (inputRef.current) {
@@ -425,6 +428,7 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
                                                 setIsInputFocused(false);
                                             }
                                         }}
+
                                         onInputChange={(event, newInputValue, reason) => {
                                             if (reason === 'input') {
                                                 setSearchTerm(newInputValue);
@@ -443,7 +447,6 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
                                         renderInput={(params) => (
                                             <TextField
                                                 {...params}
-                                                // placeholder="Search by Implant Part # or Description"
                                                 variant="outlined"
                                                 inputRef={inputRef}
                                                 InputProps={{
@@ -507,57 +510,9 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
                                 }}
                             >
                                 Unit Price
-                                {/* {isPriceLocked === 1 &&
-                                    !(myRole === 'Admin' || myRole === 'Price Specialist') && (
-                                        <Typography
-                                            variant="body2"
-                                            sx={{ cursor: 'pointer', display: 'flex', gap: 3 }}
-                                            onClick={handleRequestPriceOverride}
-                                        >
-                                            <Icon icon="mdi:cash" fontSize={20} /> Request Pricing Override
-                                        </Typography>
-                                    )} */}
-
                             </Typography>
 
                             <Box className="unitPrice" sx={{ mb: 5 }}>
-                                {/* <CustomTextField
-                                    id="unit-price"
-                                    fullWidth
-                                    // value={Number(product_info?.best_price).toFixed(2)}
-                                    value={price}
-                                    onChange={(e) => {
-                                        // const val = e.target.value;
-                                        // if (!isNaN(Number(val))) {
-                                        //     setPrice(Number(val).toFixed(2));
-                                        // }
-                                        const val = e.target.value;
-
-                                        // Allow empty input for typing
-                                        if (val === '') {
-                                            setPrice('');
-                                            return;
-                                        }
-
-                                        // Only allow numbers
-                                        const num = parseFloat(val);
-                                        if (!isNaN(num)) {
-                                            // Format to two decimals and keep it as string
-                                            setPrice(num.toFixed(2));
-                                        }
-                                    }}
-                                    InputProps={{
-                                        startAdornment: (
-                                            <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
-                                                <Icon icon="mdi:currency-usd" fontSize={20} color="#673ab7" />
-                                            </InputAdornment>
-                                        ),
-                                        inputMode: 'decimal',
-                                        step: '0.01',
-                                        min: '0',
-                                    }}
-                                /> */}
-
                                 <CustomTextField
                                     id="unit-price"
                                     fullWidth
@@ -637,13 +592,36 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
                                                         className="incremen-decrement-block"
                                                         sx={{ display: 'flex', alignItems: 'center', mt: 1 }}
                                                     >
-                                                        <IconButton className="increment-sign" size="small">
+                                                        <IconButton
+                                                            className="increment-sign"
+                                                            size="small"
+                                                            onClick={() => {
+                                                                const newQty = Math.max(1, item.qnt - 1);
+                                                                console.log(newQty, item, "newQtynewQtynewQty")
+                                                                handleUpdateCartItemQty(
+                                                                    item.product_number,
+                                                                    newQty,
+                                                                    quantityLimit,
+                                                                );
+                                                            }}
+                                                        >
                                                             <Icon icon="mdi:minus-thick" />
                                                         </IconButton>
                                                         <Typography className="inc-dec-valu" variant="body1" sx={{ mx: 1 }}>
                                                             {item.qnt}
                                                         </Typography>
-                                                        <IconButton className="decrement-sign" size="small">
+                                                        <IconButton
+                                                            className="decrement-sign"
+                                                            size="small"
+                                                            onClick={() => {
+                                                                const newQty = item.qnt + 1;
+                                                                handleUpdateCartItemQty(
+                                                                    item.product_number,
+                                                                    newQty,
+                                                                    quantityLimit,
+                                                                );
+                                                            }}
+                                                        >
                                                             <Icon icon="mdi:plus-thick" />
                                                         </IconButton>
                                                     </Box>
@@ -660,7 +638,6 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
                                                             setSearchTerm('');
                                                             setSelectedImplants(selectedImplants.filter(selected => selected.num !== item.product_number));
                                                             setFilteredImplants([]);
-                                                            // setSelectedImplants(selectedImplants.filter(selected => selected.num !== item.product_number));
                                                         }}
                                                     >
                                                         <Icon icon="mdi:delete-outline" />
@@ -671,45 +648,9 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
                                 </Box>
                             )}
 
-                            {/* <Box className="step-product-list">
-                                <Card className="step-product-item" sx={{ display: 'flex', alignItems: 'center', gap: 7, mb: 4, width: '100% !important', border: '1px solid #BABFC7 ', py: 4, px: 4 }}>
-                                    <Box className="product-image" sx={{ width: '80%', maxWidth: '100px', display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around' }}>
-                                        <img src='/images/products/image-placeholder-icon.png' alt="Product" width="100%" />
-                                    </Box>
-                                    <Box className='productInfo'>
-                                        <Typography variant='h6' sx={{ mb: 2 }}>FuzeFix Mini x1</Typography>
-                                        <Typography variant='h6' sx={{ mb: 2 }}>CP-FX-1001</Typography>
-                                        <Typography variant="body2" sx={{ mb: 2, mt: 3 }}>
-                                            Quantity
-                                        </Typography>
-                                        <Box className="incremen-decrement-block" sx={{ display: 'flex', alignItems: 'center', mt: 1 }}>
-                                            <IconButton
-                                                className="increment-sign"
-                                                size="small"
-                                            >
-                                                <Icon icon="mdi:minus-thick" />
-                                            </IconButton>
-                                            <Typography className="inc-dec-valu" variant="body1" sx={{ mx: 1 }}>
-                                                1
-                                            </Typography>
-                                            <IconButton
-                                                className="decrement-sign"
-                                                size="small"
-                                            >
-                                                <Icon icon="mdi:plus-thick" />
-                                            </IconButton>
-                                        </Box>
-                                    </Box>
-                                </Card>
-                            </Box> */}
-
                         </Grid>
                     </Grid>
                 </DialogContent>
-                {/* <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5, display: 'flex', justifyContent: 'space-between' }}  >
-                    <Button variant='contained' color='warning' type='submit' onClick={handleBack} disabled={activeStep === 0}> Previous</Button>
-                    <Button variant='contained' color='warning' type='submit' onClick={handleNext} disabled={activeStep === totalSteps - 1}>Next</Button>
-                </DialogActions > */}
                 <DialogActions
                     className="cus-secondary-greenbtn"
                     sx={{
@@ -749,8 +690,7 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
                         </Button>
                     )}
                 </DialogActions>
-
-            </Dialog >
+            </Dialog>
         </div >
     )
 }

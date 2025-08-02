@@ -338,6 +338,9 @@ const SalesOrdersProvider = ({ children }) => {
             formData.append('doctor-satisfaction', formDataValues.doctor_satisfaction || '')
             formData.append('lmr-comments', formDataValues.lmr_comments || '')
             formData.append('btn-type', formDataValues.btn_type || 'Save-Progress')
+            formDataValues.surgeryTypes?.forEach(item => {
+                formData.append('surgery-type', item.id)
+            })
 
             console.log(formData.toString(), " formData.toString()")
             const response = await apiRequest({
@@ -411,6 +414,9 @@ const SalesOrdersProvider = ({ children }) => {
             formData.append('doctor-satisfaction', formDataValues.doctor_satisfaction || '')
             formData.append('lmr-comments', formDataValues.lmr_comments || '')
             formData.append('btn-type', formDataValues.btn_type || 'Save-Progress')
+            formDataValues.surgeryTypes?.forEach(item => {
+                formData.append('surgery-type', item.id)
+            })
 
             const response = await apiRequest({
                 url: settingsConfig.createOrderInBillFacilityConfirm,

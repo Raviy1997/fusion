@@ -619,8 +619,9 @@ const Users = () => {
     const userApproval = usersData?.usersForApproval?.data || []
     const visibilityRoleData = smsData?.sms?.data?.visibilityRole || []
     const regionData = smsData?.sms?.data?.regionList || []
-    const approvedUsers = usersData?.approvedUsers || []
+    const approvedUsers = usersData?.approvedUsers?.users || []
     const facilities = myFacilities?.myFacilities?.fullqbclass_list || []
+    const productCategories = usersData?.approvedUsers?.product_categories || []
 
     const doctors = [
         {
@@ -929,9 +930,7 @@ const Users = () => {
                 facilityStreet: rowData?.facility_locations.facility_street || '',
                 facilityZip: rowData?.facility_locations.facility_zip || '',
                 facilityCountry: rowData?.facility_locations.facility_country || '',
-
-
-
+                productCategories: rowData?.user_product_categories || [],
             };
 
             resetEdit(formData)
@@ -1111,20 +1110,6 @@ const Users = () => {
         setFilteredData(filtered);
     };
 
-    // const handleChangeUserRoles = (sectionIndex, menuIndex, menuItemIndex, type) => {
-    //     setUpdatedUserRolesData(prevData => {
-    //         const updatedData = [...prevData];
-
-    //         if (type === "mainMenu") {
-    //             updatedData[sectionIndex].menu[menuIndex].isActive = updatedData[sectionIndex].menu[menuIndex].isActive ? 0 : 1;
-    //         } else if (type === "menuItem") {
-    //             updatedData[sectionIndex].menu[menuIndex].menu_items[menuItemIndex].isActive =
-    //                 updatedData[sectionIndex].menu[menuIndex].menu_items[menuItemIndex].isActive ? 0 : 1;
-    //         }
-
-    //         return updatedData;
-    //     });
-    // };
 
     const handleChangeUserRoles = (sectionIndex, menuIndex, menuItemIndex, type) => {
         setUpdatedUserRolesData(prevData => {
@@ -1190,21 +1175,16 @@ const Users = () => {
 
         let items = null;
 
-        // CASE 1: custom_menu_accessibility was null originally (so we used defaultMenuData)
-        // and user has not changed anything
         const isUsingDefaultAndUnchanged =
             JSON.stringify(initialUserRolesData) === JSON.stringify(defaultMenuData) &&
             JSON.stringify(updatedUserRolesData) === JSON.stringify(defaultMenuData);
 
-        // CASE 2: User changed the roles (even if it was originally default)
         const isUserChangedRoles =
             JSON.stringify(updatedUserRolesData) !== JSON.stringify(initialUserRolesData);
 
-        // CASE 3: custom_menu_accessibility existed (tracked because defaultMenuData is empty)
         const hadCustomMenu =
             defaultMenuData.length === 0;
 
-        // ✅ Final condition
         if (isUserChangedRoles || hadCustomMenu) {
             items = updatedUserRolesData;
         }
@@ -1241,7 +1221,8 @@ const Users = () => {
             facility_state: data.facilityState || "",
             facility_zip: data.facilityZip || "",
             facility_country: data.facilityCountry || "",
-            userID: userId
+            userID: userId,
+            productCategories: data.productCategories || [],
 
         };
 
@@ -1437,7 +1418,6 @@ const Users = () => {
                                 }
                             }}
                         />
-
                     </Box>
                 </CardContent>
             </Card >
@@ -1836,7 +1816,7 @@ const Users = () => {
                                 />
                             </Grid>
 
-                            <Grid item xs={12} sm={6} md={6}>
+                            <Grid item xs={12} sm={12} md={12}>
                                 <Controller
                                     name="roles"
                                     control={controlEdit}
@@ -1851,7 +1831,7 @@ const Users = () => {
                                             <CustomAutocomplete
                                                 options={visibilityRoleData}
                                                 filterSelectedOptions={false}
-                                                sx={{ width: '100%', mb: 4 }}
+                                                // sx={{ width: '100%', mb: 4 }}
                                                 getOptionLabel={(option) => option?.roleName || ''}
                                                 value={value}
                                                 onChange={handleChange}
@@ -1874,41 +1854,36 @@ const Users = () => {
                             </Grid>
                             <Grid item xs={12} sm={6} md={6}>
                                 <Controller
-                                    name="ProductCateogries"
+                                    name="productCategories"
                                     control={controlEdit}
                                     render={({ field }) => {
                                         const handleChange = (_, newValue) => {
-                                            const updatedRegion = newValue ? {
-                                                regionID: newValue.regionID,
-                                                regionName: newValue.regionName
-                                            } : null;
-                                            field.onChange(updatedRegion);
+                                            field.onChange(newValue);
                                         };
 
                                         return (
                                             <CustomAutocomplete
-                                                options={regionData}
-                                                value={field.value ?? null}
+                                                multiple
+                                                options={productCategories}
+                                                value={field.value ?? []}
                                                 onChange={handleChange}
-                                                getOptionLabel={(option) => option?.regionName || ''}
-                                                isOptionEqualToValue={(option, value) => option.regionID === value?.regionID}
-                                                filterSelectedOptions
-                                                disableClearable={false}
+                                                getOptionLabel={(option) => option || ''}
+                                                isOptionEqualToValue={(option, value) => option === value}
+                                                disableCloseOnSelect
                                                 renderInput={(params) => (
                                                     <CustomTextField
                                                         {...params}
-                                                        label="Product Cateogries"
-                                                        error={!!errorsEdit.inRegions}
-                                                        helperText={
-                                                            errorsEdit.inRegions?.message ||
-                                                            errorsEdit.inRegions?.regionName?.message
-                                                        }
+                                                        label="Product Categories"
+                                                        error={!!errorsEdit.productCategories}
+                                                        helperText={errorsEdit.productCategories?.message}
                                                     />
                                                 )}
                                             />
                                         );
                                     }}
                                 />
+
+
                             </Grid>
                             {hideFacilityFields &&
                                 (

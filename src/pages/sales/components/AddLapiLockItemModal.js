@@ -83,7 +83,6 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
     const skipNextCalculationRef = useRef(false);
 
     const { product } = productDetails || {};
-    console.log(product, "productDetails")
 
     // const llProductDetails = productsArray?.llProductInfo?.products_details || null;
 

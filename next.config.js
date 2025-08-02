@@ -67,6 +67,10 @@ module.exports = {
         source: '/report/sales/sales-commission-summary',
         destination: '/report/sales/salesCommissionSummary',
       },
+      {
+        source: '/product-category-dashboard',
+        destination: '/dashboards/productCategoryDashboard',
+      },
     ]
   }
 }

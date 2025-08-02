@@ -26,6 +26,7 @@ import { CapCodesProvider } from './settings/CapCodesContext'
 import { MyDistributorProvider } from './myTeam/MyDistributor'
 import { MyDoctorsProvider } from './myTeam/MyDoctorsContext'
 import { DistributorsProvider } from './settings/DistributorsContext'
+import { ProductCategoryDashboardProvider } from './dashboards/ProductCategoryDashboard'
 
 const AppProvider = ({ children }) => {
     return (
@@ -54,7 +55,9 @@ const AppProvider = ({ children }) => {
                                                                                                 <MyDistributorProvider>
                                                                                                     <MyDoctorsProvider>
                                                                                                         <DistributorsProvider>
-                                                                                                            {children}
+                                                                                                            <ProductCategoryDashboardProvider>
+                                                                                                                {children}
+                                                                                                            </ProductCategoryDashboardProvider>
                                                                                                         </DistributorsProvider>
                                                                                                     </MyDoctorsProvider>
                                                                                                 </MyDistributorProvider>

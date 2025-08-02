@@ -1,4 +1,3 @@
-import { get } from "immutable";
 
 export default {
     // Announcement URLs
