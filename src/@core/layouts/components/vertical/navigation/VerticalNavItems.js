@@ -480,8 +480,10 @@ const menuIcons = {
   "15": "mdi:pulse",
   "10": "mdi:account-multiple-outline",
   "11": "mdi:cloud-arrow-up-outline",
-  "12": "mdi:file-outline"
+  "12": "mdi:file-outline",
+  "16": "mdi:grid-large"
 };
+
 
 const menuPath = {
   "2": [{ name: "2", path: "/products/" }],
@@ -515,8 +517,23 @@ const menuPath = {
     { name: "12 Facilities", path: "/myteam/myfacilities/" }
   ],
   "11": [{ name: "11", path: "/forms/" }],
-  "12": [{ name: "12", path: "/resourceCenter/" }]
+  "12": [{ name: "12", path: "/resourceCenter/" }],
+  "16": [{ name: "16", path: "/product-category-dashboard/" }]
 };
+
+// {
+//   "menu": [
+//     {
+//       "isActive": 1,
+//       "menu_items": [],
+//       "main_menu_id": 16,
+//       "main_menu_name": "Product Category Dashboard"
+//     }
+//   ],
+//     "sortID": 3,
+//       "sectionID": 10,
+//         "menuSection": "Product Category Ddashboard"
+// }
 
 const MenuItemTextWrapper = styled(Box)(({ theme }) => ({
   width: '100%',

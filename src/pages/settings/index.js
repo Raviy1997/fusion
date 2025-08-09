@@ -40,6 +40,7 @@ import LMRFeedback from './components/LMRFeedback'
 import { useAuth } from 'src/hooks/authentication/useAuth'
 import CapCodes from './components/CapCodes'
 import Distributors from './components/Distributors'
+import NationalAccountsMap from './components/NationalAccountsMap'
 
 
 
@@ -90,6 +91,7 @@ const SettingPage = () => {
     { id: 'announcement', label: 'Announcement', icon: 'mdi:volume-high' },
     { id: 'capCodes', label: 'CAP Codes', icon: 'mdi:school' },
     // { id: 'distributors', label: 'Distributors', icon: 'mdi:school' },
+    { id: 'nationalAccountsMap', label: 'National Account Maps', icon: 'mdi:school' },
     { id: 'featuredProducts', label: 'Featured Products', icon: 'mdi:view-grid-outline' },
     { id: 'forms', label: 'Forms', icon: 'mdi:cloud-arrow-up-outline' },
     { id: 'fusionAddress', label: 'Fusion Address', icon: 'mdi:navigation-outline' },
@@ -129,6 +131,7 @@ const SettingPage = () => {
     announcement: (<Announcement />),
     capCodes: (<CapCodes />),
     // distributors: (<Distributors />),
+    nationalAccountsMap: (<NationalAccountsMap />),
     featuredProducts: (<FeatureProducts />),
     fusionAddress: (<FusionAddress />),
     lmrFeedback: (<LMRFeedback />),
@@ -146,8 +149,7 @@ const SettingPage = () => {
 
 
   const filteredMenuItems = !customSettingsAccesss ? menuItems : menuItems.filter(item => customSettingsAccesss.includes(item.label));
-
-  const [value, setValue] = useState('');
+  const [value, setValue] = useState(filteredMenuItems[2]?.id || '');
   const [prevMenu, setPrevMenu] = useState([]);
 
   useEffect(() => {

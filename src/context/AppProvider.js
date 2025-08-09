@@ -27,6 +27,7 @@ import { MyDistributorProvider } from './myTeam/MyDistributor'
 import { MyDoctorsProvider } from './myTeam/MyDoctorsContext'
 import { DistributorsProvider } from './settings/DistributorsContext'
 import { ProductCategoryDashboardProvider } from './dashboards/ProductCategoryDashboard'
+import { NationalAccountsMapProvider } from './settings/NationalAccountsMapContext'
 
 const AppProvider = ({ children }) => {
     return (
@@ -56,7 +57,9 @@ const AppProvider = ({ children }) => {
                                                                                                     <MyDoctorsProvider>
                                                                                                         <DistributorsProvider>
                                                                                                             <ProductCategoryDashboardProvider>
-                                                                                                                {children}
+                                                                                                                <NationalAccountsMapProvider>
+                                                                                                                    {children}
+                                                                                                                </NationalAccountsMapProvider>
                                                                                                             </ProductCategoryDashboardProvider>
                                                                                                         </DistributorsProvider>
                                                                                                     </MyDoctorsProvider>

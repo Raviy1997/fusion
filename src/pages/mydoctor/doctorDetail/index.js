@@ -537,7 +537,6 @@ const doctorDetails = () => {
                                 <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{myDoctor?.current_year} YTD</small>${myDoctor?.total_sales_price_this_year}</Typography>
                             </Box>
                             <Box className="fus-graph" sx={{ mb: 4 }}>
-                                <Typography variant='h5' sx={{ display: 'block', lineHeight: 1.1 }}> Graph</Typography>
                                 {barChartState?.series?.length > 0 && barChartState.series.every(s => Array.isArray(s.data)) && (
                                     <ReactApexChart
                                         options={barChartState.options}

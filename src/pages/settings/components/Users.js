@@ -123,7 +123,30 @@ const userSchema = yup.object().shape({
         .typeError('Select a region')
         .required('Select a region'),
 
+    // productCategories: yup
+    //     .array()
+    //     .min(1, 'At least one Product Category is required')
+    //     .of(yup.string().required())
+    //     .required('Product Categories are required'),
+    // productCategories: yup.array().when('productCategoryDashboardActive', {
+    //     is: true, // if the dashboard checkbox is checked
+    //     then: schema =>
+    //         schema
+    //             .min(1, 'At least one Product Category is required')
+    //             .of(yup.string().required()),
+    //     otherwise: schema => schema.optional().nullable(true)
+    // }),
 
+    productCategories: yup.array().when('productCategoryDashboardActive', {
+        is: true,
+        then: schema =>
+            schema
+                .min(1, 'At least one Product Category is required')
+                .of(yup.string().required()),
+        otherwise: schema => schema.optional().nullable(true)
+    }),
+
+    productCategoryDashboardActive: yup.boolean().default(false)
 });
 
 
@@ -995,7 +1018,8 @@ const Users = () => {
             roles: null,
             my_region: null,
             ship_radio: 'Yes',
-
+            productCategories: [],
+            productCategoryDashboardActive: false
         }
     });
 
@@ -1150,6 +1174,7 @@ const Users = () => {
         'Distributors',
         'Featured Products',
         'Forms',
+        'National Account Maps',
         'Fusion Address',
         'LMR Feedback',
         'Notifications',
@@ -1852,39 +1877,19 @@ const Users = () => {
                                 />
 
                             </Grid>
-                            <Grid item xs={12} sm={6} md={6}>
-                                <Controller
-                                    name="productCategories"
-                                    control={controlEdit}
-                                    render={({ field }) => {
-                                        const handleChange = (_, newValue) => {
-                                            field.onChange(newValue);
-                                        };
-
-                                        return (
-                                            <CustomAutocomplete
-                                                multiple
-                                                options={productCategories}
-                                                value={field.value ?? []}
-                                                onChange={handleChange}
-                                                getOptionLabel={(option) => option || ''}
-                                                isOptionEqualToValue={(option, value) => option === value}
-                                                disableCloseOnSelect
-                                                renderInput={(params) => (
-                                                    <CustomTextField
-                                                        {...params}
-                                                        label="Product Categories"
-                                                        error={!!errorsEdit.productCategories}
-                                                        helperText={errorsEdit.productCategories?.message}
-                                                    />
-                                                )}
-                                            />
-                                        );
-                                    }}
-                                />
+                            {console.log(
+                                updatedUserRolesData.some(
+                                    section =>
+                                        section.sectionID === 10 &&
+                                        section.menu.some(
+                                            menuItem => menuItem.main_menu_id === 16 && menuItem.isActive === 1
+                                        )
+                                ),
+                                "formDataformData",
+                                updatedUserRolesData
+                            )}
 
 
-                            </Grid>
                             {hideFacilityFields &&
                                 (
                                     <>
@@ -2186,6 +2191,50 @@ const Users = () => {
                                 </label>
                             </Grid>
 
+                            {/* {updatedUserRolesData.some(
+                                section =>
+                                    section.sectionID === 10 &&
+                                    section.menu.some(
+                                        menuItem => menuItem.main_menu_id === 16 && menuItem.isActive === 1
+                                    )
+                            ) &&
+                                <>
+                                    <Grid item xs={12} sm={12} md={12}>
+                                        <Controller
+                                            name="productCategories"
+                                            control={controlEdit}
+                                            rules={{ required: 'TalentLMS Password is required' }}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue) => {
+                                                    field.onChange(newValue);
+                                                };
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        multiple
+                                                        options={productCategories}
+                                                        value={field.value ?? []}
+                                                        onChange={handleChange}
+                                                        getOptionLabel={(option) => option || ''}
+                                                        isOptionEqualToValue={(option, value) => option === value}
+                                                        disableCloseOnSelect
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label="Product Categories"
+                                                                error={!!errorsEdit.productCategories}
+                                                                helperText={errorsEdit.productCategories?.message}
+                                                            />
+                                                        )}
+                                                    />
+                                                );
+                                            }}
+                                        />
+                                    </Grid>
+                                </>
+                            } */}
+
+
                             <Grid item xs={12} sm={6} md={6}>
                                 <Controller
                                     name="facilityVisibility"
@@ -2453,7 +2502,7 @@ const Users = () => {
                                             </FormGroup>
                                         </Box>
                                     ))} */}
-                                    {updatedUserRolesData
+                                    {/* {updatedUserRolesData
                                         .sort((a, b) => a.sortID - b.sortID)
                                         .map((section, sectionIndex) => (
                                             <Box key={section.sectionID} sx={{ mb: 2 }}>
@@ -2510,6 +2559,121 @@ const Users = () => {
                                                                 )}
                                                             </Box>
                                                         ))}
+                                                </FormGroup>
+                                            </Box>
+                                        ))
+                                    } */}
+
+
+                                    {updatedUserRolesData
+                                        .sort((a, b) => a.sortID - b.sortID)
+                                        .map((section, sectionIndex) => (
+                                            <Box key={section.sectionID} sx={{ mb: 2 }}>
+                                                {(section.menuSection === 'Orders' ||
+                                                    section.menuSection === 'Reports' ||
+                                                    section.menuSection === 'Other' ||
+                                                    section.menuSection === 'Training Portal') && (
+                                                        <Typography color="orange" gutterBottom sx={{ marginBottom: 0 }}>
+                                                            {section.menuSection}
+                                                        </Typography>
+                                                    )}
+
+                                                <FormGroup>
+                                                    {section.menu.map((menu, menuIndex) => (
+                                                        <Box key={menu.main_menu_id}>
+                                                            <FormControlLabel
+                                                                label={menu.main_menu_name}
+                                                                control={
+                                                                    <Checkbox
+                                                                        checked={menu.isActive === 1}
+                                                                        onChange={() => {
+                                                                            handleChangeUserRoles(sectionIndex, menuIndex, null, "mainMenu")
+
+                                                                            if (section.sectionID === 10 && menu.main_menu_id === 16) {
+                                                                                const willBeActive = menu.isActive !== 1;
+
+                                                                                setValueEdit('productCategoryDashboardActive', willBeActive);
+
+                                                                                if (!willBeActive) {
+                                                                                    setValueEdit('productCategories', []);
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                        }
+                                                                        sx={{
+                                                                            '& .MuiSvgIcon-root': {
+                                                                                color: menu.isActive === 1 ? 'black' : 'gray',
+                                                                                borderColor: 'black'
+                                                                            },
+                                                                            '& svg': { height: 20, width: 20 }
+                                                                        }}
+                                                                    />
+                                                                }
+                                                            />
+
+
+                                                            {section.sectionID === 10 && menu.main_menu_id === 16 && menu.isActive === 1 && (
+                                                                <Grid item xs={12} sm={12} md={12} sx={{ pl: 4, mt: 1 }}>
+                                                                    <Controller
+                                                                        name="productCategories"
+                                                                        control={controlEdit}
+                                                                        rules={{ required: 'TalentLMS Password is required' }}
+                                                                        render={({ field }) => {
+                                                                            const handleChange = (_, newValue) => {
+                                                                                field.onChange(newValue);
+                                                                            };
+
+                                                                            return (
+                                                                                <CustomAutocomplete
+                                                                                    multiple
+                                                                                    options={productCategories}
+                                                                                    value={field.value ?? []}
+                                                                                    onChange={handleChange}
+                                                                                    getOptionLabel={(option) => option || ''}
+                                                                                    isOptionEqualToValue={(option, value) => option === value}
+                                                                                    disableCloseOnSelect
+                                                                                    renderInput={(params) => (
+                                                                                        <CustomTextField
+                                                                                            {...params}
+                                                                                            label="Product Categories"
+                                                                                            error={!!errorsEdit.productCategories}
+                                                                                            helperText={errorsEdit.productCategories?.message}
+                                                                                        />
+                                                                                    )}
+                                                                                />
+                                                                            );
+                                                                        }}
+                                                                    />
+                                                                </Grid>
+                                                            )}
+
+                                                            {menu.menu_items.length > 0 && (
+                                                                <Box sx={{ display: 'flex', flexDirection: 'column', pl: 6 }}>
+                                                                    {menu.menu_items.map((item, itemIndex) => (
+                                                                        <FormControlLabel
+                                                                            key={item.menu_item_id}
+                                                                            label={item.menu_item_name}
+                                                                            control={
+                                                                                <Checkbox
+                                                                                    checked={item.isActive === 1}
+                                                                                    onChange={() =>
+                                                                                        handleChangeUserRoles(sectionIndex, menuIndex, itemIndex, "menuItem")
+                                                                                    }
+                                                                                    sx={{
+                                                                                        '& .MuiSvgIcon-root': {
+                                                                                            color: item.isActive === 1 ? 'black' : 'gray',
+                                                                                            borderColor: 'black'
+                                                                                        },
+                                                                                        '& svg': { height: 20, width: 20 }
+                                                                                    }}
+                                                                                />
+                                                                            }
+                                                                        />
+                                                                    ))}
+                                                                </Box>
+                                                            )}
+                                                        </Box>
+                                                    ))}
                                                 </FormGroup>
                                             </Box>
                                         ))}

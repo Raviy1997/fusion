@@ -426,6 +426,10 @@ body .nav-items .MuiListItemButton-root.active {
   font-size: 15px;
   font-family: 'Montserrat', sans-serif;
 }
+.vertical-sidebar .MuiListItem-root .MuiListItemButton-root .MuiBox-root {
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
 
 body .nav-items .MuiListItemButton-root:hover svg,
 body .nav-items .Mui-selected.MuiListItemButton-root:hover svg,
@@ -480,7 +484,7 @@ body .expanded.MuiBox-root {
 }
 
 .vertical-sidebar {
-  padding: 0 15px;
+  padding: 0 10px;
 }
 
 .vertical-sidebar .MuiListItem-root .MuiListItemButton-root:hover {
@@ -2110,9 +2114,10 @@ body .badge-light-yellow {
     color: #FDB615;
     background-color: rgba(253, 182, 21,.12);
 }
-.doctorTrendsGraph text {
+.apexcharts-canvas text {
     fill:#5f9ea0;
 }
+.apexcharts-canvas .apexcharts-legend-text{color:#5f9ea0 !important;}
 
 .doctor-trends .cus-tabel-data .MuiPaper-root.MuiPaper-elevation {
     box-shadow: 0 0 0;
@@ -2155,6 +2160,42 @@ body .fo-box-shadow {
     transition: 0.5s;
 }
 .doctor-trends .MuiPaper-root.MuiCard-root{height:100%;}
+#sidebar-legend-content {
+    background: #f8f7fa;
+}
+
+.sidebar-edit-region-btn, .sidebar-delete-region-btn {
+    display: flex; 
+}
+.NationalMapSidebar button.MuiTab-root {height: 80px;width: 80px;min-width: 80px;border: 1px solid #f8f7fa;border-radius: 18px;box-shadow: 0px 3px 8px 0px rgba(47, 43, 61, 0.14);opacity:1;}
+
+  
+.NationalMapSidebar button.MuiTab-root.active ,
+.NationalMapSidebar button.MuiTab-root:hover{
+    background: #fdb615;
+    color: #fff;
+}
+
+.NationalMapSidebar button.MuiTab-root.active .MuiTypography-root, 
+.NationalMapSidebar button.MuiTab-root:hover .MuiTypography-root {
+    color: #fff;
+}
+
+.NationalMapSidebar .rs-nav-tabs.rs-nav-horizontal {
+    display: none;
+}
+.NationalMapSidebar  .rs-tabs .rs-tab-panel {
+    display: flex;
+    gap: 20px;
+    flex-direction: column;
+    flex-wrap: wrap;
+}
+ body .NationalMapSidebar {
+    margin-bottom:25px;
+}
+.NationalMap button#sidebar-add-region-btn span:before {
+    content: '+';
+}
 
 
 @media (min-width: 0px) and (max-width: 567px) {
@@ -2276,6 +2317,7 @@ body .step-product-list  .step-product-item .step-product-info {
     flex-direction: column;
     align-items: flex-start;
 }
+
 
 }
 
@@ -2424,6 +2466,19 @@ body .step-product-list .step-product-item  {
     margin-top: 15px;   width: 100%;
 }
 
+body .NationalMap{
+    display: block;
+}
+body .NationalMap .map,
+body .NationalMap .NationalMapSidebar{width: 100%;
+        min-width: 100%; 
+        max-width: 100%;}
+
+body .NationalMapSidebar  .rs-tabs .rs-tab-panel {
+    flex-direction:row;
+}
+
+
 }
 @media (min-width: 568px) and (max-width: 767px) {
   body .inner-content {
@@ -2478,7 +2533,7 @@ body .step-product-list .step-product-item  {
 }
 
 @media (min-width: 992px) and (max-width: 1024px) {
-  .register-bloc-img {
+  .register-bloc-img { 
     display: none;
   }
   .user-pofile .username {

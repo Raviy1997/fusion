@@ -835,7 +835,7 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
                         Previous
                     </Button>
 
-                    {activeStep === steps.length ? (
+                    {activeStep === steps?.length ? (
                         <Button
                             variant='contained'
                             color='warning'

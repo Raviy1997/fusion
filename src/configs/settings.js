@@ -115,6 +115,10 @@ export default {
     updateUser: '/settings/user-action/edit-user/',
 
 
+    // National Map
+    saveMapRegions: '/settings/national-account-region/',
+
+
 
     // CAP CODE URLs
     updateCapCodes: '/settings/update-cap-code-rules/',
