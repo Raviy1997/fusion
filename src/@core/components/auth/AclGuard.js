@@ -21,6 +21,7 @@ import { useAuth } from 'src/hooks/authentication/useAuth'
 // ** Util Import
 import getHomeRoute from 'src/layouts/components/acl/getHomeRoute'
 import { useSpinner } from 'src/context/SpinnerContext'
+import { userRoles } from 'src/hooks/settings/userRole'
 
 
 
@@ -100,6 +101,26 @@ const AclGuard = props => {
   const auth = useAuth()
   const router = useRouter()
 
+
+  const roles = userRoles()
+  const rolesData = roles?.roleMenu?.data
+
+  const [token, setToken] = useState(null);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const storedToken = localStorage.getItem('accessToken');
+      setToken(storedToken);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (token) {
+      roles.fetchRoleMenu()
+    }
+  }, [token])
+
+
   const [redirecting, setRedirecting] = useState(false)
   // ** Vars
   let ability
@@ -111,7 +132,7 @@ const AclGuard = props => {
   }, [auth.user, guestGuard, router])
 
   if (auth.user && !ability) {
-    ability = buildAbilityFor(auth.user.role, aclAbilities.subject)
+    ability = buildAbilityFor(auth.user.role, aclAbilities.subject, rolesData)
     if (router.route === '/') {
       return <Spinner />
     }

@@ -2,9 +2,10 @@
 import { Box, Card, CardContent, Grid, Typography, IconButton, Tab } from '@mui/material'
 import dynamic from 'next/dynamic'
 import { Icon } from '@iconify/react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { TabList } from '@mui/lab'
 import { Tabs } from 'rsuite'
+import { useNationalAccounts } from 'src/hooks/settings/NationalAccountsMap'
 
 
 const LeafletMap = dynamic(() => import('../Leaflet'), { ssr: false })
@@ -14,7 +15,10 @@ const NationalAccountsMap = () => {
     const [isSelect, setIsSelect] = useState(true)
     const [activeButtons, setActiveButtons] = useState(['toggleView'])
 
+    const [isDisabled, setisDisabled] = useState(false)
+
     const [isBoxDrawing, setIsBoxDrawing] = useState(false)
+    const [isSaved, setIsSaved] = useState(false)
     const [isExport, setIsExport] = useState(false)
 
     const toggleBoxDrawing = () => {
@@ -24,6 +28,10 @@ const NationalAccountsMap = () => {
 
     const handleToggle = () => {
         setIsStateView(prev => !prev)
+    }
+
+    const handleSave = () => {
+        setIsSaved(prev => !prev)
     }
 
     const handleExport = () => {
@@ -48,7 +56,7 @@ const NationalAccountsMap = () => {
 
     const buttons = [
         { id: 'toggleView', label: isStateView ? 'State' : 'ZIP', icon: 'mdi:animation', onClick: handleToggle },
-        { id: 'save', label: 'Save', icon: 'mdi:content-save', onClick: handleExport },
+        { id: 'save', label: 'Save', icon: 'mdi:content-save', onClick: handleSave, disabled: isDisabled },
         { id: 'deselect', label: isSelect ? 'Sel' : 'Desel', icon: 'mdi:cursor-default', onClick: handleToggleSelectDeselect },
         { id: 'box', label: 'Box', icon: 'mdi:vector-rectangle', onClick: toggleBoxDrawing },
         // { id: 'export', label: 'Export', icon: 'mdi:file-export', onClick: handleExport },
@@ -76,7 +84,7 @@ const NationalAccountsMap = () => {
                             <Box sx={{ display: 'flex' }} className='NationalMap'>
                                 <Box className="NationalMapSidebar" sx={{ width: '110px' }}>
                                     <Tabs
-                                        value={activeButtons} // This should be one of the btn.id values
+                                        value={activeButtons}
                                         onChange={(event, newValue) => setActiveTab(newValue)}
                                     >
                                         <TabList className="NationalMapSidebar"
@@ -93,6 +101,7 @@ const NationalAccountsMap = () => {
                                         >
                                             {buttons.map(btn => (
                                                 <Tab
+                                                    disabled={btn.disabled || false}
                                                     onClick={() => handleButtonClick(btn)}
                                                     className={activeButtons.includes(btn.id) ? 'active' : ''}
                                                     sx={{ flexDirection: 'column' }}
@@ -112,7 +121,7 @@ const NationalAccountsMap = () => {
                                 </Box>
 
                                 <Box className='map' sx={{ position: 'relative', zIndex: 1, width: '95%', height: '100%' }}>
-                                    <LeafletMap isStateView={isStateView} setIsStateView={setIsStateView} isBoxDrawing={isBoxDrawing} setIsBoxDrawing={setIsBoxDrawing} isExport={isExport} setIsExport={setIsExport} isSelect={isSelect} setIsSelect={setIsSelect} removeActiveButton={removeActiveButton} />
+                                    <LeafletMap isStateView={isStateView} setIsStateView={setIsStateView} isBoxDrawing={isBoxDrawing} setIsBoxDrawing={setIsBoxDrawing} isExport={isExport} setIsExport={setIsExport} isSelect={isSelect} setIsSelect={setIsSelect} removeActiveButton={removeActiveButton} setisDisabled={setisDisabled} setIsSaved={setIsSaved} isSaved={isSaved} />
                                 </Box>
                             </Box>
 

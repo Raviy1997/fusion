@@ -5,7 +5,7 @@ import { useState } from 'react'
 import Grid from '@mui/material/Grid'
 
 // ** Demo Components Imports
-import CustomCheckboxIcons from 'src/@core/components/custom-checkbox/icons'
+import CustomCheckboxIcons from 'src/@core/components/repeater/custom-checkbox/icons'
 
 const data = [
   {

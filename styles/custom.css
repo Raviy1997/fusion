@@ -616,9 +616,7 @@ body .setting_sidebar .MuiButtonBase-root .MuiBox-root {
   background: #fefe;
 }
 
-body .setting_sidebar {
-  min-width: 180px;
-}
+
 
 body .setting_sidebar .MuiTabs-scroller {
   padding: 0;
@@ -2168,7 +2166,9 @@ body .fo-box-shadow {
     display: flex; 
 }
 .NationalMapSidebar button.MuiTab-root {height: 80px;width: 80px;min-width: 80px;border: 1px solid #f8f7fa;border-radius: 18px;box-shadow: 0px 3px 8px 0px rgba(47, 43, 61, 0.14);opacity:1;}
-
+.NationalMapSidebar  button.MuiButtonBase-root.Mui-disabled {
+    opacity: 0.4;
+}
   
 .NationalMapSidebar button.MuiTab-root.active ,
 .NationalMapSidebar button.MuiTab-root:hover{
@@ -2558,6 +2558,9 @@ body .NationalMapSidebar  .rs-tabs .rs-tab-panel {
 }
 
 @media (min-width: 992px) and (max-width: 10000px) {
+body .setting_sidebar {
+  min-width: 200px;
+}
   .product-grid-sec {
     min-height: 80vh;
   }

@@ -57,7 +57,11 @@ const UserRoleProvider = ({ children }) => {
                 token
             })
 
-            setRoleMenu(response || [])
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                setRoleMenu(response || [])
+            } else {
+                toast.error(response?.message || 'Failed to fetch role menu')
+            }
             return response
         } catch (error) {
             console.error('Error fetching role menu:', error)

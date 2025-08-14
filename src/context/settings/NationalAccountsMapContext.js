@@ -39,8 +39,13 @@ const NationalAccountsMapProvider = ({ children }) => {
                 },
                 data: form.toString()
             })
-
-            toast.success(response.message || 'Region data saved successfully')
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response.message || 'Region data saved successfully')
+                fetchSaveMapRegions()
+            }
+            else {
+                toast.error(response.message || 'Failed to save region data')
+            }
             return response
         } catch (error) {
             console.error('Error saving regions:', error)

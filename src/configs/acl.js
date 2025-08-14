@@ -7,9 +7,12 @@ export const AppAbility = Ability
  * We have just shown Admin and Client rules for demo purpose where
  * admin can manage everything and client can just visit ACL page
  */
-const defineRulesFor = (role, subject) => {
+const defineRulesFor = (role, subject, roles) => {
   const { can, rules } = new AbilityBuilder(AppAbility)
-  if (role === 'Admin' || role === 'Sales Rep' || role === 'testing role' || role === 'Distributor' || role === 'National' || role === 'Regional') {
+  const allowedRoles = roles?.map(r => r?.roleName)
+
+  // if (role === 'Admin' || role === 'Sales Rep' || role === 'testing role' || role === 'Distributor' || role === 'National' || role === 'Regional') {
+  if (allowedRoles?.includes(role)) {
     can('manage', 'all')
   } else if (role === 'client') {
     can(['read'], 'acl-page')
@@ -20,8 +23,8 @@ const defineRulesFor = (role, subject) => {
   return rules
 }
 
-export const buildAbilityFor = (role, subject) => {
-  return new AppAbility(defineRulesFor(role, subject), {
+export const buildAbilityFor = (role, subject, roles) => {
+  return new AppAbility(defineRulesFor(role, subject, roles), {
     // https://casl.js.org/v5/en/guide/subject-type-detection
     // @ts-ignore
     detectSubjectType: object => object.type
