@@ -45,13 +45,16 @@ const CapCodesProvider = ({ children }) => {
                     'Content-Type': 'application/x-www-form-urlencoded'
                 }
             })
-            setCapCodes(response.data)
-            toast.success(response.message)
+
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                setCapCodes(response.data)
+                toast.success(response.message)
+            } else {
+                toast.error(response.message)
+            }
             return response
         } catch (error) {
             console.error('Error updating CapCodes:', error)
-            toast.error(error.response?.data?.message)
-
             console.error('Error fetching announcement:', error)
         } finally {
             setLoading(false)

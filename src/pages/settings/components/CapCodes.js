@@ -29,6 +29,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import Link from 'next/link'
 import { useCapCodes } from 'src/hooks/settings/capCodes'
 import { useSpinner } from 'src/context/SpinnerContext'
+import toast from 'react-hot-toast'
 
 const CapCodes = () => {
     const capCodes = useCapCodes()
@@ -128,7 +129,7 @@ const CapCodes = () => {
                                     />
                                     <Box className="capCodes Download" sx={{ display: 'flex', gap: '2px', alignItem: 'center', mb: 5 }}>
                                         <Icon icon='mdi:file-excel-outline' width={20} height={20} />
-                                        <Link href="https://dev-myaccount-api.fusionorthopedics.com/media/cap_code_rules/CAP%20Codes%20V3%20-%20Zack.xlsx" target="_blank" download=""> Download Current Spreadsheet</Link>
+                                        <Link href="https://dev-myaccount-api.fusionorthopedics.com/media/cap_code_rules/CAP%20Codes%2007312025.xlsx" target="_blank" download=""> Download Current Spreadsheet</Link>
                                     </Box>
                                     <Button
                                         type="submit"

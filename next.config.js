@@ -71,6 +71,15 @@ module.exports = {
         source: '/product-category-dashboard',
         destination: '/dashboards/productCategoryDashboard',
       },
+      {
+        source: '/national-account-dashboard',
+        destination: '/dashboards/nationalAccountDashboard',
+      },
+      {
+        source: '/',
+        destination: '/dashboards/analytics',
+      },
+
     ]
   }
 }

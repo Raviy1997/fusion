@@ -884,41 +884,41 @@ const overrideRequest = () => {
                                         <table className="tableContent">
                                             <tbody>
                                                 <tr>
-                                                    <td colspan="3" className='alignTop'><p><b>Patient Number and Initials : </b> {orderPreviewSoData?.patient_initials_number}</p> </td>
-                                                    <td colspan="3">
+                                                    <td colSpan="3" className='alignTop'><p><b>Patient Number and Initials : </b> {orderPreviewSoData?.patient_initials_number}</p> </td>
+                                                    <td colSpan="3">
                                                         <p><b>PO Number : </b>{orderPreviewSoData && orderPreviewSoData?.po_num}</p>
                                                         <p><b>Doctor : </b>{orderPreviewSoData && orderPreviewSoData?.physician_name}</p>
                                                         <p><b>Surgery Date : </b>{orderPreviewSoData && orderPreviewSoData?.surgery_date}</p>
                                                     </td>
                                                 </tr>
                                                 <tr>
-                                                    <td colspan="3"><p><b>Distributor : </b> {orderPreviewSoData && orderPreviewSoData?.location_group_name}</p> </td>
-                                                    <td colspan="3"><p><b>Tray SN : </b>{orderPreviewSoData && orderPreviewSoData?.tray_number}</p> </td>
+                                                    <td colSpan="3"><p><b>Distributor : </b> {orderPreviewSoData && orderPreviewSoData?.location_group_name}</p> </td>
+                                                    <td colSpan="3"><p><b>Tray SN : </b>{orderPreviewSoData && orderPreviewSoData?.tray_number}</p> </td>
                                                 </tr>
                                                 <tr>
 
-                                                    <td colspan="3"><p><b>Facility Name : </b>{orderPreviewSoData && orderPreviewSoData?.customer_name}</p> </td>
-                                                    <td colspan="3"><p><b>Rep. Name : </b> {orderPreviewSoData && orderPreviewSoData?.salesman_full_name}</p> </td>
+                                                    <td colSpan="3"><p><b>Facility Name : </b>{orderPreviewSoData && orderPreviewSoData?.customer_name}</p> </td>
+                                                    <td colSpan="3"><p><b>Rep. Name : </b> {orderPreviewSoData && orderPreviewSoData?.salesman_full_name}</p> </td>
                                                 </tr>
                                                 <tr>
 
-                                                    <td colspan="3"><p><b>Facility Phone : </b>{orderPreviewSoData && orderPreviewSoData?.customer_contact}</p> </td>
-                                                    <td colspan="3" ><p><b>Rep. Phone : </b>{orderPreview?.rep_phone}</p> </td>
+                                                    <td colSpan="3"><p><b>Facility Phone : </b>{orderPreviewSoData && orderPreviewSoData?.customer_contact}</p> </td>
+                                                    <td colSpan="3" ><p><b>Rep. Phone : </b>{orderPreview?.rep_phone}</p> </td>
                                                 </tr>
                                                 <tr>
-                                                    <td colspan="3"><p><b>Facility Email : </b>{orderPreviewSoData && orderPreviewSoData?.customer_email}</p> </td>
-                                                    <td colspan="3"><p><b>Rep. Email  : </b>  {orderPreview?.rep_email}</p> </td>
+                                                    <td colSpan="3"><p><b>Facility Email : </b>{orderPreviewSoData && orderPreviewSoData?.customer_email}</p> </td>
+                                                    <td colSpan="3"><p><b>Rep. Email  : </b>  {orderPreview?.rep_email}</p> </td>
 
                                                 </tr>
                                                 <tr>
 
-                                                    <td colspan="3"><p><b>Facility Bill To Address : </b><br />
+                                                    <td colSpan="3"><p><b>Facility Bill To Address : </b><br />
                                                         {orderPreviewSoData && orderPreviewSoData?.bill_to_name}<br />
                                                         {orderPreviewSoData && orderPreviewSoData?.bill_to_address}<br />
                                                         {orderPreviewSoData && orderPreviewSoData?.bill_to_city}, {orderPreviewSoData && orderPreviewSoData?.bill_to_state} {orderPreviewSoData && orderPreviewSoData?.bill_to_zip} < br />
                                                         {/* {orderPreviewSoData && orderPreviewSoData?.billToCountry} */}
                                                     </p> </td>
-                                                    <td colspan="3" className='alignTop'><p><b>External Note  : </b>  {orderPreviewSoData && orderPreviewSoData?.external_note}</p> </td>
+                                                    <td colSpan="3" className='alignTop'><p><b>External Note  : </b>  {orderPreviewSoData && orderPreviewSoData?.external_note}</p> </td>
                                                 </tr>
                                                 <tr>
                                                     <th className='border textCenter'><p><b>Part Number</b></p></th>
@@ -940,21 +940,21 @@ const overrideRequest = () => {
                                                 ))}
 
                                                 <tr>
-                                                    <td className='border textLeft' colspan="4"><p>Standard Day Air or Applicable Fees for 2nd day and Overnight may apply.</p></td>
+                                                    <td className='border textLeft' colSpan="4"><p>Standard Day Air or Applicable Fees for 2nd day and Overnight may apply.</p></td>
                                                     <td className='border textCenter'><p>Shipping /Handling</p></td>
                                                     <td className='border textCenter'><p>{orderPreview?.fees}</p></td>
                                                 </tr>
                                                 <tr>
-                                                    <td className='border textCenter' colspan="4"></td>
+                                                    <td className='border textCenter' colSpan="4"></td>
                                                     <td className='border textCenter'><p><b>Total</b></p></td>
                                                     <td className='border textCenter'><p><b>{orderPreview?.total}</b></p></td>
                                                 </tr>
                                                 <tr>
-                                                    <td className='border' colspan="3"><p>Customer Signature:</p>
+                                                    <td className='border' colSpan="3"><p>Customer Signature:</p>
                                                         <p className='signature'><img src={orderPreviewSoData && orderPreviewSoData?.signature} /></p>
                                                         <p> Signed on {orderPreviewSoData?.signature_time ? new Date(orderPreviewSoData.signature_time).toISOString().split('T')[0] : ''}</p>
                                                     </td>
-                                                    <td className='border' colspan="3"><p>SEND PO: ORDERS@FUSIONORTHOPEDICS.COM</p></td>
+                                                    <td className='border' colSpan="3"><p>SEND PO: ORDERS@FUSIONORTHOPEDICS.COM</p></td>
                                                 </tr>
                                             </tbody>
                                         </table>

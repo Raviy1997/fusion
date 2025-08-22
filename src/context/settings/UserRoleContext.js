@@ -93,7 +93,7 @@ const UserRoleProvider = ({ children }) => {
             return response
         } catch (error) {
             console.error('Error saving role:', error)
-            toast.error(error?.response?.data?.message || 'Failed to save role')
+            // toast.error(error?.response?.data?.message || 'Failed to save role')
         } finally {
             setLoading(false)
         }
@@ -119,7 +119,7 @@ const UserRoleProvider = ({ children }) => {
             return response
         } catch (error) {
             console.error('Error fetching role menu details:', error)
-            toast.error(error?.response?.data?.message || 'Failed to fetch role menu details')
+            // toast.error(error?.response?.data?.message || 'Failed to fetch role menu details')
         } finally {
             setLoading(false)
         }
@@ -149,7 +149,7 @@ const UserRoleProvider = ({ children }) => {
             return response
         } catch (error) {
             console.error('Error saving role:', error)
-            toast.error(error?.response?.data?.message || 'Failed to save role')
+            // toast.error(error?.response?.data?.message || 'Failed to save role')
         } finally {
             setLoading(false)
         }

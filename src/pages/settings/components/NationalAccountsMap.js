@@ -59,7 +59,7 @@ const NationalAccountsMap = () => {
         { id: 'save', label: 'Save', icon: 'mdi:content-save', onClick: handleSave, disabled: isDisabled },
         { id: 'deselect', label: isSelect ? 'Sel' : 'Desel', icon: 'mdi:cursor-default', onClick: handleToggleSelectDeselect },
         { id: 'box', label: 'Box', icon: 'mdi:vector-rectangle', onClick: toggleBoxDrawing },
-        // { id: 'export', label: 'Export', icon: 'mdi:file-export', onClick: handleExport },
+        { id: 'export', label: 'Export', icon: 'mdi:file-export', onClick: handleExport },
         // { id: 'import', label: 'Import', icon: 'mdi:import', onClick: () => { } }
     ]
 

@@ -32,6 +32,7 @@ import { useForm, Controller } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import { useSpinner } from 'src/context/SpinnerContext'
 import { CustomFooter } from 'src/@core/layouts/utils'
+import Link from 'next/link'
 
 
 
@@ -301,11 +302,12 @@ const PricingRule = () => {
                                         }}
                                         render={({ field: { onChange, ref } }) => (
                                             <TextField
+                                                sx={{ mb: 0 }}
                                                 fullWidth
                                                 className="custom-file-label"
                                                 type="file"
                                                 error={!!pricingErrors.file}
-                                                helperText={pricingErrors.file?.message || 'Upload Current XLSX File'}
+                                                helperText={pricingErrors.file?.message || ''}
                                                 InputLabelProps={{
                                                     shrink: true,
                                                 }}
@@ -326,6 +328,10 @@ const PricingRule = () => {
                                             />
                                         )}
                                     />
+                                    <Box className="capCodes Download" sx={{ display: 'flex', gap: '2px', alignItem: 'center', mb: 5 }}>
+                                        <Icon icon='mdi:file-excel-outline' width={20} height={20} />
+                                        <Link href="https://dev-myaccount-api.fusionorthopedics.com/media/price_list_master/Fusion%20Orthopedics%20Price%20List%20Master%20No%20Headers.xlsx" target="_blank" download=""> Download Current Spreadsheet</Link>
+                                    </Box>
                                     <Button
                                         type="submit"
                                         variant="contained"

@@ -542,7 +542,12 @@ const SalesOrdersProvider = ({ children }) => {
                 method: 'GET',
                 token,
             })
-            setPdfResponse(response)
+            if (response.messageCode === 200 && response.message === 'success') {
+                toast.success(response.message || 'PDF fetched successfully')
+                setPdfResponse(response)
+            } else {
+                toast.error(response.message)
+            }
             return response
         } catch (error) {
             console.error('Error fetching SO estimate PDF:', error)

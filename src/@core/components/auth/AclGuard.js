@@ -27,69 +27,142 @@ import { userRoles } from 'src/hooks/settings/userRole'
 
 
 
+// const menuPath = {
+//   Products: [{ name: 'Products', path: '/products/' }],
+//   TrayMinder: [{ name: 'TrayMinder', path: '/trayMinder/' }],
+//   'Sales Orders': [
+//     { name: "Saved Orders", path: "/sales/orders-without-po/" },
+//     { name: 'Submitted Orders', path: '/sales/orders-with-po/' },
+//     { name: 'Create New Order', path: '/sales/bill-facility/' },
+//     { name: "Override Requests", path: "/sales/override-requests/" }
+//   ],
+//   'Inventory Orders': [
+//     { name: 'Saved Orders', path: '/inventory/savedOrders/' },
+//     { name: 'Submitted Orders', path: '/inventory/submittedOrders/' },
+//     { name: 'Create New Order', path: '/inventory/createInventoryOrder/' }
+//   ],
+//   Sales: [
+//     { name: 'Commission Summary', path: '/report/sales/salesCommissionSummary/' },
+//     { name: 'Order Summary', path: '/report/sales/salesOrderSummary/' }
+//   ],
+//   Inventory: [
+//     { name: 'Available For Sale', path: '/report/inventory/availableForSale/' }
+//   ],
+//   Miscellaneous: [
+//     { name: 'Sales Order With Prcing', path: '/report/miscellaneous/salesOrderWithPricing/' },
+//     { name: 'Sales Order Without Prcing', path: '/report/miscellaneous/salesOrderWithoutPricing/' },
+//     { name: 'Royalty Report', path: '/report/miscellaneous/royaltyReport/' }
+//   ],
+//   'My Team': [
+//     { name: 'My Distributor', path: '/myteam/mydistributors/' },
+//     { name: 'My Physicians', path: '/myteam/mydoctors/' },
+//     { name: 'My Facilities', path: '/myteam/myfacilities/' }
+//   ],
+//   Forms: [{ name: 'Forms', path: '/forms/' }],
+//   'Resource Center': [{ name: 'Resource Center', path: '/resourceCenter/' }]
+// }
+
+
 const menuPath = {
-  Products: [{ name: 'Products', path: '/products/' }],
-  TrayMinder: [{ name: 'TrayMinder', path: '/trayMinder/' }],
-  'Sales Orders': [
-    { name: "Saved Orders", path: "/sales/orders-without-po/" },
-    { name: 'Submitted Orders', path: '/sales/orders-with-po/' },
-    { name: 'Create New Order', path: '/sales/bill-facility/' },
-    { name: "Override Requests", path: "/sales/override-requests/" }
+  "2": [{ name: "2", path: "/products/" }],
+  "14": [{ name: "14", path: "/trayMinder/" }],
+  "5": [
+    { name: "1", path: "/sales/orders-without-po/" },
+    { name: "2", path: "/sales/orders-with-po/" },
+    { name: "13", path: "/sales/bill-facility/" },
+    { name: "17", path: "/sales/override-requests/" }
   ],
-  'Inventory Orders': [
-    { name: 'Saved Orders', path: '/inventory/savedOrders/' },
-    { name: 'Submitted Orders', path: '/inventory/submittedOrders/' },
-    { name: 'Create New Order', path: '/inventory/createInventoryOrder/' }
+  "6": [
+    { name: "3", path: "/inventory/savedOrders/" },
+    { name: "4", path: "/inventory/submittedOrders/" },
+    { name: "14", path: "/inventory/createInventoryOrder/" }
   ],
-  Sales: [
-    { name: 'Commission Summary', path: '/report/sales/salesCommissionSummary/' },
-    { name: 'Order Summary', path: '/report/sales/salesOrderSummary/' }
+  "7": [
+    { name: "5", path: "/report/sales/sales-commission-summary/" },
+    { name: "6", path: "/report/sales/sales-order-summary/" },
+    { name: "16", path: "/report/sales/itemizedSales/" }
   ],
-  Inventory: [
-    { name: 'Available For Sale', path: '/report/inventory/availableForSale/' }
+  "8": [{ name: "7", path: "/report/inventory/availableForSale/" }],
+  "9": [
+    { name: "8", path: "/report/miscellaneous/salesOrderWithPricing/" },
+    { name: "9", path: "/report/miscellaneous/salesOrderWithoutPricing/" },
+    { name: "15", path: "/report/miscellaneous/royaltyReport/" }
   ],
-  Miscellaneous: [
-    { name: 'Sales Order With Prcing', path: '/report/miscellaneous/salesOrderWithPricing/' },
-    { name: 'Sales Order Without Prcing', path: '/report/miscellaneous/salesOrderWithoutPricing/' },
-    { name: 'Royalty Report', path: '/report/miscellaneous/royaltyReport/' }
+  "15": [{ name: "15", path: "/report/doctor/" }],
+  "10": [
+    { name: "10", path: "/myteam/mydistributors/" },
+    { name: "11", path: "/my-doctors/" },
+    { name: "12", path: "/myteam/myfacilities/" }
   ],
-  'My Team': [
-    { name: 'My Distributor', path: '/myteam/mydistributors/' },
-    { name: 'My Physicians', path: '/myteam/mydoctors/' },
-    { name: 'My Facilities', path: '/myteam/myfacilities/' }
-  ],
-  Forms: [{ name: 'Forms', path: '/forms/' }],
-  'Resource Center': [{ name: 'Resource Center', path: '/resourceCenter/' }]
-}
+  "11": [{ name: "11", path: "/forms/" }],
+  "12": [{ name: "12", path: "/resourceCenter/" }],
+  "16": [{ name: "16", path: "/product-category-dashboard/" }],
+  "17": [{ name: "17", path: "/national-account-dashboard/" }],
+};
 
-const getAllowedPaths = sourceMenu => {
-  const paths = []
+// const getAllowedPaths = sourceMenu => {
+//   const paths = []
 
-  sourceMenu?.forEach(section => {
-    section.menu?.forEach(menu => {
-      const staticMenus = menuPath[menu.main_menu_name]
+//   sourceMenu?.forEach(section => {
+//     section.menu?.forEach(menu => {
+//       const staticMenus = menuPath[menu.main_menu_name]
 
-      if (menu.isActive === 1) {
-        if (menu.menu_items.length === 0) {
-          if (staticMenus?.[0]?.path) {
-            paths.push(staticMenus[0].path)
-          }
-        } else {
-          menu.menu_items.forEach(item => {
-            if (item.isActive === 1) {
-              const matched = staticMenus?.find(m => m.name === item.menu_item_name)
-              if (matched?.path) {
-                paths.push(matched.path)
-              }
-            }
-          })
+//       if (menu.isActive === 1) {
+//         if (menu.menu_items.length === 0) {
+//           if (staticMenus?.[0]?.path) {
+//             paths.push(staticMenus[0].path)
+//           }
+//         } else {
+//           menu.menu_items.forEach(item => {
+//             if (item.isActive === 1) {
+//               const matched = staticMenus?.find(m => m.name === item.menu_item_name)
+//               if (matched?.path) {
+//                 paths.push(matched.path)
+//               }
+//             }
+//           })
+//         }
+//       }
+//     })
+//   })
+
+//   return paths
+// }
+
+
+const getAllowedPaths = (sourceMenu) => {
+  const paths = [];
+
+  sourceMenu?.forEach((section) => {
+    section?.menu?.forEach((menu) => {
+      if (menu?.isActive !== 1) return;
+
+      const staticMenus = menuPath[menu?.main_menu_id];
+      if (!staticMenus) return;
+
+      if (!menu.menu_items || menu.menu_items.length === 0) {
+        if (staticMenus?.[0]?.path) {
+          paths.push(staticMenus[0].path.replace(/\/$/, ""));
         }
+      } else {
+        menu.menu_items.forEach((item) => {
+          if (item?.isActive === 1) {
+            const matched = staticMenus.find((m) => m.name === String(item.menu_item_id));
+            if (matched?.path) {
+              paths.push(matched.path.replace(/\/$/, ""));
+            }
+          }
+        });
       }
-    })
-  })
+    });
+  });
 
-  return paths
-}
+  return paths;
+};
+
+
+
+
 
 
 
@@ -153,13 +226,57 @@ const AclGuard = props => {
         ? auth.user.custom_menu_accessibility
         : auth.user?.roleMenu || []
 
-
     const allowedPaths = getAllowedPaths(rawMenuAccess)
     // const allowedPaths = getAllowedPaths(auth.user?.custom_menu_accessibility || [])
     const restrictedPaths = Object.values(menuPath).flat().map(item => item.path.replace(/\/$/, ''))
-    const allowedPathsNormalized = allowedPaths.map(p => p.replace(/\/$/, ''))
-    const currentPath = router.pathname
+    // const allowedPathsNormalized = allowedPaths.map(p => p.replace(/\/$/, ''))
+    const allowedPathsNormalized = allowedPaths.flatMap(p => {
+      const cleanPath = p.replace(/\/$/, "")
+      switch (cleanPath) {
+        // dashboards
+        case "/national-account-dashboard":
+          return [cleanPath, "/dashboards/nationalAccountDashboard"]
+        case "/product-category-dashboard":
+          return [cleanPath, "/dashboards/productCategoryDashboard"]
 
+        // sales
+        case "/sales/orders-without-po":
+          return [cleanPath, "/sales/savedOrders"]
+        case "/sales/orders-with-po":
+          return [cleanPath, "/sales/submittedOrders"]
+        case "/sales/override-requests":
+          return [cleanPath, "/sales/overrideRequests"]
+        case "/sales/bill-facility":
+          return [cleanPath, "/sales/createSalesOrder"]
+        case "/sales/bill-facility-confirm":
+          return [cleanPath, "/sales/billFacilityConfirm"]
+        case "/sales/orders-without-po/add-po":
+          return [cleanPath, "/sales/addPo"]
+        case "/sales/edit-bill-facility/:path*":
+          return [cleanPath, "/sales/editCreateSalesOrder/:path*"]
+
+        // doctors
+        case "/my-doctors":
+          return [cleanPath, "/mydoctor"]
+        case "/my-doctor/:id":
+          return [cleanPath, "/mydoctor/doctorDetail"]
+
+        // reports
+        case "/report/sales/sales-order-summary":
+          return [cleanPath, "/report/sales/salesOrderSummary"]
+        case "/report/sales/sales-commission-summary":
+          return [cleanPath, "/report/sales/salesCommissionSummary"]
+
+        default:
+          return [cleanPath]
+      }
+    })
+
+
+    // const currentPath = router.pathname
+    // const currentPath = router.pathname.replace(/\/$/, "");
+    const currentPath = router.asPath.replace(/\/$/, "")
+    console.log(currentPath, "currentPath")
     const rawGeneralAccess = auth?.user?.general_menu_accessibility
     let generalAccess = []
 

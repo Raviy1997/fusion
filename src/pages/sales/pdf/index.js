@@ -118,7 +118,7 @@ const PdfContent = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                                     </div>
                                                 )}
                                         </td>
-                                        <td colspan="4">
+                                        <td colSpan="4">
                                             <h1 style={heading}>Sales Order Form</h1></td>
                                         <td>
                                             <p style={address} className='address'>
@@ -134,33 +134,33 @@ const PdfContent = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                             <table style={tableContent} className="tableContent">
                                 <tbody>
                                     <tr>
-                                        <td style={alignTop} colspan="3" className='alignTop'><p style={p}><span>Patient Number and Initials : </span> {orderPreviewSoData?.cf_PatientInitials_PatientNumber}</p> </td>
-                                        <td style={padding0} colspan="3">
+                                        <td style={alignTop} colSpan="3" className='alignTop'><p style={p}><span>Patient Number and Initials : </span> {orderPreviewSoData?.cf_PatientInitials_PatientNumber}</p> </td>
+                                        <td style={padding0} colSpan="3">
                                             <p style={borderBottom}><span>PO Number : </span>{orderPreviewSoData && orderPreviewSoData?.po_num}</p>
                                             <p style={borderBottom}><span>Doctor : </span>{orderPreviewSoData && orderPreviewSoData?.cf_PhysicianName}</p>
                                             <p style={borderBottom0}><span>Surgery Date : </span>{orderPreviewSoData && orderPreviewSoData?.date}</p>
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td style={border} colspan="3"><p style={p}><span>Distributor : </span>{orderPreviewSoData && orderPreviewSoData?.locationGroupName}</p> </td>
-                                        <td style={border} colspan="3"><p style={p}><span>Tray SN : </span>{orderPreviewSoData && orderPreviewSoData?.cf_TrayNumber}</p> </td>
+                                        <td style={border} colSpan="3"><p style={p}><span>Distributor : </span>{orderPreviewSoData && orderPreviewSoData?.locationGroupName}</p> </td>
+                                        <td style={border} colSpan="3"><p style={p}><span>Tray SN : </span>{orderPreviewSoData && orderPreviewSoData?.cf_TrayNumber}</p> </td>
                                     </tr>
                                     <tr>
-                                        <td style={border} colspan="3"><p style={p}><span>Rep. Name : </span> {orderPreviewSoData && orderPreviewSoData?.salesman_fullName}</p> </td>
-                                        <td style={border} colspan="3"><p style={p}><span>Facility Name : </span>{orderPreviewSoData && orderPreviewSoData?.customer_name}</p> </td>
+                                        <td style={border} colSpan="3"><p style={p}><span>Rep. Name : </span> {orderPreviewSoData && orderPreviewSoData?.salesman_fullName}</p> </td>
+                                        <td style={border} colSpan="3"><p style={p}><span>Facility Name : </span>{orderPreviewSoData && orderPreviewSoData?.customer_name}</p> </td>
                                     </tr>
                                     <tr>
-                                        <td style={border} colspan="3" ><p style={p}><span>Rep. Phone : </span> {orderPreview?.sales_people?.phone}</p> </td>
-                                        <td style={border} colspan="3"><p style={p}><span>Facility Phone : </span>{orderPreviewSoData && orderPreviewSoData?.customer_contact}</p> </td>
+                                        <td style={border} colSpan="3" ><p style={p}><span>Rep. Phone : </span> {orderPreviewSoData?.phone}</p> </td>
+                                        <td style={border} colSpan="3"><p style={p}><span>Facility Phone : </span>{orderPreviewSoData && orderPreviewSoData?.customer_contact}</p> </td>
                                     </tr>
                                     <tr>
-                                        <td style={border} colspan="3"><p style={p}><span>Rep. Email  : </span>  {orderPreview?.sales_people?.email}</p> </td>
-                                        <td style={border} colspan="3"><p style={p}><span>Facility Email : </span>{orderPreviewSoData && orderPreviewSoData?.customer_email}</p> </td>
+                                        <td style={border} colSpan="3"><p style={p}><span>Rep. Email  : </span>  {orderPreviewSoData?.email}</p> </td>
+                                        <td style={border} colSpan="3"><p style={p}><span>Facility Email : </span>{orderPreviewSoData && orderPreviewSoData?.customer_email}</p> </td>
 
                                     </tr>
                                     <tr>
-                                        <td style={alignTop} colspan="3" className='alignTop'><p style={p}><span>External Note  : </span>  {orderPreviewSoData && orderPreviewSoData?.cf_ExternalNote}</p> </td>
-                                        <td style={border} colspan="3"><p style={p}><span>Facility Bill To Address : </span><br />
+                                        <td style={alignTop} colSpan="3" className='alignTop'><p style={p}><span>External Note  : </span>  {orderPreviewSoData && orderPreviewSoData?.cf_ExternalNote}</p> </td>
+                                        <td style={border} colSpan="3"><p style={p}><span>Facility Bill To Address : </span><br />
                                             {/* {orderPreviewSoData && orderPreviewSoData?.billToName}<br /> */}
                                             {orderPreviewSoData && orderPreviewSoData?.billToAddress}<br />
                                             {orderPreviewSoData && orderPreviewSoData?.billToCity}, {orderPreviewSoData && orderPreviewSoData?.billToState} {orderPreviewSoData && orderPreviewSoData?.billToZip} < br />
@@ -186,22 +186,22 @@ const PdfContent = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                         </tr>
                                     ))}
                                     <tr>
-                                        <td style={border} colspan="4"><p style={p}>Standard Day Air or Applicable Fees for 2nd day and Overnight may apply.</p></td>
+                                        <td style={border} colSpan="4"><p style={p}>Standard Day Air or Applicable Fees for 2nd day and Overnight may apply.</p></td>
                                         <td style={border} ><p style={p}>Shipping /Handling</p></td>
                                         <td style={border} ><p style={p}>{orderPreview?.fees}</p></td>
                                     </tr>
                                     <tr>
-                                        <td style={border} colspan="4"></td>
+                                        <td style={border} colSpan="4"></td>
                                         <td style={border} ><p style={p}>Total</p></td>
                                         <td style={border} ><p style={p}>{orderPreview?.total}</p></td>
                                     </tr>
                                     <tr>
-                                        <td style={border} colspan="3">
+                                        <td style={border} colSpan="3">
                                             <p style={p} className='signature'>Customer Signature : </p>
                                             <p style={signature}><img src={orderPreviewSoData && orderPreviewSoData?.signature} /></p>
                                             {orderPreview && <p style={p}> Signed on {orderPreviewSoData?.signature_time ? format(new Date(orderPreviewSoData.signature_time), 'yyyy-MM-dd') : ''}</p>}
                                         </td>
-                                        <td style={border} colspan="3"><p style={centerP}>SEND PO: ORDERS@FUSIONORTHOPEDICS.COM</p></td>
+                                        <td style={border} colSpan="3"><p style={centerP}>SEND PO: ORDERS@FUSIONORTHOPEDICS.COM</p></td>
                                     </tr>
                                 </tbody>
                             </table>

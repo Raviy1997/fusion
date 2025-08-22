@@ -481,7 +481,8 @@ const menuIcons = {
   "10": "mdi:account-multiple-outline",
   "11": "mdi:cloud-arrow-up-outline",
   "12": "mdi:file-outline",
-  "16": "mdi:grid-large"
+  "16": "mdi:grid-large",
+  "17": "mdi:earth"
 };
 
 
@@ -518,7 +519,8 @@ const menuPath = {
   ],
   "11": [{ name: "11", path: "/forms/" }],
   "12": [{ name: "12", path: "/resourceCenter/" }],
-  "16": [{ name: "16", path: "/product-category-dashboard/" }]
+  "16": [{ name: "16", path: "/product-category-dashboard/" }],
+  "17": [{ name: "17", path: "/national-account-dashboard/" }],
 };
 
 // {

@@ -8,7 +8,7 @@ import {
 import CustomTextField from 'src/@core/components/mui/text-field';
 import { DataGrid } from '@mui/x-data-grid';
 import Paper from '@mui/material/Paper';
-import { useProductCategoryDashbords } from 'src/hooks/dashboards/productCategoryDashbords';
+import { useProductCategoryDashboards } from 'src/hooks/dashboards/productCategoryDashbords';
 import { useEffect, useMemo, useState } from 'react';
 import { useSpinner } from 'src/context/SpinnerContext';
 import { Controller, useForm } from 'react-hook-form';
@@ -25,7 +25,7 @@ const ReactApexChart = dynamic(() => import('react-apexcharts'), { ssr: false })
 
 
 const index = () => {
-    const productCategory = useProductCategoryDashbords()
+    const productCategory = useProductCategoryDashboards()
     const { setLoading } = useSpinner()
 
     useEffect(() => {
@@ -906,7 +906,7 @@ const index = () => {
                                     <Icon icon='mdi:trending-down' color={'#EA5455'} width={20} height={20} />
                                 </Typography>
                                 <Controller
-                                    name="daysFilter"
+                                    name="daysFilterDown"
                                     control={control}
                                     defaultValue="30"
                                     render={({ field }) => (
@@ -982,7 +982,7 @@ const index = () => {
                                     <Icon icon='mdi:trending-up' color={'#28C76F'} width={20} height={20} />
                                 </Typography>
                                 <Controller
-                                    name="daysFilter"
+                                    name="daysFilterUp"
                                     control={control}
                                     defaultValue="30"
                                     render={({ field }) => (
@@ -1057,7 +1057,7 @@ const index = () => {
                                     <Icon icon='mdi:trending-down' color={'#EA5455'} width={20} height={20} />
                                 </Typography>
                                 <Controller
-                                    name="daysFilter"
+                                    name="daysFilterDownMom"
                                     control={control}
                                     defaultValue="30"
                                     render={({ field }) => (
@@ -1129,7 +1129,7 @@ const index = () => {
                                     <Icon icon='mdi:trending-up' color={'#28C76F'} width={20} height={20} />
                                 </Typography>
                                 <Controller
-                                    name="daysFilter"
+                                    name="daysFilterUpMom"
                                     control={control}
                                     defaultValue="30"
                                     render={({ field }) => (

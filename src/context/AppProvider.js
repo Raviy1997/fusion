@@ -28,6 +28,8 @@ import { MyDoctorsProvider } from './myTeam/MyDoctorsContext'
 import { DistributorsProvider } from './settings/DistributorsContext'
 import { ProductCategoryDashboardProvider } from './dashboards/ProductCategoryDashboard'
 import { NationalAccountsMapProvider } from './settings/NationalAccountsMapContext'
+import { NationalAccountDashboardProvider } from './dashboards/NationalAccountDashboardContext'
+import { DashboardAnalyticsProvider } from './dashboards/dashboardAnalyticsContext'
 
 const AppProvider = ({ children }) => {
     return (
@@ -58,7 +60,11 @@ const AppProvider = ({ children }) => {
                                                                                                         <DistributorsProvider>
                                                                                                             <ProductCategoryDashboardProvider>
                                                                                                                 <NationalAccountsMapProvider>
-                                                                                                                    {children}
+                                                                                                                    <NationalAccountDashboardProvider>
+                                                                                                                        <DashboardAnalyticsProvider>
+                                                                                                                            {children}
+                                                                                                                        </DashboardAnalyticsProvider>
+                                                                                                                    </NationalAccountDashboardProvider>
                                                                                                                 </NationalAccountsMapProvider>
                                                                                                             </ProductCategoryDashboardProvider>
                                                                                                         </DistributorsProvider>
@@ -85,7 +91,7 @@ const AppProvider = ({ children }) => {
                     </FusionAddressProvider>
                 </AnnouncementProvider>
             </AuthProvider >
-        </SpinnerProvider>
+        </SpinnerProvider >
     )
 }
 
