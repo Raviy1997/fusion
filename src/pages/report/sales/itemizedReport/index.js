@@ -64,7 +64,6 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
         messageBody: '',
     });
 
-    console.log(responseData, "responseData")
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData((prevData) => ({

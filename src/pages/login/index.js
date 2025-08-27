@@ -94,13 +94,20 @@ const FormControlLabel = styled(MuiFormControlLabel)(({ theme }) => ({
 }))
 
 const schema = yup.object().shape({
-  userName: yup.string().required(),
-  password: yup.string().min(5).required()
+  email: yup
+    .string()
+    .email('Enter a valid email')
+    .required('Email is required'),
+  password: yup
+    .string()
+    .min(5, 'Password must be at least 5 characters')
+    .required('Password is required')
+
 })
 
 const defaultValues = {
   password: 'admin@123',
-  userName: 'tarunsharma192'
+  email: 'tarunsharma192@gmail.com'
 }
 
 const LoginPage = () => {
@@ -129,9 +136,10 @@ const LoginPage = () => {
   })
 
   const onSubmit = async (data) => {
-    const { userName, password } = data
+
+    const { email, password } = data
     await auth.login({
-      username: userName,
+      email: email,
       password
     })
   }
@@ -169,20 +177,20 @@ const LoginPage = () => {
             <form noValidate autoComplete='off' onSubmit={handleSubmit(onSubmit)}>
               <Box sx={{ mb: 5 }}>
                 <Controller
-                  name='userName'
+                  name='email'
                   control={control}
                   rules={{ required: true }}
                   render={({ field: { value, onChange, onBlur } }) => (
                     <CustomTextField
                       fullWidth
                       autoFocus
-                      label='Username'
+                      label='Email'
                       value={value}
                       onBlur={onBlur}
                       onChange={onChange}
                       // placeholder='admin@vuexy.com'
-                      error={Boolean(errors.userName)}
-                      {...(errors.userName && { helperText: errors.userName.message })}
+                      error={Boolean(errors.email)}
+                      {...(errors.email && { helperText: errors.email.message })}
                     />
                   )}
                 />

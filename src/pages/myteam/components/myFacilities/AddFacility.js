@@ -391,7 +391,6 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
 
 
     const onSubmit = async (data) => {
-        console.log(data);
 
         const payload = {
             customer_name: data.name || '',

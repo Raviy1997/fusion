@@ -102,7 +102,6 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
     const [lot, setLot] = useState('')
     const [price, setPrice] = useState(bestPrice)
 
-    console.log(currentStep, "currentStep")
     useEffect(() => {
         if (product_info) {
             const isAlreadyInCart = cartItems.some(item =>
@@ -267,7 +266,6 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
             return;
         }
 
-        console.log("Form ready to submit with cartItems", cartItems);
         const uniqueItemsMap = new Map();
         cartItems.forEach(item => {
             const key = `${item.product_number}-${item.step_number}-${item.product_type}`;
@@ -278,7 +276,6 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
 
         const uniqueCartItems = Array.from(uniqueItemsMap.values());
 
-        console.log("Form ready to submit with unique cartItems", uniqueCartItems);
 
         const res = await productsArray.addToCartLapiLockProduct(uniqueCartItems, submissionType)
         if (res.messageCode === 200 && res.message === 'success') {
@@ -299,7 +296,6 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
         setPrice('0.00');
     }
 
-    console.log(cartItems, "cartItems")
 
 
     const handleUpdateCartItemQty = (
@@ -597,7 +593,6 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
                                                             size="small"
                                                             onClick={() => {
                                                                 const newQty = Math.max(1, item.qnt - 1);
-                                                                console.log(newQty, item, "newQtynewQtynewQty")
                                                                 handleUpdateCartItemQty(
                                                                     item.product_number,
                                                                     newQty,

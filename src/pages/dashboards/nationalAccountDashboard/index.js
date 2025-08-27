@@ -67,7 +67,6 @@ const index = () => {
     const dashboardData = productCategory?.nationalAccData || null
     const filteredDashboardData = productCategory?.filteredDoctorTopProducts || null
     const filteredSalesTrendGraphData = productCategory?.filteredMySalesTrendGraph || null
-    console.log(filteredDashboardData, "dashboardDatadashboardDatadashboardData")
 
     const [barChartState, setBarChartState] = useState({
         series: [],
@@ -272,9 +271,6 @@ const index = () => {
 
     }, [productCategory, dashboardData]);
 
-    console.log(productCategory?.filteredDoctorTopProducts?.product_categories, "dashboardData?.filteredDoctorTopProducts?.product_categories")
-
-    console.log(dashboardData?.product_categories, "dashboardData?.product_categories")
 
     const [topDoctorsOptions, settopDoctorsOptions] = useState({})
     const [topDoctorsSeries, setTopDoctorsSeries] = useState([])
@@ -286,7 +282,6 @@ const index = () => {
         [filteredMyTopDoctors, dashboardData]
     )
 
-    console.log(doctorSource, "doctorSource")
     useEffect(() => {
         try {
             const array_physician_sales = Array.isArray(doctorSource?.doctor_sales) ? doctorSource.doctor_sales : []
@@ -414,6 +409,8 @@ const index = () => {
     const topDoctorsSales = dashboardData?.my_top_doctors || null
 
 
+    const baseDoctorAlertsData = (filteredDashboardData?.doctor_trending_alerts ?? dashboardData?.doctor_trending_alerts) || [];
+
     const baseYoySalesTrendDownData = (filteredDashboardData?.doctor_trending_down_data ?? dashboardData?.doctor_trending_down_data) || [];
 
     const baseYoySalesTrendUpData = (filteredDashboardData?.doctor_trending_up_data ?? dashboardData?.doctor_trending_up_data) || [];
@@ -439,6 +436,7 @@ const index = () => {
         { value: 'Year-to-date', label: 'Year-to-date' },
     ]
 
+    const [searchTextDoctorAlerts, setSearchTextDoctorAlerts] = useState('')
     const [searchTextYoyDown, setSearchTextYoyDown] = useState('')
     const [searchTextYoyUp, setSearchTextYoyUp] = useState('')
     const [searchTextMomDown, setSearchTextMomDown] = useState('')
@@ -447,11 +445,13 @@ const index = () => {
 
     const [openSetGoalModal, setOpenSetGoalModal] = useState(false)
 
+    const [doctorAlertsPaginationModel, setDoctorAlertsPaginationModel] = useState({ page: 0, pageSize: 5 })
     const [yoyTrendDownPaginationModel, setYoyTrendDownPaginationModel] = useState({ page: 0, pageSize: 5 })
     const [yoyTrendUpPaginationModel, setYoyTrendUpPaginationModel] = useState({ page: 0, pageSize: 5 })
     const [momTrendDownPaginationModel, setMomTrendDownPaginationModel] = useState({ page: 0, pageSize: 5 })
     const [momTrendUpPaginationModel, setMomTrendUpPaginationModel] = useState({ page: 0, pageSize: 5 })
 
+    const [doctorAlertsData, setDoctorAlertsData] = useState([]);
     const [yoyDownData, setYoyDownData] = useState([]);
     const [yoyUpData, setYoyUpData] = useState([]);
     const [momDownData, setMomDownData] = useState([]);
@@ -463,6 +463,7 @@ const index = () => {
     const [momUpDistData, setMomUpDistData] = useState([]);
 
     useEffect(() => {
+        setDoctorAlertsData(baseDoctorAlertsData)
         setYoyDownData(baseYoySalesTrendDownData);
         setYoyUpData(baseYoySalesTrendUpData);
         setMomDownData(baseMomSalesTrendDownData);
@@ -503,6 +504,11 @@ const index = () => {
         }
     });
 
+
+    const handleSearchDoctorAlerts = (value) => {
+        setSearchTextDoctorAlerts(value);
+    };
+
     const handleOpenSetGoalModal = () => {
         setOpenSetGoalModal(true)
     }
@@ -529,6 +535,9 @@ const index = () => {
     const handleSearchMomUp = (value) => {
         setSearchTextMomUp(value);
     };
+
+
+
 
 
     const filteredYoyDownRows = useMemo(() => {
@@ -629,6 +638,39 @@ const index = () => {
     }, [searchTextMomUp, momUpDistData]);
 
 
+    const filteredDoctorAlertsRows = useMemo(() => {
+        if (!searchTextDoctorAlerts) return doctorAlertsData;
+
+        const lowerSearch = searchTextDoctorAlerts.toLowerCase();
+        return doctorAlertsData?.filter(row =>
+            Object.values(row).some(value =>
+                String(value).toLowerCase().includes(lowerSearch)
+            )
+        );
+    }, [searchTextDoctorAlerts, doctorAlertsData]);
+
+
+    const doctorAlertsColumns = [
+        {
+            flex: 0.175,
+            field: 'doctor',
+            headerName: 'Doctor',
+            renderCell: params => {
+                const { row } = params
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        {/* {renderClient(params)} */}
+                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                {row.doctor_name} is trending down by $ {row.change} {row.cmp_label}
+                            </Typography>
+                        </Box>
+                    </Box>
+                )
+            }
+        },
+
+    ]
 
     const yoySalesTrendDownColumns = [
         {
@@ -654,7 +696,7 @@ const index = () => {
             field: 'lyDateRange',
             headerName:
                 productCategory?.filteredDoctorTrend?.last_date_range ||
-                dashboardData?.ly_date_range ||
+                dashboardData?.doc_last_selected_days_daterange_yoy?.ly_date_range ||
                 '',
             renderCell: params => {
                 const { row } = params
@@ -675,7 +717,7 @@ const index = () => {
             field: 'cyDateRange',
             headerName:
                 productCategory?.filteredDoctorTrend?.current_date_range ||
-                dashboardData?.cy_date_range ||
+                dashboardData?.doc_last_selected_days_daterange_yoy?.cy_date_range ||
                 '',
             renderCell: params => {
                 const { row } = params
@@ -743,7 +785,7 @@ const index = () => {
             field: 'lyDateRange',
             headerName:
                 productCategory?.filteredDoctorTrend?.last_date_range ||
-                dashboardData?.ly_date_range ||
+                dashboardData?.doc_last_selected_days_daterange_yoy?.ly_date_range ||
                 '',
             renderCell: params => {
                 const { row } = params
@@ -764,7 +806,7 @@ const index = () => {
             field: 'cyDateRange',
             headerName:
                 productCategory?.filteredDoctorTrend?.current_date_range ||
-                dashboardData?.cy_date_range || '',
+                dashboardData?.doc_last_selected_days_daterange_yoy?.cy_date_range || '',
             renderCell: params => {
                 const { row } = params
                 return (
@@ -827,7 +869,7 @@ const index = () => {
             field: 'lmDateRange',
             headerName:
                 productCategory?.filteredDoctorTrend?.current_date_range ||
-                dashboardData?.lm_date_range ||
+                dashboardData?.doc_last_selected_days_daterange_mom?.lm_date_range ||
                 '',
             renderCell: params => {
                 const { row } = params
@@ -848,7 +890,7 @@ const index = () => {
             field: 'cmDateRange',
             headerName:
                 productCategory?.filteredDoctorTrend?.current_date_range ||
-                dashboardData?.cm_date_range ||
+                dashboardData?.doc_last_selected_days_daterange_mom?.cm_date_range ||
                 '',
             renderCell: params => {
                 const { row } = params
@@ -912,7 +954,7 @@ const index = () => {
             field: 'lmDateRange',
             headerName:
                 productCategory?.filteredDoctorTrend?.current_date_range ||
-                dashboardData?.lm_date_range ||
+                dashboardData?.doc_last_selected_days_daterange_mom?.lm_date_range ||
                 '',
             renderCell: params => {
                 const { row } = params
@@ -933,7 +975,7 @@ const index = () => {
             field: 'cmDateRange',
             headerName:
                 productCategory?.filteredDoctorTrend?.current_date_range ||
-                dashboardData?.cm_date_range ||
+                dashboardData?.doc_last_selected_days_daterange_mom?.cm_date_range ||
                 '',
             renderCell: params => {
                 const { row } = params
@@ -974,348 +1016,348 @@ const index = () => {
     ]
 
 
-    const yoyDistTrendDownColumns = [
-        {
-            flex: 0.175,
-            field: 'doctor',
-            headerName: 'Doctor',
-            renderCell: params => {
-                const { row } = params
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.doctor_name}
-                            </Typography>
-                        </Box>
-                    </Box>
-                )
-            }
-        },
-        {
-            flex: 0.175,
-            field: 'lyDateRange',
-            headerName:
-                productCategory?.filteredDoctorTrend?.last_date_range ||
-                dashboardData?.ly_date_range ||
-                '',
-            renderCell: params => {
-                const { row } = params
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                ${row.last_year_sales}
-                            </Typography>
-                        </Box>
-                    </Box>
-                )
-            }
-        },
-        {
-            flex: 0.175,
-            field: 'cyDateRange',
-            headerName:
-                productCategory?.filteredDoctorTrend?.current_date_range ||
-                dashboardData?.cy_date_range ||
-                '',
-            renderCell: params => {
-                const { row } = params
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                ${row.current_year_sales}
-                            </Typography>
-                        </Box>
-                    </Box>
-                )
-            }
-        },
-        {
-            flex: 0.1,
-            headerName: 'Change',
-            field: 'change',
-            renderCell: params => (
-                <>
-                    <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-                        {params.row.change > 0 && '-'}${params.row.change} <Icon icon="mdi:arrow-down"></Icon>
-                    </Typography>
-                </>
-            )
-        },
+    // const yoyDistTrendDownColumns = [
+    //     {
+    //         flex: 0.175,
+    //         field: 'doctor',
+    //         headerName: 'Doctor',
+    //         renderCell: params => {
+    //             const { row } = params
+    //             return (
+    //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
+    //                     {/* {renderClient(params)} */}
+    //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+    //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+    //                             {row.doctor_name}
+    //                         </Typography>
+    //                     </Box>
+    //                 </Box>
+    //             )
+    //         }
+    //     },
+    //     {
+    //         flex: 0.175,
+    //         field: 'lyDateRange',
+    //         headerName:
+    //             productCategory?.filteredDoctorTrend?.last_date_range ||
+    //             dashboardData?.ly_date_range ||
+    //             '',
+    //         renderCell: params => {
+    //             const { row } = params
+    //             return (
+    //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
+    //                     {/* {renderClient(params)} */}
+    //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+    //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+    //                             ${row.last_year_sales}
+    //                         </Typography>
+    //                     </Box>
+    //                 </Box>
+    //             )
+    //         }
+    //     },
+    //     {
+    //         flex: 0.175,
+    //         field: 'cyDateRange',
+    //         headerName:
+    //             productCategory?.filteredDoctorTrend?.current_date_range ||
+    //             dashboardData?.cy_date_range ||
+    //             '',
+    //         renderCell: params => {
+    //             const { row } = params
+    //             return (
+    //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
+    //                     {/* {renderClient(params)} */}
+    //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+    //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+    //                             ${row.current_year_sales}
+    //                         </Typography>
+    //                     </Box>
+    //                 </Box>
+    //             )
+    //         }
+    //     },
+    //     {
+    //         flex: 0.1,
+    //         headerName: 'Change',
+    //         field: 'change',
+    //         renderCell: params => (
+    //             <>
+    //                 <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
+    //                     {params.row.change > 0 && '-'}${params.row.change} <Icon icon="mdi:arrow-down"></Icon>
+    //                 </Typography>
+    //             </>
+    //         )
+    //     },
 
-        {
-            flex: 0.1,
-            headerName: '',
-            field: 'percentage',
-            renderCell: params => (
-                <>
-                    <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer', alignItems: 'center' }} >
-                        {params.row.percent}% <Icon icon="mdi:arrow-down"></Icon>
-                    </Typography>
-                </>
-            )
-        },
+    //     {
+    //         flex: 0.1,
+    //         headerName: '',
+    //         field: 'percentage',
+    //         renderCell: params => (
+    //             <>
+    //                 <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer', alignItems: 'center' }} >
+    //                     {params.row.percent}% <Icon icon="mdi:arrow-down"></Icon>
+    //                 </Typography>
+    //             </>
+    //         )
+    //     },
 
-    ]
+    // ]
 
-    const yoyDistTrendUpColumns = [
-        {
-            flex: 0.175,
-            field: 'doctor',
-            headerName: 'Doctor',
-            renderCell: params => {
-                const { row } = params
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.doctor_name}
-                            </Typography>
-                        </Box>
-                    </Box>
-                )
-            }
-        },
-        {
-            flex: 0.175,
-            field: 'lyDateRange',
-            headerName:
-                productCategory?.filteredDoctorTrend?.last_date_range ||
-                dashboardData?.ly_date_range ||
-                '',
-            renderCell: params => {
-                const { row } = params
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                ${row.last_year_sales}
-                            </Typography>
-                        </Box>
-                    </Box>
-                )
-            }
-        },
-        {
-            flex: 0.175,
-            field: 'cyDateRange',
-            headerName:
-                productCategory?.filteredDoctorTrend?.current_date_range ||
-                dashboardData?.cy_date_range || '',
-            renderCell: params => {
-                const { row } = params
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                ${row.current_year_sales}
-                            </Typography>
-                        </Box>
-                    </Box>
-                )
-            }
-        },
-        {
-            flex: 0.1,
-            headerName: 'Change',
-            field: 'change',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-                    ${params.row.change} <Icon icon="mdi:arrow-up" ></Icon>
-                </Typography>
-            )
-        },
+    // const yoyDistTrendUpColumns = [
+    //     {
+    //         flex: 0.175,
+    //         field: 'doctor',
+    //         headerName: 'Doctor',
+    //         renderCell: params => {
+    //             const { row } = params
+    //             return (
+    //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
+    //                     {/* {renderClient(params)} */}
+    //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+    //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+    //                             {row.doctor_name}
+    //                         </Typography>
+    //                     </Box>
+    //                 </Box>
+    //             )
+    //         }
+    //     },
+    //     {
+    //         flex: 0.175,
+    //         field: 'lyDateRange',
+    //         headerName:
+    //             productCategory?.filteredDoctorTrend?.last_date_range ||
+    //             dashboardData?.ly_date_range ||
+    //             '',
+    //         renderCell: params => {
+    //             const { row } = params
+    //             return (
+    //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
+    //                     {/* {renderClient(params)} */}
+    //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+    //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+    //                             ${row.last_year_sales}
+    //                         </Typography>
+    //                     </Box>
+    //                 </Box>
+    //             )
+    //         }
+    //     },
+    //     {
+    //         flex: 0.175,
+    //         field: 'cyDateRange',
+    //         headerName:
+    //             productCategory?.filteredDoctorTrend?.current_date_range ||
+    //             dashboardData?.cy_date_range || '',
+    //         renderCell: params => {
+    //             const { row } = params
+    //             return (
+    //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
+    //                     {/* {renderClient(params)} */}
+    //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+    //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+    //                             ${row.current_year_sales}
+    //                         </Typography>
+    //                     </Box>
+    //                 </Box>
+    //             )
+    //         }
+    //     },
+    //     {
+    //         flex: 0.1,
+    //         headerName: 'Change',
+    //         field: 'change',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
+    //                 ${params.row.change} <Icon icon="mdi:arrow-up" ></Icon>
+    //             </Typography>
+    //         )
+    //     },
 
-        {
-            flex: 0.1,
-            headerName: '',
-            field: 'percentage',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-                    {params.row.percent}% <Icon icon="mdi:arrow-up" ></Icon>
-                </Typography>
-            )
-        },
+    //     {
+    //         flex: 0.1,
+    //         headerName: '',
+    //         field: 'percentage',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
+    //                 {params.row.percent}% <Icon icon="mdi:arrow-up" ></Icon>
+    //             </Typography>
+    //         )
+    //     },
 
-    ]
+    // ]
 
-    const momDistTrendDownColumns = [
-        {
-            flex: 0.175,
-            field: 'doctor',
-            headerName: 'Doctor',
-            renderCell: params => {
-                const { row } = params
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.doctor_name}
-                            </Typography>
-                        </Box>
-                    </Box>
-                )
-            }
-        },
-        {
-            flex: 0.175,
-            field: 'lmDateRange',
-            headerName:
-                productCategory?.filteredDoctorTrend?.current_date_range ||
-                dashboardData?.lm_date_range ||
-                '',
-            renderCell: params => {
-                const { row } = params
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                ${row.lm_month_sales}
-                            </Typography>
-                        </Box>
-                    </Box>
-                )
-            }
-        },
-        {
-            flex: 0.175,
-            field: 'cmDateRange',
-            headerName:
-                productCategory?.filteredDoctorTrend?.current_date_range ||
-                dashboardData?.cm_date_range ||
-                '',
-            renderCell: params => {
-                const { row } = params
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                ${row.cm_month_sales}
-                            </Typography>
-                        </Box>
-                    </Box>
-                )
-            }
-        },
-        {
-            flex: 0.1,
-            headerName: 'Change',
-            field: 'change',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-                    {params.row.change > 0 && '-'}${params.row.change}  <Icon icon="mdi:arrow-down"></Icon>
-                </Typography>
-            )
-        },
+    // const momDistTrendDownColumns = [
+    //     {
+    //         flex: 0.175,
+    //         field: 'doctor',
+    //         headerName: 'Doctor',
+    //         renderCell: params => {
+    //             const { row } = params
+    //             return (
+    //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
+    //                     {/* {renderClient(params)} */}
+    //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+    //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+    //                             {row.doctor_name}
+    //                         </Typography>
+    //                     </Box>
+    //                 </Box>
+    //             )
+    //         }
+    //     },
+    //     {
+    //         flex: 0.175,
+    //         field: 'lmDateRange',
+    //         headerName:
+    //             productCategory?.filteredDoctorTrend?.current_date_range ||
+    //             dashboardData?.lm_date_range ||
+    //             '',
+    //         renderCell: params => {
+    //             const { row } = params
+    //             return (
+    //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
+    //                     {/* {renderClient(params)} */}
+    //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+    //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+    //                             ${row.lm_month_sales}
+    //                         </Typography>
+    //                     </Box>
+    //                 </Box>
+    //             )
+    //         }
+    //     },
+    //     {
+    //         flex: 0.175,
+    //         field: 'cmDateRange',
+    //         headerName:
+    //             productCategory?.filteredDoctorTrend?.current_date_range ||
+    //             dashboardData?.cm_date_range ||
+    //             '',
+    //         renderCell: params => {
+    //             const { row } = params
+    //             return (
+    //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
+    //                     {/* {renderClient(params)} */}
+    //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+    //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+    //                             ${row.cm_month_sales}
+    //                         </Typography>
+    //                     </Box>
+    //                 </Box>
+    //             )
+    //         }
+    //     },
+    //     {
+    //         flex: 0.1,
+    //         headerName: 'Change',
+    //         field: 'change',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
+    //                 {params.row.change > 0 && '-'}${params.row.change}  <Icon icon="mdi:arrow-down"></Icon>
+    //             </Typography>
+    //         )
+    //     },
 
-        {
-            flex: 0.1,
-            headerName: '',
-            field: 'percentage',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-                    {params.row.percent}%  <Icon icon="mdi:arrow-down"></Icon>
-                </Typography>
-            )
-        },
+    //     {
+    //         flex: 0.1,
+    //         headerName: '',
+    //         field: 'percentage',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
+    //                 {params.row.percent}%  <Icon icon="mdi:arrow-down"></Icon>
+    //             </Typography>
+    //         )
+    //     },
 
-    ]
+    // ]
 
-    const momDistTrendUpColumns = [
-        {
-            flex: 0.175,
-            field: 'doctor',
-            headerName: 'Doctor',
-            renderCell: params => {
-                const { row } = params
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.doctor_name}
-                            </Typography>
-                        </Box>
-                    </Box>
-                )
-            }
-        },
-        {
-            flex: 0.175,
-            field: 'lmDateRange',
-            headerName:
-                productCategory?.filteredDoctorTrend?.current_date_range ||
-                dashboardData?.lm_date_range ||
-                '',
-            renderCell: params => {
-                const { row } = params
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                ${row.lm_month_sales}
-                            </Typography>
-                        </Box>
-                    </Box>
-                )
-            }
-        },
-        {
-            flex: 0.175,
-            field: 'cmDateRange',
-            headerName:
-                productCategory?.filteredDoctorTrend?.current_date_range ||
-                dashboardData?.cm_date_range ||
-                '',
-            renderCell: params => {
-                const { row } = params
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                ${row.cm_month_sales}
-                            </Typography>
-                        </Box>
-                    </Box>
-                )
-            }
-        },
-        {
-            flex: 0.1,
-            headerName: 'Change',
-            field: 'change',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-                    ${params.row.change} <Icon icon="mdi:arrow-up" ></Icon>
-                </Typography>
-            )
-        },
+    // const momDistTrendUpColumns = [
+    //     {
+    //         flex: 0.175,
+    //         field: 'doctor',
+    //         headerName: 'Doctor',
+    //         renderCell: params => {
+    //             const { row } = params
+    //             return (
+    //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
+    //                     {/* {renderClient(params)} */}
+    //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+    //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+    //                             {row.doctor_name}
+    //                         </Typography>
+    //                     </Box>
+    //                 </Box>
+    //             )
+    //         }
+    //     },
+    //     {
+    //         flex: 0.175,
+    //         field: 'lmDateRange',
+    //         headerName:
+    //             productCategory?.filteredDoctorTrend?.current_date_range ||
+    //             dashboardData?.lm_date_range ||
+    //             '',
+    //         renderCell: params => {
+    //             const { row } = params
+    //             return (
+    //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
+    //                     {/* {renderClient(params)} */}
+    //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+    //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+    //                             ${row.lm_month_sales}
+    //                         </Typography>
+    //                     </Box>
+    //                 </Box>
+    //             )
+    //         }
+    //     },
+    //     {
+    //         flex: 0.175,
+    //         field: 'cmDateRange',
+    //         headerName:
+    //             productCategory?.filteredDoctorTrend?.current_date_range ||
+    //             dashboardData?.cm_date_range ||
+    //             '',
+    //         renderCell: params => {
+    //             const { row } = params
+    //             return (
+    //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
+    //                     {/* {renderClient(params)} */}
+    //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+    //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+    //                             ${row.cm_month_sales}
+    //                         </Typography>
+    //                     </Box>
+    //                 </Box>
+    //             )
+    //         }
+    //     },
+    //     {
+    //         flex: 0.1,
+    //         headerName: 'Change',
+    //         field: 'change',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
+    //                 ${params.row.change} <Icon icon="mdi:arrow-up" ></Icon>
+    //             </Typography>
+    //         )
+    //     },
 
-        {
-            flex: 0.1,
-            headerName: '',
-            field: 'percentage',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-                    {params.row.percent}% <Icon icon="mdi:arrow-up" ></Icon>
-                </Typography>
-            )
-        },
+    //     {
+    //         flex: 0.1,
+    //         headerName: '',
+    //         field: 'percentage',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
+    //                 {params.row.percent}% <Icon icon="mdi:arrow-up" ></Icon>
+    //             </Typography>
+    //         )
+    //     },
 
-    ]
+    // ]
 
 
 
@@ -1675,6 +1717,351 @@ const index = () => {
     // };
 
 
+
+    const yoyDistTrendDownColumns = [
+        {
+            flex: 0.175,
+            field: 'distributor',
+            headerName: 'Distributor',
+            renderCell: params => {
+                const { row } = params
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        {/* {renderClient(params)} */}
+                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                {row.distributor}
+                            </Typography>
+                        </Box>
+                    </Box>
+                )
+            }
+        },
+        {
+            flex: 0.175,
+            field: 'lyDateRange',
+            headerName:
+                productCategory?.filteredDoctorTrend?.last_date_range ||
+                dashboardData?.dist_sales_trends_yoy?.ly_date_range ||
+                '',
+            renderCell: params => {
+                const { row } = params
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        {/* {renderClient(params)} */}
+                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                ${row.last_year_sales}
+                            </Typography>
+                        </Box>
+                    </Box>
+                )
+            }
+        },
+        {
+            flex: 0.175,
+            field: 'cyDateRange',
+            headerName:
+                productCategory?.filteredDoctorTrend?.current_date_range ||
+                dashboardData?.dist_sales_trends_yoy?.cy_date_range ||
+                '',
+            renderCell: params => {
+                const { row } = params
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        {/* {renderClient(params)} */}
+                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                ${row.current_year_sales}
+                            </Typography>
+                        </Box>
+                    </Box>
+                )
+            }
+        },
+        {
+            flex: 0.1,
+            headerName: 'Change',
+            field: 'change',
+            renderCell: params => (
+                <>
+                    <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
+                        {params.row.change > 0 && '-'}${params.row.change} <Icon icon="mdi:arrow-down"></Icon>
+                    </Typography>
+                </>
+            )
+        },
+
+        {
+            flex: 0.1,
+            headerName: '',
+            field: 'percentage',
+            renderCell: params => (
+                <>
+                    <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer', alignItems: 'center' }} >
+                        {params.row.percent}% <Icon icon="mdi:arrow-down"></Icon>
+                    </Typography>
+                </>
+            )
+        },
+
+    ]
+
+
+    const yoyDistTrendUpColumns = [
+        {
+            flex: 0.175,
+            field: 'distributor',
+            headerName: 'Distributor',
+            renderCell: params => {
+                const { row } = params
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        {/* {renderClient(params)} */}
+                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                {row.distributor}
+                            </Typography>
+                        </Box>
+                    </Box>
+                )
+            }
+        },
+        {
+            flex: 0.175,
+            field: 'lyDateRange',
+            headerName:
+                productCategory?.filteredDoctorTrend?.last_date_range ||
+                dashboardData?.dist_sales_trends_yoy?.ly_date_range ||
+                '',
+            renderCell: params => {
+                const { row } = params
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        {/* {renderClient(params)} */}
+                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                ${row.last_year_sales}
+                            </Typography>
+                        </Box>
+                    </Box>
+                )
+            }
+        },
+        {
+            flex: 0.175,
+            field: 'cyDateRange',
+            headerName:
+                productCategory?.filteredDoctorTrend?.current_date_range ||
+                dashboardData?.dist_sales_trends_yoy?.cy_date_range || '',
+            renderCell: params => {
+                const { row } = params
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        {/* {renderClient(params)} */}
+                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                ${row.current_year_sales}
+                            </Typography>
+                        </Box>
+                    </Box>
+                )
+            }
+        },
+        {
+            flex: 0.1,
+            headerName: 'Change',
+            field: 'change',
+            renderCell: params => (
+                <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
+                    ${params.row.change} <Icon icon="mdi:arrow-up" ></Icon>
+                </Typography>
+            )
+        },
+
+        {
+            flex: 0.1,
+            headerName: '',
+            field: 'percentage',
+            renderCell: params => (
+                <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
+                    {params.row.percent}% <Icon icon="mdi:arrow-up" ></Icon>
+                </Typography>
+            )
+        },
+
+    ]
+
+    const momDistTrendDownColumns = [
+        {
+            flex: 0.175,
+            field: 'distributor',
+            headerName: 'Distributor',
+            renderCell: params => {
+                const { row } = params
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        {/* {renderClient(params)} */}
+                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                {row.distributor}
+                            </Typography>
+                        </Box>
+                    </Box>
+                )
+            }
+        },
+        {
+            flex: 0.175,
+            field: 'lmDateRange',
+            headerName:
+                productCategory?.filteredDoctorTrend?.current_date_range ||
+                dashboardData?.dist_sales_trends_mom?.lm_date_range ||
+                '',
+            renderCell: params => {
+                const { row } = params
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        {/* {renderClient(params)} */}
+                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                ${row.last_month_sales}
+                            </Typography>
+                        </Box>
+                    </Box>
+                )
+            }
+        },
+        {
+            flex: 0.175,
+            field: 'cmDateRange',
+            headerName:
+                productCategory?.filteredDoctorTrend?.current_date_range ||
+                dashboardData?.dist_sales_trends_mom?.cm_date_range ||
+                '',
+            renderCell: params => {
+                const { row } = params
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        {/* {renderClient(params)} */}
+                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                ${row.current_month_sales}
+                            </Typography>
+                        </Box>
+                    </Box>
+                )
+            }
+        },
+        {
+            flex: 0.1,
+            headerName: 'Change',
+            field: 'change',
+            renderCell: params => (
+                <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
+                    {params.row.change > 0 && '-'}${params.row.change}  <Icon icon="mdi:arrow-down"></Icon>
+                </Typography>
+            )
+        },
+
+        {
+            flex: 0.1,
+            headerName: '',
+            field: 'percentage',
+            renderCell: params => (
+                <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
+                    {params.row.percent}%  <Icon icon="mdi:arrow-down"></Icon>
+                </Typography>
+            )
+        },
+
+    ]
+
+    const momDistTrendUpColumns = [
+        {
+            flex: 0.175,
+            field: 'distributor',
+            headerName: 'Distributor',
+            renderCell: params => {
+                const { row } = params
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        {/* {renderClient(params)} */}
+                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                {row.distributor}
+                            </Typography>
+                        </Box>
+                    </Box>
+                )
+            }
+        },
+        {
+            flex: 0.175,
+            field: 'lmDateRange',
+            headerName:
+                productCategory?.filteredDoctorTrend?.current_date_range ||
+                dashboardData?.dist_sales_trends_mom?.lm_date_range ||
+                '',
+            renderCell: params => {
+                const { row } = params
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        {/* {renderClient(params)} */}
+                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                ${row.last_month_sales}
+                            </Typography>
+                        </Box>
+                    </Box>
+                )
+            }
+        },
+        {
+            flex: 0.175,
+            field: 'cmDateRange',
+            headerName:
+                productCategory?.filteredDoctorTrend?.current_date_range ||
+                dashboardData?.dist_sales_trends_mom?.cm_date_range ||
+                '',
+            renderCell: params => {
+                const { row } = params
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        {/* {renderClient(params)} */}
+                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                ${row.current_month_sales}
+                            </Typography>
+                        </Box>
+                    </Box>
+                )
+            }
+        },
+        {
+            flex: 0.1,
+            headerName: 'Change',
+            field: 'change',
+            renderCell: params => (
+                <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
+                    ${params.row.change} <Icon icon="mdi:arrow-up" ></Icon>
+                </Typography>
+            )
+        },
+
+        {
+            flex: 0.1,
+            headerName: '',
+            field: 'percentage',
+            renderCell: params => (
+                <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
+                    {params.row.percent}% <Icon icon="mdi:arrow-up" ></Icon>
+                </Typography>
+            )
+        },
+
+    ]
+
     const handleApplyViewSalesBy = () => {
         const selectedDoctor = getValues('myDoctors') || defaultMyTopDoctorsOption
         let finalDoctor
@@ -1894,7 +2281,6 @@ const index = () => {
             finalDoctor = selectedDoctor?.npi
         }
 
-        console.log(selectedDays, selectedDoctor, finalDoctor, "dsdsdshfjkdfkdkf")
         productCategory.fetchFilteredDoctorTopProducts(finalDoctor, selectedDays)
     }
 
@@ -2037,16 +2423,17 @@ const index = () => {
                                 </Typography>
                             </Box>
 
-                            <Box className='cus-tabel-data '>
+                            <Box className='cus-tabel-data alerts-data'>
                                 <DataGrid
                                     autoHeight
-                                    columns={yoySalesTrendUpColumns}
+                                    columns={doctorAlertsColumns}
                                     pageSizeOptions={[5, 10, 25, 50]}
-                                    paginationModel={yoyTrendUpPaginationModel}
+                                    paginationModel={doctorAlertsPaginationModel}
                                     slots={{
                                         toolbar: QuickSearchToolbar,
                                         noRowsOverlay: () => (
                                             <Box
+                                                className='alerts-list'
                                                 sx={{
                                                     display: 'flex',
                                                     justifyContent: 'center',
@@ -2059,22 +2446,22 @@ const index = () => {
                                                 </Typography>
                                             </Box>
                                         ),
-                                        footer: () => <CustomFooter totalRecords={filteredYoyUpRows?.length} />,
+                                        footer: () => <CustomFooter totalRecords={filteredDoctorAlertsRows?.length} />,
 
 
                                     }}
-                                    onPaginationModelChange={setYoyTrendUpPaginationModel}
-                                    rows={filteredYoyUpRows}
-                                    getRowId={(row) => row.npi}
+                                    onPaginationModelChange={setDoctorAlertsPaginationModel}
+                                    rows={filteredDoctorAlertsRows}
+                                    getRowId={(row) => row.doctor_name}
 
                                     slotProps={{
                                         baseButton: {
                                             variant: 'outlined'
                                         },
                                         toolbar: {
-                                            value: searchTextYoyUp,
-                                            clearSearch: () => handleSearchYoyUp(''),
-                                            onChange: event => handleSearchYoyUp(event.target.value)
+                                            value: searchTextDoctorAlerts,
+                                            clearSearch: () => handleSearchDoctorAlerts(''),
+                                            onChange: event => handleSearchDoctorAlerts(event.target.value)
                                         }
                                     }}
 
@@ -2734,7 +3121,7 @@ const index = () => {
                                     onPaginationModelChange={setYoyTrendDownPaginationModel}
                                     rows={filteredYoyDistDownRows}
 
-                                    getRowId={row => row?.npi}
+                                    getRowId={row => row?.distributor}
                                     slotProps={{
                                         baseButton: {
                                             variant: 'outlined'
@@ -2808,7 +3195,7 @@ const index = () => {
                                     }}
                                     onPaginationModelChange={setYoyTrendUpPaginationModel}
                                     rows={filteredYoyDistUpRows}
-                                    getRowId={(row) => row.npi}
+                                    getRowId={(row) => row.distributor}
 
                                     slotProps={{
                                         baseButton: {
@@ -2881,7 +3268,7 @@ const index = () => {
                                     }}
                                     onPaginationModelChange={setMomTrendDownPaginationModel}
                                     rows={filteredMomDistDownRows}
-                                    getRowId={row => row?.npi}
+                                    getRowId={row => row?.distributor}
                                     slotProps={{
                                         baseButton: {
                                             variant: 'outlined'
@@ -2953,7 +3340,7 @@ const index = () => {
                                     }}
                                     onPaginationModelChange={setMomTrendUpPaginationModel}
                                     rows={filteredMomDistUpRows}
-                                    getRowId={row => row?.npi}
+                                    getRowId={row => row?.distributor}
                                     slotProps={{
                                         baseButton: {
                                             variant: 'outlined'

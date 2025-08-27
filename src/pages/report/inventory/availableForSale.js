@@ -52,7 +52,6 @@ const inventoryAvailableForSale = () => {
 
 
     const onSubmit = async (data) => {
-        console.log(data, "submitted data");
 
         const selectedGroupName = data.locationGroup;
 

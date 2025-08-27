@@ -289,7 +289,6 @@ const SalesOrdersProvider = ({ children }) => {
     }
 
     const saveOrderInBillFacilityConfirm = async formDataValues => {
-        console.log(formDataValues, "formDataValues")
         setLoading(true)
 
         try {
@@ -342,7 +341,6 @@ const SalesOrdersProvider = ({ children }) => {
                 formData.append('surgery-type', item.id)
             })
 
-            console.log(formData.toString(), " formData.toString()")
             const response = await apiRequest({
                 url: settingsConfig.saveOrderInBillFacilityConfirm,
                 method: 'POST',
@@ -503,7 +501,6 @@ const SalesOrdersProvider = ({ children }) => {
     }
 
     const createDuplicateOrderPo = async ({ pageName, soNum }) => {
-        console.log(pageName, soNum)
         setLoading(true)
 
         try {
@@ -619,7 +616,6 @@ const SalesOrdersProvider = ({ children }) => {
         cart_type = 'invoice'
     }) => {
 
-        console.log(product_number, qty, unit_price, lot_num, note, total_price, default_unit_price, "updatecartiten")
         setLoading(true)
 
         try {
@@ -665,7 +661,6 @@ const SalesOrdersProvider = ({ children }) => {
                 method: 'GET',
                 token,
             })
-            console.log('Fetched Edit Item:', response)
             setEditBillFacilities(response?.data)
 
             return response
@@ -725,7 +720,6 @@ const SalesOrdersProvider = ({ children }) => {
     }
 
     const fetchAddPo = async (soNum) => {
-        console.log(soNum)
         setLoading(true)
 
         try {
@@ -754,7 +748,6 @@ const SalesOrdersProvider = ({ children }) => {
     }
 
     const exportCsv = async (soNum) => {
-        console.log(soNum)
         setLoading(true)
 
         try {

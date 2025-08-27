@@ -203,7 +203,6 @@ const MyFacilitiesProvider = ({ children }) => {
     }
 
     const editFacility = async (formDataValues) => {
-        console.log(formDataValues)
         setLoading(true);
 
         const data = new FormData();

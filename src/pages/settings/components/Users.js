@@ -123,30 +123,34 @@ const userSchema = yup.object().shape({
         .typeError('Select a region')
         .required('Select a region'),
 
-    // productCategories: yup
-    //     .array()
-    //     .min(1, 'At least one Product Category is required')
-    //     .of(yup.string().required())
-    //     .required('Product Categories are required'),
-    // productCategories: yup.array().when('productCategoryDashboardActive', {
-    //     is: true, // if the dashboard checkbox is checked
-    //     then: schema =>
-    //         schema
-    //             .min(1, 'At least one Product Category is required')
-    //             .of(yup.string().required()),
-    //     otherwise: schema => schema.optional().nullable(true)
-    // }),
 
     productCategories: yup.array().when('productCategoryDashboardActive', {
         is: true,
         then: schema =>
             schema
-                .min(1, 'At least one Product Category is required')
+                .min(1, 'Product Category is required')
                 .of(yup.string().required()),
         otherwise: schema => schema.optional().nullable(true)
     }),
 
-    productCategoryDashboardActive: yup.boolean().default(false)
+    productCategoryDashboardActive: yup.boolean().default(false),
+
+    nationalAccountRegions: yup.array().when('nationalAccountDashboardActive', {
+        is: true,
+        then: schema =>
+            schema
+                .min(1, 'National Account Region is required')
+                .of(
+                    yup.object({
+                        id: yup.number().required(),
+                        region_name: yup.string().required(),
+                    })
+                ),
+        otherwise: schema => schema.optional().nullable(true)
+    }),
+
+    nationalAccountDashboardActive: yup.boolean().default(false),
+
 });
 
 
@@ -505,27 +509,27 @@ const Users = () => {
                             anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
                             transformOrigin={{ vertical: 'top', horizontal: 'center' }}
                         >
-                            {row.is_active === 1
+                            {selectedRow?.is_active === 1
                                 ? [
-                                    <MenuItem key='edit' onClick={() => { handleClickOpenEditUser(row); handleCloseMenu(); }}>
+                                    <MenuItem key='edit' onClick={() => { handleClickOpenEditUser(selectedRow); handleCloseMenu(); }}>
                                         <ListItemIcon>
                                             <Icon icon='mdi:square-edit-outline' fontSize={20} />
                                         </ListItemIcon>
                                         <ListItemText primary='View/Edit' />
                                     </MenuItem>,
-                                    <MenuItem key='deactivate' onClick={() => { handleClickOpenDeactivate(row); handleCloseMenu(); }}>
+                                    <MenuItem key='deactivate' onClick={() => { handleClickOpenDeactivate(selectedRow); handleCloseMenu(); }}>
                                         <ListItemIcon>
                                             <Icon icon='mdi:account-remove-outline' fontSize={20} />
                                         </ListItemIcon>
                                         <ListItemText primary='Deactivate' />
                                     </MenuItem>,
-                                    <MenuItem key='reset' onClick={() => { handleClickOpenResetPassword(row); handleCloseMenu(); }}>
+                                    <MenuItem key='reset' onClick={() => { handleClickOpenResetPassword(selectedRow); handleCloseMenu(); }}>
                                         <ListItemIcon>
                                             <Icon icon='mdi:lock-outline' fontSize={20} />
                                         </ListItemIcon>
                                         <ListItemText primary='Reset Password' />
                                     </MenuItem>,
-                                    <MenuItem key='login' onClick={() => { handleClickOpenLogin(row); handleCloseMenu(); }}>
+                                    <MenuItem key='login' onClick={() => { handleClickOpenLogin(selectedRow); handleCloseMenu(); }}>
                                         <ListItemIcon>
                                             <Icon icon='mdi:login' fontSize={20} />
                                         </ListItemIcon>
@@ -533,7 +537,7 @@ const Users = () => {
                                     </MenuItem>,
                                 ]
                                 : [
-                                    <MenuItem key='activate' onClick={() => { handleClickOpenDeactivate(row); handleCloseMenu(); }}>
+                                    <MenuItem key='activate' onClick={() => { handleClickOpenDeactivate(selectedRow); handleCloseMenu(); }}>
                                         <ListItemIcon>
                                             <Icon icon='mdi:restore' fontSize={20} />
                                         </ListItemIcon>
@@ -623,6 +627,7 @@ const Users = () => {
     const smsData = useSms()
     const roles = userRoles()
     const myFacilities = useMyFacilities()
+    const userDetails = usersData?.userDetails || null
 
     const { setLoading } = useSpinner()
 
@@ -644,7 +649,8 @@ const Users = () => {
     const regionData = smsData?.sms?.data?.regionList || []
     const approvedUsers = usersData?.approvedUsers?.users || []
     const facilities = myFacilities?.myFacilities?.fullqbclass_list || []
-    const productCategories = usersData?.approvedUsers?.product_categories || []
+    // const productCategories = usersData?.approvedUsers?.product_categories || []
+    // const nationalAccounts = usersData?.approvedUsers?.national_accounts_regions || []
 
     const doctors = [
         {
@@ -722,6 +728,9 @@ const Users = () => {
     const [initialUserRolesData, setInitialUserRolesData] = useState([])
     const [defaultMenuData, setDefaultMenuData] = useState([]);
     const [inputValue, setInputValue] = useState('');
+    const [productCategories, setProductCategories] = useState([]);
+    const [nationalAccounts, setNationalAccounts] = useState([]);
+
 
     const [showSSN, setShowSSN] = useState(false)
     const [selectedUser, setSelectedUser] = useState(null)
@@ -885,35 +894,37 @@ const Users = () => {
     });
 
 
-
     const handleClickOpenEditUser = async (rowData) => {
+        const response = await usersData.fetchUserDetails(selectedRow.userid_id)
+        const userDetails = response?.data?.users[0] || null
+        setSelectedUser(userDetails)
+        setProductCategories(userDetails?.product_categories)
+        setNationalAccounts(userDetails?.national_accounts_regions)
 
         if (!rowData) return;
         setAnchorEl(null);
         setSelectedRow(null);
-        setRegisteredDate(rowData?.registeredDate)
-        setLastLoginActivity(rowData?.last_activity)
-        setUserId(rowData?.userID)
+        setRegisteredDate(userDetails?.registeredDate)
+        setLastLoginActivity(userDetails?.last_activity)
+        setUserId(userDetails?.userID)
 
 
-        const roleData = visibilityRoleData.find(role => role.roleName === rowData.iam);
-
+        const roleData = visibilityRoleData.find(role => role.roleName === userDetails?.iam);
         const res = await roles.getRoleMenuDetails(roleData?.roleID);
 
         if (res.messageCode === 200) {
-            const defaultRole = visibilityRoleData.find(role => role.roleName === rowData.iam);
-            const regionDataObj = regionData.find(region => region.regionName === rowData.regionName);
+            const defaultRole = visibilityRoleData.find(role => role.roleName === userDetails?.iam);
+            const regionDataObj = regionData.find(region => region.regionName === userDetails?.regionName[0]);
+            const storedCustomMenu = typeof userDetails?.custom_menu_accessibility === 'string'
+                ? JSON.parse(userDetails?.custom_menu_accessibility)
+                : userDetails?.custom_menu_accessibility || [];
 
-            const storedCustomMenu = typeof rowData?.custom_menu_accessibility === 'string'
-                ? JSON.parse(rowData.custom_menu_accessibility)
-                : rowData.custom_menu_accessibility || [];
-
-            // if (rowData?.custom_menu_accessibility !== null) {
-            //     setUpdatedUserRolesData(rowData.custom_menu_accessibility);
+            // if (userDetails?.custom_menu_accessibility !== null) {
+            //     setUpdatedUserRolesData(userDetails?.custom_menu_accessibility);
             // } else {
             //     setUpdatedUserRolesData(res.data);
             // }
-            const updatedDataToUse = rowData?.custom_menu_accessibility && rowData?.custom_menu_accessibility.length > 0 ? storedCustomMenu : res.data;
+            const updatedDataToUse = userDetails?.custom_menu_accessibility && userDetails?.custom_menu_accessibility.length > 0 ? storedCustomMenu : res.data;
 
             setUpdatedUserRolesData(updatedDataToUse);
 
@@ -928,32 +939,32 @@ const Users = () => {
             }
 
             const formData = {
-                ...rowData,
+                ...userDetails,
                 roles: defaultRole || null,
                 inRegions: regionDataObj || null,
-                general_menu_accessibility: JSON.parse(rowData?.general_menu_accessibility || '[]'),
-                ship_radio: rowData?.ship_radio || 'Yes',
-                primary_area: rowData?.primary_distribution_service_area || '',
-                secondary_area: rowData?.secondary_distribution_service_area || '',
-                legal_name: rowData?.distributor || '',
-                job_title: rowData?.jobTitle || '',
-                // facilityVisibility: facilities?.filter(facility => parseInt(facility.id) === parseInt(rowData?.facility_class_id)) || [],
+                general_menu_accessibility: userDetails?.general_menu_accessibility || [],
+                ship_radio: userDetails?.ship_radio || 'Yes',
+                primary_area: userDetails?.primary_distribution_service_area || '',
+                secondary_area: userDetails?.secondary_distribution_service_area || '',
+                legal_name: userDetails?.distributor || '',
+                job_title: userDetails?.jobTitle || '',
+                // facilityVisibility: facilities?.filter(facility => parseInt(facility.id) === parseInt(userDetails?.facility_class_id)) || [],
                 facilityVisibility: facilities?.filter(facility => {
-                    const selectedIds = Array.isArray(rowData?.facility_class_id)
-                        ? rowData.facility_class_id.map(id => parseInt(id))
-                        : [parseInt(rowData?.facility_class_id)];
+                    const selectedIds = Array.isArray(userDetails?.facility_class_id)
+                        ? userDetails?.facility_class_id.map(id => parseInt(id))
+                        : [parseInt(userDetails?.facility_class_id)];
 
                     return selectedIds.includes(parseInt(facility.id));
                 }) || [],
-                additionalDoctorVisibility: doctors?.filter(doctor => doctor.id === parseInt(rowData?.custom_doctor)) || [],
-                facilityName: rowData?.facility_locations.facility_name || '',
-                facilityPhone: rowData?.facility_locations.facility_phone || '',
-                facilityState: rowData?.facility_locations.facility_state || '',
-                facilityCity: rowData?.facility_locations.facility_city || '',
-                facilityStreet: rowData?.facility_locations.facility_street || '',
-                facilityZip: rowData?.facility_locations.facility_zip || '',
-                facilityCountry: rowData?.facility_locations.facility_country || '',
-                productCategories: rowData?.user_product_categories || [],
+                additionalDoctorVisibility: doctors?.filter(doctor => doctor.id === parseInt(userDetails?.custom_doctor)) || [],
+                facilityName: userDetails?.facility_locations.facility_name || '',
+                facilityPhone: userDetails?.facility_locations.facility_phone || '',
+                facilityState: userDetails?.facility_locations.facility_state || '',
+                facilityCity: userDetails?.facility_locations.facility_city || '',
+                facilityStreet: userDetails?.facility_locations.facility_street || '',
+                facilityZip: userDetails?.facility_locations.facility_zip || '',
+                facilityCountry: userDetails?.facility_locations.facility_country || '',
+                productCategories: userDetails?.user_product_categories || [],
             };
 
             resetEdit(formData)
@@ -992,7 +1003,6 @@ const Users = () => {
         }
     });
 
-
     const {
         control: controlEdit,
         handleSubmit: handleSubmitEdit,
@@ -1000,8 +1010,10 @@ const Users = () => {
         reset: resetEdit,
         getValues: getValuesEdit,
         register: registerEdit,
+        trigger,
         formState: { errors: errorsEdit }
     } = useForm({
+        mode: 'onChange',
         resolver: yupResolver(userSchema),
         defaultValues: {
             email: '',
@@ -1019,9 +1031,15 @@ const Users = () => {
             my_region: null,
             ship_radio: 'Yes',
             productCategories: [],
-            productCategoryDashboardActive: false
+            productCategoryDashboardActive: false,
+            nationalAccountRegions: [],
+            nationalAccountDashboardActive: false,
         }
     });
+
+    useEffect(() => {
+        registerEdit("nationalAccountRegions");
+    }, [registerEdit]);
 
     const {
         control: controlUserInvite,
@@ -1065,6 +1083,36 @@ const Users = () => {
         },
         resolver: yupResolver(shippingSchema)
     })
+
+
+
+    useEffect(() => {
+        if (!updatedUserRolesData?.length) return
+
+        const productActive = updatedUserRolesData.some(
+            s =>
+                s.sectionID === 10 &&
+                s.menu?.some(m => m.main_menu_id === 16 && m.isActive === 1)
+        )
+
+        const nationalActive = updatedUserRolesData.some(
+            s =>
+                s.sectionID === 11 &&
+                s.menu?.some(m => m.main_menu_id === 17 && m.isActive === 1)
+        )
+
+        setValueEdit("productCategoryDashboardActive", productActive, { shouldValidate: true })
+        setValueEdit("nationalAccountDashboardActive", nationalActive, { shouldValidate: true })
+
+        if (productActive && !(getValuesEdit("productCategories")?.length)) {
+            trigger("productCategories")
+        }
+        if (nationalActive && !(getValuesEdit("nationalAccountRegions")?.length)) {
+            trigger("nationalAccountRegions")
+        }
+
+    }, [updatedUserRolesData, setValueEdit, trigger, getValuesEdit])
+
 
 
 
@@ -1200,20 +1248,20 @@ const Users = () => {
 
         let items = null;
 
-        const isUsingDefaultAndUnchanged =
-            JSON.stringify(initialUserRolesData) === JSON.stringify(defaultMenuData) &&
-            JSON.stringify(updatedUserRolesData) === JSON.stringify(defaultMenuData);
-
         const isUserChangedRoles =
             JSON.stringify(updatedUserRolesData) !== JSON.stringify(initialUserRolesData);
+
 
         const hadCustomMenu =
             defaultMenuData.length === 0;
 
-        if (isUserChangedRoles || hadCustomMenu) {
+        // if (isUserChangedRoles || hadCustomMenu) {
+        //     items = updatedUserRolesData;
+        // }
+
+        if (isUserChangedRoles) {
             items = updatedUserRolesData;
         }
-
 
         const updatedData = {
             ...data,
@@ -1248,7 +1296,7 @@ const Users = () => {
             facility_country: data.facilityCountry || "",
             userID: userId,
             productCategories: data.productCategories || [],
-
+            nationalAccountsRegions: (data.nationalAccounts || []).map(acc => acc.id),
         };
 
         const res = await usersData.updateUser(updatedData)
@@ -1431,7 +1479,7 @@ const Users = () => {
                             }}
                             onPaginationModelChange={setApprovedUsersPaginationModel}
                             rows={searchText ? filteredData : approvedUsers}
-                            getRowId={(row) => row.userID}
+                            getRowId={(row) => row.userid_id}
                             slotProps={{
                                 baseButton: {
                                     variant: 'outlined'
@@ -1877,18 +1925,6 @@ const Users = () => {
                                 />
 
                             </Grid>
-                            {console.log(
-                                updatedUserRolesData.some(
-                                    section =>
-                                        section.sectionID === 10 &&
-                                        section.menu.some(
-                                            menuItem => menuItem.main_menu_id === 16 && menuItem.isActive === 1
-                                        )
-                                ),
-                                "formDataformData",
-                                updatedUserRolesData
-                            )}
-
 
                             {hideFacilityFields &&
                                 (
@@ -2564,7 +2600,6 @@ const Users = () => {
                                         ))
                                     } */}
 
-
                                     {updatedUserRolesData
                                         .sort((a, b) => a.sortID - b.sortID)
                                         .map((section, sectionIndex) => (
@@ -2591,11 +2626,16 @@ const Users = () => {
 
                                                                             if (section.sectionID === 10 && menu.main_menu_id === 16) {
                                                                                 const willBeActive = menu.isActive !== 1;
-
                                                                                 setValueEdit('productCategoryDashboardActive', willBeActive);
+                                                                            }
+
+
+                                                                            if (section.sectionID === 11 && menu.main_menu_id === 17) {
+                                                                                const willBeActive = menu.isActive !== 1;
+                                                                                setValueEdit('nationalAccountDashboardActive', willBeActive);
 
                                                                                 if (!willBeActive) {
-                                                                                    setValueEdit('productCategories', []);
+                                                                                    setValueEdit('nationalAccountRegions', []);
                                                                                 }
                                                                             }
                                                                         }
@@ -2617,7 +2657,7 @@ const Users = () => {
                                                                     <Controller
                                                                         name="productCategories"
                                                                         control={controlEdit}
-                                                                        rules={{ required: 'TalentLMS Password is required' }}
+                                                                        // rules={{ required: 'Select at least one product category' }}
                                                                         render={({ field }) => {
                                                                             const handleChange = (_, newValue) => {
                                                                                 field.onChange(newValue);
@@ -2644,6 +2684,43 @@ const Users = () => {
                                                                             );
                                                                         }}
                                                                     />
+                                                                </Grid>
+                                                            )}
+
+
+                                                            {section.sectionID === 11 && menu.main_menu_id === 17 && menu.isActive === 1 && (
+                                                                <Grid item xs={12} sm={12} md={12} sx={{ pl: 4, mt: 1 }}>
+                                                                    <Controller
+                                                                        name="nationalAccountRegions"
+                                                                        control={controlEdit}
+                                                                        defaultValue={[]}
+                                                                        render={({ field }) => {
+                                                                            const handleChange = (_, newValue) => {
+                                                                                field.onChange(newValue);
+                                                                            };
+
+                                                                            return (
+                                                                                <CustomAutocomplete
+                                                                                    multiple
+                                                                                    options={nationalAccounts}
+                                                                                    value={field.value ?? []}
+                                                                                    onChange={handleChange}
+                                                                                    getOptionLabel={(option) => option?.region_name || ''}
+                                                                                    isOptionEqualToValue={(option, value) => option.id === value.id}
+                                                                                    disableCloseOnSelect
+                                                                                    renderInput={(params) => (
+                                                                                        <CustomTextField
+                                                                                            {...params}
+                                                                                            label="National Account Regions"
+                                                                                            error={!!errorsEdit.nationalAccountRegions}
+                                                                                            helperText={errorsEdit.nationalAccountRegions?.message}
+                                                                                        />
+                                                                                    )}
+                                                                                />
+                                                                            );
+                                                                        }}
+                                                                    />
+
                                                                 </Grid>
                                                             )}
 

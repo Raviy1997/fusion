@@ -194,7 +194,6 @@ const Distributors = () => {
 
 
     const onSubmit = async (data) => {
-        console.log('Form Data:', data)
         const res = await distributorsLocationGroups.saveLocationGroup(data?.locationGroupName)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleCloseAddLocation()

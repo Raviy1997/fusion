@@ -64,6 +64,7 @@ import { userRoles } from 'src/hooks/settings/userRole'
 
 
 const menuPath = {
+  "1": [{ name: "1", path: "/dashboards/analytics/" }],
   "2": [{ name: "2", path: "/products/" }],
   "14": [{ name: "14", path: "/trayMinder/" }],
   "5": [
@@ -276,7 +277,6 @@ const AclGuard = props => {
     // const currentPath = router.pathname
     // const currentPath = router.pathname.replace(/\/$/, "");
     const currentPath = router.asPath.replace(/\/$/, "")
-    console.log(currentPath, "currentPath")
     const rawGeneralAccess = auth?.user?.general_menu_accessibility
     let generalAccess = []
 

@@ -62,7 +62,6 @@ const salesOrderSummary = () => {
         a.name.localeCompare(b.name)
     );
 
-    console.log(reports?.filteredItemizedSales, "reports?.filteredItemizedSales");
 
 
     const defaultStateOption = {

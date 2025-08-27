@@ -30,7 +30,6 @@ const royaltyReportSchema = yup.object().shape({
 const RoyaltyReports = () => {
 
     const report = royaltyReport()
-    console.log(report)
     const { setLoading } = useSpinner()
 
     const {
@@ -49,8 +48,6 @@ const RoyaltyReports = () => {
     const fileInputRef = useRef(null)
 
     const onSubmitUploadroyaltyReport = async (data) => {
-        console.log(data)
-        console.log('Upload File Data:', data)
 
         const response = await report.uploadRoyaltyReport(data)
         if (response.messageCode === 200) {
@@ -58,7 +55,6 @@ const RoyaltyReports = () => {
             if (fileInputRef.current) {
                 fileInputRef.current.value = null
             }
-            console.log('File uploaded successfully')
         }
     }
 

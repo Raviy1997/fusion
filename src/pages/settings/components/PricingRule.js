@@ -221,7 +221,6 @@ const PricingRule = () => {
     }
 
     const onSubmitAdd = async (data) => {
-        console.log('Add Group Data:', data)
 
         const response = await groups.createHospitalGroup(data.groupName)
         if (response.messageCode === 200) {
@@ -247,8 +246,6 @@ const PricingRule = () => {
     const fileInputRef = useRef(null)
 
     const onSubmitUploadPricingRule = async (data) => {
-        console.log(data)
-        console.log('Upload File Data:', data)
 
         const response = await groups.uploadPricingRule(data)
         if (response.messageCode === 200) {
@@ -257,7 +254,6 @@ const PricingRule = () => {
                 fileInputRef.current.value = null
             }
             setSelectedFile(null)
-            console.log('File uploaded successfully')
         }
     }
 

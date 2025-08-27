@@ -48,13 +48,13 @@ const AuthProvider = ({ children }) => {
   const handleLogin = async (params, errorCallback) => {
     try {
       const form = new URLSearchParams()
-      form.append('username', params.username)
+      form.append('email', params.email)
       form.append('password', params.password)
-      form.append('client_id', process.env.NEXT_PUBLIC_CLIENT_ID)
+      // form.append('client_id', process.env.NEXT_PUBLIC_CLIENT_ID)
 
-      form.append('client_secret', process.env.NEXT_PUBLIC_CLIENT_SECRET)
+      // form.append('client_secret', process.env.NEXT_PUBLIC_CLIENT_SECRET)
 
-      form.append('grant_type', 'password')
+      // form.append('grant_type', 'password')
 
       const response = await apiRequest({
         url: authConfig.loginEndpoint,
@@ -129,7 +129,6 @@ const AuthProvider = ({ children }) => {
   }
 
   const registerUser = async (formData, errorCallback) => {
-    console.log(formData, "fromdataa")
     try {
       const form = new URLSearchParams()
       form.append('username', formData.firstName + formData.lastName);

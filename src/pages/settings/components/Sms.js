@@ -168,7 +168,6 @@ const Sms = () => {
 
         };
 
-        console.log(updatedData, "Final data to send");
 
         const res = await smsData.sendSMS(updatedData);
         if (res.messageCode === 200) {
@@ -208,7 +207,6 @@ const Sms = () => {
                     <Grid container spacing={5}>
                         <Grid item xs={12} sm={12} md={8} >
                             <form onSubmit={handleSubmit(onSubmit, (error) => {
-                                console.log('Form errors:', error);
                             })} noValidate>
                                 <Box>
                                     <Controller

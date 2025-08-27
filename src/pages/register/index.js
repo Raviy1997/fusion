@@ -275,12 +275,10 @@ const RegisterPage = () => {
 
 
     const [role, setUserRole] = useState('')
-    console.log(role, "role")
 
 
     useEffect(() => {
         setUserRole(auth?.userRole?.userinfo || '')
-        console.log(auth?.userRole?.userinfo, "role")
     }, [auth?.userRole?.userinfo])
 
     const getStepContent = step => {
@@ -834,16 +832,12 @@ const RegisterPage = () => {
 
         const isStepValid = await trigger(fieldsToValidate);
 
-        console.log("Validation result for step:", isStepValid);
-        console.log("Validation errors:", errors);
 
         if (isStepValid) {
             setActiveStep((prev) => prev + 1);
         } else {
-            console.log('Step validation failed');
         }
     };
-    console.log(activeStep, "dsds")
 
     const handleRegisterClick = async () => {
         const { privacyPolicy, termsAndConditions } = getValues();
@@ -870,7 +864,6 @@ const RegisterPage = () => {
         if (!hasError) {
             handleSubmit(onSubmit)();
         } else {
-            console.log('Validation failed');
         }
     };
 
@@ -1008,7 +1001,6 @@ const RegisterPage = () => {
         if (first_name && last_name) {
             try {
                 const res = await auth.validateUser(username, '')
-                console.log(res, "res")
                 if (res.messageCode === 200 && res.messageType === 'success') {
                     setValue('email', '');
                 }
@@ -1053,7 +1045,6 @@ const RegisterPage = () => {
 
 
     const onSubmit = async (data) => {
-        console.log(data, "data")
         // handleNext()
         const updatedData = {
             ...data,
@@ -1064,9 +1055,7 @@ const RegisterPage = () => {
             ship_zip: shippingAddress.zip,
         }
 
-        console.log(updatedData, "updted")
         const res = await auth.registerUser(updatedData)
-        console.log(res, "res")
         if (res.messageCode === 200 && res.messageType === "success") {
             router.push('/login')
         }

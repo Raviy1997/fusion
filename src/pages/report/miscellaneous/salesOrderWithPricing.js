@@ -38,7 +38,6 @@ const salesOrderWithPricing = () => {
 
 
     const onSubmit = async (data) => {
-        console.log(data, "Data")
         const res = await reports.fetchFilteredSalesOrderWithPricing({
             so: data.salesOrderNumber
         })

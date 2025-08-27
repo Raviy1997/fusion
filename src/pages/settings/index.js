@@ -83,7 +83,7 @@ const SettingPage = () => {
   const userData = useAuth()
 
   const menuData = userData?.user?.roleMenu || [];
-  const customSettingsAccesss = JSON.parse(userData?.user?.general_menu_accessibility) || null;
+  const customSettingsAccesss = userData?.user?.general_menu_accessibility || null;
   const [settingsValue, setSettingsValue] = useState('');
 
 

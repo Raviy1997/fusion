@@ -50,12 +50,14 @@ const DashboardAnalyticsProvider = ({ children }) => {
     const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
 
     const fetchDashboardAnalytics = async () => {
+        const user = localStorage.getItem('userData') ? JSON.parse(localStorage.getItem('userData')) : null;
         setLoading(true)
+
         try {
             const response = await apiRequest({
-                url: dashboardsConfig.fetchDashboardAnalytics,
+                url: `${dashboardsConfig.fetchDashboardAnalytics}?fo_sysuser_id=${encodeURIComponent(user?.fishbowl_sys_id)}`,
                 method: 'GET',
-                token
+                token,
             })
             if (response.messageCode === 200 && response.messageType === 'success') {
                 setNationalAccData(response.data)

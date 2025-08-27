@@ -8,12 +8,13 @@ import {
   DialogTitle,
   DialogActions,
   DialogContent,
-  InputAdornment
+  InputAdornment,
+  Tooltip
 } from '@mui/material';
 import CustomTextField from 'src/@core/components/mui/text-field';
 import { DataGrid } from '@mui/x-data-grid';
 import Paper from '@mui/material/Paper';
-import { useEffect, useMemo, useState } from 'react';
+import { act, useEffect, useMemo, useState } from 'react';
 import { useSpinner } from 'src/context/SpinnerContext';
 import { Controller, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -26,6 +27,7 @@ import * as d3 from "d3";
 import { useNationalAccountDashboards } from 'src/hooks/dashboards/nationalAccountDashb';
 import { styled } from '@mui/material/styles'
 import { useDashboardAnalytics } from 'src/hooks/dashboards/DashboardAnalytics';
+import { FaAngleDown, FaAngleUp } from "react-icons/fa";
 
 const ReactApexChart = dynamic(() => import('react-apexcharts'), { ssr: false })
 
@@ -64,10 +66,18 @@ const index = () => {
   const strokeColor = '#b9c3cd'
   const primary = '#013047'
   const warning = '#FDB615'
+  const labelColor = '#e7e7e7'
 
   const dashboardData = productCategory?.nationalAccData || null
   const filteredDashboardData = productCategory?.filteredDoctorTopProducts || null
   const filteredSalesTrendGraphData = productCategory?.filteredMySalesTrendGraph || null
+  const myRole = dashboardData?.my_role || null
+  const isSalesRep = myRole === 'Sales Rep'
+
+  console.log(myRole, "myRolemyRolemyRole")
+
+  const [checked, setChecked] = useState(true)
+  const [active, setActive] = useState(false)
 
   const [barChartState, setBarChartState] = useState({
     series: [],
@@ -152,6 +162,84 @@ const index = () => {
     }
   });
 
+  const [expenseReportOptions, setExpenseReportOptions] = useState({})
+  const [series, setSeries] = useState([])
+
+  const expenseCategories = dashboardData?.expense_categories || []
+  const categoryIcons = dashboardData?.category_icons || []
+  const expenses = dashboardData?.expenses || []
+
+
+  useEffect(() => {
+    let markerNumber = 0
+    const fillStrokeColors = expenseCategories.map(() => '#fff')
+
+    setSeries(expenses)
+
+    setExpenseReportOptions({
+      chart: {
+        height: 390,
+        toolbar: { show: false },
+        type: 'pie'
+      },
+      dataLabels: {
+        enabled: true,
+        formatter: function (val) {
+          return Math.round(val) + '%'
+        }
+      },
+      labels: expenseCategories,
+      responsive: [
+        {
+          breakpoint: 767,
+          options: {
+            chart: { height: 500 },
+            legend: { position: 'bottom' }
+          }
+        },
+        {
+          breakpoint: 1080,
+          options: {
+            chart: { height: 500 },
+            legend: { position: 'bottom' }
+          }
+        }
+      ],
+      tooltip: {
+        enabled: true,
+        fillSeriesColor: false,
+        theme: 'light',
+        y: {
+          formatter: () => ''
+        },
+        marker: { show: false }
+      },
+      legend: {
+        markers: {
+          strokeWidth: 1,
+          fillColors: fillStrokeColors,
+          customHTML: function () {
+            const expenseType = expenseCategories[markerNumber].split(':')[0]
+            const categoryIcon = categoryIcons[expenseType]
+            markerNumber++
+
+            if (markerNumber === expenseCategories.length) {
+              markerNumber = 0
+            }
+
+            if (categoryIcon) {
+              return `<span class="custom-marker"><i class="${categoryIcon}"></i></span>`
+            } else {
+              return `<span class="custom-marker"><i class="fas fa-info-circle"></i></span>`
+            }
+          },
+          offsetX: -10
+        }
+      }
+    })
+  }, [dashboardData])
+
+
 
   const [shippingEvaluationOptions, setShippingEvaluationOptions] = useState({
     series: [],
@@ -204,19 +292,19 @@ const index = () => {
   })
 
   useEffect(() => {
-    if (dashboardData?.numberOfShipments && dashboardData?.carrierServices) {
+    if (dashboardData?.number_of_shipments && dashboardData?.carrier_services) {
       setShippingEvaluationOptions({
         series: [
           {
             name: "Number of Shipments",
-            data: dashboardData.numberOfShipments,
+            data: dashboardData.number_of_shipments,
           },
         ],
         options: {
-          ...shippingEvaluationOptionsOptions.options,
+          ...shippingEvaluationOptions.options,
           xaxis: {
-            ...shippingEvaluationOptionsOptions.options.xaxis,
-            categories: dashboardData.carrierServices,
+            ...shippingEvaluationOptions.options.xaxis,
+            categories: dashboardData.carrier_services,
           },
         },
       })
@@ -342,9 +430,6 @@ const index = () => {
 
   }, [productCategory, dashboardData]);
 
-  console.log(productCategory?.filteredDoctorTopProducts?.product_categories, "dashboardData?.filteredDoctorTopProducts?.product_categories")
-
-  console.log(dashboardData?.product_categories, "dashboardData?.product_categories")
 
   const [topDoctorsOptions, settopDoctorsOptions] = useState({})
   const [topDoctorsSeries, setTopDoctorsSeries] = useState([])
@@ -426,7 +511,7 @@ const index = () => {
         }
       })
     } catch (error) {
-      console.error('Error loading doctor data:', error)
+      // console.error('Error loading doctor data:', error)
     }
   }, [doctorSource])
 
@@ -444,7 +529,7 @@ const index = () => {
         {
           name: `${filteredSalesTrendGraphData?.previous_year || dashboardData?.previous_year}`,
           type: 'area',
-          data: filteredSalesTrendGraphData?.sales_trends.monthly_last_year_sales || dashboardData?.sales_trends.monthly_last_year_sales || []
+          data: filteredSalesTrendGraphData?.sales_trends?.monthly_last_year_sales || dashboardData?.sales_trends?.monthly_last_year_sales || []
         },
         {
           name: `${filteredSalesTrendGraphData?.current_year || dashboardData?.current_year}`,
@@ -473,6 +558,87 @@ const index = () => {
     if (n >= 1e12) return +(n / 1e12).toFixed(2) + "t";
   };
 
+  const [percentageChartOptions, setPercentageChartOptions] = useState({
+    chart: {
+      height: 390,
+      toolbar: { show: false },
+      type: "area",
+      zoom: { enabled: false }
+    },
+    responsive: [
+      {
+        breakpoint: 767,
+        options: {
+          chart: {
+            width: 200,
+            height: 200
+          },
+          legend: {
+            position: "bottom"
+          }
+        }
+      }
+    ],
+    stroke: { width: [5], curve: "smooth" },
+    grid: { borderColor: labelColor },
+    legend: { show: true, offsetY: 20 },
+    colors: [warning],
+    markers: { size: 5, hover: { size: 5 } },
+    dataLabels: {
+      enabled: true,
+      formatter: (val) => {
+        if (val > 0) return `${val}% ^`
+        if (val < 0) return `${val}% v`
+        return "0% ^"
+      }
+    },
+    xaxis: {
+      categories: [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+      ],
+      labels: { style: { colors: primary } },
+      axisTicks: { show: true },
+      axisBorder: { show: false },
+      tickPlacement: "on"
+    },
+    yaxis: {
+      tickAmount: 10,
+      labels: {
+        style: { colors: strokeColor },
+        formatter: (value) => `${value}%`
+      }
+    },
+    tooltip: {
+      shared: false,
+      x: { show: true },
+      y: {
+        formatter: (value) => {
+          if (value > 0) return `${value}% ^`
+          if (value < 0) return `${value}% v`
+          return "0% ^"
+        }
+      }
+    }
+  })
+
+  const [percentageSeries, setPercentageSeries] = useState([])
+
+  useEffect(() => {
+    if (dashboardData) {
+      setPercentageSeries([
+        {
+          name: `${dashboardData?.current_year} YTD`,
+          type: "area",
+          data: Array.isArray(dashboardData?.monthly_sales_diff_in_percent)
+            ? dashboardData.monthly_sales_diff_in_percent
+            : []
+        }
+      ])
+    }
+  }, [dashboardData])
+
+  console.log(dashboardData, "dashboardData")
 
   const rawCategories = dashboardData?.product_categories || []
   const productCategories = rawCategories.length > 0 ? ['All', ...rawCategories] : []
@@ -504,18 +670,21 @@ const index = () => {
 
   const baseMomDistTrendUpData = (filteredDashboardData?.dist_sales_trends_mom?.dist_sales_trend_up ?? dashboardData?.dist_sales_trends_mom?.dist_sales_trend_up) || [];
 
+  const baseExpenseReportData = dashboardData?.expense_reports || []
 
-
+  // const dist
   const viewSalesOptions = [
     { value: 'All-Time', label: 'All-Time' },
     { value: 'Year-to-date', label: 'Year-to-date' },
   ]
 
+  const [roleReady, setRoleReady] = useState(false);
   const [searchTextDoctorAlerts, setSearchTextDoctorAlerts] = useState('')
   const [searchTextYoyDown, setSearchTextYoyDown] = useState('')
   const [searchTextYoyUp, setSearchTextYoyUp] = useState('')
   const [searchTextMomDown, setSearchTextMomDown] = useState('')
   const [searchTextMomUp, setSearchTextMomUp] = useState('')
+  const [searchTextExpenseReport, setsearchTextExpenseReport] = useState('')
   const [filteredData, setFilteredData] = useState([])
 
   const [openSetGoalModal, setOpenSetGoalModal] = useState(false)
@@ -525,6 +694,7 @@ const index = () => {
   const [yoyTrendUpPaginationModel, setYoyTrendUpPaginationModel] = useState({ page: 0, pageSize: 5 })
   const [momTrendDownPaginationModel, setMomTrendDownPaginationModel] = useState({ page: 0, pageSize: 5 })
   const [momTrendUpPaginationModel, setMomTrendUpPaginationModel] = useState({ page: 0, pageSize: 5 })
+  const [expenseReportPaginationModel, setExpenseReportPaginationModel] = useState({ page: 0, pageSize: 5 })
 
   const [doctorAlertsData, setDoctorAlertsData] = useState([]);
   const [yoyDownData, setYoyDownData] = useState([]);
@@ -537,12 +707,23 @@ const index = () => {
   const [momDownDistData, setMomDownDistData] = useState([]);
   const [momUpDistData, setMomUpDistData] = useState([]);
 
+  const [expenseReportsData, setExpenseReportsData] = useState([]);
+
+
+  useEffect(() => {
+    if (myRole && myRole !== 'Admin') {
+      setRoleReady(true);
+    }
+  }, [myRole]);
+
   useEffect(() => {
     setDoctorAlertsData(baseDoctorAlertsData)
     setYoyDownData(baseYoySalesTrendDownData);
     setYoyUpData(baseYoySalesTrendUpData);
     setMomDownData(baseMomSalesTrendDownData);
     setMomUpData(baseMomSalesTrendUpData);
+
+    setExpenseReportsData(baseExpenseReportData)
   }, [dashboardData, filteredDashboardData]);
 
 
@@ -561,9 +742,32 @@ const index = () => {
   };
 
 
-  const allPhysicians = dashboardData?.physicians || [];
-  const updatedMyTopDoctorsOptions = [defaultMyTopDoctorsOption, ...allPhysicians]
+  const defaultRegionalsOption = {
+    userid: "0",
+    name: "All Regionals",
+    isDefault: true,
+  };
 
+
+  const allPhysicians = dashboardData?.physicians || [];
+  const allRegionalUsers = dashboardData?.regional_users || [];
+  const updatedMyTopDoctorsOptions = [defaultMyTopDoctorsOption, ...allPhysicians]
+  const updatedRegionlUsersOptions = [defaultRegionalsOption, ...allRegionalUsers]
+
+
+  const defaultOption = {
+    lg_id: "0",
+    lg_name: "All distributors, select one from the list",
+    isDefault: true,
+  };
+
+  const defaultSalesPersonOption = {
+    id: "0",
+    name: "All Salespersons, or select one from the list...",
+    isDefault: true,
+  };
+
+  // const updatedLocationGroupsData = [defaultOption, ...locationGroupsData];
 
   const {
     control,
@@ -575,7 +779,10 @@ const index = () => {
     formState: { errors }
   } = useForm({
     defaultValues: {
-      myDoctors: defaultMyTopDoctorsOption
+      myDoctors: defaultMyTopDoctorsOption,
+      expenseReportRegionals: defaultRegionalsOption,
+      // distributors: isSalesRep && selectedLocation ? selectedLocation : defaultOption,
+      salesPerson: []
     }
   });
 
@@ -606,6 +813,10 @@ const index = () => {
 
   const handleSearchMomUp = (value) => {
     setSearchTextMomUp(value);
+  };
+
+  const handleSearchExpenseReport = (value) => {
+    setsearchTextExpenseReport(value);
   };
 
 
@@ -674,13 +885,11 @@ const index = () => {
     if (!searchTextYoyDown) return yoyDownDistData
 
     const lowerSearch = searchTextYoyDown.toLowerCase()
-    return yoyDownDistData?.filter(row => {
-      return (
-        row?.npi?.toString().toLowerCase().includes(lowerSearch) ||
-        row?.doctor_name?.toLowerCase().includes(lowerSearch) ||
-        row?.specialty?.toLowerCase().includes(lowerSearch)
+    return yoyDownDistData?.filter(row =>
+      Object.values(row).some(value =>
+        String(value).toLowerCase().includes(lowerSearch)
       )
-    })
+    );
   }, [searchTextYoyDown, yoyDownDistData])
 
   const filteredYoyDistUpRows = useMemo(() => {
@@ -717,6 +926,20 @@ const index = () => {
       )
     );
   }, [searchTextMomUp, momUpDistData]);
+
+
+  const filteredExpenseReportsRows = useMemo(() => {
+    if (!searchTextExpenseReport) return expenseReportsData;
+
+    const lowerSearch = searchTextExpenseReport.toLowerCase();
+    return expenseReportsData?.filter(row =>
+      Object.values(row).some(value =>
+        String(value).toLowerCase().includes(lowerSearch)
+      )
+    );
+  }, [searchTextExpenseReport, expenseReportsData]);
+
+
 
 
   const doctorAlertsColumns = [
@@ -803,8 +1026,6 @@ const index = () => {
 
   ]
 
-
-
   const yoySalesTrendDownColumns = [
     {
       flex: 0.175,
@@ -828,8 +1049,8 @@ const index = () => {
       flex: 0.175,
       field: 'lyDateRange',
       headerName:
+        dashboardData?.doc_last_selected_days_daterange_yoy?.ly_date_range ||
         productCategory?.filteredDoctorTrend?.last_date_range ||
-        dashboardData?.ly_date_range ||
         '',
       renderCell: params => {
         const { row } = params
@@ -850,7 +1071,7 @@ const index = () => {
       field: 'cyDateRange',
       headerName:
         productCategory?.filteredDoctorTrend?.current_date_range ||
-        dashboardData?.cy_date_range ||
+        dashboardData?.doc_last_selected_days_daterange_yoy?.cy_date_range ||
         '',
       renderCell: params => {
         const { row } = params
@@ -918,7 +1139,7 @@ const index = () => {
       field: 'lyDateRange',
       headerName:
         productCategory?.filteredDoctorTrend?.last_date_range ||
-        dashboardData?.ly_date_range ||
+        dashboardData?.doc_last_selected_days_daterange_yoy?.ly_date_range ||
         '',
       renderCell: params => {
         const { row } = params
@@ -939,7 +1160,7 @@ const index = () => {
       field: 'cyDateRange',
       headerName:
         productCategory?.filteredDoctorTrend?.current_date_range ||
-        dashboardData?.cy_date_range || '',
+        dashboardData?.doc_last_selected_days_daterange_yoy?.cy_date_range || '',
       renderCell: params => {
         const { row } = params
         return (
@@ -1002,7 +1223,7 @@ const index = () => {
       field: 'lmDateRange',
       headerName:
         productCategory?.filteredDoctorTrend?.current_date_range ||
-        dashboardData?.lm_date_range ||
+        dashboardData?.doc_last_selected_days_daterange_mom?.lm_date_range ||
         '',
       renderCell: params => {
         const { row } = params
@@ -1023,7 +1244,7 @@ const index = () => {
       field: 'cmDateRange',
       headerName:
         productCategory?.filteredDoctorTrend?.current_date_range ||
-        dashboardData?.cm_date_range ||
+        dashboardData?.doc_last_selected_days_daterange_mom?.cm_date_range ||
         '',
       renderCell: params => {
         const { row } = params
@@ -1087,7 +1308,7 @@ const index = () => {
       field: 'lmDateRange',
       headerName:
         productCategory?.filteredDoctorTrend?.current_date_range ||
-        dashboardData?.lm_date_range ||
+        dashboardData?.doc_last_selected_days_daterange_mom?.lm_date_range ||
         '',
       renderCell: params => {
         const { row } = params
@@ -1108,7 +1329,7 @@ const index = () => {
       field: 'cmDateRange',
       headerName:
         productCategory?.filteredDoctorTrend?.current_date_range ||
-        dashboardData?.cm_date_range ||
+        dashboardData?.doc_last_selected_days_daterange_mom?.cm_date_range ||
         '',
       renderCell: params => {
         const { row } = params
@@ -1149,11 +1370,13 @@ const index = () => {
   ]
 
 
+
+
   const yoyDistTrendDownColumns = [
     {
       flex: 0.175,
-      field: 'doctor',
-      headerName: 'Doctor',
+      field: 'distributor',
+      headerName: 'Distributor',
       renderCell: params => {
         const { row } = params
         return (
@@ -1161,7 +1384,7 @@ const index = () => {
             {/* {renderClient(params)} */}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
               <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                {row.doctor_name}
+                {row.distributor}
               </Typography>
             </Box>
           </Box>
@@ -1173,7 +1396,7 @@ const index = () => {
       field: 'lyDateRange',
       headerName:
         productCategory?.filteredDoctorTrend?.last_date_range ||
-        dashboardData?.ly_date_range ||
+        dashboardData?.dist_sales_trends_yoy?.ly_date_range ||
         '',
       renderCell: params => {
         const { row } = params
@@ -1194,7 +1417,7 @@ const index = () => {
       field: 'cyDateRange',
       headerName:
         productCategory?.filteredDoctorTrend?.current_date_range ||
-        dashboardData?.cy_date_range ||
+        dashboardData?.dist_sales_trends_yoy?.cy_date_range ||
         '',
       renderCell: params => {
         const { row } = params
@@ -1241,8 +1464,8 @@ const index = () => {
   const yoyDistTrendUpColumns = [
     {
       flex: 0.175,
-      field: 'doctor',
-      headerName: 'Doctor',
+      field: 'distributor',
+      headerName: 'Distributor',
       renderCell: params => {
         const { row } = params
         return (
@@ -1250,7 +1473,7 @@ const index = () => {
             {/* {renderClient(params)} */}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
               <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                {row.doctor_name}
+                {row.distributor}
               </Typography>
             </Box>
           </Box>
@@ -1262,7 +1485,7 @@ const index = () => {
       field: 'lyDateRange',
       headerName:
         productCategory?.filteredDoctorTrend?.last_date_range ||
-        dashboardData?.ly_date_range ||
+        dashboardData?.dist_sales_trends_yoy?.ly_date_range ||
         '',
       renderCell: params => {
         const { row } = params
@@ -1283,7 +1506,7 @@ const index = () => {
       field: 'cyDateRange',
       headerName:
         productCategory?.filteredDoctorTrend?.current_date_range ||
-        dashboardData?.cy_date_range || '',
+        dashboardData?.dist_sales_trends_yoy?.cy_date_range || '',
       renderCell: params => {
         const { row } = params
         return (
@@ -1325,8 +1548,8 @@ const index = () => {
   const momDistTrendDownColumns = [
     {
       flex: 0.175,
-      field: 'doctor',
-      headerName: 'Doctor',
+      field: 'distributor',
+      headerName: 'Distributor',
       renderCell: params => {
         const { row } = params
         return (
@@ -1334,7 +1557,7 @@ const index = () => {
             {/* {renderClient(params)} */}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
               <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                {row.doctor_name}
+                {row.distributor}
               </Typography>
             </Box>
           </Box>
@@ -1346,7 +1569,7 @@ const index = () => {
       field: 'lmDateRange',
       headerName:
         productCategory?.filteredDoctorTrend?.current_date_range ||
-        dashboardData?.lm_date_range ||
+        dashboardData?.dist_sales_trends_mom?.lm_date_range ||
         '',
       renderCell: params => {
         const { row } = params
@@ -1355,7 +1578,7 @@ const index = () => {
             {/* {renderClient(params)} */}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
               <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                ${row.lm_month_sales}
+                ${row.last_month_sales}
               </Typography>
             </Box>
           </Box>
@@ -1367,7 +1590,7 @@ const index = () => {
       field: 'cmDateRange',
       headerName:
         productCategory?.filteredDoctorTrend?.current_date_range ||
-        dashboardData?.cm_date_range ||
+        dashboardData?.dist_sales_trends_mom?.cm_date_range ||
         '',
       renderCell: params => {
         const { row } = params
@@ -1376,7 +1599,7 @@ const index = () => {
             {/* {renderClient(params)} */}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
               <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                ${row.cm_month_sales}
+                ${row.current_month_sales}
               </Typography>
             </Box>
           </Box>
@@ -1410,8 +1633,8 @@ const index = () => {
   const momDistTrendUpColumns = [
     {
       flex: 0.175,
-      field: 'doctor',
-      headerName: 'Doctor',
+      field: 'distributor',
+      headerName: 'Distributor',
       renderCell: params => {
         const { row } = params
         return (
@@ -1419,7 +1642,7 @@ const index = () => {
             {/* {renderClient(params)} */}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
               <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                {row.doctor_name}
+                {row.distributor}
               </Typography>
             </Box>
           </Box>
@@ -1431,7 +1654,7 @@ const index = () => {
       field: 'lmDateRange',
       headerName:
         productCategory?.filteredDoctorTrend?.current_date_range ||
-        dashboardData?.lm_date_range ||
+        dashboardData?.dist_sales_trends_mom?.lm_date_range ||
         '',
       renderCell: params => {
         const { row } = params
@@ -1452,7 +1675,7 @@ const index = () => {
       field: 'cmDateRange',
       headerName:
         productCategory?.filteredDoctorTrend?.current_date_range ||
-        dashboardData?.cm_date_range ||
+        dashboardData?.dist_sales_trends_mom?.cm_date_range ||
         '',
       renderCell: params => {
         const { row } = params
@@ -1493,361 +1716,73 @@ const index = () => {
   ]
 
 
+  const expenseReportColumns = [
+    {
+      flex: 0.1,
+      field: 'date',
+      headerName: 'Date',
+      renderCell: params => {
+        const { row } = params
+        return (
+          <Box sx={{ display: 'flex', alignItems: 'center' }}>
+            {/* {renderClient(params)} */}
+            <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+              <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                {row.date}
+              </Typography>
+            </Box>
+          </Box>
+        )
+      }
+    },
 
+    {
+      flex: 0.1,
+      headerName: 'Expense Name',
+      field: 'expenseName',
+      renderCell: params => (
+        <Typography variant='body2' sx={{ color: 'text.primary' }} >
+          {params.row.expense_name}
+        </Typography>
+      )
+    },
 
-  // const yoySalesTrendDownColumns = [
-  //     {
-  //         flex: 0.175,
-  //         field: 'doctor',
-  //         headerName: 'Doctor',
-  //         renderCell: params => {
-  //             const { row } = params
-  //             return (
-  //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-  //                     {/* {renderClient(params)} */}
-  //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-  //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-  //                             {row.doctor_name}
-  //                         </Typography>
-  //                     </Box>
-  //                 </Box>
-  //             )
-  //         }
-  //     },
-  //     {
-  //         flex: 0.175,
-  //         field: 'lyDateRange',
-  //         headerName:
-  //             productCategory?.filteredDoctorTrend?.last_date_range ||
-  //             dashboardData?.ly_date_range ||
-  //             '',
-  //         renderCell: params => {
-  //             const { row } = params
-  //             return (
-  //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-  //                     {/* {renderClient(params)} */}
-  //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-  //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-  //                             ${row.last_year_sales}
-  //                         </Typography>
-  //                     </Box>
-  //                 </Box>
-  //             )
-  //         }
-  //     },
-  //     {
-  //         flex: 0.175,
-  //         field: 'cyDateRange',
-  //         headerName:
-  //             productCategory?.filteredDoctorTrend?.current_date_range ||
-  //             dashboardData?.cy_date_range ||
-  //             '',
-  //         renderCell: params => {
-  //             const { row } = params
-  //             return (
-  //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-  //                     {/* {renderClient(params)} */}
-  //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-  //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-  //                             ${row.current_year_sales}
-  //                         </Typography>
-  //                     </Box>
-  //                 </Box>
-  //             )
-  //         }
-  //     },
-  //     {
-  //         flex: 0.1,
-  //         headerName: 'Change',
-  //         field: 'change',
-  //         renderCell: params => (
-  //             <>
-  //                 <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-  //                     {params.row.change > 0 && '-'}${params.row.change} <Icon icon="mdi:arrow-down"></Icon>
-  //                 </Typography>
-  //             </>
-  //         )
-  //     },
-
-  //     {
-  //         flex: 0.1,
-  //         headerName: '',
-  //         field: 'percentage',
-  //         renderCell: params => (
-  //             <>
-  //                 <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer', alignItems: 'center' }} >
-  //                     {params.row.percent}% <Icon icon="mdi:arrow-down"></Icon>
-  //                 </Typography>
-  //             </>
-  //         )
-  //     },
-
-  // ]
-
-  // const yoySalesTrendUpColumns = [
-  //     {
-  //         flex: 0.175,
-  //         field: 'doctor',
-  //         headerName: 'Doctor',
-  //         renderCell: params => {
-  //             const { row } = params
-  //             return (
-  //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-  //                     {/* {renderClient(params)} */}
-  //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-  //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-  //                             {row.doctor_name}
-  //                         </Typography>
-  //                     </Box>
-  //                 </Box>
-  //             )
-  //         }
-  //     },
-  //     {
-  //         flex: 0.175,
-  //         field: 'lyDateRange',
-  //         headerName:
-  //             productCategory?.filteredDoctorTrend?.last_date_range ||
-  //             dashboardData?.ly_date_range ||
-  //             '',
-  //         renderCell: params => {
-  //             const { row } = params
-  //             return (
-  //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-  //                     {/* {renderClient(params)} */}
-  //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-  //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-  //                             ${row.last_year_sales}
-  //                         </Typography>
-  //                     </Box>
-  //                 </Box>
-  //             )
-  //         }
-  //     },
-  //     {
-  //         flex: 0.175,
-  //         field: 'cyDateRange',
-  //         headerName:
-  //             productCategory?.filteredDoctorTrend?.current_date_range ||
-  //             dashboardData?.cy_date_range || '',
-  //         renderCell: params => {
-  //             const { row } = params
-  //             return (
-  //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-  //                     {/* {renderClient(params)} */}
-  //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-  //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-  //                             ${row.current_year_sales}
-  //                         </Typography>
-  //                     </Box>
-  //                 </Box>
-  //             )
-  //         }
-  //     },
-  //     {
-  //         flex: 0.1,
-  //         headerName: 'Change',
-  //         field: 'change',
-  //         renderCell: params => (
-  //             <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-  //                 ${params.row.change} <Icon icon="mdi:arrow-up" ></Icon>
-  //             </Typography>
-  //         )
-  //     },
-
-  //     {
-  //         flex: 0.1,
-  //         headerName: '',
-  //         field: 'percentage',
-  //         renderCell: params => (
-  //             <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-  //                 {params.row.percent}% <Icon icon="mdi:arrow-up" ></Icon>
-  //             </Typography>
-  //         )
-  //     },
-
-  // ]
-
-  // const momSalesTrendDownColumns = [
-  //     {
-  //         flex: 0.175,
-  //         field: 'doctor',
-  //         headerName: 'Doctor',
-  //         renderCell: params => {
-  //             const { row } = params
-  //             return (
-  //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-  //                     {/* {renderClient(params)} */}
-  //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-  //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-  //                             {row.doctor_name}
-  //                         </Typography>
-  //                     </Box>
-  //                 </Box>
-  //             )
-  //         }
-  //     },
-  //     {
-  //         flex: 0.175,
-  //         field: 'lmDateRange',
-  //         headerName:
-  //             productCategory?.filteredDoctorTrend?.current_date_range ||
-  //             dashboardData?.lm_date_range ||
-  //             '',
-  //         renderCell: params => {
-  //             const { row } = params
-  //             return (
-  //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-  //                     {/* {renderClient(params)} */}
-  //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-  //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-  //                             ${row.lm_month_sales}
-  //                         </Typography>
-  //                     </Box>
-  //                 </Box>
-  //             )
-  //         }
-  //     },
-  //     {
-  //         flex: 0.175,
-  //         field: 'cmDateRange',
-  //         headerName:
-  //             productCategory?.filteredDoctorTrend?.current_date_range ||
-  //             dashboardData?.cm_date_range ||
-  //             '',
-  //         renderCell: params => {
-  //             const { row } = params
-  //             return (
-  //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-  //                     {/* {renderClient(params)} */}
-  //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-  //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-  //                             ${row.cm_month_sales}
-  //                         </Typography>
-  //                     </Box>
-  //                 </Box>
-  //             )
-  //         }
-  //     },
-  //     {
-  //         flex: 0.1,
-  //         headerName: 'Change',
-  //         field: 'change',
-  //         renderCell: params => (
-  //             <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-  //                 {params.row.change > 0 && '-'}${params.row.change}  <Icon icon="mdi:arrow-down"></Icon>
-  //             </Typography>
-  //         )
-  //     },
-
-  //     {
-  //         flex: 0.1,
-  //         headerName: '',
-  //         field: 'percentage',
-  //         renderCell: params => (
-  //             <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-  //                 {params.row.percent}%  <Icon icon="mdi:arrow-down"></Icon>
-  //             </Typography>
-  //         )
-  //     },
-
-  // ]
-
-  // const momSalesTrendUpColumns = [
-  //     {
-  //         flex: 0.175,
-  //         field: 'doctor',
-  //         headerName: 'Doctor',
-  //         renderCell: params => {
-  //             const { row } = params
-  //             return (
-  //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-  //                     {/* {renderClient(params)} */}
-  //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-  //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-  //                             {row.doctor_name}
-  //                         </Typography>
-  //                     </Box>
-  //                 </Box>
-  //             )
-  //         }
-  //     },
-  //     {
-  //         flex: 0.175,
-  //         field: 'lmDateRange',
-  //         headerName:
-  //             productCategory?.filteredDoctorTrend?.current_date_range ||
-  //             dashboardData?.lm_date_range ||
-  //             '',
-  //         renderCell: params => {
-  //             const { row } = params
-  //             return (
-  //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-  //                     {/* {renderClient(params)} */}
-  //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-  //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-  //                             ${row.lm_month_sales}
-  //                         </Typography>
-  //                     </Box>
-  //                 </Box>
-  //             )
-  //         }
-  //     },
-  //     {
-  //         flex: 0.175,
-  //         field: 'cmDateRange',
-  //         headerName:
-  //             productCategory?.filteredDoctorTrend?.current_date_range ||
-  //             dashboardData?.cm_date_range ||
-  //             '',
-  //         renderCell: params => {
-  //             const { row } = params
-  //             return (
-  //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-  //                     {/* {renderClient(params)} */}
-  //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-  //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-  //                             ${row.cm_month_sales}
-  //                         </Typography>
-  //                     </Box>
-  //                 </Box>
-  //             )
-  //         }
-  //     },
-  //     {
-  //         flex: 0.1,
-  //         headerName: 'Change',
-  //         field: 'change',
-  //         renderCell: params => (
-  //             <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-  //                 ${params.row.change} <Icon icon="mdi:arrow-up" ></Icon>
-  //             </Typography>
-  //         )
-  //     },
-
-  //     {
-  //         flex: 0.1,
-  //         headerName: '',
-  //         field: 'percentage',
-  //         renderCell: params => (
-  //             <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-  //                 {params.row.percent}% <Icon icon="mdi:arrow-up" ></Icon>
-  //             </Typography>
-  //         )
-  //     },
-
-  // ]
-
-
-  // const handleApplyProductCategory = () => {
-  //     let selectedCategories = getValues('productCategories');
-
-  //     if (selectedCategories === 'All') {
-  //         selectedCategories = allProductCategories;
-  //     }
-
-  //     productCategory.fetchFilteredProductCategoryDashboard(selectedCategories);
-  // };
+    {
+      flex: 0.1,
+      headerName: 'Location',
+      field: 'location',
+      renderCell: params => (
+        <Typography variant='body2' sx={{ color: 'text.primary' }} >
+          {params.row.location}
+        </Typography>
+      )
+    },
+    {
+      flex: 0.1,
+      headerName: 'Amount',
+      field: 'amount',
+      renderCell: params => (
+        <Typography variant='body2' sx={{ color: 'error.main' }} >
+          {params.row.amount}
+        </Typography>
+      )
+    },
+    {
+      flex: 0.1,
+      headerName: 'Reason',
+      field: 'reason',
+      renderCell: params => (
+        //     <Typography variant='body2' sx={{ color: 'error.main' }} >
+        //       {params.row.amount}
+        //     </Typography>
+        <Tooltip title={params.row.reason} placement="top">
+          <span>
+            <Icon icon={params.row.categoty_icon} />
+          </span>
+        </Tooltip>
+      )
+    },
+  ]
 
 
   const handleApplyViewSalesBy = () => {
@@ -1862,126 +1797,6 @@ const index = () => {
 
     productCategory.fetchFilteredMyDoctor(finalDoctor)
   }
-
-
-
-
-  // const options = useMemo(() => {
-  //     const getValidData = () => {
-  //         const sources = [
-  //             {
-  //                 sales: filteredViewSalesByData?.top_sales,
-  //                 names: filteredViewSalesByData?.top_names
-  //             },
-  //             {
-  //                 sales: filteredDashboardData?.my_top_doctors?.top_doctors_sales,
-  //                 names: filteredDashboardData?.my_top_doctors?.top_doctor_names
-  //             },
-  //             {
-  //                 sales: topDoctorsSales?.top_doctors_sales,
-  //                 names: topDoctorsSales?.top_doctor_names
-  //             }
-  //         ]
-
-  //         for (const source of sources) {
-  //             if (
-  //                 Array.isArray(source.sales) && source.sales.length > 0 &&
-  //                 Array.isArray(source.names) && source.names.length > 0
-  //             ) {
-  //                 return {
-  //                     salesData: source.sales,
-  //                     doctorNames: source.names
-  //                 }
-  //             }
-  //         }
-
-  //         return { salesData: [], doctorNames: [] }
-  //     }
-
-  //     const { salesData, doctorNames } = getValidData()
-
-  //     return {
-  //         series: [
-  //             {
-  //                 name: 'Year-to-date',
-  //                 data: salesData
-  //             }
-  //         ],
-  //         chart: {
-  //             height: 400,
-  //             toolbar: { show: false },
-  //             type: 'bar'
-  //         },
-  //         colors: [warning],
-  //         plotOptions: {
-  //             bar: {
-  //                 horizontal: true,
-  //                 dataLabels: {
-  //                     position: 'top'
-  //                 }
-  //             }
-  //         },
-  //         dataLabels: {
-  //             enabled: true,
-  //             formatter: val => d3.format('$,')(val),
-  //             offsetX: 40,
-  //             style: {
-  //                 fontSize: '12px',
-  //                 colors: [primary]
-  //             }
-  //         },
-  //         xaxis: {
-  //             categories: doctorNames,
-  //             labels: {
-  //                 style: {
-  //                     color: strokeColor
-  //                 },
-  //                 formatter: val => d3.format('$,')(val)
-  //             },
-  //             title: {
-  //                 text: 'Sales ($)',
-  //                 offsetX: 0,
-  //                 offsetY: 0,
-  //                 style: {
-  //                     color: primary,
-  //                     fontSize: '15px',
-  //                     fontFamily: 'Helvetica, Arial, sans-serif',
-  //                     fontWeight: 600
-  //                 }
-  //             }
-  //         },
-  //         grid: {
-  //             xaxis: {
-  //                 lines: {
-  //                     show: true
-  //                 }
-  //             }
-  //         },
-  //         yaxis: {
-  //             axisTicks: {
-  //                 show: true
-  //             },
-  //             title: {
-  //                 text: 'Doctors',
-  //                 offsetX: 0,
-  //                 offsetY: 0,
-  //                 style: {
-  //                     color: primary,
-  //                     fontSize: '15px',
-  //                     fontFamily: 'Helvetica, Arial, sans-serif',
-  //                     fontWeight: 600
-  //                 }
-  //             }
-  //         },
-  //         tooltip: {
-  //             shared: false,
-  //             x: { show: true },
-  //             y: {
-  //                 formatter: val => d3.format('$,')(val)
-  //             }
-  //         }
-  //     }
-  // }, [topDoctorsSales, filteredViewSalesByData, filteredDashboardData])
 
 
   if (!topDoctorsSales && !filteredViewSalesByData && !filteredDashboardData) return null
@@ -2069,9 +1884,51 @@ const index = () => {
       finalDoctor = selectedDoctor?.npi
     }
 
-    console.log(selectedDays, selectedDoctor, finalDoctor, "dsdsdshfjkdfkdkf")
     productCategory.fetchFilteredDoctorTopProducts(finalDoctor, selectedDays)
   }
+
+  const handleChange = (event) => {
+    const newValue = event.target.checked
+    setChecked(newValue)
+    setActive(!active)
+  }
+
+
+
+
+
+  const handleApplyFunction = () => {
+    setIsFilteringApplied(true)
+
+    const selectedDistributor = watch('distributors');
+    const selectedSalesPerson = watch('salesPerson');
+
+    const isDistributorArray = Array.isArray(selectedDistributor);
+    const isSalesPersonArray = Array.isArray(selectedSalesPerson);
+
+    const isDefaultDistributorSelected = isDistributorArray
+      ? selectedDistributor.some(d => d.lg_id === '0')
+      : selectedDistributor?.lg_id === '0';
+
+    const isDefaultSalespersonSelected = isSalesPersonArray
+      ? selectedSalesPerson.some(s => s.id === '0')
+      : selectedSalesPerson?.id === '0';
+
+    const distributorIds = isDefaultDistributorSelected
+      ? locationGroupsData.map(d => d.lg_id).join(';')
+      : isDistributorArray
+        ? selectedDistributor.map(d => d.lg_id).join(';')
+        : selectedDistributor?.lg_id || '';
+
+    const salesPersonIds = isDefaultSalespersonSelected
+      ? salesPersonData.map(s => s.id).join(';')
+      : isSalesPersonArray
+        ? selectedSalesPerson.map(s => s.id).join(';')
+        : selectedSalesPerson?.id || '';
+
+
+    billFacility.fetchFilteredSalesWithoutPo(salesPersonIds, distributorIds);
+  };
 
   return (
     <>
@@ -2082,7 +1939,144 @@ const index = () => {
               Dashboard <small> Last updated 08/21/2025 at 12:57AM </small> <Icon icon='mdi:replay' width={20} height={20} />
             </Typography>
 
-            <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}><Typography variant='body' sx={{ fontSize: 14, fontWeight: 700 }}> % </Typography><Switch /><Typography variant='body' sx={{ fontSize: 14, fontWeight: 700 }}>$</Typography></Box>
+
+            <Grid item xs={12} sm={12} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} >
+              {roleReady && myRole !== 'Admin' && (
+                <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'anchor-center' }}>
+                  <Grid item xs={12} sm={4} md={4} lg={4}>
+
+                    {/* <Controller
+                      name="distributors"
+                      control={control}
+                      render={({ field }) => {
+                        const handleChange = (_, newValue) => {
+                          if (!newValue) {
+                            field.onChange(defaultOption);
+                            return;
+                          }
+
+                          if (newValue?.isDefault) {
+                            field.onChange(defaultOption);
+                            return;
+                          }
+
+                          field.onChange(newValue);
+                        };
+
+                        const matchedValue =
+                          updatedLocationGroupsData.find(
+                            opt => String(opt.lg_id) === String(field.value?.lg_id)
+                          ) || defaultOption
+
+                        return (
+                          <CustomAutocomplete
+                            options={updatedLocationGroupsData}
+                            filterSelectedOptions={false}
+                            sx={{ width: '100%', mb: 6 }}
+                            disabled={isSalesRep}
+                            getOptionLabel={(option) => {
+                              if (typeof option === 'string') return option;
+                              if (!option || typeof option !== 'object') return '';
+                              return option.lg_name || option.label || '';
+                            }}
+                            value={matchedValue}
+                            onChange={handleChange}
+                            isOptionEqualToValue={(option, value) => option?.lg_id === value?.lg_id}
+                            disableClearable
+                            openOnFocus={!isSalesRep}
+                            readOnly={isSalesRep}
+                            onOpen={(event) => {
+                              if (isSalesRep) event.preventDefault();
+                            }}
+                            renderInput={(params) => (
+                              <CustomTextField
+                                {...params}
+                                label="Distributors"
+                                error={!!errors.distributors}
+                                helperText={errors.distributors?.message}
+                                InputProps={{
+                                  ...params.InputProps,
+                                  readOnly: isSalesRep,
+                                  style: {
+                                    backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
+                                    pointerEvents: isSalesRep ? 'none' : 'auto'
+                                  }
+                                }}
+                              />
+                            )}
+                          />
+                        );
+                      }}
+                    /> */}
+
+                  </Grid>
+
+                  <Grid item xs={12} sm={4} md={4} lg={4} className="">
+
+                    {/* <Controller
+                      name="salesPerson"
+                      control={control}
+                      render={({ field }) => {
+                        const value = field.value?.[0] || null;
+
+                        const handleChange = (_, newValue) => {
+                          if (!newValue) return;
+
+                          const selectedOption = newValue?.isDefault
+                            ? dynamicSalesPersonOptions.find(opt => opt.isDefault)
+                            : newValue;
+
+                          field.onChange(selectedOption ? [selectedOption] : []);
+                        };
+
+                        return (
+                          <CustomAutocomplete
+                            options={dynamicSalesPersonOptions}
+                            filterSelectedOptions={false}
+                            value={value}
+                            onChange={handleChange}
+                            sx={{ width: '100%', mb: 6 }}
+                            disabled={isSalesRep}
+                            getOptionLabel={(option) => option?.name || option?.label || ''}
+                            isOptionEqualToValue={(option, val) => String(option?.id) === String(val?.id)}
+                            noOptionsText={
+                              dynamicSalesPersonOptions.length === 0 ? "No results found" : "Loading..."
+                            }
+                            renderInput={(params) => (
+                              <CustomTextField
+                                {...params}
+                                label="Salesperson"
+                                error={!!errors.salesPerson}
+                                helperText={errors.salesPerson?.message}
+                                InputProps={{
+                                  ...params.InputProps,
+                                  readOnly: isSalesRep,
+                                  style: {
+                                    backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
+                                    pointerEvents: isSalesRep ? 'none' : 'auto'
+                                  }
+                                }}
+                              />
+                            )}
+                          />
+                        );
+                      }}
+                    /> */}
+
+
+                  </Grid>
+                  <Grid item xs={12} sm={4} md={4} lg={4} >
+                    <Button sx={{ width: '100%', minWidth: '100%' }} className="left-btn" variant='contained' disabled={isSalesRep} onClick={handleApplyFunction}>
+                      Apply
+                    </Button>
+                  </Grid>
+                </Grid>
+
+              )
+              }
+            </Grid>
+
+            <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}><Typography variant='body' sx={{ fontSize: 14, fontWeight: 700 }}> % </Typography><Switch checked={checked} onChange={handleChange} /><Typography variant='body' sx={{ fontSize: 14, fontWeight: 700 }}>$</Typography></Box>
 
           </Box>
         </Grid>
@@ -2653,7 +2647,11 @@ const index = () => {
           <Grid container spacing={0}>
             <Grid item xs={12} sm={5} md={5} sx={{ display: 'flex', alignItems: 'center' }} >
               <Box mb={2} >
-                <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Sales Trend Graph</Typography>
+                {!active ?
+                  <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Sales Trend Graph</Typography>
+                  :
+                  <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Percent Trend Graph</Typography>
+                }
               </Box>
             </Grid>
             <Grid item xs={12} sm={7} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
@@ -2716,33 +2714,92 @@ const index = () => {
               </Grid>
             </Grid>
 
-            {console.log(dashboardData, "dashboardData")}
             <Grid item xs={12} md={12} >
-              <Box className="trends-graph" sx={{ mt: 8 }}>
-                <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5, mb: 4 }}>
-                  <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{dashboardData?.previous_year} YTD</small> <span className='text-org'>${filteredSalesTrendGraphData ? filteredSalesTrendGraphData?.total_sales_price_last_year_YTD : dashboardData?.total_sales_price_last_year_YTD}</span></Typography>
-                  <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{dashboardData?.current_year} YTD</small>${filteredSalesTrendGraphData ? filteredSalesTrendGraphData?.total_sales_price_this_year : dashboardData?.total_sales_price_this_year}</Typography>
+              {!active ?
+                <Box className="trends-graph" sx={{ mt: 8 }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5, mb: 4 }}>
+                    <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{dashboardData?.previous_year} YTD</small> <span className='text-org'>${filteredSalesTrendGraphData ? filteredSalesTrendGraphData?.total_sales_price_last_year_YTD : dashboardData?.total_sales_price_last_year_YTD}</span></Typography>
+                    <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{dashboardData?.current_year} YTD</small>${filteredSalesTrendGraphData ? filteredSalesTrendGraphData?.total_sales_price_this_year : dashboardData?.total_sales_price_this_year}</Typography>
+                  </Box>
+                  <Box className="fus-graph" sx={{ mb: 4 }}>
+
+                    {barChartState?.series?.length > 0 && barChartState.series.every(s => Array.isArray(s.data)) && (
+                      <ReactApexChart
+                        options={barChartState.options}
+                        series={barChartState.series}
+                        type="line"
+                        height={430}
+                      />
+                    )}
+
+                  </Box>
+                  <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5 }}>
+                    <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{Number(dashboardData?.previous_year) - 1} Total</small>${filteredDashboardData ? filteredDashboardData?.two_year_ago_total_sales : dashboardData?.two_year_ago_total_sales}</Typography>
+                    <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{dashboardData?.previous_year} Total</small>${filteredDashboardData ? filteredDashboardData?.total_sales_price_last_year : dashboardData?.total_sales_price_last_year}</Typography>
+
+                  </Box>
+
                 </Box>
-                <Box className="fus-graph" sx={{ mb: 4 }}>
 
-                  {barChartState?.series?.length > 0 && barChartState.series.every(s => Array.isArray(s.data)) && (
-                    <ReactApexChart
-                      options={barChartState.options}
-                      series={barChartState.series}
-                      type="line"
-                      height={430}
-                    />
-                  )}
+                :
+                <Box className="trends-graph" sx={{ mt: 8 }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5, mb: 4 }}>
+                    {(
+                      filteredDashboardData?.quaterly_sales_diff_in_percent?.length
+                        ? filteredDashboardData?.quaterly_sales_diff_in_percent
+                        : dashboardData?.quaterly_sales_diff_in_percent
+                    )
+                      ?.slice()
+                      .map((item, index, arr) => (
+                        <Typography
+                          key={index}
+                          component="div"
+                          className="fo-stg-ytd"
+                          sx={{ mb: 2 }}
+                        >
+                          <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>
+                            Q{index + 1}
+                          </small>
+
+                            <span style={{ marginRight: 6 }}>{item}%</span>
+                            {item >= 0 ? (
+                              <FaAngleUp color="green" />
+                            ) : (
+                              <FaAngleDown color="red" />
+                            )}
+                          </Typography>
+                        </Typography>
+                      ))}
+
+                  </Box>
+
+                  <Box className="fus-graph" sx={{ mb: 4 }}>
+                    {percentageSeries?.length > 0 && percentageSeries.every(s => Array.isArray(s.data)) && (
+                      <ReactApexChart
+                        options={percentageChartOptions}
+                        series={percentageSeries}
+                        type="area"
+                        height={390}
+                      />
+                    )}
+
+                  </Box>
+                  <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5 }}>
+                    <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>YTD</small>
+                      {filteredDashboardData ? filteredDashboardData?.YTD_sales_diff_in_percent : dashboardData?.YTD_sales_diff_in_percent}
+                      {(
+                        (filteredDashboardData
+                          ? filteredDashboardData?.YTD_sales_diff_in_percent
+                          : dashboardData?.YTD_sales_diff_in_percent) > 0
+                      ) ? (
+                        <FaAngleUp style={{ color: "green", marginLeft: 6 }} />
+                      ) : (
+                        <FaAngleDown style={{ color: "red", marginLeft: 6 }} />
+                      )} </Typography>
+                  </Box>
 
                 </Box>
-                <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5 }}>
-                  <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{Number(dashboardData?.previous_year) - 1} Total</small>${filteredDashboardData ? filteredDashboardData?.two_year_ago_total_sales : dashboardData?.two_year_ago_total_sales}</Typography>
-                  <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{dashboardData?.previous_year} Total</small>${filteredDashboardData ? filteredDashboardData?.total_sales_price_last_year : dashboardData?.total_sales_price_last_year}</Typography>
-
-                </Box>
-
-              </Box>
-
+              }
             </Grid>
           </Grid>
 
@@ -2911,6 +2968,7 @@ const index = () => {
                 />
 
               </Box>
+
               <Box className='cus-tabel-data '>
                 <DataGrid
                   autoHeight
@@ -2941,8 +2999,7 @@ const index = () => {
                   }}
                   onPaginationModelChange={setYoyTrendDownPaginationModel}
                   rows={filteredYoyDistDownRows}
-
-                  getRowId={row => row?.npi}
+                  getRowId={row => row?.distributor}
                   slotProps={{
                     baseButton: {
                       variant: 'outlined'
@@ -3016,7 +3073,7 @@ const index = () => {
                   }}
                   onPaginationModelChange={setYoyTrendUpPaginationModel}
                   rows={filteredYoyDistUpRows}
-                  getRowId={(row) => row.npi}
+                  getRowId={(row) => row.distributor}
 
                   slotProps={{
                     baseButton: {
@@ -3089,7 +3146,7 @@ const index = () => {
                   }}
                   onPaginationModelChange={setMomTrendDownPaginationModel}
                   rows={filteredMomDistDownRows}
-                  getRowId={row => row?.npi}
+                  getRowId={row => row?.distributor}
                   slotProps={{
                     baseButton: {
                       variant: 'outlined'
@@ -3161,7 +3218,7 @@ const index = () => {
                   }}
                   onPaginationModelChange={setMomTrendUpPaginationModel}
                   rows={filteredMomDistUpRows}
-                  getRowId={row => row?.npi}
+                  getRowId={row => row?.distributor}
                   slotProps={{
                     baseButton: {
                       variant: 'outlined'
@@ -3193,9 +3250,9 @@ const index = () => {
               <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
                 <Grid item xs={12} sm={3} md={3} lg={3}>
                   <Controller
-                    name="myTopProductsDaysFilter"
+                    name="shippingEvaluationDaysFilter"
                     control={control}
-                    defaultValue="0"
+                    defaultValue="90"
                     render={({ field }) => (
                       <CustomTextField
                         {...field}
@@ -3205,11 +3262,10 @@ const index = () => {
                         className='natdaysfilter'
                         sx={{ width: '100%', mb: 2 }}
                       >
-                        <MenuItem value="0">All Days</MenuItem>
-                        <MenuItem value="7">7 Days</MenuItem>
-                        <MenuItem value="15">15 Days</MenuItem>
                         <MenuItem value="30">30 Days</MenuItem>
                         <MenuItem value="90">90 Days</MenuItem>
+                        <MenuItem value="180">180 Days</MenuItem>
+                        <MenuItem value="365">365 Days</MenuItem>
                       </CustomTextField>
                     )}
                   />
@@ -3252,18 +3308,18 @@ const index = () => {
               <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
                 <Grid item xs={12} sm={3} md={3} lg={3}>
                   <Controller
-                    name="myTopProductDoctors"
+                    name="expenseReportRegionals"
                     control={control}
-                    defaultValue={defaultMyTopDoctorsOption}
+                    defaultValue={defaultRegionalsOption}
                     render={({ field }) => {
                       const handleChange = (_, newValue) => {
                         if (!newValue) {
-                          field.onChange(defaultMyTopDoctorsOption);
+                          field.onChange(defaultRegionalsOption);
                           return;
                         }
 
                         if (newValue?.isDefault) {
-                          field.onChange(defaultMyTopDoctorsOption);
+                          field.onChange(defaultRegionalsOption);
                           return;
                         }
 
@@ -3271,30 +3327,30 @@ const index = () => {
                       };
 
                       const matchedValue =
-                        updatedMyTopDoctorsOptions.find(
-                          opt => String(opt.npi) === String(field.value?.npi)
-                        ) || defaultMyTopDoctorsOption
+                        updatedRegionlUsersOptions.find(
+                          opt => String(opt.userid) === String(field.value?.userid)
+                        ) || defaultRegionalsOption
 
                       return (
                         <CustomAutocomplete
-                          options={updatedMyTopDoctorsOptions}
+                          options={updatedRegionlUsersOptions}
                           filterSelectedOptions={false}
                           sx={{ width: '100%', mb: 2 }}
                           getOptionLabel={(option) => {
                             if (typeof option === 'string') return option;
                             if (!option || typeof option !== 'object') return '';
-                            return option.full_name || option.label || '';
+                            return option.name || option.label || '';
                           }}
                           value={matchedValue}
                           onChange={handleChange}
-                          isOptionEqualToValue={(option, value) => option?.npi === value?.npi}
+                          isOptionEqualToValue={(option, value) => option?.userid === value?.userid}
                           disableClearable
                           renderInput={(params) => (
                             <CustomTextField
                               {...params}
                               label="Regionals"
-                              error={!!errors.myDoctors}
-                              helperText={errors.myDoctors?.message}
+                              error={!!errors.expenseReportRegionals}
+                              helperText={errors.expenseReportRegionals?.message}
                             />
                           )}
                         />
@@ -3306,9 +3362,9 @@ const index = () => {
                 <Grid item xs={12} sm={3} md={3} lg={3}>
 
                   <Controller
-                    name="myTopProductsDaysFilter"
+                    name="expensReportDaysFilter"
                     control={control}
-                    defaultValue="0"
+                    defaultValue="360"
                     render={({ field }) => (
                       <CustomTextField
                         {...field}
@@ -3318,11 +3374,11 @@ const index = () => {
                         className='natdaysfilter'
                         sx={{ width: '100%', mb: 2 }}
                       >
-                        <MenuItem value="0">All Days</MenuItem>
                         <MenuItem value="7">7 Days</MenuItem>
                         <MenuItem value="15">15 Days</MenuItem>
                         <MenuItem value="30">30 Days</MenuItem>
                         <MenuItem value="90">90 Days</MenuItem>
+                        <MenuItem value="360">360 Days</MenuItem>
                       </CustomTextField>
                     )}
                   />
@@ -3338,9 +3394,9 @@ const index = () => {
                   <Box className='cus-tabel-data '>
                     <DataGrid
                       autoHeight
-                      columns={momDistTrendUpColumns}
+                      columns={expenseReportColumns}
                       pageSizeOptions={[5, 10, 25, 50]}
-                      paginationModel={momTrendUpPaginationModel}
+                      paginationModel={expenseReportPaginationModel}
                       slots={{
                         toolbar: QuickSearchToolbar,
                         noRowsOverlay: () => (
@@ -3357,20 +3413,20 @@ const index = () => {
                             </Typography>
                           </Box>
                         ),
-                        footer: () => <CustomFooter totalRecords={filteredMomDistUpRows?.length} />,
+                        footer: () => <CustomFooter totalRecords={filteredExpenseReportsRows?.length} />,
 
                       }}
-                      onPaginationModelChange={setMomTrendUpPaginationModel}
-                      rows={filteredMomDistUpRows}
-                      getRowId={row => row?.npi}
+                      onPaginationModelChange={setExpenseReportPaginationModel}
+                      rows={filteredExpenseReportsRows}
+                      getRowId={row => row?.date}
                       slotProps={{
                         baseButton: {
                           variant: 'outlined'
                         },
                         toolbar: {
-                          value: searchTextMomUp,
-                          clearSearch: () => handleSearchMomUp(''),
-                          onChange: event => handleSearchMomUp(event.target.value)
+                          value: searchTextExpenseReport,
+                          clearSearch: () => handleSearchExpenseReport(''),
+                          onChange: event => handleSearchExpenseReport(event.target.value)
                         }
                       }}
 
@@ -3390,7 +3446,7 @@ const index = () => {
                                             />
                                         )} */}
 
-                      {(
+                      {/* {(
                         (
                           productCategory?.filteredDoctorTopProducts?.used_num_of_products?.length > 0 &&
                           productCategory?.filteredDoctorTopProducts?.product_categories?.length > 0
@@ -3409,7 +3465,15 @@ const index = () => {
                             type="pie"
                             height={390}
                           />
-                        )}
+                        )} */}
+
+
+                      <ReactApexChart
+                        options={expenseReportOptions}
+                        series={series}
+                        type="pie"
+                        height={390}
+                      />
                     </Box>
                   </Box>
                 </Grid>

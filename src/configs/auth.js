@@ -1,6 +1,6 @@
 export default {
   meEndpoint: '/after-login/',
-  loginEndpoint: '/o/token/',
+  loginEndpoint: '/custom-login/',
   registerEndpoint: '/register/',
   storageTokenKeyName: 'accessToken',
   onTokenExpiration: 'refreshToken',

@@ -82,7 +82,6 @@ const MyDistributorProvider = ({ children }) => {
 
 
     const deleteDistributor = async (distributor) => {
-        console.log(distributor, "distributor")
         // setLoading(true)
         try {
             const formData = new URLSearchParams()
@@ -106,7 +105,7 @@ const MyDistributorProvider = ({ children }) => {
             }
         } catch (err) {
             // toast.error(err.response.message || 'Error deleting distributor')
-            console.log('Error deleting distributor: ', err)
+            // console.log('Error deleting distributor: ', err)
         }
         finally {
             setLoading(false)

@@ -39,8 +39,6 @@ const CapCodes = () => {
     const [selectedFile, setSelectedFile] = useState(null)
 
     const onSubmitUploadPricingRule = async (data) => {
-        console.log(data)
-        console.log('Upload File Data:', data)
 
         const response = await capCodes.updateCapCodes(data)
         if (response.messageCode === 200 && response.messageType === "success") {
@@ -49,7 +47,6 @@ const CapCodes = () => {
                 fileInputRef.current.value = null
             }
             setSelectedFile(null)
-            console.log('File uploaded successfully')
         }
     }
 

@@ -230,7 +230,6 @@ const SalesOrderWithoutPricingContent = () => {
             subject,
         } = formData;
 
-        console.log('formData', formData)
     };
     return (
         <>

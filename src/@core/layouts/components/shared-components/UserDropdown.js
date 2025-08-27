@@ -48,7 +48,7 @@ const UserDropdown = props => {
   const { user } = useAuth()
 
   const menuData = user?.roleMenu || [];
-  const customSettingsAccesss = user?.general_menu_accessibility ? JSON.parse(user.general_menu_accessibility) : null;
+  const customSettingsAccesss = user?.general_menu_accessibility || [];
 
   const { isImpersonating, previousUserData, revertImpersonation, logout } = useUsers()
 

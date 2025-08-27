@@ -1,5 +1,8 @@
 
 import apiClient from './apiClient'
+import toast from 'react-hot-toast'
+import Router from 'next/router'
+
 
 export const apiRequest = async ({
     url,
@@ -33,7 +36,26 @@ export const apiRequest = async ({
 
         const response = await apiClient(config)
         return response.data
+
     } catch (err) {
-        throw err
+        if (err.response) {
+            const status = err.response.status
+
+            if (status === 500) {
+                toast.error('Internal Server Error. Please try again later.')
+
+                // Router.push('/500')
+            } else if (status === 401) {
+                toast.error('Unauthorized, please login again.')
+            } else if (status === 404) {
+                toast.error('Resource not found.')
+            } else {
+                toast.error(err.response?.data?.message || 'Something went wrong.')
+            }
+        } else {
+            toast.error('Network error. Please check your connection.')
+        }
+
+        return null
     }
 }

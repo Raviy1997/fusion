@@ -36,11 +36,9 @@ const salesOrderWithoutPricing = () => {
 
 
     const onSubmit = async (data) => {
-        console.log(data, "Data")
         const res = await reports.fetchFilteredSalesOrderWithoutPricing({
             so: data.salesOrderNumber
         })
-        console.log(res, "respionsedata")
         // localStorage.setItem('orderWithoutPriceData', JSON.stringify(res));
 
         // router.push({

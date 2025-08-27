@@ -77,9 +77,6 @@ const royaltyReport = () => {
 
         const invoiceRange = `${format(startDateRange, "MM-dd-yyyy")} to ${format(endDateRange, "MM-dd-yyyy")}`;
         const paidRange = `${format(paidStartDate, "MM-dd-yyyy")} to ${format(paidEndDate, "MM-dd-yyyy")}`;
-        console.log("Doctor:", data.physician);
-        console.log("Invoice Range:", invoiceRange);
-        console.log("Paid Range:", paidRange);
 
 
         if (!data.physician || data.physician.trim() === "") {

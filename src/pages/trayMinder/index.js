@@ -382,7 +382,6 @@ const index = () => {
 
 
     const onSubmitTrayMinderImage = async (data) => {
-        console.log('Form submitted!', data)
         const payload = {
             serial_number: trayMinderInfo.serial_number,
             image: data.file
@@ -394,7 +393,6 @@ const index = () => {
     }
 
     const handleSaveTrayMinderNote = async () => {
-        console.log('Note:', note)
         const payload = {
             serial_number: trayMinderInfo.serial_number,
             note: note

@@ -269,7 +269,6 @@ const Myfacilities = () => {
     const handleChange = event => {
         const selected = event.target.value
         setSelectedQbClassId(selected)
-        console.log(selected, "selected")
 
         if (selected) {
             facilities.fetchFilteredMyFacilities(selected)

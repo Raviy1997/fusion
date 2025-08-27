@@ -61,19 +61,13 @@ const index = () => {
                     docRoleMatch;
 
                 if (shouldInclude) {
-                    console.log(" Matched by doc:", {
-                        folder: folder.folderName,
-                        doc: doc.documentName,
-                        docRoleMatch,
-                        docUserMatch
-                    });
+
                 }
 
                 return shouldInclude;
             });
 
             if (matchingDocs.length > 0) {
-                console.log(" Folder matched by doc:", folder.folderName);
                 folders.push(folder);
             }
         });

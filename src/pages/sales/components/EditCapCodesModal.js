@@ -291,7 +291,6 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
 
         const uniqueCartItems = Array.from(uniqueItemsMap.values());
 
-        console.log("Form ready to submit with unique cartItems", uniqueCartItems);
 
 
         const res = await productsArray.addToCartLapiLockProduct(uniqueCartItems, submissionType)

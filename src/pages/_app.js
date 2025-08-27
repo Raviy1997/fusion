@@ -1,3 +1,9 @@
+console.log = () => { }
+console.error = () => { }
+console.warn = () => { }
+console.info = () => { }
+console.debug = () => { }
+
 // ** Next Imports
 import Head from 'next/head'
 import { Router } from 'next/router'

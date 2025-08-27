@@ -33,7 +33,6 @@ const schema = yup.object().shape({
 })
 
 const FusionAddress = (props) => {
-    console.log(props)
     const address = fusionAddress()
     const { setLoading } = useSpinner()
     const data = address?.fusionAddress

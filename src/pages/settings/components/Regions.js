@@ -248,7 +248,6 @@ const Regions = () => {
             tp_link: data.portalLink,
             distributor_lg_name_lg_id: selectedDistributors
         }
-        console.log(formattedData, "formattedData")
         const res = await regionList.addRegion(formattedData)
         if (res.messageCode === 200) {
             reset()

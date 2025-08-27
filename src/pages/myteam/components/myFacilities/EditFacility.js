@@ -339,7 +339,6 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
         };
 
 
-        console.log(payload, "payload")
 
 
         const res = await myFacilities.editFacility(payload)

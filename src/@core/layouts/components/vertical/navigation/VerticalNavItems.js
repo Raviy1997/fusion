@@ -487,6 +487,7 @@ const menuIcons = {
 
 
 const menuPath = {
+  "1": [{ name: "1", path: "/dashboards/analytics/" }],
   "2": [{ name: "2", path: "/products/" }],
   "14": [{ name: "14", path: "/trayMinder/" }],
   "5": [

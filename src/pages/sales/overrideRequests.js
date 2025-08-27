@@ -653,8 +653,6 @@ const overrideRequest = () => {
     }
 
     const handleApprove = async () => {
-        console.log('soNum', selectedRow?.so_num)
-        console.log("Approved Prices:", approvedPrices)
         // Continue with submission logic here
 
         const res = await billFacility.approvedOverrideRequestOrder(selectedRow?.so_num, approvedPrices)

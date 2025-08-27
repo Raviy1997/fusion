@@ -185,10 +185,10 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
         if (regions) {
             const found = regions.find(r => r.key === region);
             if (found) {
-                console.log('Found color for region', region, ':', found.color);
+                // console.log('Found color for region', region, ':', found.color);
                 return found.color;
             } else {
-                console.log('No region found for key:', region, 'Available regions:', regions.map(r => r.key));
+                // console.log('No region found for key:', region, 'Available regions:', regions.map(r => r.key));
             }
         }
         return 'white';
@@ -257,7 +257,6 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
                 })
             ];
 
-            console.log('Saving selections:', selections);
 
             setRegionsData(selections)
             return selections;
@@ -295,10 +294,8 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
                     // Allow region assignment for all states (including those with custom ZIPs)
                     if (!currentLegendRegionRef.current || currentLegendRegionRef.current === 'none') {
                         // Just select the state without assigning a region
-                        console.log(`Selected state ${stateName} without region assignment`);
                     } else {
                         regionAssignmentsRef.current[stateName] = currentLegendRegionRef.current;
-                        console.log(`Assigned state ${stateName} to region ${currentLegendRegionRef.current}`);
                     }
                 } else {
                     selectedStatesRef.current = selectedStatesRef.current.filter(s => s !== stateName);
@@ -890,7 +887,6 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
             return;
         }
 
-        console.log('Showing all ZIPs in state:', currentStateRef.current);
 
         setIsStateView(false);
         showZIPView();
@@ -938,8 +934,7 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
 
         layer.on('click', function (e) {
             const key = zip + '|' + stateFIPS;
-            console.log('ZIP clicked:', zip, 'Mode:', isSelect ? 'SELECT' : 'DESELECT',
-                'Assignment Mode:', zipAssignmentModeRef.current, 'Current region:', currentLegendRegionRef.current);
+
 
             if (isSelectRef.current) {
                 if (!currentLegendRegionRef.current || currentLegendRegionRef.current === 'none') {
@@ -947,16 +942,13 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
                     if (!selectedZIPsRef.current.includes(key)) {
                         selectedZIPsRef.current.push(key);
                     }
-                    console.log(`Selected ZIP ${zip} without region assignment`);
                 } else {
                     if (zipAssignmentModeRef.current === 'individual') {
                         // Individual ZIP mode
                         if (!selectedZIPsRef.current.includes(key)) {
                             selectedZIPsRef.current.push(key);
-                            console.log('Added ZIP to selection:', zip);
                         }
                         zipRegionAssignmentsRef.current[key] = currentLegendRegionRef.current;
-                        console.log('Assigned ZIP', zip, 'to region', currentLegendRegionRef.current);
                     } else {
                         // State-wide ZIP mode
                         const stateZIPs = [];
@@ -978,14 +970,12 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
                                 selectedZIPsRef.current.push(zipItem.key);
                             }
                             zipRegionAssignmentsRef.current[zipItem.key] = currentLegendRegionRef.current;
-                            console.log('Assigned ZIP', zipItem.key.split('|')[0], 'to region', currentLegendRegionRef.current);
 
 
                             const newStyle = styleFunction(zipItem.layer.feature);
                             zipItem.layer.setStyle(newStyle);
                         });
 
-                        console.log(`Assigned region to all non-custom ZIPs in state`);
                         saveSelections();
                         return; // Skip the rest of the function
                     }
@@ -995,10 +985,8 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
                 const idx = selectedZIPsRef.current.indexOf(key);
                 if (idx !== -1) {
                     selectedZIPsRef.current.splice(idx, 1);
-                    console.log('Removed ZIP from selection:', zip);
                 }
                 delete zipRegionAssignmentsRef.current[key];
-                console.log('Removed region assignment for ZIP:', zip);
             }
 
             currentZipRef.current = zip;
@@ -1018,7 +1006,6 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
                 });
             }
 
-            console.log('Updated ZIP styles. Selected ZIPs:', selectedZIPsRef.current.length);
             saveSelections();
         });
     }
@@ -1144,22 +1131,18 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
 
             layer.on('click', function (e) {
                 const key = zip + '|' + stateFIPS;
-                console.log('ZIP clicked in State View:', zip, 'Mode:', isSelect ? 'SELECT' : 'DESELECT',
-                    'Assignment Mode:', zipAssignmentModeRef.current, 'Current region:', currentLegendRegionRef.current);
+
 
                 if (isSelectRef.current) {
                     if (!currentLegendRegionRef.current || currentLegendRegionRef.current === 'none') {
                         // Select ZIP without region assignment
-                        console.log(`Selected ZIP ${zip} without region assignment`);
                     } else {
                         if (zipAssignmentModeRef.current === 'individual') {
                             // Individual ZIP mode
                             if (!selectedZIPsRef.current.includes(key)) {
                                 selectedZIPsRef.current.push(key);
-                                console.log('Added ZIP to selection:', zip);
                             }
                             zipRegionAssignmentsRef.current[key] = currentLegendRegionRef.current;
-                            console.log('Assigned ZIP', zip, 'to region', currentLegendRegionRef.current);
                         } else {
                             // State-wide ZIP mode
                             const stateZIPs = [];
@@ -1181,14 +1164,12 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
                                     selectedZIPsRef.current.push(zipItem.key);
                                 }
                                 zipRegionAssignmentsRef.current[zipItem.key] = currentLegendRegionRef.current;
-                                console.log('Assigned ZIP', zipItem.key.split('|')[0], 'to region', currentLegendRegionRef.current);
 
 
                                 const newStyle = zipStyleFunction(zipItem.layer.feature);
                                 zipItem.layer.setStyle(newStyle);
                             });
 
-                            console.log(`Assigned region to all non-custom ZIPs in state`);
                             saveSelections();
                             return; // Skip the rest of the function
                         }
@@ -1198,15 +1179,12 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
                     const idx = selectedZIPsRef.current.indexOf(key);
                     if (idx !== -1) {
                         selectedZIPsRef.current.splice(idx, 1);
-                        console.log('Removed ZIP from selection:', zip);
                     }
                     delete zipRegionAssignmentsRef.current[key];
-                    console.log('Removed region assignment for ZIP:', zip);
                 }
 
                 currentZipRef.current = zip;
 
-                console.log(zipLayerRef.current, "zipLayerRef.current")
 
                 // Update ZIP styles immediately using the same function
                 if (zipLayerRef.current) {
@@ -1223,7 +1201,6 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
                     });
                 }
 
-                console.log('Updated ZIP styles. Selected ZIPs:', selectedZIPsRef.current.length);
                 saveSelections();
             });
         };
@@ -1236,7 +1213,6 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
         }).addTo(mapRef.current);
         zipLayerRef.current.bringToFront();
 
-        console.log(`State View: Displaying ${allZipsForCustomStates.length} ZIPs for states with custom assignments`);
 
     }
 
@@ -1263,7 +1239,6 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
         }
         currentZipRef.current = null;
 
-        console.log(currentStateRef.current, "currentStateRef.current")
         // If we have selected ZIPs but no current state, use the first ZIP's state
         if (!currentStateRef.current && selectedZIPsRef.current.length > 0) {
             const firstZIPKey = selectedZIPsRef.current[0];
@@ -1271,7 +1246,6 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
             const stateFeature = statesData.features.find(f => f.id === stateFIPS);
             if (stateFeature) {
                 currentStateRef.current = stateFeature.properties.name;
-                console.log('Auto-selected state from ZIPs:', currentStateRef.current);
             }
         }
 
@@ -1283,7 +1257,6 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
 
         // No state background in ZIP view - only show ZIPs
         const stateFeature = statesData.features.find(f => f.properties.name === currentStateRef.current);
-        console.log('ZIP view - State lookup:', { currentState, stateFeature: stateFeature ? 'found' : 'not found' });
 
         if (!stateFeature) {
             alert('Could not find state data for: ' + currentStateRef.current);
@@ -1291,26 +1264,19 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
         }
 
         const stateFIPS = stateFeature?.id;
-        console.log('ZIP view - FIPS lookup:', { currentState, stateFIPS, stateFeatureId: stateFeature?.id });
 
         if (!stateFIPS) {
             alert('Could not find FIPS for selected state: ' + currentStateRef.current);
-            console.log('Available state features:', statesData.features.map(f => ({ name: f.properties.name, id: f.id })));
             return;
         }
 
         // In ZIP view, show all ZIPs in the selected state so users can make custom assignments
-        console.log('ZIP view: Showing all ZIPs in state for assignment:', currentStateRef.current);
-        console.log('Looking for ZIPs with STATEFP10:', stateFIPS);
-        console.log('Total ZIPs in data:', zipCodeData?.features.length);
 
         // Show all ZIPs in the current state
         const zipsToShow = zipCodeData?.features.filter(f => String(f.properties.STATEFP10) === String(stateFIPS));
-        console.log('Found ZIPs to show:', zipsToShow.length);
 
         // Show some sample ZIPs to verify
         if (zipsToShow.length > 0) {
-            console.log('Sample ZIPs found:', zipsToShow.slice(0, 5).map(f => f.properties.ZCTA5CE10));
         }
 
         const zipsInState = {
@@ -1319,13 +1285,9 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
         };
 
         if (!zipsInState.features.length) {
-            alert('No ZIPs found for this state. Check FIPS and data.');
-            console.log('Tried FIPS:', stateFIPS, 'Sample ZIP STATEFP10s:', zipCodeData?.features.slice(0, 10).map(f => f.properties.STATEFP10));
-            console.log('Available state FIPS codes:', [...new Set(zipCodeData?.features.map(f => f.properties.STATEFP10))].sort());
             return;
         }
 
-        console.log('ZIPs to display:', zipsInState.features.length);
 
         // Create styling function for ZIP View (isZipView = true)
         const zipViewZipStyle = (feature) => createUnifiedZipStyle(feature, true);
@@ -1336,7 +1298,6 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
                 createUnifiedZipClickHandler(feature, layer, zipViewZipStyle);
             }
         }).addTo(mapRef.current);
-        console.log(zipLayerRef.current.getBounds(), "zipLayerRef.current.getBounds()", zipLayerRef.current)
         if (zipLayerRef.current.getBounds().isValid()) mapRef.current.fitBounds(zipLayerRef.current.getBounds());
     }
 
@@ -1651,7 +1612,6 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
                         }
 
                         stateZipMap[stateName].zipCode.push(zip);
-                        console.log(stateZipMap[stateName].zipCode.push(zip))
                         stateZipMap[stateName].type = zipRegionAssignmentsRef.current[key] ? 'custom_zip' : 'state';
                         exportedZIPKeys.add(key);
                     });
@@ -1694,11 +1654,9 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
                 }
                 exportedZIPKeys.add(key);
             });
-            console.log(stateZipMap, "stateZipMap")
             // Final JSON output
             // const jsonOutput = Object.values(stateZipMap);
 
-            // console.log(jsonOutput, "jsonoutput")
             const regionsArray = Object.values(stateZipMap);
             // regionsArray.forEach(item => {
             //     item.regionId = 0;
@@ -1706,9 +1664,7 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
 
 
 
-            console.log(regionsArray, "updated regions");
             const updated = reconcileRegionIds(stateZipMap, getRegionsData);
-            console.log(updated, 'updated regions after reconcile');
 
             // const transformRegions = (updated) => {
             //     const grouped = {};
@@ -1941,7 +1897,6 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
 
 
 
-    console.log(isExport, "isExportisExportisExport")
     useEffect(() => {
         if (isExport) exportSelectionsAsCSV();
     }, [isExport]);
@@ -1954,7 +1909,6 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
             const features = zipCodeData.features;
             const exportedZIPKeys = new Set();
 
-            console.log(selectedStatesRef.current, "selectedStatesRef.current")
 
             selectedStatesRef.current.forEach(stateName => {
                 const stateFeature = statesData.features.find(f => f.properties.name === stateName);

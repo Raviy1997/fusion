@@ -68,7 +68,6 @@ const index = () => {
     const [productDetails, setProductDetails] = useState(null);
     const [flag, setFlag] = useState(false);
 
-    console.log(flag, "flasggggggggg")
     const [openAddItem, setOpenAddItem] = useState(false)
     const handleClickOpenAddItem = () => setOpenAddItem(true)
     const handleClickCloseAddItem = () => setOpenAddItem(false)

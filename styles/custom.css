@@ -2249,12 +2249,19 @@ body .fo-box-shadow {
 }
 
 .cus-tabel-data.alerts-data .MuiDataGrid-virtualScrollerContent {
-    border: 1px solid #dedde0;
+    border:0px;
 }
 .cus-tabel-data.alerts-data .MuiDataGrid-virtualScrollerContent .MuiDataGrid-cell.MuiDataGrid-cell--textLeft {
-    padding: 0 10px !important;
+    padding: 0 0px !important;border:0px;
 }
+body .cus-tabel-data.alerts-data  .MuiDataGrid-footerContainer {
+    padding-top: 10px;
+    border: 0;
 
+  }
+  .cus-tabel-data.alerts-data .MuiDataGrid-cell:hover .MuiBox-root {
+  background:#f83a3b !important;
+}
 /***************************************************************************media*****************************************************************************/
 
 @media (min-width: 0px) and (max-width: 567px) {

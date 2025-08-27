@@ -317,7 +317,6 @@ const InventoryOrdersProvider = ({ children }) => {
 
     const saveProgressInventoryOrder = async (data) => {
 
-        console.log(data, "Data in saveProgressInventoryOrder")
         setLoading(true);
         try {
             const formData = new URLSearchParams();

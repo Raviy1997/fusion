@@ -18,6 +18,7 @@ const defaultProvider = {
     isImpersonating: false,
     previousUserData: null,
     user: null,
+    userDetails: null,
     revertImpersonation: () => Promise.resolve(),
     setUser: () => Promise.resolve(),
     fetchUsersForApproval: () => Promise.resolve(),
@@ -29,6 +30,7 @@ const defaultProvider = {
     loginAsUser: () => Promise.resolve(),
     logout: () => Promise.resolve(),
     updateUser: () => Promise.resolve(),
+    fetchUserDetails: () => Promise.resolve(),
     setLoading: () => { }
 }
 
@@ -42,6 +44,7 @@ const UsersProvider = ({ children }) => {
     const [loading, setLoading] = useState(false)
     const [usersForApproval, setUsersForApproval] = useState(false)
     const [approvedUsers, setApprovedUsers] = useState(false)
+    const [userDetails, setUserDetails] = useState(false)
 
     const [isImpersonating, setIsImpersonating] = useState(false)
     const [previousUserData, setPreviousUserData] = useState(null)
@@ -373,10 +376,11 @@ const UsersProvider = ({ children }) => {
         payload.append('ship_city', data.ship_city || '')
         payload.append('ship_state', data.ship_state || '')
         payload.append('ship_zip', data.ship_zip || '')
-        payload.append('items', JSON.stringify(data.items || []))
+        payload.append('items', JSON.stringify(data.items || null))
         payload.append('custom_doctor', data.custom_doctor || '')
         payload.append('userID', data.userID || '')
         payload.append('product_categories', JSON.stringify(data.productCategories || []))
+        payload.append('national_account_region_ids', data.nationalAccountsRegions || '')
 
 
         try {
@@ -401,6 +405,29 @@ const UsersProvider = ({ children }) => {
         }
     }
 
+    const fetchUserDetails = async (id) => {
+        setLoading(true)
+
+        try {
+            const response = await apiRequest({
+                url: `${settingsConfig.updateUser}?userID=${encodeURIComponent(id)}`,
+                method: 'GET',
+                token,
+            })
+
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                setUserDetails(response.data)
+                return response
+            } else {
+                toast.error(response.message)
+            }
+        } catch (error) {
+            console.error('Error fetching user details:', error)
+        } finally {
+            setLoading(false)
+        }
+    }
+
 
     const values = {
         loading,
@@ -414,11 +441,13 @@ const UsersProvider = ({ children }) => {
         userAction,
         loginAsUser,
         user,
+        userDetails,
         isImpersonating,
         previousUserData,
         revertImpersonation,
         logout,
         updateUser,
+        fetchUserDetails,
         setLoading
     }
 
