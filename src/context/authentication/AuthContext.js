@@ -65,10 +65,14 @@ const AuthProvider = ({ children }) => {
         }
       })
 
-      const { access_token, refresh_token } = response
+
+      if (response.messageCode === 400 && response.messageType === 'error') {
+        toast.error(response.message)
+        return
+      }
+      const { access_token, refresh_token } = response?.data
 
       const userData = await fetchUserProfile(access_token)
-
 
       localStorage.setItem(authConfig.storageTokenKeyName, access_token)
       localStorage.setItem('userData', JSON.stringify(userData))

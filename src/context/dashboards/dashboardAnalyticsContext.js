@@ -29,6 +29,7 @@ const defaultProvider = {
     fetchMyTopDoctors: () => Promise.resolve(),
     fetchFilteredMyDoctor: () => Promise.resolve(),
     fetchFilteredDoctorTopProducts: () => Promise.resolve(),
+    saveDashboardSetGoal: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -293,6 +294,35 @@ const DashboardAnalyticsProvider = ({ children }) => {
         }
     }
 
+    const saveDashboardSetGoal = async (data) => {
+        setLoading(true)
+
+        const formData = new URLSearchParams()
+        formData.append('target', data)
+
+        try {
+            const response = await apiRequest({
+                url: dashboardsConfig.saveDashboardSetGoal,
+                method: 'POST',
+                data: formData.toString(),
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    Authorization: `Bearer ${token}`
+                }
+            })
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                toast.success(response?.data?.message)
+                fetchDashboardAnalytics()
+                return response
+            } else {
+                toast.error(response.message)
+            }
+        } catch (error) {
+            console.error('Error fetching product category dashboard:', error)
+        } finally {
+            setLoading(false)
+        }
+    }
 
 
     const values = {
@@ -312,6 +342,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
         fetchMyTopDoctors,
         fetchFilteredMyDoctor,
         fetchFilteredDoctorTopProducts,
+        saveDashboardSetGoal,
         setLoading
     }
 

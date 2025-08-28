@@ -419,7 +419,7 @@ const Users = () => {
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.default_lg_name}
+                                {row.default_location_group}
                             </Typography>
                         </Box>
                     </Box>
@@ -727,6 +727,7 @@ const Users = () => {
     const [updatedUserRolesData, setUpdatedUserRolesData] = useState([])
     const [initialUserRolesData, setInitialUserRolesData] = useState([])
     const [defaultMenuData, setDefaultMenuData] = useState([]);
+    const [customMenuData, setCustomMenuData] = useState([]);
     const [inputValue, setInputValue] = useState('');
     const [productCategories, setProductCategories] = useState([]);
     const [nationalAccounts, setNationalAccounts] = useState([]);
@@ -927,7 +928,7 @@ const Users = () => {
             const updatedDataToUse = userDetails?.custom_menu_accessibility && userDetails?.custom_menu_accessibility.length > 0 ? storedCustomMenu : res.data;
 
             setUpdatedUserRolesData(updatedDataToUse);
-
+            setCustomMenuData(storedCustomMenu)
             setInitialUserRolesData(updatedDataToUse);
             if (!storedCustomMenu?.length) {
                 setDefaultMenuData(JSON.parse(JSON.stringify(res.data)));
@@ -937,6 +938,10 @@ const Users = () => {
             if (defaultRole === 'Facility ') {
                 setHideFacilityFields(true)
             }
+
+            const selectedNationalAccounts = (userDetails?.user_national_accounts_regions || [])
+                .map(id => (userDetails?.national_accounts_regions || []).find(acc => acc.id === id))
+                .filter(Boolean);
 
             const formData = {
                 ...userDetails,
@@ -965,6 +970,7 @@ const Users = () => {
                 facilityZip: userDetails?.facility_locations.facility_zip || '',
                 facilityCountry: userDetails?.facility_locations.facility_country || '',
                 productCategories: userDetails?.user_product_categories || [],
+                nationalAccountRegions: selectedNationalAccounts || [],
             };
 
             resetEdit(formData)
@@ -1175,13 +1181,13 @@ const Users = () => {
         const filtered = approvedUsers.filter(user => {
             return (
                 user?.first_name?.toLowerCase().includes(lowercasedTerm) ||
-                user?.email?.toLowerCase().includes(lowercasedTerm)
+                user?.email?.toLowerCase().includes(lowercasedTerm) ||
+                user?.iam?.toLowerCase().includes(lowercasedTerm)
             );
         });
 
         setFilteredData(filtered);
     };
-
 
     const handleChangeUserRoles = (sectionIndex, menuIndex, menuItemIndex, type) => {
         setUpdatedUserRolesData(prevData => {
@@ -1261,7 +1267,13 @@ const Users = () => {
 
         if (isUserChangedRoles) {
             items = updatedUserRolesData;
+        } else if (hadCustomMenu) {
+            items = updatedUserRolesData;
         }
+
+        // if (isUserChangedRoles) {
+        //     items = updatedUserRolesData;
+        // }
 
         const updatedData = {
             ...data,
@@ -1296,7 +1308,7 @@ const Users = () => {
             facility_country: data.facilityCountry || "",
             userID: userId,
             productCategories: data.productCategories || [],
-            nationalAccountsRegions: (data.nationalAccounts || []).map(acc => acc.id),
+            nationalAccountsRegions: (data.nationalAccountRegions || []).map(acc => acc.id),
         };
 
         const res = await usersData.updateUser(updatedData)

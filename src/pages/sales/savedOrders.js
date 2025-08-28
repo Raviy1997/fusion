@@ -817,11 +817,12 @@ const savedOrders = () => {
 
         const currentId = watchedDistributors?.lg_id;
         if (!currentId) return;
+        if (locationGroupsData.length === 0) return;
 
         if (prevIdsRef.current !== currentId) {
             prevIdsRef.current = currentId;
 
-            const idsToSend = currentId === '0'
+            const idsToSend = String(currentId) === '0'
                 ? locationGroupsData?.map((item) => item.lg_id) || []
                 : [currentId];
 
@@ -829,7 +830,8 @@ const savedOrders = () => {
                 setHasFetchedFilteredData(true);
             });
         }
-    }, [watchedDistributors]);
+    }, [watchedDistributors, locationGroupsData]);
+
 
 
     const arraysAreEqual = (arr1 = [], arr2 = []) =>
@@ -837,12 +839,19 @@ const savedOrders = () => {
 
     useEffect(() => {
         const isDefaultSelected = watchedDistributors.lg_id;
+        const hasDistributorSelected = Boolean(watchedDistributors?.lg_id);
 
         // Determine data source: full or filtered
+        // const sortedSalesData =
+        //     isDefaultSelected || !hasFetchedFilteredData
+        //         ? [...salesPersonData]
+        //         : [...filteredSalesPersonData];
+
         const sortedSalesData =
-            isDefaultSelected || !hasFetchedFilteredData
-                ? [...salesPersonData]
-                : [...filteredSalesPersonData];
+            hasDistributorSelected && hasFetchedFilteredData
+                ? [...filteredSalesPersonData]
+                : [...salesPersonData];
+
 
         // Alphabetically sort
         const sorted = sortedSalesData.sort((a, b) => a.name.localeCompare(b.name));

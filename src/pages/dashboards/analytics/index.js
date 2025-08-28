@@ -14,9 +14,9 @@ import {
 import CustomTextField from 'src/@core/components/mui/text-field';
 import { DataGrid } from '@mui/x-data-grid';
 import Paper from '@mui/material/Paper';
-import { act, useEffect, useMemo, useState } from 'react';
+import { act, useEffect, useMemo, useRef, useState } from 'react';
 import { useSpinner } from 'src/context/SpinnerContext';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete';
 import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar';
@@ -28,6 +28,8 @@ import { useNationalAccountDashboards } from 'src/hooks/dashboards/nationalAccou
 import { styled } from '@mui/material/styles'
 import { useDashboardAnalytics } from 'src/hooks/dashboards/DashboardAnalytics';
 import { FaAngleDown, FaAngleUp } from "react-icons/fa";
+import { useRouter } from 'next/router';
+import { useSalesReports } from 'src/hooks/reports/sales/useSales';
 
 const ReactApexChart = dynamic(() => import('react-apexcharts'), { ssr: false })
 
@@ -52,6 +54,12 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
 const index = () => {
   const productCategory = useDashboardAnalytics()
   const { setLoading } = useSpinner()
+  const didMountRef = useRef(false);
+  const prevIdsRef = useRef([]);
+
+  const router = useRouter()
+  const reports = useSalesReports()
+
 
   useEffect(() => {
     productCategory.fetchDashboardAnalytics()
@@ -59,8 +67,8 @@ const index = () => {
 
 
   useEffect(() => {
-    setLoading(productCategory.loading);
-  }, [productCategory.loading]);
+    setLoading(productCategory.loading || reports.loading);
+  }, [productCategory.loading, reports.loading]);
 
 
   const strokeColor = '#b9c3cd'
@@ -73,8 +81,9 @@ const index = () => {
   const filteredSalesTrendGraphData = productCategory?.filteredMySalesTrendGraph || null
   const myRole = dashboardData?.my_role || null
   const isSalesRep = myRole === 'Sales Rep'
+  const isDistributor = myRole === 'Distributor'
+  const isNational = myRole === 'National'
 
-  console.log(myRole, "myRolemyRolemyRole")
 
   const [checked, setChecked] = useState(true)
   const [active, setActive] = useState(false)
@@ -686,6 +695,9 @@ const index = () => {
   const [searchTextMomUp, setSearchTextMomUp] = useState('')
   const [searchTextExpenseReport, setsearchTextExpenseReport] = useState('')
   const [filteredData, setFilteredData] = useState([])
+  const [hasFetchedFilteredData, setHasFetchedFilteredData] = useState(false);
+  const [dynamicSalesPersonOptions, setDynamicSalesPersonOptions] = useState([]);
+  const [isFilteringApplied, setIsFilteringApplied] = useState(false);
 
   const [openSetGoalModal, setOpenSetGoalModal] = useState(false)
 
@@ -708,7 +720,6 @@ const index = () => {
   const [momUpDistData, setMomUpDistData] = useState([]);
 
   const [expenseReportsData, setExpenseReportsData] = useState([]);
-
 
   useEffect(() => {
     if (myRole && myRole !== 'Admin') {
@@ -753,7 +764,17 @@ const index = () => {
   const allRegionalUsers = dashboardData?.regional_users || [];
   const updatedMyTopDoctorsOptions = [defaultMyTopDoctorsOption, ...allPhysicians]
   const updatedRegionlUsersOptions = [defaultRegionalsOption, ...allRegionalUsers]
+  const locationGroupsData = dashboardData?.location_groups || []
+  const selectedLgId = dashboardData?.selected_lg_id
+  const selectedSalesPersonRaw = dashboardData?.selected_sales_person
+  const salesPersonData = dashboardData?.sales_persons || [];
+  const filteredSalesPersonData = reports?.salesPerson?.sales_persons || [];
 
+  const selectedLocation = locationGroupsData.find(
+    loc => String(loc?.lg_id) === String(selectedLgId)
+  );
+
+  const selectedSalesPersonId = selectedSalesPersonRaw?.replace(/[\[\]']+/g, '') || '';
 
   const defaultOption = {
     lg_id: "0",
@@ -767,7 +788,7 @@ const index = () => {
     isDefault: true,
   };
 
-  // const updatedLocationGroupsData = [defaultOption, ...locationGroupsData];
+  const updatedLocationGroupsData = [defaultOption, ...locationGroupsData];
 
   const {
     control,
@@ -776,15 +797,143 @@ const index = () => {
     reset,
     getValues,
     register,
-    formState: { errors }
+    formState: { errors },
+    watch
   } = useForm({
     defaultValues: {
       myDoctors: defaultMyTopDoctorsOption,
       expenseReportRegionals: defaultRegionalsOption,
-      // distributors: isSalesRep && selectedLocation ? selectedLocation : defaultOption,
+      distributors: [],
       salesPerson: []
     }
   });
+
+  const {
+    control: controlSetGoal,
+    handleSubmit: handleSubmitSetGoal,
+    setValue: setValueSetGoal,
+    reset: resetSetGoal,
+    getValues: getValuesSetGoal,
+    register: registerSetGoal,
+    formState: { errors: errorsSetGoal },
+  } = useForm({
+    defaultValues: {
+      target: '' // add a default field
+    }
+  });
+
+
+  const watchedDistributors = useWatch({ control, name: 'distributors' }) || [];
+  const watchedSalesPerson = useWatch({ control, name: 'salesPerson' }) || [];
+
+  useEffect(() => {
+    if (isSalesRep && selectedLocation && selectedLocation?.lg_id) {
+      setValue('distributors', selectedLocation);
+    } else if (isDistributor && selectedLocation && selectedLocation?.lg_id) {
+      setValue('distributors', selectedLocation);
+    } else {
+      setValue('distributors', defaultOption);
+    }
+  }, [selectedLocation]);
+
+
+
+  useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      return;
+    }
+
+    const currentId = watchedDistributors?.lg_id;
+    if (!currentId) return;
+    if (locationGroupsData.length === 0) return;
+
+    if (prevIdsRef.current !== currentId) {
+      prevIdsRef.current = currentId;
+
+      const idsToSend = String(currentId) === '0'
+        ? locationGroupsData?.map((item) => item.lg_id)
+        : [currentId];
+      reports.fetchSalesPerson(idsToSend).then(() => {
+        setHasFetchedFilteredData(true);
+      });
+    }
+  }, [watchedDistributors, locationGroupsData]);
+
+
+  const arraysAreEqual = (arr1 = [], arr2 = []) =>
+    arr1.length === arr2.length && arr1.every((item, idx) => String(item.id) === String(arr2[idx].id));
+
+  useEffect(() => {
+    const isDefaultSelected = watchedDistributors?.lg_id;
+    const hasDistributorSelected = Boolean(watchedDistributors?.lg_id);
+
+    // Determine data source: full or filtered
+    // const sortedSalesData =
+    //   isDefaultSelected || !hasFetchedFilteredData
+    //     ? [...salesPersonData]
+    //     : [...filteredSalesPersonData];
+
+    const sortedSalesData =
+      hasDistributorSelected && hasFetchedFilteredData
+        ? [...filteredSalesPersonData]
+        : [...salesPersonData];
+
+    // Alphabetically sort
+    const sorted = sortedSalesData.sort((a, b) => a.name.localeCompare(b.name));
+
+    const shouldAddDefault = sorted.length > 0 || isSalesRep;
+
+    // Add default option to the beginning
+    const finalOptions = shouldAddDefault
+      ? [defaultSalesPersonOption, ...sorted]
+      : [];
+
+    // Set updated options to state only if changed
+    setDynamicSalesPersonOptions(prev => {
+      const optionsEqual =
+        prev.length === finalOptions.length &&
+        prev.every((opt, i) => String(opt.id) === String(finalOptions[i].id));
+      return optionsEqual ? prev : finalOptions;
+    });
+
+    // Check if all currently selected salesPersons still exist in finalOptions
+    const allSelectedValid = watchedSalesPerson.every(sel =>
+      finalOptions.some(opt => String(opt.id) === String(sel.id))
+    );
+
+    let intended = [];
+
+    if (allSelectedValid && watchedSalesPerson.length > 0) {
+      // Keep current selection
+      intended = watchedSalesPerson;
+    } else {
+      // Fallback to assigned sales rep or default
+      const fallback =
+        isSalesRep && selectedSalesPersonId
+          ? finalOptions.find(opt => String(opt.id) === String(selectedSalesPersonId))
+          : finalOptions.find(opt => opt.isDefault);
+
+      if (fallback) {
+        intended = [fallback];
+      }
+    }
+
+    // Only update if changed
+    if (!arraysAreEqual(watchedSalesPerson, intended)) {
+      setValue('salesPerson', intended, {
+        shouldValidate: false,
+        shouldDirty: false,
+      });
+    }
+  }, [
+    filteredSalesPersonData,
+    salesPersonData,
+    hasFetchedFilteredData,
+    selectedSalesPersonId,
+    isSalesRep,
+    watchedDistributors?.lg_id
+  ]);
 
   const handleSearchDoctorAlerts = (value) => {
     setSearchTextDoctorAlerts(value);
@@ -961,69 +1110,6 @@ const index = () => {
         )
       }
     },
-    // {
-    //   flex: 0.175,
-    //   field: 'lyDateRange',
-    //   headerName:
-    //     productCategory?.filteredDoctorTrend?.last_date_range ||
-    //     dashboardData?.ly_date_range ||
-    //     '',
-    //   renderCell: params => {
-    //     const { row } = params
-    //     return (
-    //       <Box sx={{ display: 'flex', alignItems: 'center' }}>
-    //         {/* {renderClient(params)} */}
-    //         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-    //           <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-    //             ${row.last_year_sales}
-    //           </Typography>
-    //         </Box>
-    //       </Box>
-    //     )
-    //   }
-    // },
-    // {
-    //   flex: 0.175,
-    //   field: 'cyDateRange',
-    //   headerName:
-    //     productCategory?.filteredDoctorTrend?.current_date_range ||
-    //     dashboardData?.cy_date_range || '',
-    //   renderCell: params => {
-    //     const { row } = params
-    //     return (
-    //       <Box sx={{ display: 'flex', alignItems: 'center' }}>
-    //         {/* {renderClient(params)} */}
-    //         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-    //           <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-    //             ${row.current_year_sales}
-    //           </Typography>
-    //         </Box>
-    //       </Box>
-    //     )
-    //   }
-    // },
-    // {
-    //   flex: 0.1,
-    //   headerName: 'Change',
-    //   field: 'change',
-    //   renderCell: params => (
-    //     <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-    //       ${params.row.change} <Icon icon="mdi:arrow-up" ></Icon>
-    //     </Typography>
-    //   )
-    // },
-
-    // {
-    //   flex: 0.1,
-    //   headerName: '',
-    //   field: 'percentage',
-    //   renderCell: params => (
-    //     <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-    //       {params.row.percent}% <Icon icon="mdi:arrow-up" ></Icon>
-    //     </Typography>
-    //   )
-    // },
-
   ]
 
   const yoySalesTrendDownColumns = [
@@ -1895,8 +1981,6 @@ const index = () => {
 
 
 
-
-
   const handleApplyFunction = () => {
     setIsFilteringApplied(true)
 
@@ -1926,9 +2010,18 @@ const index = () => {
         ? selectedSalesPerson.map(s => s.id).join(';')
         : selectedSalesPerson?.id || '';
 
-
     billFacility.fetchFilteredSalesWithoutPo(salesPersonIds, distributorIds);
   };
+
+
+
+  const onSubmitSetGoal = async (data) => {
+    const res = await productCategory.saveDashboardSetGoal(parseInt(data.target))
+    if (res.messageCode === 200 && res.messageType === 'success') {
+      handleCloseSetGoalModal()
+      resetSetGoal()
+    }
+  }
 
   return (
     <>
@@ -1943,9 +2036,69 @@ const index = () => {
             <Grid item xs={12} sm={12} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} >
               {roleReady && myRole !== 'Admin' && (
                 <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'anchor-center' }}>
-                  <Grid item xs={12} sm={4} md={4} lg={4}>
+                  {isNational && (
+                    <>
+                      <Grid item xs={12} sm={3} md={3} lg={3}>
 
-                    {/* <Controller
+                        <Controller
+                          name="regional"
+                          control={control}
+                          render={({ field }) => {
+                            const handleChange = (_, newValue) => {
+                              if (!newValue) {
+                                field.onChange(defaultRegionalsOption);
+                                return;
+                              }
+
+                              if (newValue?.isDefault) {
+                                field.onChange(defaultRegionalsOption);
+                                return;
+                              }
+
+                              field.onChange(newValue);
+                            };
+
+                            const matchedValue =
+                              updatedRegionlUsersOptions.find(
+                                opt => String(opt.userid) === String(field.value?.userid)
+                              ) || defaultRegionalsOption
+
+                            return (
+                              <CustomAutocomplete
+                                options={updatedRegionlUsersOptions}
+                                filterSelectedOptions={false}
+                                sx={{ width: '100%', mb: 6 }}
+                                getOptionLabel={(option) => {
+                                  if (typeof option === 'string') return option;
+                                  if (!option || typeof option !== 'object') return '';
+                                  return option.name || option.label || '';
+                                }}
+                                value={matchedValue}
+                                onChange={handleChange}
+                                isOptionEqualToValue={(option, value) => option?.userid === value?.userid}
+                                disableClearable
+                                renderInput={(params) => (
+                                  <CustomTextField
+                                    {...params}
+                                    label="Regional"
+                                    error={!!errors.regional}
+                                    helperText={errors.regional?.message}
+                                    InputProps={{
+                                      ...params.InputProps,
+                                    }}
+                                  />
+                                )}
+                              />
+                            );
+                          }}
+                        />
+
+                      </Grid>
+                    </>
+                  )}
+                  <Grid item xs={12} sm={3} md={3} lg={3}>
+
+                    <Controller
                       name="distributors"
                       control={control}
                       render={({ field }) => {
@@ -1973,7 +2126,7 @@ const index = () => {
                             options={updatedLocationGroupsData}
                             filterSelectedOptions={false}
                             sx={{ width: '100%', mb: 6 }}
-                            disabled={isSalesRep}
+                            disabled={isSalesRep || isDistributor}
                             getOptionLabel={(option) => {
                               if (typeof option === 'string') return option;
                               if (!option || typeof option !== 'object') return '';
@@ -1983,10 +2136,10 @@ const index = () => {
                             onChange={handleChange}
                             isOptionEqualToValue={(option, value) => option?.lg_id === value?.lg_id}
                             disableClearable
-                            openOnFocus={!isSalesRep}
-                            readOnly={isSalesRep}
+                            openOnFocus={!isSalesRep || !isDistributor}
+                            readOnly={isSalesRep || isDistributor}
                             onOpen={(event) => {
-                              if (isSalesRep) event.preventDefault();
+                              if (isSalesRep || isDistributor) event.preventDefault();
                             }}
                             renderInput={(params) => (
                               <CustomTextField
@@ -1996,10 +2149,10 @@ const index = () => {
                                 helperText={errors.distributors?.message}
                                 InputProps={{
                                   ...params.InputProps,
-                                  readOnly: isSalesRep,
+                                  readOnly: isSalesRep || isDistributor,
                                   style: {
-                                    backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
-                                    pointerEvents: isSalesRep ? 'none' : 'auto'
+                                    backgroundColor: isSalesRep || isDistributor ? '#f5f5f5' : 'inherit',
+                                    pointerEvents: isSalesRep || isDistributor ? 'none' : 'auto'
                                   }
                                 }}
                               />
@@ -2007,13 +2160,13 @@ const index = () => {
                           />
                         );
                       }}
-                    /> */}
+                    />
 
                   </Grid>
 
-                  <Grid item xs={12} sm={4} md={4} lg={4} className="">
+                  <Grid item xs={12} sm={3} md={3} lg={3} className="">
 
-                    {/* <Controller
+                    <Controller
                       name="salesPerson"
                       control={control}
                       render={({ field }) => {
@@ -2061,11 +2214,11 @@ const index = () => {
                           />
                         );
                       }}
-                    /> */}
+                    />
 
 
                   </Grid>
-                  <Grid item xs={12} sm={4} md={4} lg={4} >
+                  <Grid item xs={12} sm={3} md={3} lg={3} >
                     <Button sx={{ width: '100%', minWidth: '100%' }} className="left-btn" variant='contained' disabled={isSalesRep} onClick={handleApplyFunction}>
                       Apply
                     </Button>
@@ -2940,463 +3093,120 @@ const index = () => {
 
         </CardContent>
       </Card>
-      <Grid container spacing={7} sx={{ mb: 7 }} className="doctor-trends">
-        <Grid item xs={12} sm={6} md={6} sx={{}} >
-          <Card sx={{ padding: 0, width: 'auto' }}>
-            <CardContent>
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
-                <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Distributor Trending Down YoY
-                  <Icon icon='mdi:trending-down' color={'#EA5455'} width={20} height={20} />
-                </Typography>
-                <Controller
-                  name="daysFilterDown"
-                  control={control}
-                  defaultValue="30"
-                  render={({ field }) => (
-                    <CustomTextField
-                      {...field}
-                      select
-                      label=""
-                      onChange={(event) => docTrendingDownYoY(event, field)}
-                    >
-                      <MenuItem value="7">7 Days</MenuItem>
-                      <MenuItem value="15">15 Days</MenuItem>
-                      <MenuItem value="30">30 Days</MenuItem>
-                      <MenuItem value="90">90 Days</MenuItem>
-                    </CustomTextField>
-                  )}
-                />
 
-              </Box>
+      {!isSalesRep && (
+        <>
+          <Grid container spacing={7} sx={{ mb: 7 }} className="doctor-trends">
+            <Grid item xs={12} sm={6} md={6} sx={{}} >
+              <Card sx={{ padding: 0, width: 'auto' }}>
+                <CardContent>
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
+                    <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Distributor Trending Down YoY
+                      <Icon icon='mdi:trending-down' color={'#EA5455'} width={20} height={20} />
+                    </Typography>
+                    <Controller
+                      name="daysFilterDown"
+                      control={control}
+                      defaultValue="30"
+                      render={({ field }) => (
+                        <CustomTextField
+                          {...field}
+                          select
+                          label=""
+                          onChange={(event) => docTrendingDownYoY(event, field)}
+                        >
+                          <MenuItem value="7">7 Days</MenuItem>
+                          <MenuItem value="15">15 Days</MenuItem>
+                          <MenuItem value="30">30 Days</MenuItem>
+                          <MenuItem value="90">90 Days</MenuItem>
+                        </CustomTextField>
+                      )}
+                    />
 
-              <Box className='cus-tabel-data '>
-                <DataGrid
-                  autoHeight
-                  columns={yoyDistTrendDownColumns}
-                  pageSizeOptions={[5, 10, 25, 50]}
-                  paginationModel={yoyTrendDownPaginationModel}
-                  slots={{
-                    toolbar: QuickSearchToolbar,
-                    footer: () => (
-                      <CustomFooter totalRecords={filteredYoyDistDownRows?.length} />
-                    ),
-                    noRowsOverlay: () => (
-                      <Box
-                        sx={{
-                          display: 'flex',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          height: '100%',
-                          color: 'text.secondary',
-                          p: 2
-                        }}
-                      >
-                        <Typography className='no-data-table'>
-                          {'No data available'}
-                        </Typography>
-                      </Box>
-                    )
-                  }}
-                  onPaginationModelChange={setYoyTrendDownPaginationModel}
-                  rows={filteredYoyDistDownRows}
-                  getRowId={row => row?.distributor}
-                  slotProps={{
-                    baseButton: {
-                      variant: 'outlined'
-                    },
-                    toolbar: {
-                      value: searchTextYoyDown,
-                      clearSearch: () => handleSearchYoyDown(''),
-                      onChange: event => handleSearchYoyDown(event.target.value)
-                    }
-                  }}
-                />
+                  </Box>
 
-              </Box>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={6} sx={{}} >
-          <Card sx={{ padding: 0, width: 'auto' }}>
-            <CardContent>
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
-                <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Distributor Trending Up YoY
-                  <Icon icon='mdi:trending-up' color={'#28C76F'} width={20} height={20} />
-                </Typography>
-                <Controller
-                  name="daysFilterUp"
-                  control={control}
-                  defaultValue="30"
-                  render={({ field }) => (
-                    <CustomTextField
-                      {...field}
-                      select
-                      label=""
-                      size="small"
-                      onChange={(event) => docTrendingUpYoY(event, field)}
-                    >
-                      <MenuItem value="7">7 Days</MenuItem>
-                      <MenuItem value="15">15 Days</MenuItem>
-                      <MenuItem value="30">30 Days</MenuItem>
-                      <MenuItem value="90">90 Days</MenuItem>
-                    </CustomTextField>
-                  )}
-                />
-
-              </Box>
-
-              <Box className='cus-tabel-data '>
-                <DataGrid
-                  autoHeight
-                  columns={yoyDistTrendUpColumns}
-                  pageSizeOptions={[5, 10, 25, 50]}
-                  paginationModel={yoyTrendUpPaginationModel}
-                  slots={{
-                    toolbar: QuickSearchToolbar,
-                    noRowsOverlay: () => (
-                      <Box
-                        sx={{
-                          display: 'flex',
-                          justifyContent: 'center',
-                          color: 'text.secondary',
-                          padding: '5px'
-                        }}
-                      >
-                        <Typography className='no-data-table'>
-                          {'No data available'}
-                        </Typography>
-                      </Box>
-                    ),
-                    footer: () => <CustomFooter totalRecords={filteredYoyDistUpRows?.length} />,
-
-
-                  }}
-                  onPaginationModelChange={setYoyTrendUpPaginationModel}
-                  rows={filteredYoyDistUpRows}
-                  getRowId={(row) => row.distributor}
-
-                  slotProps={{
-                    baseButton: {
-                      variant: 'outlined'
-                    },
-                    toolbar: {
-                      value: searchTextYoyUp,
-                      clearSearch: () => handleSearchYoyUp(''),
-                      onChange: event => handleSearchYoyUp(event.target.value)
-                    }
-                  }}
-
-                />
-              </Box>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={6} sx={{}} >
-          <Card sx={{ padding: 0, width: 'auto' }}>
-            <CardContent>
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
-                <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Distributor Trending Down MoM
-                  <Icon icon='mdi:trending-down' color={'#EA5455'} width={20} height={20} />
-                </Typography>
-                <Controller
-                  name="daysFilterDownMom"
-                  control={control}
-                  defaultValue="30"
-                  render={({ field }) => (
-                    <CustomTextField
-                      {...field}
-                      select
-                      label=""
-                      size="small"
-                      onChange={(event) => docTrendingDownMoM(event, field)}
-                    >
-                      <MenuItem value="7">7 Days</MenuItem>
-                      <MenuItem value="15">15 Days</MenuItem>
-                      <MenuItem value="30">30 Days</MenuItem>
-                      <MenuItem value="90">90 Days</MenuItem>
-                    </CustomTextField>
-                  )}
-                />
-
-              </Box>
-              <Box className='cus-tabel-data '>
-                <DataGrid
-                  autoHeight
-                  columns={momDistTrendDownColumns}
-                  pageSizeOptions={[5, 10, 25, 50]}
-                  paginationModel={momTrendDownPaginationModel}
-                  slots={{
-                    toolbar: QuickSearchToolbar,
-                    noRowsOverlay: () => (
-                      <Box
-                        sx={{
-                          display: 'flex',
-                          justifyContent: 'center',
-                          color: 'text.secondary',
-                          padding: '5px'
-                        }}
-                      >
-                        <Typography className='no-data-table'>
-                          {'No data available'}
-                        </Typography>
-                      </Box>
-                    ),
-                    footer: () => <CustomFooter totalRecords={filteredMomDistDownRows?.length} />,
-
-                  }}
-                  onPaginationModelChange={setMomTrendDownPaginationModel}
-                  rows={filteredMomDistDownRows}
-                  getRowId={row => row?.distributor}
-                  slotProps={{
-                    baseButton: {
-                      variant: 'outlined'
-                    },
-                    toolbar: {
-                      value: searchTextMomDown,
-                      clearSearch: () => handleSearchMomDown(''),
-                      onChange: event => handleSearchMomDown(event.target.value)
-                    }
-                  }}
-
-                />
-              </Box>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={6} sx={{}} >
-          <Card sx={{ padding: 0, width: 'auto' }}>
-            <CardContent>
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
-                <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Distributor Trending Up MoM
-                  <Icon icon='mdi:trending-up' color={'#28C76F'} width={20} height={20} />
-                </Typography>
-                <Controller
-                  name="daysFilterUpMom"
-                  control={control}
-                  defaultValue="30"
-                  render={({ field }) => (
-                    <CustomTextField
-                      {...field}
-                      select
-                      label=""
-                      size="small"
-                      onChange={(event) => docTrendingUpMoM(event, field)}
-                    >
-                      <MenuItem value="7">7 Days</MenuItem>
-                      <MenuItem value="15">15 Days</MenuItem>
-                      <MenuItem value="30">30 Days</MenuItem>
-                      <MenuItem value="90">90 Days</MenuItem>
-                    </CustomTextField>
-                  )}
-                />
-
-              </Box>
-              <Box className='cus-tabel-data '>
-                <DataGrid
-                  autoHeight
-                  columns={momDistTrendUpColumns}
-                  pageSizeOptions={[5, 10, 25, 50]}
-                  paginationModel={momTrendUpPaginationModel}
-                  slots={{
-                    toolbar: QuickSearchToolbar,
-                    noRowsOverlay: () => (
-                      <Box
-                        sx={{
-                          display: 'flex',
-                          justifyContent: 'center',
-                          color: 'text.secondary',
-                          padding: '5px'
-                        }}
-                      >
-                        <Typography className='no-data-table'>
-                          {'No data available'}
-                        </Typography>
-                      </Box>
-                    ),
-                    footer: () => <CustomFooter totalRecords={filteredMomDistUpRows?.length} />,
-
-                  }}
-                  onPaginationModelChange={setMomTrendUpPaginationModel}
-                  rows={filteredMomDistUpRows}
-                  getRowId={row => row?.distributor}
-                  slotProps={{
-                    baseButton: {
-                      variant: 'outlined'
-                    },
-                    toolbar: {
-                      value: searchTextMomUp,
-                      clearSearch: () => handleSearchMomUp(''),
-                      onChange: event => handleSearchMomUp(event.target.value)
-                    }
-                  }}
-
-                />
-              </Box>
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
-
-
-      <Card sx={{ padding: 0, minHeight: 120, mb: 7 }}>
-        <CardContent>
-          <Grid container spacing={0}>
-            <Grid item xs={12} sm={5} md={5} sx={{ display: 'flex', alignItems: 'center' }} >
-              <Box mb={2} >
-                <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Shipping Evaluation</Typography>
-              </Box>
-            </Grid>
-            <Grid item xs={12} sm={7} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
-              <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
-                <Grid item xs={12} sm={3} md={3} lg={3}>
-                  <Controller
-                    name="shippingEvaluationDaysFilter"
-                    control={control}
-                    defaultValue="90"
-                    render={({ field }) => (
-                      <CustomTextField
-                        {...field}
-                        select
-                        label="Days"
-                        size="small"
-                        className='natdaysfilter'
-                        sx={{ width: '100%', mb: 2 }}
-                      >
-                        <MenuItem value="30">30 Days</MenuItem>
-                        <MenuItem value="90">90 Days</MenuItem>
-                        <MenuItem value="180">180 Days</MenuItem>
-                        <MenuItem value="365">365 Days</MenuItem>
-                      </CustomTextField>
-                    )}
-                  />
-                </Grid>
-                <Grid item xs={12} sm={3} md={3} lg={3}>
-                  <Button sx={{ display: 'block', width: '100%', minWidth: '100%', mb: 2 }} className="left-btn" variant='contained' onClick={handleApplyViewSalesBy}> Apply</Button>
-                </Grid>
-              </Grid>
-            </Grid>
-
-            <Grid item xs={12} md={12} >
-              <Box className="trends-graph" sx={{ mt: 8 }}>
-                <Box className="fus-graph" sx={{ mb: 4 }}>
-
-                  {/* <ReactApexChart options={shippingEvaluationOptions} series={shippingEvaluationOptions.series} type="bar" height={390} /> */}
-
-                  <ReactApexChart
-                    options={shippingEvaluationOptions.options}
-                    series={shippingEvaluationOptions.series}
-                    type="bar"
-                    height={390}
-                  />
-
-                </Box>
-              </Box>
-            </Grid>
-          </Grid>
-        </CardContent>
-      </Card>
-
-      <Card sx={{ padding: 0, minHeight: 120, mb: 5 }}>
-        <CardContent>
-          <Grid container spacing={0}>
-            <Grid item xs={12} sm={5} md={5} sx={{ display: 'flex', alignItems: 'center' }} >
-              <Box mb={2} >
-                <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Expense Report</Typography>
-              </Box>
-            </Grid>
-            <Grid item xs={12} sm={7} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
-              <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
-                <Grid item xs={12} sm={3} md={3} lg={3}>
-                  <Controller
-                    name="expenseReportRegionals"
-                    control={control}
-                    defaultValue={defaultRegionalsOption}
-                    render={({ field }) => {
-                      const handleChange = (_, newValue) => {
-                        if (!newValue) {
-                          field.onChange(defaultRegionalsOption);
-                          return;
-                        }
-
-                        if (newValue?.isDefault) {
-                          field.onChange(defaultRegionalsOption);
-                          return;
-                        }
-
-                        field.onChange(newValue);
-                      };
-
-                      const matchedValue =
-                        updatedRegionlUsersOptions.find(
-                          opt => String(opt.userid) === String(field.value?.userid)
-                        ) || defaultRegionalsOption
-
-                      return (
-                        <CustomAutocomplete
-                          options={updatedRegionlUsersOptions}
-                          filterSelectedOptions={false}
-                          sx={{ width: '100%', mb: 2 }}
-                          getOptionLabel={(option) => {
-                            if (typeof option === 'string') return option;
-                            if (!option || typeof option !== 'object') return '';
-                            return option.name || option.label || '';
-                          }}
-                          value={matchedValue}
-                          onChange={handleChange}
-                          isOptionEqualToValue={(option, value) => option?.userid === value?.userid}
-                          disableClearable
-                          renderInput={(params) => (
-                            <CustomTextField
-                              {...params}
-                              label="Regionals"
-                              error={!!errors.expenseReportRegionals}
-                              helperText={errors.expenseReportRegionals?.message}
-                            />
-                          )}
-                        />
-                      );
-                    }}
-                  />
-
-                </Grid>
-                <Grid item xs={12} sm={3} md={3} lg={3}>
-
-                  <Controller
-                    name="expensReportDaysFilter"
-                    control={control}
-                    defaultValue="360"
-                    render={({ field }) => (
-                      <CustomTextField
-                        {...field}
-                        select
-                        label="Days"
-                        size="small"
-                        className='natdaysfilter'
-                        sx={{ width: '100%', mb: 2 }}
-                      >
-                        <MenuItem value="7">7 Days</MenuItem>
-                        <MenuItem value="15">15 Days</MenuItem>
-                        <MenuItem value="30">30 Days</MenuItem>
-                        <MenuItem value="90">90 Days</MenuItem>
-                        <MenuItem value="360">360 Days</MenuItem>
-                      </CustomTextField>
-                    )}
-                  />
-                </Grid>
-                <Grid item xs={12} sm={3} md={3} lg={3}>
-                  <Button sx={{ display: 'block', width: '100%', minWidth: '100%', mb: 2 }} className="left-btn" variant='contained' onClick={handleApplyFilteredDoctorTopProducts}> Apply</Button>
-                </Grid>
-              </Grid>
-            </Grid>
-            <Grid item xs={12} md={12} >
-              <Grid container spacing={0}>
-                <Grid item xs={12} sm={12} md={6}>
                   <Box className='cus-tabel-data '>
                     <DataGrid
                       autoHeight
-                      columns={expenseReportColumns}
+                      columns={yoyDistTrendDownColumns}
                       pageSizeOptions={[5, 10, 25, 50]}
-                      paginationModel={expenseReportPaginationModel}
+                      paginationModel={yoyTrendDownPaginationModel}
+                      slots={{
+                        toolbar: QuickSearchToolbar,
+                        footer: () => (
+                          <CustomFooter totalRecords={filteredYoyDistDownRows?.length} />
+                        ),
+                        noRowsOverlay: () => (
+                          <Box
+                            sx={{
+                              display: 'flex',
+                              justifyContent: 'center',
+                              alignItems: 'center',
+                              height: '100%',
+                              color: 'text.secondary',
+                              p: 2
+                            }}
+                          >
+                            <Typography className='no-data-table'>
+                              {'No data available'}
+                            </Typography>
+                          </Box>
+                        )
+                      }}
+                      onPaginationModelChange={setYoyTrendDownPaginationModel}
+                      rows={filteredYoyDistDownRows}
+                      getRowId={row => row?.distributor}
+                      slotProps={{
+                        baseButton: {
+                          variant: 'outlined'
+                        },
+                        toolbar: {
+                          value: searchTextYoyDown,
+                          clearSearch: () => handleSearchYoyDown(''),
+                          onChange: event => handleSearchYoyDown(event.target.value)
+                        }
+                      }}
+                    />
+
+                  </Box>
+                </CardContent>
+              </Card>
+            </Grid>
+            <Grid item xs={12} sm={6} md={6} sx={{}} >
+              <Card sx={{ padding: 0, width: 'auto' }}>
+                <CardContent>
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
+                    <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Distributor Trending Up YoY
+                      <Icon icon='mdi:trending-up' color={'#28C76F'} width={20} height={20} />
+                    </Typography>
+                    <Controller
+                      name="daysFilterUp"
+                      control={control}
+                      defaultValue="30"
+                      render={({ field }) => (
+                        <CustomTextField
+                          {...field}
+                          select
+                          label=""
+                          size="small"
+                          onChange={(event) => docTrendingUpYoY(event, field)}
+                        >
+                          <MenuItem value="7">7 Days</MenuItem>
+                          <MenuItem value="15">15 Days</MenuItem>
+                          <MenuItem value="30">30 Days</MenuItem>
+                          <MenuItem value="90">90 Days</MenuItem>
+                        </CustomTextField>
+                      )}
+                    />
+
+                  </Box>
+
+                  <Box className='cus-tabel-data '>
+                    <DataGrid
+                      autoHeight
+                      columns={yoyDistTrendUpColumns}
+                      pageSizeOptions={[5, 10, 25, 50]}
+                      paginationModel={yoyTrendUpPaginationModel}
                       slots={{
                         toolbar: QuickSearchToolbar,
                         noRowsOverlay: () => (
@@ -3413,30 +3223,376 @@ const index = () => {
                             </Typography>
                           </Box>
                         ),
-                        footer: () => <CustomFooter totalRecords={filteredExpenseReportsRows?.length} />,
+                        footer: () => <CustomFooter totalRecords={filteredYoyDistUpRows?.length} />,
+
 
                       }}
-                      onPaginationModelChange={setExpenseReportPaginationModel}
-                      rows={filteredExpenseReportsRows}
-                      getRowId={row => row?.date}
+                      onPaginationModelChange={setYoyTrendUpPaginationModel}
+                      rows={filteredYoyDistUpRows}
+                      getRowId={(row) => row.distributor}
+
                       slotProps={{
                         baseButton: {
                           variant: 'outlined'
                         },
                         toolbar: {
-                          value: searchTextExpenseReport,
-                          clearSearch: () => handleSearchExpenseReport(''),
-                          onChange: event => handleSearchExpenseReport(event.target.value)
+                          value: searchTextYoyUp,
+                          clearSearch: () => handleSearchYoyUp(''),
+                          onChange: event => handleSearchYoyUp(event.target.value)
                         }
                       }}
 
                     />
                   </Box>
+                </CardContent>
+              </Card>
+            </Grid>
+            <Grid item xs={12} sm={6} md={6} sx={{}} >
+              <Card sx={{ padding: 0, width: 'auto' }}>
+                <CardContent>
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
+                    <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Distributor Trending Down MoM
+                      <Icon icon='mdi:trending-down' color={'#EA5455'} width={20} height={20} />
+                    </Typography>
+                    <Controller
+                      name="daysFilterDownMom"
+                      control={control}
+                      defaultValue="30"
+                      render={({ field }) => (
+                        <CustomTextField
+                          {...field}
+                          select
+                          label=""
+                          size="small"
+                          onChange={(event) => docTrendingDownMoM(event, field)}
+                        >
+                          <MenuItem value="7">7 Days</MenuItem>
+                          <MenuItem value="15">15 Days</MenuItem>
+                          <MenuItem value="30">30 Days</MenuItem>
+                          <MenuItem value="90">90 Days</MenuItem>
+                        </CustomTextField>
+                      )}
+                    />
+
+                  </Box>
+                  <Box className='cus-tabel-data '>
+                    <DataGrid
+                      autoHeight
+                      columns={momDistTrendDownColumns}
+                      pageSizeOptions={[5, 10, 25, 50]}
+                      paginationModel={momTrendDownPaginationModel}
+                      slots={{
+                        toolbar: QuickSearchToolbar,
+                        noRowsOverlay: () => (
+                          <Box
+                            sx={{
+                              display: 'flex',
+                              justifyContent: 'center',
+                              color: 'text.secondary',
+                              padding: '5px'
+                            }}
+                          >
+                            <Typography className='no-data-table'>
+                              {'No data available'}
+                            </Typography>
+                          </Box>
+                        ),
+                        footer: () => <CustomFooter totalRecords={filteredMomDistDownRows?.length} />,
+
+                      }}
+                      onPaginationModelChange={setMomTrendDownPaginationModel}
+                      rows={filteredMomDistDownRows}
+                      getRowId={row => row?.distributor}
+                      slotProps={{
+                        baseButton: {
+                          variant: 'outlined'
+                        },
+                        toolbar: {
+                          value: searchTextMomDown,
+                          clearSearch: () => handleSearchMomDown(''),
+                          onChange: event => handleSearchMomDown(event.target.value)
+                        }
+                      }}
+
+                    />
+                  </Box>
+                </CardContent>
+              </Card>
+            </Grid>
+            <Grid item xs={12} sm={6} md={6} sx={{}} >
+              <Card sx={{ padding: 0, width: 'auto' }}>
+                <CardContent>
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
+                    <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Distributor Trending Up MoM
+                      <Icon icon='mdi:trending-up' color={'#28C76F'} width={20} height={20} />
+                    </Typography>
+                    <Controller
+                      name="daysFilterUpMom"
+                      control={control}
+                      defaultValue="30"
+                      render={({ field }) => (
+                        <CustomTextField
+                          {...field}
+                          select
+                          label=""
+                          size="small"
+                          onChange={(event) => docTrendingUpMoM(event, field)}
+                        >
+                          <MenuItem value="7">7 Days</MenuItem>
+                          <MenuItem value="15">15 Days</MenuItem>
+                          <MenuItem value="30">30 Days</MenuItem>
+                          <MenuItem value="90">90 Days</MenuItem>
+                        </CustomTextField>
+                      )}
+                    />
+
+                  </Box>
+                  <Box className='cus-tabel-data '>
+                    <DataGrid
+                      autoHeight
+                      columns={momDistTrendUpColumns}
+                      pageSizeOptions={[5, 10, 25, 50]}
+                      paginationModel={momTrendUpPaginationModel}
+                      slots={{
+                        toolbar: QuickSearchToolbar,
+                        noRowsOverlay: () => (
+                          <Box
+                            sx={{
+                              display: 'flex',
+                              justifyContent: 'center',
+                              color: 'text.secondary',
+                              padding: '5px'
+                            }}
+                          >
+                            <Typography className='no-data-table'>
+                              {'No data available'}
+                            </Typography>
+                          </Box>
+                        ),
+                        footer: () => <CustomFooter totalRecords={filteredMomDistUpRows?.length} />,
+
+                      }}
+                      onPaginationModelChange={setMomTrendUpPaginationModel}
+                      rows={filteredMomDistUpRows}
+                      getRowId={row => row?.distributor}
+                      slotProps={{
+                        baseButton: {
+                          variant: 'outlined'
+                        },
+                        toolbar: {
+                          value: searchTextMomUp,
+                          clearSearch: () => handleSearchMomUp(''),
+                          onChange: event => handleSearchMomUp(event.target.value)
+                        }
+                      }}
+
+                    />
+                  </Box>
+                </CardContent>
+              </Card>
+            </Grid>
+          </Grid>
+
+
+          <Card sx={{ padding: 0, minHeight: 120, mb: 7 }}>
+            <CardContent>
+              <Grid container spacing={0}>
+                <Grid item xs={12} sm={5} md={5} sx={{ display: 'flex', alignItems: 'center' }} >
+                  <Box mb={2} >
+                    <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Shipping Evaluation</Typography>
+                  </Box>
                 </Grid>
-                <Grid item xs={12} sm={12} md={6} >
+                <Grid item xs={12} sm={7} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
+                  <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
+                    <Grid item xs={12} sm={3} md={3} lg={3}>
+                      <Controller
+                        name="shippingEvaluationDaysFilter"
+                        control={control}
+                        defaultValue="90"
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            select
+                            label="Days"
+                            size="small"
+                            className='natdaysfilter'
+                            sx={{ width: '100%', mb: 2 }}
+                          >
+                            <MenuItem value="30">30 Days</MenuItem>
+                            <MenuItem value="90">90 Days</MenuItem>
+                            <MenuItem value="180">180 Days</MenuItem>
+                            <MenuItem value="365">365 Days</MenuItem>
+                          </CustomTextField>
+                        )}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={3} md={3} lg={3}>
+                      <Button sx={{ display: 'block', width: '100%', minWidth: '100%', mb: 2 }} className="left-btn" variant='contained' onClick={handleApplyViewSalesBy}> Apply</Button>
+                    </Grid>
+                  </Grid>
+                </Grid>
+
+                <Grid item xs={12} md={12} >
                   <Box className="trends-graph" sx={{ mt: 8 }}>
                     <Box className="fus-graph" sx={{ mb: 4 }}>
-                      {/* {dashboardData?.used_num_of_products?.length > 0 &&
+
+                      {/* <ReactApexChart options={shippingEvaluationOptions} series={shippingEvaluationOptions.series} type="bar" height={390} /> */}
+
+                      <ReactApexChart
+                        options={shippingEvaluationOptions.options}
+                        series={shippingEvaluationOptions.series}
+                        type="bar"
+                        height={390}
+                      />
+
+                    </Box>
+                  </Box>
+                </Grid>
+              </Grid>
+            </CardContent>
+          </Card>
+
+          <Card sx={{ padding: 0, minHeight: 120, mb: 5 }}>
+            <CardContent>
+              <Grid container spacing={0}>
+                <Grid item xs={12} sm={5} md={5} sx={{ display: 'flex', alignItems: 'center' }} >
+                  <Box mb={2} >
+                    <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Expense Report</Typography>
+                  </Box>
+                </Grid>
+                <Grid item xs={12} sm={7} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
+                  <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
+                    <Grid item xs={12} sm={3} md={3} lg={3}>
+                      <Controller
+                        name="expenseReportRegionals"
+                        control={control}
+                        defaultValue={defaultRegionalsOption}
+                        render={({ field }) => {
+                          const handleChange = (_, newValue) => {
+                            if (!newValue) {
+                              field.onChange(defaultRegionalsOption);
+                              return;
+                            }
+
+                            if (newValue?.isDefault) {
+                              field.onChange(defaultRegionalsOption);
+                              return;
+                            }
+
+                            field.onChange(newValue);
+                          };
+
+                          const matchedValue =
+                            updatedRegionlUsersOptions.find(
+                              opt => String(opt.userid) === String(field.value?.userid)
+                            ) || defaultRegionalsOption
+
+                          return (
+                            <CustomAutocomplete
+                              options={updatedRegionlUsersOptions}
+                              filterSelectedOptions={false}
+                              sx={{ width: '100%', mb: 2 }}
+                              getOptionLabel={(option) => {
+                                if (typeof option === 'string') return option;
+                                if (!option || typeof option !== 'object') return '';
+                                return option.name || option.label || '';
+                              }}
+                              value={matchedValue}
+                              onChange={handleChange}
+                              isOptionEqualToValue={(option, value) => option?.userid === value?.userid}
+                              disableClearable
+                              renderInput={(params) => (
+                                <CustomTextField
+                                  {...params}
+                                  label="Regionals"
+                                  error={!!errors.expenseReportRegionals}
+                                  helperText={errors.expenseReportRegionals?.message}
+                                />
+                              )}
+                            />
+                          );
+                        }}
+                      />
+
+                    </Grid>
+                    <Grid item xs={12} sm={3} md={3} lg={3}>
+
+                      <Controller
+                        name="expensReportDaysFilter"
+                        control={control}
+                        defaultValue="360"
+                        render={({ field }) => (
+                          <CustomTextField
+                            {...field}
+                            select
+                            label="Days"
+                            size="small"
+                            className='natdaysfilter'
+                            sx={{ width: '100%', mb: 2 }}
+                          >
+                            <MenuItem value="7">7 Days</MenuItem>
+                            <MenuItem value="15">15 Days</MenuItem>
+                            <MenuItem value="30">30 Days</MenuItem>
+                            <MenuItem value="90">90 Days</MenuItem>
+                            <MenuItem value="360">360 Days</MenuItem>
+                          </CustomTextField>
+                        )}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={3} md={3} lg={3}>
+                      <Button sx={{ display: 'block', width: '100%', minWidth: '100%', mb: 2 }} className="left-btn" variant='contained' onClick={handleApplyFilteredDoctorTopProducts}> Apply</Button>
+                    </Grid>
+                  </Grid>
+                </Grid>
+                <Grid item xs={12} md={12} >
+                  <Grid container spacing={0}>
+                    <Grid item xs={12} sm={12} md={6}>
+                      <Box className='cus-tabel-data '>
+                        <DataGrid
+                          autoHeight
+                          columns={expenseReportColumns}
+                          pageSizeOptions={[5, 10, 25, 50]}
+                          paginationModel={expenseReportPaginationModel}
+                          slots={{
+                            toolbar: QuickSearchToolbar,
+                            noRowsOverlay: () => (
+                              <Box
+                                sx={{
+                                  display: 'flex',
+                                  justifyContent: 'center',
+                                  color: 'text.secondary',
+                                  padding: '5px'
+                                }}
+                              >
+                                <Typography className='no-data-table'>
+                                  {'No data available'}
+                                </Typography>
+                              </Box>
+                            ),
+                            footer: () => <CustomFooter totalRecords={filteredExpenseReportsRows?.length} />,
+
+                          }}
+                          onPaginationModelChange={setExpenseReportPaginationModel}
+                          rows={filteredExpenseReportsRows}
+                          getRowId={(row) => `${row.date}_${row.expense_name}_${row.location}`}
+                          slotProps={{
+                            baseButton: {
+                              variant: 'outlined'
+                            },
+                            toolbar: {
+                              value: searchTextExpenseReport,
+                              clearSearch: () => handleSearchExpenseReport(''),
+                              onChange: event => handleSearchExpenseReport(event.target.value)
+                            }
+                          }}
+
+                        />
+                      </Box>
+                    </Grid>
+                    <Grid item xs={12} sm={12} md={6} >
+                      <Box className="trends-graph" sx={{ mt: 8 }}>
+                        <Box className="fus-graph" sx={{ mb: 4 }}>
+                          {/* {dashboardData?.used_num_of_products?.length > 0 &&
                                         dashboardData?.product_categories?.length > 0 && (
                                             <ReactApexChart
                                                 options={topProductsChartOptions}
@@ -3446,7 +3602,7 @@ const index = () => {
                                             />
                                         )} */}
 
-                      {/* {(
+                          {/* {(
                         (
                           productCategory?.filteredDoctorTopProducts?.used_num_of_products?.length > 0 &&
                           productCategory?.filteredDoctorTopProducts?.product_categories?.length > 0
@@ -3468,22 +3624,22 @@ const index = () => {
                         )} */}
 
 
-                      <ReactApexChart
-                        options={expenseReportOptions}
-                        series={series}
-                        type="pie"
-                        height={390}
-                      />
-                    </Box>
-                  </Box>
+                          <ReactApexChart
+                            options={expenseReportOptions}
+                            series={series}
+                            type="pie"
+                            height={390}
+                          />
+                        </Box>
+                      </Box>
+                    </Grid>
+                  </Grid>
                 </Grid>
               </Grid>
-            </Grid>
-          </Grid>
-        </CardContent>
-      </Card>
-
-
+            </CardContent>
+          </Card>
+        </>
+      )}
 
       <Dialog
         open={openSetGoalModal}
@@ -3499,30 +3655,42 @@ const index = () => {
             <Icon icon='tabler:x' fontSize='1.25rem' />
           </CustomCloseButton>
         </DialogTitle>
-        <DialogContent>
-          <Box className='unitPrice'>
-            <CustomTextField
-              id="unit-price"
-              fullWidth
-              label="Target"
-              className='national-dash'
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
-                    <Icon icon="mdi:currency-usd" fontSize={20} color="#673ab7" />
-                  </InputAdornment>
-                ),
-                inputMode: 'decimal',
+        <form onSubmit={handleSubmitSetGoal(onSubmitSetGoal)}>
+          <DialogContent>
+            <Box className='unitPrice'>
+              <Controller
+                name="target"
+                control={controlSetGoal}
+                rules={{ required: "Target is required" }}
+                render={({ field }) => (
+                  <CustomTextField
+                    {...field}
+                    id="unit-price"
+                    fullWidth
+                    label="Target"
+                    error={!!errorsSetGoal.target}
+                    helperText={errorsSetGoal.target?.message}
+                    className='national-dash'
+                    InputProps={{
+                      startAdornment: (
+                        <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
+                          <Icon icon="mdi:currency-usd" fontSize={20} color="#673ab7" />
+                        </InputAdornment>
+                      ),
+                      inputMode: 'decimal',
+                      step: '0.01',
+                      min: '0',
+                    }}
+                  />
+                )}
+              />
 
-                step: '0.01',
-                min: '0',
-              }}
-            />
-          </Box>
-        </DialogContent>
-        <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
-          <Button onClick={handleOpenSetGoalModal} variant='contained'>Save</Button>
-        </DialogActions>
+            </Box>
+          </DialogContent>
+          <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
+            <Button type='submit' variant='contained'>Save</Button>
+          </DialogActions>
+        </form>
       </Dialog>
 
     </>

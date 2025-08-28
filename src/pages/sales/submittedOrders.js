@@ -890,11 +890,12 @@ const submittedOrders = () => {
 
         const currentId = watchedDistributors?.lg_id;
         if (!currentId) return;
+        if (locationGroupsData.length === 0) return;
 
         if (prevIdsRef.current !== currentId) {
             prevIdsRef.current = currentId;
 
-            const idsToSend = currentId === '0'
+            const idsToSend = String(currentId) === '0'
                 ? locationGroupsData?.map((item) => item.lg_id) || []
                 : [currentId];
 
@@ -902,19 +903,24 @@ const submittedOrders = () => {
                 setHasFetchedFilteredData(true);
             });
         }
-    }, [watchedDistributors]);
+    }, [watchedDistributors, locationGroupsData]);
 
     const arraysAreEqual = (arr1 = [], arr2 = []) =>
         arr1.length === arr2.length && arr1.every((item, idx) => String(item.id) === String(arr2[idx].id));
 
     useEffect(() => {
         const isDefaultSelected = watchedDistributors.lg_id;
+        const hasDistributorSelected = Boolean(watchedDistributors?.lg_id);
 
         // Determine data source: full or filtered
+        // const sortedSalesData =
+        //     isDefaultSelected || !hasFetchedFilteredData
+        //         ? [...salesPersonData]
+        //         : [...filteredSalesPersonData];
         const sortedSalesData =
-            isDefaultSelected || !hasFetchedFilteredData
-                ? [...salesPersonData]
-                : [...filteredSalesPersonData];
+            hasDistributorSelected && hasFetchedFilteredData
+                ? [...filteredSalesPersonData]
+                : [...salesPersonData];
 
         // Alphabetically sort
         const sorted = sortedSalesData.sort((a, b) => a.name.localeCompare(b.name));
@@ -1026,7 +1032,7 @@ const submittedOrders = () => {
                                 position: 'relative', overflow: 'visible',
                                 mb: 5, width: 'fit-content'
                             }}>
-                                <label>Date Range</label>
+                                <label htmlFor="date-range-picker">Date Range</label>
                                 <DateRangePicker
                                     format="MM/dd/yyyy"
                                     ranges={predefinedRanges}

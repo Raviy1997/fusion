@@ -380,8 +380,7 @@ const UsersProvider = ({ children }) => {
         payload.append('custom_doctor', data.custom_doctor || '')
         payload.append('userID', data.userID || '')
         payload.append('product_categories', JSON.stringify(data.productCategories || []))
-        payload.append('national_account_region_ids', data.nationalAccountsRegions || '')
-
+        payload.append('user_na_regions', data.nationalAccountsRegions || [])
 
         try {
             const response = await apiRequest({

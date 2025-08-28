@@ -89,29 +89,6 @@ const UserDropdown = props => {
   return (
     <Fragment>
       <Box className="user-pofile" sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
-        {/* <Box className="user-name" sx={{ paddingRight: 2 }}>
-          {previousUserData && (
-            <Typography sx={{ fontWeight: 700, fontSize: 16 }}>
-              {previousUserData?.userFullName} &nbsp;
-              <span style={{ fontWeight: 400 }}>Logged-in as</span>
-            </Typography>
-          )}
-          <Typography sx={{ fontWeight: 700, fontSize: 16 }}>{user?.userFullName}</Typography>
-          <Typography>{user?.role}</Typography>
-        </Box> */}
-
-        {/* <Box sx={{ display: 'flex', gap: '10px' }}>
-          {isImpersonating && previousUserData && (
-            <Typography className="username" sx={{ fontWeight: 600, fontSize: 15, textAlign: 'right' }}>
-              {previousUserData?.userFullName} <small sx={{ fontSize: 12 }}> {previousUserData?.role}</small>
-            </Typography>
-          )}
-          <Typography className="username" sx={{ fontSize: 15, fontWeight: 400, textAlign: 'right' }}>
-            {isImpersonating && previousUserData && (
-              'Logged-in as')}  <small sx={{ fontSize: 12 }}> {user?.userFullName} <span className='userRole'>{user?.role} </span></small>
-          </Typography>
-
-        </Box> */}
         <Box sx={{ display: 'flex', gap: '10px', alignItems: 'center', justifyContent: 'flex-end' }}>
           {isImpersonating && previousUserData ? (
             <>
@@ -126,9 +103,6 @@ const UserDropdown = props => {
                 Logged-in as{' '}
                 <Box className="userName" component="span" sx={{ fontSize: 13, fontWeight: 400 }}>
                   {user?.userFullName}{' '}
-                  {/* <Box component="span" className="userRole" sx={{ fontSize: 13, fontWeight: 400 }}>
-                    {user?.role}
-                  </Box> */}
                 </Box>
               </Typography>
             </>
@@ -173,15 +147,30 @@ const UserDropdown = props => {
         id='customized-menu'
         MenuListProps={{ autoFocusItem: false }}
       >
-        {customSettingsAccesss?.length > 0 && [
-          <MenuItemStyled sx={{ p: 0 }} onClick={() => handleDropdownClose('/settings/')}>
+        {/* {customSettingsAccesss?.length > 0 && [
+          <MenuItemStyled key="settings" sx={{ p: 0 }} onClick={() => handleDropdownClose('/settings/')}>
             <Box sx={styles}>
               <Icon icon='tabler:settings' />
               Settings
             </Box>
           </MenuItemStyled>,
           <Divider sx={{ my: theme => `${theme.spacing(2)} !important` }} />
+        ]} */}
+
+        {customSettingsAccesss?.length > 0 && [
+          <MenuItemStyled
+            key="settings"
+            sx={{ p: 0 }}
+            onClick={() => handleDropdownClose('/settings/')}
+          >
+            <Box sx={styles}>
+              <Icon icon='tabler:settings' />
+              Settings
+            </Box>
+          </MenuItemStyled>,
+          <Divider key="divider-settings" sx={{ my: theme => `${theme.spacing(2)} !important` }} />
         ]}
+
         <MenuItemStyled sx={{ p: 0 }} onClick={handleLogout}>
           <Box sx={styles}>
             <Icon icon='tabler:logout' />

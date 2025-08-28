@@ -11,6 +11,7 @@ export default {
     fetchFilteredDoctorsTrendingYoy: '/national-account-dashboard/doctor-sales-trend-yoy/',
     fetchFilteredDoctorsTrendingMom: '/national-account-dashboard/doctor-sales-trend-mom/',
 
-    fetchDashboardAnalytics: '/dashboard/'
+    fetchDashboardAnalytics: '/dashboard/',
+    saveDashboardSetGoal: '/dashboard/set-sales-goal/',
 }
 
