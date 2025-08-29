@@ -21,6 +21,8 @@ const defaultProvider = {
     filteredMyTopDoctors: {},
     filteredMySalesTrendGraph: {},
     filteredDoctorTopProducts: {},
+    filteredShippingEvaluation: {},
+    filteredExpenseReport: {},
     fetchDashboardAnalytics: () => Promise.resolve(),
     fetchFilteredProductCategoryDashboard: () => Promise.resolve(),
     fetchFilteredViewSalesBy: () => Promise.resolve(),
@@ -30,6 +32,8 @@ const defaultProvider = {
     fetchFilteredMyDoctor: () => Promise.resolve(),
     fetchFilteredDoctorTopProducts: () => Promise.resolve(),
     saveDashboardSetGoal: () => Promise.resolve(),
+    fetchFilteredDashboardShippingEvaluation: () => Promise.resolve(),
+    fetchFilteredDashboardExpenseReport: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -43,15 +47,23 @@ const DashboardAnalyticsProvider = ({ children }) => {
     const [filteredMyTopDoctors, setFilteredMyTopDoctors] = useState(null)
     const [filteredMySalesTrendGraph, setFilteredMySalesTrendGraph] = useState(null)
     const [filteredDoctorTopProducts, setFilteredDoctorTopProducts] = useState(null)
+    const [filteredShippingEvaluation, setFilteredShippingEvaluation] = useState(null)
+    const [filteredExpenseReport, setFilteredExpenseReport] = useState(null)
 
 
     const [loading, setLoading] = useState(false)
 
     const router = useRouter()
-    const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
+    let token = null
+    let user = null
 
+    if (typeof window !== 'undefined') {
+        token = localStorage.getItem('accessToken')
+        user = localStorage.getItem('userData')
+            ? JSON.parse(localStorage.getItem('userData'))
+            : null
+    }
     const fetchDashboardAnalytics = async () => {
-        const user = localStorage.getItem('userData') ? JSON.parse(localStorage.getItem('userData')) : null;
         setLoading(true)
 
         try {
@@ -139,12 +151,14 @@ const DashboardAnalyticsProvider = ({ children }) => {
         setLoading(true)
 
         const formData = new URLSearchParams()
-        formData.append('my_doctors', myDoctorsArray)
+        formData.append('my_doctors_npis', myDoctorsArray)
         formData.append('days', days)
+        formData.append('fo_sysuser_id', user?.fishbowl_sys_id)
+
 
         try {
             const response = await apiRequest({
-                url: dashboardsConfig.fetchFilteredDoctorsTrendingYoy,
+                url: dashboardsConfig.fetchDashboardFilteredDoctorsTrendingYoy,
                 method: 'POST',
                 data: formData.toString(),
                 headers: {
@@ -170,12 +184,13 @@ const DashboardAnalyticsProvider = ({ children }) => {
         setLoading(true)
 
         const formData = new URLSearchParams()
-        formData.append('my_doctors', myDoctorsArray)
+        formData.append('my_doctors_npis', myDoctorsArray)
         formData.append('days', days)
+        formData.append('fo_sysuser_id', user?.fishbowl_sys_id)
 
         try {
             const response = await apiRequest({
-                url: dashboardsConfig.fetchFilteredDoctorsTrendingMom,
+                url: dashboardsConfig.fetchDashboardFilteredDoctorsTrendingMom,
                 method: 'POST',
                 data: formData.toString(),
                 headers: {
@@ -202,12 +217,13 @@ const DashboardAnalyticsProvider = ({ children }) => {
         setLoading(true)
 
         const formData = new URLSearchParams()
-        formData.append('my_doctors', myDoctorsArray)
+        formData.append('my_doctors_npis', myDoctorsArray)
         formData.append('days', days)
+        formData.append('fo_sysuser_id', user?.fishbowl_sys_id)
 
         try {
             const response = await apiRequest({
-                url: dashboardsConfig.fetchTopMyDoctors,
+                url: dashboardsConfig.fetchDashboardTopMyDoctors,
                 method: 'POST',
                 data: formData.toString(),
                 headers: {
@@ -217,7 +233,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
             })
 
 
-            if (response.messageCode === 200 && response.messageType === 'succcess') {
+            if (response.messageCode === 200 && response.messageType === 'success') {
                 setFilteredMyTopDoctors(response.data)
                 return response
             } else {
@@ -234,11 +250,12 @@ const DashboardAnalyticsProvider = ({ children }) => {
         setLoading(true)
 
         const formData = new URLSearchParams()
-        formData.append('doctor', npi)
+        formData.append('my_doctors_npis', npi)
+        formData.append('fo_sysuser_id', user?.fishbowl_sys_id)
 
         try {
             const response = await apiRequest({
-                url: dashboardsConfig.fetchFilteredMyDoctorSalesTrend,
+                url: dashboardsConfig.fetchDashboardFilteredMyDoctorSalesTrend,
                 method: 'POST',
                 data: formData.toString(),
                 headers: {
@@ -266,12 +283,13 @@ const DashboardAnalyticsProvider = ({ children }) => {
         setLoading(true)
 
         const formData = new URLSearchParams()
-        formData.append('doctor', myDoctorsArray)
+        formData.append('my_doctors_npis', myDoctorsArray)
         formData.append('days', days)
+        formData.append('fo_sysuser_id', user?.fishbowl_sys_id)
 
         try {
             const response = await apiRequest({
-                url: dashboardsConfig.fetchFilteredDoctorTopProducts,
+                url: dashboardsConfig.fetchDashboardFilteredDoctorTopProducts,
                 method: 'POST',
                 data: formData.toString(),
                 headers: {
@@ -324,6 +342,67 @@ const DashboardAnalyticsProvider = ({ children }) => {
         }
     }
 
+    const fetchFilteredDashboardShippingEvaluation = async (days = '0') => {
+        setLoading(true)
+
+        const formData = new URLSearchParams()
+        formData.append('days', days)
+        formData.append('fo_sysuser_id', user?.fishbowl_sys_id)
+
+        try {
+            const response = await apiRequest({
+                url: dashboardsConfig.fetchDashboardFilteredShippingEvaluation,
+                method: 'POST',
+                data: formData.toString(),
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    Authorization: `Bearer ${token}`
+                }
+            })
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                setFilteredShippingEvaluation(response?.data)
+                return response
+            } else {
+                toast.error(response.message)
+            }
+        } catch (error) {
+            console.error('Error fetching product category dashboard:', error)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+
+    const fetchFilteredDashboardExpenseReport = async (regionalUsersArray = [], days = '0') => {
+        setLoading(true)
+
+        const formData = new URLSearchParams()
+        formData.append('days', days)
+        formData.append('regional_user_ids', regionalUsersArray)
+        formData.append('fo_sysuser_id', user?.fishbowl_sys_id)
+
+        try {
+            const response = await apiRequest({
+                url: dashboardsConfig.fetchDashboardFilteredExpenseReport,
+                method: 'POST',
+                data: formData.toString(),
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    Authorization: `Bearer ${token}`
+                }
+            })
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                setFilteredExpenseReport(response?.data)
+                return response
+            } else {
+                toast.error(response.message)
+            }
+        } catch (error) {
+            console.error('Error fetching product category dashboard:', error)
+        } finally {
+            setLoading(false)
+        }
+    }
 
     const values = {
         loading,
@@ -334,6 +413,8 @@ const DashboardAnalyticsProvider = ({ children }) => {
         filteredMyTopDoctors,
         filteredMySalesTrendGraph,
         filteredDoctorTopProducts,
+        filteredShippingEvaluation,
+        filteredExpenseReport,
         fetchDashboardAnalytics,
         fetchFilteredProductCategoryDashboard,
         fetchFilteredViewSalesBy,
@@ -343,6 +424,8 @@ const DashboardAnalyticsProvider = ({ children }) => {
         fetchFilteredMyDoctor,
         fetchFilteredDoctorTopProducts,
         saveDashboardSetGoal,
+        fetchFilteredDashboardShippingEvaluation,
+        fetchFilteredDashboardExpenseReport,
         setLoading
     }
 

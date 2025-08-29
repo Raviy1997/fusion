@@ -21,6 +21,7 @@ const defaultProvider = {
     filteredMyTopDoctors: {},
     filteredMySalesTrendGraph: {},
     filteredDoctorTopProducts: {},
+    filteredSalesDistributor: {},
     fetchNationalAccountDashboard: () => Promise.resolve(),
     fetchFilteredProductCategoryDashboard: () => Promise.resolve(),
     fetchFilteredViewSalesBy: () => Promise.resolve(),
@@ -29,6 +30,8 @@ const defaultProvider = {
     fetchMyTopDoctors: () => Promise.resolve(),
     fetchFilteredMyDoctor: () => Promise.resolve(),
     fetchFilteredDoctorTopProducts: () => Promise.resolve(),
+    fetchFilteredSalesDistrTrendYoy: () => Promise.resolve(),
+    fetchFilteredSalesDistrTrendMom: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -42,6 +45,7 @@ const NationalAccountDashboardProvider = ({ children }) => {
     const [filteredMyTopDoctors, setFilteredMyTopDoctors] = useState(null)
     const [filteredMySalesTrendGraph, setFilteredMySalesTrendGraph] = useState(null)
     const [filteredDoctorTopProducts, setFilteredDoctorTopProducts] = useState(null)
+    const [filteredSalesDistributor, setFilteredSalesDistributor] = useState(null)
 
 
     const [loading, setLoading] = useState(false)
@@ -292,6 +296,68 @@ const NationalAccountDashboardProvider = ({ children }) => {
     }
 
 
+    const fetchFilteredSalesDistrTrendYoy = async (myDistArray = [], days = '30') => {
+        setLoading(true)
+
+        const formData = new URLSearchParams()
+        formData.append('dist_ids', myDistArray)
+        formData.append('days', days)
+
+        try {
+            const response = await apiRequest({
+                url: dashboardsConfig.fetchFilteredSalesDistributorYoy,
+                method: 'POST',
+                data: formData.toString(),
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    Authorization: `Bearer ${token}`
+                }
+            })
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                setFilteredSalesDistributor(response.data)
+                return response
+            } else {
+                toast.error(response.message)
+            }
+        } catch (error) {
+            console.error('Error fetching filtered view sales by:', error)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+
+    const fetchFilteredSalesDistrTrendMom = async (myDistArray = [], days = '30') => {
+        setLoading(true)
+
+        const formData = new URLSearchParams()
+        formData.append('dist_ids', myDistArray)
+        formData.append('days', days)
+
+        try {
+            const response = await apiRequest({
+                url: dashboardsConfig.fetchFilteredSalesDistributorMom,
+                method: 'POST',
+                data: formData.toString(),
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    Authorization: `Bearer ${token}`
+                }
+            })
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                setFilteredSalesDistributor(response.data)
+                return response
+            } else {
+                toast.error(response.message)
+            }
+        } catch (error) {
+            console.error('Error fetching filtered view sales by:', error)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+
 
     const values = {
         loading,
@@ -302,6 +368,7 @@ const NationalAccountDashboardProvider = ({ children }) => {
         filteredMyTopDoctors,
         filteredMySalesTrendGraph,
         filteredDoctorTopProducts,
+        filteredSalesDistributor,
         fetchNationalAccountDashboard,
         fetchFilteredProductCategoryDashboard,
         fetchFilteredViewSalesBy,
@@ -310,6 +377,8 @@ const NationalAccountDashboardProvider = ({ children }) => {
         fetchMyTopDoctors,
         fetchFilteredMyDoctor,
         fetchFilteredDoctorTopProducts,
+        fetchFilteredSalesDistrTrendYoy,
+        fetchFilteredSalesDistrTrendMom,
         setLoading
     }
 
