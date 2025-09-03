@@ -12,6 +12,7 @@ export const apiRequest = async ({
     headers = {},
     params = null
 }) => {
+
     try {
         const isFormData = data instanceof FormData
 
@@ -47,6 +48,9 @@ export const apiRequest = async ({
                 // Router.push('/500')
             } else if (status === 401) {
                 toast.error('Unauthorized, please login again.')
+                localStorage.clear()
+                Router.replace('/login')
+                window.location.reload()
             } else if (status === 404) {
                 toast.error('Resource not found.')
             } else {

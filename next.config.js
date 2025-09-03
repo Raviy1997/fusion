@@ -83,6 +83,10 @@ module.exports = {
         source: '/',
         destination: '/dashboards/analytics',
       },
+      {
+        source: '/:param1/:param2',
+        destination: '/confirm-password',
+      },
 
     ]
   }

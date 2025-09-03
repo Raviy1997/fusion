@@ -38,9 +38,7 @@ const salesCommissionSummary = () => {
     const salesPersonData = reports?.reportsInfo?.sales_persons || [];
     const facilitiesData = reports?.reportsInfo?.my_facilities || [];
     const physiciansData = reports?.reportsInfo?.my_physicians || [];
-
-
-
+    const allPhysiciansData = reports?.reportsInfo?.all_physicians || []
 
 
     const defaultOption = {
@@ -153,34 +151,46 @@ const salesCommissionSummary = () => {
         let salesPerson = []
         let myFacility = []
         let physician = []
+        let isAllLocationGroups = true
+        let isAllSalesPersons = true
+        let isAllFacilities = true
+        let isAllPhysicians = true
 
-        const isAllDistributorsSelected = data.distributors.some(d => d.id === "0")
+        const isAllDistributorsSelected = data.distributors.some(d => d.lg_id === "0")
         const isAllSalesPersonSelected = data.salesPerson.some(sp => sp.id === "0")
         const isAllFacilitiesSelected = data.facilities.some(f => f.id === "0")
         const isAllPhysiciansSelected = data.physicians.some(p => p.npi === "0")
 
         if (isAllDistributorsSelected) {
-            locationGroup = locationGroupsData.map(d => d.id).filter(Boolean)
+            locationGroup = locationGroupsData.map(d => d.lg_id).filter(Boolean)
+            isAllLocationGroups = true
         } else {
-            locationGroup = data.distributors.map(d => d.id).filter(Boolean)
+            locationGroup = data.distributors.map(d => d.lg_id).filter(Boolean).join('|')
+            isAllLocationGroups = false
         }
 
         if (isAllSalesPersonSelected) {
             salesPerson = dynamicSalesPersonOptions.map(sp => sp.id).filter(id => id && id !== "0")
+            isAllSalesPersons = true
         } else {
-            salesPerson = data.salesPerson.map(sp => sp.id).filter(id => id && id !== "0")
+            salesPerson = data.salesPerson.map(sp => sp.id).filter(id => id && id !== "0").join('|')
+            isAllSalesPersons = false
         }
 
         if (isAllFacilitiesSelected) {
             myFacility = facilitiesData.map(f => f.name).filter(Boolean)
+            isAllFacilities = true
         } else {
-            myFacility = data.facilities.map(f => f.name).filter(Boolean)
+            myFacility = data.facilities.map(f => f.name).filter(Boolean).join('|')
+            isAllFacilities = false
         }
 
         if (isAllPhysiciansSelected) {
-            physician = physiciansData.map(p => p.full_name).filter(Boolean)
+            physician = allPhysiciansData
+            isAllPhysicians = true
         } else {
-            physician = data.physicians.map(p => p.full_name).filter(npi => npi !== "0")
+            physician = data.physicians.map(p => p.npi).filter(npi => npi !== "0").join('|')
+            isAllPhysicians = false
         }
 
 
@@ -193,10 +203,14 @@ const salesCommissionSummary = () => {
             myFacility,
             physician,
             daterange,
-            hideLineItems
+            hideLineItems,
+            isAllLocationGroups,
+            isAllSalesPersons,
+            isAllFacilities,
+            isAllPhysicians,
         })
 
-        if (res.messageCode === 200 && res.messageType === "success") {
+        if (res?.messageCode === 200 && res?.messageType === "success") {
             localStorage.setItem('commissionSummaryReportData', JSON.stringify(res.data));
             window.open('/report/sales/commissionSummary/', '_blank');
         }

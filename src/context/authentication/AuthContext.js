@@ -24,6 +24,10 @@ const defaultProvider = {
   login: () => Promise.resolve(),
   validateUser: () => Promise.resolve(),
   registerUser: () => Promise.resolve(),
+  loginTrainingPortal: () => Promise.resolve(),
+  forgotPassword: () => Promise.resolve(),
+  checkPasswordStatus: () => Promise.resolve(),
+  changePassword: () => Promise.resolve(),
   // logout: () => Promise.resolve()
 }
 const AuthContext = createContext(defaultProvider)
@@ -124,8 +128,6 @@ const AuthProvider = ({ children }) => {
       setUserRole(response.data)
       return response
     } catch (error) {
-      if (errorCallback) errorCallback(error)
-      else console.error(error)
     }
     // finally {
     //   setLoading(false)
@@ -183,12 +185,110 @@ const AuthProvider = ({ children }) => {
       return response
     } catch (error) {
       toast.error(error.response?.data?.message)
-      if (errorCallback) errorCallback(error)
-      else console.error(error)
     }
   }
 
 
+  const loginTrainingPortal = async () => {
+    // setLoading(true)
+
+    try {
+      const response = await apiRequest({
+        url: authConfig.trainingPortalEndPoint,
+        method: 'GET',
+      })
+      if (response.messageCode === 200 && response.messageType === 'success') {
+        const loginUrl = response?.data?.lsm_login_url
+        if (loginUrl) {
+          window.open(loginUrl, '_blank')
+        }
+        return response
+      } else {
+        toast.error(response.message)
+      }
+    } catch (error) {
+    } finally {
+      // setLoading(false)
+    }
+  }
+
+  const forgotPassword = async (email) => {
+    // setLoading(true)
+    try {
+      const form = new URLSearchParams()
+      form.append('email', email)
+
+      const response = await apiRequest({
+        url: authConfig.forgotPasswordEndpoint,
+        method: 'POST',
+        data: form,
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        }
+      })
+
+      return response
+    } catch (error) {
+    }
+    finally {
+      // setLoading(false)
+    }
+  }
+
+  const checkPasswordStatus = async (userID) => {
+    // setLoading(true)
+    try {
+      const form = new URLSearchParams()
+      form.append('userID', userID)
+
+      const response = await apiRequest({
+        url: authConfig.checkPasswordEndpoint,
+        method: 'POST',
+        data: form,
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        }
+      })
+      if (response?.messageCode === 200 && response?.messageType === 'success') {
+        return response
+      } else {
+        toast.error(response.message)
+      }
+    } catch (error) {
+    }
+    finally {
+      // setLoading(false)
+    }
+  }
+
+  const changePassword = async (userID, password) => {
+    // setLoading(true)
+    try {
+      const form = new URLSearchParams()
+      form.append('userID', userID)
+      form.append('password', password)
+
+      const response = await apiRequest({
+        url: authConfig.changePasswordEndpoint,
+        method: 'POST',
+        data: form,
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        }
+      })
+      if (response.messageCode === "200" && response.messageType === 'success') {
+        toast.success(response.message)
+
+        return response
+      } else {
+        toast.error(response.message)
+      }
+    } catch (error) {
+    }
+    finally {
+      // setLoading(false)
+    }
+  }
 
   const values = {
     user,
@@ -199,6 +299,10 @@ const AuthProvider = ({ children }) => {
     validateUser: validateUser,
     registerUser,
     userRole,
+    loginTrainingPortal,
+    forgotPassword,
+    checkPasswordStatus,
+    changePassword,
     // logout: handleLogout
   }
 

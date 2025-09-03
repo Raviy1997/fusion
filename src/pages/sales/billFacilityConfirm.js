@@ -54,6 +54,9 @@ const billFacilityConfirm = () => {
     const { setLoading } = useSpinner()
     const { updateCartCounts } = useCart();
     const inventory = useinventory()
+    const listboxRef = useRef(null);
+    const prevScrollTopRef = useRef(0);
+    const prevScrollHeightRef = useRef(0);
 
 
 
@@ -70,6 +73,11 @@ const billFacilityConfirm = () => {
     const [pendingOverride, setPendingOverride] = useState(false);
     const [selectedScheduleOption, setSelectedScheduleOption] = useState('facilityFusion');
     const [pendingMetalogixSelect, setPendingMetalogixSelect] = useState(false);
+    const [loadingDoctors, setLoadingDoctors] = useState(false);
+    const [noResults, setNoResults] = useState(false);
+    const [page, setPage] = useState(1);
+    const [hasMore, setHasMore] = useState(true);
+    const [loadingMore, setLoadingMore] = useState(false);
 
     const [signatureData, setSignatureData] = useState('');
 
@@ -230,6 +238,30 @@ const billFacilityConfirm = () => {
 
 
 
+    // const groupPhysiciansData = (data) => {
+    //     const grouped = [];
+    //     let currentGroup = null;
+
+    //     data.forEach(item => {
+    //         if (item.disabled) {
+    //             currentGroup = {
+    //                 group: item.text,
+    //                 options: []
+    //             };
+    //             grouped.push(currentGroup);
+    //         } else if (currentGroup) {
+    //             currentGroup.options.push({
+    //                 id: item.id,
+    //                 full_name: item.text,
+    //                 primary_soc_name: item.custom?.primary_soc_name || '',
+    //                 location: item.custom?.location || ''
+    //             });
+    //         }
+    //     });
+
+    //     return grouped;
+    // };
+
     const groupPhysiciansData = (data) => {
         const grouped = [];
         let currentGroup = null;
@@ -241,7 +273,15 @@ const billFacilityConfirm = () => {
                     options: []
                 };
                 grouped.push(currentGroup);
-            } else if (currentGroup) {
+            } else {
+                if (!currentGroup && !data.some(d => d.disabled)) {
+                    grouped.push({
+                        group: null,
+                        options: []
+                    });
+                    currentGroup = grouped[grouped.length - 1];
+                }
+
                 currentGroup.options.push({
                     id: item.id,
                     full_name: item.text,
@@ -253,7 +293,6 @@ const billFacilityConfirm = () => {
 
         return grouped;
     };
-
 
     const address = responseData?.address || []
     const cartItems = responseData?.items || []
@@ -1043,7 +1082,400 @@ const billFacilityConfirm = () => {
                                                 );
                                             }}
                                         /> */}
+
+                                        {/* 
                                         <Controller
+                                            name="doctor"
+                                            control={control}
+
+                                            render={({ field }) => {
+                                                const listboxRef = useRef(null);
+                                                const savedOptionIdRef = useRef(null);
+                                                const savedOffsetRef = useRef(0);
+
+                                                useEffect(() => {
+                                                    if (!mounted.current) {
+                                                        mounted.current = true;
+                                                    } else if (scrollPosition && listboxRef.current) {
+                                                        listboxRef.current.scrollTop =
+                                                            scrollPosition - listboxRef.current.offsetHeight;
+                                                    }
+                                                }, [physicians]);
+
+
+
+                                                const handleChange = (_, newValue = null) => {
+                                                    field.onChange(newValue);
+                                                    setFormData(prev => ({ ...prev, doctor: newValue }));
+                                                    setSearchInput(newValue ? newValue.full_name : '');
+                                                };
+
+                                                const fetchDoctors = async (query, pageNum = 1) => {
+                                                    if (pageNum > 1) setLoadingMore(true);
+                                                    else setLoadingDoctors(true);
+
+                                                    try {
+                                                        const data = await billFacility.fetchSearchAcuityDoctor(
+                                                            responseData?.so_sales_rep_id,
+                                                            query,
+                                                            pageNum
+                                                        ); */}
+
+                                        {/* if (pageNum === 1) {
+                                            //     setPhysicians(groupPhysiciansData(data?.data?.searched_doctors || []));
+                                            // } else {
+                                            //     setPhysicians(prev => {
+                                            //         const newGrouped = groupPhysiciansData(data?.data?.searched_doctors || []);
+                                            //         return mergeGroups(prev, newGrouped);
+                                            //     });
+                                            // }
+                                            // setPhysicians(prev => {
+                                            //     if (pageNum === 1) {
+                                            // fresh search reset
+                                            //     return groupPhysiciansData(data?.data?.searched_doctors || []);
+                                            // } else {
+                                            // append without resetting scroll
+                                            //                 const updated = [...prev];
+                                            //                 const newGrouped = groupPhysiciansData(data?.data?.searched_doctors || []);
+
+                                            //                 newGrouped.forEach(group => {
+                                            //                     const existing = updated.find(g => g.group === group.group);
+                                            //                     if (existing) {
+                                            //                         existing.options = [...existing.options, ...group.options];
+                                            //                     } else {
+                                            //                         updated.push(group);
+                                            //                     }
+                                            //                 });
+
+                                            //                 return updated;
+                                            //             }
+                                            //         });
+
+
+
+                                            //         setHasMore(data?.data?.hasMore ?? false);
+                                            //     } finally {
+                                            //         setLoadingDoctors(false);
+                                            //         setLoadingMore(false);
+                                            //     }
+                                            // };
+
+
+                                            // const value = field.value || null;
+
+                                            // return (
+                                            //     <CustomAutocomplete
+                                            //         multiple={false}
+                                            //         options={(physicians || []).flatMap(group =>
+                                            //             (group.options || []).map(option => ({
+                                            //                 ...option,
+                                            //                 group: group.group
+                                            //             }))
+                                            //         )}
+                                            //         groupBy={(option) => option.group || null}
+                                            //         getOptionLabel={(option) => option.full_name}
+                                            //         filterSelectedOptions={false}
+                                            //         sx={{ width: '100%', mb: 4 }}
+                                            //         value={value}
+                                            //         inputValue={searchInput}
+                                            //         onChange={handleChange}
+                                            //         onInputChange={(event, newInputValue, reason) => {
+                                            //             if (reason === 'input') {
+                                            //                 setSearchInput(newInputValue);
+
+                                            //                 if (debounceRef.current) clearTimeout(debounceRef.current);
+
+                                            //                 debounceRef.current = setTimeout(() => {
+                                            //                     setPage(1);
+                                            //                     fetchDoctors(newInputValue, 1);
+                                            //                 }, 800);
+                                            //             }
+                                            //         }}
+                                            //         noOptionsText={
+                                            //             loadingDoctors
+                                            //                 ? 'Loading Doctors...'
+                                            //                 : !hasMore && physicians.length === 0
+                                            //                     ? 'No doctors found'
+                                            //                     : 'Type to search'
+                                            //         }
+                                            //         isOptionEqualToValue={(option, value) => option.id === value.id}
+                                            //         renderInput={(params) => (
+                                            //             <CustomTextField
+                                            //                 {...params}
+                                            //                 label=""
+                                            //                 error={!!errors.doctor}
+                                            //                 helperText={errors.doctor?.message}
+                                            //             />
+                                            //         )}
+                                            //         renderOption={(props, option) => (
+                                            //             <li {...props} key={option.id}>
+                                            //                 <Box>
+                                            //                     <Typography variant="subtitle2" fontWeight="bold">
+                                            //                         {option.full_name}
+                                            //                     </Typography>
+                                            //                     <Typography color="orange">{option.primary_soc_name}</Typography>
+                                            //                     <Typography variant="body2">NPI: {option.id}</Typography>
+                                            //                     <Typography variant="body2">{option.location}</Typography>
+                                            //                 </Box>
+                                            //             </li>
+                                            //         )}
+
+                                            //         ListboxProps={{
+                                            //             ref: listboxRef,
+                                            //             onScroll: async event => {
+                                            //                 const listboxNode = event.currentTarget;
+                                            //                 const scrollBottom =
+                                            //                     listboxNode.scrollTop + listboxNode.clientHeight;
+
+                                            //                 if (
+                                            //                     listboxNode.scrollHeight - scrollBottom <= 1 &&
+                                            //                     hasMore &&
+                                            //                     !loadingMore
+                                            //                 ) {
+                                            //                     setScrollPosition(scrollBottom); // save position
+                                            //                     const nextPage = page + 1;
+                                            //                     setPage(nextPage);
+                                            //                     await fetchDoctors(searchInput, nextPage);
+                                            //                 }
+                                            //             }
+                                            //         }}
+
+
+                                            //         renderGroup={(params) => (
+                                            //             <React.Fragment key={params.key}>
+                                            //                 <li>
+                                            //                     <Box sx={{ fontWeight: 'bold', px: 2, py: 1 }}>{params.group}</Box>
+                                            //                 </li>
+                                            //                 {params.children}
+                                            {/* Show "Loading more results..." at bottom */ }
+                                        {/* //                         {loadingMore && ( */}
+                                        {/* //                             <li>
+                                            //                                 <Box sx={{ px: 2, py: 1, fontStyle: 'italic', color: 'gray' }}>
+                                            //                                     Loading more results...
+                                            //                                 </Box>
+                                            //                             </li>
+                                            //                         )}
+                                            //                     </React.Fragment>
+                                            //                 )}
+                                            //             />
+                                            //         );
+                                            //     }}
+                                            // /> */}
+
+
+
+
+
+
+
+
+                                        < Controller
+                                            name="doctor"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const listboxRef = useRef(null);
+                                                const savedOptionIdRef = useRef(null);
+                                                const savedOffsetRef = useRef(0);
+
+                                                const handleChange = (_, newValue = null) => {
+                                                    field.onChange(newValue);
+                                                    setFormData(prev => ({ ...prev, doctor: newValue }));
+                                                    setSearchInput(newValue ? newValue.full_name : '');
+                                                };
+
+                                                const fetchDoctors = async (query, pageNum = 1) => {
+                                                    if (pageNum > 1) setLoadingMore(true);
+                                                    else setLoadingDoctors(true);
+
+                                                    try {
+                                                        const data = await billFacility.fetchSearchAcuityDoctor(
+                                                            responseData?.so_sales_rep_id,
+                                                            query,
+                                                            pageNum
+                                                        );
+
+                                                        setPhysicians(prev => {
+                                                            if (pageNum === 1) {
+                                                                return groupPhysiciansData(data?.data?.searched_doctors || []);
+                                                            } else {
+                                                                const updated = [...prev];
+                                                                const newGrouped = groupPhysiciansData(data?.data?.searched_doctors || []);
+
+                                                                newGrouped.forEach(group => {
+                                                                    const existing = updated.find(g => g.group === group.group);
+                                                                    if (existing) {
+                                                                        existing.options = [...existing.options, ...group.options];
+                                                                    } else {
+                                                                        updated.push(group);
+                                                                    }
+                                                                });
+
+                                                                return updated;
+                                                            }
+                                                        });
+
+                                                        setHasMore(data?.data?.hasMore ?? false);
+                                                        tryRestoreWithRetries();
+                                                    } finally {
+                                                        setLoadingDoctors(false);
+                                                        setLoadingMore(false);
+                                                    }
+                                                };
+
+                                                const getLastVisibleOptionElement = (container) => {
+                                                    if (!container) return null;
+                                                    const optionEls = Array.from(container.querySelectorAll('li[data-option-id]'));
+                                                    if (!optionEls.length) return null;
+
+                                                    const containerRect = container.getBoundingClientRect();
+                                                    let lastVisible = null;
+                                                    for (const el of optionEls) {
+                                                        const r = el.getBoundingClientRect();
+                                                        if (r.top < containerRect.bottom) lastVisible = el;
+                                                        else break;
+                                                    }
+                                                    return lastVisible;
+                                                };
+
+                                                const restoreSavedOptionPosition = () => {
+                                                    const container = listboxRef.current || document.querySelector('ul[data-acuity-autocomplete="true"]');
+                                                    if (!container || !savedOptionIdRef.current) return false;
+
+                                                    const target = container.querySelector(`li[data-option-id="${savedOptionIdRef.current}"]`);
+                                                    if (!target) return false;
+
+                                                    const desiredScrollTop = Math.max(0, target.offsetTop - (savedOffsetRef.current || 0));
+                                                    container.scrollTop = desiredScrollTop;
+                                                    return true;
+                                                };
+
+
+                                                const tryRestoreWithRetries = () => {
+                                                    let attempts = 0;
+                                                    const maxAttempts = 12;
+                                                    const interval = setInterval(() => {
+                                                        const ok = restoreSavedOptionPosition();
+                                                        if (ok || attempts >= maxAttempts) {
+                                                            clearInterval(interval);
+                                                            savedOptionIdRef.current = null;
+                                                            savedOffsetRef.current = 0;
+                                                        }
+                                                        attempts++;
+                                                    }, 50);
+                                                };
+                                                const value = field.value || null;
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        multiple={false}
+                                                        options={(physicians || []).flatMap(group =>
+                                                            (group.options || []).map(option => ({
+                                                                ...option,
+                                                                group: group.group
+                                                            }))
+                                                        )}
+                                                        groupBy={(option) => option.group || null}
+                                                        getOptionLabel={(option) => option.full_name}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 4 }}
+                                                        value={value}
+                                                        inputValue={searchInput}
+                                                        onChange={handleChange}
+                                                        onInputChange={(event, newInputValue, reason) => {
+                                                            if (reason === 'input') {
+                                                                setSearchInput(newInputValue);
+
+                                                                if (debounceRef.current) clearTimeout(debounceRef.current);
+
+                                                                debounceRef.current = setTimeout(() => {
+                                                                    setPage(1);
+                                                                    fetchDoctors(newInputValue, 1);
+                                                                }, 800);
+                                                            }
+                                                        }}
+                                                        noOptionsText={
+                                                            loadingDoctors
+                                                                ? 'Loading Doctors...'
+                                                                : !hasMore && physicians.length === 0
+                                                                    ? 'No doctors found'
+                                                                    : 'Type to search'
+                                                        }
+                                                        isOptionEqualToValue={(option, value) => option.id === value.id}
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label=""
+                                                                error={!!errors.doctor}
+                                                                helperText={errors.doctor?.message}
+                                                            />
+                                                        )}
+                                                        renderOption={(props, option) => (
+                                                            <li {...props} key={option.id} data-option-id={option.id}>
+                                                                <Box>
+                                                                    <Typography variant="subtitle2" fontWeight="bold">
+                                                                        {option.full_name}
+                                                                    </Typography>
+                                                                    <Typography color="orange">{option.primary_soc_name}</Typography>
+                                                                    <Typography variant="body2">NPI: {option.id}</Typography>
+                                                                    <Typography variant="body2">{option.location}</Typography>
+                                                                </Box>
+                                                            </li>
+                                                        )}
+                                                        ListboxProps={{
+                                                            ref: listboxRef,
+                                                            'data-acuity-autocomplete': 'true',
+                                                            onScroll: async (event) => {
+                                                                const listboxNode = event.currentTarget;
+
+                                                                const reachedBottom =
+                                                                    listboxNode.scrollTop + listboxNode.clientHeight >=
+                                                                    listboxNode.scrollHeight - 5;
+
+                                                                if (reachedBottom && hasMore && !loadingMore) {
+                                                                    const lastVisible = getLastVisibleOptionElement(listboxNode);
+                                                                    if (lastVisible && lastVisible.dataset && lastVisible.dataset.optionId) {
+                                                                        savedOptionIdRef.current = lastVisible.dataset.optionId;
+                                                                        savedOffsetRef.current = lastVisible.offsetTop - listboxNode.scrollTop;
+                                                                    } else {
+                                                                        savedOptionIdRef.current = null;
+                                                                        savedOffsetRef.current = 0;
+                                                                    }
+
+                                                                    const nextPage = page + 1;
+                                                                    setPage(nextPage);
+
+                                                                    await fetchDoctors(searchInput, nextPage);
+
+                                                                    tryRestoreWithRetries();
+                                                                }
+                                                            }
+                                                        }}
+                                                        renderGroup={(params) => (
+                                                            <React.Fragment key={params.key}>
+                                                                <li>
+                                                                    <Box sx={{ fontWeight: 'bold', px: 2, py: 1 }}>{params.group}</Box>
+                                                                </li>
+                                                                {params.children}
+                                                                {loadingMore && (
+                                                                    <li>
+                                                                        <Box sx={{ px: 2, py: 1, fontStyle: 'italic', color: 'gray' }}>
+                                                                            Loading more results...
+                                                                        </Box>
+                                                                    </li>
+                                                                )}
+                                                            </React.Fragment>
+                                                        )}
+                                                    />
+                                                );
+                                            }}
+                                        />
+
+
+
+
+
+
+                                        {/* <Controller
                                             name="doctor"
                                             control={control}
                                             render={({ field }) => {
@@ -1080,15 +1512,45 @@ const billFacilityConfirm = () => {
                                                                 }
 
                                                                 debounceRef.current = setTimeout(async () => {
-                                                                    const data = await billFacility.fetchSearchAcuityDoctor(responseData?.so_sales_rep_id, newInputValue);
-                                                                    if (data?.data?.searched_doctors) {
-                                                                        const grouped = groupPhysiciansData(data.data.searched_doctors);
-                                                                        setPhysicians(grouped);
+                                                                    if (!newInputValue) return;
+
+                                                                    setLoadingDoctors(true);
+                                                                    setNoResults(false);
+
+                                                                    try {
+                                                                        const data = await billFacility.fetchSearchAcuityDoctor(
+                                                                            responseData?.so_sales_rep_id,
+                                                                            newInputValue,
+                                                                            pageNum
+                                                                        );
+
+                                                                        if (data?.data?.searched_doctors?.length > 0) {
+                                                                            const grouped = groupPhysiciansData(data.data.searched_doctors);
+                                                                            console.log(grouped, "grouped physicinas")
+                                                                            setPhysicians(grouped);
+                                                                            setNoResults(false);
+                                                                        } else {
+                                                                            setPhysicians([]);
+                                                                            setNoResults(true);
+                                                                        }
+                                                                    } catch (err) {
+                                                                        setPhysicians([]);
+                                                                        setNoResults(true);
+                                                                    } finally {
+                                                                        setLoadingDoctors(false);
                                                                     }
-                                                                }, 2000);
+                                                                }, 800);
+
                                                             }
                                                         }}
-                                                        noOptionsText={searchInput.length > 0 ? 'Loading Doctors' : 'No options'}
+                                                        noOptionsText={
+                                                            loadingDoctors
+                                                                ? 'Loading Doctors...'
+                                                                : noResults
+                                                                    ? 'No doctors found'
+                                                                    : 'Type to search'
+                                                        }
+
                                                         isOptionEqualToValue={(option, value) => option.id === value.id}
                                                         renderInput={(params) => (
                                                             <CustomTextField
@@ -1111,8 +1573,7 @@ const billFacilityConfirm = () => {
                                                     />
                                                 );
                                             }}
-                                        />
-
+                                        /> */}
 
                                     </Box>
                                 </Grid>

@@ -105,6 +105,13 @@ const schema = yup.object().shape({
 
 })
 
+const forgotPasswordSchema = yup.object().shape({
+  email: yup
+    .string()
+    .email('Enter a valid email')
+    .required('Email is required'),
+})
+
 const defaultValues = {
   password: 'admin@123',
   email: 'tarunsharma192@gmail.com'
@@ -128,11 +135,23 @@ const LoginPage = () => {
     control,
     setError,
     handleSubmit,
+    register,
     formState: { errors, isSubmitting }
   } = useForm({
     defaultValues,
     mode: 'onBlur',
     resolver: yupResolver(schema)
+  })
+
+  const {
+    control: passwordControl,
+    setError: passwordSetError,
+    handleSubmit: handlePasswordSubmit,
+    register: passwordRegister,
+    reset,
+    formState: { errors: errorsPassword, isSubmitting: passwordSubmitting }
+  } = useForm({
+    resolver: yupResolver(forgotPasswordSchema)
   })
 
   const onSubmit = async (data) => {
@@ -150,6 +169,15 @@ const LoginPage = () => {
   const handleClickOpenPassword = () => setOpenForgotPassword(true)
   const handleClickClosePassword = () => setOpenForgotPassword(false)
 
+  const handleForgotPassword = async (data) => {
+    const { email } = data
+
+    const res = await auth.forgotPassword(email)
+    if (res.messageCode === 200 && res.messageType === 'success') {
+      reset()
+      handleClickClosePassword()
+    }
+  }
 
   return (
     <Box className='login-sec info-account' sx={{ backgroundColor: '#fdb615' }}>
@@ -301,12 +329,16 @@ const LoginPage = () => {
         ) : null}
       </Box>
 
-
       <Dialog
         open={openForgotPassword}
-        onClose={handleClickClosePassword}
+        onClose={(event, reason) => {
+          if (reason !== 'backdropClick') {
+            handleClickClosePassword()
+          }
+        }}
         aria-labelledby='customized-dialog-title'
         sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+        disableEscapeKeyDown
       >
         <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#F8F8F8", }}>
           <Typography variant='h4'>
@@ -317,22 +349,43 @@ const LoginPage = () => {
           </CustomCloseButton>
         </DialogTitle>
 
-        <DialogContent >
-          <Typography variant='div' sx={{ fontSize: '18px', fontWeight: '500', pb: 5, display: 'block' }}>
-            Enter your email and we'll send you instructions to reset your password.
-          </Typography>
-          <form noValidate autoComplete='off' onSubmit={e => e.preventDefault()}>
-            <CustomTextField fullWidth autoFocus type='email' label='Email' sx={{ display: 'flex', mb: 4 }} />
+        <form noValidate autoComplete='off' onSubmit={handlePasswordSubmit(handleForgotPassword)}>
+          <DialogContent>
+            <Typography
+              variant='div'
+              sx={{ fontSize: '18px', fontWeight: '500', pb: 5, display: 'block' }}
+            >
+              Enter your email and we'll send you instructions to reset your password.
+            </Typography>
 
-          </form>
+            <CustomTextField
+              fullWidth
+              autoFocus
+              type='email'
+              label='Email'
+              sx={{ display: 'flex', mb: 4 }}
+              {...passwordRegister('email', { required: 'Email is required' })}
+              error={!!errorsPassword.email}
+              helperText={errorsPassword.email?.message}
+            />
+          </DialogContent>
 
-        </DialogContent>
-        <Divider />
-        <DialogActions sx={{ mt: 6 }}>
-          <Button type='submit' variant='contained'>
-            Send reset link
-          </Button>
-        </DialogActions >
+          <Divider />
+
+          <DialogActions >
+            <Button
+              type='submit'
+              variant='contained'
+              disabled={passwordSubmitting}
+              sx={{
+                cursor: passwordSubmitting ? 'not-allowed' : 'pointer',
+                opacity: passwordSubmitting ? 0.6 : 1
+              }}
+            >
+              {passwordSubmitting ? 'Submitting...' : 'Send reset link'}
+            </Button>
+          </DialogActions>
+        </form>
       </Dialog >
 
     </Box>

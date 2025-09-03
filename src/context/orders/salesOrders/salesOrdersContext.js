@@ -575,12 +575,13 @@ const SalesOrdersProvider = ({ children }) => {
     }
 
 
-    const fetchSearchAcuityDoctor = async (soSalesRepID, searchText) => {
+    const fetchSearchAcuityDoctor = async (soSalesRepID, searchText, pageNum = 1) => {
         setLoading(true);
 
         // Build URL-encoded form data
         const formData = new URLSearchParams();
         formData.append('so_sales_rep_id', soSalesRepID);
+        formData.append('page', pageNum);
         if (searchText) {
             formData.append('search-text', searchText);
         }

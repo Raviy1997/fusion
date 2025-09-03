@@ -101,36 +101,6 @@ const menuPath = {
   "17": [{ name: "17", path: "/national-account-dashboard/" }],
 };
 
-// const getAllowedPaths = sourceMenu => {
-//   const paths = []
-
-//   sourceMenu?.forEach(section => {
-//     section.menu?.forEach(menu => {
-//       const staticMenus = menuPath[menu.main_menu_name]
-
-//       if (menu.isActive === 1) {
-//         if (menu.menu_items.length === 0) {
-//           if (staticMenus?.[0]?.path) {
-//             paths.push(staticMenus[0].path)
-//           }
-//         } else {
-//           menu.menu_items.forEach(item => {
-//             if (item.isActive === 1) {
-//               const matched = staticMenus?.find(m => m.name === item.menu_item_name)
-//               if (matched?.path) {
-//                 paths.push(matched.path)
-//               }
-//             }
-//           })
-//         }
-//       }
-//     })
-//   })
-
-//   return paths
-// }
-
-
 const getAllowedPaths = (sourceMenu) => {
   const paths = [];
 
@@ -302,10 +272,11 @@ const AclGuard = props => {
 
       if (!redirecting) {
         setRedirecting(true)
-
-        setTimeout(() => {
-          router.replace('/')
-        }, 2000)
+        const firstAllowedPath = allowedPathsNormalized.length > 0 ? allowedPathsNormalized[0] : '/';
+        router.replace(firstAllowedPath);
+        // setTimeout(() => {
+        //   router.replace('/')
+        // }, 2000)
       }
       return (
         <BlankLayout>

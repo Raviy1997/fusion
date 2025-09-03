@@ -139,6 +139,7 @@ export default {
     updateFacility: '/myteam/edit-facilities/',
     getMyDoctors: '/my-doctors/',
     saveDoctorNotes: '/my-doctors/notes/',
+    lockUnlockPricing: '/myteam/edit-facility/lock-unlock-pricing/',
 
 
     // BILL FACILITY URLs

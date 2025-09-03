@@ -106,31 +106,43 @@ const SalesReportProvider = ({ children }) => {
         myFacility = [],
         physician = [],
         daterange = '',
-        hideLineItems = 'No'
+        hideLineItems = 'No',
+        isAllLocationGroups = true,
+        isAllSalesPersons = true,
+        isAllFacilities = true,
+        isAllPhysicians = true,
     }) => {
         setLoading(true)
         try {
             const formData = new URLSearchParams()
 
-            if (locationGroup.length > 0) {
+            if (isAllLocationGroups) {
                 const locationGroupStr = locationGroup.join(';')
                 formData.append('location-group', locationGroupStr)
+            } else {
+                formData.append('location-group', locationGroup)
             }
 
-            if (salesPerson.length > 0) {
-                const salesPersonStr = salesPerson.join(';')
-                formData.append('salesperson', salesPersonStr)
-            }
-
-            if (myFacility.length > 0) {
+            if (isAllSalesPersons) {
                 const facilityStr = myFacility.join(';')
                 formData.append('my_facility', facilityStr)
-            }
-            if (physician.length > 0) {
-                const physicianStr = physician.join(';')
-                formData.append('my_physician', physicianStr)
+            } else {
+                formData.append('my_facility', myFacility)
             }
 
+            if (isAllFacilities) {
+                const salesPersonStr = salesPerson.join(';')
+                formData.append('salesperson', salesPersonStr)
+            } else {
+                formData.append('salesperson', salesPerson)
+            }
+
+            if (isAllPhysicians) {
+                formData.append('my_physician', physician)
+            } else {
+                const physicianStr = physician;
+                formData.append('my_physician', physicianStr)
+            }
             if (daterange) {
                 formData.append('daterange', daterange)
             }
@@ -184,28 +196,41 @@ const SalesReportProvider = ({ children }) => {
         physician = [],
         daterange = '',
         reportByDate = '',
-        includeCustomPo = 'No'
+        includeCustomPo = 'No',
+        isAllLocationGroups = true,
+        isAllSalesPersons = true,
+        isAllFacilities = true,
+        isAllPhysicians = true,
     }) => {
         setLoading(true)
         try {
             const formData = new URLSearchParams()
 
-            if (locationGroup.length > 0) {
+            if (isAllLocationGroups) {
                 const locationGroupStr = locationGroup.join(';')
                 formData.append('location-group', locationGroupStr)
+            } else {
+                formData.append('location-group', locationGroup)
             }
 
-            if (salesPerson.length > 0) {
-                const salesPersonStr = salesPerson.join(';')
-                formData.append('salesperson', salesPersonStr)
-            }
-
-            if (myFacility.length > 0) {
+            if (isAllFacilities) {
                 const facilityStr = myFacility.join(';')
                 formData.append('my_facility', facilityStr)
+            } else {
+                formData.append('my_facility', myFacility)
             }
-            if (physician.length > 0) {
-                const physicianStr = physician.join(';')
+
+            if (isAllSalesPersons) {
+                const salesPersonStr = salesPerson.join(';')
+                formData.append('salesperson', salesPersonStr)
+            } else {
+                formData.append('salesperson', salesPerson)
+            }
+
+            if (isAllPhysicians) {
+                formData.append('my_physician', physician)
+            } else {
+                const physicianStr = physician;
                 formData.append('my_physician', physicianStr)
             }
 

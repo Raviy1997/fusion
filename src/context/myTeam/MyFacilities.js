@@ -22,6 +22,7 @@ const defaultProvider = {
     reportLocationClosed: () => Promise.resolve(),
     getEditFacility: () => Promise.resolve(),
     editFacility: () => Promise.resolve(),
+    lockUnlockFacilityPricing: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -274,6 +275,33 @@ const MyFacilitiesProvider = ({ children }) => {
         }
     };
 
+    const lockUnlockFacilityPricing = async (isPriceLocked, facilityNumber) => {
+        setLoading(true)
+        try {
+            const formData = new URLSearchParams()
+            formData.append('is_price_locked', isPriceLocked)
+            formData.append('facility_name', facilityNumber)
+
+            const response = await apiRequest({
+                url: settingsConfig.lockUnlockPricing,
+                method: 'POST',
+                data: formData,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            })
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                toast.success(response.message || '')
+                return response
+            } else {
+                toast.error(response.message || 'Error ')
+            }
+        } catch (err) {
+
+        } finally {
+            setLoading(false)
+        }
+    }
 
     const values = {
         myFacilities,
@@ -285,6 +313,7 @@ const MyFacilitiesProvider = ({ children }) => {
         reportLocationClosed,
         getEditFacility,
         editFacility,
+        lockUnlockFacilityPricing,
         setLoading
     }
 

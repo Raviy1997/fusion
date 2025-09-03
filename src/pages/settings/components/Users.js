@@ -101,7 +101,7 @@ const userSchema = yup.object().shape({
         // .matches(/^\d{10}$/, 'Phone number must be 10 digits')
         .required('Phone is required'),
     talentLMS_password: yup.string().required('TalentLMS Password is required'),
-    ssn: yup.string().required('SSN is required'),
+    // ssn: yup.string().required('SSN is required'),
     primary_address: yup.string().required('Primary Address is required'),
     primary_city: yup.string().required('Primary City is required'),
     primary_state: yup.string().required('Primary State is required'),
@@ -1057,7 +1057,7 @@ const Users = () => {
         resolver: yupResolver(userInviteSchema),
         defaultValues: {
             email: '',
-            roles: null,
+            roles: null
         }
     });
 
@@ -1379,6 +1379,17 @@ const Users = () => {
         a.click()
         URL.revokeObjectURL(url)
     }
+
+
+    useEffect(() => {
+        if (visibilityRoleData.length > 0) {
+            const defaultRole = visibilityRoleData.find(role => role.roleID === 6);
+            if (defaultRole) {
+                resetUserInvite({ email: '', roles: defaultRole });
+            }
+        }
+    }, [visibilityRoleData, resetUserInvite]);
+
 
     return (
         <>
@@ -1810,7 +1821,7 @@ const Users = () => {
                                 />
                             </Grid>
 
-                            <Grid item xs={12} sm={6} md={4}>
+                            {/* <Grid item xs={12} sm={6} md={4}>
                                 <Controller
                                     name="ssn"
                                     control={controlEdit}
@@ -1835,7 +1846,7 @@ const Users = () => {
                                     )}
                                 />
 
-                            </Grid>
+                            </Grid> */}
 
                             <Grid item xs={12} sm={6} md={4}>
                                 <Controller

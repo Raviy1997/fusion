@@ -674,6 +674,10 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
     }
   }, [router.asPath, settings.navCollapsed, sourceMenu]);
 
+  const handleTrainingPortalClick = async (e) => {
+    await userData.loginTrainingPortal()
+  }
+
   return (
     <Box className="vertical-sidebar">
       {sourceMenu
@@ -787,9 +791,10 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
             textAlign: 'center'
           }}
         >
-          <Link href="/training-portal" passHref legacyBehavior>
-            <Box className="training-portal" sx={{
-
+          <Box
+            className="training-portal"
+            onClick={(e) => handleTrainingPortalClick(e)}
+            sx={{
               border: '1px solid',
               px: 3,
               py: 2,
@@ -801,18 +806,16 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
               '&:hover': {
                 backgroundColor: 'rgba(30, 30, 30, 0.08)',
               },
-            }}>
-              <IconButton sx={{ color: "text.secondary" }}>
-                <Icon icon='mdi:lifebuoy'></Icon>
-              </IconButton>
+            }}
+          >
+            <IconButton sx={{ color: "text.secondary" }}>
+              <Icon icon='mdi:lifebuoy' />
+            </IconButton>
 
-              <Typography sx={{ fontSize: '15px' }}
-                component="a"
-              >
-                Training portal
-              </Typography>
-            </Box>
-          </Link>
+            <Typography sx={{ fontSize: '15px' }}>
+              Training portal
+            </Typography>
+          </Box>
         </Box>
       )}
     </Box >

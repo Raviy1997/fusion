@@ -6,7 +6,8 @@ import {
     Grid,
     DialogContent,
     DialogActions, TextField, Typography,
-    MenuItem
+    MenuItem,
+    ListSubheader
 } from '@mui/material'
 import { Icon } from '@iconify/react'
 import AddFacility from '../myteam/components/myFacilities/AddFacility'
@@ -118,6 +119,7 @@ const createSalesOrder = () => {
     const [openAddFacilityModal, setopenAddFacilityModal] = useState(false)
     const [filteredProducts, setFilteredProducts] = useState([])
     const [searchTerm, setSearchTerm] = useState('');
+    const [facilitySearchTerm, setFacilitySearchTerm] = useState('');
     const [productDetails, setProductDetails] = useState(null)
     const [disabled, setDisabled] = useState(false)
     const [hideFields, setHideFields] = useState(false)
@@ -793,7 +795,7 @@ const createSalesOrder = () => {
                                     }}
                                 /> */}
 
-                                <Controller
+                                {/* <Controller
                                     name="facility"
                                     control={control}
                                     render={({ field }) => {
@@ -847,7 +849,7 @@ const createSalesOrder = () => {
                                                 disabled={!showNormalSelect && isSingleCustomer}
                                             >
                                                 {/* Show this if not single customer */}
-                                                {(!isSingleCustomer || showNormalSelect) && (
+                                {/* {(!isSingleCustomer || showNormalSelect) && (
                                                     <MenuItem value="">-- Select Facility --</MenuItem>
                                                 )}
 
@@ -859,7 +861,93 @@ const createSalesOrder = () => {
                                             </CustomTextField>
                                         );
                                     }}
+                                /> */}
+                                <Controller
+                                    name="facility"
+                                    control={control}
+                                    render={({ field }) => {
+                                        const isSingleCustomer = customers.length === 1;
+                                        const showNormalSelect = billFacility?.billFacilities?.isFacilityUser === "No";
+
+                                        const handleChange = (event) => {
+                                            const selectedNumber = event.target.value;
+                                            hasUserChangedFacility.current = true;
+
+                                            field.onChange(selectedNumber);
+                                            setSelectedFacility(selectedNumber);
+                                            localStorage.setItem("selectedFacility", selectedNumber);
+                                        };
+
+                                        const sortedCustomers = [...customers].sort((a, b) =>
+                                            a.Name.localeCompare(b.Name)
+                                        );
+
+                                        const filteredCustomers = sortedCustomers.filter((customer) =>
+                                            customer.Name.toLowerCase().includes(facilitySearchTerm.toLowerCase())
+                                        );
+
+                                        return (
+                                            <CustomTextField
+                                                select
+                                                fullWidth
+                                                label=""
+                                                SelectProps={{
+                                                    displayEmpty: true,
+                                                    renderValue: (selected) => {
+                                                        if (!selected) return "-- Select Facility --";
+                                                        const match = customers.find((c) => c.Number === selected);
+                                                        return match?.Name || "-- Select Facility --";
+                                                    },
+                                                    MenuProps: {
+                                                        PaperProps: {
+                                                            sx: { maxHeight: 300 }
+                                                        },
+                                                        MenuListProps: {
+                                                            subheader: (
+                                                                <ListSubheader >
+                                                                    <TextField
+                                                                        placeholder="Search facility..."
+                                                                        size="small"
+                                                                        fullWidth
+                                                                        value={facilitySearchTerm}
+                                                                        onChange={(e) => {
+                                                                            e.stopPropagation();
+                                                                            setFacilitySearchTerm(e.target.value);
+                                                                        }}
+                                                                        onClick={(e) => e.stopPropagation()}
+                                                                        onKeyDown={(e) => e.stopPropagation()}
+                                                                        autoFocus
+                                                                    />
+                                                                </ListSubheader>
+                                                            )
+                                                        }
+                                                    }
+                                                }}
+                                                sx={{ mb: 6 }}
+                                                value={
+                                                    showNormalSelect
+                                                        ? field.value || ""
+                                                        : isSingleCustomer
+                                                            ? customers[0].Number
+                                                            : field.value || ""
+                                                }
+                                                onChange={handleChange}
+                                                disabled={!showNormalSelect && isSingleCustomer}
+                                            >
+                                                {(!isSingleCustomer || showNormalSelect) && (
+                                                    <MenuItem value="">-- Select Facility --</MenuItem>
+                                                )}
+
+                                                {filteredCustomers.map((customer) => (
+                                                    <MenuItem key={customer.Number} value={customer.Number}>
+                                                        {customer.Name}
+                                                    </MenuItem>
+                                                ))}
+                                            </CustomTextField>
+                                        );
+                                    }}
                                 />
+
 
 
 

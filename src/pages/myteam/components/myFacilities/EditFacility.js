@@ -67,6 +67,7 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
     const myFacilities = useMyFacilities()
     const fileInputRef = useRef(null)
 
+    console.log(facility?.facilities?.customerInfo?.customer_number, "facility")
     // const [showAlternateEmail, setShowAlternateEmail] = useState(false)
 
     // const handleCheckboxChange = () => {
@@ -79,7 +80,9 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
     const facilitiesStateListRaw = myFacilities?.myFacilities?.state_list || []
     const facilitiesCountryList = myFacilities?.myFacilities?.country_list || []
     const hospitalGroups = myFacilities?.myFacilities?.hospital_groups || []
-
+    const isRoleAdmin = myFacilities?.myFacilities?.my_role === 'Admin'
+    const facilityNumber = facility?.facilities?.customerInfo?.customer_number || null
+    console.log(isRoleAdmin, "isrolema")
 
     const facilitiesStateList = facilitiesStateListRaw.map((item) =>
         item.code === 'ZZ' ? { ...item, name: '--' } : item
@@ -254,7 +257,7 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
             case "New-Price-File":
                 return "custom";
             default:
-                return "hospital";
+                return "list";
         }
     };
 
@@ -350,6 +353,10 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
 
     const selectedPricingGroup = useWatch({ control, name: 'pricing_group_name' })
 
+
+    const handleLockUnlockPricingFacility = (isLocked) => {
+        myFacilities.lockUnlockFacilityPricing(isLocked ? 1 : 0, facilityNumber)
+    }
 
     return (
         <div>
@@ -907,7 +914,7 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
                                     <Controller
                                         name="pricing_group_name"
                                         control={control}
-                                        defaultValue={getPricingOptionValue(facility?.pricing_group_name)}
+                                        defaultValue={facility?.pricing_group_name || "List"}
                                         render={({ field }) => (
                                             <Grid item xs={12}>
                                                 <FormControl component="fieldset">
@@ -1043,8 +1050,9 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
                                 )}
                             </Grid>
 
-                            <Box style={{ paddingLeft: 15 }}>
-                                {/* <FormControlLabel
+                            {isRoleAdmin &&
+                                <Box style={{ paddingLeft: 15 }}>
+                                    {/* <FormControlLabel
                                     control={<Checkbox />}
                                     label="Lock pricing for this facility"
                                 />
@@ -1053,25 +1061,55 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
                                         <Icon icon="mdi:information" />
                                     </IconButton>
                                 </Tooltip> */}
-                                <Controller
-                                    name="is_price_locked"
-                                    control={control}
-                                    defaultValue={facility?.is_price_locked || false}
-                                    render={({ field }) => (
-                                        <Box display="flex" alignItems="center">
-                                            <FormControlLabel
-                                                control={<Checkbox {...field} checked={field.value} />}
-                                                label="Lock pricing for this facility"
-                                            />
-                                            <Tooltip title="This will prevent reps from being able to edit pricing. The pricing of all parts will be locked to the assignment above. This will only lock the pricing for this facility.">
-                                                <IconButton size="small">
-                                                    <Icon icon="mdi:information" />
-                                                </IconButton>
-                                            </Tooltip>
-                                        </Box>
-                                    )}
-                                />
-                            </Box>
+                                    {/* <Controller
+                                        name="is_price_locked"
+                                        control={control}
+                                        defaultValue={facility?.is_price_locked || false}
+                                        render={({ field }) => (
+                                            <Box display="flex" alignItems="center">
+                                                <FormControlLabel
+                                                    control={<Checkbox {...field} checked={field.value} />}
+                                                    label="Lock pricing for this facility"
+                                                />
+                                                <Tooltip title="This will prevent reps from being able to edit pricing. The pricing of all parts will be locked to the assignment above. This will only lock the pricing for this facility.">
+                                                    <IconButton size="small">
+                                                        <Icon icon="mdi:information" />
+                                                    </IconButton>
+                                                </Tooltip>
+                                            </Box>
+                                        )}
+                                    /> */}
+                                    <Controller
+                                        name="is_price_locked"
+                                        control={control}
+                                        defaultValue={facility?.is_price_locked || false}
+                                        render={({ field }) => (
+                                            <Box display="flex" alignItems="center">
+                                                <FormControlLabel
+                                                    control={
+                                                        <Checkbox
+                                                            {...field}
+                                                            checked={field.value}
+                                                            onChange={(e) => {
+                                                                const newValue = e.target.checked
+                                                                field.onChange(newValue)
+                                                                handleLockUnlockPricingFacility(newValue)
+                                                            }}
+                                                        />
+                                                    }
+                                                    label="Lock pricing for this facility"
+                                                />
+                                                <Tooltip title="This will prevent reps from being able to edit pricing. The pricing of all parts will be locked to the assignment above. This will only lock the pricing for this facility.">
+                                                    <IconButton size="small">
+                                                        <Icon icon="mdi:information" />
+                                                    </IconButton>
+                                                </Tooltip>
+                                            </Box>
+                                        )}
+                                    />
+
+                                </Box>
+                            }
                             <Grid item xs={12}>
                                 <Typography variant="body2">
                                     <strong>Note:</strong> Our accounts team will receive a request, and they will check and update the facility details.

@@ -23,6 +23,10 @@ const defaultProvider = {
     filteredDoctorTopProducts: {},
     filteredShippingEvaluation: {},
     filteredExpenseReport: {},
+    filteredDashboard: {},
+    filteredRegionalUser: {},
+    setFilteredRegionalUsers: {},
+    setFilteredDashboard: {},
     fetchDashboardAnalytics: () => Promise.resolve(),
     fetchFilteredProductCategoryDashboard: () => Promise.resolve(),
     fetchFilteredViewSalesBy: () => Promise.resolve(),
@@ -34,6 +38,8 @@ const defaultProvider = {
     saveDashboardSetGoal: () => Promise.resolve(),
     fetchFilteredDashboardShippingEvaluation: () => Promise.resolve(),
     fetchFilteredDashboardExpenseReport: () => Promise.resolve(),
+    fetchedUpdatedFilteredDashboard: () => Promise.resolve(),
+    filteredRegionalUsers: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -49,6 +55,8 @@ const DashboardAnalyticsProvider = ({ children }) => {
     const [filteredDoctorTopProducts, setFilteredDoctorTopProducts] = useState(null)
     const [filteredShippingEvaluation, setFilteredShippingEvaluation] = useState(null)
     const [filteredExpenseReport, setFilteredExpenseReport] = useState(null)
+    const [filteredDashboard, setFilteredDashboard] = useState(null)
+    const [filteredRegionalUser, setFilteredRegionalUsers] = useState(null)
 
 
     const [loading, setLoading] = useState(false)
@@ -213,13 +221,24 @@ const DashboardAnalyticsProvider = ({ children }) => {
 
 
 
-    const fetchMyTopDoctors = async (myDoctorsArray = [], days = 'Year-to-date') => {
+    const fetchMyTopDoctors = async (myDoctorsArray = [], days = 'Year-to-date', extraFilters = {}) => {
         setLoading(true)
 
         const formData = new URLSearchParams()
         formData.append('my_doctors_npis', myDoctorsArray)
         formData.append('days', days)
         formData.append('fo_sysuser_id', user?.fishbowl_sys_id)
+        console.log(extraFilters, "extraFilters?.regionalIds")
+        if (extraFilters?.regionalIds) {
+            formData.append('regional_user_ids', extraFilters.regionalIds)
+        }
+        if (extraFilters?.distributorIds) {
+            formData.append('location_group_ids', extraFilters.distributorIds)
+        }
+        if (extraFilters?.salesPersonIds) {
+            formData.append('salesperson_ids', extraFilters.salesPersonIds)
+        }
+
 
         try {
             const response = await apiRequest({
@@ -246,12 +265,22 @@ const DashboardAnalyticsProvider = ({ children }) => {
         }
     }
 
-    const fetchFilteredMyDoctor = async (npi) => {
+    const fetchFilteredMyDoctor = async (npi, extraFilters = {}) => {
         setLoading(true)
 
         const formData = new URLSearchParams()
         formData.append('my_doctors_npis', npi)
         formData.append('fo_sysuser_id', user?.fishbowl_sys_id)
+
+        if (extraFilters?.regionalIds) {
+            formData.append('regional_user_ids', extraFilters.regionalIds)
+        }
+        if (extraFilters?.distributorIds) {
+            formData.append('location_group_ids', extraFilters.distributorIds)
+        }
+        if (extraFilters?.salesPersonIds) {
+            formData.append('salesperson_ids', extraFilters.salesPersonIds)
+        }
 
         try {
             const response = await apiRequest({
@@ -279,13 +308,23 @@ const DashboardAnalyticsProvider = ({ children }) => {
     }
 
 
-    const fetchFilteredDoctorTopProducts = async (myDoctorsArray = [], days = '0') => {
+    const fetchFilteredDoctorTopProducts = async (myDoctorsArray = [], days = '0', extraFilters = {}) => {
         setLoading(true)
 
         const formData = new URLSearchParams()
         formData.append('my_doctors_npis', myDoctorsArray)
         formData.append('days', days)
         formData.append('fo_sysuser_id', user?.fishbowl_sys_id)
+
+        if (extraFilters?.regionalIds) {
+            formData.append('regional_user_ids', extraFilters.regionalIds)
+        }
+        if (extraFilters?.distributorIds) {
+            formData.append('location_group_ids', extraFilters.distributorIds)
+        }
+        if (extraFilters?.salesPersonIds) {
+            formData.append('salesperson_ids', extraFilters.salesPersonIds)
+        }
 
         try {
             const response = await apiRequest({
@@ -404,6 +443,67 @@ const DashboardAnalyticsProvider = ({ children }) => {
         }
     }
 
+    const fetchedUpdatedFilteredDashboard = async (regionalUsersArray, locationGroupArray, salespersonArray) => {
+        setLoading(true)
+
+        const formData = new URLSearchParams()
+        formData.append('regional_users', regionalUsersArray)
+        formData.append('location_group', locationGroupArray)
+        formData.append('salesperson', salespersonArray)
+        formData.append('fo_sysuser_id', user?.fishbowl_sys_id)
+
+        try {
+            const response = await apiRequest({
+                url: dashboardsConfig.fetchDashboardAnalytics,
+                method: 'POST',
+                data: formData.toString(),
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    Authorization: `Bearer ${token}`
+                }
+            })
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                setFilteredDashboard(response?.data)
+                return response
+            } else {
+                toast.error(response.message)
+            }
+        } catch (error) {
+            console.error('Error fetching product category dashboard:', error)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const filteredRegionalUsers = async (regionalUser) => {
+        setLoading(true)
+
+        const formData = new URLSearchParams()
+        formData.append('selected_regional_user', regionalUser)
+
+        try {
+            const response = await apiRequest({
+                url: dashboardsConfig.fetchFilteredRegionalUser,
+                method: 'POST',
+                data: formData.toString(),
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    Authorization: `Bearer ${token}`
+                }
+            })
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                setFilteredRegionalUsers(response?.data)
+                return response
+            } else {
+                toast.error(response.message)
+            }
+        } catch (error) {
+            console.error('Error fetching product category dashboard:', error)
+        } finally {
+            setLoading(false)
+        }
+    }
+
     const values = {
         loading,
         nationalAccData,
@@ -415,6 +515,10 @@ const DashboardAnalyticsProvider = ({ children }) => {
         filteredDoctorTopProducts,
         filteredShippingEvaluation,
         filteredExpenseReport,
+        filteredDashboard,
+        filteredRegionalUser,
+        setFilteredRegionalUsers,
+        setFilteredDashboard,
         fetchDashboardAnalytics,
         fetchFilteredProductCategoryDashboard,
         fetchFilteredViewSalesBy,
@@ -426,6 +530,8 @@ const DashboardAnalyticsProvider = ({ children }) => {
         saveDashboardSetGoal,
         fetchFilteredDashboardShippingEvaluation,
         fetchFilteredDashboardExpenseReport,
+        fetchedUpdatedFilteredDashboard,
+        filteredRegionalUsers,
         setLoading
     }
 

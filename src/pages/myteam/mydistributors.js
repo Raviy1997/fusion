@@ -446,6 +446,17 @@ const Mydistributors = () => {
         }
     }
 
+
+    useEffect(() => {
+        if (visibilityRoleData.length > 0) {
+            const defaultRole = visibilityRoleData.find(role => role.roleID === 6);
+            if (defaultRole) {
+                reset({ email: '', roles: defaultRole });
+            }
+        }
+    }, [visibilityRoleData, reset]);
+
+
     return (
         <div>
             <Box className="general-header-title">
