@@ -46,7 +46,7 @@ const CapCodesProvider = ({ children }) => {
                 }
             })
 
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setCapCodes(response.data)
                 toast.success(response.message)
             } else {

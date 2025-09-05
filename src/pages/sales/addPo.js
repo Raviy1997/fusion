@@ -24,6 +24,7 @@ import { useBillFacility } from 'src/hooks/orders/salesOrders/salesOrder'
 import format from 'date-fns/format'
 import { useSpinner } from 'src/context/SpinnerContext'
 import LMRFeedbackModal from './components/LMRFeedbackModal'
+import { useinventory } from 'src/hooks/orders/inventoryOrders/inventoryOrders'
 
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
@@ -47,6 +48,7 @@ const addPo = () => {
     const route = useRouter()
     const billFacility = useBillFacility()
     const { setLoading } = useSpinner()
+    const inventory = useinventory()
 
     const [openAddItem, setOpenAddItem] = useState(false);
     const [openCustomerSignature, setOpenCustomerSignature] = useState(false);
@@ -61,7 +63,11 @@ const addPo = () => {
     const [pendingMetalogixSelect, setPendingMetalogixSelect] = useState(false);
     const [physicians, setPhysicians] = useState([]);
     const [searchInput, setSearchInput] = useState('');
-
+    const [loadingDoctors, setLoadingDoctors] = useState(false);
+    const [noResults, setNoResults] = useState(false);
+    const [page, setPage] = useState(1);
+    const [hasMore, setHasMore] = useState(true);
+    const [loadingMore, setLoadingMore] = useState(false);
     const [signatureData, setSignatureData] = useState('');
 
 
@@ -86,12 +92,98 @@ const addPo = () => {
     const lapilockWithCapCodes = responseData?.lapilock_with_cap_codes;
     const allSurgeryTypes = responseData?.all_surgery_types || [];
     const selectSurgeryType = responseData?.sales_order?.surgery_type || []
-
+    const isBillingChecked = responseData?.sales_order?.is_bill_processing
+    const isShippingChecked = responseData?.sales_order?.is_bill_shipping_handling
+    const resSignature = responseData?.sales_order?.signature || ''
 
     const mappedSurgeryTypes = (selectSurgeryType || []).map(item => ({
         id: item.surgery_type_id,
         name: item.surgery_type_name
     }))
+
+    const {
+        control,
+        handleSubmit,
+        register,
+        setValue,
+        formState: { errors },
+        reset
+    } = useForm({
+        // resolver: yupResolver(schema),
+    })
+
+    useEffect(() => {
+        const poNumber = responseData?.sales_order?.po_num || '';
+        if (poNumber) {
+            setFormData(prev => ({ ...prev, facilityPoNumber: poNumber }));
+        }
+    }, [responseData]);
+
+    useEffect(() => {
+        const patientNumber = responseData?.sales_order?.cf_PatientInitials_PatientNumber || '';
+        if (patientNumber) {
+            setFormData(prev => ({ ...prev, patientDetails: patientNumber }));
+        }
+    }, [responseData]);
+
+    useEffect(() => {
+        if (resSignature) {
+            setSignatureData(resSignature);
+        }
+    }, [resSignature]);
+
+
+
+    useEffect(() => {
+        setFormData(prev => ({
+            ...prev,
+            is_bill_shipping_handling: isShippingChecked === 'Yes' ? 'Yes' : '',
+            is_bill_processing: isBillingChecked === 'Yes' ? 'Yes' : '',
+        }));
+    }, [isShippingChecked, isBillingChecked]);
+
+
+    useEffect(() => {
+        const internalNote = responseData?.sales_order?.cf_InternalNote || '';
+        const externalNote = responseData?.sales_order?.cf_ExternalNote || '';
+
+        setFormData(prev => ({
+            ...prev,
+            noteToBilling: internalNote,
+            noteToFacility: externalNote
+        }));
+    }, [responseData]);
+
+
+    useEffect(() => {
+        const surgeryDate = responseData?.sales_order?.date || '';
+        if (surgeryDate) {
+            setFormData(prev => ({ ...prev, dateOfSurgery: new Date(surgeryDate) }));
+        }
+    }, [responseData]);
+
+    useEffect(() => {
+        const trayNumber = responseData?.sales_order?.cf_TrayNumber || '';
+        if (trayNumber) {
+            setValue('trayNumber', [trayNumber]);
+            setFormData(prev => ({ ...prev, trayNumber: [trayNumber] }));
+        }
+    }, [responseData, setValue]);
+
+
+    useEffect(() => {
+        if (!physicians.length) return;
+        const doctorName = responseData?.sales_order?.cf_PhysicianName || '';
+        if (!doctorName) return;
+        const allDoctors = physicians.flatMap(group => group.options || []);
+        const matchedDoctor = allDoctors.find(doc => doc.full_name === doctorName);
+        if (matchedDoctor) {
+            setValue('doctor', matchedDoctor);
+            setFormData(prev => ({ ...prev, doctor: matchedDoctor }));
+            setSearchInput(matchedDoctor.full_name);
+        }
+    }, [physicians, responseData, setValue]);
+
 
     useEffect(() => {
         if (mappedSurgeryTypes.length > 0) {
@@ -138,23 +230,42 @@ const addPo = () => {
         setPendingMetalogixSelect(false);
     };
 
-    const handleClickOpenAddItem = (option) => {
-        setCheckedOption(option);
+    // const handleClickOpenAddItem = (option) => {
+    //     setCheckedOption(option);
 
+    //     if (option === 'shipping') {
+    //         setPrice(shippingPrice !== 0 ? shippingPrice.toString() : '');
+    //         setFormData(prev => ({
+    //             ...prev,
+    //             is_bill_shipping_handling: 'Yes',
+    //         }));
+    //     } else if (option === 'processing') {
+    //         setPrice(processingPrice !== 0 ? processingPrice.toString() : '');
+    //         setFormData(prev => ({
+    //             ...prev,
+    //             is_bill_processing: 'Yes',
+    //         }));
+    //     }
+
+    //     setOpenAddItem(true);
+    // };
+
+    const handleClickOpenAddItem = (option) => {
         if (option === 'shipping') {
-            setPrice(shippingPrice !== 0 ? shippingPrice.toString() : '');
             setFormData(prev => ({
                 ...prev,
                 is_bill_shipping_handling: 'Yes',
             }));
+            setPrice(shippingPrice !== 0 ? shippingPrice.toString() : '');
         } else if (option === 'processing') {
-            setPrice(processingPrice !== 0 ? processingPrice.toString() : '');
             setFormData(prev => ({
                 ...prev,
                 is_bill_processing: 'Yes',
             }));
+            setPrice(processingPrice !== 0 ? processingPrice.toString() : '');
         }
 
+        setCheckedOption(option);
         setOpenAddItem(true);
     };
 
@@ -170,6 +281,9 @@ const addPo = () => {
     };
 
     const handleClickCloseCustomerSignature = () => {
+        if (sigCanvas.current) {
+            sigCanvas.current.clear(); // make sure it's blank when closing
+        }
         setOpenCustomerSignature(false);
     };
 
@@ -197,6 +311,22 @@ const addPo = () => {
         setOpenMetalogixWarningModal(false);
     };
 
+    useEffect(() => {
+        if (openCustomerSignature) {
+            setTimeout(() => {
+                if (sigCanvas.current) {
+                    sigCanvas.current.clear();
+                    if (signatureData) {
+                        sigCanvas.current.fromDataURL(signatureData, {
+                            width: 500,
+                            height: 200
+                        });
+                    }
+                }
+            }, 100);
+        }
+    }, [openCustomerSignature, signatureData]);
+
 
 
     useEffect(() => {
@@ -204,7 +334,6 @@ const addPo = () => {
         setLoading(isLoading)
     }, [billFacility.loading, setLoading])
 
-    console.log(selectSurgeryType, "responseData?.so_sales_rep_id")
     useEffect(() => {
         const data = sessionStorage.getItem('addPoData')
         if (data) {
@@ -234,6 +363,31 @@ const addPo = () => {
 
 
 
+    // const groupPhysiciansData = (data) => {
+    //     const grouped = [];
+    //     let currentGroup = null;
+
+    //     data.forEach(item => {
+    //         if (item.disabled) {
+    //             currentGroup = {
+    //                 group: item.text,
+    //                 options: []
+    //             };
+    //             grouped.push(currentGroup);
+    //         } else if (currentGroup) {
+    //             currentGroup.options.push({
+    //                 id: item.id,
+    //                 full_name: item.text,
+    //                 primary_soc_name: item.custom?.primary_soc_name || '',
+    //                 location: item.custom?.location || ''
+    //             });
+    //         }
+    //     });
+
+    //     return grouped;
+    // };
+
+
     const groupPhysiciansData = (data) => {
         const grouped = [];
         let currentGroup = null;
@@ -245,7 +399,15 @@ const addPo = () => {
                     options: []
                 };
                 grouped.push(currentGroup);
-            } else if (currentGroup) {
+            } else {
+                if (!currentGroup && !data.some(d => d.disabled)) {
+                    grouped.push({
+                        group: null,
+                        options: []
+                    });
+                    currentGroup = grouped[grouped.length - 1];
+                }
+
                 currentGroup.options.push({
                     id: item.id,
                     full_name: item.text,
@@ -258,19 +420,16 @@ const addPo = () => {
         return grouped;
     };
 
-
     const address = responseData?.address || []
     const cartItems = responseData?.items || []
     const trayNumbers = responseData?.serial_numbers || []
     // const physicians = billFacility?.acuityDoctors?.data?.searched_doctors || []
 
-    console.log(physicians, "phyusicicas")
 
     const handleSwitchChange = (event) => {
         setIsSwitchOn(event.target.checked);
     };
 
-    console.log(cartItems, "cartItems")
 
     useEffect(() => {
         if (cartItems && cartItems.length > 0) {
@@ -283,24 +442,15 @@ const addPo = () => {
         }
     }, [cartItems]);
 
-
-    const {
-        control,
-        handleSubmit,
-        register,
-        setValue,
-        formState: { errors },
-        reset
-    } = useForm({
-        // resolver: yupResolver(schema),
-    })
-
     const handleBackRoute = () => {
         route.push('/sales/bill-facility/')
     }
 
     const handleClearSignature = () => {
-        sigCanvas.current?.clear();
+        if (sigCanvas.current) {
+            sigCanvas.current.clear();
+        }
+        setSignatureData(null);
     };
 
     const handleAcceptSignature = () => {
@@ -355,7 +505,6 @@ const addPo = () => {
         surgeryTypes: []
     })
 
-    console.log(responseData, "responseData")
     useEffect(() => {
         if (responseData) {
             setPendingOverride(responseData?.is_item_has_override_price_request === 'Yes');
@@ -413,7 +562,6 @@ const addPo = () => {
         handleSubmitOrder(lmrFeedback)
     }
 
-    console.log(responseData, 'responseData')
     const handleSaveProgress = async (feedback = {}, override = false) => {
         const res = await billFacility.saveOrderInBillFacilityConfirm({
             customer_number: responseData?.customer_number,
@@ -461,13 +609,21 @@ const addPo = () => {
 
         })
 
-
         if (res.messageCode === 200) {
             await billFacility.fetchBillFacilities()
             localStorage.setItem('addedProducts', JSON.stringify([]))
             localStorage.removeItem("selectedFacility");
             sessionStorage.removeItem('billFacilityData');
-            route.push('/sales/orders-without-po/')
+            localStorage.removeItem("selectedFacility");
+            if (res?.data?.is_restock_needed === 1) {
+                const stockRes = await inventory.fetchRestockRequestInventoryDetails(res?.data?.sales_order_id, cartItems, responseData?.so_sales_rep_username, responseData?.so_sales_rep_id)
+                if (stockRes?.messageCode === 200 && stockRes?.messageType === 'success') {
+                    sessionStorage.setItem('restockRequestInventory', JSON.stringify(stockRes))
+                    route.push('/inventory/restockRequestInventoryConfirmation/')
+                }
+            } else {
+                route.push('/')
+            }
 
         }
     }
@@ -525,7 +681,17 @@ const addPo = () => {
             localStorage.removeItem("selectedFacility");
             localStorage.setItem('addedProducts', JSON.stringify([]))
             sessionStorage.removeItem('billFacilityData');
-            route.push('/sales/orders-with-po/')
+            // route.push('/sales/orders-with-po/')
+            localStorage.removeItem("selectedFacility");
+            if (res?.data?.is_restock_needed === 1) {
+                const stockRes = await inventory.fetchRestockRequestInventoryDetails(res?.data?.sales_order_id, cartItems, responseData?.so_sales_rep_username, responseData?.so_sales_rep_id)
+                if (stockRes?.messageCode === 200 && stockRes?.messageType === 'success') {
+                    sessionStorage.setItem('restockRequestInventory', JSON.stringify(stockRes))
+                    route.push('/inventory/restockRequestInventoryConfirmation/')
+                }
+            } else {
+                route.push('/')
+            }
         }
     }
 
@@ -534,16 +700,46 @@ const addPo = () => {
         setFormData(prev => ({ ...prev, [field]: value }))
     }
 
+
+    const isValidPoNumber = (po) => {
+        if (!po) return false;
+
+        const s = po.trim();
+        if (/^\d+$/.test(s)) return true;
+        if (/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]+$/.test(s)) return true;
+        if (/^[A-Za-z]+[A-Za-z0-9]*-\d+$/.test(s)) return true;
+        return false;
+    };
+
+
     const isFormValid = () => {
+        const po = formData.facilityPoNumber || '';
+
         return (
-            formData.facilityPoNumber.trim() !== '' &&
+            isValidPoNumber(po) &&
             formData.trayNumber.length > 0 &&
             formData.dateOfSurgery !== null &&
             formData.doctor !== null &&
             formData.patientDetails.trim() !== '' &&
-            signatureData
+            formData.surgeryTypes.length > 0
+            // signatureData
         );
     };
+
+
+    useEffect(() => {
+        if (responseData) {
+            const isMetalogix = responseData?.is_this_metalogix_sales_order === "Yes";
+            setSelectedScheduleOption(isMetalogix ? "facilityMetalogix" : "facilityFusion");
+
+            setFormData(prev => ({
+                ...prev,
+                is_this_metalogix_sales_order: isMetalogix ? "Yes" : "No"
+            }));
+        }
+    }, [responseData]);
+
+
     return (
         <div>
 
@@ -803,7 +999,11 @@ const addPo = () => {
                                 <Controller
                                     name="scheduleOption"
                                     control={control}
-                                    defaultValue="facilityFusion"
+                                    defaultValue={
+                                        responseData?.is_this_metalogix_sales_order === "Yes"
+                                            ? "facilityMetalogix"
+                                            : "facilityFusion"
+                                    }
                                     render={({ field }) => (
                                         <FormControl>
                                             <RadioGroup
@@ -1165,8 +1365,7 @@ const addPo = () => {
                                                 );
                                             }}
                                         /> */}
-                                        {console.log(formData, "doctore")}
-                                        <Controller
+                                        {/* <Controller
                                             name="doctor"
                                             control={control}
                                             render={({ field }) => {
@@ -1234,8 +1433,208 @@ const addPo = () => {
                                                     />
                                                 );
                                             }}
-                                        />
+                                        /> */}
 
+                                        <Controller
+                                            name="doctor"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const listboxRef = useRef(null);
+                                                const savedOptionIdRef = useRef(null);
+                                                const savedOffsetRef = useRef(0);
+
+                                                const handleChange = (_, newValue = null) => {
+                                                    field.onChange(newValue);
+                                                    setFormData(prev => ({ ...prev, doctor: newValue }));
+                                                    setSearchInput(newValue ? newValue.full_name : '');
+                                                };
+
+                                                const fetchDoctors = async (query, pageNum = 1) => {
+                                                    if (pageNum > 1) setLoadingMore(true);
+                                                    else setLoadingDoctors(true);
+
+                                                    try {
+                                                        const data = await billFacility.fetchSearchAcuityDoctor(
+                                                            responseData?.so_sales_rep_id,
+                                                            query,
+                                                            pageNum
+                                                        );
+
+                                                        setPhysicians(prev => {
+                                                            if (pageNum === 1) {
+                                                                return groupPhysiciansData(data?.data?.searched_doctors || []);
+                                                            } else {
+                                                                const updated = [...prev];
+                                                                const newGrouped = groupPhysiciansData(data?.data?.searched_doctors || []);
+
+                                                                newGrouped.forEach(group => {
+                                                                    const existing = updated.find(g => g.group === group.group);
+                                                                    if (existing) {
+                                                                        existing.options = [...existing.options, ...group.options];
+                                                                    } else {
+                                                                        updated.push(group);
+                                                                    }
+                                                                });
+
+                                                                return updated;
+                                                            }
+                                                        });
+
+                                                        setHasMore(data?.data?.hasMore ?? false);
+                                                        tryRestoreWithRetries();
+                                                    } finally {
+                                                        setLoadingDoctors(false);
+                                                        setLoadingMore(false);
+                                                    }
+                                                };
+
+                                                const getLastVisibleOptionElement = (container) => {
+                                                    if (!container) return null;
+                                                    const optionEls = Array.from(container.querySelectorAll('li[data-option-id]'));
+                                                    if (!optionEls.length) return null;
+
+                                                    const containerRect = container.getBoundingClientRect();
+                                                    let lastVisible = null;
+                                                    for (const el of optionEls) {
+                                                        const r = el.getBoundingClientRect();
+                                                        if (r.top < containerRect.bottom) lastVisible = el;
+                                                        else break;
+                                                    }
+                                                    return lastVisible;
+                                                };
+
+                                                const restoreSavedOptionPosition = () => {
+                                                    const container = listboxRef.current || document.querySelector('ul[data-acuity-autocomplete="true"]');
+                                                    if (!container || !savedOptionIdRef.current) return false;
+
+                                                    const target = container.querySelector(`li[data-option-id="${savedOptionIdRef.current}"]`);
+                                                    if (!target) return false;
+
+                                                    const desiredScrollTop = Math.max(0, target.offsetTop - (savedOffsetRef.current || 0));
+                                                    container.scrollTop = desiredScrollTop;
+                                                    return true;
+                                                };
+
+
+                                                const tryRestoreWithRetries = () => {
+                                                    let attempts = 0;
+                                                    const maxAttempts = 12;
+                                                    const interval = setInterval(() => {
+                                                        const ok = restoreSavedOptionPosition();
+                                                        if (ok || attempts >= maxAttempts) {
+                                                            clearInterval(interval);
+                                                            savedOptionIdRef.current = null;
+                                                            savedOffsetRef.current = 0;
+                                                        }
+                                                        attempts++;
+                                                    }, 50);
+                                                };
+                                                const value = field.value || null;
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        multiple={false}
+                                                        options={(physicians || []).flatMap(group =>
+                                                            (group.options || []).map(option => ({
+                                                                ...option,
+                                                                group: group.group
+                                                            }))
+                                                        )}
+                                                        groupBy={(option) => option.group || null}
+                                                        getOptionLabel={(option) => option.full_name}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 4 }}
+                                                        value={value}
+                                                        inputValue={searchInput}
+                                                        onChange={handleChange}
+                                                        onInputChange={(event, newInputValue, reason) => {
+                                                            if (reason === 'input') {
+                                                                setSearchInput(newInputValue);
+
+                                                                if (debounceRef.current) clearTimeout(debounceRef.current);
+
+                                                                debounceRef.current = setTimeout(() => {
+                                                                    setPage(1);
+                                                                    fetchDoctors(newInputValue, 1);
+                                                                }, 800);
+                                                            }
+                                                        }}
+                                                        noOptionsText={
+                                                            loadingDoctors
+                                                                ? 'Loading Doctors...'
+                                                                : !hasMore && physicians.length === 0
+                                                                    ? 'No doctors found'
+                                                                    : 'Type to search'
+                                                        }
+                                                        isOptionEqualToValue={(option, value) => option.id === value.id}
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label=""
+                                                                error={!!errors.doctor}
+                                                                helperText={errors.doctor?.message}
+                                                            />
+                                                        )}
+                                                        renderOption={(props, option) => (
+                                                            <li {...props} key={option.id} data-option-id={option.id}>
+                                                                <Box>
+                                                                    <Typography variant="subtitle2" fontWeight="bold">
+                                                                        {option.full_name}
+                                                                    </Typography>
+                                                                    <Typography color="orange">{option.primary_soc_name}</Typography>
+                                                                    <Typography variant="body2">NPI: {option.id}</Typography>
+                                                                    <Typography variant="body2">{option.location}</Typography>
+                                                                </Box>
+                                                            </li>
+                                                        )}
+                                                        ListboxProps={{
+                                                            ref: listboxRef,
+                                                            'data-acuity-autocomplete': 'true',
+                                                            onScroll: async (event) => {
+                                                                const listboxNode = event.currentTarget;
+
+                                                                const reachedBottom =
+                                                                    listboxNode.scrollTop + listboxNode.clientHeight >=
+                                                                    listboxNode.scrollHeight - 5;
+
+                                                                if (reachedBottom && hasMore && !loadingMore) {
+                                                                    const lastVisible = getLastVisibleOptionElement(listboxNode);
+                                                                    if (lastVisible && lastVisible.dataset && lastVisible.dataset.optionId) {
+                                                                        savedOptionIdRef.current = lastVisible.dataset.optionId;
+                                                                        savedOffsetRef.current = lastVisible.offsetTop - listboxNode.scrollTop;
+                                                                    } else {
+                                                                        savedOptionIdRef.current = null;
+                                                                        savedOffsetRef.current = 0;
+                                                                    }
+
+                                                                    const nextPage = page + 1;
+                                                                    setPage(nextPage);
+
+                                                                    await fetchDoctors(searchInput, nextPage);
+
+                                                                    tryRestoreWithRetries();
+                                                                }
+                                                            }
+                                                        }}
+                                                        renderGroup={(params) => (
+                                                            <React.Fragment key={params.key}>
+                                                                <li>
+                                                                    <Box sx={{ fontWeight: 'bold', px: 2, py: 1 }}>{params.group}</Box>
+                                                                </li>
+                                                                {params.children}
+                                                                {loadingMore && (
+                                                                    <li>
+                                                                        <Box sx={{ px: 2, py: 1, fontStyle: 'italic', color: 'gray' }}>
+                                                                            Loading more results...
+                                                                        </Box>
+                                                                    </li>
+                                                                )}
+                                                            </React.Fragment>
+                                                        )}
+                                                    />
+                                                );
+                                            }}
+                                        />
 
                                     </Box>
                                 </Grid>
@@ -1327,8 +1726,18 @@ const addPo = () => {
                                         <FormControlLabel
                                             control={
                                                 <Checkbox
-                                                    checked={checkedOption === 'shipping'}
-                                                    onChange={() => handleClickOpenAddItem('shipping')}
+                                                    checked={formData.is_bill_shipping_handling === 'Yes'}
+                                                    onChange={(e) => {
+                                                        if (e.target.checked) {
+                                                            handleClickOpenAddItem('shipping');
+                                                        } else {
+                                                            setFormData((prev) => ({
+                                                                ...prev,
+                                                                is_bill_shipping_handling: 'No',
+                                                            }));
+                                                            setShippingPrice(0);
+                                                        }
+                                                    }}
                                                     sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
                                                 />
                                             }
@@ -1341,8 +1750,18 @@ const addPo = () => {
                                         <FormControlLabel
                                             control={
                                                 <Checkbox
-                                                    checked={checkedOption === 'processing'}
-                                                    onChange={() => handleClickOpenAddItem('processing')}
+                                                    checked={formData.is_bill_processing === 'Yes'}
+                                                    onChange={(e) => {
+                                                        if (e.target.checked) {
+                                                            handleClickOpenAddItem('processing');
+                                                        } else {
+                                                            setFormData((prev) => ({
+                                                                ...prev,
+                                                                is_bill_processing: 'No',
+                                                            }));
+                                                            setProcessingPrice(0);
+                                                        }
+                                                    }}
                                                     sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
                                                 />
                                             }
@@ -1814,7 +2233,7 @@ const addPo = () => {
                         <Box className="billFactoryAction" display="flex" flexDirection="column" >
                             <Grid container spacing={5} sx={{ alignItems: 'center', my: 3 }}>
                                 <Grid className="leftSide" item xs={12} sm={12} md={4} lg={4} sx={{ alignItem: 'center' }}>
-                                    <Typography variant='div' sx={{ fontSize: '14px', textDecoration: 'underline' }} onClick={handleClickOpenOpenCustomerSignature}>Add Customer Signature</Typography>
+                                    <Typography variant='div' sx={{ fontSize: '14px', textDecoration: 'underline' }} onClick={handleClickOpenOpenCustomerSignature}>{signatureData ? 'View Customer Signature' : 'Add Customer Signature'}</Typography>
                                 </Grid>
                                 <Grid className="rightSide" item xs={12} sm={12} md={8} lg={8} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'end', gap: 4 }}>
                                     <Button variant="contained" onClick={() => handleClickSaveProgress(false)}>Save Progress</Button>
@@ -1911,7 +2330,7 @@ const addPo = () => {
 
                 <DialogContent className='p-30' sx={{ width: '95%', my: '20px', mx: 'auto' }}>
                     <Grid container spacing={5} className="productInfoSec">
-                        <Grid item md={12} >
+                        <Grid item md={12}>
                             <SignatureCanvas
                                 ref={sigCanvas}
                                 penColor='black'
@@ -1919,6 +2338,7 @@ const addPo = () => {
                                     className: 'signatureCanvas',
                                     style: {
                                         width: '100%',
+                                        height: '200px',
                                         border: '1px solid black',
                                         background: "#F8F8F8"
                                     }

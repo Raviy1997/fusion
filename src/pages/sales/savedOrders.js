@@ -1484,11 +1484,11 @@ const savedOrders = () => {
                                                 <tr>
 
                                                     <td colSpan="3"><p><b>Facility Phone : </b>{orderPreviewSoData && orderPreviewSoData?.customer_contact}</p> </td>
-                                                    <td colSpan="3" ><p><b>Rep. Phone : </b>{orderPreview?.rep_phone}</p> </td>
+                                                    <td colSpan="3" ><p><b>Rep. Phone : </b>{orderPreviewSoData?.rep_phone}</p> </td>
                                                 </tr>
                                                 <tr>
                                                     <td colSpan="3"><p><b>Facility Email : </b>{orderPreviewSoData && orderPreviewSoData?.customer_email}</p> </td>
-                                                    <td colSpan="3"><p><b>Rep. Email  : </b>  {orderPreview?.rep_email}</p> </td>
+                                                    <td colSpan="3"><p><b>Rep. Email  : </b>  {orderPreviewSoData?.rep_email}</p> </td>
 
                                                 </tr>
                                                 <tr>

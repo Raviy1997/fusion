@@ -1185,7 +1185,7 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
         } = formData;
 
         const res = await report.sendEmailReport({ to, cc, subject, messageBody, pdfFile })
-        if (res.messageCode === 200 && res.messageType === 'success') {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleClickCloseEmailModal()
         }
     };

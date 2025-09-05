@@ -126,7 +126,7 @@ const TrayMinderProvider = ({ children }) => {
                 }
             })
 
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 toast.success(response.message || 'Image added successfully')
                 return response
             }
@@ -155,7 +155,7 @@ const TrayMinderProvider = ({ children }) => {
                 token
             })
 
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 toast.success(response.message || 'Notes added successfully')
                 return response
             }
@@ -184,7 +184,7 @@ const TrayMinderProvider = ({ children }) => {
                 token
             })
 
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 toast.success(response.message || 'Notes deleted successfully')
                 return response
             }
@@ -212,7 +212,7 @@ const TrayMinderProvider = ({ children }) => {
                 token
             })
 
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 toast.success(response.message || 'Image deleted successfully')
                 return response
             }

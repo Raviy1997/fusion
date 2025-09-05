@@ -173,7 +173,7 @@ const LoginPage = () => {
     const { email } = data
 
     const res = await auth.forgotPassword(email)
-    if (res.messageCode === 200 && res.messageType === 'success') {
+    if (res?.messageCode === 200 && res?.messageType === 'success') {
       reset()
       handleClickClosePassword()
     }

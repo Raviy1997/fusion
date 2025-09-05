@@ -699,7 +699,7 @@ const index = () => {
 
         const res = await productCategory.fetchFilteredDoctorTrend(selectedCategories, 'yoy_down', days)
 
-        if (res.messageCode === 200 && res.messageType === 'success') {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             const newData = productCategory?.filteredDoctorTrend?.sales_trend_down ?? [];
             // setYoyDownData(res?.data?.sales_trend_down);
             const rows = res?.data?.sales_trend_down ?? baseYoySalesTrendDownData;
@@ -718,7 +718,7 @@ const index = () => {
 
         const res = await productCategory.fetchFilteredDoctorTrend(selectedCategories, 'yoy_up', days)
 
-        if (res.messageCode === 200 && res.messageType === 'success') {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             const newData = productCategory?.filteredDoctorTrend?.sales_trend_up ?? [];
             // setYoyUpData(res?.data?.sales_trend_up);
             const rows = res?.data?.sales_trend_up ?? baseYoySalesTrendDownData;
@@ -738,7 +738,7 @@ const index = () => {
 
         const res = await productCategory.fetchFilteredDoctorTrend(selectedCategories, 'mom_down', days)
 
-        if (res.messageCode === 200 && res.messageType === 'success') {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             const newData = productCategory?.filteredDoctorTrend?.sales_trend_down ?? [];
             // setMomDownData(res?.data?.sales_trend_down);
             const rows = res?.data?.sales_trend_down ?? baseYoySalesTrendDownData;
@@ -758,7 +758,7 @@ const index = () => {
 
         const res = await productCategory.fetchFilteredDoctorTrend(selectedCategories, 'mom_up', days)
 
-        if (res.messageCode === 200 && res.messageType === 'success') {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             const newData = productCategory?.filteredDoctorTrend?.sales_trend_up ?? [];
             // setMomUpData(res?.data?.sales_trend_up);
             const rows = res?.data?.sales_trend_up ?? baseYoySalesTrendDownData;

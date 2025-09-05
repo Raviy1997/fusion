@@ -234,6 +234,7 @@ const requestInventoryConfirmation = () => {
     const carrier = orderData?.carrier_list || responseData?.carrier_list || [];
     const addressList = orderData?.address || responseData?.address || [];
     const addressSource = orderData?.fusion_address || responseData?.fusion_address || {};
+    const uniqueLocationGroups = orderData?.location_group || responseData?.location_group || {};
 
 
 
@@ -293,14 +294,14 @@ const requestInventoryConfirmation = () => {
     }, [carrier, setValue])
 
 
-    const uniqueLocationGroups = Array.from(
-        new Map(
-            addressList.map(item => [item.locationGroupId, {
-                locationGroupId: item.locationGroupId,
-                locationGroupName: item.locationGroupName
-            }])
-        ).values()
-    )
+    // const uniqueLocationGroups = Array.from(
+    //     new Map(
+    //         addressList.map(item => [item.locationGroupId, {
+    //             locationGroupId: item.locationGroupId,
+    //             locationGroupName: item.locationGroupName
+    //         }])
+    //     ).values()
+    // )
 
 
     const handleOpenEditFacilityModal = () => setOpenEditFacilityModal(true)

@@ -45,7 +45,7 @@ const ProductCategoryDashboardProvider = ({ children }) => {
                 method: 'GET',
                 token
             })
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setProductCategoryDashboards(response.data)
                 return response
             } else {
@@ -75,7 +75,7 @@ const ProductCategoryDashboardProvider = ({ children }) => {
                     Authorization: `Bearer ${token}`
                 }
             })
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setviewSalesBy(null)
                 setFilteredProductCategoryDashboards(response.data)
                 return response
@@ -107,7 +107,7 @@ const ProductCategoryDashboardProvider = ({ children }) => {
                     Authorization: `Bearer ${token}`
                 }
             })
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setviewSalesBy(response.data)
                 return response
             } else {
@@ -138,7 +138,7 @@ const ProductCategoryDashboardProvider = ({ children }) => {
                     Authorization: `Bearer ${token}`
                 }
             })
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setFilteredDoctorTrend(response.data)
                 return response
             } else {

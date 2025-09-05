@@ -57,7 +57,7 @@ const ReportLocation = ({ open, handleClose, facility }) => {
 
     const handleReportLocationClosed = async () => {
         const res = await facilities.reportLocationClosed(facility)
-        if (res.messageCode === 200 && res.messageType === 'success') {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleClose()
         }
     }

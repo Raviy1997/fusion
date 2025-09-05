@@ -221,7 +221,7 @@ const FeaturedProductsProvider = ({ children }) => {
                 data: formData.toString()
             });
 
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setProductInfo(response);
                 setLoading(false);
                 toast.success(response.message || 'Product added to cart successfully');
@@ -346,7 +346,7 @@ const FeaturedProductsProvider = ({ children }) => {
     //             throw new Error('Invalid parameters passed to fetchLapiLockProductDetails.');
     //         }
 
-    //         if (response.messageCode === 200 && response.messageType === 'success') {
+    //         if (response?.messageCode === 200 && response?.messageType === 'success') {
     //             setProductInfo(response);
     //             toast.success(response.message || 'Product details fetched successfully');
     //             setLoading(false);
@@ -500,7 +500,7 @@ const FeaturedProductsProvider = ({ children }) => {
                 method: 'GET',
                 token
             })
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 toast.success(response.message)
             }
         } catch (error) {
@@ -525,7 +525,7 @@ const FeaturedProductsProvider = ({ children }) => {
                 token
             });
 
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setProductInfo(response);
                 setLoading(false);
                 return response;
@@ -556,7 +556,7 @@ const FeaturedProductsProvider = ({ children }) => {
                 token
             });
 
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setProductInfo(response);
                 setLoading(false);
                 return response;

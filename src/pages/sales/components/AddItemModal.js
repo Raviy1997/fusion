@@ -42,8 +42,20 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
     const [lot, setLot] = useState('')
     const [isOverrideRequested, setIsOverrideRequested] = useState(false);
 
+    const isAllograft = Array.isArray(allograftProducts) &&
+        allograftProducts.includes(productDetails?.product?.num);
 
-    const handleIncrement = () => setQuantity(prev => prev + 1)
+    const maxAvailable = Number(productDetails?.total?.avl_for_sale) || 0;
+
+    const handleIncrement = () => {
+        setQuantity(prev => {
+            if (isAllograft) {
+                return prev < maxAvailable ? prev + 1 : prev;
+            }
+            return prev + 1;
+        });
+    };
+
 
     const handleDecrement = () => {
         if (quantity > 1) setQuantity(prev => prev - 1)
@@ -63,6 +75,7 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
 
     const handleAdd = async () => {
         const productData = productDetails?.product;
+        const availability = productDetails?.total?.avl_for_sale
 
         const updatedData = {
             cart_type: 'invoice',
@@ -74,7 +87,7 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
             upc: productData?.upc,
             qty: quantity || 1,
             unit_price: price,
-            availability: productData?.availability || '',
+            availability: availability || '',
             uom: productData?.uom || '',
             lot_num: lot || '',
             note: '',
@@ -105,9 +118,6 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
             }
         }
     };
-
-    const isAllograft = Array.isArray(allograftProducts) &&
-        allograftProducts.includes(productDetails?.product?.num);
 
     const isAvailable = Number(productDetails?.total?.avl_for_sale) > 0;
 
@@ -156,6 +166,7 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
     };
 
     const handleCloseModal = () => {
+        setQuantity(1)
         setIsOverrideRequested(false)
         handleClose()
     }
@@ -165,7 +176,12 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
             <Dialog
                 className="lg-modal-popup"
                 open={open}
-                onClose={handleCloseModal}
+                onClose={(event, reason) => {
+                    if (reason !== 'backdropClick') {
+                        handleClickClosePassword()
+                    }
+                }}
+                disableEscapeKeyDown
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
             >
@@ -307,8 +323,8 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
                                     className="increment-sign"
                                     size="small"
                                     onClick={handleDecrement}
-                                    disabled={quantity === 1 || isAddDisabled}
-                                    sx={{ color: quantity === 1 || isAddDisabled ? 'grey.400' : 'error.main' }}
+                                    disabled={quantity === 1}
+                                    sx={{ color: quantity === 1 ? 'grey.400' : 'error.main' }}
                                 >
                                     <Icon icon="mdi:minus-thick" />
                                 </IconButton>

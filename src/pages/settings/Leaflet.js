@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import 'leaflet/dist/leaflet.css'
 import '@geoman-io/leaflet-geoman-free/dist/leaflet-geoman.css'
 import { Icon } from '@iconify/react'
@@ -6,7 +6,6 @@ import toast from 'react-hot-toast';
 import { useSpinner } from 'src/context/SpinnerContext';
 import { useNationalAccounts } from 'src/hooks/settings/NationalAccountsMap';
 import { statesData } from 'src/data/statesData';
-
 
 const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing, isExport, setIsExport, isSelect, setIsSelect, removeActiveButton, setisDisabled, isSaved, setIsSaved }) => {
     const mapRef = useRef(null)
@@ -40,9 +39,13 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
 
     const { setLoading } = useSpinner()
 
-    const [zipCodeData, setZipCodeData] = useState(null);
     const [regionsData, setRegionsData] = useState([])
     const getRegionsData = mapRegions?.regions || []
+
+    // PM - edits
+    const [zipCodeData, setZipCodeData] = useState(null);
+    const [error, setError] = useState(null);
+    const ongoingRequest = useRef(null); // prevent duplicate fetches
 
     useEffect(() => {
         isSelectRef.current = isSelect;
@@ -57,26 +60,35 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
         mapRegions.fetchSaveMapRegions()
     }, [])
 
-    const fetchZipCodeData = async () => {
-        setLoading(true)
-        if (!zipCodeData) {
-            try {
-                const response = await fetch('/usaZipCodes.json', { cache: 'force-cache' });
-                const data = await response.json();
+
+    // PM - updated function
+    const fetchZipCodeData = useCallback(async () => {
+        if (zipCodeData) return zipCodeData;        // already cached in state
+        if (ongoingRequest.current) return ongoingRequest.current; // reuse in-flight request
+
+        setLoading(true);
+        setError(null);
+
+        const request = fetch("/usaZipCodes.json", { cache: "force-cache" })
+            .then(async (res) => {
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
                 setZipCodeData(data);
                 return data;
-            } catch (error) {
-                console.error("Error fetching ZIP code data:", error);
+            })
+            .catch((err) => {
+                console.error("Error fetching ZIP code data:", err);
+                setError(err.message);
                 return null;
-            }
-            finally {
-                setLoading(false)
-            }
-        } else {
-            setLoading(false)
-            return zipCodeData;
-        }
-    };
+            })
+            .finally(() => {
+                setLoading(false);
+                ongoingRequest.current = null;
+            });
+
+        ongoingRequest.current = request;
+        return request;
+    }, [zipCodeData]);
 
 
     let stateView = true;
@@ -1699,14 +1711,14 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
             // console.log(result, "transformedtransformedtransformedtransformed");
 
             // const res = await mapRegions.saveMapRegions(updated)
-            // if (res.messageCode === 200 && res.messageType === 'success') {
+            // if (res?.messageCode === 200 && res?.messageType === 'success') {
             //     removeActiveButton('save')
             // }
 
 
             if (updated.length > 0) {
                 const res = await mapRegions.saveMapRegions(updated)
-                if (res.messageCode === 200 && res.messageType === 'success') {
+                if (res?.messageCode === 200 && res?.messageType === 'success') {
                     // currentStateRef.current = null;
                     // currentZipRef.current = null;
                     // selectedZIPsRef.current = [];
@@ -1801,87 +1813,88 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
         }
     ]
 
-
+    // PM - updated function
     const loadSelectionsFromJSON = async (dataArray) => {
         try {
             if (!Array.isArray(dataArray)) {
-                alert("Invalid JSON data. Expected an array.");
-                return;
+                throw new Error("Invalid JSON data. Expected an array.");
             }
 
-            regions.length = 0;
+            // Reset state safely
+            regions.splice(0, regions.length);
             Object.keys(editableRegionNames).forEach(key => delete editableRegionNames[key]);
             selectedStatesRef.current = [];
             selectedZIPsRef.current = [];
             regionAssignmentsRef.current = {};
             zipRegionAssignmentsRef.current = {};
 
-            const uniqueRegions = {};
-            dataArray.forEach(item => {
-                const { regionId, regionName, color } = item;
-                if (!uniqueRegions[regionId]) {
-                    uniqueRegions[regionId] = {
-                        key: "region_" + regionId,
+            // Pre-index statesData for faster lookup
+            const stateMap = new Map(
+                statesData.features.map(f => [f.properties.name, f.id])
+            );
+
+            const uniqueRegions = new Map();
+
+            for (const { regionId, regionName, color, state, zipCode, type } of dataArray) {
+                // Build region entry once
+                if (!uniqueRegions.has(regionId)) {
+                    uniqueRegions.set(regionId, {
+                        key: `region_${regionId}`,
                         id: regionId,
                         name: regionName,
-                        color: /^#[0-9A-Fa-f]{6}$/i.test(color) ? color : "#888888"
-                    };
+                        color: /^#[0-9A-Fa-f]{6}$/i.test(color) ? color : "#888888",
+                    });
                 }
-            });
 
-            Object.values(uniqueRegions).forEach(r => {
-                regions.push({
-                    key: r.key,
-                    id: r.id,
-                    color: r.color
-                });
-                editableRegionNames[r.key] = r.name;
-            });
+                const regionKey = uniqueRegions.get(regionId)?.key;
+                if (!regionKey) continue;
 
-            dataArray.forEach(item => {
-                const { state, zipCode, regionId, type } = item;
-                const regionKey = uniqueRegions[regionId]?.key;
-                if (!regionKey) return;
-
+                // Handle ZIP codes
                 if (Array.isArray(zipCode) && zipCode.length > 0) {
-                    const stateFeature = statesData.features.find(f => f.properties.name === state);
-                    const stateFIPS = stateFeature ? stateFeature.id : "";
+                    const stateFIPS = stateMap.get(state) || "";
                     if (stateFIPS) {
-                        zipCode.forEach(zip => {
-                            const key = zip + "|" + stateFIPS;
+                        for (const zip of zipCode) {
+                            const key = `${zip}|${stateFIPS}`;
                             if (!selectedZIPsRef.current.includes(key)) {
                                 selectedZIPsRef.current.push(key);
                                 zipRegionAssignmentsRef.current[key] = regionKey;
                             }
-                        });
+                        }
                     }
                 }
 
+                // Handle state-level assignments
                 if ((type === "state" && state) || (Array.isArray(zipCode) && zipCode.length === 0)) {
                     if (!selectedStatesRef.current.includes(state)) {
                         selectedStatesRef.current.push(state);
                         regionAssignmentsRef.current[state] = regionKey;
                     }
                 }
-            });
+            }
 
+            // Finalize regions and editable names
+            for (const r of uniqueRegions.values()) {
+                regions.push({ key: r.key, id: r.id, color: r.color });
+                editableRegionNames[r.key] = r.name;
+            }
+
+            // Update UI
             renderSidebarLegend();
             showStateView();
 
-            setTimeout(() => {
+            // Resize map safely
+            requestAnimationFrame(() => {
                 if (mapRef.current) mapRef.current.invalidateSize();
-                if (zipOverlayLayerRef.current) {
-                    zipOverlayLayerRef.current.bringToFront();
-                }
-                // alert(`JSON loaded successfully!\nRegions: ${regions.length}\nStates: ${selectedStatesRef.current.length}\nZIPs: ${selectedZIPsRef.current.length}`);
-            }, 500);
+                zipOverlayLayerRef.current?.bringToFront();
+            });
 
+            return { success: true, regions: regions.length };
 
         } catch (error) {
             console.error("Error loading JSON:", error);
-            alert("Error loading JSON: " + error.message);
+            return { success: false, error: error.message };
         }
-    }
+    };
 
 
     const isDataLoadedRef = useRef(false);

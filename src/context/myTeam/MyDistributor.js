@@ -67,7 +67,7 @@ const MyDistributorProvider = ({ children }) => {
 
             const response = await apiRequest(config)
 
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setFilteredMydistributors(response.data)
                 toast.success(response?.data?.message)
                 return response
@@ -97,7 +97,7 @@ const MyDistributorProvider = ({ children }) => {
                     'Content-Type': 'application/x-www-form-urlencoded'
                 }
             })
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 toast.success(response.message || 'Distributor deleted successfully')
                 return response
             } else {

@@ -150,7 +150,7 @@ const SalesOrdersProvider = ({ children }) => {
                 },
                 data: formData.toString()
             })
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setFilteredSalesWithoutPo(response?.data || [])
                 toast.success(response?.data?.message)
                 return response
@@ -184,7 +184,7 @@ const SalesOrdersProvider = ({ children }) => {
                 },
                 data: formData.toString()
             })
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setFilteredSalesWithPo(response?.data || [])
                 toast.success(response?.data?.message)
                 return response
@@ -426,7 +426,7 @@ const SalesOrdersProvider = ({ children }) => {
                 data: formData.toString()
             })
 
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 toast.success(response.message || 'Order saved successfully')
                 return response
             } else {
@@ -658,7 +658,7 @@ const SalesOrdersProvider = ({ children }) => {
 
         try {
             const response = await apiRequest({
-                url: `${settingsConfig.getBillFacility}/?so_num=${encodeURIComponent(soNum)}`,
+                url: `${settingsConfig.getBillFacility}?so_num=${encodeURIComponent(soNum)}`,
                 method: 'GET',
                 token,
             })

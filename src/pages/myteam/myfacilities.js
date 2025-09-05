@@ -54,7 +54,7 @@ const Myfacilities = () => {
         setAnchorEl(null)
         const res = await facilities.getEditFacility(selectedFacility.number)
 
-        if (res.messageCode === 200 && res.messageType === 'success') {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             setEditSelectedFacility(res?.data)
             setOpenEditFacilityModal(true)
         }

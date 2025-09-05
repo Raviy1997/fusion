@@ -651,7 +651,7 @@ const Regions = () => {
                                     //         const regionId = 'add' === 'add' ? 0 : selectedRow?.regionID || 0;
                                     //         const response = await regionList.validateRegionLocationGroup(justSelected?.LocationGroupID, regionId);
 
-                                    //         if (response.messageCode === 200 && response.messageType === 'success' && response?.data?.old_regions.length > 0) {
+                                    //         if (response?.messageCode === 200 && response?.messageType === 'success' && response?.data?.old_regions.length > 0) {
                                     //             setPendingDistributor(justSelected);
                                     //             setPendingNewValue(newValue);
                                     //             setLocationGroup(justSelected);

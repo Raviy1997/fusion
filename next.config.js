@@ -8,6 +8,7 @@ const path = require('path')
 module.exports = {
   trailingSlash: true,
   reactStrictMode: false,
+  productionBrowserSourceMaps: false,
   eslint: {
     ignoreDuringBuilds: true,
   },
@@ -86,6 +87,44 @@ module.exports = {
       {
         source: '/:param1/:param2',
         destination: '/confirm-password',
+      },
+
+      {
+        source: '/inventory/saved-orders',
+        destination: '/inventory/savedOrders',
+      },
+      {
+        source: '/inventory/submitted-orders',
+        destination: '/inventory/submittedOrders',
+      },
+      {
+        source: '/request-inventory/',
+        destination: '/inventory/createInventoryOrder',
+      },
+      {
+        source: '/report/inventory/available-for-sales',
+        destination: '/report/inventory/availableForSale',
+      },
+
+      {
+        source: '/report/sales-orders-with-pricing',
+        destination: '/report/miscellaneous/salesOrderWithPricing',
+      },
+      {
+        source: '/report/sales-orders-without-pricing',
+        destination: '/report/miscellaneous/salesOrderWithoutPricing',
+      },
+      {
+        source: '/reports/royalty-report',
+        destination: '/report/miscellaneous/royaltyReport',
+      },
+      {
+        source: '/report/itemized-sales',
+        destination: '/report/sales/itemizedSales',
+      },
+      {
+        source: '/resource-center',
+        destination: '/resourceCenter',
       },
 
     ]

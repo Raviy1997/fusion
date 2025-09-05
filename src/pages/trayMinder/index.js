@@ -93,7 +93,7 @@ const index = () => {
 
     const handleOpenTrayDetailsModal = async (data) => {
         const res = await groupData.fetchTrayMinderInfoBySerial(data)
-        if (res.messageCode === 200 && res.messageType === 'success') {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             setTrayMinderInfo(res?.data)
             setTrayDetailsModal(true)
         }
@@ -387,7 +387,7 @@ const index = () => {
             image: data.file
         }
         const res = await groupData.saveTrayMinderImage(payload)
-        if (res.messageCode === 200 && res.messageType === 'success') {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleCloseAddImageModal()
         }
     }
@@ -398,7 +398,7 @@ const index = () => {
             note: note
         }
         const res = await groupData.saveTrayMinderNotesBySerial(payload)
-        if (res.messageCode === 200 && res.messageType === 'success') {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             setNote('')
             // handleCloseTrayDetailsModal()
             const updatedInfo = await groupData.fetchTrayMinderInfoBySerial(trayMinderInfo)

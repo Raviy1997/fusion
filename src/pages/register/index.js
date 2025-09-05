@@ -1001,7 +1001,7 @@ const RegisterPage = () => {
         if (first_name && last_name) {
             try {
                 const res = await auth.validateUser(username, '')
-                if (res.messageCode === 200 && res.messageType === 'success') {
+                if (res?.messageCode === 200 && res?.messageType === 'success') {
                     setValue('email', '');
                 }
             } catch (error) {

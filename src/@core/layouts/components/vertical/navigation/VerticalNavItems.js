@@ -486,6 +486,45 @@ const menuIcons = {
 };
 
 
+// const menuPath = {
+//   "1": [{ name: "1", path: "/dashboards/analytics/" }],
+//   "2": [{ name: "2", path: "/products/" }],
+//   "14": [{ name: "14", path: "/trayMinder/" }],
+//   "5": [
+//     { name: "1", path: "/sales/orders-without-po/" },
+//     { name: "2", path: "/sales/orders-with-po/" },
+//     { name: "13", path: "/sales/bill-facility/" },
+//     { name: "17", path: "/sales/override-requests/" }
+//   ],
+//   "6": [
+//     { name: "3", path: "/inventory/savedOrders/" },
+//     { name: "4", path: "/inventory/submittedOrders/" },
+//     { name: "14", path: "/inventory/createInventoryOrder/" }
+//   ],
+//   "7": [
+//     { name: "5", path: "/report/sales/sales-commission-summary/" },
+//     { name: "6", path: "/report/sales/sales-order-summary/" },
+//     { name: "16", path: "/report/sales/itemizedSales/" }
+//   ],
+//   "8": [{ name: "7", path: "/report/inventory/availableForSale/" }],
+//   "9": [
+//     { name: "8", path: "/report/miscellaneous/salesOrderWithPricing/" },
+//     { name: "9", path: "/report/miscellaneous/salesOrderWithoutPricing/" },
+//     { name: "15", path: "/report/miscellaneous/royaltyReport/" }
+//   ],
+//   "15": [{ name: "15", path: "/report/doctor/" }],
+//   "10": [
+//     { name: "10", path: "/myteam/mydistributors/" },
+//     { name: "11", path: "/my-doctors/" },
+//     { name: "12 Facilities", path: "/myteam/myfacilities/" }
+//   ],
+//   "11": [{ name: "11", path: "/forms/" }],
+//   "12": [{ name: "12", path: "/resourceCenter/" }],
+//   "16": [{ name: "16", path: "/product-category-dashboard/" }],
+//   "17": [{ name: "17", path: "/national-account-dashboard/" }],
+// };
+
+
 const menuPath = {
   "1": [{ name: "1", path: "/dashboards/analytics/" }],
   "2": [{ name: "2", path: "/products/" }],
@@ -497,46 +536,32 @@ const menuPath = {
     { name: "17", path: "/sales/override-requests/" }
   ],
   "6": [
-    { name: "3", path: "/inventory/savedOrders/" },
-    { name: "4", path: "/inventory/submittedOrders/" },
-    { name: "14", path: "/inventory/createInventoryOrder/" }
+    { name: "3", path: "/inventory/saved-orders/" },
+    { name: "4", path: "/inventory/submitted-orders/" },
+    { name: "14", path: "/request-inventory/" }
   ],
   "7": [
     { name: "5", path: "/report/sales/sales-commission-summary/" },
     { name: "6", path: "/report/sales/sales-order-summary/" },
-    { name: "16", path: "/report/sales/itemizedSales/" }
+    { name: "16", path: "/report/itemized-sales/" }
   ],
-  "8": [{ name: "7", path: "/report/inventory/availableForSale/" }],
+  "8": [{ name: "7", path: "/report/inventory/available-for-sales/" }],
   "9": [
-    { name: "8", path: "/report/miscellaneous/salesOrderWithPricing/" },
-    { name: "9", path: "/report/miscellaneous/salesOrderWithoutPricing/" },
-    { name: "15", path: "/report/miscellaneous/royaltyReport/" }
+    { name: "8", path: "/report/sales-orders-with-pricing/" },
+    { name: "9", path: "/report/sales-orders-without-pricing/" },
+    { name: "15", path: "/reports/royalty-report/" }
   ],
   "15": [{ name: "15", path: "/report/doctor/" }],
   "10": [
     { name: "10", path: "/myteam/mydistributors/" },
     { name: "11", path: "/my-doctors/" },
-    { name: "12 Facilities", path: "/myteam/myfacilities/" }
+    { name: "12", path: "/myteam/myfacilities/" }
   ],
   "11": [{ name: "11", path: "/forms/" }],
-  "12": [{ name: "12", path: "/resourceCenter/" }],
+  "12": [{ name: "12", path: "/resource-center/" }],
   "16": [{ name: "16", path: "/product-category-dashboard/" }],
   "17": [{ name: "17", path: "/national-account-dashboard/" }],
 };
-
-// {
-//   "menu": [
-//     {
-//       "isActive": 1,
-//       "menu_items": [],
-//       "main_menu_id": 16,
-//       "main_menu_name": "Product Category Dashboard"
-//     }
-//   ],
-//     "sortID": 3,
-//       "sectionID": 10,
-//         "menuSection": "Product Category Ddashboard"
-// }
 
 const MenuItemTextWrapper = styled(Box)(({ theme }) => ({
   width: '100%',
@@ -570,12 +595,17 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
 
   const normalizePath = path => path?.replace(/\/$/, "").toLowerCase();
 
-  const filterActive = (menu = []) =>
-    menu.filter(menuItem => {
-      if (menuItem.isActive !== 1) return false;
-      if (!Array.isArray(menuItem.menu_items) || menuItem.menu_items.length === 0) return true;
-      return menuItem.menu_items.some(sub => sub.isActive === 1);
-    });
+  const filterActive = (menu = []) => menu.filter(menuItem => {
+    // Show main menu if:
+    // 1. main menu is active
+    // 2. OR any of its submenu items are active
+    const hasActiveSubItems = Array.isArray(menuItem.menu_items) && menuItem.menu_items.some(sub => sub.isActive === 1);
+    return menuItem.isActive === 1 || hasActiveSubItems;
+    // menu.filter(menuItem => {
+    //   if (menuItem.isActive !== 1) return false;
+    //   if (!Array.isArray(menuItem.menu_items) || menuItem.menu_items.length === 0) return true;
+    //   return menuItem.menu_items.some(sub => sub.isActive === 1);
+  });
 
   // const buildDynamicMenuMaps = (menu) => {
   //   const icons = {};
@@ -596,6 +626,45 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
   //   return { icons, paths };
   // };
 
+
+  // const buildDynamicMenuMaps = (menu) => {
+  //   const icons = {};
+  //   const paths = {};
+
+  //   for (const section of menu) {
+  //     for (const mainItem of section.menu) {
+  //       const mainId = String(mainItem.main_menu_id);
+  //       const subItems = mainItem.menu_items || [];
+
+  //       icons[mainId] = menuIcons[mainId] || "mdi:help-circle-outline";
+
+  //       const mappedPaths = [];
+
+  //       if (subItems.length > 0) {
+  //         for (const item of subItems) {
+  //           const match = menuPath[mainId]?.find(p => parseInt(p.name) === item.menu_item_id);
+  //           mappedPaths.push({
+  //             name: item.menu_item_name,
+  //             id: item.menu_item_id,
+  //             path: match?.path || "#"
+  //           });
+  //         }
+  //       } else {
+  //         const match = menuPath[mainId]?.find(p => parseInt(p.name) === mainItem.main_menu_id);
+  //         mappedPaths.push({
+  //           name: mainItem.main_menu_name,
+  //           id: mainItem.main_menu_id,
+  //           path: match?.path || "#"
+  //         });
+  //       }
+
+  //       paths[mainId] = mappedPaths;
+  //     }
+  //   }
+
+  //   return { icons, paths };
+  // };
+
   const buildDynamicMenuMaps = (menu) => {
     const icons = {};
     const paths = {};
@@ -611,7 +680,9 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
 
         if (subItems.length > 0) {
           for (const item of subItems) {
-            const match = menuPath[mainId]?.find(p => parseInt(p.name) === item.menu_item_id);
+            const match = menuPath[mainId]?.find(
+              p => parseInt(p.name) === parseInt(item.menu_item_id)
+            );
             mappedPaths.push({
               name: item.menu_item_name,
               id: item.menu_item_id,
@@ -619,7 +690,10 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
             });
           }
         } else {
-          const match = menuPath[mainId]?.find(p => parseInt(p.name) === mainItem.main_menu_id);
+          // Only fallback to main_menu_id path if there are no submenu items
+          const match = menuPath[mainId]?.find(
+            p => parseInt(p.name) === parseInt(mainItem.main_menu_id)
+          );
           mappedPaths.push({
             name: mainItem.main_menu_name,
             id: mainItem.main_menu_id,

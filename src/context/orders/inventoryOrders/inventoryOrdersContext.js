@@ -88,7 +88,7 @@ const InventoryOrdersProvider = ({ children }) => {
                 data: formData.toString()
             })
 
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setFilteredSavedOrders(response?.data || [])
                 toast.success(response?.data?.message)
                 return response
@@ -142,7 +142,7 @@ const InventoryOrdersProvider = ({ children }) => {
                 data: formData.toString()
             })
 
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setFilteredSubmittedOrders(response?.data || [])
                 toast.success(response?.data?.message)
                 return response
@@ -376,7 +376,7 @@ const InventoryOrdersProvider = ({ children }) => {
                 // },
             });
 
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 toast.success(response?.message);
                 setTrackingData(response);
                 return response;
@@ -446,12 +446,14 @@ const InventoryOrdersProvider = ({ children }) => {
         }
     }
 
-    const fetchRestockRequestInventoryDetails = async (orderId, items) => {
+    const fetchRestockRequestInventoryDetails = async (orderId, items, so_sales_rep_username, so_sales_rep_id) => {
         setLoading(true)
         try {
             const formData = new URLSearchParams()
             formData.append('sales_order_id', orderId)
             formData.append('items', JSON.stringify(items))
+            formData.append('so_sales_rep_username', so_sales_rep_username)
+            formData.append('so_sales_rep_id', so_sales_rep_id)
 
             const response = await apiRequest({
                 url: settingsConfig.getRestockRequestInfo,
@@ -462,7 +464,7 @@ const InventoryOrdersProvider = ({ children }) => {
                 },
                 data: formData.toString()
             })
-            // if (response.messageCode === 200 && response.messageType === 'success') {
+            // if (response?.messageCode === 200 && response?.messageType === 'success') {
             toast.success(response?.message)
             return response
             // } else {
@@ -492,7 +494,7 @@ const InventoryOrdersProvider = ({ children }) => {
                 },
                 data: formData.toString()
             })
-            // if (response.messageCode === 200 && response.messageType === 'success') {
+            // if (response?.messageCode === 200 && response?.messageType === 'success') {
             toast.success(response?.message)
             return response
             // } else {
@@ -511,7 +513,7 @@ const InventoryOrdersProvider = ({ children }) => {
         setLoading(true)
         try {
             const formData = new URLSearchParams()
-            formData.append("locationGroupName", data.addressName || "");
+            formData.append("locationGroupName", data.locationGroup || "");
             formData.append("addressID", data.addressId || "");
             formData.append("addressName", data.addressName || "");
             formData.append("address", data.address || "");
@@ -543,7 +545,7 @@ const InventoryOrdersProvider = ({ children }) => {
                 },
                 data: formData.toString()
             })
-            // if (response.messageCode === 200 && response.messageType === 'success') {
+            // if (response?.messageCode === 200 && response?.messageType === 'success') {
             toast.success(response?.message)
             return response
             // } else {

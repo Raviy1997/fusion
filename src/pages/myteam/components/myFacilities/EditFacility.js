@@ -67,7 +67,6 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
     const myFacilities = useMyFacilities()
     const fileInputRef = useRef(null)
 
-    console.log(facility?.facilities?.customerInfo?.customer_number, "facility")
     // const [showAlternateEmail, setShowAlternateEmail] = useState(false)
 
     // const handleCheckboxChange = () => {
@@ -80,9 +79,10 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
     const facilitiesStateListRaw = myFacilities?.myFacilities?.state_list || []
     const facilitiesCountryList = myFacilities?.myFacilities?.country_list || []
     const hospitalGroups = myFacilities?.myFacilities?.hospital_groups || []
-    const isRoleAdmin = myFacilities?.myFacilities?.my_role === 'Admin'
+    const userRole = myFacilities?.myFacilities?.my_role;
+    const hasAccess = ['Admin', 'National', 'Price Specialist'].includes(userRole);
+
     const facilityNumber = facility?.facilities?.customerInfo?.customer_number || null
-    console.log(isRoleAdmin, "isrolema")
 
     const facilitiesStateList = facilitiesStateListRaw.map((item) =>
         item.code === 'ZZ' ? { ...item, name: '--' } : item
@@ -351,8 +351,31 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
         }
     }
 
-    const selectedPricingGroup = useWatch({ control, name: 'pricing_group_name' })
+    const normalizePricingGroup = (val) => {
+        if (!val) return "List"
+        switch (val.toLowerCase()) {
+            case "list": return "List"
+            case "consignment": return "Consignment"
+            case "contracted": return "Contracted"
+            case "hospital": return "Hospital"
+            case "new-price-file": return "New-Price-File"
+            default: return "List"
+        }
+    }
 
+    const selectedPricingGroup = useWatch({
+        control,
+        name: 'pricing_group_name',
+        defaultValue: normalizePricingGroup(facility?.pricing_group_name)
+    })
+
+    useEffect(() => {
+        if (facility) {
+            reset({
+                pricing_group_name: normalizePricingGroup(facility?.pricing_group_name)
+            })
+        }
+    }, [facility, reset])
 
     const handleLockUnlockPricingFacility = (isLocked) => {
         myFacilities.lockUnlockFacilityPricing(isLocked ? 1 : 0, facilityNumber)
@@ -884,37 +907,11 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
                             {/* Pricing Options */}
                             <Grid item xs={12} md={8}>
                                 <FormControl component="fieldset">
-                                    {/* <RadioGroup name="pricingOptions">
-                                        <FormControlLabel
-                                            value="none"
-                                            control={<Radio />}
-                                            label="None - List Pricing"
-                                        />
-                                        <FormControlLabel
-                                            value="consignment"
-                                            control={<Radio />}
-                                            label="Fusion - Consignment Pricing"
-                                        />
-                                        <FormControlLabel
-                                            value="contracted"
-                                            control={<Radio />}
-                                            label="Fusion - Contracted Pricing"
-                                        />
-                                        <FormControlLabel
-                                            value="hospital"
-                                            control={<Radio />}
-                                            label="Fusion - Hospital Group Affiliation"
-                                        />
-                                        <FormControlLabel
-                                            value="custom"
-                                            control={<Radio />}
-                                            label="Custom - I will upload a new price file"
-                                        />
-                                    </RadioGroup> */}
                                     <Controller
                                         name="pricing_group_name"
                                         control={control}
-                                        defaultValue={facility?.pricing_group_name || "List"}
+                                        defaultValue={normalizePricingGroup(facility?.pricing_group_name)}
+
                                         render={({ field }) => (
                                             <Grid item xs={12}>
                                                 <FormControl component="fieldset">
@@ -968,7 +965,7 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
                                 </FormControl>
                             </Grid>
                             <Grid item xs={12} md={4}>
-                                {selectedPricingGroup === 'hospital' && (
+                                {selectedPricingGroup === 'Hospital' && (
                                     <Grid item xs={12}>
                                         <Controller
                                             name="hospitalGroup"
@@ -1050,7 +1047,7 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
                                 )}
                             </Grid>
 
-                            {isRoleAdmin &&
+                            {hasAccess &&
                                 <Box style={{ paddingLeft: 15 }}>
                                     {/* <FormControlLabel
                                     control={<Checkbox />}

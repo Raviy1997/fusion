@@ -40,7 +40,7 @@ const DistributorsProvider = ({ children }) => {
                 token,
             })
 
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setLocationGroups(response.data)
                 // toast.success(response.message)
                 return response
@@ -72,7 +72,7 @@ const DistributorsProvider = ({ children }) => {
                 }
 
             })
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 toast.success(response.data.message)
                 fetchLocationGroups()
                 return response

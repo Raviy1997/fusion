@@ -60,6 +60,15 @@ const EditItemModal = ({ open, handleClose, productDetails, onItemAdded, allogra
     const [isOverrideRequested, setIsOverrideRequested] = useState(false);
 
 
+    useEffect(() => {
+        const parsed = Number(productDetails?.qnt);
+        if (!isNaN(parsed) && parsed > 0) {
+            setQuantity(parsed);
+        } else {
+            setQuantity(1);
+        }
+    }, [productDetails?.qnt]);
+
     const handleIncrement = () => setQuantity(prev => prev + 1)
 
     const handleDecrement = () => {
@@ -149,7 +158,7 @@ const EditItemModal = ({ open, handleClose, productDetails, onItemAdded, allogra
                         <Grid item className='productInfo'>
 
                             <Typography variant='h4' sx={{ mb: 2 }}>UPC:{productDetails?.upc}</Typography>
-                            <Typography variant='h6' sx={{ mb: 7, color: '#28C76F' }}>Availability: {Object.keys(productDetails?.total || {}).length > 0 ? productDetails.total.avl_for_sale : 0}
+                            <Typography variant='h6' sx={{ mb: 7, color: '#28C76F' }}>Availability: {productDetails?.availability || 0}
                             </Typography>
 
                             <Typography

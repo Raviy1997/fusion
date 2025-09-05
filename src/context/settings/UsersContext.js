@@ -414,7 +414,7 @@ const UsersProvider = ({ children }) => {
                 token,
             })
 
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setUserDetails(response.data)
                 return response
             } else {

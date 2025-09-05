@@ -2186,7 +2186,7 @@ const index = () => {
 
     const res = await productCategory.fetchFilteredDoctorTrendYoy(myDoctorsArray, days)
 
-    if (res.messageCode === 200 && res.messageType === 'success') {
+    if (res?.messageCode === 200 && res?.messageType === 'success') {
       const newData = productCategory?.filteredDoctorTrend?.sales_trend_down ?? [];
       // setYoyDownData(res?.data?.sales_trend_down);
       const rows = res?.data?.doctor_trending_down_data ?? baseYoySalesTrendDownData;
@@ -2207,7 +2207,7 @@ const index = () => {
 
     const res = await productCategory.fetchFilteredDoctorTrendYoy(myDoctorsArray, days)
 
-    if (res.messageCode === 200 && res.messageType === 'success') {
+    if (res?.messageCode === 200 && res?.messageType === 'success') {
       const newData = productCategory?.filteredDoctorTrend?.sales_trend_up ?? [];
       // setYoyUpData(res?.data?.sales_trend_up);
       const rows = res?.data?.doctor_trending_up_data ?? baseYoySalesTrendUpData;
@@ -2229,7 +2229,7 @@ const index = () => {
 
     const res = await productCategory.fetchFilteredDoctorTrendMom(myDoctorsArray, days)
 
-    if (res.messageCode === 200 && res.messageType === 'success') {
+    if (res?.messageCode === 200 && res?.messageType === 'success') {
       const newData = productCategory?.filteredDoctorTrend?.sales_trend_down ?? [];
       // setMomDownData(res?.data?.sales_trend_down);
       const rows = res?.data?.doctor_trending_down_data_MoM ?? baseMomSalesTrendDownData;
@@ -2251,7 +2251,7 @@ const index = () => {
 
     const res = await productCategory.fetchFilteredDoctorTrendMom(myDoctorsArray, days)
 
-    if (res.messageCode === 200 && res.messageType === 'success') {
+    if (res?.messageCode === 200 && res?.messageType === 'success') {
       const newData = productCategory?.filteredDoctorTrend?.sales_trend_up ?? [];
       // setMomUpData(res?.data?.sales_trend_up);
       const rows = res?.data?.doctor_trending_up_data_MoM ?? baseMomSalesTrendUpData;
@@ -2273,7 +2273,7 @@ const index = () => {
 
     const res = await nationalaccDash.fetchFilteredSalesDistrTrendYoy(myDistriArray, days)
 
-    if (res.messageCode === 200 && res.messageType === 'success') {
+    if (res?.messageCode === 200 && res?.messageType === 'success') {
       // const newData = productCategory?.filteredDoctorTrend?.sales_trend_down ?? [];
       // setYoyDownData(res?.data?.sales_trend_down);
       const rows = res?.data?.dist_sales_trends_yoy ?? baseYoyDistTrendDownData;
@@ -2295,7 +2295,7 @@ const index = () => {
 
     const res = await nationalaccDash.fetchFilteredSalesDistrTrendYoy(myDistriArray, days)
 
-    if (res.messageCode === 200 && res.messageType === 'success') {
+    if (res?.messageCode === 200 && res?.messageType === 'success') {
       const newData = productCategory?.filteredDoctorTrend?.sales_trend_up ?? [];
       // setYoyUpData(res?.data?.sales_trend_up);
       const rows = res?.data?.dist_sales_trends_yoy ?? baseYoyDistTrendUpData;
@@ -2317,7 +2317,7 @@ const index = () => {
 
     const res = await nationalaccDash.fetchFilteredSalesDistrTrendMom(myDistriArray, days)
 
-    if (res.messageCode === 200 && res.messageType === 'success') {
+    if (res?.messageCode === 200 && res?.messageType === 'success') {
       const newData = productCategory?.filteredDoctorTrend?.sales_trend_down ?? [];
       // setMomDownData(res?.data?.sales_trend_down);
       const rows = res?.data?.dist_sales_trends_yoy ?? baseMomDistTrendDownData;
@@ -2339,7 +2339,7 @@ const index = () => {
 
     const res = await nationalaccDash.fetchFilteredSalesDistrTrendMom(myDistriArray, days)
 
-    if (res.messageCode === 200 && res.messageType === 'success') {
+    if (res?.messageCode === 200 && res?.messageType === 'success') {
       const newData = productCategory?.filteredDoctorTrend?.sales_trend_up ?? [];
       // setMomUpData(res?.data?.sales_trend_up);
       const rows = res?.data?.dist_sales_trends_yoy ?? baseMomDistTrendUpData;
@@ -2652,7 +2652,7 @@ const index = () => {
 
   const onSubmitSetGoal = async (data) => {
     const res = await productCategory.saveDashboardSetGoal(parseInt(data.target))
-    if (res.messageCode === 200 && res.messageType === 'success') {
+    if (res?.messageCode === 200 && res?.messageType === 'success') {
       handleCloseSetGoalModal()
       resetSetGoal()
     }
@@ -2672,7 +2672,8 @@ const index = () => {
         <Grid item xs={12} sm={12} md={5} lg={5}>
           <Box className="dashboard" sx={{ display: 'flex', alignItems: 'start', justifyContent: 'space-between', gap: 4, flexWrap: 'wrap' }}>
             <Typography className="content-header-title" variant='h2' sx={{ mt: 2 }}>
-              Dashboard <small> Last updated 08/21/2025 at 12:57AM </small> <Icon icon='mdi:replay' width={20} height={20} />
+              Dashboard
+              {/* <small> Last updated 08/21/2025 at 12:57AM </small> <Icon icon='mdi:replay' width={20} height={20} /> */}
             </Typography>
 
           </Box>

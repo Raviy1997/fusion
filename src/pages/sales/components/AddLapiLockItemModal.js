@@ -1201,6 +1201,9 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                         ),
                                         inputMode: 'decimal',
                                         readOnly: (() => {
+                                            if ((invoiceFormat === 'ImplantAddOn-Only')) {
+                                                return true;
+                                            }
                                             if (isPriceLocked === 1) {
                                                 if (myRole === 'Admin' || myRole === 'Price Specialist') return false;
                                                 return !isOverrideRequested;
@@ -1424,7 +1427,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                         ),
                                         inputMode: 'decimal',
                                         readOnly: (() => {
-                                            if ((invoiceFormat === 'No' || invoiceFormat === 'Lapilock-CodeOnly-ED') && myRole === 'Admin') {
+                                            if ((invoiceFormat === 'No' || invoiceFormat === 'Lapilock-CodeOnly-ED')) {
                                                 return true;
                                             }
 

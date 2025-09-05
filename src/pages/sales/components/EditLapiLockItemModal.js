@@ -322,6 +322,10 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
     const previousInvoiceFormatRef = useRef(null);
 
     useEffect(() => {
+        if (skipEffectModalRef.current) {
+            skipEffectModalRef.current = false;
+            return;
+        }
         const prev = previousInvoiceFormatRef.current;
         const current = invoiceFormat;
 
@@ -1010,8 +1014,11 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
         triggerLapiLockFetch()
     }, [invoiceFormat, selectedFacilityName])
 
+    const skipEffectModalRef = useRef(false);
+
 
     const handleCloseWithReset = () => {
+        skipEffectModalRef.current = true;
         // setCartItems([])
         // setIsOverrideRequested(false)
         // setInvoiceFormat(defaultFormat);
@@ -1355,6 +1362,10 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
                                         ),
                                         inputMode: 'decimal',
                                         readOnly: (() => {
+                                            if ((invoiceFormat === 'ImplantAddOn-Only')) {
+                                                return true;
+                                            }
+
                                             if (isPriceLocked === 1) {
                                                 if (myRole === 'Admin' || myRole === 'Price Specialist') return false;
                                                 return !isOverrideRequested;
@@ -1371,89 +1382,15 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
                                 <Typography className='required-title' variant="body2" sx={{ fontSize: '16px', mb: 1, mt: 1, fontWeight: 600, display: 'flex', alignItems: 'center' }}>
                                     Select all add-ons used in surgery <Icon icon="mdi:asterisk" fontSize={20}></Icon>
                                 </Typography>
-                                {/* {allAddOns?.map((addOn) => (
-                                    <FormGroup key={addOn.code} sx={{ mt: 3 }}>
-                                        <Controller
-                                            name={addOn.code} control={control} defaultValue={false}
-                                            render={({ field }) => (
-                                                <FormControlLabel
-                                                    label={`${addOn.code} - ${addOn.description}`}
-                                                    control={
-                                                        <Checkbox
-                                                            {...field}
-                                                            checked={field.value}
-                                                            onChange={e => handleCheckboxChange(addOn.code, e.target.checked)}
-                                                            sx={{
-                                                                '& .MuiSvgIcon-root': {
-                                                                    color: 'black', borderColor:
-                                                                        'black'
-                                                                }
-                                                            }}
-                                                        />
-                                                    }
-                                                />
-                                            )}
-                                        />
-                                    </FormGroup>
-                                ))} */}
-                                {/* {allAddOns?.map((addOn) => {
-                                    const isChecked = control._formValues?.[addOn.code] || false
-                                    const matchingCartItem = cartItems.find(item => item.product_number === addOn.code)
 
-                                    return (
-                                        <FormGroup key={addOn.code} sx={{ mt: 3 }}>
-                                            <Controller
-                                                name={addOn.code}
-                                                control={control}
-                                                defaultValue={false}
-                                                render={({ field }) => (
-                                                    <FormControlLabel
-                                                        label={
-                                                            <Box
-                                                                sx={{
-                                                                    display: 'flex',
-                                                                    alignItems: 'center',
-                                                                    justifyContent: 'space-between',
-                                                                    width: '100%',
-                                                                }}
-                                                            >
-                                                                <Typography sx={{ color: 'black', fontSize: '14px !important', margin: '0px !important' }}>
-                                                                    {addOn.code} - {addOn.description}
-                                                                </Typography>
-
-                                                                {isChecked && matchingCartItem && (
-                                                                    <IconButton
-                                                                        onClick={() => handleClickOpenEditItem(matchingCartItem.partId)}
-                                                                        sx={{ background: '#FF8510', color: '#fff', ml: 2 }}
-                                                                        size="small"
-                                                                    >
-                                                                        <Icon icon="mdi:square-edit-outline" fontSize={18} />
-                                                                    </IconButton>
-                                                                )}
-                                                            </Box>
-                                                        }
-                                                        control={
-                                                            <Checkbox
-                                                                {...field}
-                                                                checked={field.value}
-                                                                onChange={e => handleCheckboxChange(e, addOn.code, e.target.checked)}
-                                                                sx={{
-                                                                    '& .MuiSvgIcon-root': {
-                                                                        color: 'black',
-                                                                        borderColor: 'black',
-                                                                    },
-                                                                }}
-                                                            />
-                                                        }
-                                                    />
-                                                )}
-                                            />
-                                        </FormGroup>
-                                    );
-                                })} */}
                                 {allAddOns?.map((addOn) => {
                                     const isChecked = control._formValues?.[addOn.code] || false;
-                                    const matchingCartItem = cartItems.find(item => item.product_number === addOn.code);
+                                    const matchingCartItem = cartItems?.length
+                                        ? cartItems.find(item =>
+                                            String(item.product_number).trim().toLowerCase() === String(addOn.code).trim().toLowerCase()
+                                        )
+                                        : null;
+
                                     return (
                                         <FormGroup key={addOn.code} sx={{ mt: 3 }}>
                                             <Controller
@@ -1480,7 +1417,7 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
                                                                     {addOn.code} - {addOn.description}
                                                                 </Typography>
 
-                                                                {field.value && matchingCartItem && (
+                                                                {matchingCartItem && (
                                                                     <IconButton
                                                                         onClick={() => handleClickOpenEditItem(matchingCartItem.partId)}
                                                                         sx={{ background: '#FF8510', color: '#fff', ml: 2 }}
@@ -1494,7 +1431,7 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
                                                         control={
                                                             <Checkbox
                                                                 {...field}
-                                                                checked={field.value}
+                                                                checked={Boolean(matchingCartItem)}
                                                                 onChange={(e) =>
                                                                     handleCheckboxChange(e, addOn.code, e.target.checked)
                                                                 }

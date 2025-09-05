@@ -57,6 +57,7 @@ const billFacilityConfirm = () => {
     const listboxRef = useRef(null);
     const prevScrollTopRef = useRef(0);
     const prevScrollHeightRef = useRef(0);
+    const { from } = route.query
 
 
 
@@ -100,6 +101,15 @@ const billFacilityConfirm = () => {
     const submissionTypeEd = responseData?.submission_type_ed;
     const lapilockWithCapCodes = responseData?.lapilock_with_cap_codes;
     const allSurgeryTypes = responseData?.all_surgery_types || [];
+    const selectSurgeryType = responseData?.sales_order?.surgery_type || []
+    const isBillingChecked = responseData?.sales_order?.is_bill_processing
+    const isShippingChecked = responseData?.sales_order?.is_bill_shipping_handling
+    const resSignature = responseData?.sales_order?.signature || ''
+
+    const mappedSurgeryTypes = (selectSurgeryType || []).map(item => ({
+        id: item.surgery_type_id,
+        name: item.surgery_type_name
+    }))
 
     const handleSearchInputChange = (event, inputValue, reason) => {
         if (reason === 'input') {
@@ -117,6 +127,89 @@ const billFacilityConfirm = () => {
             }, 500);
         }
     };
+
+    const {
+        control,
+        handleSubmit,
+        register,
+        setValue,
+        formState: { errors },
+        reset
+    } = useForm({
+        // resolver: yupResolver(schema),
+    })
+
+    useEffect(() => {
+        const poNumber = responseData?.sales_order?.po_num || '';
+        if (poNumber) {
+            setFormData(prev => ({ ...prev, facilityPoNumber: poNumber }));
+        }
+    }, [responseData]);
+
+    useEffect(() => {
+        const patientNumber = responseData?.sales_order?.cf_PatientInitials_PatientNumber || '';
+        if (patientNumber) {
+            setFormData(prev => ({ ...prev, patientDetails: patientNumber }));
+        }
+    }, [responseData]);
+
+    useEffect(() => {
+        if (resSignature) {
+            setSignatureData(resSignature);
+        }
+    }, [resSignature]);
+
+
+
+    useEffect(() => {
+        setFormData(prev => ({
+            ...prev,
+            is_bill_shipping_handling: isShippingChecked === 'Yes' ? 'Yes' : '',
+            is_bill_processing: isBillingChecked === 'Yes' ? 'Yes' : '',
+        }));
+    }, [isShippingChecked, isBillingChecked]);
+
+
+    useEffect(() => {
+        const internalNote = responseData?.sales_order?.cf_InternalNote || '';
+        const externalNote = responseData?.sales_order?.cf_ExternalNote || '';
+
+        setFormData(prev => ({
+            ...prev,
+            noteToBilling: internalNote,
+            noteToFacility: externalNote
+        }));
+    }, [responseData]);
+
+
+    useEffect(() => {
+        const surgeryDate = responseData?.sales_order?.date || '';
+        if (surgeryDate) {
+            setFormData(prev => ({ ...prev, dateOfSurgery: new Date(surgeryDate) }));
+        }
+    }, [responseData]);
+
+    useEffect(() => {
+        const trayNumber = responseData?.sales_order?.cf_TrayNumber || '';
+        if (trayNumber) {
+            setValue('trayNumber', [trayNumber]);
+            setFormData(prev => ({ ...prev, trayNumber: [trayNumber] }));
+        }
+    }, [responseData, setValue]);
+
+
+    useEffect(() => {
+        if (!physicians.length) return;
+        const doctorName = responseData?.sales_order?.cf_PhysicianName || '';
+        if (!doctorName) return;
+        const allDoctors = physicians.flatMap(group => group.options || []);
+        const matchedDoctor = allDoctors.find(doc => doc.full_name === doctorName);
+        if (matchedDoctor) {
+            setValue('doctor', matchedDoctor);
+            setFormData(prev => ({ ...prev, doctor: matchedDoctor }));
+            setSearchInput(matchedDoctor.full_name);
+        }
+    }, [physicians, responseData, setValue]);
 
 
     // useEffect(() => {
@@ -140,22 +233,21 @@ const billFacilityConfirm = () => {
 
 
     const handleClickOpenAddItem = (option) => {
-        setCheckedOption(option);
-
         if (option === 'shipping') {
-            setPrice(shippingPrice !== 0 ? shippingPrice.toString() : '');
             setFormData(prev => ({
                 ...prev,
                 is_bill_shipping_handling: 'Yes',
             }));
+            setPrice(shippingPrice !== 0 ? shippingPrice.toString() : '');
         } else if (option === 'processing') {
-            setPrice(processingPrice !== 0 ? processingPrice.toString() : '');
             setFormData(prev => ({
                 ...prev,
                 is_bill_processing: 'Yes',
             }));
+            setPrice(processingPrice !== 0 ? processingPrice.toString() : '');
         }
 
+        setCheckedOption(option);
         setOpenAddItem(true);
     };
 
@@ -171,6 +263,9 @@ const billFacilityConfirm = () => {
     };
 
     const handleClickCloseCustomerSignature = () => {
+        if (sigCanvas.current) {
+            sigCanvas.current.clear(); // make sure it's blank when closing
+        }
         setOpenCustomerSignature(false);
     };
 
@@ -202,6 +297,21 @@ const billFacilityConfirm = () => {
     };
 
 
+    useEffect(() => {
+        if (openCustomerSignature) {
+            setTimeout(() => {
+                if (sigCanvas.current) {
+                    sigCanvas.current.clear();
+                    if (signatureData) {
+                        sigCanvas.current.fromDataURL(signatureData, {
+                            width: 500,
+                            height: 200
+                        });
+                    }
+                }
+            }, 100);
+        }
+    }, [openCustomerSignature, signatureData]);
 
 
     useEffect(() => {
@@ -317,23 +427,23 @@ const billFacilityConfirm = () => {
     }, [cartItems]);
 
 
-    const {
-        control,
-        handleSubmit,
-        register,
-        setValue,
-        formState: { errors },
-        reset
-    } = useForm({
-        // resolver: yupResolver(schema),
-    })
+
+
 
     const handleBackRoute = () => {
-        route.push('/sales/bill-facility/')
+        if (from) {
+            route.push(from) // go back to where it came from
+        } else {
+            route.push('/sales/bill-facility/') // fallback
+        }
     }
 
+
     const handleClearSignature = () => {
-        sigCanvas.current?.clear();
+        if (sigCanvas.current) {
+            sigCanvas.current.clear(); // clear the canvas
+        }
+        setSignatureData(null); // reset state
     };
 
     const handleAcceptSignature = () => {
@@ -492,13 +602,22 @@ const billFacilityConfirm = () => {
             surgeryTypes: formData?.surgeryTypes
 
         })
+
         if (res?.messageCode === 200) {
             await billFacility.fetchBillFacilities()
             localStorage.setItem('addedProducts', JSON.stringify([]))
             sessionStorage.removeItem('billFacilityData');
             updateCartCounts()
             localStorage.removeItem("selectedFacility");
-            route.push('/sales/orders-without-po/')
+            if (res?.data?.is_restock_needed === 1) {
+                const stockRes = await inventory.fetchRestockRequestInventoryDetails(res?.data?.sales_order_id, cartItems, responseData?.so_sales_rep_username, responseData?.so_sales_rep_id)
+                if (stockRes?.messageCode === 200 && stockRes?.messageType === 'success') {
+                    sessionStorage.setItem('restockRequestInventory', JSON.stringify(stockRes))
+                    route.push('/inventory/restockRequestInventoryConfirmation/')
+                }
+            } else {
+                route.push('/')
+            }
 
         }
     }
@@ -556,10 +675,14 @@ const billFacilityConfirm = () => {
             sessionStorage.removeItem('billFacilityData');
             localStorage.removeItem("selectedFacility");
             updateCartCounts()
-            const stockRes = await inventory.fetchRestockRequestInventoryDetails(res?.data?.sales_order_id, cartItems)
-            if (stockRes?.messageCode === 200 && stockRes?.messageType === 'success') {
-                sessionStorage.setItem('restockRequestInventory', JSON.stringify(stockRes))
-                route.push('/inventory/restockRequestInventoryConfirmation/')
+            if (res?.data?.is_restock_needed === 1) {
+                const stockRes = await inventory.fetchRestockRequestInventoryDetails(res?.data?.sales_order_id, cartItems, responseData?.so_sales_rep_username, responseData?.so_sales_rep_id)
+                if (stockRes?.messageCode === 200 && stockRes?.messageType === 'success') {
+                    sessionStorage.setItem('restockRequestInventory', JSON.stringify(stockRes))
+                    route.push('/inventory/restockRequestInventoryConfirmation/')
+                }
+            } else {
+                route.push('/')
             }
         }
     }
@@ -569,16 +692,42 @@ const billFacilityConfirm = () => {
         setFormData(prev => ({ ...prev, [field]: value }))
     }
 
+    const isValidPoNumber = (po) => {
+        if (!po) return false;
+
+        const s = po.trim();
+        if (/^\d+$/.test(s)) return true;
+        if (/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]+$/.test(s)) return true;
+        if (/^[A-Za-z]+[A-Za-z0-9]*-\d+$/.test(s)) return true;
+        return false;
+    };
+
+
     const isFormValid = () => {
+        const po = formData.facilityPoNumber || '';
+
         return (
-            formData.facilityPoNumber.trim() !== '' &&
+            isValidPoNumber(po) &&
             formData.trayNumber.length > 0 &&
             formData.dateOfSurgery !== null &&
             formData.doctor !== null &&
-            formData.patientDetails.trim() !== ''
+            formData.patientDetails.trim() !== '' &&
+            formData.surgeryTypes.length > 0
             // signatureData
         );
     };
+
+    useEffect(() => {
+        if (responseData) {
+            const isMetalogix = responseData?.is_this_metalogix_sales_order === "Yes";
+            setSelectedScheduleOption(isMetalogix ? "facilityMetalogix" : "facilityFusion");
+
+            setFormData(prev => ({
+                ...prev,
+                is_this_metalogix_sales_order: isMetalogix ? "Yes" : "No"
+            }));
+        }
+    }, [responseData]);
 
 
     return (
@@ -721,7 +870,11 @@ const billFacilityConfirm = () => {
                                 <Controller
                                     name="scheduleOption"
                                     control={control}
-                                    defaultValue="facilityFusion"
+                                    defaultValue={
+                                        responseData?.is_this_metalogix_sales_order === "Yes"
+                                            ? "facilityMetalogix"
+                                            : "facilityFusion"
+                                    }
                                     render={({ field }) => (
                                         <FormControl>
                                             <RadioGroup
@@ -1269,7 +1422,7 @@ const billFacilityConfirm = () => {
 
 
 
-                                        < Controller
+                                        <Controller
                                             name="doctor"
                                             control={control}
                                             render={({ field }) => {
@@ -1665,8 +1818,18 @@ const billFacilityConfirm = () => {
                                         <FormControlLabel
                                             control={
                                                 <Checkbox
-                                                    checked={checkedOption === 'shipping'}
-                                                    onChange={() => handleClickOpenAddItem('shipping')}
+                                                    checked={formData.is_bill_shipping_handling === 'Yes'}
+                                                    onChange={(e) => {
+                                                        if (e.target.checked) {
+                                                            handleClickOpenAddItem('shipping');
+                                                        } else {
+                                                            setFormData((prev) => ({
+                                                                ...prev,
+                                                                is_bill_shipping_handling: 'No',
+                                                            }));
+                                                            setShippingPrice(0);
+                                                        }
+                                                    }}
                                                     sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
                                                 />
                                             }
@@ -1679,8 +1842,18 @@ const billFacilityConfirm = () => {
                                         <FormControlLabel
                                             control={
                                                 <Checkbox
-                                                    checked={checkedOption === 'processing'}
-                                                    onChange={() => handleClickOpenAddItem('processing')}
+                                                    checked={formData.is_bill_processing === 'Yes'}
+                                                    onChange={(e) => {
+                                                        if (e.target.checked) {
+                                                            handleClickOpenAddItem('processing');
+                                                        } else {
+                                                            setFormData((prev) => ({
+                                                                ...prev,
+                                                                is_bill_processing: 'No',
+                                                            }));
+                                                            setProcessingPrice(0);
+                                                        }
+                                                    }}
                                                     sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
                                                 />
                                             }
@@ -2118,7 +2291,7 @@ const billFacilityConfirm = () => {
                         <Box className="billFactoryAction" display="flex" flexDirection="column" >
                             <Grid container spacing={5} sx={{ alignItems: 'center', my: 3 }}>
                                 <Grid className="leftSide" item xs={12} sm={12} md={4} lg={4} sx={{ alignItem: 'center' }}>
-                                    <Typography variant='div' sx={{ fontSize: '14px', textDecoration: 'underline' }} onClick={handleClickOpenOpenCustomerSignature}>Add Customer Signature</Typography>
+                                    <Typography variant='div' sx={{ fontSize: '14px', textDecoration: 'underline' }} onClick={handleClickOpenOpenCustomerSignature}>{signatureData ? 'View Customer Signature' : 'Add Customer Signature'}</Typography>
                                 </Grid>
                                 <Grid className="rightSide" item xs={12} sm={12} md={8} lg={8} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'end', gap: 4 }}>
                                     <Button variant="contained" onClick={() => handleClickSaveProgress(false)}>Save Progress</Button>
@@ -2231,6 +2404,7 @@ const billFacilityConfirm = () => {
                                     className: 'signatureCanvas',
                                     style: {
                                         width: '100%',
+                                        height: '200px',
                                         border: '1px solid black',
                                         background: "#F8F8F8"
                                     }

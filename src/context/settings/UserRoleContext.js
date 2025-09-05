@@ -57,7 +57,7 @@ const UserRoleProvider = ({ children }) => {
                 token
             })
 
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setRoleMenu(response || [])
             } else {
                 toast.error(response?.message)

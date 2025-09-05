@@ -70,8 +70,8 @@ const AuthProvider = ({ children }) => {
       })
 
 
-      if (response.messageCode === 400 && response.messageType === 'error') {
-        toast.error(response.message)
+      if (response?.messageCode === 400 && response?.messageType === 'error') {
+        toast.error(response?.message)
         return
       }
       const { access_token, refresh_token } = response?.data
@@ -197,7 +197,7 @@ const AuthProvider = ({ children }) => {
         url: authConfig.trainingPortalEndPoint,
         method: 'GET',
       })
-      if (response.messageCode === 200 && response.messageType === 'success') {
+      if (response?.messageCode === 200 && response?.messageType === 'success') {
         const loginUrl = response?.data?.lsm_login_url
         if (loginUrl) {
           window.open(loginUrl, '_blank')

@@ -61,7 +61,7 @@ const NationalAccountDashboardProvider = ({ children }) => {
                 method: 'GET',
                 token
             })
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setNationalAccData(response.data)
                 return response
             } else {
@@ -91,7 +91,7 @@ const NationalAccountDashboardProvider = ({ children }) => {
                     Authorization: `Bearer ${token}`
                 }
             })
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setviewSalesBy(null)
                 setFilteredNationalAccData(response.data)
                 return response
@@ -123,7 +123,7 @@ const NationalAccountDashboardProvider = ({ children }) => {
                     Authorization: `Bearer ${token}`
                 }
             })
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setviewSalesBy(response.data)
                 return response
             } else {
@@ -153,7 +153,7 @@ const NationalAccountDashboardProvider = ({ children }) => {
                     Authorization: `Bearer ${token}`
                 }
             })
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setFilteredDoctorTrend(response.data)
                 return response
             } else {
@@ -184,7 +184,7 @@ const NationalAccountDashboardProvider = ({ children }) => {
                     Authorization: `Bearer ${token}`
                 }
             })
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setFilteredDoctorTrend(response.data)
                 return response
             } else {
@@ -249,7 +249,7 @@ const NationalAccountDashboardProvider = ({ children }) => {
             })
 
 
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setFilteredMySalesTrendGraph(response.data)
                 return response
             } else {
@@ -282,7 +282,7 @@ const NationalAccountDashboardProvider = ({ children }) => {
             })
 
 
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setFilteredDoctorTopProducts(response.data)
                 return response
             } else {
@@ -313,7 +313,7 @@ const NationalAccountDashboardProvider = ({ children }) => {
                     Authorization: `Bearer ${token}`
                 }
             })
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setFilteredSalesDistributor(response.data)
                 return response
             } else {
@@ -344,7 +344,7 @@ const NationalAccountDashboardProvider = ({ children }) => {
                     Authorization: `Bearer ${token}`
                 }
             })
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setFilteredSalesDistributor(response.data)
                 return response
             } else {

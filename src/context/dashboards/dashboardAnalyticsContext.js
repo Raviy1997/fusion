@@ -80,7 +80,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
                 method: 'GET',
                 token,
             })
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setNationalAccData(response.data)
                 return response
             } else {
@@ -110,7 +110,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
                     Authorization: `Bearer ${token}`
                 }
             })
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setviewSalesBy(null)
                 setFilteredNationalAccData(response.data)
                 return response
@@ -142,7 +142,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
                     Authorization: `Bearer ${token}`
                 }
             })
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setviewSalesBy(response.data)
                 return response
             } else {
@@ -174,7 +174,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
                     Authorization: `Bearer ${token}`
                 }
             })
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setFilteredDoctorTrend(response.data)
                 return response
             } else {
@@ -206,7 +206,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
                     Authorization: `Bearer ${token}`
                 }
             })
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setFilteredDoctorTrend(response.data)
                 return response
             } else {
@@ -252,7 +252,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
             })
 
 
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setFilteredMyTopDoctors(response.data)
                 return response
             } else {
@@ -294,7 +294,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
             })
 
 
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setFilteredMySalesTrendGraph(response.data)
                 return response
             } else {
@@ -338,7 +338,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
             })
 
 
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setFilteredDoctorTopProducts(response.data)
                 return response
             } else {
@@ -367,7 +367,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
                     Authorization: `Bearer ${token}`
                 }
             })
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 toast.success(response?.data?.message)
                 fetchDashboardAnalytics()
                 return response
@@ -398,7 +398,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
                     Authorization: `Bearer ${token}`
                 }
             })
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setFilteredShippingEvaluation(response?.data)
                 return response
             } else {
@@ -430,7 +430,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
                     Authorization: `Bearer ${token}`
                 }
             })
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setFilteredExpenseReport(response?.data)
                 return response
             } else {
@@ -462,7 +462,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
                     Authorization: `Bearer ${token}`
                 }
             })
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setFilteredDashboard(response?.data)
                 return response
             } else {
@@ -491,7 +491,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
                     Authorization: `Bearer ${token}`
                 }
             })
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setFilteredRegionalUsers(response?.data)
                 return response
             } else {

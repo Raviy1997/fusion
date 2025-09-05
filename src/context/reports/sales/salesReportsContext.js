@@ -59,7 +59,7 @@ const SalesReportProvider = ({ children }) => {
                 token
             })
 
-            if (response.messageCode === 200 && response.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setReportsInfo(response.data || [])
                 return response
             } else {
