@@ -22,7 +22,7 @@ class CustomDocument extends Document {
             href='https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap'
           />
           <link rel='apple-touch-icon' sizes='180x180' href='/images/apple-touch-icon.png' />
-          <link rel='shortcut icon' href='https://myaccount.fusionorthopedics.com/static/assets/images/logo-Fusion-CMYK_Ball-100x100.png' />
+          <link rel='shortcut icon' href='/images/pages/logo-Fusion-CMYK_Ball-100x100.png' />
         </Head>
         <body>
           <Main />

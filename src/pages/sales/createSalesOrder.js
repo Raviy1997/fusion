@@ -167,13 +167,31 @@ const createSalesOrder = () => {
             billFacility?.billFacilities?.sales_rep_field_visible_status === 1 &&
             salesRep?.length > 0
         ) {
-            const defaultRep = salesRep.find(rep => rep?.id === loggedInUserId);
+            // const defaultRep = salesRep.find(rep => rep?.id === loggedInUserId);
 
-            const selectedRep = defaultRep || salesRep[0];
+            // const selectedRep = defaultRep || salesRep[0];
 
-            if (selectedRep) {
-                setValue('salesRep', selectedRep);
-                setSelectedSalesRep(selectedRep);
+            // if (selectedRep) {
+            //     setValue('salesRep', selectedRep);
+            //     setSelectedSalesRep(selectedRep);
+            // }
+            if (!selectedSalesRep) {
+                const defaultRep = salesRep.find(rep => rep?.id === loggedInUserId);
+                const selectedRep = defaultRep || salesRep[0];
+
+                if (selectedRep) {
+                    setValue('salesRep', selectedRep);
+                    setSelectedSalesRep(selectedRep);
+                }
+            } else {
+                // Ensure the selected rep still exists in salesRep list
+                const stillValid = salesRep.find(rep => rep?.id === selectedSalesRep.id);
+                if (!stillValid) {
+                    const defaultRep = salesRep.find(rep => rep?.id === loggedInUserId);
+                    const fallbackRep = defaultRep || salesRep[0];
+                    setValue('salesRep', fallbackRep);
+                    setSelectedSalesRep(fallbackRep);
+                }
             }
         } else {
             setValue('salesRep', null);
@@ -395,7 +413,6 @@ const createSalesOrder = () => {
             // );
             const activeFacility = selectedFacility || initialFacility;
             if (!activeFacility || customers.length === 0) return;
-
             const matchedCustomer = customers.find(customer =>
                 String(customer.Number) === String(activeFacility) ||
                 String(customer.Name) === String(activeFacility)
@@ -405,6 +422,9 @@ const createSalesOrder = () => {
                 setSelectedFacility(matchedCustomer.Number);
                 hasInitializedFacility.current = true;
             }
+        } else {
+            setValue('facility', customers[0]?.Number);
+            setSelectedFacility(customers[0]?.Number);
         }
     }, [customers, setValue, initialFacility]);
 
@@ -601,6 +621,7 @@ const createSalesOrder = () => {
                 // toast.success('Sales order reviewed successfully')
                 sessionStorage.setItem('billFacilityData', JSON.stringify(res.data))
                 setDisabled(true)
+                localStorage.removeItem('addOnNone')
                 router.push({
                     pathname: '/sales/billFacilityConfirm/',
                     query: { from: '/sales/bill-facility/' }

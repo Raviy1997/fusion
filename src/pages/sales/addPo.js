@@ -163,10 +163,11 @@ const addPo = () => {
     }, [responseData]);
 
     useEffect(() => {
-        const trayNumber = responseData?.sales_order?.cf_TrayNumber || '';
-        if (trayNumber) {
-            setValue('trayNumber', [trayNumber]);
-            setFormData(prev => ({ ...prev, trayNumber: [trayNumber] }));
+        const trayNumber = responseData?.sales_order?.cf_TrayNumber || [];
+        if (trayNumber.length > 0) {
+
+            setValue('trayNumber', trayNumber);
+            setFormData(prev => ({ ...prev, trayNumber }));
         }
     }, [responseData, setValue]);
 
@@ -639,14 +640,16 @@ const addPo = () => {
             is_so_items_has_LMR_implant: formData?.is_so_items_has_LMR_implant,
             facility_po: formData?.facilityPoNumber || '',
             tray_number: formData?.trayNumber || '',
-            date_of_surgery: format(formData?.dateOfSurgery, 'MM/dd/yyyy') || '',
-            physician_name: formData?.doctor?.id,
+            date_of_surgery: formData?.dateOfSurgery
+                ? format(new Date(formData.dateOfSurgery), 'MM/dd/yyyy')
+                : '',
+            physician_name: formData?.doctor?.id || '',
             patient_number: formData?.patientDetails || '',
             internal_note: formData?.noteToBilling || '',
             signature: signatureData || '',
             external_note: formData?.noteToFacility || '',
             billTo: {
-                name: billToAddress?.Name || '',
+                name: billToAddress?.Attn || '',
                 address: billToAddress?.Street || '',
                 city: billToAddress?.City || '',
                 state: billToAddress?.State || '',
@@ -654,7 +657,7 @@ const addPo = () => {
                 country: billToAddress?.Country || ''
             },
             shipTo: {
-                name: shipToAddress?.Name || '',
+                name: shipToAddress?.Attn || '',
                 address: shipToAddress?.Street || '',
                 city: shipToAddress?.City || '',
                 state: shipToAddress?.State || '',
@@ -714,6 +717,9 @@ const addPo = () => {
 
     const isFormValid = () => {
         const po = formData.facilityPoNumber || '';
+        if (responseData?.my_role === 'Facility') {
+            return isValidPoNumber(po);
+        }
 
         return (
             isValidPoNumber(po) &&
@@ -750,7 +756,7 @@ const addPo = () => {
                 mb: 5, flexWrap: 'wrap'
             }}>
                 <Typography className="content-header-title" variant='h2' sx={{ pt: 2 }}>
-                    Sales Order Without Pricing  <small>Generate sales order report</small>
+                    Sales Order  <small>Review and confirm sales order details</small>
                 </Typography>
                 <Box>
                     <Button variant="outlined" onClick={handleBackRoute}> <Icon icon="mdi:arrow-left"></Icon> Back</Button>
@@ -763,25 +769,27 @@ const addPo = () => {
                         <Box display="flex" flexDirection="column">
                             <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 1, pt: 4, color: '#FDB615' }}>{responseData?.customer?.Name}</Typography>
                             <Divider className="spacer" />
-                            {address?.map(addr => {
-                                if (addr.Type === 'Bill To') {
-                                    return (
-                                        <Box key={addr.Type}>
-                                            <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 1, pt: 4 }}>
-                                                Billing Address
-                                            </Typography>
-                                            <Typography variant='body1' sx={{ mb: 1, whiteSpace: 'pre-line' }}>
-                                                {`${addr.Attn}
-                                                ${addr.Street}
-                                                ${addr.City}, ${addr.State} ${addr.Zip}
-                                                ${addr.Country}`}
-                                            </Typography>
-                                        </Box>
-                                    )
-                                } else {
-                                    return null
-                                }
-                            })}
+                            <Box>
+                                <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 1, pt: 4 }}>
+                                    Billing Address
+                                </Typography>
+
+                                {address
+                                    ?.filter(addr => addr.Type === 'Bill To')
+                                    .map(addr => (
+                                        <Typography
+                                            key={addr.Type}
+                                            variant='body1'
+                                            sx={{ mb: 1, whiteSpace: 'pre-line' }}
+                                        >
+                                            {`${addr.Attn}
+                                            ${addr.Street}
+                                            ${addr.City}, ${addr.State} ${addr.Zip}
+                                            ${addr.Country}`}
+                                        </Typography>
+                                    ))}
+                            </Box>
+
 
                             <Divider className="spacer" />
                             {address?.map(addr => {
@@ -1079,90 +1087,96 @@ const addPo = () => {
                                 onChange={(e) => handleChange('facilityPoNumber', e.target.value)}
                             />
                         </Box>
-                        <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
-                            <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 2 }}>Tray Number</Typography>
-                            <label className='tooltip'>Tag ALL base tray and caddy numbers present in the case : <span className='astrick-sign'>*</span>
-                                <Tooltip title={
-                                    <>
-                                        Tag all the serial numbers that were in the case, whether you utilized them or not.
-                                        Tag <b>BASE TRAYS</b> and <b>CADDIES</b>.
-                                        <br /><br />
-                                        <b>Pro tip:</b> Fare on the side of over tagging serial numbers rather than under tagging them.
-                                        This will reduce chances of trays being pulled from you.
-                                        <br />
-                                        However, do not obnoxiously tag trays either as this will negatively impact your efficiency score.
-                                    </>
-                                }
-                                >
-                                    <Icon icon="mdi:information" fontSize={18}></Icon></Tooltip> </label>
+                        {responseData?.my_role !== 'Facility' &&
+                            <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 2 }}>Tray Number</Typography>
+                                <label className='tooltip'>Tag ALL base tray and caddy numbers present in the case : <span className='astrick-sign'>*</span>
+                                    <Tooltip title={
+                                        <>
+                                            Tag all the serial numbers that were in the case, whether you utilized them or not.
+                                            Tag <b>BASE TRAYS</b> and <b>CADDIES</b>.
+                                            <br /><br />
+                                            <b>Pro tip:</b> Fare on the side of over tagging serial numbers rather than under tagging them.
+                                            This will reduce chances of trays being pulled from you.
+                                            <br />
+                                            However, do not obnoxiously tag trays either as this will negatively impact your efficiency score.
+                                        </>
+                                    }
+                                    >
+                                        <Icon icon="mdi:information" fontSize={18}></Icon></Tooltip> </label>
 
-                            <Controller
-                                name="trayNumber"
-                                control={control}
-                                render={({ field }) => {
-                                    const handleChange = (_, newValue = []) => {
-                                        field.onChange(newValue);
-                                        setFormData(prev => ({ ...prev, trayNumber: newValue }));
-                                    };
+                                <Controller
+                                    name="trayNumber"
+                                    control={control}
+                                    render={({ field }) => {
+                                        const handleChange = (_, newValue = []) => {
+                                            field.onChange(newValue);
+                                            setFormData(prev => ({ ...prev, trayNumber: newValue }));
+                                        };
 
-                                    const value = field.value || [];
+                                        const value = field.value || [];
 
-                                    return (
-                                        <CustomAutocomplete
-                                            multiple
-                                            options={trayNumbers}
-                                            filterSelectedOptions={false}
-                                            sx={{ width: '100%', mb: 4 }}
-                                            getOptionLabel={(option) => option}
-                                            value={value}
-                                            onChange={handleChange}
-                                            isOptionEqualToValue={(option, value) => option === value}
-                                            renderInput={(params) => (
-                                                <CustomTextField
-                                                    {...params}
-                                                    label=""
-                                                    error={!!errors.trayNumber}
-                                                    helperText={errors.trayNumber?.message}
-                                                />
-                                            )}
-                                        />
-                                    );
-                                }}
-                            />
-                        </Box>
-
-                        <Box display="flex" flexDirection="column" sx={{ mt: 10 }} >
-                            <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 2 }}>Case Details</Typography>
+                                        return (
+                                            <CustomAutocomplete
+                                                multiple
+                                                options={trayNumbers}
+                                                filterSelectedOptions={false}
+                                                sx={{ width: '100%', mb: 4 }}
+                                                getOptionLabel={(option) => option}
+                                                value={value}
+                                                onChange={handleChange}
+                                                isOptionEqualToValue={(option, value) => option === value}
+                                                renderInput={(params) => (
+                                                    <CustomTextField
+                                                        {...params}
+                                                        label=""
+                                                        error={!!errors.trayNumber}
+                                                        helperText={errors.trayNumber?.message}
+                                                    />
+                                                )}
+                                            />
+                                        );
+                                    }}
+                                />
+                            </Box>
+                        }
+                        <Box display="flex" flexDirection="column" sx={{ mt: responseData?.my_role !== 'Facility' ? 10 : 0 }} >
+                            {responseData?.my_role !== 'Facility' &&
+                                <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 2 }}>Case Details</Typography>
+                            }
                             <Grid container spacing={5}>
-                                <Grid item xs={12} sm={6}>
-                                    <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
-                                        <label>Date Of Surgery <span className='astrick-sign'>*</span> </label>
-                                        {/* <CustomTextField
+                                {responseData?.my_role !== 'Facility' &&
+                                    (
+                                        <>
+                                            <Grid item xs={12} sm={6}>
+                                                <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                                    <label>Date Of Surgery <span className='astrick-sign'>*</span> </label>
+                                                    {/* <CustomTextField
                                             fullWidth
                                             type="date"
                                         /> */}
-                                        <DatePicker
-                                            format="yyyy/MM/dd"
-                                            placeholder="Select Date"
-                                            showOneCalendar
-                                            oneTap={true}
-                                            value={formData.dateOfSurgery}
-                                            onChange={(value) => handleChange('dateOfSurgery', value)}
-                                            shouldDisableDate={(date) => {
-                                                const today = new Date();
-                                                today.setHours(0, 0, 0, 0);
-                                                return date < today;
-                                            }}
-                                        />
-                                    </Box>
-                                </Grid>
-                                <Grid item xs={12} sm={6}>
-                                    <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
-                                        <label>Doctor Name<span className='astrick-sign'>*</span> </label>
-                                        {/* <CustomTextField
+                                                    <DatePicker
+                                                        format="yyyy/MM/dd"
+                                                        placeholder="Select Date"
+                                                        showOneCalendar
+                                                        oneTap={true}
+                                                        value={formData.dateOfSurgery}
+                                                        onChange={(value) => handleChange('dateOfSurgery', value)}
+                                                        shouldDisableDate={(date) => {
+                                                            const today = new Date();
+                                                            today.setHours(0, 0, 0, 0);
+                                                            return date < today;
+                                                        }}
+                                                    />
+                                                </Box>
+                                            </Grid>
+                                            <Grid item xs={12} sm={6}>
+                                                <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                                    <label>Doctor Name<span className='astrick-sign'>*</span> </label>
+                                                    {/* <CustomTextField
                                             fullWidth
                                         /> */}
-                                        {/* <Controller
+                                                    {/* <Controller
                                             name="doctor"
                                             control={control}
                                             render={({ field }) => {
@@ -1246,7 +1260,7 @@ const addPo = () => {
                                                 );
                                             }}
                                         /> */}
-                                        {/* <Controller
+                                                    {/* <Controller
                                             name="doctor"
                                             control={control}
                                             render={({ field }) => {
@@ -1298,7 +1312,7 @@ const addPo = () => {
                                                 );
                                             }}
                                         /> */}
-                                        {/* <Controller
+                                                    {/* <Controller
                                             name="doctor"
                                             control={control}
                                             render={({ field }) => {
@@ -1365,7 +1379,7 @@ const addPo = () => {
                                                 );
                                             }}
                                         /> */}
-                                        {/* <Controller
+                                                    {/* <Controller
                                             name="doctor"
                                             control={control}
                                             render={({ field }) => {
@@ -1435,260 +1449,261 @@ const addPo = () => {
                                             }}
                                         /> */}
 
-                                        <Controller
-                                            name="doctor"
-                                            control={control}
-                                            render={({ field }) => {
-                                                const listboxRef = useRef(null);
-                                                const savedOptionIdRef = useRef(null);
-                                                const savedOffsetRef = useRef(0);
+                                                    <Controller
+                                                        name="doctor"
+                                                        control={control}
+                                                        render={({ field }) => {
+                                                            const listboxRef = useRef(null);
+                                                            const savedOptionIdRef = useRef(null);
+                                                            const savedOffsetRef = useRef(0);
 
-                                                const handleChange = (_, newValue = null) => {
-                                                    field.onChange(newValue);
-                                                    setFormData(prev => ({ ...prev, doctor: newValue }));
-                                                    setSearchInput(newValue ? newValue.full_name : '');
-                                                };
+                                                            const handleChange = (_, newValue = null) => {
+                                                                field.onChange(newValue);
+                                                                setFormData(prev => ({ ...prev, doctor: newValue }));
+                                                                setSearchInput(newValue ? newValue.full_name : '');
+                                                            };
 
-                                                const fetchDoctors = async (query, pageNum = 1) => {
-                                                    if (pageNum > 1) setLoadingMore(true);
-                                                    else setLoadingDoctors(true);
+                                                            const fetchDoctors = async (query, pageNum = 1) => {
+                                                                if (pageNum > 1) setLoadingMore(true);
+                                                                else setLoadingDoctors(true);
 
-                                                    try {
-                                                        const data = await billFacility.fetchSearchAcuityDoctor(
-                                                            responseData?.so_sales_rep_id,
-                                                            query,
-                                                            pageNum
-                                                        );
+                                                                try {
+                                                                    const data = await billFacility.fetchSearchAcuityDoctor(
+                                                                        responseData?.so_sales_rep_id,
+                                                                        query,
+                                                                        pageNum
+                                                                    );
 
-                                                        setPhysicians(prev => {
-                                                            if (pageNum === 1) {
-                                                                return groupPhysiciansData(data?.data?.searched_doctors || []);
-                                                            } else {
-                                                                const updated = [...prev];
-                                                                const newGrouped = groupPhysiciansData(data?.data?.searched_doctors || []);
+                                                                    setPhysicians(prev => {
+                                                                        if (pageNum === 1) {
+                                                                            return groupPhysiciansData(data?.data?.searched_doctors || []);
+                                                                        } else {
+                                                                            const updated = [...prev];
+                                                                            const newGrouped = groupPhysiciansData(data?.data?.searched_doctors || []);
 
-                                                                newGrouped.forEach(group => {
-                                                                    const existing = updated.find(g => g.group === group.group);
-                                                                    if (existing) {
-                                                                        existing.options = [...existing.options, ...group.options];
-                                                                    } else {
-                                                                        updated.push(group);
-                                                                    }
-                                                                });
+                                                                            newGrouped.forEach(group => {
+                                                                                const existing = updated.find(g => g.group === group.group);
+                                                                                if (existing) {
+                                                                                    existing.options = [...existing.options, ...group.options];
+                                                                                } else {
+                                                                                    updated.push(group);
+                                                                                }
+                                                                            });
 
-                                                                return updated;
-                                                            }
-                                                        });
+                                                                            return updated;
+                                                                        }
+                                                                    });
 
-                                                        setHasMore(data?.data?.hasMore ?? false);
-                                                        tryRestoreWithRetries();
-                                                    } finally {
-                                                        setLoadingDoctors(false);
-                                                        setLoadingMore(false);
-                                                    }
-                                                };
+                                                                    setHasMore(data?.data?.hasMore ?? false);
+                                                                    tryRestoreWithRetries();
+                                                                } finally {
+                                                                    setLoadingDoctors(false);
+                                                                    setLoadingMore(false);
+                                                                }
+                                                            };
 
-                                                const getLastVisibleOptionElement = (container) => {
-                                                    if (!container) return null;
-                                                    const optionEls = Array.from(container.querySelectorAll('li[data-option-id]'));
-                                                    if (!optionEls.length) return null;
+                                                            const getLastVisibleOptionElement = (container) => {
+                                                                if (!container) return null;
+                                                                const optionEls = Array.from(container.querySelectorAll('li[data-option-id]'));
+                                                                if (!optionEls.length) return null;
 
-                                                    const containerRect = container.getBoundingClientRect();
-                                                    let lastVisible = null;
-                                                    for (const el of optionEls) {
-                                                        const r = el.getBoundingClientRect();
-                                                        if (r.top < containerRect.bottom) lastVisible = el;
-                                                        else break;
-                                                    }
-                                                    return lastVisible;
-                                                };
+                                                                const containerRect = container.getBoundingClientRect();
+                                                                let lastVisible = null;
+                                                                for (const el of optionEls) {
+                                                                    const r = el.getBoundingClientRect();
+                                                                    if (r.top < containerRect.bottom) lastVisible = el;
+                                                                    else break;
+                                                                }
+                                                                return lastVisible;
+                                                            };
 
-                                                const restoreSavedOptionPosition = () => {
-                                                    const container = listboxRef.current || document.querySelector('ul[data-acuity-autocomplete="true"]');
-                                                    if (!container || !savedOptionIdRef.current) return false;
+                                                            const restoreSavedOptionPosition = () => {
+                                                                const container = listboxRef.current || document.querySelector('ul[data-acuity-autocomplete="true"]');
+                                                                if (!container || !savedOptionIdRef.current) return false;
 
-                                                    const target = container.querySelector(`li[data-option-id="${savedOptionIdRef.current}"]`);
-                                                    if (!target) return false;
+                                                                const target = container.querySelector(`li[data-option-id="${savedOptionIdRef.current}"]`);
+                                                                if (!target) return false;
 
-                                                    const desiredScrollTop = Math.max(0, target.offsetTop - (savedOffsetRef.current || 0));
-                                                    container.scrollTop = desiredScrollTop;
-                                                    return true;
-                                                };
+                                                                const desiredScrollTop = Math.max(0, target.offsetTop - (savedOffsetRef.current || 0));
+                                                                container.scrollTop = desiredScrollTop;
+                                                                return true;
+                                                            };
 
 
-                                                const tryRestoreWithRetries = () => {
-                                                    let attempts = 0;
-                                                    const maxAttempts = 12;
-                                                    const interval = setInterval(() => {
-                                                        const ok = restoreSavedOptionPosition();
-                                                        if (ok || attempts >= maxAttempts) {
-                                                            clearInterval(interval);
-                                                            savedOptionIdRef.current = null;
-                                                            savedOffsetRef.current = 0;
-                                                        }
-                                                        attempts++;
-                                                    }, 50);
-                                                };
-                                                const value = field.value || null;
-
-                                                return (
-                                                    <CustomAutocomplete
-                                                        multiple={false}
-                                                        options={(physicians || []).flatMap(group =>
-                                                            (group.options || []).map(option => ({
-                                                                ...option,
-                                                                group: group.group
-                                                            }))
-                                                        )}
-                                                        groupBy={(option) => option.group || null}
-                                                        getOptionLabel={(option) => option.full_name}
-                                                        filterSelectedOptions={false}
-                                                        sx={{ width: '100%', mb: 4 }}
-                                                        value={value}
-                                                        inputValue={searchInput}
-                                                        onChange={handleChange}
-                                                        onInputChange={(event, newInputValue, reason) => {
-                                                            if (reason === 'input') {
-                                                                setSearchInput(newInputValue);
-
-                                                                if (debounceRef.current) clearTimeout(debounceRef.current);
-
-                                                                debounceRef.current = setTimeout(() => {
-                                                                    setPage(1);
-                                                                    fetchDoctors(newInputValue, 1);
-                                                                }, 800);
-                                                            }
-                                                        }}
-                                                        noOptionsText={
-                                                            loadingDoctors
-                                                                ? 'Loading Doctors...'
-                                                                : !hasMore && physicians.length === 0
-                                                                    ? 'No doctors found'
-                                                                    : 'Type to search'
-                                                        }
-                                                        isOptionEqualToValue={(option, value) => option.id === value.id}
-                                                        renderInput={(params) => (
-                                                            <CustomTextField
-                                                                {...params}
-                                                                label=""
-                                                                error={!!errors.doctor}
-                                                                helperText={errors.doctor?.message}
-                                                            />
-                                                        )}
-                                                        renderOption={(props, option) => (
-                                                            <li {...props} key={option.id} data-option-id={option.id}>
-                                                                <Box>
-                                                                    <Typography variant="subtitle2" fontWeight="bold">
-                                                                        {option.full_name}
-                                                                    </Typography>
-                                                                    <Typography color="orange">{option.primary_soc_name}</Typography>
-                                                                    <Typography variant="body2">NPI: {option.id}</Typography>
-                                                                    <Typography variant="body2">{option.location}</Typography>
-                                                                </Box>
-                                                            </li>
-                                                        )}
-                                                        ListboxProps={{
-                                                            ref: listboxRef,
-                                                            'data-acuity-autocomplete': 'true',
-                                                            onScroll: async (event) => {
-                                                                const listboxNode = event.currentTarget;
-
-                                                                const reachedBottom =
-                                                                    listboxNode.scrollTop + listboxNode.clientHeight >=
-                                                                    listboxNode.scrollHeight - 5;
-
-                                                                if (reachedBottom && hasMore && !loadingMore) {
-                                                                    const lastVisible = getLastVisibleOptionElement(listboxNode);
-                                                                    if (lastVisible && lastVisible.dataset && lastVisible.dataset.optionId) {
-                                                                        savedOptionIdRef.current = lastVisible.dataset.optionId;
-                                                                        savedOffsetRef.current = lastVisible.offsetTop - listboxNode.scrollTop;
-                                                                    } else {
+                                                            const tryRestoreWithRetries = () => {
+                                                                let attempts = 0;
+                                                                const maxAttempts = 12;
+                                                                const interval = setInterval(() => {
+                                                                    const ok = restoreSavedOptionPosition();
+                                                                    if (ok || attempts >= maxAttempts) {
+                                                                        clearInterval(interval);
                                                                         savedOptionIdRef.current = null;
                                                                         savedOffsetRef.current = 0;
                                                                     }
+                                                                    attempts++;
+                                                                }, 50);
+                                                            };
+                                                            const value = field.value || null;
 
-                                                                    const nextPage = page + 1;
-                                                                    setPage(nextPage);
+                                                            return (
+                                                                <CustomAutocomplete
+                                                                    multiple={false}
+                                                                    options={(physicians || []).flatMap(group =>
+                                                                        (group.options || []).map(option => ({
+                                                                            ...option,
+                                                                            group: group.group
+                                                                        }))
+                                                                    )}
+                                                                    groupBy={(option) => option.group || null}
+                                                                    getOptionLabel={(option) => option.full_name}
+                                                                    filterSelectedOptions={false}
+                                                                    sx={{ width: '100%', mb: 4 }}
+                                                                    value={value}
+                                                                    inputValue={searchInput}
+                                                                    onChange={handleChange}
+                                                                    onInputChange={(event, newInputValue, reason) => {
+                                                                        if (reason === 'input') {
+                                                                            setSearchInput(newInputValue);
 
-                                                                    await fetchDoctors(searchInput, nextPage);
+                                                                            if (debounceRef.current) clearTimeout(debounceRef.current);
 
-                                                                    tryRestoreWithRetries();
-                                                                }
-                                                            }
+                                                                            debounceRef.current = setTimeout(() => {
+                                                                                setPage(1);
+                                                                                fetchDoctors(newInputValue, 1);
+                                                                            }, 800);
+                                                                        }
+                                                                    }}
+                                                                    noOptionsText={
+                                                                        loadingDoctors
+                                                                            ? 'Loading Doctors...'
+                                                                            : !hasMore && physicians.length === 0
+                                                                                ? 'No doctors found'
+                                                                                : 'Type to search'
+                                                                    }
+                                                                    isOptionEqualToValue={(option, value) => option.id === value.id}
+                                                                    renderInput={(params) => (
+                                                                        <CustomTextField
+                                                                            {...params}
+                                                                            label=""
+                                                                            error={!!errors.doctor}
+                                                                            helperText={errors.doctor?.message}
+                                                                        />
+                                                                    )}
+                                                                    renderOption={(props, option) => (
+                                                                        <li {...props} key={option.id} data-option-id={option.id}>
+                                                                            <Box>
+                                                                                <Typography variant="subtitle2" fontWeight="bold">
+                                                                                    {option.full_name}
+                                                                                </Typography>
+                                                                                <Typography color="orange">{option.primary_soc_name}</Typography>
+                                                                                <Typography variant="body2">NPI: {option.id}</Typography>
+                                                                                <Typography variant="body2">{option.location}</Typography>
+                                                                            </Box>
+                                                                        </li>
+                                                                    )}
+                                                                    ListboxProps={{
+                                                                        ref: listboxRef,
+                                                                        'data-acuity-autocomplete': 'true',
+                                                                        onScroll: async (event) => {
+                                                                            const listboxNode = event.currentTarget;
+
+                                                                            const reachedBottom =
+                                                                                listboxNode.scrollTop + listboxNode.clientHeight >=
+                                                                                listboxNode.scrollHeight - 5;
+
+                                                                            if (reachedBottom && hasMore && !loadingMore) {
+                                                                                const lastVisible = getLastVisibleOptionElement(listboxNode);
+                                                                                if (lastVisible && lastVisible.dataset && lastVisible.dataset.optionId) {
+                                                                                    savedOptionIdRef.current = lastVisible.dataset.optionId;
+                                                                                    savedOffsetRef.current = lastVisible.offsetTop - listboxNode.scrollTop;
+                                                                                } else {
+                                                                                    savedOptionIdRef.current = null;
+                                                                                    savedOffsetRef.current = 0;
+                                                                                }
+
+                                                                                const nextPage = page + 1;
+                                                                                setPage(nextPage);
+
+                                                                                await fetchDoctors(searchInput, nextPage);
+
+                                                                                tryRestoreWithRetries();
+                                                                            }
+                                                                        }
+                                                                    }}
+                                                                    renderGroup={(params) => (
+                                                                        <React.Fragment key={params.key}>
+                                                                            <li>
+                                                                                <Box sx={{ fontWeight: 'bold', px: 2, py: 1 }}>{params.group}</Box>
+                                                                            </li>
+                                                                            {params.children}
+                                                                            {loadingMore && (
+                                                                                <li>
+                                                                                    <Box sx={{ px: 2, py: 1, fontStyle: 'italic', color: 'gray' }}>
+                                                                                        Loading more results...
+                                                                                    </Box>
+                                                                                </li>
+                                                                            )}
+                                                                        </React.Fragment>
+                                                                    )}
+                                                                />
+                                                            );
                                                         }}
-                                                        renderGroup={(params) => (
-                                                            <React.Fragment key={params.key}>
-                                                                <li>
-                                                                    <Box sx={{ fontWeight: 'bold', px: 2, py: 1 }}>{params.group}</Box>
-                                                                </li>
-                                                                {params.children}
-                                                                {loadingMore && (
-                                                                    <li>
-                                                                        <Box sx={{ px: 2, py: 1, fontStyle: 'italic', color: 'gray' }}>
-                                                                            Loading more results...
-                                                                        </Box>
-                                                                    </li>
-                                                                )}
-                                                            </React.Fragment>
-                                                        )}
                                                     />
-                                                );
-                                            }}
-                                        />
 
-                                    </Box>
-                                </Grid>
-                                <Grid item xs={12} sm={6}>
-                                    <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
-                                        <label>Patient Initials and Patient Number <span className='astrick-sign'>*</span> </label>
-                                        <CustomTextField
-                                            fullWidth
-                                            value={formData.patientDetails}
-                                            onChange={(e) => handleChange('patientDetails', e.target.value)}
+                                                </Box>
+                                            </Grid>
+                                            <Grid item xs={12} sm={6}>
+                                                <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                                    <label>Patient Initials and Patient Number <span className='astrick-sign'>*</span> </label>
+                                                    <CustomTextField
+                                                        fullWidth
+                                                        value={formData.patientDetails}
+                                                        onChange={(e) => handleChange('patientDetails', e.target.value)}
 
-                                        />
-                                    </Box>
-                                </Grid>
-
-                                <Grid item xs={12} sm={6}>
-                                    <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
-                                        <label>Surgery Type <span className='astrick-sign'>*</span> </label>
-                                        <Controller
-                                            name="surgeryType"
-                                            control={control}
-                                            render={({ field }) => {
-                                                const handleChange = (_, newValue = []) => {
-                                                    field.onChange(newValue);
-                                                    setFormData(prev => ({ ...prev, surgeryTypes: newValue }));
-                                                };
-
-                                                const value = field.value || [];
-
-                                                return (
-                                                    <CustomAutocomplete
-                                                        multiple
-                                                        options={allSurgeryTypes}
-                                                        filterSelectedOptions={false}
-                                                        sx={{ width: '100%', mb: 4 }}
-                                                        getOptionLabel={(option) => option?.name || ''}
-                                                        value={value}
-                                                        onChange={handleChange}
-                                                        isOptionEqualToValue={(option, value) => option.id === value.id}
-                                                        renderInput={(params) => (
-                                                            <CustomTextField
-                                                                {...params}
-                                                                label=""
-                                                                error={!!errors.surgeryType}
-                                                                helperText={errors.surgeryType?.message}
-                                                            />
-                                                        )}
                                                     />
-                                                );
-                                            }}
-                                        />
-                                    </Box>
-                                </Grid>
+                                                </Box>
+                                            </Grid>
 
+                                            <Grid item xs={12} sm={6}>
+                                                <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                                    <label>Surgery Type <span className='astrick-sign'>*</span> </label>
+                                                    <Controller
+                                                        name="surgeryType"
+                                                        control={control}
+                                                        render={({ field }) => {
+                                                            const handleChange = (_, newValue = []) => {
+                                                                field.onChange(newValue);
+                                                                setFormData(prev => ({ ...prev, surgeryTypes: newValue }));
+                                                            };
+
+                                                            const value = field.value || [];
+
+                                                            return (
+                                                                <CustomAutocomplete
+                                                                    multiple
+                                                                    options={allSurgeryTypes}
+                                                                    filterSelectedOptions={false}
+                                                                    sx={{ width: '100%', mb: 4 }}
+                                                                    getOptionLabel={(option) => option?.name || ''}
+                                                                    value={value}
+                                                                    onChange={handleChange}
+                                                                    isOptionEqualToValue={(option, value) => option.id === value.id}
+                                                                    renderInput={(params) => (
+                                                                        <CustomTextField
+                                                                            {...params}
+                                                                            label=""
+                                                                            error={!!errors.surgeryType}
+                                                                            helperText={errors.surgeryType?.message}
+                                                                        />
+                                                                    )}
+                                                                />
+                                                            );
+                                                        }}
+                                                    />
+                                                </Box>
+                                            </Grid>
+                                        </>
+                                    )}
                                 <Grid item xs={12} sm={12}>
                                     <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
                                         <label>Note (To Fusion Billing)</label>
@@ -1701,18 +1716,19 @@ const addPo = () => {
                                     </Box>
                                 </Grid>
 
-                                <Grid item xs={12} sm={12}>
-                                    <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
-                                        <label>Note (For Facility's Reference)</label>
-                                        <TextareaAutosize
-                                            aria-label="minimum height"
-                                            minRows={5}
-                                            value={formData.noteToFacility}
-                                            onChange={(e) => handleChange('noteToFacility', e.target.value)}
-                                        />
-                                    </Box>
-                                </Grid>
-
+                                {responseData?.my_role !== 'Facility' &&
+                                    <Grid item xs={12} sm={12}>
+                                        <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                            <label>Note (For Facility's Reference)</label>
+                                            <TextareaAutosize
+                                                aria-label="minimum height"
+                                                minRows={5}
+                                                value={formData.noteToFacility}
+                                                onChange={(e) => handleChange('noteToFacility', e.target.value)}
+                                            />
+                                        </Box>
+                                    </Grid>
+                                }
                             </Grid>
                         </Box>
 

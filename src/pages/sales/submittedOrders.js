@@ -867,13 +867,13 @@ const submittedOrders = () => {
         watch
     } = useForm({
         defaultValues: {
-            distributors: isSalesRep && selectedLocation ? selectedLocation : defaultOption,
+            distributors: selectedLocation,
             salesPerson: []
         },
     })
 
     useEffect(() => {
-        if (isSalesRep && selectedLocation) {
+        if (selectedLocation) {
             setValue('distributors', selectedLocation);
         }
     }, [locationGroupsData, selectedLgId]);
@@ -1086,7 +1086,7 @@ const submittedOrders = () => {
                                                 const value =
                                                     field.value?.length > 0
                                                         ? field.value
-                                                        : isSalesRep && selectedLocation
+                                                        :  selectedLocation
                                                             ? [selectedLocation]
                                                             : [defaultOption];
 
@@ -1572,7 +1572,7 @@ const submittedOrders = () => {
                                             <tbody>
                                                 <tr>
                                                     <td>
-                                                        <div className="logo"><img src="https://myaccount.fusionorthopedics.com/static/assets/images/Fusion_Color.png" /></div>
+                                                        <div className="logo"><img src={`/images/pages/fusion-orth.png`} /></div>
                                                     </td>
                                                     <td>
                                                         <h1 className='textCenter'>Sales Order Form</h1></td>

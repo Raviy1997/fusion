@@ -228,7 +228,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
         formData.append('my_doctors_npis', myDoctorsArray)
         formData.append('days', days)
         formData.append('fo_sysuser_id', user?.fishbowl_sys_id)
-        console.log(extraFilters, "extraFilters?.regionalIds")
+
         if (extraFilters?.regionalIds) {
             formData.append('regional_user_ids', extraFilters.regionalIds)
         }
@@ -443,13 +443,23 @@ const DashboardAnalyticsProvider = ({ children }) => {
         }
     }
 
-    const fetchedUpdatedFilteredDashboard = async (regionalUsersArray, locationGroupArray, salespersonArray) => {
+    const fetchedUpdatedFilteredDashboard = async (regionalUsersArray,
+        locationGroupArray,
+        salespersonArray
+    ) => {
         setLoading(true)
 
         const formData = new URLSearchParams()
-        formData.append('regional_users', regionalUsersArray)
-        formData.append('location_group', locationGroupArray)
-        formData.append('salesperson', salespersonArray)
+        if (regionalUsersArray) {
+            formData.append('regional_users', regionalUsersArray)
+        }
+        if (locationGroupArray) {
+            formData.append('location_group', locationGroupArray)
+        }
+        if (salespersonArray) {
+            formData.append('salesperson', salespersonArray)
+        }
+
         formData.append('fo_sysuser_id', user?.fishbowl_sys_id)
 
         try {

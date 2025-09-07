@@ -750,37 +750,186 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
     //     }
     // };
 
+    // const handleCheckboxChange = (e, name, value) => {
+    //     const currentValues = getValues();
+
+    //     if (name === 'none') {
+    //         setValue('none', value);
+
+    //         if (value === true) {
+    //             Object.keys(currentValues).forEach(key => {
+    //                 if (key !== 'none' && key !== 'invoiceFormat') setValue(key, false);
+    //             });
+
+    //             cartItems.forEach(item => {
+    //                 if (item.product_number !== 'none') {
+    //                     handleRemoveCartItem(item.partId);
+    //                 }
+    //             });
+
+    //             setPendingAddOn('none');
+    //         }
+
+    //         return;
+    //     }
+
+    //     if (value === true && currentValues.none === true) {
+    //         setValue('none', false);
+    //     }
+
+    //     setValue(name, value);
+
+    //     if (value) {
+    //         setPendingAddOn(name);
+    //         handleProductDetail(e, name);
+    //     } else {
+    //         const item = cartItems.find(i => i.product_number === name);
+    //         if (item) {
+    //             handleRemoveCartItem(item.partId);
+    //         }
+    //     }
+    // };
+
+
+    // const handleCheckboxChange = (e, name, value) => {
+    //     const currentValues = getValues();
+
+    //     if (name === 'none') {
+    //         setValue('none', value);
+
+    //         if (value === true) {
+    //             // Uncheck other checkboxes
+    //             Object.keys(currentValues).forEach(key => {
+    //                 if (key !== 'none' && key !== 'invoiceFormat') setValue(key, false);
+    //             });
+
+    //             // ✅ Remove only Add-ons items
+    //             cartItems.forEach(item => {
+    //                 if (item.item_type === 'Add-ons') {
+    //                     handleRemoveCartItem(item.partId);
+    //                 }
+    //             });
+
+    //             setPendingAddOn('none');
+    //         }
+
+    //         return;
+    //     }
+
+    //     if (value === true && currentValues.none === true) {
+    //         setValue('none', false);
+    //     }
+
+    //     setValue(name, value);
+
+    //     if (value) {
+    //         setPendingAddOn(name);
+    //         handleProductDetail(e, name);
+    //     } else {
+    //         const item = cartItems.find(i => i.product_number === name);
+    //         if (item) {
+    //             handleRemoveCartItem(item.partId);
+    //         }
+    //     }
+    // };
+
+    const [addOnState, setAddOnState] = useState({});
+    const [noneSelected, setNoneSelected] = useState(false);
+
+    useEffect(() => {
+        const vals = getValues ? getValues() : {};
+        const init = {};
+        (allAddOns || []).forEach(a => {
+            init[a.code] = !!vals[a.code];
+        });
+        setAddOnState(init);
+        setNoneSelected(!!vals.none);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [allAddOns]); // run when add-ons list loads
+
+    const handleNoneToggle = (checked) => {
+        // update local UI state immediately
+        setNoneSelected(checked);
+        // update RHF
+        setValue('none', checked, { shouldDirty: true, shouldValidate: true });
+
+        if (checked) {
+            // uncheck all add-ons locally and in RHF
+            const newState = {};
+            (allAddOns || []).forEach(a => {
+                newState[a.code] = false;
+                setValue(a.code, false, { shouldDirty: true, shouldValidate: true });
+            });
+            setAddOnState(newState);
+
+            // remove add-ons from cart (call removal after update)
+            // collect IDs first to avoid modifying cartItems while iterating
+            const addOnPartIds = cartItems
+                .filter(i => i.item_type === 'Add-ons')
+                .map(i => i.partId);
+            addOnPartIds.forEach(id => handleRemoveCartItem(id));
+
+            setPendingAddOn('none');
+        } else {
+            // unchecked "none"
+            setPendingAddOn(null);
+        }
+    };
+
+    const handleAddOnToggle = async (code, checked, event) => {
+        // update UI state immediately
+        setAddOnState(prev => ({ ...prev, [code]: checked }));
+        // update RHF
+        setValue(code, checked, { shouldDirty: true, shouldValidate: true });
+
+        if (checked) {
+            // selecting an add-on -> uncheck none if it was selected
+            if (noneSelected) {
+                setNoneSelected(false);
+                setValue('none', false, { shouldDirty: true, shouldValidate: true });
+            }
+
+            setPendingAddOn(code);
+            // call product detail (API) same as before
+            await handleProductDetail(event, code);
+        } else {
+            // unselecting add-on -> remove from cart if exists
+            const item = cartItems.find(i => i.product_number === code);
+            if (item) handleRemoveCartItem(item.partId);
+        }
+    };
+
 
     const handleCheckboxChange = (e, name, value) => {
-        const currentValues = getValues();
-
         if (name === 'none') {
-            setValue('none', value);
-
             if (value === true) {
-                Object.keys(currentValues).forEach(key => {
-                    if (key !== 'none' && key !== 'invoiceFormat') setValue(key, false);
+                // ✅ uncheck all add-ons only (ignore "none" itself)
+                allAddOns.forEach(addOn => {
+                    setValue(addOn.code, false, { shouldValidate: true, shouldDirty: true });
                 });
 
+                // ✅ remove add-ons from cart
                 cartItems.forEach(item => {
-                    if (item.product_number !== 'none') {
+                    if (item.item_type === 'Add-ons') {
                         handleRemoveCartItem(item.partId);
                     }
                 });
 
                 setPendingAddOn('none');
+                setValue('none', true, { shouldValidate: true, shouldDirty: true });
+            } else {
+                // If "None" is unchecked manually
+                setValue('none', false, { shouldValidate: true, shouldDirty: true });
             }
-
-            return;
+            return; // 🚀 exit early
         }
 
-        if (value === true && currentValues.none === true) {
-            setValue('none', false);
-        }
-
-        setValue(name, value);
+        // ✅ Handle Add-ons
+        setValue(name, value, { shouldValidate: true, shouldDirty: true });
 
         if (value) {
+            // If selecting an add-on, turn off "None"
+            setValue('none', false, { shouldValidate: true, shouldDirty: true });
             setPendingAddOn(name);
             handleProductDetail(e, name);
         } else {
@@ -790,6 +939,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
             }
         }
     };
+
 
 
 
@@ -870,24 +1020,54 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
 
 
 
-    const handleCloseWithReset = () => {
-        setCartItems([])
-        setIsOverrideRequested(false)
-        // setInvoiceFormat('No');
-        setSearchImplantTerm('')
-        lastFetchKey.current = null
-        setCartTotalWithBestPrice('0.00')
+    // const handleCloseWithReset = () => {
+    //     setCartItems([])
+    //     setIsOverrideRequested(false)
+    //     // setInvoiceFormat('No');
+    //     setSearchImplantTerm('')
+    //     lastFetchKey.current = null
+    //     setCartTotalWithBestPrice('0.00')
 
-        reset({
+    //     reset({
+    //         invoiceFormat: 'No',
+    //         none: false,
+    //         ...(allAddOns?.reduce((acc, curr) => {
+    //             acc[curr.code] = false
+    //             return acc
+    //         }, {}))
+    //     })
+    //     handleClose()
+    // }
+
+    const handleCloseWithReset = () => {
+        setCartItems([]);
+        setIsOverrideRequested(false);
+        setSearchImplantTerm('');
+        lastFetchKey.current = null;
+        setCartTotalWithBestPrice('0.00');
+
+        // Reset RHF values
+        const resetValues = {
             invoiceFormat: 'No',
             none: false,
             ...(allAddOns?.reduce((acc, curr) => {
-                acc[curr.code] = false
-                return acc
+                acc[curr.code] = false;
+                return acc;
             }, {}))
-        })
-        handleClose()
-    }
+        };
+
+        reset(resetValues);
+
+        setNoneSelected(false);
+        const clearedAddOns = (allAddOns || []).reduce((acc, curr) => {
+            acc[curr.code] = false;
+            return acc;
+        }, {});
+        setAddOnState(clearedAddOns);
+
+        handleClose();
+    };
+
 
     return (
         <div>
@@ -1245,7 +1425,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                         />
                                     </FormGroup>
                                 ))} */}
-                                {allAddOns?.map((addOn) => {
+                                {/* {allAddOns?.map((addOn) => {
                                     const isChecked = control._formValues?.[addOn.code] || false
                                     const matchingCartItem = cartItems.find(item => item.product_number === addOn.code)
 
@@ -1303,7 +1483,9 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
 
                                 <FormGroup sx={{ mt: 3 }}>
                                     <Controller
-                                        name="none" control={control} defaultValue={false}
+                                        name="none"
+                                        control={control}
+                                        defaultValue={false}
                                         render={({ field }) => (
                                             <FormControlLabel
                                                 label="None"
@@ -1311,7 +1493,94 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                                     <Checkbox
                                                         {...field}
                                                         checked={field.value}
-                                                        onChange={e => handleCheckboxChange(e, 'none', e.target.checked)}
+                                                        onChange={e => {
+                                                            const checked = e.target.checked;
+
+                                                            // ✅ Set RHF state immediately
+                                                            field.onChange(checked);
+
+                                                            // ✅ Run cartItems removal etc.
+                                                            handleCheckboxChange(e, 'none', checked);
+
+                                                            if (checked) {
+                                                                // ✅ Explicitly uncheck only add-ons, skip "none"
+                                                                allAddOns.forEach(addOn => {
+                                                                    setValue(addOn.code, false, { shouldValidate: true });
+                                                                });
+
+                                                                // 🔒 Force "none" to stay true (don’t let it get reset)
+                                                                // setValue('none', true, { shouldValidate: true });
+                                                            }
+                                                        }}
+                                                        sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
+                                                    />
+                                                }
+                                            />
+                                        )}
+                                    />
+                                </FormGroup> */}
+
+
+                                {allAddOns?.map((addOn) => {
+                                    const matchingCartItem = cartItems.find(item => item.product_number === addOn.code);
+
+                                    return (
+                                        <FormGroup key={addOn.code} sx={{ mt: 3 }}>
+                                            <Controller
+                                                name={addOn.code}
+                                                control={control}
+                                                defaultValue={false}
+                                                render={({ field }) => (
+                                                    <FormControlLabel
+                                                        label={
+                                                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                                                                <Typography sx={{ color: 'black', fontSize: '14px !important', margin: '0px !important' }}>
+                                                                    {addOn.code} - {addOn.description}
+                                                                </Typography>
+
+                                                                {(addOnState[addOn.code]) && matchingCartItem && (
+                                                                    <IconButton onClick={() => handleClickOpenEditItem(matchingCartItem.partId)} sx={{ background: '#FF8510', color: '#fff', ml: 2 }} size="small">
+                                                                        <Icon icon="mdi:square-edit-outline" fontSize={18} />
+                                                                    </IconButton>
+                                                                )}
+                                                            </Box>
+                                                        }
+                                                        control={
+                                                            <Checkbox
+                                                                checked={!!addOnState[addOn.code]}
+                                                                onChange={(e) => {
+                                                                    const checked = e.target.checked;
+                                                                    // keep RHF field.onChange in sync (in case RHF consumers expect onChange)
+                                                                    field.onChange(checked);
+                                                                    // our state + side effects
+                                                                    handleAddOnToggle(addOn.code, checked, e);
+                                                                }}
+                                                                sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
+                                                            />
+                                                        }
+                                                    />
+                                                )}
+                                            />
+                                        </FormGroup>
+                                    );
+                                })}
+
+                                <FormGroup sx={{ mt: 3 }}>
+                                    <Controller
+                                        name="none"
+                                        control={control}
+                                        defaultValue={false}
+                                        render={({ field }) => (
+                                            <FormControlLabel
+                                                label="None"
+                                                control={
+                                                    <Checkbox
+                                                        checked={noneSelected}
+                                                        onChange={(e) => {
+                                                            const checked = e.target.checked;
+                                                            field.onChange(checked); // update RHF
+                                                            handleNoneToggle(checked); // update local state + remove add-ons
+                                                        }}
                                                         sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
                                                     />
                                                 }
@@ -1319,6 +1588,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                         )}
                                     />
                                 </FormGroup>
+
 
                             </Box>
 
@@ -1338,7 +1608,12 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
             <Dialog
                 className="lg-modal-popup"
                 open={openEditItem}
-                onClose={handleClickCloseEditItem}
+                onClose={(event, reason) => {
+                    if (reason !== 'backdropClick') {
+                        handleClickClosePassword()
+                    }
+                }}
+                disableEscapeKeyDown
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
             >
@@ -1346,7 +1621,23 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                     <Typography variant='h6' component='span' color="white">
                         Edit Item
                     </Typography>
-                    <CustomCloseButton className="cus-secondary-greenclose" aria-label='close' onClick={handleClickCloseEditItem}>
+                    <CustomCloseButton
+                        className="cus-secondary-greenclose"
+                        aria-label="close"
+                        onClick={() => {
+                            setOpenEditItem(false);
+
+                            const resetState = {};
+                            allAddOns.forEach(addOn => {
+                                resetState[addOn.code] = false;
+                            });
+                            setAddOnState(resetState);
+
+                            allAddOns.forEach(addOn => {
+                                setValue(addOn.code, false);
+                            });
+                        }}
+                    >
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
@@ -1409,10 +1700,10 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                 <CustomTextField
                                     id="unit-price"
                                     fullWidth
-                                    value={Number(llProductDetails?.price).toFixed(2)}
+                                    value={llProductDetails?.price ?? ''}
                                     onChange={(e) => {
                                         const val = e.target.value;
-                                        if (!isNaN(Number(val))) {
+                                        if (val === '' || !isNaN(Number(val))) {
                                             setLlProductDetails(prev => ({
                                                 ...prev,
                                                 price: val
@@ -1427,7 +1718,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                         ),
                                         inputMode: 'decimal',
                                         readOnly: (() => {
-                                            if ((invoiceFormat === 'No' || invoiceFormat === 'Lapilock-CodeOnly-ED')) {
+                                            if (invoiceFormat === 'No' || invoiceFormat === 'Lapilock-CodeOnly-ED') {
                                                 return true;
                                             }
 
@@ -1438,7 +1729,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                             return false;
                                         })(),
                                         step: '0.01',
-                                        min: '0',
+                                        min: '0'
                                     }}
                                 />
                             </Box>

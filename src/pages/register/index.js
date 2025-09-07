@@ -193,6 +193,9 @@ const RegisterPage = () => {
     const [activeStep, setActiveStep] = useState(0)
     const [language, setLanguage] = useState([])
 
+    const user = useAuth()
+    const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
+
     const [state, setState] = useState({
         password: '',
         password2: '',
@@ -275,6 +278,8 @@ const RegisterPage = () => {
 
 
     const [role, setUserRole] = useState('')
+    const [isEmailValidating, setIsEmailValidating] = useState(false);
+    const [isEmailValid, setIsEmailValid] = useState(false);
 
 
     useEffect(() => {
@@ -344,18 +349,53 @@ const RegisterPage = () => {
                                         label="Email"
                                         placeholder="johndoe@gmail.com"
                                         value={value}
+                                        // onChange={(e) => {
+                                        //     onChange(e);
+                                        // }}
+                                        // onBlur={async (e) => {
+                                        //     onBlur();
+
+                                        //     if (e.target.value) {
+                                        //         await auth.validateUser(null, e.target.value, (error) => {
+                                        //             console.error('Validation API error:', error);
+                                        //         });
+                                        //     }
+                                        // }}
                                         onChange={(e) => {
                                             onChange(e);
+                                            setIsEmailValid(false);
                                         }}
                                         onBlur={async (e) => {
                                             onBlur();
 
-                                            if (e.target.value) {
-                                                await auth.validateUser(null, e.target.value, (error) => {
-                                                    console.error('Validation API error:', error);
-                                                });
+                                            const email = e.target.value;
+                                            if (email) {
+                                                setIsEmailValidating(true);
+                                                try {
+                                                    const response = await auth.validateUser(
+                                                        null,
+                                                        email,
+                                                        (error) => {
+                                                            console.error("Validation API error:", error);
+                                                        }
+                                                    );
+                                                    if (response?.messageCode === 200 && response?.messageType === 'successs') {
+                                                        setIsEmailValid(true);
+                                                    } else {
+                                                        onChange("");
+                                                        setIsEmailValid(false);
+                                                    }
+                                                } catch (err) {
+                                                    console.error("Validation failed:", err);
+                                                    onChange("");
+                                                    setIsEmailValid(false);
+
+                                                } finally {
+                                                    setIsEmailValidating(false);
+                                                }
                                             }
                                         }}
+
                                         error={Boolean(errors.email)}
                                         helperText={errors.email?.message}
                                     />
@@ -924,8 +964,9 @@ const RegisterPage = () => {
                                     variant="contained"
                                     type="button"
                                     onClick={handleNextStep}
+                                    disabled={!isEmailValid || isEmailValidating}
                                 >
-                                    Next <Icon icon="mdi:arrow-right" />
+                                    {isEmailValidating ? "Validating..." : <>Next <Icon icon="mdi:arrow-right" /></>}
                                 </Button>
                             )}
 

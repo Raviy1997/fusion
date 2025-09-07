@@ -124,11 +124,23 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
 
     useEffect(() => {
         const implantsInStep = cartItems.filter(
-            item => item?.item_type === 'Implant' && item?.step_number === activeStep - 1
+            item => item?.item_type === 'Implant' && item?.step_number === activeStep
         );
         setSelectedImplants(implantsInStep);
     }, [cartItems, activeStep]);
 
+
+    // useEffect(() => {
+    //     const stepImplants = cartItems.filter(
+    //         (item) => item.item_type === "Implant" && item.step_number === activeStep
+    //     );
+
+    //     setSelectedImplants(stepImplants);
+    //     // setStepWiseSelectedImplants((prev) => ({
+    //     //     ...prev,
+    //     //     [activeStep]: stepImplants,
+    //     // }));
+    // }, [cartItems, activeStep]);
 
 
 

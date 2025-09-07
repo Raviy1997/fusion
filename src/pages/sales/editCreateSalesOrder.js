@@ -429,19 +429,29 @@ const editCreateSalesOrder = () => {
             billFacility?.editBillFacilities?.sales_rep_field_visible_status === 1 &&
             salesRep?.length > 0
         ) {
-            const defaultRep = salesRep.find(rep => rep?.id === loggedInUserId);
+            if (!selectedSalesRep) {
+                const defaultRep = salesRep.find(rep => rep?.id === loggedInUserId);
+                const selectedRep = defaultRep || salesRep[0];
 
-            const selectedRep = defaultRep || salesRep[0];
-
-            if (selectedRep) {
-                setValue('salesRep', selectedRep);
-                setSelectedSalesRep(selectedRep);
+                if (selectedRep) {
+                    setValue('salesRep', selectedRep);
+                    setSelectedSalesRep(selectedRep);
+                }
+            } else {
+                // Ensure the selected rep still exists in salesRep list
+                const stillValid = salesRep.find(rep => rep?.id === selectedSalesRep.id);
+                if (!stillValid) {
+                    const defaultRep = salesRep.find(rep => rep?.id === loggedInUserId);
+                    const fallbackRep = defaultRep || salesRep[0];
+                    setValue('salesRep', fallbackRep);
+                    setSelectedSalesRep(fallbackRep);
+                }
             }
         } else {
             setValue('salesRep', null);
             setSelectedSalesRep(null);
         }
-    }, [billFacility, salesRep, loggedInUserId, setValue]);
+    }, [billFacility, salesRep, loggedInUserId, selectedSalesRepId, setValue]);
 
     useEffect(() => {
         if (selectedFacilityId) {

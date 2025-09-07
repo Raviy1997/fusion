@@ -24,7 +24,7 @@ import { useRouter } from 'next/router'
 import { CustomFooter } from 'src/@core/layouts/utils'
 import { Controller, useForm } from 'react-hook-form'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
-
+import { DatePicker } from 'rsuite'
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
@@ -52,6 +52,87 @@ const restockRequestInventoryConfirmation = () => {
 
 
     const columns = [
+        {
+            flex: 1,
+            minWidth: 290,
+            field: 'product',
+            headerName: 'Product',
+            renderCell: params => {
+                const { row } = params
+
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        {/* {renderClient(params)} */}
+                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                {row.part_number} - {row.part_description} - {row.partId}
+                            </Typography>
+                        </Box>
+                    </Box>
+                )
+            }
+        },
+        {
+            flex: 0.1,
+            minWidth: 120,
+            headerName: 'Quantity',
+            field: 'quantity',
+            valueGetter: params => new Date(params.value),
+            renderCell: params => (
+                <Typography variant='body2' sx={{ color: 'text.primary' }}>
+                    {params.row.qty} {params.row.uom}
+                </Typography>
+            )
+        },
+        {
+            flex: 0.1,
+            minWidth: 200,
+            sortable: false,
+            renderCell: params => (
+                <>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+                        <Button aria-haspopup='true' aria-controls='customized-menu' onClick={() => handleRemoveCartItem(params?.row?.part_number, params?.row?.partId, 'one')}
+                        >
+                            <Icon icon='mdi:delete-outline' fontSize={20} />
+                        </Button>
+                    </Box>
+                    <Menu
+                        keepMounted
+                        elevation={0}
+                        anchorEl={anchorEl}
+                        onClose={handleClose}
+                        id='customized-menu'
+                        open={Boolean(anchorEl)}
+                        anchorOrigin={{
+                            vertical: 'bottom',
+                            horizontal: 'center'
+                        }}
+                        transformOrigin={{
+                            vertical: 'top',
+                            horizontal: 'center'
+                        }}
+                    >
+                        <MenuItem onClick={handleOpenEditFacilityModal}>
+                            <ListItemIcon>
+                                <Icon icon='mdi:pencil-outline' fontSize={20} />
+                            </ListItemIcon>
+                            <ListItemText primary='View / Edit' />
+                        </MenuItem>
+                        <MenuItem onClick={handleOpenReportModal}>
+                            <ListItemIcon>
+                                <Icon icon='mdi:trash-can-outline' fontSize={20} />
+                            </ListItemIcon>
+                            <ListItemText primary='Report Location Closed' />
+                        </MenuItem>
+
+                    </Menu>
+                </>
+            )
+        },
+
+    ]
+
+    const allograftProductsColumns = [
         {
             flex: 1,
             minWidth: 290,
@@ -203,14 +284,29 @@ const restockRequestInventoryConfirmation = () => {
         }
     });
 
+
+    const {
+        control: controlAllo,
+        handleSubmit: handleSubmitAllo,
+        setValue: setValueAllo,
+        reset: resetAllo,
+        getValues: getValuesAllo,
+        watch: watchAllo,
+        formState: { errors: errorsAllo }
+    } = useForm({});
+
     const [searchText, setSearchText] = useState('')
     const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
+
+    const [searchTextAllo, setSearchTextAllo] = useState('')
+    const [filteredDataAllo, setFilteredDataAllo] = useState([])
+    const [paginationModelAllo, setPaginationModelAllo] = useState({ page: 0, pageSize: 10 })
+
     const [openEditFacilityModal, setOpenEditFacilityModal] = useState(false)
     const [openReportModal, setOpenReportModal] = useState(false)
     const [responseData, setResponseData] = useState(null)
     const [orderData, setOrderData] = useState(null)
-    console.log(responseData, "responseDataresponseDataresponseData")
     // const [selectedCarrier, setSelectedCarrier] = useState(null)
     const [filteredServices, setFilteredServices] = useState([])
 
@@ -218,10 +314,13 @@ const restockRequestInventoryConfirmation = () => {
     const [filteredAddresses, setFilteredAddresses] = useState([])
     const [uniqueCarriers, setUniqueCarriers] = useState([])
 
-    console.log(responseData, "responsedata")
+    const [activeAllograft, setActiveAllograft] = useState(false);
+    const [currentStep, setCurrentStep] = useState(1);
+    const totalSteps = 2
 
     const selectedLocationGroup = watch('locationGroup')
     const selectedCarrier = watch('carrier')
+    const selectedCarrierAllo = watchAllo('carrierAllo')
 
 
     // const partsData = responseData?.parts || []
@@ -232,8 +331,12 @@ const restockRequestInventoryConfirmation = () => {
     const carrier = orderData?.carrier_list || responseData?.carrier_list || [];
     const addressList = orderData?.address || responseData?.address || [];
     const addressSource = orderData?.fusion_address || responseData?.fusion_address || {};
+    const allograftProducts = orderData?.allograft_products || responseData?.allograft_products || []
+    const facilities = orderData?.customers || responseData?.customers || []
 
-
+    const defaultFacility = facilities.find(
+        (cust) => cust.number === inventory?.customer_number
+    ) || null;
 
     useEffect(() => {
         if (selectedLocationGroup?.locationGroupId) {
@@ -241,7 +344,6 @@ const restockRequestInventoryConfirmation = () => {
                 item => item.locationGroupId === selectedLocationGroup.locationGroupId
             )
             setFilteredAddresses(related)
-
             if (related.length > 0) {
                 setValue('addressName', related[0])
                 setSelectedAddress(related[0])
@@ -291,6 +393,43 @@ const restockRequestInventoryConfirmation = () => {
     }, [carrier, setValue])
 
 
+    useEffect(() => {
+        if (carrier.length === 0) return
+
+        const unique = carrier.reduce((acc, curr) => {
+            if (!acc.some(item => item.carrier_name?.toLowerCase() === curr.carrier_name?.toLowerCase())) {
+                acc.push(curr)
+            }
+            return acc
+        }, [])
+
+        setUniqueCarriers(unique)
+
+        const defaultCarrier = unique.find(c => c.carrier_name === 'Delivery')
+
+        if (defaultCarrier) {
+            setValueAllo('carrierAllo', defaultCarrier)
+        }
+    }, [carrier, setValueAllo])
+
+
+    useEffect(() => {
+        if (!selectedCarrierAllo || !selectedCarrierAllo.carrier_id) return
+
+        const services = carrier.filter(
+            item => item.carrier_id === selectedCarrierAllo.carrier_id && item.carrierservice_name
+        )
+
+        setFilteredServices(services)
+
+        if (services.length > 0) {
+            setValueAllo('carrierServiceAllo', services[0])
+        } else {
+            setValueAllo('carrierServiceAllo', null)
+        }
+    }, [selectedCarrierAllo, carrier, setValueAllo])
+
+
     const uniqueLocationGroups = useMemo(
         () =>
             (orderData?.location_group || responseData?.location_group || []).map(lg => ({
@@ -303,9 +442,10 @@ const restockRequestInventoryConfirmation = () => {
     useEffect(() => {
         if (uniqueLocationGroups.length === 1) {
             setValue("locationGroup", uniqueLocationGroups[0], { shouldValidate: true });
+        } else {
+            setValue("locationGroup", uniqueLocationGroups[0], { shouldValidate: true })
         }
     }, [uniqueLocationGroups, setValue]);
-
 
 
     const handleOpenEditFacilityModal = () => setOpenEditFacilityModal(true)
@@ -336,11 +476,41 @@ const restockRequestInventoryConfirmation = () => {
         setFilteredData(filtered)
     }
 
+    const handleSearchAllo = (value) => {
+        setSearchText(value)
+
+        if (value === '') {
+            setFilteredDataAllo([])
+            return
+        }
+
+        const lowercasedValue = value.toLowerCase()
+
+        const filtered = partsData.filter(item => {
+            return (
+                item?.part_number?.toLowerCase().includes(lowercasedValue) ||
+                item?.part_description?.toLowerCase().includes(lowercasedValue) ||
+                String(item?.partId).includes(lowercasedValue)
+            )
+        })
+
+        setFilteredDataAllo(filtered)
+    }
+
 
     const handleRestockRequestNotNeeded = async () => {
         const res = await inventory.restockRequestNotNeeded(responseData?.sales_order_id)
         if (res.messageCode === 200 && res.message === 'success') {
-            route.push('/')
+            if (allograftProducts.length === 0) {
+                sessionStorage.removeItem('restockRequestInventory');
+                removeFromCart();
+                route.push('/')
+            } else {
+                setActiveAllograft(true)
+                setCurrentStep(2);
+            }
+            //     sessionStorage.removeItem('restockRequestInventory');
+            //     removeFromCart();
         }
     }
 
@@ -384,16 +554,97 @@ const restockRequestInventoryConfirmation = () => {
             carrierService: selectedCarrier?.carrierservice_name,
             parts: partsData,
             orderId: responseData?.sales_order_id || '',
+            salesRepId: responseData?.so_sales_rep_username || '',
+            salesRepUsername: responseData?.so_sales_rep_username || '',
         }
         const res = await inventory.restockRequestPlaceOrder(requestData)
-        if (res?.messageCode === 200 && res.messaeType === 'success') {
+        if (res?.messageCode === 200 && res.messageType === 'success') {
+            if (allograftProducts.length === 0) {
+                route.push('/')
+                sessionStorage.removeItem('restockRequestInventory');
+                removeFromCart();
+            } else {
+                setActiveAllograft(true)
+                setCurrentStep(2);
+            }
+        }
+    }
+
+
+
+    const handleRestockRequestNotNeededAllograft = async () => {
+        const res = await inventory.restockRequestNotNeeded(responseData?.sales_order_id)
+        if (res.messageCode === 200 && res.message === 'success') {
+            // if (allograftProducts.length === 0) {
             sessionStorage.removeItem('restockRequestInventory');
             removeFromCart();
+            setCurrentStep(1)
+            setActiveAllograft(false)
+            route.push('/')
+
+            // } else {
+            //     setActiveAllograft(true)
+            //     setCurrentStep(2);
+            // }
+            //     sessionStorage.removeItem('restockRequestInventory');
+            //     removeFromCart();
+        }
+    }
+
+    const handleSubmitAllograftPlaceOrder = async (formValues) => {
+
+        const requestData = {
+            addressName: selectedAddress?.addressName,
+            address: selectedAddress?.address,
+            addressId: selectedAddress?.addressId,
+            addressCity: selectedAddress?.city,
+            addressState: selectedAddress?.state,
+            addressZip: selectedAddress?.zip,
+            addressCode: selectedAddress?.code,
+            addressCountry: selectedAddress?.country,
+            carrier: selectedCarrier?.carrier_name,
+            carrierService: selectedCarrier?.carrierservice_name,
+            parts: allograftProducts,
+            orderId: responseData?.sales_order_id || '',
+            salesRepId: responseData?.so_sales_rep_id || '',
+            salesRepUsername: responseData?.so_sales_rep_username || '',
+            facility: formValues.facility,
+            noChargerPo: formValues.noChargerPo,
+            arriveByDate: formValues.arriveByDate,
+
+        }
+
+
+        const res = await inventory.restockRequestPlaceOrder(requestData)
+        if (res?.messageCode === 200 && res.messageType === 'success') {
+            sessionStorage.removeItem('restockRequestInventory');
+            removeFromCart();
+            setCurrentStep(1)
+            setActiveAllograft(false)
             route.push('/')
         }
     }
 
     const isDisabled = responseData?.parts?.length < 0
+
+    const watchFacility = watchAllo('facility');
+
+    const isFormValid = () => {
+        const noChargePo = getValuesAllo('noChargerPo');
+        const arriveByDate = getValuesAllo('arriveByDate');
+        const facility = getValuesAllo('facility');
+
+        return !!noChargePo && !!arriveByDate && !!facility;
+    };
+
+
+    const [isDisabledAllo, setIsDisabledAllo] = useState(true);
+
+    const watchFields = watchAllo(['noChargerPo', 'arriveByDate', 'facility']); // watch required fields
+
+    useEffect(() => {
+        setIsDisabledAllo(!isFormValid());
+    }, [watchFields]);
 
     return (
         <div>
@@ -407,259 +658,553 @@ const restockRequestInventoryConfirmation = () => {
             </Head>
             <Box className="general-header-title" >
                 <Typography className="content-header-title" variant='h2' sx={{ pt: 2 }}>
-                    Request Restock <small>Review and confirm your request</small>
+                    Request Restock <span style={{ marginLeft: 4 }}>{currentStep} / {totalSteps}</span><small>Review and confirm your request</small>
                 </Typography>
             </Box>
-            <Card sx={{ padding: 10 }}>
-                <form onSubmit={handleSubmit(handleSubmitPlaceOrder)}>
-                    <Grid container spacing={10}>
-                        <Grid item xs={12} sm={4} md={4} lg={4}>
-                            <Box display="flex" flexDirection="column">
-                                <Typography variant='h4' sx={{ fontSize: '18.48px' }}>From</Typography>
-                                <Typography variant='h5' sx={{ fontSize: '16px' }}>{addressSource?.location_group} </Typography>
-                                <Typography variant='h5' sx={{ fontSize: '16px' }}>{addressSource?.address_name}</Typography>
-                                <Typography variant='body1' sx={{ mt: 1 }}>
-                                    {addressSource?.address} <br />
-                                    {addressSource?.city}{addressSource?.state}{addressSource?.zip_code}<br />
-                                    {addressSource?.country}
-                                </Typography>
-                            </Box>
-                        </Grid>
+            {
+                !activeAllograft && (
+                    <Card sx={{ padding: 10 }}>
+                        <form onSubmit={handleSubmit(handleSubmitPlaceOrder)}>
+                            <Grid container spacing={10}>
+                                <Grid item xs={12} sm={4} md={4} lg={4}>
+                                    <Box display="flex" flexDirection="column">
+                                        <Typography variant='h4' sx={{ fontSize: '18.48px' }}>From</Typography>
+                                        <Typography variant='h5' sx={{ fontSize: '16px' }}>{addressSource?.location_group} </Typography>
+                                        <Typography variant='h5' sx={{ fontSize: '16px' }}>{addressSource?.address_name}</Typography>
+                                        <Typography variant='body1' sx={{ mt: 1 }}>
+                                            {addressSource?.address} <br />
+                                            {addressSource?.city}{addressSource?.state}{addressSource?.zip_code}<br />
+                                            {addressSource?.country}
+                                        </Typography>
+                                    </Box>
+                                </Grid>
 
-                        <Grid item xs={12} sm={4} md={4} lg={4}>
-                            <Box display="flex" flexDirection="column" sx={{ mb: 2 }} >
-                                <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 1 }}>To</Typography>
-                                <Controller
-                                    name="locationGroup"
-                                    control={control}
-                                    render={({ field }) => {
-                                        const handleChange = (_, newValue) => {
-                                            field.onChange(newValue);
-                                        };
+                                <Grid item xs={12} sm={4} md={4} lg={4}>
+                                    <Box display="flex" flexDirection="column" sx={{ mb: 4 }} >
+                                        <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 1 }}>To</Typography>
+                                        <Controller
+                                            name="locationGroup"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue) => {
+                                                    field.onChange(newValue);
+                                                };
 
-                                        return (
-                                            <CustomAutocomplete
-                                                options={uniqueLocationGroups}
-                                                filterSelectedOptions={false}
-                                                sx={{ width: '100%' }}
-                                                getOptionLabel={(option) =>
-                                                    option?.locationGroupName ? option.locationGroupName : ''
+                                                return (
+                                                    <CustomAutocomplete
+                                                        options={uniqueLocationGroups}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%' }}
+                                                        getOptionLabel={(option) =>
+                                                            option?.locationGroupName ? option.locationGroupName : ''
+                                                        }
+                                                        value={field.value || null}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) =>
+                                                            String(option?.locationGroupId) === String(value?.locationGroupId)
+                                                        }
+                                                        renderInput={(params) => (
+                                                            <CustomTextField {...params} label="" />
+                                                        )}
+                                                    />
+                                                );
+                                            }}
+                                        />
+                                    </Box>
+                                    <Box display="flex" flexDirection="column" sx={{ mb: 2 }} >
+                                        <Controller
+                                            name='addressName'
+                                            control={control}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue) => {
+                                                    field.onChange(newValue)
+                                                    setSelectedAddress(newValue)
                                                 }
-                                                value={field.value || null}
-                                                onChange={handleChange}
-                                                isOptionEqualToValue={(option, value) =>
-                                                    String(option?.locationGroupId) === String(value?.locationGroupId)
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        options={filteredAddresses}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%' }}
+                                                        getOptionLabel={(option) => option?.addressName || ''}
+                                                        value={field.value || null}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) =>
+                                                            option?.addressId === value?.addressId
+                                                        }
+                                                        renderInput={(params) => (
+                                                            <CustomTextField {...params} label='' />
+                                                        )}
+                                                    />
+                                                )
+                                            }}
+                                        />
+                                    </Box>
+                                    <Box display="flex" flexDirection="column" sx={{ mb: 2, mt: 4 }} >
+                                        <Typography variant='h5' sx={{ fontSize: '16px' }}>{selectedAddress?.addressName}</Typography>
+                                        <Typography variant='body1' sx={{ mb: 1 }}>
+                                            {selectedAddress ? (
+                                                <>
+                                                    {selectedAddress.address} <br />
+                                                    {selectedAddress.city}, {selectedAddress.code} {selectedAddress.zip} <br />
+                                                    {selectedAddress.country}
+                                                </>
+                                            ) : ('')}
+                                        </Typography>
+                                    </Box>
+                                </Grid>
+
+                                <Grid item xs={12} sm={4} md={4} lg={4}>
+                                    <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                        <Typography variant='h5' sx={{ fontSize: '16px', mb: 1 }}>Carrier</Typography>
+                                        <Controller
+                                            name='carrier'
+                                            control={control}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue) => {
+                                                    field.onChange(newValue)
+                                                    // setSelectedCarrier(newValue)
                                                 }
-                                                renderInput={(params) => (
-                                                    <CustomTextField {...params} label="Location Group" />
-                                                )}
-                                            />
-                                        );
-                                    }}
-                                />
 
+                                                return (
+                                                    <CustomAutocomplete
+                                                        options={uniqueCarriers}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 3 }}
+                                                        getOptionLabel={(option) =>
+                                                            option?.carrier_name
+                                                                ? option.carrier_name.charAt(0).toUpperCase() + option.carrier_name.slice(1)
+                                                                : ''
+                                                        }
+                                                        value={field.value || null}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) =>
+                                                            option?.carrier_id === value?.carrier_id
+                                                        }
+                                                        renderInput={(params) => (
+                                                            <CustomTextField {...params} label='' />
+                                                        )}
+                                                    />
+                                                )
+                                            }}
+                                        />
 
-                            </Box>
-                            <Box display="flex" flexDirection="column" sx={{ mb: 2 }} >
-                                <Controller
-                                    name='addressName'
-                                    control={control}
-                                    render={({ field }) => {
-                                        const handleChange = (_, newValue) => {
-                                            field.onChange(newValue)
-                                            setSelectedAddress(newValue)
-                                        }
-
-                                        return (
-                                            <CustomAutocomplete
-                                                options={filteredAddresses}
-                                                filterSelectedOptions={false}
-                                                sx={{ width: '100%' }}
-                                                getOptionLabel={(option) => option?.addressName || ''}
-                                                value={field.value || null}
-                                                onChange={handleChange}
-                                                isOptionEqualToValue={(option, value) =>
-                                                    option?.addressId === value?.addressId
+                                    </Box>
+                                    <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                        <Typography className="tooltip" variant='h5' sx={{ fontSize: '16px', mb: 1 }}>Service <Tooltip title="Next day delivery may be subject to additional fees. Please list a purpose for 'next day' in the notes field below. A member from the fulfillment team will call to confirm, before releasing the order.">
+                                            <Icon icon="mdi:information" fontSize={18}></Icon></Tooltip> </Typography>
+                                        <Controller
+                                            name='carrierService'
+                                            control={control}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue) => {
+                                                    field.onChange(newValue)
                                                 }
-                                                renderInput={(params) => (
-                                                    <CustomTextField {...params} label='Address Name' />
-                                                )}
-                                            />
-                                        )
-                                    }}
-                                />
-                            </Box>
-                            <Box display="flex" flexDirection="column" sx={{ mb: 2, mt: 4 }} >
-                                <Typography variant='h5' sx={{ fontSize: '16px' }}>{selectedAddress?.addressName}</Typography>
-                                <Typography variant='body1' sx={{ mb: 1 }}>
-                                    {selectedAddress ? (
-                                        <>
-                                            {selectedAddress.address} <br />
-                                            {selectedAddress.city}, {selectedAddress.code} {selectedAddress.zip} <br />
-                                            {selectedAddress.country}
-                                        </>
-                                    ) : ('')}
-                                </Typography>
-                            </Box>
-                        </Grid>
 
-                        <Grid item xs={12} sm={4} md={4} lg={4}>
-                            <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
-                                <Typography variant='h5' sx={{ fontSize: '16px', mb: 1 }}>Carrier</Typography>
-                                <Controller
-                                    name='carrier'
-                                    control={control}
-                                    render={({ field }) => {
-                                        const handleChange = (_, newValue) => {
-                                            field.onChange(newValue)
-                                            // setSelectedCarrier(newValue)
-                                        }
+                                                return (
+                                                    <CustomAutocomplete
+                                                        options={filteredServices}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 3 }}
+                                                        getOptionLabel={(option) => option?.carrierservice_name || ''}
+                                                        value={field.value || null}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) =>
+                                                            option?.carrierservice_name === value?.carrierservice_name
+                                                        }
+                                                        renderInput={(params) => (
+                                                            <CustomTextField {...params} label='' />
+                                                        )}
+                                                    />
+                                                )
+                                            }}
+                                        />
 
-                                        return (
-                                            <CustomAutocomplete
-                                                options={uniqueCarriers}
-                                                filterSelectedOptions={false}
-                                                sx={{ width: '100%', mb: 3 }}
-                                                getOptionLabel={(option) =>
-                                                    option?.carrier_name
-                                                        ? option.carrier_name.charAt(0).toUpperCase() + option.carrier_name.slice(1)
-                                                        : ''
-                                                }
-                                                value={field.value || null}
-                                                onChange={handleChange}
-                                                isOptionEqualToValue={(option, value) =>
-                                                    option?.carrier_id === value?.carrier_id
-                                                }
-                                                renderInput={(params) => (
-                                                    <CustomTextField {...params} label='' />
-                                                )}
-                                            />
-                                        )
-                                    }}
-                                />
+                                    </Box>
 
-                            </Box>
-                            <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
-                                <Typography className="tooltip" variant='h5' sx={{ fontSize: '16px', mb: 1 }}>Service <Tooltip title="Next day delivery may be subject to additional fees. Please list a purpose for 'next day' in the notes field below. A member from the fulfillment team will call to confirm, before releasing the order.">
-                                    <Icon icon="mdi:information" fontSize={18}></Icon></Tooltip> </Typography>
-                                <Controller
-                                    name='carrierService'
-                                    control={control}
-                                    render={({ field }) => {
-                                        const handleChange = (_, newValue) => {
-                                            field.onChange(newValue)
-                                        }
-
-                                        return (
-                                            <CustomAutocomplete
-                                                options={filteredServices}
-                                                filterSelectedOptions={false}
-                                                sx={{ width: '100%', mb: 3 }}
-                                                getOptionLabel={(option) => option?.carrierservice_name || ''}
-                                                value={field.value || null}
-                                                onChange={handleChange}
-                                                isOptionEqualToValue={(option, value) =>
-                                                    option?.carrierservice_name === value?.carrierservice_name
-                                                }
-                                                renderInput={(params) => (
-                                                    <CustomTextField {...params} label='' />
-                                                )}
-                                            />
-                                        )
-                                    }}
-                                />
-
-                            </Box>
-
-                            <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
-                                {/* <TextareaAutosize
+                                    <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                        {/* <TextareaAutosize
                                 aria-label="minimum height"
                                 minRows={4}
                             /> */}
-                                <Controller
-                                    name="noteToFusion"
-                                    control={control}
-                                    render={({ field }) => (
-                                        <Box display="flex" flexDirection="column" sx={{ mb: 5 }}>
-                                            <Typography variant='h5' sx={{ fontSize: '16px', mb: 1 }}>
-                                                Note (To Fusion Fulfillment)
-                                            </Typography>
-                                            <CustomTextField
-                                                {...field}
-                                                fullWidth
-                                                multiline
-                                                minRows={4}
-                                                error={!!errors.noteToFusion}
-                                                helperText={errors.noteToFusion?.message}
-                                            />
-                                        </Box>
-                                    )}
-                                />
+                                        <Controller
+                                            name="noteToFusion"
+                                            control={control}
+                                            render={({ field }) => (
+                                                <Box display="flex" flexDirection="column" sx={{ mb: 5 }}>
+                                                    <Typography variant='h5' sx={{ fontSize: '16px', mb: 1 }}>
+                                                        Note (To Fusion Fulfillment)
+                                                    </Typography>
+                                                    <CustomTextField
+                                                        {...field}
+                                                        fullWidth
+                                                        multiline
+                                                        minRows={4}
+                                                        error={!!errors.noteToFusion}
+                                                        helperText={errors.noteToFusion?.message}
+                                                    />
+                                                </Box>
+                                            )}
+                                        />
+                                    </Box>
+
+                                </Grid>
+                            </Grid>
+
+                            <Divider className="spacer" />
+
+                            <Box className="general-header-title" >
+                                <Typography className="content-header-title" variant='h4' sx={{ pt: 2 }}>
+                                    Review Your Order
+                                </Typography>
+                                <Box className="cus-tabel-data">
+                                    <DataGrid
+                                        autoHeight
+                                        columns={columns}
+                                        pageSizeOptions={[10, 25, 50]}
+                                        paginationModel={paginationModel}
+                                        slots={{
+                                            footer: () => <CustomFooter totalRecords={filteredData?.length || partsData?.length} />,
+                                            toolbar: QuickSearchToolbar,
+                                            noRowsOverlay: () => (
+                                                <Box
+                                                    sx={{
+                                                        display: 'flex',
+                                                        justifyContent: 'center',
+                                                        color: 'text.secondary',
+                                                        padding: '5px'
+                                                    }}
+                                                >
+                                                    {searchText ? <Typography className='no-data-table'>No data available</Typography> : <Typography className='no-data-table'>No data available</Typography>}
+                                                </Box>
+                                            )
+                                        }}
+                                        onPaginationModelChange={setPaginationModel}
+                                        rows={searchText ? filteredData : partsData}
+                                        getRowId={row => row.part_number}
+                                        slotProps={{
+                                            baseButton: {
+                                                variant: 'outlined'
+                                            },
+                                            toolbar: {
+                                                value: searchText,
+                                                clearSearch: () => handleSearch(''),
+                                                onChange: event => handleSearch(event.target.value)
+                                            }
+                                        }}
+                                    />
+                                </Box>
                             </Box>
 
-                        </Grid>
-                    </Grid>
+                            <Box className="requestInvenAction" display="flex" flexDirection="column" >
+                                <Grid container spacing={5} sx={{ alignItems: 'center', my: 3 }}>
+                                    <Grid className="leftSide" item xs={12} sm={12} md={6} lg={6}>
+                                        <Typography variant='div' sx={{ fontSize: '16px' }}>Requests submitted after 4pm EST are processed the following business day.</Typography>
+                                    </Grid>
+                                    <Grid className="rightSide" item xs={12} sm={12} md={6} lg={6} sx={{ display: 'flex', flexWrap: 'wrap', flexDirection: 'row', justifyContent: 'end', gap: 4 }}>
+                                        <Button variant="outlined" onClick={handleRestockRequestNotNeeded}>Restocks Not Needed</Button>
+                                        {/* <Button variant="outlined" onClick={handleSaveProgressOrder}>Save Progress</Button> */}
+                                        <Button variant="contained" type='submit' disabled={isDisabled}>Request Restock</Button>
+                                    </Grid>
+                                </Grid>
 
-                    <Divider className="spacer" />
+                            </Box>
+                        </form>
+                    </Card>
+                )
+            }
+            {
+                activeAllograft && (
+                    <Card sx={{ padding: 10 }}>
+                        <form onSubmit={handleSubmitAllo(handleSubmitAllograftPlaceOrder)}>
+                            <Grid container spacing={10}>
+                                <Grid item xs={12} sm={4} md={4} lg={4}>
+                                    <Box display="flex" flexDirection="column">
+                                        <Typography variant='h4' sx={{ fontSize: '18.48px' }}>From</Typography>
+                                        <Typography variant='h5' sx={{ fontSize: '16px' }}>{addressSource?.location_group} </Typography>
+                                        <Typography variant='h5' sx={{ fontSize: '16px' }}>{addressSource?.address_name}</Typography>
+                                        <Typography variant='body1' sx={{ mt: 1 }}>
+                                            {addressSource?.address} <br />
+                                            {addressSource?.city}{addressSource?.state}{addressSource?.zip_code}<br />
+                                            {addressSource?.country}
+                                        </Typography>
+                                    </Box>
+                                </Grid>
 
-                    <Box className="general-header-title" >
-                        <Typography className="content-header-title" variant='h4' sx={{ pt: 2 }}>
-                            Review Your Order
-                        </Typography>
-                        <Box className="cus-tabel-data">
-                            <DataGrid
-                                autoHeight
-                                columns={columns}
-                                pageSizeOptions={[10, 25, 50]}
-                                paginationModel={paginationModel}
-                                slots={{
-                                    footer: () => <CustomFooter totalRecords={filteredData?.length || partsData?.length} />,
-                                    toolbar: QuickSearchToolbar,
-                                    noRowsOverlay: () => (
-                                        <Box
-                                            sx={{
-                                                display: 'flex',
-                                                justifyContent: 'center',
-                                                color: 'text.secondary',
-                                                padding: '5px'
-                                            }}
-                                        >
-                                            {searchText ? <Typography className='no-data-table'>No data available</Typography> : <Typography className='no-data-table'>No data available</Typography>}
+                                <Grid item xs={12} sm={4} md={4} lg={4}>
+                                    <Box display="flex" flexDirection="column" sx={{ mb: 2 }} >
+                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                                            <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 1 }}>Ship To Facility</Typography>
+                                            {responseData?.is_facility_user === ' No' && (
+                                                <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
+                                                    <IconButton sx={{ padding: 0, marginRight: 1 }}>
+                                                        <Icon icon="mdi:plus-circle-outline"></Icon>
+                                                    </IconButton>
+                                                    <Typography variant='div' sx={{ mb: 0 }} onClick={() => handleOpenAddFacilityModal(true)}>Add Facility</Typography>
+                                                </Box>
+                                            )}
                                         </Box>
-                                    )
-                                }}
-                                onPaginationModelChange={setPaginationModel}
-                                rows={searchText ? filteredData : partsData}
-                                getRowId={row => row.part_number}
-                                slotProps={{
-                                    baseButton: {
-                                        variant: 'outlined'
-                                    },
-                                    toolbar: {
-                                        value: searchText,
-                                        clearSearch: () => handleSearch(''),
-                                        onChange: event => handleSearch(event.target.value)
-                                    }
-                                }}
-                            />
-                        </Box>
-                    </Box>
+                                    </Box>
+                                    <Box display="flex" flexDirection="column" sx={{ mb: 2 }} >
+                                        <Controller
+                                            name="facility"
+                                            control={controlAllo}
+                                            defaultValue={defaultFacility}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue) => {
+                                                    field.onChange(newValue);
+                                                    setSelectedAddress(newValue);
+                                                };
 
-                    <Box className="requestInvenAction" display="flex" flexDirection="column" >
-                        <Grid container spacing={5} sx={{ alignItems: 'center', my: 3 }}>
-                            <Grid className="leftSide" item xs={12} sm={12} md={6} lg={6}>
-                                <Typography variant='div' sx={{ fontSize: '16px' }}>Requests submitted after 4pm EST are processed the following business day.</Typography>
-                            </Grid>
-                            <Grid className="rightSide" item xs={12} sm={12} md={6} lg={6} sx={{ display: 'flex', flexWrap: 'wrap', flexDirection: 'row', justifyContent: 'end', gap: 4 }}>
-                                <Button variant="outlined" onClick={handleRestockRequestNotNeeded}>Restocks Not Needed</Button>
-                                {/* <Button variant="outlined" onClick={handleSaveProgressOrder}>Save Progress</Button> */}
-                                <Button variant="contained" type='submit' disabled={isDisabled}>Request Restock</Button>
-                            </Grid>
-                        </Grid>
+                                                return (
+                                                    <CustomAutocomplete
+                                                        options={facilities}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%' }}
+                                                        getOptionLabel={(option) => option?.name || ''}
+                                                        value={field.value || null}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) =>
+                                                            option?.number === value?.number
+                                                        }
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label=""
+                                                                placeholder="Select Facility"
+                                                            />
+                                                        )}
+                                                    />
+                                                );
+                                            }}
+                                        />
+                                    </Box>
+                                    <Box display="flex" flexDirection="column" sx={{ mb: 2, mt: 4 }} >
+                                        <Typography variant='h5' sx={{ fontSize: '16px' }}>{selectedAddress?.addressName}</Typography>
+                                        <Typography variant='body1' sx={{ mb: 1 }}>
+                                            {selectedAddress ? (
+                                                <>
+                                                    {selectedAddress.address} <br />
+                                                    {selectedAddress.city}, {selectedAddress.code} {selectedAddress.zip} <br />
+                                                    {selectedAddress.country}
+                                                </>
+                                            ) : ('')}
+                                        </Typography>
+                                    </Box>
+                                </Grid>
 
-                    </Box>
-                </form>
-            </Card>
+                                <Grid item xs={12} sm={4} md={4} lg={4}>
+                                    <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                        <Typography variant='h5' sx={{ fontSize: '16px', mb: 1 }}>Carrier</Typography>
+                                        <Controller
+                                            name='carrierAllo'
+                                            control={controlAllo}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue) => {
+                                                    field.onChange(newValue)
+                                                    // setSelectedCarrier(newValue)
+                                                }
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        options={uniqueCarriers}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 3 }}
+                                                        getOptionLabel={(option) =>
+                                                            option?.carrier_name
+                                                                ? option.carrier_name.charAt(0).toUpperCase() + option.carrier_name.slice(1)
+                                                                : ''
+                                                        }
+                                                        value={field.value || null}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) =>
+                                                            option?.carrier_id === value?.carrier_id
+                                                        }
+                                                        renderInput={(params) => (
+                                                            <CustomTextField {...params} label='' />
+                                                        )}
+                                                    />
+                                                )
+                                            }}
+                                        />
+
+                                    </Box>
+                                    <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                        <Typography className="tooltip" variant='h5' sx={{ fontSize: '16px', mb: 1 }}>Service <Tooltip title="Next day delivery may be subject to additional fees. Please list a purpose for 'next day' in the notes field below. A member from the fulfillment team will call to confirm, before releasing the order.">
+                                            <Icon icon="mdi:information" fontSize={18}></Icon></Tooltip> </Typography>
+                                        <Controller
+                                            name='carrierServiceAllo'
+                                            control={controlAllo}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue) => {
+                                                    field.onChange(newValue)
+                                                }
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        options={filteredServices}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 3 }}
+                                                        getOptionLabel={(option) => option?.carrierservice_name || ''}
+                                                        value={field.value || null}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) =>
+                                                            option?.carrierservice_name === value?.carrierservice_name
+                                                        }
+                                                        renderInput={(params) => (
+                                                            <CustomTextField {...params} label='' />
+                                                        )}
+                                                    />
+                                                )
+                                            }}
+                                        />
+
+                                    </Box>
+
+                                    <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                        <Typography className="tooltip" variant='h5' sx={{ fontSize: '16px', mb: 1 }}>No Charge PO <span className='astrick-sign'>*</span>  </Typography>
+                                        <Controller
+                                            name="noChargerPo"
+                                            control={controlAllo}
+                                            rules={{ required: 'Carrier PO is required' }}
+                                            render={({ field, fieldState: { error } }) => (
+                                                <CustomTextField
+                                                    {...field}
+                                                    sx={{ width: '100%', mb: 3 }}
+                                                    label=""
+                                                    placeholder="Enter Carrier PO"
+                                                    error={!!error}
+                                                    helperText={error ? error.message : ''}
+                                                />
+                                            )}
+                                        />
+
+                                    </Box>
+                                    <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                        <Typography className="tooltip" variant='h5' sx={{ fontSize: '16px', mb: 1 }}>Arrive By Date <span className='astrick-sign'>*</span>  <Tooltip title="Please enter the date that you need the Allograft Biologics to arrive by. Cut off times are 12 noon Arizona time.">
+                                            <Icon icon="mdi:information" fontSize={18}></Icon></Tooltip> </Typography>
+
+                                        <Controller
+                                            name="arriveByDate"
+                                            control={controlAllo}
+                                            rules={{ required: 'Date is required' }}
+                                            render={({ field, fieldState: { error } }) => (
+                                                <div style={{ marginBottom: 16 }}>
+                                                    <DatePicker
+                                                        {...field}
+                                                        format="MM/dd/yyyy"
+                                                        style={{ width: '100%' }}
+                                                        placeholder="Select Date"
+                                                        onChange={(date) => field.onChange(date)}
+                                                        shouldDisableDate={(date) => {
+                                                            const today = new Date();
+                                                            today.setHours(0, 0, 0, 0);
+
+                                                            if (date < today) return true;
+
+                                                            const day = date.getDay();
+                                                            if (day === 0 || day === 1) return true;
+
+                                                            return false;
+                                                        }}
+                                                    />
+                                                    {error && <span style={{ color: 'red', fontSize: 12 }}>{error.message}</span>}
+                                                </div>
+                                            )}
+                                        />
+                                    </Box>
+
+                                    <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                        {/* <TextareaAutosize
+                                aria-label="minimum height"
+                                minRows={4}
+                            /> */}
+                                        <Controller
+                                            name="noteToFusion"
+                                            control={control}
+                                            render={({ field }) => (
+                                                <Box display="flex" flexDirection="column" sx={{ mb: 5 }}>
+                                                    <Typography variant='h5' sx={{ fontSize: '16px', mb: 1 }}>
+                                                        Note (To Fusion Fulfillment)
+                                                    </Typography>
+                                                    <CustomTextField
+                                                        {...field}
+                                                        fullWidth
+                                                        multiline
+                                                        minRows={4}
+                                                        error={!!errors.noteToFusion}
+                                                        helperText={errors.noteToFusion?.message}
+                                                    />
+                                                </Box>
+                                            )}
+                                        />
+                                    </Box>
+
+                                </Grid>
+                            </Grid>
+
+                            <Divider className="spacer" />
+
+                            <Box className="general-header-title" >
+                                <Typography className="content-header-title" variant='h4' sx={{ pt: 2 }}>
+                                    Review Your Order
+                                </Typography>
+                                <Box className="cus-tabel-data">
+                                    <DataGrid
+                                        autoHeight
+                                        columns={allograftProductsColumns}
+                                        pageSizeOptions={[10, 25, 50]}
+                                        paginationModel={paginationModelAllo}
+                                        slots={{
+                                            footer: () => <CustomFooter totalRecords={filteredDataAllo?.length || allograftProducts?.length} />,
+                                            toolbar: QuickSearchToolbar,
+                                            noRowsOverlay: () => (
+                                                <Box
+                                                    sx={{
+                                                        display: 'flex',
+                                                        justifyContent: 'center',
+                                                        color: 'text.secondary',
+                                                        padding: '5px'
+                                                    }}
+                                                >
+                                                    {searchTextAllo ? <Typography className='no-data-table'>No data available</Typography> : <Typography className='no-data-table'>No data available</Typography>}
+                                                </Box>
+                                            )
+                                        }}
+                                        onPaginationModelChange={setPaginationModelAllo}
+                                        rows={searchTextAllo ? filteredDataAllo : allograftProducts}
+                                        getRowId={row => row.part_number}
+                                        slotProps={{
+                                            baseButton: {
+                                                variant: 'outlined'
+                                            },
+                                            toolbar: {
+                                                value: searchTextAllo,
+                                                clearSearch: () => handleSearchAllo(''),
+                                                onChange: event => handleSearchAllo(event.target.value)
+                                            }
+                                        }}
+                                    />
+                                </Box>
+                            </Box>
+
+                            <Box className="requestInvenAction" display="flex" flexDirection="column" >
+                                <Grid container spacing={5} sx={{ alignItems: 'center', my: 3 }}>
+                                    <Grid className="leftSide" item xs={12} sm={12} md={6} lg={6}>
+                                        <Typography variant='div' sx={{ fontSize: '16px' }}>Requests submitted after 4pm EST are processed the following business day.</Typography>
+                                    </Grid>
+                                    <Grid className="rightSide" item xs={12} sm={12} md={6} lg={6} sx={{ display: 'flex', flexWrap: 'wrap', flexDirection: 'row', justifyContent: 'end', gap: 4 }}>
+                                        <Button variant="outlined" onClick={handleRestockRequestNotNeededAllograft}>Restocks Not Needed</Button>
+                                        {/* <Button variant="outlined" onClick={handleSaveProgressOrder}>Save Progress</Button> */}
+                                        <Button variant="contained" type='submit' disabled={isDisabledAllo}>Request Restock</Button>
+                                    </Grid>
+                                </Grid>
+
+                            </Box>
+                        </form>
+                    </Card>
+                )
+            }
         </div >
     )
 }

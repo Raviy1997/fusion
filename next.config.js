@@ -126,6 +126,10 @@ module.exports = {
         source: '/resource-center',
         destination: '/resourceCenter',
       },
+      {
+        source: '/tray-minder',
+        destination: '/trayMinder',
+      },
 
     ]
   }

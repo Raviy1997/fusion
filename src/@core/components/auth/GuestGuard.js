@@ -6,6 +6,7 @@ import { useRouter } from 'next/router'
 
 // ** Hooks Import
 import { useAuth } from 'src/hooks/authentication/useAuth'
+import toast from 'react-hot-toast'
 
 const GuestGuard = props => {
   const { children, fallback } = props
@@ -15,11 +16,18 @@ const GuestGuard = props => {
     if (!router.isReady) {
       return
     }
-    if (window.localStorage.getItem('userData')) {
-      router.replace('/')
+    const restrictedForAuth = ['/login', '/register', '/forgot-password']
+    if (window.localStorage.getItem('userData') && restrictedForAuth.includes(router.pathname)) {
+      toast.error("You are already logged in. Please log out before continuing.");
+      setTimeout(() => {
+        router.replace('/')
+      }, 2000);
+      // optional: hard reload to rehydrate
+      // window.location.reload()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [router.route])
+  }, [router.isReady, router.pathname])
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   if (auth.loading || (!auth.loading && auth.user !== null)) {
     return fallback
   }

@@ -2642,7 +2642,7 @@ const index = () => {
         : selectedRegional?.userid || '';
 
     if (disabledRoles.includes(myRole)) {
-      productCategory.fetchedUpdatedFilteredDashboard(distributorIds, salesPersonIds);
+      productCategory.fetchedUpdatedFilteredDashboard(null, distributorIds, salesPersonIds);
     } else {
       productCategory.fetchedUpdatedFilteredDashboard(regionalUsersIds, distributorIds, salesPersonIds);
     }

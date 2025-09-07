@@ -60,6 +60,7 @@ const MenuProps = {
 const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProducts, implantsProducts, allAddOns, isPriceLocked, myRole, selectedFacility, customers, submission, cartProducts }) => {
     const productsArray = featuredProducts()
     const billFacility = useBillFacility()
+    const skipEffectModalRef = useRef(false);
 
     const [searchImplantTerm, setSearchImplantTerm] = useState('');
     const [filteredImplants, setFilteredImplants] = useState([]);
@@ -175,11 +176,8 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
     }, [cartItems, openEditItem]);
 
     useEffect(() => {
-        if (cartProducts.length > 0) {
-            setCartItems(cartProducts)
-        }
-    }, [cartProducts])
-
+        setCartItems(cartProducts || []);
+    }, [cartProducts]);
 
     const handleClickOpenEditItem = async (partId, externalItem = null, mode = 'edit') => {
 
@@ -937,8 +935,91 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
         }
     };
 
+    const [addOnState, setAddOnState] = useState({});
+    const [noneSelected, setNoneSelected] = useState(false);
+
+    useEffect(() => {
+        const hasLapiLockAddOn = cartItems.some(
+            item => item.product_type === 'LapiLock' && item.item_type === 'Add-ons'
+        );
+        setNoneSelected(!hasLapiLockAddOn);
+
+    }, [cartItems]);
+
+    // useEffect(() => {
+    //     const vals = getValues ? getValues() : {};
+    //     const init = {};
+    //     (allAddOns || []).forEach(a => {
+    //         init[a.code] = !!vals[a.code];
+    //     });
+    //     setAddOnState(init);
+    //     setNoneSelected(!!vals.none);
+    // }, [allAddOns]);
+
+    useEffect(() => {
+        const vals = getValues ? getValues() : {};
+        const init = {};
+
+        (allAddOns || []).forEach(a => {
+            const existsInCart = cartItems.some(
+                item => item.product_number === a.code &&
+                    item.item_type === 'Add-ons' &&
+                    item.product_type === 'LapiLock'
+            );
+            init[a.code] = !!vals[a.code] || existsInCart;
+        });
+
+        setAddOnState(init);
+
+        const hasAnyAddOn = cartItems.some(
+            item => item.item_type === 'Add-ons' && item.product_type === 'LapiLock'
+        );
+        setNoneSelected(!hasAnyAddOn || !!vals.none);
+
+    }, [allAddOns, cartItems]);
 
 
+
+    const handleNoneToggle = (checked) => {
+        setNoneSelected(checked);
+        setValue('none', checked, { shouldDirty: true, shouldValidate: true });
+
+        if (checked) {
+            const newState = {};
+            (allAddOns || []).forEach(a => {
+                newState[a.code] = false;
+                setValue(a.code, false, { shouldDirty: true, shouldValidate: true });
+            });
+            setAddOnState(newState);
+
+            const addOnPartIds = cartItems
+                .filter(i => i.item_type === 'Add-ons')
+                .map(i => i.partId);
+            addOnPartIds.forEach(id => handleRemoveCartItem(id));
+
+            setPendingAddOn('none');
+        } else {
+            setPendingAddOn(null);
+        }
+    };
+
+    const handleAddOnToggle = async (code, checked, event) => {
+        setAddOnState(prev => ({ ...prev, [code]: checked }));
+        setValue(code, checked, { shouldDirty: true, shouldValidate: true });
+
+        if (checked) {
+            if (noneSelected) {
+                setNoneSelected(false);
+                setValue('none', false, { shouldDirty: true, shouldValidate: true });
+            }
+
+            setPendingAddOn(code);
+            await handleProductDetail(event, code);
+        } else {
+            const item = cartItems.find(i => i.product_number === code);
+            if (item) handleRemoveCartItem(item.partId);
+        }
+    };
 
     const handleRemoveCartItem = (partId) => {
         setCartItems(prevItems =>
@@ -1014,7 +1095,6 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
         triggerLapiLockFetch()
     }, [invoiceFormat, selectedFacilityName])
 
-    const skipEffectModalRef = useRef(false);
 
 
     const handleCloseWithReset = () => {
@@ -1039,6 +1119,8 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
             //     return acc
             // }, {}))
         })
+        setCartItems(cartProducts || []);
+
         handleClose()
     }
 
@@ -1383,7 +1465,7 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
                                     Select all add-ons used in surgery <Icon icon="mdi:asterisk" fontSize={20}></Icon>
                                 </Typography>
 
-                                {allAddOns?.map((addOn) => {
+                                {/* {allAddOns?.map((addOn) => {
                                     const isChecked = control._formValues?.[addOn.code] || false;
                                     const matchingCartItem = cartItems?.length
                                         ? cartItems.find(item =>
@@ -1468,8 +1550,72 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
                                             />
                                         )}
                                     />
-                                </FormGroup>
+                                </FormGroup> */}
+                                {allAddOns?.map((addOn) => {
+                                    const matchingCartItem = cartItems.find(item => item.product_number === addOn.code);
 
+                                    return (
+                                        <FormGroup key={addOn.code} sx={{ mt: 3 }}>
+                                            <Controller
+                                                name={addOn.code}
+                                                control={control}
+                                                defaultValue={false}
+                                                render={({ field }) => (
+                                                    <FormControlLabel
+                                                        label={
+                                                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                                                                <Typography sx={{ color: 'black', fontSize: '14px !important', margin: '0px !important' }}>
+                                                                    {addOn.code} - {addOn.description}
+                                                                </Typography>
+
+                                                                {(addOnState[addOn.code]) && matchingCartItem && (
+                                                                    <IconButton onClick={() => handleClickOpenEditItem(matchingCartItem.partId)} sx={{ background: '#FF8510', color: '#fff', ml: 2 }} size="small">
+                                                                        <Icon icon="mdi:square-edit-outline" fontSize={18} />
+                                                                    </IconButton>
+                                                                )}
+                                                            </Box>
+                                                        }
+                                                        control={
+                                                            <Checkbox
+                                                                checked={!!addOnState[addOn.code]}
+                                                                onChange={(e) => {
+                                                                    const checked = e.target.checked;
+                                                                    field.onChange(checked);
+                                                                    handleAddOnToggle(addOn.code, checked, e);
+                                                                }}
+                                                                sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
+                                                            />
+                                                        }
+                                                    />
+                                                )}
+                                            />
+                                        </FormGroup>
+                                    );
+                                })}
+
+                                <FormGroup sx={{ mt: 3 }}>
+                                    <Controller
+                                        name="none"
+                                        control={control}
+                                        defaultValue={false}
+                                        render={({ field }) => (
+                                            <FormControlLabel
+                                                label="None"
+                                                control={
+                                                    <Checkbox
+                                                        checked={noneSelected}
+                                                        onChange={(e) => {
+                                                            const checked = e.target.checked;
+                                                            field.onChange(checked); // update RHF
+                                                            handleNoneToggle(checked); // update local state + remove add-ons
+                                                        }}
+                                                        sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
+                                                    />
+                                                }
+                                            />
+                                        )}
+                                    />
+                                </FormGroup>
                             </Box>
 
 
@@ -1559,10 +1705,10 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
                                 <CustomTextField
                                     id="unit-price"
                                     fullWidth
-                                    value={Number(llProductDetails?.price).toFixed(2)}
+                                    value={llProductDetails?.price ?? ''}
                                     onChange={(e) => {
                                         const val = e.target.value;
-                                        if (!isNaN(Number(val))) {
+                                        if (val === '' || !isNaN(Number(val))) {
                                             setLlProductDetails(prev => ({
                                                 ...prev,
                                                 price: val
@@ -1577,7 +1723,7 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
                                         ),
                                         inputMode: 'decimal',
                                         readOnly: (() => {
-                                            if ((invoiceFormat === 'No' || invoiceFormat === 'Lapilock-CodeOnly-ED') && myRole === 'Admin') {
+                                            if (invoiceFormat === 'No' || invoiceFormat === 'Lapilock-CodeOnly-ED') {
                                                 return true;
                                             }
 
@@ -1588,7 +1734,7 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
                                             return false;
                                         })(),
                                         step: '0.01',
-                                        min: '0',
+                                        min: '0'
                                     }}
                                 />
                             </Box>

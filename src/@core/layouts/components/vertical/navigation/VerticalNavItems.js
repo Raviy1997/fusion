@@ -528,7 +528,7 @@ const menuIcons = {
 const menuPath = {
   "1": [{ name: "1", path: "/dashboards/analytics/" }],
   "2": [{ name: "2", path: "/products/" }],
-  "14": [{ name: "14", path: "/trayMinder/" }],
+  "14": [{ name: "14", path: "/tray-minder/" }],
   "5": [
     { name: "1", path: "/sales/orders-without-po/" },
     { name: "2", path: "/sales/orders-with-po/" },

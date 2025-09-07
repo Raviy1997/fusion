@@ -254,6 +254,11 @@ const AclGuard = props => {
   useEffect(() => {
     if (token) {
       roles.fetchRoleMenu()
+
+      if (['/login', '/register'].includes(router.pathname)) {
+        router.replace('/');
+        window.location.reload();
+      }
     }
   }, [token])
 
@@ -422,6 +427,9 @@ const AclGuard = props => {
         // resource center
         case "/resourceCenter":
           return [cleanPath, "/resourceCenter"]
+
+        case "/trayMinder":
+          return [cleanPath, "/trayMinder"]
 
         default:
           return [cleanPath]

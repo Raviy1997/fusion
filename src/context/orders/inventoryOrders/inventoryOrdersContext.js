@@ -523,7 +523,7 @@ const InventoryOrdersProvider = ({ children }) => {
             formData.append("code", data.addressCode || "");
             formData.append("country", data.addressCountry || "");
             formData.append('sales_order_id', data.orderId || "");
-            formData.append('type', data.type || "");
+            formData.append('type', data.type || "Ship");
             formData.append('customer_name', data.customer_name || "");
             formData.append('is_this_allograft_inventory_order', data.is_this_allograft_inventory_order || "");
             formData.append("carrier", data.carrier || "");
@@ -535,6 +535,8 @@ const InventoryOrdersProvider = ({ children }) => {
             formData.append("no-charge-po", data.noChargePo || "")
             formData.append("arrive-by-date", data.arriveByDate || "")
             formData.append("parts", JSON.stringify(data.parts));
+            formData.append("so_sales_rep_id", data.salesRepId);
+            formData.append("so_sales_rep_username", data.salesRepUsername);
 
             const response = await apiRequest({
                 url: settingsConfig.restockRequestInventoryPlaceOrder,
@@ -545,12 +547,12 @@ const InventoryOrdersProvider = ({ children }) => {
                 },
                 data: formData.toString()
             })
-            // if (response?.messageCode === 200 && response?.messageType === 'success') {
-            toast.success(response?.message)
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response?.message)
+            } else {
+                toast.error(response.message)
+            }
             return response
-            // } else {
-            //     toast.error(response.message)
-            // }
         } catch (error) {
             console.error('Error to fetch order details:', error)
             toast.error(error.response?.data?.message || 'Failed to fetch order details')

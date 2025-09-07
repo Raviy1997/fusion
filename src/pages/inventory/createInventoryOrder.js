@@ -57,7 +57,7 @@ const createInventoryOrder = () => {
 
             return Array.from(partsMap.values());
         });
-    }, [inventory?.requestInventoryData?.part]);
+    }, [inventory]);
 
     useEffect(() => {
         const storedData = sessionStorage.getItem('responseData')

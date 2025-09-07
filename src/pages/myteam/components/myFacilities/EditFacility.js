@@ -95,7 +95,6 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
 
 
 
-
     const {
         control,
         handleSubmit,
@@ -371,11 +370,13 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
 
     useEffect(() => {
         if (facility) {
+            const currentValues = getValues();
             reset({
-                pricing_group_name: normalizePricingGroup(facility?.pricing_group_name)
-            })
+                ...currentValues,
+                pricing_group_name: normalizePricingGroup(facility?.pricing_group_name),
+            });
         }
-    }, [facility, reset])
+    }, [facility, reset]);
 
     const handleLockUnlockPricingFacility = (isLocked) => {
         myFacilities.lockUnlockFacilityPricing(isLocked ? 1 : 0, facilityNumber)
