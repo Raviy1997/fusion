@@ -121,12 +121,14 @@ const AuthProvider = ({ children }) => {
           'Content-Type': 'application/x-www-form-urlencoded',
         }
       })
-      if (response.messageCode === 400) {
+      if (response?.messageCode === 200 && response?.messageType === 'success') {
+        setUserRole(response.data)
+        return response
+      } else {
         setUserRole(null)
         toast.error(response.message)
       }
-      setUserRole(response.data)
-      return response
+
     } catch (error) {
     }
     // finally {

@@ -112,10 +112,10 @@ const forgotPasswordSchema = yup.object().shape({
     .required('Email is required'),
 })
 
-const defaultValues = {
-  password: 'admin@123',
-  email: 'tarunsharma192@gmail.com'
-}
+// const defaultValues = {
+//   password: 'admin@123',
+//   email: 'tarunsharma192@gmail.com'
+// }
 
 const LoginPage = () => {
   const [rememberMe, setRememberMe] = useState(true)
@@ -138,7 +138,7 @@ const LoginPage = () => {
     register,
     formState: { errors, isSubmitting }
   } = useForm({
-    defaultValues,
+    // defaultValues,
     mode: 'onBlur',
     resolver: yupResolver(schema)
   })

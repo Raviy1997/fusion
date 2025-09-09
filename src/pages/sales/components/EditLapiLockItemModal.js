@@ -427,6 +427,7 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
         initialInvoiceFormatRef.current = invoiceFormat;
         prevInvoiceFormatRef.current = null;
         hasEnteredFirstTwoRef.current = false;
+        skipEffectModalRef.current = true;
     }, [open]);
 
 

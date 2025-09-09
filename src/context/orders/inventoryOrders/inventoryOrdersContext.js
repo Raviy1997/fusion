@@ -238,7 +238,7 @@ const InventoryOrdersProvider = ({ children }) => {
         try {
             const formData = new URLSearchParams()
             formData.append('items', JSON.stringify(parts))
-            formData.append('orderId', orderId)
+            formData.append('orderId', orderId || '')
 
             const response = await apiRequest({
                 url: settingsConfig.requestInventoryConfirmation,
@@ -249,8 +249,11 @@ const InventoryOrdersProvider = ({ children }) => {
                 },
                 data: formData.toString()
             })
-
-            toast.success(response?.message)
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response?.message)
+            } else {
+                toast.error(response.message)
+            }
             return response
         } catch (error) {
             console.error('Error saving progress:', error)
@@ -264,28 +267,51 @@ const InventoryOrdersProvider = ({ children }) => {
         setLoading(true);
         try {
             const formData = new URLSearchParams();
-            formData.append("locationGroupName", data.locationGroup || "");
-            formData.append("addressID", data.addressId || "");
-            formData.append("addressName", data.addressName || "");
-            formData.append("address", data.address || "");
-            formData.append("city", data.addressCity || "");
-            formData.append("zip", data.addressZip || "");
-            formData.append("state", data.addressState || "");
-            formData.append("code", data.addressCode || "");
-            formData.append("country", data.addressCountry || "");
-            formData.append('orderId', data.orderId || "");
-            formData.append('type', data.type || "");
-            formData.append('customer_name', data.customer_name || "");
-            formData.append('is_this_allograft_inventory_order', data.isThisAllograftInventoryOrder || "");
-            formData.append("carrier", data.carrier || "");
-            formData.append("carrier-service", data.carrierService || "")
-            formData.append("notes", data.notes || "");
-            formData.append("DataTables_Table_0_length", data.DataTables_Table_0_length || "");
-            formData.append("landing-page", data.landingPage || "");
-            formData.append("facility", data.facility || "");
-            formData.append("no-charge-po", data.noChargePo || "")
-            formData.append("arrive-by-date", data.arriveByDate || "")
-            formData.append("parts", JSON.stringify(data.parts));
+            // formData.append("locationGroupName", data.locationGroup || "");
+            // formData.append("addressID", data.addressId || "");
+            // formData.append("addressName", data.addressName || "");
+            // formData.append("address", data.address || "");
+            // formData.append("city", data.addressCity || "");
+            // formData.append("zip", data.addressZip || "");
+            // formData.append("state", data.addressState || "");
+            // formData.append("code", data.addressCode || "");
+            // formData.append("country", data.addressCountry || "");
+            // formData.append('orderId', data.orderId || "");
+            // formData.append('type', data.type || "");
+            // formData.append('customer_name', data.customer_name || "");
+            // formData.append('is_this_allograft_inventory_order', data.isAlloGraft || false);
+            // formData.append("carrier", data.carrier || "");
+            // formData.append("carrier-service", data.carrierService || "")
+            // formData.append("notes", data.notes || "");
+            // formData.append("DataTables_Table_0_length", data.DataTables_Table_0_length || "");
+            // formData.append("landing-page", data.landingPage || "");
+            // formData.append("facility", data.facility || "");
+            // formData.append("no-charge-po", data.noChargePo || "")
+            // formData.append("arrive-by-date", data.arriveByDate || "")
+            // formData.append("parts", JSON.stringify(data.parts));
+
+            if (data.locationGroup) formData.append("locationGroupName", data.locationGroup);
+            if (data.addressId) formData.append("addressID", data.addressId);
+            if (data.addressName) formData.append("addressName", data.addressName);
+            if (data.address) formData.append("address", data.address);
+            if (data.addressCity) formData.append("city", data.addressCity);
+            if (data.addressZip) formData.append("zip", data.addressZip);
+            if (data.addressState) formData.append("state", data.addressState);
+            if (data.addressCode) formData.append("code", data.addressCode);
+            if (data.addressCountry) formData.append("country", data.addressCountry);
+            if (data.orderId) formData.append('orderId', data.orderId);
+            if (data.type) formData.append('type', data.type);
+            if (data.customerName) formData.append('customer_name', data.customerName);
+            if (data.isAlloGraft !== undefined) formData.append('is_this_allograft_inventory_order', data.isAlloGraft);
+            formData.append("carrier", data.carrier || '');
+            formData.append("carrier-service", data.carrierService || '');
+            if (data.notes) formData.append("notes", data.notes);
+            if (data.DataTables_Table_0_length) formData.append("DataTables_Table_0_length", data.DataTables_Table_0_length);
+            if (data.landingPage) formData.append("landing-page", data.landingPage);
+            if (data.facility) formData.append("facility", data.facility);
+            if (data.noChargePo) formData.append("no-charge-po", data.noChargePo);
+            if (data.arriveByDate) formData.append("arrive-by-date", data.arriveByDate);
+            if (data.parts) formData.append("parts", JSON.stringify(data.parts));
 
 
 
@@ -316,32 +342,56 @@ const InventoryOrdersProvider = ({ children }) => {
 
 
     const saveProgressInventoryOrder = async (data) => {
-
         setLoading(true);
         try {
             const formData = new URLSearchParams();
-            formData.append("locationGroupName", data.locationGroup || "");
-            formData.append("addressID", data.addressId || "");
-            formData.append("addressName", data.addressName || "");
-            formData.append("address", data.address || "");
-            formData.append("city", data.addressCity || "");
-            formData.append("zip", data.addressZip || "");
-            formData.append("state", data.addressState || "");
-            formData.append("code", data.addressCode || "");
-            formData.append("country", data.addressCountry || "");
-            formData.append('orderId', data.orderId || "");
-            formData.append('type', data.type || "");
-            formData.append('customer_name', data.customer_name || "");
-            formData.append('is_this_allograft_inventory_order', data.isThisAllograftInventoryOrder || "");
-            formData.append("carrier", data.carrier || "");
-            formData.append("carrier-service", data.carrierService || "")
-            formData.append("notes", data.notes || "");
-            formData.append("DataTables_Table_0_length", data.DataTables_Table_0_length || "");
-            formData.append("landing-page", data.landingPage || "");
-            formData.append("facility", data.facility || "");
-            formData.append("no-charge-po", data.noChargePo || "")
-            formData.append("arrive-by-date", data.arriveByDate || "")
-            formData.append("parts", JSON.stringify(data.parts));
+            // formData.append("locationGroupName", data.locationGroup || "");
+            // formData.append("addressID", data.addressId || "");
+            // formData.append("addressName", data.addressName || "");
+            // formData.append("address", data.address || "");
+            // formData.append("city", data.addressCity || "");
+            // formData.append("zip", data.addressZip || "");
+            // formData.append("state", data.addressState || "");
+            // formData.append("code", data.addressCode || "");
+            // formData.append("country", data.addressCountry || "");
+            // formData.append('orderId', data.orderId || "");
+            // formData.append('type', data.type || "");
+            // formData.append('customer_name', data.customer_name || "");
+            // formData.append('is_this_allograft_inventory_order', data.isAlloGraft || "");
+            // formData.append("carrier", data.carrier || "");
+            // formData.append("carrier-service", data.carrierService || "")
+            // formData.append("notes", data.notes || "");
+            // formData.append("DataTables_Table_0_length", data.DataTables_Table_0_length || "");
+            // formData.append("landing-page", data.landingPage || "");
+            // formData.append("facility", data.facility || "");
+            // formData.append("no-charge-po", data.noChargePo || "")
+            // formData.append("arrive-by-date", data.arriveByDate || "")
+            // formData.append("parts", JSON.stringify(data.parts));
+
+
+            if (data.locationGroup) formData.append("locationGroupName", data.locationGroup);
+            if (data.addressId) formData.append("addressID", data.addressId);
+            if (data.addressName) formData.append("addressName", data.addressName);
+            if (data.address) formData.append("address", data.address);
+            if (data.addressCity) formData.append("city", data.addressCity);
+            if (data.addressZip) formData.append("zip", data.addressZip);
+            if (data.addressState) formData.append("state", data.addressState);
+            if (data.addressCode) formData.append("code", data.addressCode);
+            if (data.addressCountry) formData.append("country", data.addressCountry);
+            formData.append('orderId', data.orderId);
+            if (data.type) formData.append('type', data.type);
+            if (data.customerName) formData.append('customer_name', data.customerName);
+            if (data.isAlloGraft !== undefined) formData.append('is_this_allograft_inventory_order', data.isAlloGraft);
+            formData.append("carrier", data.carrier || '');
+            formData.append("carrier-service", data.carrierService || '');
+            if (data.notes) formData.append("notes", data.notes);
+            if (data.DataTables_Table_0_length) formData.append("DataTables_Table_0_length", data.DataTables_Table_0_length);
+            if (data.landingPage) formData.append("landing-page", data.landingPage);
+            if (data.facility) formData.append("facility", data.facility);
+            if (data.noChargePo) formData.append("no-charge-po", data.noChargePo);
+            if (data.arriveByDate) formData.append("arrive-by-date", data.arriveByDate);
+            if (data.parts) formData.append("parts", JSON.stringify(data.parts));
+
 
 
             const response = await apiRequest({
@@ -354,7 +404,11 @@ const InventoryOrdersProvider = ({ children }) => {
                 data: formData.toString()
             })
 
-            toast.success(response?.message)
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response?.message)
+            } else {
+                toast.error(response.message)
+            }
             return response
         } catch (error) {
             console.error("Error placing order:", error);
@@ -408,7 +462,11 @@ const InventoryOrdersProvider = ({ children }) => {
                 data: formData.toString()
             })
 
-            toast.success(response?.message)
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response?.message)
+            } else {
+                toast.error(response.message)
+            }
             return response
         } catch (error) {
             console.error('Error deleting sales order:', error)
@@ -435,7 +493,11 @@ const InventoryOrdersProvider = ({ children }) => {
                 data: formData.toString()
             })
 
-            toast.success(response?.message)
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response?.message)
+            } else {
+                toast.error(response.message)
+            }
             return response
         } catch (error) {
             console.error('Error to fetch order details:', error)
@@ -513,30 +575,86 @@ const InventoryOrdersProvider = ({ children }) => {
         setLoading(true)
         try {
             const formData = new URLSearchParams()
-            formData.append("locationGroupName", data.locationGroup || "");
-            formData.append("addressID", data.addressId || "");
-            formData.append("addressName", data.addressName || "");
-            formData.append("address", data.address || "");
-            formData.append("city", data.addressCity || "");
-            formData.append("zip", data.addressZip || "");
-            formData.append("state", data.addressState || "");
-            formData.append("code", data.addressCode || "");
-            formData.append("country", data.addressCountry || "");
-            formData.append('sales_order_id', data.orderId || "");
-            formData.append('type', data.type || "Ship");
-            formData.append('customer_name', data.customer_name || "");
-            formData.append('is_this_allograft_inventory_order', data.is_this_allograft_inventory_order || "");
-            formData.append("carrier", data.carrier || "");
-            formData.append("carrier-service", data.carrierService || "")
-            formData.append("notes", data.notes || "");
-            formData.append("DataTables_Table_0_length", data.DataTables_Table_0_length || "");
-            formData.append("landing-page", data.landingPage || "");
-            formData.append("facility", data.facility || "");
-            formData.append("no-charge-po", data.noChargePo || "")
-            formData.append("arrive-by-date", data.arriveByDate || "")
-            formData.append("parts", JSON.stringify(data.parts));
-            formData.append("so_sales_rep_id", data.salesRepId);
-            formData.append("so_sales_rep_username", data.salesRepUsername);
+            // formData.append("locationGroupName", data.locationGroup || "");
+
+            // if (data?.locationGroup) {
+            //     formData.append(
+            //         "locationGroupName",
+            //         data.locationGroup?.locationGroupName || ""
+            //     );
+            // }
+            // formData.append("addressID", data.addressId || "");
+            // formData.append("addressName", data.addressName || "");
+            // formData.append("address", data.address || "");
+            // formData.append("city", data.addressCity || "");
+            // formData.append("zip", data.addressZip || "");
+            // formData.append("state", data.addressState || "");
+            // formData.append("code", data.addressCode || "");
+            // formData.append("country", data.addressCountry || "");
+            // formData.append('sales_order_id', data.orderId || "");
+            // formData.append('type', data.type || "Ship");
+            // formData.append('customer_name', data.customerName || "");
+            // formData.append('is_this_allograft_inventory_order', data.isAlloGraft || "");
+            // formData.append("carrier", data.carrier || "");
+            // if (data?.carrierService.length > 0) {
+            //     formData.append(
+            //         "carrier-service",
+            //         data?.carrierService || ""
+            //     );
+            // }
+            // // formData.append("carrier-service", data.carrierService || "")
+            // formData.append("notes", data.notes || "");
+            // formData.append("DataTables_Table_0_length", data.DataTables_Table_0_length || "");
+            // formData.append("landing-page", data.landingPage || "");
+            // formData.append("facility", data.facility || "");
+            // formData.append("no-charge-po", data.noChargePo || "")
+            // formData.append("arrive-by-date", data.arriveByDate || "")
+            // formData.append("parts", JSON.stringify(data.parts));
+            // formData.append("so_sales_rep_id", data.salesRepId);
+            // formData.append("so_sales_rep_username", data.salesRepUsername);
+            if (data?.locationGroup?.locationGroupName) {
+                formData.append("locationGroupName", data.locationGroup.locationGroupName);
+            }
+
+            if (data?.addressId) formData.append("addressID", data.addressId);
+            if (data?.addressName) formData.append("addressName", data.addressName);
+            if (data?.address) formData.append("address", data.address);
+            if (data?.addressCity) formData.append("city", data.addressCity);
+            if (data?.addressZip) formData.append("zip", data.addressZip);
+            if (data?.addressState) formData.append("state", data.addressState);
+            if (data?.addressCode) formData.append("code", data.addressCode);
+            if (data?.addressCountry) formData.append("country", data.addressCountry);
+
+            if (data?.orderId) formData.append("sales_order_id", data.orderId);
+            if (data?.type) {
+                formData.append("type", data.type);
+            } else {
+                formData.append("type", "Ship"); // default
+            }
+
+            if (data?.customerName) formData.append("customer_name", data.customerName);
+            if (data?.isAlloGraft) formData.append("is_this_allograft_inventory_order", data.isAlloGraft);
+
+            if (data?.carrier) formData.append("carrier", data.carrier);
+            if (data?.carrierService) {
+                formData.append("carrier-service", data.carrierService);
+            }
+
+            if (data?.notes) formData.append("notes", data.notes);
+            if (data?.DataTables_Table_0_length) formData.append("DataTables_Table_0_length", data.DataTables_Table_0_length);
+            if (data?.landingPage) formData.append("landing-page", data.landingPage);
+            if (data?.facility) formData.append("facility", data.facility);
+            if (data?.noChargePo) formData.append("no-charge-po", data.noChargePo);
+            if (data?.arriveByDate) formData.append("arrive-by-date", data.arriveByDate);
+
+            if (data?.parts && data.parts.length > 0) {
+                formData.append("parts", JSON.stringify(data.parts));
+            }
+
+            if (data?.salesRepId) formData.append("so_sales_rep_id", data.salesRepId);
+            if (data?.salesRepUsername) formData.append("so_sales_rep_username", data.salesRepUsername);
+
+
 
             const response = await apiRequest({
                 url: settingsConfig.restockRequestInventoryPlaceOrder,
@@ -550,7 +668,7 @@ const InventoryOrdersProvider = ({ children }) => {
             if (response?.messageCode === 200 && response?.messageType === 'success') {
                 toast.success(response?.message)
             } else {
-                toast.error(response.message)
+                toast.error(response?.message)
             }
             return response
         } catch (error) {

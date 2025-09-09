@@ -135,6 +135,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
             image: selectedItem.image,
             qnt: selectedItem.qnt,
             lot_num: selectedItem.lot_num || '',
+            default_unit_price: selectedItem.unit_price || selectedItem.price || "0.00",
         };
 
 
@@ -407,7 +408,11 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
 
 
         if (res?.messageCode === 200 && res?.message === 'success') {
-            const productData = res?.data?.products_details;
+            let productData = res?.data?.products_details;
+            productData = {
+                ...productData,
+                default_unit_price: productData.price
+            };
             setLlProductDetails(productData);
             setEditingItemId(null);
             handleClickOpenEditItem(productData.partId, productData, 'add');
@@ -630,7 +635,8 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
             uom: llProductDetails?.uom,
             note: '',
             lot_num: llProductDetails?.lot_num || '',
-            total_price: Number(llProductDetails?.price) * Number(llProductDetails?.qnt)
+            total_price: Number(llProductDetails?.price) * Number(llProductDetails?.qnt),
+            default_unit_price: llProductDetails?.default_unit_price || "0.00"
         };
 
         setCartItems(prevCartItems => {
@@ -1648,7 +1654,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                         <Grid item className='productInfo'>
                             <Typography variant='h4' sx={{ color: '#fdb615', mb: 2 }}>{llProductDetails?.product_name}  </Typography>
                             <Typography variant='h6' sx={{ opacity: 0.4, mb: 2 }}>{llProductDetails?.num}</Typography>
-                            <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: '#fdb615', mb: 2 }}>${Number(llProductDetails?.price).toFixed(2)}</Typography>
+                            <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: '#fdb615', mb: 2 }}>${Number(llProductDetails?.default_unit_price).toFixed(2)}</Typography>
 
                             <Box className="product-image" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around', gap: 4, pt: 5, pb: 5 }}>
                                 <img src={

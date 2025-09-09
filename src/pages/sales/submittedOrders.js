@@ -1023,7 +1023,7 @@ const submittedOrders = () => {
                         <Grid item xs={12} sm={12} md={3} sx={{ display: 'flex', alignItems: 'center' }}>
                             <Box mb={2}  >
                                 <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#fdb615', }}>
-                                    Submitted Orders
+                                    Submitted Cases
                                 </Typography>
                             </Box>
                         </Grid>

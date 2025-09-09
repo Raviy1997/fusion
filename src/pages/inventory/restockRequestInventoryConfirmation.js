@@ -25,6 +25,10 @@ import { CustomFooter } from 'src/@core/layouts/utils'
 import { Controller, useForm } from 'react-hook-form'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 import { DatePicker } from 'rsuite'
+import { useMyFacilities } from 'src/hooks/myTeam/myFacilities'
+import { useSpinner } from 'src/context/SpinnerContext'
+import AddFacility from '../myteam/components/myFacilities/AddFacility'
+import toast from 'react-hot-toast'
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
@@ -49,7 +53,13 @@ const restockRequestInventoryConfirmation = () => {
     const { removeFromCart } = useCart();
     const inventory = useinventory()
     const route = useRouter()
+    const myFacility = useMyFacilities()
+    const { setLoading } = useSpinner()
 
+
+    useEffect(() => {
+        setLoading(inventory.loading || myFacility.loading);
+    }, [inventory.loading, myFacility.loading]);
 
     const columns = [
         {
@@ -261,7 +271,7 @@ const restockRequestInventoryConfirmation = () => {
         if (parsedRequestInventory) {
             setResponseData(parsedRequestInventory?.data);
         } else {
-            route.push('/inventory/createInventoryOrder/');
+            route.push('/request-inventory');
         }
     }, [route.query]);
 
@@ -311,6 +321,7 @@ const restockRequestInventoryConfirmation = () => {
     const [filteredServices, setFilteredServices] = useState([])
 
     const [selectedAddress, setSelectedAddress] = useState(null)
+    const [selectedFacilityAddress, setSelectedFacilityAddress] = useState(null)
     const [filteredAddresses, setFilteredAddresses] = useState([])
     const [uniqueCarriers, setUniqueCarriers] = useState([])
 
@@ -333,6 +344,7 @@ const restockRequestInventoryConfirmation = () => {
     const addressSource = orderData?.fusion_address || responseData?.fusion_address || {};
     const allograftProducts = orderData?.allograft_products || responseData?.allograft_products || []
     const facilities = orderData?.customers || responseData?.customers || []
+    const isAlloGraftProduct = orderData?.is_this_allograft_inventory_order || responseData?.is_this_allograft_inventory_order || []
 
     const defaultFacility = facilities.find(
         (cust) => cust.number === inventory?.customer_number
@@ -507,6 +519,7 @@ const restockRequestInventoryConfirmation = () => {
                 route.push('/')
             } else {
                 setActiveAllograft(true)
+                setSelectedAddress(null)
                 setCurrentStep(2);
             }
             //     sessionStorage.removeItem('restockRequestInventory');
@@ -540,31 +553,43 @@ const restockRequestInventoryConfirmation = () => {
     // }
 
     const handleSubmitPlaceOrder = async (formValues) => {
+        const address = selectedAddress || selectedFacilityAddress || {};
         const requestData = {
             locationGroup: formValues?.locationGroup?.locationGroupName,
-            addressName: selectedAddress?.addressName,
-            address: selectedAddress?.address,
-            addressId: selectedAddress?.addressId,
-            addressCity: selectedAddress?.city,
-            addressState: selectedAddress?.state,
-            addressZip: selectedAddress?.zip,
-            addressCode: selectedAddress?.code,
-            addressCountry: selectedAddress?.country,
+            // addressName: selectedAddress?.addressName,
+            // address: selectedAddress?.address,
+            // addressId: selectedAddress?.addressId,
+            // addressCity: selectedAddress?.city,
+            // addressState: selectedAddress?.state,
+            // addressZip: selectedAddress?.zip,
+            // addressCode: selectedAddress?.code,
+            // addressCountry: selectedAddress?.country,
+            addressName: address?.addressName || address?.Name,
+            address: address?.address || address?.Street,
+            addressId: address?.addressId || address?.AddressID,
+            addressCity: address?.city || address?.City,
+            addressState: address?.state || address?.State,
+            addressZip: address?.zip || address?.Zip,
+            addressCode: address?.code || address?.Code,
+            addressCountry: address?.country || address?.Country,
             carrier: selectedCarrier?.carrier_name,
             carrierService: selectedCarrier?.carrierservice_name,
             parts: partsData,
             orderId: responseData?.sales_order_id || '',
             salesRepId: responseData?.so_sales_rep_username || '',
             salesRepUsername: responseData?.so_sales_rep_username || '',
+            isAlloGraft: false,
+            notes: formValues?.noteToFusion
         }
         const res = await inventory.restockRequestPlaceOrder(requestData)
-        if (res?.messageCode === 200 && res.messageType === 'success') {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             if (allograftProducts.length === 0) {
                 route.push('/')
                 sessionStorage.removeItem('restockRequestInventory');
                 removeFromCart();
             } else {
                 setActiveAllograft(true)
+                setSelectedAddress(null)
                 setCurrentStep(2);
             }
         }
@@ -593,30 +618,48 @@ const restockRequestInventoryConfirmation = () => {
 
     const handleSubmitAllograftPlaceOrder = async (formValues) => {
 
+        const address = selectedAddress || selectedFacilityAddress || {};
+        const formattedArriveByDate = formValues.arriveByDate
+            ? new Date(formValues.arriveByDate).toLocaleDateString('en-US', {
+                month: '2-digit',
+                day: '2-digit',
+                year: 'numeric',
+            })
+            : null;
         const requestData = {
-            addressName: selectedAddress?.addressName,
-            address: selectedAddress?.address,
-            addressId: selectedAddress?.addressId,
-            addressCity: selectedAddress?.city,
-            addressState: selectedAddress?.state,
-            addressZip: selectedAddress?.zip,
-            addressCode: selectedAddress?.code,
-            addressCountry: selectedAddress?.country,
-            carrier: selectedCarrier?.carrier_name,
-            carrierService: selectedCarrier?.carrierservice_name,
+            // addressName: selectedAddress?.addressName,
+            // address: selectedAddress?.address,
+            // addressId: selectedAddress?.addressId,
+            // addressCity: selectedAddress?.city,
+            // addressState: selectedAddress?.state,
+            // addressZip: selectedAddress?.zip,
+            // addressCode: selectedAddress?.code,
+            // addressCountry: selectedAddress?.country,
+            addressName: address?.addressName || address?.Name,
+            address: address?.address || address?.Street,
+            addressId: address?.addressId || address?.AddressID,
+            addressCity: address?.city || address?.City,
+            addressState: address?.state || address?.State,
+            addressZip: address?.zip || address?.Zip,
+            addressCode: address?.code || address?.Code,
+            addressCountry: address?.country || address?.Country,
+            carrier: formValues?.carrierAllo?.carrier_name,
+            carrierService: formValues?.carrierServiceAllo?.carrierservice_name,
             parts: allograftProducts,
             orderId: responseData?.sales_order_id || '',
             salesRepId: responseData?.so_sales_rep_id || '',
             salesRepUsername: responseData?.so_sales_rep_username || '',
-            facility: formValues.facility,
-            noChargerPo: formValues.noChargerPo,
-            arriveByDate: formValues.arriveByDate,
-
+            facility: formValues?.facility?.number,
+            noChargePo: formValues?.noChargePo,
+            arriveByDate: formattedArriveByDate,
+            isAlloGraft: true,
+            customerName: formValues?.facility?.name,
+            notes: formValues?.noteToFusion
         }
 
 
         const res = await inventory.restockRequestPlaceOrder(requestData)
-        if (res?.messageCode === 200 && res.messageType === 'success') {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             sessionStorage.removeItem('restockRequestInventory');
             removeFromCart();
             setCurrentStep(1)
@@ -630,21 +673,60 @@ const restockRequestInventoryConfirmation = () => {
     const watchFacility = watchAllo('facility');
 
     const isFormValid = () => {
-        const noChargePo = getValuesAllo('noChargerPo');
+        const noChargePo = getValuesAllo('noChargePo');
         const arriveByDate = getValuesAllo('arriveByDate');
         const facility = getValuesAllo('facility');
 
-        return !!noChargePo && !!arriveByDate && !!facility;
+        return (
+            !!noChargePo &&
+            !!arriveByDate &&
+            !!facility &&
+            selectedFacilityAddress &&
+            Object.keys(selectedFacilityAddress).length > 0
+        );
+
     };
 
 
     const [isDisabledAllo, setIsDisabledAllo] = useState(true);
 
-    const watchFields = watchAllo(['noChargerPo', 'arriveByDate', 'facility']); // watch required fields
+    const watchFields = watchAllo(['noChargePo', 'arriveByDate', 'facility']); // watch required fields
 
     useEffect(() => {
         setIsDisabledAllo(!isFormValid());
     }, [watchFields]);
+
+
+    const handleChangeFacilityAddress = async (facilityNumber) => {
+        const res = await myFacility.getFacilityAddress(facilityNumber);
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
+            const address = res?.data?.facility_shipTo_address;
+
+            if (address && Object.keys(address).length > 0) {
+                setSelectedFacilityAddress(address);
+            } else {
+                toast.error('Ship To address does not exist for this facility.');
+                setSelectedFacilityAddress(null);
+            }
+        } else {
+            toast.error('Failed to fetch facility address.');
+            setSelectedFacilityAddress(null);
+        }
+
+    };
+
+    const [openAddFacilityModal, setopenAddFacilityModal] = useState(false)
+    const [hideFields, setHideFields] = useState(false)
+
+    const handleOpenAddFacilityModal = (hideFieldsFlag = false) => {
+        setHideFields(hideFieldsFlag);
+        setopenAddFacilityModal(true);
+    };
+
+    const handleCloseAddFacilityModal = () => {
+        setopenAddFacilityModal(false)
+        setHideFields(false)
+    }
 
     return (
         <div>
@@ -935,7 +1017,7 @@ const restockRequestInventoryConfirmation = () => {
                                     <Box display="flex" flexDirection="column" sx={{ mb: 2 }} >
                                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap' }}>
                                             <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 1 }}>Ship To Facility</Typography>
-                                            {responseData?.is_facility_user === ' No' && (
+                                            {responseData?.is_facility_user === 'No' && (
                                                 <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
                                                     <IconButton sx={{ padding: 0, marginRight: 1 }}>
                                                         <Icon icon="mdi:plus-circle-outline"></Icon>
@@ -953,7 +1035,11 @@ const restockRequestInventoryConfirmation = () => {
                                             render={({ field }) => {
                                                 const handleChange = (_, newValue) => {
                                                     field.onChange(newValue);
-                                                    setSelectedAddress(newValue);
+
+                                                    if (newValue?.number) {
+                                                        handleChangeFacilityAddress(newValue.number);
+                                                    }
+
                                                 };
 
                                                 return (
@@ -980,15 +1066,17 @@ const restockRequestInventoryConfirmation = () => {
                                         />
                                     </Box>
                                     <Box display="flex" flexDirection="column" sx={{ mb: 2, mt: 4 }} >
-                                        <Typography variant='h5' sx={{ fontSize: '16px' }}>{selectedAddress?.addressName}</Typography>
+                                        <Typography variant='h5' sx={{ fontSize: '16px' }}>{selectedFacilityAddress?.Name}</Typography>
                                         <Typography variant='body1' sx={{ mb: 1 }}>
-                                            {selectedAddress ? (
+                                            {selectedFacilityAddress ? (
                                                 <>
-                                                    {selectedAddress.address} <br />
-                                                    {selectedAddress.city}, {selectedAddress.code} {selectedAddress.zip} <br />
-                                                    {selectedAddress.country}
+                                                    {selectedFacilityAddress.Street} <br />
+                                                    {selectedFacilityAddress.City}, {selectedFacilityAddress.State} {selectedFacilityAddress.Zip} <br />
+                                                    {selectedFacilityAddress.Country}
                                                 </>
-                                            ) : ('')}
+                                            ) : (
+                                                ''
+                                            )}
                                         </Typography>
                                     </Box>
                                 </Grid>
@@ -1064,7 +1152,7 @@ const restockRequestInventoryConfirmation = () => {
                                     <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
                                         <Typography className="tooltip" variant='h5' sx={{ fontSize: '16px', mb: 1 }}>No Charge PO <span className='astrick-sign'>*</span>  </Typography>
                                         <Controller
-                                            name="noChargerPo"
+                                            name="noChargePo"
                                             control={controlAllo}
                                             rules={{ required: 'Carrier PO is required' }}
                                             render={({ field, fieldState: { error } }) => (
@@ -1121,7 +1209,7 @@ const restockRequestInventoryConfirmation = () => {
                             /> */}
                                         <Controller
                                             name="noteToFusion"
-                                            control={control}
+                                            control={controlAllo}
                                             render={({ field }) => (
                                                 <Box display="flex" flexDirection="column" sx={{ mb: 5 }}>
                                                     <Typography variant='h5' sx={{ fontSize: '16px', mb: 1 }}>
@@ -1205,6 +1293,10 @@ const restockRequestInventoryConfirmation = () => {
                     </Card>
                 )
             }
+
+
+            <AddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} hideFields={hideFields}
+            />
         </div >
     )
 }

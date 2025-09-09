@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Box, Button, Card, CardContent, IconButton, InputAdornment, TextField, Typography } from '@mui/material'
 import { Icon } from '@iconify/react'
 import Grid from '@mui/material/Grid';
@@ -20,13 +20,16 @@ const createInventoryOrder = () => {
     const [cartProducts, setCartProducts] = useState([])
 
     const [orderId, setOrderId] = useState(null)
+    const [encryptedOrderId, setEncryptedOrderId] = useState(null)
 
     useEffect(() => {
         if (router.isReady) {
             const queryOrderId = router.query.orderId
-            setOrderId(queryOrderId ? queryOrderId : '')
+            setEncryptedOrderId(queryOrderId ? queryOrderId : '')
         }
     }, [router.isReady, router.query.orderId])
+
+    console.log(encryptedOrderId, "encryptedOrderId")
 
     const searchProductList = responseData?.product_list || inventory?.requestInventoryData?.product_list || [];
     const allograftProduct = inventory?.requestInventoryData?.fb_allograft_products
@@ -45,37 +48,164 @@ const createInventoryOrder = () => {
         setLoading(inventory.loading);
     }, [inventory.loading]);
 
+    // useEffect(() => {
+
+    //     const latestParts = inventory?.requestInventoryData?.part || [];
+
+    //     setCartProducts(prev => {
+    //         const partsMap = new Map();
+
+    //         prev.forEach(p => partsMap.set(p.partId, p));
+
+    //         latestParts.forEach(p => partsMap.set(p.partId, p));
+
+    //         return Array.from(partsMap.values());
+    //     });
+    // }, [inventory]);
+    // useEffect(() => {
+    //     const latestParts = inventory?.requestInventoryData?.part || [];
+    //     if (latestParts.length > 0) {
+    //         setCartProducts(latestParts);
+    //     }
+    // }, [inventory?.requestInventoryData?.part]);
+
+
+    // useEffect(() => {
+    //     if (!encryptedOrderId) return;
+
+    //     const fetchInventory = async () => {
+    //         try {
+    //             const res = await inventory.fetchRequestInventory(encryptedOrderId);
+
+    //             if (res?.messageCode === 200) {
+    //                 console.log(res?.data, "API response data");
+    //                 sessionStorage.setItem("responseData", JSON.stringify(res?.data));
+    //                 setCartProducts(res?.data?.part)
+    //                 setOrderId(res?.data?.orderId)
+    //                 // sessionStorage.setItem("cartProducts", JSON.stringify(res.data.parts));
+    //             }
+    //         } catch (error) {
+    //             console.error("Error fetching inventory:", error);
+    //         }
+    //     };
+
+    //     fetchInventory();
+    // }, [encryptedOrderId]);
+
+
+
+
+    // refs to track initial load state for a specific order
+    const initialLoadRef = useRef(false);
+    const initialOrderRef = useRef(null);
+
+    // 1) Fetch initial API data for edit-mode (encryptedOrderId)
+    useEffect(() => {
+        if (!encryptedOrderId) {
+            // clearing refs when switching to create/new mode
+            initialLoadRef.current = false;
+            initialOrderRef.current = null;
+            return;
+        }
+
+        let cancelled = false;
+        const fetchInventory = async () => {
+            try {
+                const res = await inventory.fetchRequestInventory(encryptedOrderId);
+                if (cancelled) return;
+
+                if (res?.messageCode === 200) {
+                    const apiParts = res?.data?.part || [];
+                    // set local cart to API response (initial snapshot)
+                    setCartProducts(apiParts);
+                    setOrderId(res?.data?.orderId || '');
+
+                    // mark that we loaded for this order
+                    initialLoadRef.current = true;
+                    initialOrderRef.current = encryptedOrderId;
+                    // (optionally keep a set of ids if you prefer)
+                }
+            } catch (err) {
+                console.error("Error fetching inventory:", err);
+            }
+        };
+
+        fetchInventory();
+        return () => {
+            cancelled = true;
+        };
+    }, [encryptedOrderId]);
+
+    // 2) Listen to store updates (inventory.requestInventoryData.part)
+    //    - CREATE mode: simply replace with latestParts
+    //    - EDIT mode: if initial API load happened => MERGE latestParts INTO existing cartProducts
+    //               if initial API load NOT happened (store already has parts), treat store as baseline
     useEffect(() => {
         const latestParts = inventory?.requestInventoryData?.part || [];
 
-        setCartProducts(prev => {
-            const partsMap = new Map();
-
-            prev.forEach(p => partsMap.set(p.partId, p));
-
-            latestParts.forEach(p => partsMap.set(p.partId, p));
-
-            return Array.from(partsMap.values());
-        });
-    }, [inventory]);
-
-    useEffect(() => {
-        const storedData = sessionStorage.getItem('responseData')
-
-        if (storedData) {
-            const parsed = JSON.parse(storedData)
-
-            if (
-                !parsed ||
-                Object.keys(parsed).length === 0 ||
-                !parsed.part ||
-                parsed.part.length === 0
-            )
-
-                setCartProducts(parsed.part || [])
+        // CREATE mode (no encryptedOrderId): straightforward replace
+        if (!encryptedOrderId) {
+            setCartProducts(latestParts);
+            return;
         }
-    }, [router])
 
+        // EDIT mode:
+        // If store already has parts and we haven't done the initial API load yet,
+        // use store as baseline (covers case where store was filled earlier).
+        if (!initialLoadRef.current) {
+            setCartProducts(latestParts);
+            initialLoadRef.current = true;
+            initialOrderRef.current = encryptedOrderId;
+            return;
+        }
+
+        // If we reach here, we already loaded initial API data earlier.
+        // Merge latestParts into existing cartProducts (avoid duplicates).
+        if (latestParts.length === 0) {
+            // nothing to append — keep current local cart
+            return;
+        }
+
+        setCartProducts(prev => {
+            // create map from current local cart to preserve ordering of existing items
+            const map = new Map(prev.map(p => [p.part_number, p]));
+
+            // Add/update from latestParts
+            latestParts.forEach(p => {
+                if (!map.has(p.part_number)) {
+                    // new item — append (order: existing items first, then new ones)
+                    map.set(p.part_number, p);
+                } else {
+                    // existing item: optionally merge fields so backend updates are reflected
+                    const existing = map.get(p.part_number);
+                    map.set(p.part_number, { ...existing, ...p });
+                }
+            });
+
+            return Array.from(map.values());
+        });
+    }, [inventory?.requestInventoryData?.part, encryptedOrderId]);
+
+
+    // useEffect(() => {
+    //     const storedData = sessionStorage.getItem('responseData')
+
+    //     if (storedData) {
+    //         const parsed = JSON.parse(storedData)
+
+    //         if (
+    //             !parsed ||
+    //             Object.keys(parsed).length === 0 ||
+    //             !parsed.part ||
+    //             parsed.part.length === 0
+    //         )
+
+    //             setCartProducts(parsed.part || [])
+    //     }
+    // }, [router])
+
+
+    console.log(cartProducts, "cartproucts")
     // const cartProducts = responseData?.part || inventory?.requestInventoryData?.data?.part || [];
 
     // const searchProductList = inventory?.requestInventoryData?.data?.product_list || []
@@ -116,8 +246,8 @@ const createInventoryOrder = () => {
 
     const handleCartValidation = (partNumber) => {
         const cartIsNotEmpty = cartProducts.length > 0;
-        const isNewAllograft = allograftProduct.includes(partNumber);
-        const isCartAllograft = allograftProduct.includes(cartProducts[0]?.part_number);
+        const isNewAllograft = allograftProduct?.includes(partNumber);
+        const isCartAllograft = allograftProduct?.includes(cartProducts[0]?.part_number);
 
         if (cartIsNotEmpty) {
             if (isNewAllograft && !isCartAllograft) {
@@ -156,6 +286,23 @@ const createInventoryOrder = () => {
             return;
         }
 
+        const isDuplicate = cartProducts.some(
+            (item) =>
+                item.product_number === partNumber ||
+                item.partId === partID
+        );
+
+        if (isDuplicate) {
+            toast.error(
+                <>
+                    Duplicate Item Detected
+                    <br />
+                    Item already added into the cart
+                </>
+            );
+            setSearchTerm('');
+            return; // stop further execution
+        }
 
         const updatedData = {
             cart_type: 'cart',
@@ -163,30 +310,31 @@ const createInventoryOrder = () => {
             partId: partID,
         }
 
-        const canProceedCartTracking = handleAddToCartWithTracking(updatedData);
+        // const canProceedCartTracking = handleAddToCartWithTracking(updatedData);
 
-        if (!canProceedCartTracking) return;
+        // if (!canProceedCartTracking) return;
 
         const res = await productsArray.addToCartProduct(updatedData)
-        if (res.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             inventory.fetchRequestInventory()
             setSearchTerm('');
         }
     }
 
-    const disableButtons = cartProducts.length < 1
+    const disableButtons = cartProducts?.length < 1
 
     const handleRemoveCartItem = async (productNumber, partId, numOfItem) => {
         const res = await productsArray.removeCartItem(productNumber, partId, numOfItem, 'cart')
-        if (res.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             inventory.fetchRequestInventory()
-            removeFromCart(partId, numOfItem)
-            const latestParts = inventory?.requestInventoryData?.part || [];
+            const res = await inventory.fetchRequestInventory(encryptedOrderId);
+            // removeFromCart(partId, numOfItem)
+            // const latestParts = inventory?.requestInventoryData?.part || [];
 
-            setCartProducts(prev => prev.filter(p => p.partId !== partId));
-            if (numOfItem === 'all') {
-                setCartProducts([])
-            }
+            // setCartProducts(prev => prev.filter(p => p.partId !== partId));
+            // if (numOfItem === 'all') {
+            //     setCartProducts([])
+            // }
         }
 
     }
@@ -199,8 +347,8 @@ const createInventoryOrder = () => {
     const handleIncrement = (partId) => {
         setCartProducts(prev =>
             prev.map(product =>
-                product.partId === partId
-                    ? { ...product, qty: Number(product.qty) + 1 }
+                product?.partId === partId
+                    ? { ...product, qty: Number(product?.qty) + 1 }
                     : product
             )
         );
@@ -209,8 +357,8 @@ const createInventoryOrder = () => {
     const handleDecrement = (partId) => {
         setCartProducts(prev =>
             prev.map(product =>
-                product.partId === partId && product.qty > 1
-                    ? { ...product, qty: product.qty - 1 }
+                product?.partId === partId && product?.qty > 1
+                    ? { ...product, qty: product?.qty - 1 }
                     : product
             )
         );
@@ -218,8 +366,8 @@ const createInventoryOrder = () => {
 
 
     const handleClickCheckout = async () => {
-        const res = await inventory.requestInventoryConfirmation(cartProducts, orderId)
-        if (res) {
+        const res = await inventory.requestInventoryConfirmation(cartProducts, orderId ?? undefined)
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             sessionStorage.setItem('requestInventory', JSON.stringify(res?.data))
             router.push('/inventory/requestInventoryConfirmation/')
         }
@@ -335,13 +483,13 @@ const createInventoryOrder = () => {
                                 </Grid>
 
 
-                                {cartProducts.length > 0 ? cartProducts.map((product) =>
+                                {cartProducts?.length > 0 ? cartProducts?.map((product) =>
                                     <Card className="inventory-product-list" sx={{ mb: 5, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
                                         {/* Product Image (Placeholder) */}
                                         <Box className="item-img" sx={{ padding: 5, height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                             <img src={
-                                                product?.image && !product.image.includes('/static/assets/images/image-placeholder-icon.png')
-                                                    ? product.image
+                                                product?.image && !product?.image.includes('/static/assets/images/image-placeholder-icon.png')
+                                                    ? product?.image
                                                     : '/images/products/image-placeholder-icon.png'
                                             } alt="Product" width="100" height="100" />
                                         </Box>
@@ -355,21 +503,21 @@ const createInventoryOrder = () => {
                                                 <IconButton
                                                     className="increment-sign"
                                                     size="small"
-                                                    onClick={() => handleDecrement(product.partId)}
-                                                    disabled={product.qty === 1}
-                                                    sx={{ color: product.qty === 1 ? 'grey.400' : 'error.main' }}
+                                                    onClick={() => handleDecrement(product?.partId)}
+                                                    disabled={product?.qty === 1}
+                                                    sx={{ color: product?.qty === 1 ? 'grey.400' : 'error.main' }}
                                                 >
                                                     <Icon icon="mdi:minus-thick" />
                                                 </IconButton>
-
+                                                {console.log(product, "productproduct")}
                                                 <Typography className="inc-dec-valu" variant="body1" sx={{ mx: 1 }}>
-                                                    {product.qty}
+                                                    {product?.qty}
                                                 </Typography>
 
                                                 <IconButton
                                                     className="decrement-sign"
                                                     size="small"
-                                                    onClick={() => handleIncrement(product.partId)}
+                                                    onClick={() => handleIncrement(product?.partId)}
                                                     color="primary"
                                                 >
                                                     <Icon icon="mdi:plus-thick" />

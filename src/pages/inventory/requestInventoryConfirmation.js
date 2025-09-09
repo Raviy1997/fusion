@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
     Box, Button, Card, Dialog,
     DialogTitle,
@@ -22,8 +22,13 @@ import { useCart } from 'src/context/CartContext'
 import { useinventory } from 'src/hooks/orders/inventoryOrders/inventoryOrders'
 import { useRouter } from 'next/router'
 import { CustomFooter } from 'src/@core/layouts/utils'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
+import { useMyFacilities } from 'src/hooks/myTeam/myFacilities'
+import { useSpinner } from 'src/context/SpinnerContext'
+import { DatePicker } from 'rsuite'
+import AddFacility from '../myteam/components/myFacilities/AddFacility'
+import toast from 'react-hot-toast'
 
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
@@ -49,6 +54,12 @@ const requestInventoryConfirmation = () => {
     const { removeFromCart } = useCart();
     const inventory = useinventory()
     const route = useRouter()
+    const myFacility = useMyFacilities()
+    const { setLoading } = useSpinner()
+
+    useEffect(() => {
+        setLoading(inventory.loading || myFacility.loading);
+    }, [inventory.loading, myFacility.loading]);
 
 
     const columns = [
@@ -157,7 +168,7 @@ const requestInventoryConfirmation = () => {
     //     if (data) {
     //         setResponseData(JSON.parse(data))
     //     } else {
-    //         route.push('/inventory/createInventoryOrder/')
+    //         route.push('/request-inventory')
     //     }
 
     //     if (orderData) {
@@ -180,31 +191,11 @@ const requestInventoryConfirmation = () => {
         } else if (parsedRequestInventory) {
             setResponseData(parsedRequestInventory);
         } else {
-            route.push('/inventory/createInventoryOrder/');
+            route.push('/request-inventory');
         }
     }, [route.query]);
 
 
-
-    const {
-        control: control,
-        handleSubmit,
-        setValue,
-        reset,
-        getValues,
-        watch,
-        formState: { errors }
-    } = useForm({
-        defaultValues: {
-            locationGroup: {
-                locationGroupId: '1',
-                locationGroupName: 'Fusion Inventory'
-            },
-            addressName: null,
-            carrier: null,
-            carrierService: null
-        }
-    });
 
     const [searchText, setSearchText] = useState('')
     const [filteredData, setFilteredData] = useState([])
@@ -221,10 +212,10 @@ const requestInventoryConfirmation = () => {
     const [selectedAddress, setSelectedAddress] = useState(null)
     const [filteredAddresses, setFilteredAddresses] = useState([])
     const [uniqueCarriers, setUniqueCarriers] = useState([])
+    const [selectedFacilityAddress, setSelectedFacilityAddress] = useState(null)
 
-    const selectedLocationGroup = watch('locationGroup')
-    const selectedCarrier = watch('carrier')
 
+    console.log(responseData, "responseDAta orderdata")
 
     // const partsData = responseData?.parts || []
     // const carrier = responseData?.carrier_list || []
@@ -235,6 +226,55 @@ const requestInventoryConfirmation = () => {
     const addressList = orderData?.address || responseData?.address || [];
     const addressSource = orderData?.fusion_address || responseData?.fusion_address || {};
     const uniqueLocationGroups = orderData?.location_group || responseData?.location_group || {};
+    const isAlloGraftProduct = responseData?.is_this_allograft_inventory_order || orderData?.is_this_allograft_inventory_order
+    const facilities = orderData?.customers || responseData?.customers || []
+    const inventoryData = responseData?.inventory || orderData?.inventory
+    console.log(responseData, "responseDAta orderdata", inventoryData)
+    const activeInventory = responseData?.inventory || orderData?.inventory
+
+    // const defaultFacility = facilities.find(
+    //     (cust) => cust.number === inventory?.customer_number
+    // ) || null;
+
+    const normalizedLocationGroups = Array.isArray(uniqueLocationGroups)
+        ? uniqueLocationGroups.map(item => ({
+            locationGroupId: item?.LocationGroupID,
+            locationGroupName: item?.LocationGroupName
+        }))
+        : [];
+
+    const defaultLocationGroup = normalizedLocationGroups.length > 0 ? normalizedLocationGroups[0] : null;
+
+    const {
+        control: control,
+        handleSubmit,
+        setValue,
+        reset,
+        getValues,
+        watch,
+        formState: { errors }
+    } = useForm({
+        defaultValues: {
+            locationGroup: defaultLocationGroup,
+            addressName: null,
+            carrier: null,
+            carrierService: null
+        }
+    });
+
+    const selectedLocationGroup = watch('locationGroup')
+    const selectedCarrier = watch('carrier')
+
+    console.log(orderData, "orderdata")
+
+    useEffect(() => {
+        if (normalizedLocationGroups.length > 0) {
+            const currentValue = getValues('locationGroup');
+            if (!currentValue) {
+                setValue('locationGroup', normalizedLocationGroups[0], { shouldValidate: true });
+            }
+        }
+    }, [normalizedLocationGroups, setValue, getValues]);
 
 
 
@@ -246,15 +286,20 @@ const requestInventoryConfirmation = () => {
             setFilteredAddresses(related)
 
             if (related.length > 0) {
-                setValue('addressName', related[0])
+                // Use the same object reference from filteredAddresses
+                setValue('addressName', related[0], { shouldValidate: true })
                 setSelectedAddress(related[0])
+            } else {
+                setValue('addressName', null)
+                setSelectedAddress(null)
             }
         } else {
             setFilteredAddresses([])
             setSelectedAddress(null)
             setValue('addressName', null)
         }
-    }, [selectedLocationGroup, setValue])
+    }, [selectedLocationGroup, setValue, addressList])
+
 
     useEffect(() => {
         if (!selectedCarrier || !selectedCarrier.carrier_id) return
@@ -334,40 +379,66 @@ const requestInventoryConfirmation = () => {
 
 
     const handleChangeRoute = () => {
-        route.push('/inventory/createInventoryOrder/')
+        route.push('/request-inventory')
     }
 
-    const handleSaveProgressOrder = async () => {
+    const handleSaveProgressOrder = async (formValues) => {
+        const address = selectedAddress || selectedFacilityAddress || {};
+        const formattedArriveByDate = formValues.arriveByDate
+            ? new Date(formValues.arriveByDate).toLocaleDateString('en-US', {
+                month: '2-digit',
+                day: '2-digit',
+                year: 'numeric',
+            })
+            : null;
+
         const requestData = {
-            locationGroup: responseData?.fusion_address?.location_group,
-            addressName: selectedAddress?.addressName,
-            address: selectedAddress?.address,
-            addressId: selectedAddress?.addressId,
-            addressCity: selectedAddress?.city,
-            addressState: selectedAddress?.state,
-            addressZip: selectedAddress?.zip,
-            addressCode: selectedAddress?.code,
-            addressCountry: selectedAddress?.country,
+            locationGroup: formValues?.locationGroup?.locationGroupName,
+            addressName: address?.addressName || address?.Name,
+            address: address?.address || address?.Street,
+            addressId: address?.addressId || address?.AddressID,
+            addressCity: address?.city || address?.City,
+            addressState: address?.state || address?.State,
+            addressZip: address?.zip || address?.Zip,
+            addressCode: address?.code || address?.Code,
+            addressCountry: address?.country || address?.Country,
             carrier: selectedCarrier?.carrier_name,
             carrierService: selectedCarrier?.carrierservice_name,
             parts: partsData,
-            orderId: orderData?.orderId || '',
+            salesRepId: responseData?.so_sales_rep_id || inventoryData?.salesmanId || '',
+            salesRepUsername: responseData?.so_sales_rep_username || inventoryData?.salesman_fullName || '',
+            facility: formValues?.facility?.number,
+            noChargePo: formValues?.noChargePo,
+            arriveByDate: formattedArriveByDate,
+            isAlloGraft: isAlloGraftProduct,
+            customerName: formValues?.facility?.name,
+            notes: formValues?.noteToFusion,
+            orderId: responseData?.orderId || orderData?.orderId || '',
             type: 'Ship',
-            isThisAllograftInventoryOrder: responseData?.is_this_allograft_inventory_order || false,
+        }
+
+        if (isAlloGraftProduct) {
+            delete requestData.locationGroup;
         }
         const res = await inventory.saveProgressInventoryOrder(requestData)
         if (res?.messageCode === 200) {
             sessionStorage.removeItem('requestInventory');
             sessionStorage.removeItem('responseData');
             removeFromCart();
-            inventory.fetchRequestInventory()
-            route.push('/inventory/createInventoryOrder/')
+            route.push('/request-inventory')
         }
     }
 
-    const handleSubmitPlaceOrder = async () => {
+    const handleSubmitPlaceOrder = async (formValues) => {
+        const address = selectedAddress || selectedFacilityAddress || {};
+        const formattedArriveByDate = formValues.arriveByDate
+            ? new Date(formValues.arriveByDate).toLocaleDateString('en-US', {
+                month: '2-digit',
+                day: '2-digit',
+                year: 'numeric',
+            })
+            : null;
         const requestData = {
-            locationGroup: responseData?.fusion_address?.location_group,
             addressName: selectedAddress?.addressName,
             address: selectedAddress?.address,
             addressId: selectedAddress?.addressId,
@@ -376,22 +447,333 @@ const requestInventoryConfirmation = () => {
             addressZip: selectedAddress?.zip,
             addressCode: selectedAddress?.code,
             addressCountry: selectedAddress?.country,
+            locationGroup: formValues?.locationGroup?.locationGroupName,
+
             carrier: selectedCarrier?.carrier_name,
             carrierService: selectedCarrier?.carrierservice_name,
             parts: partsData,
-            orderId: orderData?.orderId || '',
+            salesRepId: responseData?.so_sales_rep_id || inventoryData?.salesmanId || '',
+            salesRepUsername: responseData?.so_sales_rep_username || inventoryData?.salesman_fullName || '',
+            facility: formValues?.facility?.number,
+            noChargePo: formValues?.noChargePo,
+            arriveByDate: formattedArriveByDate,
+            isAlloGraft: isAlloGraftProduct,
+            customerName: formValues?.facility?.name,
+            notes: formValues?.noteToFusion,
+            orderId: responseData?.orderId || orderData?.orderId || '',
             type: 'Ship',
-            isThisAllograftInventoryOrder: responseData?.is_this_allograft_inventory_order || false,
         }
+
         const res = await inventory.placeInventoryOrder(requestData)
-        if (res?.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             sessionStorage.removeItem('requestInventory');
             removeFromCart();
             inventory.fetchRequestInventory()
-            route.push('/inventory/createInventoryOrder/')
+            route.push('/request-inventory')
         }
     }
 
+    useEffect(() => {
+        if (isAlloGraftProduct === true) {
+            setSelectedAddress(null)
+        }
+    }, [isAlloGraftProduct])
+
+    const handleSubmitAllograftPlaceOrder = async (formValues) => {
+
+        const address = selectedAddress || selectedFacilityAddress || {};
+        const formattedArriveByDate = formValues.arriveByDate
+            ? new Date(formValues.arriveByDate).toLocaleDateString('en-US', {
+                month: '2-digit',
+                day: '2-digit',
+                year: 'numeric',
+            })
+            : null;
+        const requestData = {
+            // addressName: selectedAddress?.addressName,
+            // address: selectedAddress?.address,
+            // addressId: selectedAddress?.addressId,
+            // addressCity: selectedAddress?.city,
+            // addressState: selectedAddress?.state,
+            // addressZip: selectedAddress?.zip,
+            // addressCode: selectedAddress?.code,
+            // addressCountry: selectedAddress?.country,
+            addressName: address?.addressName || address?.Name,
+            address: address?.address || address?.Street,
+            addressId: address?.addressId || address?.AddressID,
+            addressCity: address?.city || address?.City,
+            addressState: address?.state || address?.State,
+            addressZip: address?.zip || address?.Zip,
+            addressCode: address?.code || address?.Code,
+            addressCountry: address?.country || address?.Country,
+            carrier: selectedCarrier?.carrier_name,
+            carrierService: selectedCarrier?.carrierservice_name,
+            parts: partsData,
+            salesRepId: responseData?.so_sales_rep_id || inventoryData?.salesmanId || '',
+            salesRepUsername: responseData?.so_sales_rep_username || inventoryData?.salesman_fullName || '',
+            facility: formValues?.facility?.number,
+            noChargePo: formValues?.noChargePo,
+            arriveByDate: formattedArriveByDate,
+            isAlloGraft: isAlloGraftProduct,
+            customerName: formValues?.facility?.name,
+            notes: formValues?.noteToFusion,
+            orderId: responseData?.orderId || orderData?.orderId || '',
+
+        }
+
+        console.log(requestData, "requetstDAta")
+
+        const res = await inventory.placeInventoryOrder(requestData)
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
+            sessionStorage.removeItem('requestInventory');
+            sessionStorage.removeItem('responseData');
+            removeFromCart();
+            route.push('/request-inventory')
+        }
+    }
+
+    const isFormValid = () => {
+        const addressName = getValues('addressName');
+
+        return (
+            !!addressName &&
+            selectedAddress &&
+            Object.keys(selectedAddress).length > 0
+        );
+    };
+
+    const facility = watch('facility');
+    const noChargePo = watch('noChargePo');
+    const arriveByDate = watch('arriveByDate');
+
+    const isFormAllograftValid = !!facility && !!noChargePo && !!arriveByDate &&
+        selectedFacilityAddress &&
+        Object.keys(selectedFacilityAddress).length > 0;
+
+
+    const handleChangeFacilityAddress = async (facilityNumber) => {
+        const res = await myFacility.getFacilityAddress(facilityNumber);
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
+            const address = res?.data?.facility_shipTo_address;
+
+            if (address && Object.keys(address).length > 0) {
+                setSelectedFacilityAddress(address);
+            } else {
+                toast.error('Ship To address does not exist for this facility.');
+                setSelectedFacilityAddress(null);
+            }
+        } else {
+            toast.error('Failed to fetch facility address.');
+            setSelectedFacilityAddress(null);
+        }
+
+    };
+
+    const [openAddFacilityModal, setopenAddFacilityModal] = useState(false)
+    const [hideFields, setHideFields] = useState(false)
+
+    const handleOpenAddFacilityModal = (hideFieldsFlag = false) => {
+        setHideFields(hideFieldsFlag);
+        setopenAddFacilityModal(true);
+    };
+
+    const handleCloseAddFacilityModal = () => {
+        setopenAddFacilityModal(false)
+        setHideFields(false)
+    }
+
+
+
+    // useEffect(() => {
+    //     if (responseData?.inventory?.customer_name && responseData?.inventory?.customer_number) {
+    //         const matchedFacility = facilities.find(
+    //             f =>
+    //                 f.name === responseData.inventory.customer_name &&
+    //                 f.number === responseData.inventory.customer_number
+    //         );
+
+    //         if (matchedFacility) {
+    //             setValue("facility", matchedFacility); // set value in RHF
+    //             handleChangeFacilityAddress(matchedFacility.number); // call your handler
+    //         }
+    //     }
+    // }, [responseData, facilities, setValue]);
+
+    // // Carrier preselect
+    // useEffect(() => {
+    //     if (!responseData?.inventory?.carrier) return;
+    //     if (!uniqueCarriers || uniqueCarriers.length === 0) return;
+
+    //     const carrierName = responseData.inventory.carrier;
+    //     const matchedCarrier = uniqueCarriers.find(
+    //         c => c.carrier_name?.toLowerCase() === carrierName.toLowerCase()
+    //     );
+
+    //     if (matchedCarrier && getValues("carrier")?.carrier_id !== matchedCarrier.carrier_id) {
+    //         setValue("carrier", matchedCarrier);
+    //     }
+    // }, [responseData?.inventory?.carrier, uniqueCarriers, setValue, getValues]);
+
+    // // Carrier Service preselect
+    // useEffect(() => {
+    //     if (!responseData?.inventory?.carrier_service) return;
+    //     if (!filteredServices || filteredServices.length === 0) return;
+
+    //     const serviceName = responseData.inventory.carrier_service;
+    //     const matchedService = filteredServices.find(
+    //         s => s.carrierservice_name?.toLowerCase() === serviceName.toLowerCase()
+    //     );
+
+    //     if (
+    //         matchedService &&
+    //         getValues("carrierService")?.carrierservice_name !== matchedService.carrierservice_name
+    //     ) {
+    //         setValue("carrierService", matchedService);
+    //     }
+    // }, [responseData?.inventory?.carrier_service, filteredServices, setValue, getValues]);
+
+    // useEffect(() => {
+    //     if (!responseData?.inventory) return;
+
+    //     const { no_charge_po, note, date_needed_by } = responseData.inventory;
+
+    //     if (no_charge_po && !getValues("noChargePo")) {
+    //         setValue("noChargePo", no_charge_po);
+    //     }
+
+    //     if (note && !getValues("noteToFusion")) {
+    //         setValue("noteToFusion", note);
+    //     }
+
+    //     if (date_needed_by && !getValues("arriveByDate")) {
+    //         // Convert string to Date for DatePicker
+    //         const parsedDate = new Date(date_needed_by);
+    //         if (!isNaN(parsedDate)) {
+    //             setValue("arriveByDate", parsedDate);
+    //         }
+    //     }
+    // }, [responseData, setValue, getValues]);
+
+
+
+
+    useEffect(() => {
+        if (!activeInventory?.customer_name || !activeInventory?.customer_number) return;
+
+        const matchedFacility = facilities.find(
+            f =>
+                f.name === activeInventory.customer_name &&
+                f.number === activeInventory.customer_number
+        );
+
+        if (matchedFacility) {
+            setValue("facility", matchedFacility);
+            handleChangeFacilityAddress(matchedFacility.number);
+        }
+    }, [activeInventory?.customer_name, activeInventory?.customer_number, facilities, setValue]);
+
+    // Carrier preselect
+    useEffect(() => {
+        if (!activeInventory?.carrier) return;
+        if (!uniqueCarriers || uniqueCarriers.length === 0) return;
+
+        const carrierName = activeInventory.carrier;
+        const matchedCarrier = uniqueCarriers.find(
+            c => c.carrier_name?.toLowerCase() === carrierName.toLowerCase()
+        );
+
+        if (matchedCarrier && getValues("carrier")?.carrier_id !== matchedCarrier.carrier_id) {
+            setValue("carrier", matchedCarrier);
+        }
+    }, [activeInventory?.carrier, uniqueCarriers, setValue, getValues]);
+
+    // Carrier Service preselect
+    useEffect(() => {
+        if (!activeInventory?.carrier_service) return;
+        if (!filteredServices || filteredServices.length === 0) return;
+
+        const serviceName = activeInventory.carrier_service;
+        const matchedService = filteredServices.find(
+            s => s.carrierservice_name?.toLowerCase() === serviceName.toLowerCase()
+        );
+
+        if (
+            matchedService &&
+            getValues("carrierService")?.carrierservice_name !== matchedService.carrierservice_name
+        ) {
+            setValue("carrierService", matchedService);
+        }
+    }, [activeInventory?.carrier_service, filteredServices, setValue, getValues]);
+
+    // Other fields
+    useEffect(() => {
+        if (!activeInventory) return;
+
+        const { no_charge_po, note, date_needed_by } = activeInventory;
+
+        if (no_charge_po && !getValues("noChargePo")) {
+            setValue("noChargePo", no_charge_po);
+        }
+
+        if (note && !getValues("noteToFusion")) {
+            setValue("noteToFusion", note);
+        }
+
+        if (date_needed_by && !getValues("arriveByDate")) {
+            const parsedDate = new Date(date_needed_by);
+            if (!isNaN(parsedDate)) {
+                setValue("arriveByDate", parsedDate);
+            }
+        }
+    }, [activeInventory, setValue, getValues]);
+
+
+    useEffect(() => {
+        if (!activeInventory?.toLocationGroupName) return;
+        if (!normalizedLocationGroups || normalizedLocationGroups.length === 0) return;
+
+        const matchedGroup = normalizedLocationGroups.find(
+            g =>
+                g.locationGroupName?.toLowerCase() ===
+                activeInventory.toLocationGroupName?.toLowerCase()
+        );
+
+        if (matchedGroup && getValues("locationGroup")?.locationGroupId !== matchedGroup.locationGroupId) {
+            setValue("locationGroup", matchedGroup);
+        }
+    }, [activeInventory?.toLocationGroupName, normalizedLocationGroups, setValue, getValues]);
+
+    // Address preselect
+    useEffect(() => {
+        if (!activeInventory?.toAddress_Id && !activeInventory?.toAddressName) return;
+        if (!filteredAddresses || filteredAddresses.length === 0) return;
+
+        const matchedAddress = filteredAddresses.find(
+            a =>
+                a.addressId?.toString() === activeInventory.toAddress_Id?.toString() ||
+                a.addressName?.toLowerCase() === activeInventory.toAddressName?.toLowerCase()
+        );
+
+        if (matchedAddress && getValues("addressName")?.addressId !== matchedAddress.addressId) {
+            setValue("addressName", matchedAddress);
+            setSelectedAddress(matchedAddress);
+        }
+    }, [activeInventory?.toAddress_Id, activeInventory?.toAddressName, filteredAddresses, setValue, getValues]);
+
+    // Ensure selectedAddress is hydrated if not in filteredAddresses yet
+    useEffect(() => {
+        if (!selectedAddress && activeInventory?.toAddressName) {
+            setSelectedAddress({
+                addressId: activeInventory.toAddress_Id,
+                addressName: activeInventory.toAddressName,
+                address: activeInventory.toAddress,
+                city: activeInventory.toCity,
+                code: activeInventory.to_state_code,
+                zip: activeInventory.toZip,
+                country: activeInventory.toCountry
+            });
+        }
+    }, [activeInventory, selectedAddress]);
 
     return (
         <div>
@@ -416,87 +798,157 @@ const requestInventoryConfirmation = () => {
                         </Box>
                     </Grid>
 
+                    {isAlloGraftProduct ? (
+                        <Grid item xs={12} sm={4} md={4} lg={4}>
+                            <Box display="flex" flexDirection="column" sx={{ mb: 2 }} >
+                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                                    <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 1 }}>Ship To Facility</Typography>
+                                    {responseData?.is_facility_user === 'No' && (
+                                        <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
+                                            <IconButton sx={{ padding: 0, marginRight: 1 }}>
+                                                <Icon icon="mdi:plus-circle-outline"></Icon>
+                                            </IconButton>
+                                            <Typography variant='div' sx={{ mb: 0 }} onClick={() => handleOpenAddFacilityModal(true)}>Add Facility</Typography>
+                                        </Box>
+                                    )}
+                                </Box>
+                            </Box>
+                            <Box display="flex" flexDirection="column" sx={{ mb: 2 }} >
+                                <Controller
+                                    name="facility"
+                                    control={control}
+                                    // defaultValue={defaultFacility}
+                                    render={({ field }) => {
+                                        const handleChange = (_, newValue) => {
+                                            field.onChange(newValue);
+
+                                            if (newValue?.number) {
+                                                handleChangeFacilityAddress(newValue.number);
+                                            }
+
+                                        };
+
+                                        return (
+                                            <CustomAutocomplete
+                                                options={facilities}
+                                                filterSelectedOptions={false}
+                                                sx={{ width: '100%' }}
+                                                getOptionLabel={(option) => option?.name || ''}
+                                                value={field.value || null}
+                                                onChange={handleChange}
+                                                isOptionEqualToValue={(option, value) =>
+                                                    option?.number === value?.number
+                                                }
+                                                renderInput={(params) => (
+                                                    <CustomTextField
+                                                        {...params}
+                                                        label=""
+                                                        placeholder="Select Facility"
+                                                    />
+                                                )}
+                                            />
+                                        );
+                                    }}
+                                />
+                            </Box>
+                            <Box display="flex" flexDirection="column" sx={{ mb: 2, mt: 4 }} >
+                                <Typography variant='h5' sx={{ fontSize: '16px' }}>{selectedFacilityAddress?.Name}</Typography>
+                                <Typography variant='body1' sx={{ mb: 1 }}>
+                                    {selectedFacilityAddress ? (
+                                        <>
+                                            {selectedFacilityAddress.Street} <br />
+                                            {selectedFacilityAddress.City}, {selectedFacilityAddress.State} {selectedFacilityAddress.Zip} <br />
+                                            {selectedFacilityAddress.Country}
+                                        </>
+                                    ) : (
+                                        ''
+                                    )}
+                                </Typography>
+                            </Box>
+                        </Grid>
+
+                    ) : (
+                        <Grid item xs={12} sm={4} md={4} lg={4}>
+                            <Box display="flex" flexDirection="column" sx={{ mb: 2 }} >
+                                <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 1 }}>To</Typography>
+                                <Controller
+                                    name='locationGroup'
+                                    control={control}
+                                    render={({ field }) => {
+                                        const handleChange = (_, newValue) => {
+                                            field.onChange(newValue)
+                                        }
+
+                                        return (
+                                            <CustomAutocomplete
+                                                options={normalizedLocationGroups}
+                                                filterSelectedOptions={false}
+                                                sx={{ width: '100%' }}
+                                                getOptionLabel={(option) =>
+                                                    option?.locationGroupName
+                                                        ? option.locationGroupName.charAt(0).toUpperCase() + option.locationGroupName.slice(1)
+                                                        : ''
+                                                }
+                                                value={field.value || null}
+                                                onChange={handleChange}
+                                                isOptionEqualToValue={(option, value) =>
+                                                    option?.locationGroupId === value?.locationGroupId
+                                                }
+                                                renderInput={(params) => (
+                                                    <CustomTextField {...params} label='Location Group' />
+                                                )}
+                                            />
+                                        )
+                                    }}
+                                />
+
+
+                            </Box>
+                            <Box display="flex" flexDirection="column" sx={{ mb: 2 }} >
+                                <Controller
+                                    name='addressName'
+                                    control={control}
+                                    render={({ field }) => {
+                                        const handleChange = (_, newValue) => {
+                                            field.onChange(newValue)
+                                            setSelectedAddress(newValue)
+                                        }
+
+                                        return (
+                                            <CustomAutocomplete
+                                                options={filteredAddresses}
+                                                filterSelectedOptions={false}
+                                                sx={{ width: '100%' }}
+                                                getOptionLabel={(option) => option?.addressName || ''}
+                                                value={field.value || null}
+                                                onChange={handleChange}
+                                                isOptionEqualToValue={(option, value) =>
+                                                    option?.addressId === value?.addressId
+                                                }
+                                                renderInput={(params) => (
+                                                    <CustomTextField {...params} label='Address Name' />
+                                                )}
+                                            />
+                                        )
+                                    }}
+                                />
+                            </Box>
+                            <Box display="flex" flexDirection="column" sx={{ mb: 2, mt: 4 }} >
+                                <Typography variant='h5' sx={{ fontSize: '16px' }}>{selectedAddress?.addressName}</Typography>
+                                <Typography variant='body1' sx={{ mb: 1 }}>
+                                    {selectedAddress ? (
+                                        <>
+                                            {selectedAddress.address} <br />
+                                            {selectedAddress.city}, {selectedAddress.code} {selectedAddress.zip} <br />
+                                            {selectedAddress.country}
+                                        </>
+                                    ) : ('')}
+                                </Typography>
+                            </Box>
+                        </Grid>
+                    )}
                     <Grid item xs={12} sm={4} md={4} lg={4}>
                         <Box display="flex" flexDirection="column" sx={{ mb: 2 }} >
-                            <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 1 }}>To</Typography>
-                            <Controller
-                                name='locationGroup'
-                                control={control}
-                                render={({ field }) => {
-                                    const handleChange = (_, newValue) => {
-                                        field.onChange(newValue)
-                                    }
-
-                                    return (
-                                        <CustomAutocomplete
-                                            options={uniqueLocationGroups}
-                                            filterSelectedOptions={false}
-                                            sx={{ width: '100%' }}
-                                            getOptionLabel={(option) =>
-                                                option?.locationGroupName
-                                                    ? option.locationGroupName.charAt(0).toUpperCase() + option.locationGroupName.slice(1)
-                                                    : ''
-                                            }
-                                            value={field.value || null}
-                                            onChange={handleChange}
-                                            isOptionEqualToValue={(option, value) =>
-                                                option?.locationGroupId === value?.locationGroupId
-                                            }
-                                            renderInput={(params) => (
-                                                <CustomTextField {...params} label='Location Group' />
-                                            )}
-                                        />
-                                    )
-                                }}
-                            />
-
-
-                        </Box>
-                        <Box display="flex" flexDirection="column" sx={{ mb: 2 }} >
-                            <Controller
-                                name='addressName'
-                                control={control}
-                                render={({ field }) => {
-                                    const handleChange = (_, newValue) => {
-                                        field.onChange(newValue)
-                                        setSelectedAddress(newValue)
-                                    }
-
-                                    return (
-                                        <CustomAutocomplete
-                                            options={filteredAddresses}
-                                            filterSelectedOptions={false}
-                                            sx={{ width: '100%' }}
-                                            getOptionLabel={(option) => option?.addressName || ''}
-                                            value={field.value || null}
-                                            onChange={handleChange}
-                                            isOptionEqualToValue={(option, value) =>
-                                                option?.addressId === value?.addressId
-                                            }
-                                            renderInput={(params) => (
-                                                <CustomTextField {...params} label='Address Name' />
-                                            )}
-                                        />
-                                    )
-                                }}
-                            />
-                        </Box>
-                        <Box display="flex" flexDirection="column" sx={{ mb: 2, mt: 4 }} >
-                            <Typography variant='h5' sx={{ fontSize: '16px' }}>{selectedAddress?.addressName}</Typography>
-                            <Typography variant='body1' sx={{ mb: 1 }}>
-                                {selectedAddress ? (
-                                    <>
-                                        {selectedAddress.address} <br />
-                                        {selectedAddress.city}, {selectedAddress.code} {selectedAddress.zip} <br />
-                                        {selectedAddress.country}
-                                    </>
-                                ) : ('')}
-                            </Typography>
-                        </Box>
-                    </Grid>
-
-                    <Grid item xs={12} sm={4} md={4} lg={4}>
-                        <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
                             <Typography variant='h5' sx={{ fontSize: '16px', mb: 1 }}>Carrier</Typography>
                             <Controller
                                 name='carrier'
@@ -531,7 +983,7 @@ const requestInventoryConfirmation = () => {
                             />
 
                         </Box>
-                        <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                        <Box display="flex" flexDirection="column" sx={{ mb: 2 }} >
                             <Typography className="tooltip" variant='h5' sx={{ fontSize: '16px', mb: 1 }}>Service <Tooltip title="Next day delivery may be subject to additional fees. Please list a purpose for 'next day' in the notes field below. A member from the fulfillment team will call to confirm, before releasing the order.">
                                 <Icon icon="mdi:information" fontSize={18}></Icon></Tooltip> </Typography>
                             <Controller
@@ -562,8 +1014,65 @@ const requestInventoryConfirmation = () => {
                             />
 
                         </Box>
+                        {isAlloGraftProduct && (
+                            <>
+                                <Box display="flex" flexDirection="column" sx={{ mb: 2 }} >
+                                    <Typography className="tooltip" variant='h5' sx={{ fontSize: '16px', mb: 1 }}>No Charge PO <span className='astrick-sign'>*</span>  </Typography>
+                                    <Controller
+                                        name="noChargePo"
+                                        control={control}
+                                        rules={{ required: 'Carrier PO is required' }}
+                                        fullWidth
+                                        render={({ field, fieldState: { error } }) => (
+                                            <CustomTextField
+                                                {...field}
+                                                sx={{ mb: 3 }}
+                                                label=""
+                                                fullWidth
+                                                placeholder="Enter Carrier PO"
+                                                error={!!error}
+                                                helperText={error ? error.message : ''}
+                                            />
+                                        )}
+                                    />
 
-                        <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                </Box>
+                                <Box display="flex" flexDirection="column" sx={{ mb: 2 }} >
+                                    <Typography className="tooltip" variant='h5' sx={{ fontSize: '16px', mb: 1 }}>Arrive By Date <span className='astrick-sign'>*</span>  <Tooltip title="Please enter the date that you need the Allograft Biologics to arrive by. Cut off times are 12 noon Arizona time.">
+                                        <Icon icon="mdi:information" fontSize={18}></Icon></Tooltip> </Typography>
+
+                                    <Controller
+                                        name="arriveByDate"
+                                        control={control}
+                                        rules={{ required: 'Date is required' }}
+                                        render={({ field, fieldState: { error } }) => (
+                                            <div style={{ marginBottom: 16 }}>
+                                                <DatePicker
+                                                    {...field}
+                                                    format="MM/dd/yyyy"
+                                                    style={{ width: '100%' }}
+                                                    placeholder="Select Date"
+                                                    onChange={(date) => field.onChange(date)}
+                                                    shouldDisableDate={(date) => {
+                                                        const today = new Date();
+                                                        today.setHours(0, 0, 0, 0);
+
+                                                        if (date < today) return true;
+
+                                                        const day = date.getDay();
+                                                        if (day === 0 || day === 1) return true;
+
+                                                        return false;
+                                                    }}
+                                                />
+                                                {error && <span style={{ color: 'red', fontSize: 12 }}>{error.message}</span>}
+                                            </div>
+                                        )}
+                                    />
+                                </Box>
+                            </>
+                        )}
+                        <Box display="flex" flexDirection="column" sx={{ mb: 2 }} >
                             {/* <TextareaAutosize
                                 aria-label="minimum height"
                                 minRows={4}
@@ -622,7 +1131,11 @@ const requestInventoryConfirmation = () => {
                             }}
                             onPaginationModelChange={setPaginationModel}
                             rows={searchText ? filteredData : partsData}
-                            getRowId={row => row.partId}
+                            getRowId={(row, index) =>
+                                row.partId ||
+                                row.part_number ||         // fallback to part_number
+                                `${index}-${row.uom || ''}` // final fallback unique per render
+                            }
                             slotProps={{
                                 baseButton: {
                                     variant: 'outlined'
@@ -644,15 +1157,21 @@ const requestInventoryConfirmation = () => {
                         </Grid>
                         <Grid className="rightSide" item xs={12} sm={12} md={6} lg={6} sx={{ display: 'flex', flexWrap: 'wrap', flexDirection: 'row', justifyContent: 'end', gap: 4 }}>
                             <Button variant="outlined" onClick={handleChangeRoute}>Cancel</Button>
-                            <Button variant="outlined" onClick={handleSaveProgressOrder}>Save Progress</Button>
-                            <Button variant="contained" onClick={handleSubmitPlaceOrder}>Request Inventory</Button>
+                            <Button variant="outlined" onClick={handleSubmit(handleSaveProgressOrder)}>Save Progress</Button>
+                            {isAlloGraftProduct ?
+                                <Button variant="contained" onClick={handleSubmit(handleSubmitAllograftPlaceOrder)} disabled={!isFormAllograftValid}>Requeste Inventory</Button>
+                                : <Button variant="contained" onClick={handleSubmit(handleSubmitPlaceOrder)} disabled={!isFormValid()}>Request Inventory</Button>
+                            }
                         </Grid>
                     </Grid>
 
                 </Box>
 
-            </Card>
-        </div>
+            </Card >
+
+            <AddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} hideFields={hideFields} />
+
+        </div >
     )
 }
 

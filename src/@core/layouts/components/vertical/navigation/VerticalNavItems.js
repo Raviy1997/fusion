@@ -530,15 +530,15 @@ const menuPath = {
   "2": [{ name: "2", path: "/products/" }],
   "14": [{ name: "14", path: "/tray-minder/" }],
   "5": [
+    { name: "13", path: "/sales/bill-facility/" },
     { name: "1", path: "/sales/orders-without-po/" },
     { name: "2", path: "/sales/orders-with-po/" },
-    { name: "13", path: "/sales/bill-facility/" },
     { name: "17", path: "/sales/override-requests/" }
   ],
   "6": [
+    { name: "14", path: "/request-inventory/" },
     { name: "3", path: "/inventory/saved-orders/" },
     { name: "4", path: "/inventory/submitted-orders/" },
-    { name: "14", path: "/request-inventory/" }
   ],
   "7": [
     { name: "5", path: "/report/sales/sales-commission-summary/" },
@@ -817,7 +817,7 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
                           </MenuItemTextWrapper>
                         </ListItemButton>
 
-                        {menuItem.menu_items.length > 0 && (
+                        {/* {menuItem.menu_items.length > 0 && (
                           <Collapse in={shouldExpand}>
                             {filterActive(menuItem.menu_items)
                               .map(subItem => {
@@ -848,7 +848,120 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
                                 );
                               })}
                           </Collapse>
+                        )} */}
+                        {/* {menuItem.menu_items.length > 0 && (
+                          <Collapse in={shouldExpand}>
+                            {filterActive(menuItem.menu_items)
+                              .sort((a, b) => {
+                                // For Bill Facility Order menu (main_menu_id = 5, Create New Order = id 13)
+                                if (menuItem.main_menu_id === 5) {
+                                  if (a.menu_item_id === 13) return -1;
+                                  if (b.menu_item_id === 13) return 1;
+                                }
+                                // For Inventory Order menu (main_menu_id = 6, Create New Inventory Order = id 14)
+                                if (menuItem.main_menu_id === 6) {
+                                  if (a.menu_item_id === 14) return -1;
+                                  if (b.menu_item_id === 14) return 1;
+                                }
+                                return 0; // keep existing order otherwise
+                              })
+                              .map(subItem => {
+                                const subPath = paths.find(p => parseInt(p.id) === subItem.menu_item_id)?.path || "#";
+                                const isSubActive = currentPath.startsWith(normalizePath(subPath));
+
+                                return (
+                                  <ListItem disablePadding key={subItem.menu_item_id}>
+                                    <MenuNavLink
+                                      onClick={() => subPath !== "#" && router.push(subPath)}
+                                      className={isSubActive ? "active" : ""}
+                                      sx={{ color: isSubActive ? "primary.main" : "inherit", cursor: "pointer" }}
+                                    >
+                                      <Typography noWrap sx={{ fontWeight: isSubActive ? 600 : 400 }}>
+                                        {subItem.menu_item_name}
+                                        {((menuItem.main_menu_id === 5 && subItem.menu_item_id === 13) &&
+                                          cartCounts.bill_facility_items > 0) && (
+                                            <Chip
+                                              size="small"
+                                              label={cartCounts.bill_facility_items}
+                                              color="success"
+                                              sx={{ ml: 1, height: 22, minWidth: 22 }}
+                                            />
+                                          )}
+                                        {((menuItem.main_menu_id === 6 && subItem.menu_item_id === 14) &&
+                                          cartCounts.inventory_request_items > 0) && (
+                                            <Chip
+                                              size="small"
+                                              label={cartCounts.inventory_request_items}
+                                              color="error"
+                                              sx={{ ml: 1, height: 22, minWidth: 22 }}
+                                            />
+                                          )}
+                                      </Typography>
+                                    </MenuNavLink>
+                                  </ListItem>
+                                );
+                              })}
+                          </Collapse>
+                        )} */}
+                        {menuItem.menu_items.length > 0 && (
+                          <Collapse in={shouldExpand}>
+                            {filterActive(menuItem.menu_items)
+                              .sort((a, b) => {
+                                if (menuItem.main_menu_id === 5) {
+                                  if (a.menu_item_id === 13) return -1;
+                                  if (b.menu_item_id === 13) return 1;
+                                }
+                                if (menuItem.main_menu_id === 6) {
+                                  if (a.menu_item_id === 14) return -1;
+                                  if (b.menu_item_id === 14) return 1;
+                                }
+                                return 0;
+                              })
+                              .map(subItem => {
+                                const subPath = paths.find(p => parseInt(p.id) === subItem.menu_item_id)?.path || "#";
+                                const isSubActive = currentPath.startsWith(normalizePath(subPath));
+                                // 🔹 Custom renaming logic
+                                let displayName = subItem.menu_item_name;
+                                if (menuItem.main_menu_id === 5) {
+                                  if (subItem.menu_item_id === 13) displayName = "Create New Case";   // Create New Order → Create New Case
+                                  if (subItem.menu_item_id === 1) displayName = "Saved Cases";       // Saved Orders → Saved Cases
+                                  if (subItem.menu_item_id === 2) displayName = "Submitted Cases";
+                                }
+                                return (
+                                  <ListItem disablePadding key={subItem.menu_item_id}>
+                                    <MenuNavLink
+                                      onClick={() => subPath !== "#" && router.push(subPath)}
+                                      className={isSubActive ? "active" : ""}
+                                      sx={{ color: isSubActive ? "primary.main" : "inherit", cursor: "pointer" }}
+                                    >
+                                      <Typography noWrap sx={{ fontWeight: isSubActive ? 600 : 400 }}>
+                                        {displayName}
+                                        {((menuItem.main_menu_id === 5 && subItem.menu_item_id === 13) &&
+                                          cartCounts.bill_facility_items > 0) && (
+                                            <Chip
+                                              size="small"
+                                              label={cartCounts.bill_facility_items}
+                                              color="success"
+                                              sx={{ ml: 1, height: 22, minWidth: 22 }}
+                                            />
+                                          )}
+                                        {((menuItem.main_menu_id === 6 && subItem.menu_item_id === 14) &&
+                                          cartCounts.inventory_request_items > 0) && (
+                                            <Chip
+                                              size="small"
+                                              label={cartCounts.inventory_request_items}
+                                              color="error"
+                                              sx={{ ml: 1, height: 22, minWidth: 22 }}
+                                            />
+                                          )}
+                                      </Typography>
+                                    </MenuNavLink>
+                                  </ListItem>
+                                );
+                              })}
+                          </Collapse>
                         )}
+
                       </ListItem>
                     </Fragment>
                   );

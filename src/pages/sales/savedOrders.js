@@ -352,7 +352,7 @@ const savedOrders = () => {
                 cc: billFacility?.salesWithoutPo?.data?.rep_email || '',
                 so_num: selectedRow?.order_id || '',
                 is_this_mixed_metalogix_so: selectedRow?.is_this_metalogix_SO || '',
-                subject: 'Sales Order from Fusion Orthopedics'
+                subject: 'Case from Fusion Orthopedics'
             }));
         }
     }, [selectedRow, billFacility?.salesWithoutPo]);
@@ -742,8 +742,8 @@ const savedOrders = () => {
         const res = await billFacility.fetchAddPo(selectedRow?.so_num)
         if (res) {
             sessionStorage.setItem('addPoData', JSON.stringify(res?.data))
-            router.push('/sales/orders-without-po/add-po')
-
+            // router.push('/sales/orders-without-po/add-po')
+            router.replace('/sales/orders-without-po/add-po');
         }
     }
 
@@ -952,7 +952,7 @@ const savedOrders = () => {
                         <Grid item xs={12} sm={12} md={5} sx={{ display: 'flex', alignItems: 'center' }} >
                             <Box mb={2} >
                                 <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#fdb615', }}>
-                                    Saved Orders
+                                    Saved Cases
                                 </Typography>
                             </Box>
                         </Grid>
@@ -1411,7 +1411,7 @@ const savedOrders = () => {
                     </CustomCloseButton>
                 </DialogTitle>
                 <DialogContent >
-                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>Do you want to open this Sales Order to make changes and/or add PO?
+                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>Do you want to open this Case to make changes and/or add PO?
                     </Typography>
                 </DialogContent>
 
@@ -1452,7 +1452,7 @@ const savedOrders = () => {
                                                         <div className="logo"><img src={`/images/pages/fusion-orth.png`} /></div>
                                                     </td>
                                                     <td>
-                                                        <h1 className='textCenter'>Sales Order Form</h1></td>
+                                                        <h1 className='textCenter'>Case Form</h1></td>
                                                     <td >
                                                         <p className='address'>{fusionAddress?.address_name} <br />
                                                             {fusionAddress?.address}<br />
@@ -1565,7 +1565,7 @@ const savedOrders = () => {
                     </CustomCloseButton>
                 </DialogTitle>
                 <DialogContent >
-                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}> Are you sure ? This will re-created this sales order!
+                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}> Are you sure ? This will re-created this case!
 
                     </Typography>
                 </DialogContent>
@@ -1673,7 +1673,7 @@ const savedOrders = () => {
                     </CustomCloseButton>
                 </DialogTitle>
                 <DialogContent >
-                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>Are you sure ? This will permanently delete this sales order!
+                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>Are you sure ? This will permanently delete this case!
                     </Typography>
                 </DialogContent>
 
@@ -1701,7 +1701,7 @@ const savedOrders = () => {
                 </DialogTitle>
                 <DialogContent>
                     <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>
-                        Do you want to open and edit this sales order ?
+                        Do you want to open and edit this case ?
                     </Typography>
                 </DialogContent>
                 <DialogActions className="cus-secondary-greenbtn">

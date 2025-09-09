@@ -8,6 +8,7 @@ export default {
   forgotPasswordEndpoint: '/forgotpassword/',
   checkPasswordEndpoint: '/check-password-status/',
   changePasswordEndpoint: '/change-password-api/ ',
+  logoutEndPoint: '/logout/',
 
 
   // training portal

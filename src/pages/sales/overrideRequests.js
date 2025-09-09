@@ -318,7 +318,7 @@ const overrideRequest = () => {
                 cc: billFacility?.overrideRequest?.rep_email || '',
                 so_num: selectedOrderId || '',
                 is_this_mixed_metalogix_so: selectedRow?.is_this_metalogix_SO || '',
-                subject: 'Sales Order from Fusion Orthopedics'
+                subject: 'Case from Fusion Orthopedics'
             }));
         }
     }, [selectedRow, billFacility?.salesWithoutPo]);
@@ -869,7 +869,7 @@ const overrideRequest = () => {
                                                         <div className="logo"><img src="/images/pages/fusion-orthopedics-logo.png" /></div>
                                                     </td>
                                                     <td>
-                                                        <h1 className='textCenter'>Sales Order</h1></td>
+                                                        <h1 className='textCenter'>Case</h1></td>
                                                     <td >
                                                         <p className='address'>{fusionAddress?.address_name} <br />
                                                             {fusionAddress?.address}<br />
@@ -981,7 +981,7 @@ const overrideRequest = () => {
                     </CustomCloseButton>
                 </DialogTitle>
                 <DialogContent >
-                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}> Are you sure ? This will re-created this sales order!
+                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}> Are you sure ? This will re-created this case!
 
                     </Typography>
                 </DialogContent>
@@ -1089,7 +1089,7 @@ const overrideRequest = () => {
                     </CustomCloseButton>
                 </DialogTitle>
                 <DialogContent >
-                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>Are you sure ? This will permanently delete this sales order!
+                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>Are you sure ? This will permanently delete this case!
                     </Typography>
                 </DialogContent>
 

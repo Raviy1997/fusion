@@ -35,7 +35,7 @@ const EditOrderModal = ({ open, handleOpen, handleClose, selectedOrder }) => {
             handleClose()
             router.push({
                 pathname: '/inventory/requestInventoryConfirmation/',
-                query: { orderId: selectedOrder.id },
+                query: { orderId: selectedOrder.encrypted_id },
             });
         }
     }

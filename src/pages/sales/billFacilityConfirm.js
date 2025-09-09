@@ -755,7 +755,7 @@ const billFacilityConfirm = () => {
                 mb: 5, flexWrap: 'wrap'
             }}>
                 <Typography className="content-header-title" variant='h2' sx={{ pt: 2 }}>
-                    Sales Order  <small>Review and confirm sales order details</small>
+                    Case  <small>Review and confirm case details</small>
                 </Typography>
                 <Box>
                     <Button variant="outlined" onClick={handleBackRoute}> <Icon icon="mdi:arrow-left"></Icon> Back</Button>
@@ -1835,7 +1835,7 @@ const billFacilityConfirm = () => {
 
                         <Box display="flex" flexDirection="column" sx={{ mt: 5 }} >
                             <Divider className="spacer" />
-                            <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 2 }}>Add Fees to Sales Order</Typography>
+                            <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 2 }}>Add Fees to Case</Typography>
                             <Grid container spacing={5}>
                                 <Grid item xs={12} sm={6}>
                                     <FormGroup row sx={{ mt: 3, width: '100%' }}>
@@ -2508,7 +2508,7 @@ const billFacilityConfirm = () => {
                 <DialogContent>
 
                     <Typography>
-                        This Sales Order will remain pending until the pricing override request is reviewed
+                        This Case will remain pending until the pricing override request is reviewed
                         by Fusion's Pricing Team. No further action is required from you at this time.
                     </Typography>
                 </DialogContent>

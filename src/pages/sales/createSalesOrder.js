@@ -110,6 +110,7 @@ const createSalesOrder = () => {
     const capCodeProducts = billFacility?.billFacilities?.cap_codes || []
     const allAddOns = billFacility?.billFacilities?.all_add_ons || []
     const submissionType = billFacility?.billFacilities?.submission_type || ''
+    const selectedFacilityId = billFacility?.billFacilities?.facility || ''
     const isPriceLocked = billFacility?.facilityPricingStatus?.is_price_locked || 0
 
     const loggedInUserId = billFacility?.billFacilities?.logged_in_sysuser_id || null
@@ -120,6 +121,8 @@ const createSalesOrder = () => {
     const [filteredProducts, setFilteredProducts] = useState([])
     const [searchTerm, setSearchTerm] = useState('');
     const [facilitySearchTerm, setFacilitySearchTerm] = useState('');
+    const [salesRepSearchTerm, setSalesRepSearchTerm] = useState('');
+
     const [productDetails, setProductDetails] = useState(null)
     const [disabled, setDisabled] = useState(false)
     const [hideFields, setHideFields] = useState(false)
@@ -162,42 +165,77 @@ const createSalesOrder = () => {
     //     }
     // }, [salesRep, loggedInUserId]);
 
+    // useEffect(() => {
+    //     if (
+    //         billFacility?.billFacilities?.sales_rep_field_visible_status === 1 &&
+    //         salesRep?.length > 0
+    //     ) {
+    //         // const defaultRep = salesRep.find(rep => rep?.id === loggedInUserId);
+
+    //         // const selectedRep = defaultRep || salesRep[0];
+
+    //         // if (selectedRep) {
+    //         //     setValue('salesRep', selectedRep);
+    //         //     setSelectedSalesRep(selectedRep);
+    //         // }
+    //         if (!selectedSalesRep) {
+    //             const defaultRep = salesRep.find(rep => rep?.id === loggedInUserId);
+    //             const selectedRep = defaultRep || salesRep[0];
+
+    //             if (selectedRep) {
+    //                 setValue('salesRep', selectedRep);
+    //                 setSelectedSalesRep(selectedRep);
+    //             }
+    //         } else {
+    //             // Ensure the selected rep still exists in salesRep list
+    //             const stillValid = salesRep.find(rep => rep?.id === selectedSalesRep.id);
+    //             if (!stillValid) {
+    //                 const defaultRep = salesRep.find(rep => rep?.id === loggedInUserId);
+    //                 const fallbackRep = defaultRep || salesRep[0];
+    //                 setValue('salesRep', fallbackRep);
+    //                 setSelectedSalesRep(fallbackRep);
+    //             }
+    //         }
+    //     } else {
+    //         setValue('salesRep', null);
+    //         setSelectedSalesRep(null);
+    //     }
+    // }, [billFacility, salesRep, loggedInUserId, setValue]);
+    // Track if default has been set
+    const defaultSalesRepSet = React.useRef(false);
+
     useEffect(() => {
         if (
             billFacility?.billFacilities?.sales_rep_field_visible_status === 1 &&
             salesRep?.length > 0
         ) {
-            // const defaultRep = salesRep.find(rep => rep?.id === loggedInUserId);
-
-            // const selectedRep = defaultRep || salesRep[0];
-
-            // if (selectedRep) {
-            //     setValue('salesRep', selectedRep);
-            //     setSelectedSalesRep(selectedRep);
-            // }
-            if (!selectedSalesRep) {
+            // Only set default if it hasn't been set yet
+            if (!defaultSalesRepSet.current) {
                 const defaultRep = salesRep.find(rep => rep?.id === loggedInUserId);
-                const selectedRep = defaultRep || salesRep[0];
+                const selectedRep = defaultRep;
 
                 if (selectedRep) {
-                    setValue('salesRep', selectedRep);
-                    setSelectedSalesRep(selectedRep);
+                    setValue('salesRep', selectedRep.id); // field expects id
+                    setSelectedSalesRep(selectedRep);    // store full object for your state
+                    defaultSalesRepSet.current = true;   // mark default as set
                 }
             } else {
-                // Ensure the selected rep still exists in salesRep list
-                const stillValid = salesRep.find(rep => rep?.id === selectedSalesRep.id);
+                // If user has manually selected a sales rep, keep it
+                const stillValid = salesRep.find(rep => rep?.id === selectedSalesRep?.id);
                 if (!stillValid) {
+                    // If previously selected rep is no longer valid, fallback to default
                     const defaultRep = salesRep.find(rep => rep?.id === loggedInUserId);
-                    const fallbackRep = defaultRep || salesRep[0];
-                    setValue('salesRep', fallbackRep);
+                    const fallbackRep = defaultRep;
+                    setValue('salesRep', fallbackRep.id);
                     setSelectedSalesRep(fallbackRep);
                 }
             }
         } else {
-            setValue('salesRep', null);
+            setValue('salesRep', '');
             setSelectedSalesRep(null);
+            defaultSalesRepSet.current = false;
         }
-    }, [billFacility, salesRep, loggedInUserId, setValue]);
+    }, [billFacility, salesRep, loggedInUserId, setValue, selectedSalesRep]);
 
 
 
@@ -405,28 +443,99 @@ const createSalesOrder = () => {
 
     const hasInitializedFacility = useRef(false);
 
+    // useEffect(() => {
+    //     if (!hasInitializedFacility.current && initialFacility && customers.length > 0) {
+    //         // const matchedCustomer = customers.find(
+    //         //     customer => String(customer.Number) === String(initialFacility)
+
+    //         // );
+    //         const activeFacility = selectedFacility || initialFacility;
+    //         if (!activeFacility || customers.length === 0) return;
+    //         const matchedCustomer = customers.find(customer =>
+    //             String(customer.Number) === String(activeFacility) ||
+    //             String(customer.Name) === String(activeFacility)
+    //         );
+    //         if (matchedCustomer) {
+    //             setValue('facility', matchedCustomer.Number);
+    //             setSelectedFacility(matchedCustomer.Number);
+    //             hasInitializedFacility.current = true;
+    //         }
+    //     } else {
+    //         setValue('facility', selectedFacilityId);
+    //         setSelectedFacility(selectedFacilityId);
+    //     }
+    // }, [customers, setValue, initialFacility]);
+
+
+
+    // useEffect(() => {
+    //     if (!hasInitializedFacility.current && initialFacility && customers.length > 0) {
+    //         const activeFacility = selectedFacility || initialFacility;
+    //         if (!activeFacility || customers.length === 0) return;
+
+    //         const matchedCustomer = customers.find(
+    //             customer =>
+    //                 String(customer.Number) === String(activeFacility) ||
+    //                 String(customer.Name) === String(activeFacility)
+    //         );
+
+    //         if (matchedCustomer) {
+    //             setValue('facility', matchedCustomer.Number);
+    //             setSelectedFacility(matchedCustomer.Number);
+    //             hasInitializedFacility.current = true;
+    //         }
+    //     } else {
+    //         if (selectedFacilityId) {
+    //             // ✅ Only update if we actually have a facility id
+    //             setValue('facility', selectedFacilityId);
+    //             setSelectedFacility(selectedFacilityId);
+    //         } else if (selectedFacility) {
+    //             // ✅ If facilityId is empty, fallback to previously selected
+    //             setValue('facility', selectedFacility);
+    //             setSelectedFacility(selectedFacility);
+    //         } else {
+    //             // ✅ Last fallback → clear field so placeholder shows
+    //             setValue('facility', '');
+    //             setSelectedFacility('');
+    //         }
+    //     }
+    // }, [customers, setValue, initialFacility, selectedFacilityId, selectedFacility]);
+
+
+
     useEffect(() => {
         if (!hasInitializedFacility.current && initialFacility && customers.length > 0) {
-            // const matchedCustomer = customers.find(
-            //     customer => String(customer.Number) === String(initialFacility)
-
-            // );
             const activeFacility = selectedFacility || initialFacility;
-            if (!activeFacility || customers.length === 0) return;
-            const matchedCustomer = customers.find(customer =>
-                String(customer.Number) === String(activeFacility) ||
-                String(customer.Name) === String(activeFacility)
+            if (!activeFacility) return;
+
+            const matchedCustomer = customers.find(
+                customer =>
+                    String(customer.Number) === String(activeFacility) ||
+                    String(customer.Name) === String(activeFacility)
             );
+
             if (matchedCustomer) {
                 setValue('facility', matchedCustomer.Number);
                 setSelectedFacility(matchedCustomer.Number);
                 hasInitializedFacility.current = true;
             }
-        } else {
-            setValue('facility', customers[0]?.Number);
-            setSelectedFacility(customers[0]?.Number);
         }
-    }, [customers, setValue, initialFacility]);
+    }, [customers, setValue, initialFacility, selectedFacility]);
+
+    // Handle updates from selectedFacilityId (always instant)
+    useEffect(() => {
+        if (selectedFacilityId) {
+            setValue('facility', selectedFacilityId);
+            setSelectedFacility(selectedFacilityId);
+        } else if (selectedFacility) {
+            setValue('facility', selectedFacility);
+            setSelectedFacility(selectedFacility);
+        } else {
+            setValue('facility', '');
+            setSelectedFacility('');
+        }
+    }, [selectedFacilityId, selectedFacility, setValue]);
+
 
 
     // useEffect(() => {
@@ -517,7 +626,7 @@ const createSalesOrder = () => {
                     <Box className="warning-content">
                         <strong>Conflicting Items Detected</strong>
                         <br />
-                        You cannot add a LapiLock item to your Sales Order because it currently contains non-LapiLock items. Please clear your cart, add the LapiLock item first, and then proceed to add other parts.
+                        You cannot add a LapiLock item to your Case because it currently contains non-LapiLock items. Please clear your cart, add the LapiLock item first, and then proceed to add other parts.
                     </Box>
                 </Box>
             ), { duration: 3000 });
@@ -531,7 +640,7 @@ const createSalesOrder = () => {
                     <Box className="warning-content">
                         <strong>Conflicting Items Detected</strong>
                         <br />
-                        You cannot add CapCode item to your Sales Order because it currently contains non-CapCode items. Please clear your cart, add the CapCode item first, and then proceed to add other parts as needed. This sequence ensures capatibility and accuracy in processing your order.
+                        You cannot add CapCode item to your Case because it currently contains non-CapCode items. Please clear your cart, add the CapCode item first, and then proceed to add other parts as needed. This sequence ensures capatibility and accuracy in processing your order.
                     </Box>
                 </Box>
             ), { duration: 3000 });
@@ -639,7 +748,7 @@ const createSalesOrder = () => {
 
             <Box className="general-header-title">
                 <Typography className="content-header-title" variant='h2' sx={{ pb: 3 }}>
-                    Create Sales Order <small>New sales order to bill facility</small>
+                    Create Case <small>New case to bill facility</small>
                 </Typography>
             </Box>
 
@@ -720,7 +829,7 @@ const createSalesOrder = () => {
                                         </Typography>
                                     </Box>
 
-                                    <Controller
+                                    {/* <Controller
                                         name='salesRep'
                                         control={control}
                                         render={({ field }) => {
@@ -750,7 +859,91 @@ const createSalesOrder = () => {
                                                 />
                                             );
                                         }}
+                                    /> */}
+                                    {console.log(selectedSalesRep, "setSelectedSalesRep")}
+                                    <Controller
+                                        name="salesRep"
+                                        control={control}
+                                        render={({ field }) => {
+                                            const sortedReps = React.useMemo(
+                                                () => [...salesRep].sort((a, b) => a.name.localeCompare(b.name)),
+                                                [salesRep]
+                                            );
+
+                                            const filteredReps = React.useMemo(
+                                                () =>
+                                                    sortedReps.filter((rep) =>
+                                                        rep.name.toLowerCase().includes(salesRepSearchTerm.toLowerCase())
+                                                    ),
+                                                [sortedReps, salesRepSearchTerm]
+                                            );
+
+                                            // const handleChange = (event) => {
+                                            //     const selectedId = event.target.value;
+                                            //     console.log(selectedId, "selecteddddddddd")
+                                            //     field.onChange(selectedId);
+                                            //     setSelectedSalesRep(selectedId);
+                                            //     setSalesRepSearchTerm("");
+                                            // };
+                                            const handleChange = (event) => {
+                                                const selectedId = event.target.value;
+                                                const selectedRepObj = salesRep.find(rep => rep.id === selectedId); // full object
+                                                field.onChange(selectedId); // form expects id
+                                                setSelectedSalesRep(selectedRepObj); // store full object
+                                                setSalesRepSearchTerm("");
+                                            };
+
+
+                                            const menuProps = React.useMemo(() => ({
+                                                PaperProps: { sx: { maxHeight: 300 } },
+                                                MenuListProps: {
+                                                    subheader: (
+                                                        <ListSubheader disableSticky>
+                                                            <TextField
+                                                                placeholder="Search sales rep..."
+                                                                size="small"
+                                                                fullWidth
+                                                                value={salesRepSearchTerm}
+                                                                onChange={(e) => setSalesRepSearchTerm(e.target.value)}
+                                                                onClick={(e) => e.stopPropagation()}
+                                                                onKeyDown={(e) => e.stopPropagation()}
+                                                            />
+                                                        </ListSubheader>
+                                                    ),
+                                                },
+                                                disableAutoFocusItem: true,
+                                            }), [salesRepSearchTerm]);
+
+                                            return (
+                                                <CustomTextField
+                                                    select
+                                                    fullWidth
+                                                    label=""
+                                                    SelectProps={{
+                                                        displayEmpty: true,
+                                                        renderValue: (selected) => {
+                                                            if (!selected) return "-- Select Sales Rep --";
+                                                            const match = salesRep.find((r) => r.id === selected);
+                                                            return match?.name || "-- Select Sales Rep --";
+                                                        },
+                                                        MenuProps: menuProps,
+                                                    }}
+                                                    sx={{ mb: 6 }}
+                                                    value={field.value || ""}
+                                                    onChange={handleChange}
+                                                >
+                                                    {/* {!salesRepSearchTerm && <MenuItem value="">-- Select Sales Rep --</MenuItem>} */}
+
+                                                    {filteredReps.map((rep) => (
+                                                        <MenuItem key={rep.id} value={rep.id}>
+                                                            {rep.name}
+                                                        </MenuItem>
+                                                    ))}
+                                                </CustomTextField>
+                                            );
+                                        }}
                                     />
+
                                 </Box>
 
 
@@ -887,7 +1080,7 @@ const createSalesOrder = () => {
                                         );
                                     }}
                                 /> */}
-                                <Controller
+                                {/* <Controller
                                     name="facility"
                                     control={control}
                                     render={({ field }) => {
@@ -900,7 +1093,6 @@ const createSalesOrder = () => {
 
                                             field.onChange(selectedNumber);
                                             setSelectedFacility(selectedNumber);
-                                            localStorage.setItem("selectedFacility", selectedNumber);
                                         };
 
                                         const sortedCustomers = [...customers].sort((a, b) =>
@@ -960,6 +1152,274 @@ const createSalesOrder = () => {
                                                 disabled={!showNormalSelect && isSingleCustomer}
                                             >
                                                 {(!isSingleCustomer || showNormalSelect) && (
+                                                    <MenuItem value="">-- Select Facility --</MenuItem>
+                                                )}
+
+                                                {filteredCustomers.map((customer) => (
+                                                    <MenuItem key={customer.Number} value={customer.Number}>
+                                                        {customer.Name}
+                                                    </MenuItem>
+                                                ))}
+                                            </CustomTextField>
+                                        );
+                                    }}
+                                /> */}
+
+                                {/* <Controller
+                                    name="facility"
+                                    control={control}
+                                    render={({ field }) => {
+                                        const isSingleCustomer = customers.length === 1;
+                                        const showNormalSelect =
+                                            billFacility?.billFacilities?.isFacilityUser === "No";
+
+                                        const handleChange = (event) => {
+                                            const selectedNumber = event.target.value;
+                                            hasUserChangedFacility.current = true;
+
+                                            field.onChange(selectedNumber);
+                                            setSelectedFacility(selectedNumber);
+
+                                            // reset search input after selection
+                                            setFacilitySearchTerm("");
+                                        };
+
+                                        const sortedCustomers = [...customers].sort((a, b) =>
+                                            a.Name.localeCompare(b.Name)
+                                        );
+
+                                        const filteredCustomers = sortedCustomers.filter((customer) =>
+                                            customer.Name.toLowerCase().includes(facilitySearchTerm.toLowerCase())
+                                        );
+
+                                        return (
+                                            <CustomTextField
+                                                select
+                                                fullWidth
+                                                label=""
+                                                SelectProps={{
+                                                    displayEmpty: true,
+                                                    renderValue: (selected) => {
+                                                        if (!selected) return "-- Select Facility --";
+                                                        const match = customers.find((c) => c.Number === selected);
+                                                        return match?.Name || "-- Select Facility --";
+                                                    },
+                                                    MenuProps: {
+                                                        PaperProps: { sx: { maxHeight: 300 } },
+                                                        MenuListProps: {
+                                                            // ✅ search bar stays inside menu
+                                                            subheader: (
+                                                                <ListSubheader disableSticky>
+                                                                    <TextField
+                                                                        placeholder="Search facility..."
+                                                                        size="small"
+                                                                        fullWidth
+                                                                        value={facilitySearchTerm}
+                                                                        onChange={(e) => {
+                                                                            setFacilitySearchTerm(e.target.value);
+                                                                        }}
+                                                                        // prevent closing dropdown while typing
+                                                                        onClick={(e) => e.stopPropagation()}
+                                                                        onKeyDown={(e) => e.stopPropagation()}
+                                                                        autoFocus
+                                                                    />
+                                                                </ListSubheader>
+                                                            ),
+                                                        },
+                                                    },
+                                                }}
+                                                sx={{ mb: 6 }}
+                                                value={
+                                                    showNormalSelect
+                                                        ? field.value || ""
+                                                        : isSingleCustomer
+                                                            ? customers[0].Number
+                                                            : field.value || ""
+                                                }
+                                                onChange={handleChange}
+                                                disabled={!showNormalSelect && isSingleCustomer}
+                                            >
+                                                {(!isSingleCustomer || showNormalSelect) && !facilitySearchTerm && (
+                                                    <MenuItem value="">-- Select Facility --</MenuItem>
+                                                )}
+
+                                                {filteredCustomers.map((customer) => (
+                                                    <MenuItem key={customer.Number} value={customer.Number}>
+                                                        {customer.Name}
+                                                    </MenuItem>
+                                                ))}
+                                            </CustomTextField>
+                                        );
+                                    }}
+                                /> */}
+
+
+                                {/* <Controller
+                                    name="facility"
+                                    control={control}
+                                    render={({ field }) => {
+                                        const isSingleCustomer = customers.length === 1;
+                                        const showNormalSelect = billFacility?.billFacilities?.isFacilityUser === "No";
+
+                                        // Memoize sorted customers once
+                                        const sortedCustomers = React.useMemo(
+                                            () => [...customers].sort((a, b) => a.Name.localeCompare(b.Name)),
+                                            [customers]
+                                        );
+
+                                        // Filtered customers based on search term
+                                        const filteredCustomers = React.useMemo(
+                                            () =>
+                                                sortedCustomers.filter((customer) =>
+                                                    customer.Name.toLowerCase().includes(facilitySearchTerm.toLowerCase())
+                                                ),
+                                            [sortedCustomers, facilitySearchTerm]
+                                        );
+
+                                        const handleChange = (event) => {
+                                            const selectedNumber = event.target.value;
+                                            hasUserChangedFacility.current = true;
+
+                                            field.onChange(selectedNumber);
+                                            setSelectedFacility(selectedNumber);
+
+                                            // reset search input after selection
+                                            setFacilitySearchTerm("");
+                                        };
+
+                                        return (
+                                            <CustomTextField
+                                                select
+                                                fullWidth
+                                                label=""
+                                                SelectProps={{
+                                                    displayEmpty: true,
+                                                    renderValue: (selected) => {
+                                                        if (!selected) return "-- Select Facility --";
+                                                        const match = customers.find((c) => c.Number === selected);
+                                                        return match?.Name || "-- Select Facility --";
+                                                    },
+                                                    MenuProps: {
+                                                        PaperProps: { sx: { maxHeight: 300 } },
+                                                        MenuListProps: {
+                                                            subheader: (
+                                                                <ListSubheader disableSticky>
+                                                                    <TextField
+                                                                        placeholder="Search facility..."
+                                                                        size="small"
+                                                                        fullWidth
+                                                                        value={facilitySearchTerm}
+                                                                        onChange={(e) => setFacilitySearchTerm(e.target.value)}
+                                                                        onClick={(e) => e.stopPropagation()}
+                                                                        onKeyDown={(e) => e.stopPropagation()}
+                                                                        autoFocus
+                                                                    />
+                                                                </ListSubheader>
+                                                            ),
+                                                        },
+                                                    },
+                                                }}
+                                                sx={{ mb: 6 }}
+                                                value={
+                                                    showNormalSelect
+                                                        ? field.value || ""
+                                                        : isSingleCustomer
+                                                            ? customers[0].Number
+                                                            : field.value || ""
+                                                }
+                                                onChange={handleChange}
+                                                disabled={!showNormalSelect && isSingleCustomer}
+                                            >
+                                                {(!isSingleCustomer || showNormalSelect) && !facilitySearchTerm && (
+                                                    <MenuItem value="">-- Select Facility --</MenuItem>
+                                                )}
+
+                                                {filteredCustomers.map((customer) => (
+                                                    <MenuItem key={customer.Number} value={customer.Number}>
+                                                        {customer.Name}
+                                                    </MenuItem>
+                                                ))}
+                                            </CustomTextField>
+                                        );
+                                    }}
+                                /> */}
+
+
+                                <Controller
+                                    name="facility"
+                                    control={control}
+                                    render={({ field }) => {
+                                        const isSingleCustomer = customers.length === 1;
+                                        const showNormalSelect = billFacility?.billFacilities?.isFacilityUser === "No";
+
+                                        const sortedCustomers = React.useMemo(
+                                            () => [...customers].sort((a, b) => a.Name.localeCompare(b.Name)),
+                                            [customers]
+                                        );
+
+                                        const filteredCustomers = React.useMemo(
+                                            () =>
+                                                sortedCustomers.filter((customer) =>
+                                                    customer.Name.toLowerCase().includes(facilitySearchTerm.toLowerCase())
+                                                ),
+                                            [sortedCustomers, facilitySearchTerm]
+                                        );
+
+                                        const handleChange = (event) => {
+                                            const selectedNumber = event.target.value;
+                                            hasUserChangedFacility.current = true;
+                                            field.onChange(selectedNumber);
+                                            setSelectedFacility(selectedNumber);
+                                            setFacilitySearchTerm(""); // reset search after selection
+                                        };
+
+                                        // Memoized MenuProps to prevent re-render closing
+                                        const menuProps = React.useMemo(() => ({
+                                            PaperProps: { sx: { maxHeight: 300 } },
+                                            MenuListProps: {
+                                                subheader: (
+                                                    <ListSubheader disableSticky>
+                                                        <TextField
+                                                            placeholder="Search facility..."
+                                                            size="small"
+                                                            fullWidth
+                                                            value={facilitySearchTerm}
+                                                            onChange={(e) => setFacilitySearchTerm(e.target.value)}
+                                                            onClick={(e) => e.stopPropagation()}
+                                                            onKeyDown={(e) => e.stopPropagation()}
+                                                        />
+                                                    </ListSubheader>
+                                                )
+                                            },
+                                            disableAutoFocusItem: true
+                                        }), [facilitySearchTerm]);
+
+                                        return (
+                                            <CustomTextField
+                                                select
+                                                fullWidth
+                                                label=""
+                                                SelectProps={{
+                                                    displayEmpty: true,
+                                                    renderValue: (selected) => {
+                                                        if (!selected) return "-- Select Facility --";
+                                                        const match = customers.find((c) => c.Number === selected);
+                                                        return match?.Name || "-- Select Facility --";
+                                                    },
+                                                    MenuProps: menuProps
+                                                }}
+                                                sx={{ mb: 6 }}
+                                                value={
+                                                    showNormalSelect
+                                                        ? field.value || ""
+                                                        : isSingleCustomer
+                                                            ? customers[0].Number
+                                                            : field.value || ""
+                                                }
+                                                onChange={handleChange}
+                                                disabled={!showNormalSelect && isSingleCustomer}
+                                            >
+                                                {(!isSingleCustomer || showNormalSelect) && !facilitySearchTerm && (
                                                     <MenuItem value="">-- Select Facility --</MenuItem>
                                                 )}
 
@@ -1045,7 +1505,7 @@ const createSalesOrder = () => {
                         <Card sx={{ flex: 1.5, padding: 2 }}>
                             <CardContent>
                                 <Typography variant='h4' sx={{ pb: 3 }}>
-                                    Sales Order Items
+                                    Case Items
                                 </Typography>
                                 <Box
                                     className="data-table"
@@ -1688,7 +2148,7 @@ const createSalesOrder = () => {
 
                                         onClick={() => handleReviewSalesOrder()}
                                     >
-                                        Review Sales Order
+                                        Review Case
                                     </Button>
                                 </Box>
                             </CardContent>

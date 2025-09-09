@@ -15,6 +15,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 import { useUsers } from 'src/hooks/settings/users'
 import { useSms } from 'src/hooks/settings/sms'
+import { useRouter } from 'next/router'
 
 const ITEM_HEIGHT = 48
 const ITEM_PADDING_TOP = 8
@@ -63,11 +64,12 @@ const Mydistributors = () => {
     const smsData = useSms()
     const { setLoading } = useSpinner()
     const usersData = useUsers()
-
+    const route = useRouter()
 
     const [anchorEl, setAnchorEl] = useState(null)
 
-    const handleClick = event => {
+    const handleClick = (event, row) => {
+        setSelectedRow(row)
         setAnchorEl(event.currentTarget)
     }
 
@@ -79,6 +81,7 @@ const Mydistributors = () => {
     const [searchText, setSearchText] = useState('')
     const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 7 })
+    const [selectedRow, setSelectedRow] = useState(null)
     const [selectedUser, setSelectedUser] = useState(null)
     const [selectedGroup, setSelectedGroup] = useState('')
     const [isFiltered, setIsFiltered] = useState(false)
@@ -86,7 +89,6 @@ const Mydistributors = () => {
     const [openInviteNewMemberModal, setOpenInviteNewMemberModal] = useState(false)
     const [openDeleteModal, setOpenDeleteModal] = useState(false)
     const [openLogInModal, setOpenLogInModal] = useState(false)
-
 
 
     const handleOpenInviteNewMemberModal = () => setOpenInviteNewMemberModal(true)
@@ -322,7 +324,8 @@ const Mydistributors = () => {
         renderCell: params => (
             <>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-                    <Button variant='outlined' aria-haspopup='true' onClick={handleClick} aria-controls='customized-menu'>
+                    <Button variant='outlined' aria-haspopup='true' onClick={(event) => handleClick(event, params.row)}
+                        aria-controls='customized-menu'>
                         Actions
                         <ListItemIcon>
                             <Icon icon='mdi:chevron-down' fontSize={20} />
@@ -405,12 +408,14 @@ const Mydistributors = () => {
         }
     }
 
-
     const handleConfirmLoginAs = async () => {
-        if (!selectedUser?.username) return
+        if (!selectedRow?.email) return
 
-        await usersData.loginAsUser(selectedUser.username)
-        setOpenLogInModal(false)
+        const res = await usersData.loginAsUser(selectedRow?.email)
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
+            setOpenLogInModal(false)
+            route.push('/')
+        }
 
     }
 
@@ -421,18 +426,34 @@ const Mydistributors = () => {
     }, [defaultLgId])
 
 
-    const handleChange = event => {
-        const selected = event.target.value
-        setSelectedGroup(selected)
 
-        if (selected) {
-            setIsFiltered(true)
-            distributors.fetchFilteredMyDistributors(selected)
+
+    const handleChange = (event) => {
+        const selected = event.target.value;
+        setSelectedGroup(selected);
+
+        if (selected && selected.length > 0) {
+            setIsFiltered(true);
+
+            const formatted = selected.includes(',') ? selected.split(',').join('|') : selected;
+
+            console.log(formatted, "formatted");
+            distributors.fetchFilteredMyDistributors(formatted);
         } else {
-            setIsFiltered(false)
-            distributors.fetchMyDistributors()
+            setIsFiltered(false);
+            distributors.fetchMyDistributors();
         }
-    }
+    };
+
+
+    useEffect(() => {
+        if (myRole === 'Regional' && locationGroupData.length > 0 && !selectedGroup) {
+            const allValue = locationGroupData.map(lg => lg.LocationGroupID).join(',');
+            handleChange({ target: { value: allValue } });
+        }
+    }, [myRole, locationGroupData]);
+
+
 
     const handleDeleteDistributor = async () => {
         if (!selectedUser) return
@@ -485,7 +506,7 @@ const Mydistributors = () => {
                             ))}
                         </CustomTextField> */}
 
-                        <CustomTextField
+                        {/* <CustomTextField
                             select
                             fullWidth
                             SelectProps={{
@@ -512,8 +533,35 @@ const Mydistributors = () => {
                                         {lg.LocationGroupName}
                                     </MenuItem>
                                 ))}
-                        </CustomTextField>
+                        </CustomTextField> */}
 
+                        <CustomTextField
+                            select
+                            fullWidth
+                            SelectProps={{
+                                MenuProps,
+                                value: selectedGroup,
+                                onChange: handleChange,
+                            }}
+                            disabled={myRole === 'Sales Rep'}
+                            sx={{ maxWidth: 300 }}
+                        >
+                            {myRole === 'Regional' && locationGroupData.length > 0 && (
+                                <MenuItem value={locationGroupData.map(lg => lg.LocationGroupID).join(',')}>
+                                    All Distributorships, or select one from the list...
+                                </MenuItem>
+                            )}
+
+                            {locationGroupData
+                                .sort((a, b) =>
+                                    a.lg_name_without_parenthesis.localeCompare(b.lg_name_without_parenthesis)
+                                )
+                                .map((lg) => (
+                                    <MenuItem key={lg.LocationGroupID} value={lg.LocationGroupID}>
+                                        {lg.LocationGroupName}
+                                    </MenuItem>
+                                ))}
+                        </CustomTextField>
 
                         <Button variant="outlined" sx={{ height: 40, ml: 2 }} onClick={handleOpenInviteNewMemberModal}>
                             <Icon icon='mdi:plus'></Icon> Invite New Member
@@ -658,7 +706,7 @@ const Mydistributors = () => {
                 >
                     <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
                         <Typography variant='h6' component='span' color="white">
-                            Login as {selectedUser?.email}?
+                            Login as {selectedRow?.email}?
                         </Typography>
                         <CustomCloseButton aria-label='close' onClick={handleCloseLogInModal}>
                             <Icon icon='tabler:x' fontSize='1.25rem' />
@@ -666,7 +714,7 @@ const Mydistributors = () => {
                     </DialogTitle>
                     <DialogContent >
                         <Typography variant='body2' >
-                            Are you sure to login as {selectedUser?.email}?
+                            Are you sure to login as {selectedRow?.email}?
                         </Typography>
                     </DialogContent>
                     <DialogActions >

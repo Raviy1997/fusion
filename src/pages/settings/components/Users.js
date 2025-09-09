@@ -1179,10 +1179,20 @@ const Users = () => {
         const lowercasedTerm = searchTerm.toLowerCase();
 
         const filtered = approvedUsers.filter(user => {
+            const firstName = user?.first_name || '';
+            const lastName = user?.last_name || '';
+            const fullName = `${firstName} ${lastName}`.toLowerCase();
+            const email = user?.email || '';
+            const iam = user?.iam || '';
+            const location = user?.default_location_group || '';
+
             return (
-                user?.first_name?.toLowerCase().includes(lowercasedTerm) ||
-                user?.email?.toLowerCase().includes(lowercasedTerm) ||
-                user?.iam?.toLowerCase().includes(lowercasedTerm)
+                firstName.toLowerCase().includes(lowercasedTerm) ||
+                lastName.toLowerCase().includes(lowercasedTerm) ||
+                fullName.includes(lowercasedTerm) ||
+                email.toLowerCase().includes(lowercasedTerm) ||
+                iam.toLowerCase().includes(lowercasedTerm) ||
+                location.toLowerCase().includes(lowercasedTerm)
             );
         });
 
@@ -1351,9 +1361,9 @@ const Users = () => {
 
 
     const handleConfirmLoginAs = async () => {
-        if (!selectedUser?.username) return
+        if (!selectedUser?.email) return
 
-        await usersData.loginAsUser(selectedUser.username)
+        await usersData.loginAsUser(selectedUser.email)
         setOpenLogin(false)
 
     }

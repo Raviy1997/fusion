@@ -256,7 +256,7 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
             case "New-Price-File":
                 return "custom";
             default:
-                return "list";
+                return "";
         }
     };
 
@@ -302,6 +302,13 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
 
 
     const onSubmit = async (data) => {
+        console.log(data, "Datat")
+        let groupData = null
+        if (data?.pricing_group_name === 'Hospital') {
+            groupData = 'Custom-1'
+        } else {
+            groupData = data?.pricing_group_name
+        }
 
         const payload = {
             customer_number: facilityInfo?.customerInfo?.customer_number || '',
@@ -334,49 +341,112 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
             shipto_state: data.shipToState?.code || '',
             shipto_zip: data.shipToZip || '',
             shipto_country: data.shipToCountry?.abbreviation || '',
-            group: data.pricing_group_name || 'List',
+            group: groupData || 'List',
             is_price_locked: data.is_price_locked ? 1 : 0 || 0,
-            facility_pricing_group: selectedGroup,
+            facility_pricing_group: selectedGroup?.group_name,
             price_list: selectedFile
         };
 
-
-
-
         const res = await myFacilities.editFacility(payload)
-        if (res?.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             reset()
             handleClose()
         }
     }
 
-    const normalizePricingGroup = (val) => {
-        if (!val) return "List"
-        switch (val.toLowerCase()) {
-            case "list": return "List"
-            case "consignment": return "Consignment"
-            case "contracted": return "Contracted"
-            case "hospital": return "Hospital"
-            case "new-price-file": return "New-Price-File"
-            default: return "List"
-        }
-    }
+    // const normalizePricingGroup = (val) => {
+    //     if (!val) return "List"
+    //     switch (val.toLowerCase()) {
+    //         case "list": return "List"
+    //         case "consignment": return "Consignment"
+    //         case "contracted": return "Contracted"
+    //         case "hospital": return "Hospital"
+    //         case "new-price-file": return "New-Price-File"
+    //         default: return ""
+    //     }
+    // }
 
+    // const selectedPricingGroup = useWatch({
+    //     control,
+    //     name: 'pricing_group_name',
+    //     defaultValue: normalizePricingGroup(facility?.pricing_group_name)
+    // })
+
+    // useEffect(() => {
+    //     if (facility) {
+    //         const currentValues = getValues();
+    //         reset({
+    //             ...currentValues,
+    //             pricing_group_name: normalizePricingGroup(facility?.pricing_group_name),
+    //         });
+    //     }
+    // }, [facility, reset]);
+
+
+
+    const normalizePricingGroup = (val) => {
+        if (!val) return "List";
+        switch (val.toLowerCase()) {
+            case "list": return "List";
+            case "consignment": return "Consignment";
+            case "contracted": return "Contracted";
+            case "hospital": return "Hospital";
+            case "new-price-file": return "New-Price-File";
+            default: return "Hospital";
+        }
+    };
+
+    // Watch the selected radio
     const selectedPricingGroup = useWatch({
         control,
         name: 'pricing_group_name',
         defaultValue: normalizePricingGroup(facility?.pricing_group_name)
-    })
+    });
+
+    // useEffect(() => {
+    //     if (selectedPricingGroup !== 'Hospital') {
+    //         setValueForm('hospitalGroup', '')
+    //         setSelectedGroup(null);
+    //     }
+    // }, [selectedPricingGroup, setValueForm]);
+
+    useEffect(() => {
+        if (selectedPricingGroup !== 'Hospital') {
+            setValueForm('hospitalGroup', '');
+            setSelectedGroup(null);
+        } else {
+            if (facility?.pricing_group_name) {
+                const match = hospitalGroups.find(
+                    g => g.group_name === facility.pricing_group_name
+                );
+                if (match) {
+                    setValueForm('hospitalGroup', match.id);
+                    setSelectedGroup(match);
+                }
+            }
+        }
+    }, [selectedPricingGroup, facility, hospitalGroups, setValueForm]);
 
     useEffect(() => {
         if (facility) {
+            const normalized = normalizePricingGroup(facility.pricing_group_name);
             const currentValues = getValues();
             reset({
                 ...currentValues,
-                pricing_group_name: normalizePricingGroup(facility?.pricing_group_name),
+                pricing_group_name: normalized,
+                hospitalGroup: normalized === 'Hospital'
+                    ? hospitalGroups.find(g => g.group_name === facility.pricing_group_name)?.id || ''
+                    : ''
             });
+
+            if (normalized === 'Hospital') {
+                const matchedGroup = hospitalGroups.find(g => g.group_name === facility.pricing_group_name);
+                setSelectedGroup(matchedGroup || null);
+            }
         }
-    }, [facility, reset]);
+    }, [facility, reset, hospitalGroups]);
+
+
 
     const handleLockUnlockPricingFacility = (isLocked) => {
         myFacilities.lockUnlockFacilityPricing(isLocked ? 1 : 0, facilityNumber)
@@ -968,7 +1038,7 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
                             <Grid item xs={12} md={4}>
                                 {selectedPricingGroup === 'Hospital' && (
                                     <Grid item xs={12}>
-                                        <Controller
+                                        {/* <Controller
                                             name="hospitalGroup"
                                             control={control}
                                             render={({ field }) => {
@@ -1005,6 +1075,45 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
                                                         ))}
                                                     </CustomTextField>
                                                 )
+                                            }}
+                                        /> */}
+                                        <Controller
+                                            name="hospitalGroup"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const handleChange = (event) => {
+                                                    const selectedId = event.target.value;
+                                                    const matched = hospitalGroups.find(g => g.id === selectedId);
+                                                    field.onChange(selectedId);
+                                                    setSelectedGroup(matched || null);
+                                                };
+
+                                                return (
+                                                    <CustomTextField
+                                                        select
+                                                        fullWidth
+                                                        label="Which group does this facility belong to?"
+                                                        SelectProps={{
+                                                            MenuProps,
+                                                            displayEmpty: true,
+                                                            renderValue: (selected) => {
+                                                                if (!selected) return '-- Select Group --';
+                                                                const match = hospitalGroups.find(g => g.id === selected);
+                                                                return match?.group_name || '-- Select Group --';
+                                                            }
+                                                        }}
+                                                        value={field.value || ''}
+                                                        onChange={handleChange}
+                                                        sx={{ mb: 6 }}
+                                                    >
+                                                        <MenuItem value="">-- Select Facility --</MenuItem>
+                                                        {hospitalGroups.map(group => (
+                                                            <MenuItem key={group.id} value={group.id}>
+                                                                {group.group_name}
+                                                            </MenuItem>
+                                                        ))}
+                                                    </CustomTextField>
+                                                );
                                             }}
                                         />
                                     </Grid>

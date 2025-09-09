@@ -499,7 +499,7 @@ const editCreateSalesOrder = () => {
                     <Box className="warning-content">
                         <strong>Conflicting Items Detected</strong>
                         <br />
-                        You cannot add a LapiLock item to your Sales Order because it currently contains non-LapiLock items. Please clear your cart, add the LapiLock item first, and then proceed to add other parts.
+                        You cannot add a LapiLock item to your Case because it currently contains non-LapiLock items. Please clear your cart, add the LapiLock item first, and then proceed to add other parts.
                     </Box>
                 </Box>
             ), { duration: 3000 });
@@ -513,7 +513,7 @@ const editCreateSalesOrder = () => {
                     <Box className="warning-content">
                         <strong>Conflicting Items Detected</strong>
                         <br />
-                        You cannot add CapCode item to your Sales Order because it currently contains non-CapCode items. Please clear your cart, add the CapCode item first, and then proceed to add other parts as needed. This sequence ensures capatibility and accuracy in processing your order.
+                        You cannot add CapCode item to your Case because it currently contains non-CapCode items. Please clear your cart, add the CapCode item first, and then proceed to add other parts as needed. This sequence ensures capatibility and accuracy in processing your order.
                     </Box>
                 </Box>
             ), { duration: 3000 });
@@ -606,7 +606,7 @@ const editCreateSalesOrder = () => {
 
             <Box className="general-header-title">
                 <Typography className="content-header-title" variant='h2' sx={{ pb: 3 }}>
-                    Create Sales Order <small>New sales order to bill facility</small>
+                    Create Case <small>New case to bill facility</small>
                 </Typography>
             </Box>
 
@@ -892,7 +892,7 @@ const editCreateSalesOrder = () => {
                         <Card sx={{ flex: 1.5, padding: 2 }}>
                             <CardContent>
                                 <Typography variant='h4' sx={{ pb: 3 }}>
-                                    Sales Order Items
+                                    Case Items
                                 </Typography>
                                 <Box
                                     className="data-table"
@@ -1851,7 +1851,7 @@ const editCreateSalesOrder = () => {
 
                                         onClick={() => handleReviewSalesOrder()}
                                     >
-                                        Review Sales Order
+                                        Review Case
                                     </Button>
                                 </Box>
                             </CardContent>

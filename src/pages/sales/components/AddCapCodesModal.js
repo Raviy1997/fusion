@@ -187,7 +187,6 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
         setSelectedImplants(stepImplants);
     }, [cartItems, activeStep]);
 
-    console.log(selectedImplants, "stepomplanet")
     const handleProductDetail = async (e, productNum) => {
         e.preventDefault();
 

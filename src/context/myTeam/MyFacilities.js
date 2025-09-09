@@ -23,6 +23,7 @@ const defaultProvider = {
     getEditFacility: () => Promise.resolve(),
     editFacility: () => Promise.resolve(),
     lockUnlockFacilityPricing: () => Promise.resolve(),
+    getFacilityAddress: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -106,9 +107,14 @@ const MyFacilitiesProvider = ({ children }) => {
                 data: data,
             });
 
-            toast.success(response.message);
-            fetchMyFacilities()
-            return response
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response?.message);
+                fetchMyFacilities()
+                return response
+            } else {
+                toast.error(response?.message)
+            }
+
         } catch (error) {
             toast.error('Failed to save facility');
             console.error('Error saving facility:', error);
@@ -265,8 +271,11 @@ const MyFacilitiesProvider = ({ children }) => {
             } else {
                 toast.error(response.message || 'Failed to update facility');
             }
-
-            return response;
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                return response;
+            } else {
+                toast.error(response?.message)
+            }
         } catch (error) {
             console.error('Error editing facility:', error);
             toast.error('Error editing facility');
@@ -303,6 +312,33 @@ const MyFacilitiesProvider = ({ children }) => {
         }
     }
 
+    const getFacilityAddress = async (facilityNumber) => {
+        setLoading(true)
+        try {
+            const formData = new URLSearchParams()
+            formData.append('customer_number', facilityNumber)
+
+            const response = await apiRequest({
+                url: settingsConfig.getFacilityAddress,
+                method: 'POST',
+                data: formData,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            })
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                // toast.success(response.message || '')
+                return response
+            } else {
+                toast.error(response.message || 'Error ')
+            }
+        } catch (err) {
+
+        } finally {
+            setLoading(false)
+        }
+    }
+
     const values = {
         myFacilities,
         loading,
@@ -314,6 +350,7 @@ const MyFacilitiesProvider = ({ children }) => {
         getEditFacility,
         editFacility,
         lockUnlockFacilityPricing,
+        getFacilityAddress,
         setLoading
     }
 

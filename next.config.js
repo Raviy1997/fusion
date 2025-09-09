@@ -98,7 +98,7 @@ module.exports = {
         destination: '/inventory/submittedOrders',
       },
       {
-        source: '/request-inventory/',
+        source: '/request-inventory',
         destination: '/inventory/createInventoryOrder',
       },
       {

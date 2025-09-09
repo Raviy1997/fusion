@@ -80,7 +80,7 @@ const FeaturedProductsProvider = ({ children }) => {
                 }
             })
             // setFeaturedProducts(response.data)
-            toast.success(response.message)
+            toast.success(response?.message)
             setLoading(false)
 
             return response
@@ -224,11 +224,11 @@ const FeaturedProductsProvider = ({ children }) => {
             if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setProductInfo(response);
                 setLoading(false);
-                toast.success(response.message || 'Product added to cart successfully');
+                toast.success(response?.message || 'Product added to cart successfully');
                 return response;
             } else {
                 setLoading(false);
-                toast.error(response.message || 'Failed to add product to cart');
+                toast.error(response?.message || 'Failed to add product to cart');
             }
         } catch (error) {
             console.error('Error adding product to cart:', error);
@@ -269,7 +269,14 @@ const FeaturedProductsProvider = ({ children }) => {
                 data: formData.toString()
             })
 
-            toast.success('Cart cleared successfully')
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setProductInfo(response);
+                setLoading(false);
+                toast.success(response?.message || 'Product added to cart successfully');
+            } else {
+                setLoading(false);
+                toast.error(response?.message || 'Failed to add product to cart');
+            }
             setAddedProducts([])
             return response
         } catch (error) {
@@ -348,12 +355,12 @@ const FeaturedProductsProvider = ({ children }) => {
 
     //         if (response?.messageCode === 200 && response?.messageType === 'success') {
     //             setProductInfo(response);
-    //             toast.success(response.message || 'Product details fetched successfully');
+    //             toast.success(response?.message || 'Product details fetched successfully');
     //             setLoading(false);
     //             return response;
     //         } else {
     //             setLoading(false);
-    //             toast.error(response.message || 'Failed to fetch product details');
+    //             toast.error(response?.message || 'Failed to fetch product details');
     //         }
 
     //     } catch (error) {
@@ -411,12 +418,12 @@ const FeaturedProductsProvider = ({ children }) => {
                 throw new Error('Invalid parameters passed to fetchLapiLockProductDetails.');
             }
 
-            if (response.messageCode === 200 && response.message === 'success') {
-                // toast.success(response.message || 'Product details fetched successfully');
+            if (response?.messageCode === 200 && response?.message === 'success') {
+                // toast.success(response?.message || 'Product details fetched successfully');
                 setLlProductInfo(response?.data)
                 return response;
             } else {
-                toast.error(response.message || 'Failed to fetch product details');
+                toast.error(response?.message || 'Failed to fetch product details');
             }
         } catch (error) {
             console.error('Error fetching LAPI lock product details:', error);
@@ -445,12 +452,12 @@ const FeaturedProductsProvider = ({ children }) => {
                 data: formData.toString()
             });
 
-            if (response.messageCode === 200 && response.message === 'success') {
+            if (response?.messageCode === 200 && response?.message === 'success') {
                 setProductInfo(response);
-                toast.success(response.messageType || 'Product added to cart successfully');
+                toast.success(response?.messageType || 'Product added to cart successfully');
                 return response;
             } else {
-                toast.error(response.message || 'Failed to add product to cart');
+                toast.error(response?.message || 'Failed to add product to cart');
             }
         } catch (error) {
             console.error('Error adding product to cart:', error);
@@ -501,7 +508,7 @@ const FeaturedProductsProvider = ({ children }) => {
                 token
             })
             if (response?.messageCode === 200 && response?.messageType === 'success') {
-                toast.success(response.message)
+                toast.success(response?.message)
             }
         } catch (error) {
             console.error('Error fetching featured products:', error)
@@ -530,7 +537,7 @@ const FeaturedProductsProvider = ({ children }) => {
                 setLoading(false);
                 return response;
             } else {
-                toast.error(response.message || 'Failed to fetch product information');
+                toast.error(response?.message || 'Failed to fetch product information');
             }
         } catch (error) {
             console.error('Error fetching products by part numbers:', error);
@@ -561,7 +568,7 @@ const FeaturedProductsProvider = ({ children }) => {
                 setLoading(false);
                 return response;
             } else {
-                toast.error(response.message || 'Failed to fetch implant information');
+                toast.error(response?.message || 'Failed to fetch implant information');
             }
 
         } catch (error) {

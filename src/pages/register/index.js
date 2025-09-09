@@ -372,6 +372,11 @@ const RegisterPage = () => {
                                             if (email) {
                                                 setIsEmailValidating(true);
                                                 try {
+                                                    const firstName = getValues("firstName") || "";
+                                                    const lastName = getValues("lastName") || "";
+
+                                                    // Combine them into a username
+                                                    const username = `${firstName}${lastName}`.trim();
                                                     const response = await auth.validateUser(
                                                         null,
                                                         email,
@@ -379,10 +384,10 @@ const RegisterPage = () => {
                                                             console.error("Validation API error:", error);
                                                         }
                                                     );
-                                                    if (response?.messageCode === 200 && response?.messageType === 'successs') {
+                                                    if (response?.messageCode === 200 && response?.messageType === 'success') {
                                                         setIsEmailValid(true);
                                                     } else {
-                                                        onChange("");
+                                                        // onChange("");
                                                         setIsEmailValid(false);
                                                     }
                                                 } catch (err) {
@@ -1037,13 +1042,14 @@ const RegisterPage = () => {
     const last_name = watch('lastName');
 
     const handleNameChange = async () => {
-        const username = `${first_name || ''} ${last_name || ''}`.trim();
+        const username = `${first_name || ''}${last_name || ''}`.trim();
 
         if (first_name && last_name) {
             try {
                 const res = await auth.validateUser(username, '')
                 if (res?.messageCode === 200 && res?.messageType === 'success') {
                     setValue('email', '');
+                } else {
                 }
             } catch (error) {
                 console.error('Error in validating username:', error);

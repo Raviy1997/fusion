@@ -97,8 +97,8 @@ const addPo = () => {
     const resSignature = responseData?.sales_order?.signature || ''
 
     const mappedSurgeryTypes = (selectSurgeryType || []).map(item => ({
-        id: item.surgery_type_id,
-        name: item.surgery_type_name
+        id: item?.surgery_type_id,
+        name: item?.surgery_type_name
     }))
 
     const {
@@ -369,18 +369,18 @@ const addPo = () => {
     //     let currentGroup = null;
 
     //     data.forEach(item => {
-    //         if (item.disabled) {
+    //         if (item?.disabled) {
     //             currentGroup = {
-    //                 group: item.text,
+    //                 group: item?.text,
     //                 options: []
     //             };
     //             grouped.push(currentGroup);
     //         } else if (currentGroup) {
     //             currentGroup.options.push({
-    //                 id: item.id,
-    //                 full_name: item.text,
-    //                 primary_soc_name: item.custom?.primary_soc_name || '',
-    //                 location: item.custom?.location || ''
+    //                 id: item?.id,
+    //                 full_name: item?.text,
+    //                 primary_soc_name: item?.custom?.primary_soc_name || '',
+    //                 location: item?.custom?.location || ''
     //             });
     //         }
     //     });
@@ -394,9 +394,9 @@ const addPo = () => {
         let currentGroup = null;
 
         data.forEach(item => {
-            if (item.disabled) {
+            if (item?.disabled) {
                 currentGroup = {
-                    group: item.text,
+                    group: item?.text,
                     options: []
                 };
                 grouped.push(currentGroup);
@@ -410,10 +410,10 @@ const addPo = () => {
                 }
 
                 currentGroup.options.push({
-                    id: item.id,
-                    full_name: item.text,
-                    primary_soc_name: item.custom?.primary_soc_name || '',
-                    location: item.custom?.location || ''
+                    id: item?.id,
+                    full_name: item?.text,
+                    primary_soc_name: item?.custom?.primary_soc_name || '',
+                    location: item?.custom?.location || ''
                 });
             }
         });
@@ -435,7 +435,7 @@ const addPo = () => {
     useEffect(() => {
         if (cartItems && cartItems.length > 0) {
             const lmrItem = cartItems.find(item =>
-                item.product_name && item.product_name.toUpperCase().includes("LMR")
+                item?.product_name && item?.product_name.toUpperCase().includes("LMR")
             );
             if (lmrItem) {
                 setLmrProduct(lmrItem);
@@ -464,7 +464,7 @@ const addPo = () => {
 
 
     const total = cartItems.reduce((sum, item) => {
-        return sum + parseFloat(item.total_price || "0");
+        return sum + parseFloat(item?.total_price || "0");
     }, 0);
 
     const handlePriceSave = () => {
@@ -486,8 +486,8 @@ const addPo = () => {
     const subtotal = total;
     const grandTotal = total + fees;
 
-    const billToAddress = address.find(addr => addr.Type === 'Bill To')
-    const shipToAddress = address.find(addr => addr.Type === 'Main Office')
+    const billToAddress = address.find(addr => addr?.Type === 'Bill To')
+    const shipToAddress = address.find(addr => addr?.Type === 'Main Office')
 
 
     const [formData, setFormData] = useState({
@@ -517,9 +517,9 @@ const addPo = () => {
     }, [responseData])
 
     const handleClickSaveProgress = (override = false) => {
-        if (responseData.is_so_items_has_LMR_implant === 1) {
+        if (responseData?.is_so_items_has_LMR_implant === 1) {
             const lmrItem = cartItems.find(item =>
-                item.product_name?.toUpperCase().includes("LMR")
+                item?.product_name?.toUpperCase().includes("LMR")
             )
             if (lmrItem) {
                 setLmrProduct(lmrItem)
@@ -548,9 +548,9 @@ const addPo = () => {
 
 
     const handleClickSubmit = () => {
-        if (responseData.is_so_items_has_LMR_implant === 1) {
+        if (responseData?.is_so_items_has_LMR_implant === 1) {
             const lmrItem = cartItems.find(item =>
-                item.product_name?.toUpperCase().includes("LMR")
+                item?.product_name?.toUpperCase().includes("LMR")
             )
             if (lmrItem) {
                 setLmrProduct(lmrItem)
@@ -568,7 +568,7 @@ const addPo = () => {
             customer_number: responseData?.customer_number,
             submission_type: submissionType,
             so_sales_rep_id: responseData?.so_sales_rep_id,
-            so_sales_rep_username: responseData.so_sales_rep_username,
+            so_sales_rep_username: responseData?.so_sales_rep_username,
             is_this_metalogix_sales_order: formData?.is_this_metalogix_sales_order,
             is_item_has_override_price_request: formData?.is_item_has_override_price_request,
             is_so_items_has_LMR_implant: formData?.is_so_items_has_LMR_implant,
@@ -634,14 +634,14 @@ const addPo = () => {
             customer_number: responseData?.customer_number,
             submission_type: submissionType,
             so_sales_rep_id: responseData?.so_sales_rep_id,
-            so_sales_rep_username: responseData.so_sales_rep_username,
+            so_sales_rep_username: responseData?.so_sales_rep_username,
             is_this_metalogix_sales_order: formData?.is_this_metalogix_sales_order,
             is_item_has_override_price_request: formData?.is_item_has_override_price_request,
             is_so_items_has_LMR_implant: formData?.is_so_items_has_LMR_implant,
             facility_po: formData?.facilityPoNumber || '',
             tray_number: formData?.trayNumber || '',
             date_of_surgery: formData?.dateOfSurgery
-                ? format(new Date(formData.dateOfSurgery), 'MM/dd/yyyy')
+                ? format(new Date(formData?.dateOfSurgery), 'MM/dd/yyyy')
                 : '',
             physician_name: formData?.doctor?.id || '',
             patient_number: formData?.patientDetails || '',
@@ -716,18 +716,18 @@ const addPo = () => {
 
 
     const isFormValid = () => {
-        const po = formData.facilityPoNumber || '';
+        const po = formData?.facilityPoNumber || '';
         if (responseData?.my_role === 'Facility') {
             return isValidPoNumber(po);
         }
 
         return (
             isValidPoNumber(po) &&
-            formData.trayNumber.length > 0 &&
-            formData.dateOfSurgery !== null &&
-            formData.doctor !== null &&
-            formData.patientDetails.trim() !== '' &&
-            formData.surgeryTypes.length > 0
+            formData?.trayNumber.length > 0 &&
+            formData?.dateOfSurgery !== null &&
+            formData?.doctor !== null &&
+            formData?.patientDetails.trim() !== '' &&
+            formData?.surgeryTypes.length > 0
             // signatureData
         );
     };
@@ -756,7 +756,7 @@ const addPo = () => {
                 mb: 5, flexWrap: 'wrap'
             }}>
                 <Typography className="content-header-title" variant='h2' sx={{ pt: 2 }}>
-                    Sales Order  <small>Review and confirm sales order details</small>
+                    Case  <small>Review and confirm case details</small>
                 </Typography>
                 <Box>
                     <Button variant="outlined" onClick={handleBackRoute}> <Icon icon="mdi:arrow-left"></Icon> Back</Button>
@@ -775,17 +775,17 @@ const addPo = () => {
                                 </Typography>
 
                                 {address
-                                    ?.filter(addr => addr.Type === 'Bill To')
+                                    ?.filter(addr => addr?.Type === 'Bill To')
                                     .map(addr => (
                                         <Typography
-                                            key={addr.Type}
+                                            key={addr?.Type}
                                             variant='body1'
                                             sx={{ mb: 1, whiteSpace: 'pre-line' }}
                                         >
-                                            {`${addr.Attn}
-                                            ${addr.Street}
-                                            ${addr.City}, ${addr.State} ${addr.Zip}
-                                            ${addr.Country}`}
+                                            {`${addr?.Attn}
+                                            ${addr?.Street}
+                                            ${addr?.City}, ${addr?.State} ${addr?.Zip}
+                                            ${addr?.Country}`}
                                         </Typography>
                                     ))}
                             </Box>
@@ -793,17 +793,17 @@ const addPo = () => {
 
                             <Divider className="spacer" />
                             {address?.map(addr => {
-                                if (addr.Type === 'Main Office') {
+                                if (addr?.Type === 'Main Office') {
                                     return (
-                                        <Box key={addr.Type}>
+                                        <Box key={addr?.Type}>
                                             <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 1, pt: 4 }}>
                                                 Facility Address
                                             </Typography>
                                             <Typography variant='body1' sx={{ mb: 1, whiteSpace: 'pre-line' }}>
-                                                {`${addr.Attn}
-                                                ${addr.Street}
-                                                ${addr.City}, ${addr.State} ${addr.Zip}
-                                                ${addr.Country}`}
+                                                {`${addr?.Attn}
+                                                ${addr?.Street}
+                                                ${addr?.City}, ${addr?.State} ${addr?.Zip}
+                                                ${addr?.Country}`}
                                             </Typography>
                                         </Box>
                                     )
@@ -914,7 +914,7 @@ const addPo = () => {
                                                     }));
 
                                                     if (value === 'facilityMetalogix') {
-                                                        const isMixed = responseData?.items?.some(item => !responseData?.metalogix_items?.includes(item.product_number));
+                                                        const isMixed = responseData?.items?.some(item => !responseData?.metalogix_items?.includes(item?.product_number));
                                                         if (isMixed) {
                                                             setOpenMetalogixWarningModal(true);
                                                         }
@@ -968,7 +968,7 @@ const addPo = () => {
                                                         const soItems = responseData?.items || [];
 
                                                         const isMixed = soItems.some(
-                                                            (item) => !metalogixItems.includes(item.product_number)
+                                                            (item) => !metalogixItems.includes(item?.product_number)
                                                         );
                                                         { console.log(isMixed, "formdata", formData) }
                                                         if (isMixed) {
@@ -1027,8 +1027,8 @@ const addPo = () => {
                                                         const metalogixItems = responseData?.metalogix_products || [];
                                                         const soItems = responseData?.items || [];
 
-                                                        const soProductNumbers = soItems.map(item => item.product_number?.trim());
-                                                        const allAreMetalogix = soProductNumbers.every(productNumber =>
+                                                        const soProductNumbers = soItems.map(item => item?.product_number?.trim());
+                                                        const allAreMetalogix = soProductNumbers?.every(productNumber =>
                                                             metalogixItems.includes(productNumber)
                                                         );
 
@@ -1083,7 +1083,7 @@ const addPo = () => {
                             <CustomTextField
                                 fullWidth
                                 sx={{ mb: 3 }}
-                                value={formData.facilityPoNumber}
+                                value={formData?.facilityPoNumber}
                                 onChange={(e) => handleChange('facilityPoNumber', e.target.value)}
                             />
                         </Box>
@@ -1160,7 +1160,7 @@ const addPo = () => {
                                                         placeholder="Select Date"
                                                         showOneCalendar
                                                         oneTap={true}
-                                                        value={formData.dateOfSurgery}
+                                                        value={formData?.dateOfSurgery}
                                                         onChange={(value) => handleChange('dateOfSurgery', value)}
                                                         shouldDisableDate={(date) => {
                                                             const today = new Date();
@@ -1657,7 +1657,7 @@ const addPo = () => {
                                                     <label>Patient Initials and Patient Number <span className='astrick-sign'>*</span> </label>
                                                     <CustomTextField
                                                         fullWidth
-                                                        value={formData.patientDetails}
+                                                        value={formData?.patientDetails}
                                                         onChange={(e) => handleChange('patientDetails', e.target.value)}
 
                                                     />
@@ -1710,7 +1710,7 @@ const addPo = () => {
                                         <TextareaAutosize
                                             aria-label="minimum height"
                                             minRows={5}
-                                            value={formData.noteToBilling}
+                                            value={formData?.noteToBilling}
                                             onChange={(e) => handleChange('noteToBilling', e.target.value)}
                                         />
                                     </Box>
@@ -1723,7 +1723,7 @@ const addPo = () => {
                                             <TextareaAutosize
                                                 aria-label="minimum height"
                                                 minRows={5}
-                                                value={formData.noteToFacility}
+                                                value={formData?.noteToFacility}
                                                 onChange={(e) => handleChange('noteToFacility', e.target.value)}
                                             />
                                         </Box>
@@ -1734,7 +1734,7 @@ const addPo = () => {
 
                         <Box display="flex" flexDirection="column" sx={{ mt: 5 }} >
                             <Divider className="spacer" />
-                            <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 2 }}>Add Fees to Sales Order</Typography>
+                            <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 2 }}>Add Fees to Case</Typography>
                             <Grid container spacing={5}>
                                 <Grid item xs={12} sm={6}>
                                     <FormGroup row sx={{ mt: 3, width: '100%' }}>
@@ -1742,7 +1742,7 @@ const addPo = () => {
                                         <FormControlLabel
                                             control={
                                                 <Checkbox
-                                                    checked={formData.is_bill_shipping_handling === 'Yes'}
+                                                    checked={formData?.is_bill_shipping_handling === 'Yes'}
                                                     onChange={(e) => {
                                                         if (e.target.checked) {
                                                             handleClickOpenAddItem('shipping');
@@ -1766,7 +1766,7 @@ const addPo = () => {
                                         <FormControlLabel
                                             control={
                                                 <Checkbox
-                                                    checked={formData.is_bill_processing === 'Yes'}
+                                                    checked={formData?.is_bill_processing === 'Yes'}
                                                     onChange={(e) => {
                                                         if (e.target.checked) {
                                                             handleClickOpenAddItem('processing');
@@ -1817,20 +1817,20 @@ const addPo = () => {
                                     {cartItems?.map((item, index) => (
                                         <tr key={index}>
                                             <td>
-                                                <p>{item.product_name}</p>
-                                                <span className="text-muted">{item.product_number}</span>
+                                                <p>{item?.product_name}</p>
+                                                <span className="text-muted">{item?.product_number}</span>
                                             </td>
                                             {!isSwitchOn && (
                                                 <td>
-                                                    <strong>${parseFloat(item.unit_price).toLocaleString()}</strong>
+                                                    <strong>${parseFloat(item?.unit_price).toLocaleString()}</strong>
                                                 </td>
                                             )}
                                             <td>
-                                                <strong>{item.qnt}</strong>
+                                                <strong>{item?.qnt}</strong>
                                             </td>
                                             {!isSwitchOn && (
                                                 <td>
-                                                    <strong>${parseFloat(item.total_price).toLocaleString()}</strong>
+                                                    <strong>${parseFloat(item?.total_price).toLocaleString()}</strong>
                                                 </td>
                                             )}
                                         </tr>
@@ -1850,20 +1850,20 @@ const addPo = () => {
                                     {/* {cartItems?.map((item, index) => (
                                         <tr key={index}>
                                             <td>
-                                                <p>{item.product_name}</p>
-                                                <span className="text-muted">{item.product_number}</span>
+                                                <p>{item?.product_name}</p>
+                                                <span className="text-muted">{item?.product_number}</span>
                                             </td>
                                             {!isSwitchOn && (
                                                 <td>
-                                                    <strong>${parseFloat(item.unit_price).toLocaleString()}</strong>
+                                                    <strong>${parseFloat(item?.unit_price).toLocaleString()}</strong>
                                                 </td>
                                             )}
                                             <td>
-                                                <strong>{item.qnt}</strong>
+                                                <strong>{item?.qnt}</strong>
                                             </td>
                                             {!isSwitchOn && (
                                                 <td>
-                                                    <strong>${parseFloat(item.total_price).toLocaleString()}</strong>
+                                                    <strong>${parseFloat(item?.total_price).toLocaleString()}</strong>
                                                 </td>
                                             )}
                                         </tr>
@@ -1871,70 +1871,70 @@ const addPo = () => {
                                     {/* {submissionType !== "LapiLock_No" && submissionType !== "Lapilock-CodeOnly-ED" ? (
                                         cartItems?.map((item, index) => {
                                             const showStrike =
-                                                item.default_unit_price !== undefined &&
-                                                item.unit_price !== undefined &&
-                                                item.is_override_price === true &&
-                                                Number(item.unit_price) !== Number(item.default_unit_price);
+                                                item?.default_unit_price !== undefined &&
+                                                item?.unit_price !== undefined &&
+                                                item?.is_override_price === true &&
+                                                Number(item?.unit_price) !== Number(item?.default_unit_price);
 
                                             if (submissionType === "Normal" || submissionType === "LapiLock_Yes") {
                                                 return (
                                                     <tr key={index}>
                                                         <td scope="row" className="product-name">
-                                                            <p>{item.product_name}</p>
-                                                            <span className="text-muted">{item.product_number}</span>
+                                                            <p>{item?.product_name}</p>
+                                                            <span className="text-muted">{item?.product_number}</span>
                                                         </td>
                                                         <td className="price-data">
                                                             <div className="series-info">
                                                                 <strong>
                                                                     {showStrike && (
                                                                         <>
-                                                                            <s>${Number(item.default_unit_price).toFixed(2)}</s>{" "}
+                                                                            <s>${Number(item?.default_unit_price).toFixed(2)}</s>{" "}
                                                                         </>
                                                                     )}
-                                                                    ${Number(item.unit_price || 0).toFixed(2)}
+                                                                    ${Number(item?.unit_price || 0).toFixed(2)}
                                                                 </strong>
                                                             </div>
                                                         </td>
                                                         <td>
                                                             <div className="series-info">
-                                                                <strong>{item.qnt}</strong>
+                                                                <strong>{item?.qnt}</strong>
                                                             </div>
                                                         </td>
                                                         <td className="price-data">
                                                             <div className="series-info">
-                                                                <strong>${Number(item.total_price || 0).toFixed(2)}</strong>
+                                                                <strong>${Number(item?.total_price || 0).toFixed(2)}</strong>
                                                             </div>
                                                         </td>
                                                     </tr>
                                                 );
                                             } else {
-                                                if (!lapiLockProducts.includes(item.product_number)) {
+                                                if (!lapiLockProducts.includes(item?.product_number)) {
                                                     return (
                                                         <tr key={index}>
                                                             <td scope="row" className="product-name">
-                                                                <p>{item.product_name}</p>
-                                                                <span className="text-muted">{item.product_number}</span>
+                                                                <p>{item?.product_name}</p>
+                                                                <span className="text-muted">{item?.product_number}</span>
                                                             </td>
                                                             <td className="price-data">
                                                                 <div className="series-info">
                                                                     <strong>
                                                                         {showStrike && (
                                                                             <>
-                                                                                <s>${Number(item.default_unit_price).toFixed(2)}</s>{" "}
+                                                                                <s>${Number(item?.default_unit_price).toFixed(2)}</s>{" "}
                                                                             </>
                                                                         )}
-                                                                        ${Number(item.unit_price || 0).toFixed(2)}
+                                                                        ${Number(item?.unit_price || 0).toFixed(2)}
                                                                     </strong>
                                                                 </div>
                                                             </td>
                                                             <td>
                                                                 <div className="series-info">
-                                                                    <strong>{item.qnt}</strong>
+                                                                    <strong>{item?.qnt}</strong>
                                                                 </div>
                                                             </td>
                                                             <td className="price-data">
                                                                 <div className="series-info">
-                                                                    <strong>${Number(item.total_price || 0).toFixed(2)}</strong>
+                                                                    <strong>${Number(item?.total_price || 0).toFixed(2)}</strong>
                                                                 </div>
                                                             </td>
                                                         </tr>
@@ -1946,24 +1946,24 @@ const addPo = () => {
                                         })
                                     ) : (
                                         cartItems
-                                            ?.filter((item) => item.product_type === "Normal")
+                                            ?.filter((item) => item?.product_type === "Normal")
                                             .map((item, index) => {
                                                 const showStrike =
-                                                    item.default_unit_price !== undefined &&
-                                                    item.unit_price !== undefined &&
-                                                    item.is_override_price === true &&
-                                                    Number(item.unit_price) !== Number(item.default_unit_price);
+                                                    item?.default_unit_price !== undefined &&
+                                                    item?.unit_price !== undefined &&
+                                                    item?.is_override_price === true &&
+                                                    Number(item?.unit_price) !== Number(item?.default_unit_price);
 
                                                 const isLapiCodeOnlyED =
                                                     submissionType === "Lapilock-CodeOnly-ED" &&
-                                                    lapiLockProducts.includes(item.product_number);
+                                                    lapiLockProducts.includes(item?.product_number);
 
                                                 return (
                                                     <tr key={index}>
                                                         <td scope="row" className="product-name">
                                                             {console.log(item, "items")}
                                                             <p>
-                                                                {item.product_name}
+                                                                {item?.product_name}
                                                                 <br />
                                                                 {/* {isLapiCodeOnlyED && llImplantsAddOnsDescriptionWithQty && (
                                                                     <span
@@ -1973,28 +1973,28 @@ const addPo = () => {
                                                                     />
                                                                 )} */}
                                     {/* </p>
-                                                            <span className="text-muted">{item.product_number}</span>
+                                                            <span className="text-muted">{item?.product_number}</span>
                                                         </td>
                                                         <td className="price-data">
                                                             <div className="series-info">
                                                                 <strong>
                                                                     {showStrike && (
                                                                         <>
-                                                                            <s>${Number(item.default_unit_price).toFixed(2)}</s>{" "}
+                                                                            <s>${Number(item?.default_unit_price).toFixed(2)}</s>{" "}
                                                                         </>
                                                                     )}
-                                                                    ${Number(item.unit_price || 0).toFixed(2)}
+                                                                    ${Number(item?.unit_price || 0).toFixed(2)}
                                                                 </strong>
                                                             </div>
                                                         </td>
                                                         <td>
                                                             <div className="series-info">
-                                                                <strong>{item.qnt}</strong>
+                                                                <strong>{item?.qnt}</strong>
                                                             </div>
                                                         </td>
                                                         <td className="price-data">
                                                             <div className="series-info">
-                                                                <strong>${Number(item.total_price || 0).toFixed(2)}</strong>
+                                                                <strong>${Number(item?.total_price || 0).toFixed(2)}</strong>
                                                             </div>
                                                         </td>
                                                     </tr>
@@ -2009,63 +2009,63 @@ const addPo = () => {
                                                 return (
                                                     <tr key={index}>
                                                         <td>
-                                                            <p>{item.product_name}</p>
-                                                            <span className="text-muted">{item.product_number}</span>
+                                                            <p>{item?.product_name}</p>
+                                                            <span className="text-muted">{item?.product_number}</span>
                                                         </td>
                                                         {!isSwitchOn && (
                                                             <td>
                                                                 <strong> */}
                                     {/* Override price logic */}
-                                    {/* {isItemHasOverridePriceRequest === 'Yes' && item.unit_price !== item.default_unit_price && (
+                                    {/* {isItemHasOverridePriceRequest === 'Yes' && item?.unit_price !== item?.default_unit_price && (
                                                                         <>
-                                                                            <s>${parseFloat(item.default_unit_price).toFixed(2)}</s>{' '}
+                                                                            <s>${parseFloat(item?.default_unit_price).toFixed(2)}</s>{' '}
                                                                         </>
                                                                     )}
-                                                                    ${parseFloat(item.unit_price).toFixed(2)}
+                                                                    ${parseFloat(item?.unit_price).toFixed(2)}
                                                                 </strong>
                                                             </td>
                                                         )}
                                                         <td>
-                                                            <strong>{item.qnt}</strong>
+                                                            <strong>{item?.qnt}</strong>
                                                         </td>
                                                         {!isSwitchOn && (
                                                             <td>
-                                                                <strong>${parseFloat(item.total_price).toFixed(2)}</strong>
+                                                                <strong>${parseFloat(item?.total_price).toFixed(2)}</strong>
                                                             </td>
                                                         )}
                                                     </tr>
                                                 );
-                                            } else if (!lapiLockProducts.includes(item.product_number)) {
+                                            } else if (!lapiLockProducts.includes(item?.product_number)) {
                                                 return (
                                                     <tr key={index}>
                                                         <td>
-                                                            <p>{item.product_name}</p>
-                                                            <span className="text-muted">{item.product_number}</span>
+                                                            <p>{item?.product_name}</p>
+                                                            <span className="text-muted">{item?.product_number}</span>
                                                         </td>
 
                                                         {!isSwitchOn && (
                                                             <td>
                                                                 <strong> */}
-                                    {/* {isItemHasOverridePriceRequest === 'Yes' && item.unit_price !== item.default_unit_price && (
+                                    {/* {isItemHasOverridePriceRequest === 'Yes' && item?.unit_price !== item?.default_unit_price && (
                                                                         <>
-                                                                            <s>${parseFloat(item.default_unit_price).toFixed(2)}</s>{' '}
+                                                                            <s>${parseFloat(item?.default_unit_price).toFixed(2)}</s>{' '}
                                                                         </>
                                                                     )} */}
-                                    {/* ${parseFloat(item.unit_price).toFixed(2)}
+                                    {/* ${parseFloat(item?.unit_price).toFixed(2)}
                                                                 </strong>
                                                             </td>
                                                         )}
                                                         <td>
-                                                            <strong>{item.qnt}</strong>
+                                                            <strong>{item?.qnt}</strong>
                                                         </td>
                                                         {!isSwitchOn && (
                                                             <td>
-                                                                <strong>${parseFloat(item.total_price).toFixed(2)}</strong>
+                                                                <strong>${parseFloat(item?.total_price).toFixed(2)}</strong>
                                                             </td>
                                                         )}
                                                     </tr>
                                                 );
-                                            } else if (!lapiLockProducts.includes(item.product_number)) {
+                                            } else if (!lapiLockProducts.includes(item?.product_number)) {
 
                                             }
                                             else {
@@ -2074,38 +2074,38 @@ const addPo = () => {
                                         })
                                     ) : (
                                         cartItems?.map((item, index) => {
-                                            if (item.product_type === "Normal") {
+                                            if (item?.product_type === "Normal") {
 
                                                 return (
                                                     <tr key={index}>
                                                         <td>
                                                             <p>
-                                                                {item.product_name}
+                                                                {item?.product_name}
                                                                 <br />
-                                                                {submissionType === "Lapilock-CodeOnly-ED" && lapiLockProducts.includes(item.product_number) || submissionType === 'capcode' && (
+                                                                {submissionType === "Lapilock-CodeOnly-ED" && lapiLockProducts.includes(item?.product_number) || submissionType === 'capcode' && (
                                                                     <span dangerouslySetInnerHTML={{ __html: llImplantsAddOnsDescriptionWithQty }} />
                                                                 )}
                                                             </p>
-                                                            <span className="text-muted">{item.product_number}</span>
+                                                            <span className="text-muted">{item?.product_number}</span>
                                                         </td>
                                                         {!isSwitchOn && (
                                                             <td>
                                                                 <strong>
-                                                                    {isItemHasOverridePriceRequest === 'Yes' && item.unit_price !== item.default_unit_price && (
+                                                                    {isItemHasOverridePriceRequest === 'Yes' && item?.unit_price !== item?.default_unit_price && (
                                                                         <>
-                                                                            <s>${parseFloat(item.default_unit_price).toFixed(2)}</s>{' '}
+                                                                            <s>${parseFloat(item?.default_unit_price).toFixed(2)}</s>{' '}
                                                                         </>
                                                                     )}
-                                                                    ${parseFloat(item.unit_price).toFixed(2)}
+                                                                    ${parseFloat(item?.unit_price).toFixed(2)}
                                                                 </strong>
                                                             </td>
                                                         )}
                                                         <td>
-                                                            <strong>{item.qnt}</strong>
+                                                            <strong>{item?.qnt}</strong>
                                                         </td>
                                                         {!isSwitchOn && (
                                                             <td>
-                                                                <strong>${parseFloat(item.total_price).toFixed(2)}</strong>
+                                                                <strong>${parseFloat(item?.total_price).toFixed(2)}</strong>
                                                             </td>
                                                         )}
                                                     </tr>
@@ -2121,31 +2121,31 @@ const addPo = () => {
                                         submissionType !== "Lapilock-CodeOnly-ED" &&
                                         submissionType !== "capcode") ? (
                                         cartItems?.map((item, index) => {
-                                            const isLapiLocked = lapilockWithCapCodes.includes(item.product_number);
+                                            const isLapiLocked = lapilockWithCapCodes.includes(item?.product_number);
 
                                             if (submissionType === "LapiLock_Yes" || submissionType === "Normal") {
                                                 return (
                                                     <tr key={index}>
                                                         <td>
-                                                            <p>{item.product_name}</p>
-                                                            <span className="text-muted">{item.product_number}</span>
+                                                            <p>{item?.product_name}</p>
+                                                            <span className="text-muted">{item?.product_number}</span>
                                                         </td>
                                                         {!isSwitchOn && (
                                                             <td>
                                                                 <strong>
                                                                     {isItemHasOverridePriceRequest === 'Yes' &&
-                                                                        item.unit_price !== item.default_unit_price && (
+                                                                        item?.unit_price !== item?.default_unit_price && (
                                                                             <>
-                                                                                <s>${parseFloat(item.default_unit_price).toFixed(2)}</s>{' '}
+                                                                                <s>${parseFloat(item?.default_unit_price).toFixed(2)}</s>{' '}
                                                                             </>
                                                                         )}
-                                                                    ${parseFloat(item.unit_price).toFixed(2)}
+                                                                    ${parseFloat(item?.unit_price).toFixed(2)}
                                                                 </strong>
                                                             </td>
                                                         )}
-                                                        <td><strong>{item.qnt}</strong></td>
+                                                        <td><strong>{item?.qnt}</strong></td>
                                                         {!isSwitchOn && (
-                                                            <td><strong>${parseFloat(item.total_price).toFixed(2)}</strong></td>
+                                                            <td><strong>${parseFloat(item?.total_price).toFixed(2)}</strong></td>
                                                         )}
                                                     </tr>
                                                 );
@@ -2153,25 +2153,25 @@ const addPo = () => {
                                                 return (
                                                     <tr key={index}>
                                                         <td>
-                                                            <p>{item.product_name}</p>
-                                                            <span className="text-muted">{item.product_number}</span>
+                                                            <p>{item?.product_name}</p>
+                                                            <span className="text-muted">{item?.product_number}</span>
                                                         </td>
                                                         {!isSwitchOn && (
                                                             <td>
                                                                 <strong>
                                                                     {isItemHasOverridePriceRequest === 'Yes' &&
-                                                                        item.unit_price !== item.default_unit_price && (
+                                                                        item?.unit_price !== item?.default_unit_price && (
                                                                             <>
-                                                                                <s>${parseFloat(item.default_unit_price).toFixed(2)}</s>{' '}
+                                                                                <s>${parseFloat(item?.default_unit_price).toFixed(2)}</s>{' '}
                                                                             </>
                                                                         )}
-                                                                    ${parseFloat(item.unit_price).toFixed(2)}
+                                                                    ${parseFloat(item?.unit_price).toFixed(2)}
                                                                 </strong>
                                                             </td>
                                                         )}
-                                                        <td><strong>{item.qnt}</strong></td>
+                                                        <td><strong>{item?.qnt}</strong></td>
                                                         {!isSwitchOn && (
-                                                            <td><strong>${parseFloat(item.total_price).toFixed(2)}</strong></td>
+                                                            <td><strong>${parseFloat(item?.total_price).toFixed(2)}</strong></td>
                                                         )}
                                                     </tr>
                                                 );
@@ -2181,19 +2181,19 @@ const addPo = () => {
                                         })
                                     ) : (
                                         cartItems?.map((item, index) => {
-                                            const isLapiLocked = lapilockWithCapCodes.includes(item.product_number);
+                                            const isLapiLocked = lapilockWithCapCodes.includes(item?.product_number);
                                             // const shouldShowAddOns = submissionTypeEd.includes(submissionType)
                                             const shouldShowAddOns = submissionTypeEd.includes(submissionType) && isLapiLocked;
 
                                             // (submissionType === "Lapilock-CodeOnly-ED" || submissionType === "capcode") &&
                                             // isLapiLocked;
 
-                                            if (item.product_type === "Normal") {
+                                            if (item?.product_type === "Normal") {
                                                 return (
                                                     <tr key={index}>
                                                         <td>
                                                             <p>
-                                                                {item.product_name}
+                                                                {item?.product_name}
                                                                 <br />
                                                                 {shouldShowAddOns && (
                                                                     <span
@@ -2201,24 +2201,24 @@ const addPo = () => {
                                                                     />
                                                                 )}
                                                             </p>
-                                                            <span className="text-muted">{item.product_number}</span>
+                                                            <span className="text-muted">{item?.product_number}</span>
                                                         </td>
                                                         {!isSwitchOn && (
                                                             <td>
                                                                 <strong>
                                                                     {isItemHasOverridePriceRequest === 'Yes' &&
-                                                                        item.unit_price !== item.default_unit_price && (
+                                                                        item?.unit_price !== item?.default_unit_price && (
                                                                             <>
-                                                                                <s>${parseFloat(item.default_unit_price).toFixed(2)}</s>{' '}
+                                                                                <s>${parseFloat(item?.default_unit_price).toFixed(2)}</s>{' '}
                                                                             </>
                                                                         )}
-                                                                    ${parseFloat(item.unit_price).toFixed(2)}
+                                                                    ${parseFloat(item?.unit_price).toFixed(2)}
                                                                 </strong>
                                                             </td>
                                                         )}
-                                                        <td><strong>{item.qnt}</strong></td>
+                                                        <td><strong>{item?.qnt}</strong></td>
                                                         {!isSwitchOn && (
-                                                            <td><strong>${parseFloat(item.total_price).toFixed(2)}</strong></td>
+                                                            <td><strong>${parseFloat(item?.total_price).toFixed(2)}</strong></td>
                                                         )}
                                                     </tr>
                                                 );
@@ -2433,7 +2433,7 @@ const addPo = () => {
                 <DialogContent>
 
                     <Typography>
-                        This Sales Order will remain pending until the pricing override request is reviewed
+                        This Case will remain pending until the pricing override request is reviewed
                         by Fusion's Pricing Team. No further action is required from you at this time.
                     </Typography>
                 </DialogContent>

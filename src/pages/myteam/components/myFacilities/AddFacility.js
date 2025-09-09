@@ -424,7 +424,7 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
             shipto_country: data.shipToCountry?.abbreviation || '',
             group: data.pricing_group_name || 'List',
             is_price_locked: data.is_price_locked ? 1 : 0 || 0,
-            facility_pricing_group: selectedGroup,
+            facility_pricing_group: selectedGroup?.group_name,
             price_list: selectedFile
         };
 

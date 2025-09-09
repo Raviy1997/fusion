@@ -24,7 +24,12 @@ const Myfacilities = () => {
     const facilitiesData = facilities?.myFacilities?.facilities || []
     const qbClassListData = facilities?.myFacilities?.qbclass_list || []
     const facilitiesFilteredData = facilities?.filteredMyFacilities?.facilities || []
-    const finalFacilitiesData = facilitiesFilteredData.length > 0 ? facilitiesFilteredData : facilitiesData
+    // const finalFacilitiesData = facilitiesFilteredData.length > 0 ? facilitiesFilteredData : facilitiesData
+    const finalFacilitiesData =
+        facilitiesFilteredData.length > 0
+            ? [...facilitiesFilteredData].sort((a, b) => a.name.localeCompare(b.name))
+            : [...facilitiesData].sort((a, b) => a.name.localeCompare(b.name));
+
 
     const [anchorEl, setAnchorEl] = useState(null)
     const [searchText, setSearchText] = useState('')
@@ -247,24 +252,68 @@ const Myfacilities = () => {
     ]
 
 
+    // const handleSearch = (searchValue) => {
+    //     setSearchText(searchValue)
+
+    //     if (!searchValue.trim()) {
+    //         setFilteredData(finalFacilitiesData)
+    //         return
+    //     }
+
+    //     const lowercasedValue = searchValue.toLowerCase()
+
+    //     const filtered = finalFacilitiesData.filter(row =>
+    //         Object.values(row).some(val =>
+    //             val?.toString().toLowerCase().includes(lowercasedValue)
+    //         )
+    //     )
+
+    //     setFilteredData(filtered)
+    // }
+
     const handleSearch = (searchValue) => {
-        setSearchText(searchValue)
+        setSearchText(searchValue);
+
+        // always start filtering from the original dataset
+        const dataToFilter = [...finalFacilitiesData];
 
         if (!searchValue.trim()) {
-            setFilteredData(finalFacilitiesData)
-            return
+            // reset filtered data if search is empty
+            setFilteredData(dataToFilter);
+            return;
         }
 
-        const lowercasedValue = searchValue.toLowerCase()
+        const lowercasedValue = searchValue.toLowerCase();
 
-        const filtered = finalFacilitiesData.filter(row =>
-            Object.values(row).some(val =>
-                val?.toString().toLowerCase().includes(lowercasedValue)
-            )
-        )
+        // first try exact match from the start of the name
+        let filtered = dataToFilter.filter(row =>
+            row.name?.toLowerCase().startsWith(lowercasedValue)
+        );
 
-        setFilteredData(filtered)
-    }
+        // if no exact match, search across all fields
+        if (filtered.length === 0) {
+            filtered = dataToFilter.filter(row => {
+                const searchableFields = [
+                    row.name,
+                    row.street,
+                    row.city,
+                    row.state,
+                    row.zipcode,
+                    row.country,
+                    row.phone
+                ]
+                    .filter(Boolean)
+                    .join(" ")
+                    .toLowerCase();
+
+                return searchableFields.includes(lowercasedValue);
+            });
+        }
+
+        setFilteredData(filtered);
+    };
+
+
 
     const handleChange = event => {
         const selected = event.target.value
@@ -339,7 +388,7 @@ const Myfacilities = () => {
                             footer: () => (
                                 <CustomFooter
                                     totalRecords={
-                                        searchText ? filteredData.length : finalFacilitiesData.length
+                                        searchText ? filteredData?.length : finalFacilitiesData?.length
                                     }
                                 />
                             ),

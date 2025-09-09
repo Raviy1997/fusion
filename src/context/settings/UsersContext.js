@@ -9,6 +9,8 @@ import { fetchUserProfile } from '../authentication/utils/authHelpers'
 import { AuthContext } from '../authentication/AuthContext'
 import { useAuth } from 'src/hooks/authentication/useAuth'
 import { useRouter } from 'next/router'
+import authConfig from 'src/configs/auth'
+
 
 // ** Defaults
 const defaultProvider = {
@@ -31,6 +33,7 @@ const defaultProvider = {
     logout: () => Promise.resolve(),
     updateUser: () => Promise.resolve(),
     fetchUserDetails: () => Promise.resolve(),
+    logoutClear: () => Promise.resolve(),
     setLoading: () => { }
 }
 
@@ -308,14 +311,17 @@ const UsersProvider = ({ children }) => {
         try {
             if (isImpersonating) {
                 await revertImpersonation()
+                await logoutClear()
                 // window.location.reload();
                 router.replace('/').then(() => {
                     window.location.reload()
                 })
             } else {
+                await logoutClear()
                 localStorage.removeItem('accessToken')
                 localStorage.removeItem('userData')
                 setUser(null)
+                // window.location.reload()
                 localStorage.clear()
                 sessionStorage.clear()
                 router.push('/login')
@@ -427,6 +433,23 @@ const UsersProvider = ({ children }) => {
         }
     }
 
+    const logoutClear = async () => {
+        try {
+            const response = await apiRequest({
+                url: authConfig.logoutEndPoint,
+                method: 'GET',
+                token,
+            })
+
+            return response
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Failed to update user')
+            throw error
+        } finally {
+            setLoading(false)
+        }
+    }
+
 
     const values = {
         loading,
@@ -447,6 +470,7 @@ const UsersProvider = ({ children }) => {
         logout,
         updateUser,
         fetchUserDetails,
+        logoutClear,
         setLoading
     }
 

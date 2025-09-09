@@ -140,6 +140,8 @@ export default {
     getMyDoctors: '/my-doctors/',
     saveDoctorNotes: '/my-doctors/notes/',
     lockUnlockPricing: '/myteam/edit-facility/lock-unlock-pricing/',
+    getFacilityAddress: '/request-inventory-confirmation/facility-shipTo-address/',
+
 
 
     // BILL FACILITY URLs
