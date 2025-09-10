@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, ListItemText } from '@mui/material'
 import { rows } from 'src/@fake-db/table/static-data'
 import { DataGrid } from '@mui/x-data-grid'
@@ -33,7 +33,7 @@ const Myfacilities = () => {
 
     const [anchorEl, setAnchorEl] = useState(null)
     const [searchText, setSearchText] = useState('')
-    const [filteredData, setFilteredData] = useState([])
+    // const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
 
     const [selectedQbClassId, setSelectedQbClassId] = useState('')
@@ -271,48 +271,25 @@ const Myfacilities = () => {
     //     setFilteredData(filtered)
     // }
 
-    const handleSearch = (searchValue) => {
-        setSearchText(searchValue);
 
-        // always start filtering from the original dataset
-        const dataToFilter = [...finalFacilitiesData];
+    const filteredData = useMemo(() => {
+        const trimmedValue = searchText.trim().toLowerCase();
 
-        if (!searchValue.trim()) {
-            // reset filtered data if search is empty
-            setFilteredData(dataToFilter);
-            return;
+        let data = facilitiesFilteredData.length > 0
+            ? facilitiesFilteredData
+            : facilitiesData;
+
+        if (trimmedValue) {
+            data = data.filter(row =>
+                Object.values(row)
+                    .join(' ')
+                    .toLowerCase()
+                    .includes(trimmedValue)
+            );
         }
 
-        const lowercasedValue = searchValue.toLowerCase();
-
-        // first try exact match from the start of the name
-        let filtered = dataToFilter.filter(row =>
-            row.name?.toLowerCase().startsWith(lowercasedValue)
-        );
-
-        // if no exact match, search across all fields
-        if (filtered.length === 0) {
-            filtered = dataToFilter.filter(row => {
-                const searchableFields = [
-                    row.name,
-                    row.street,
-                    row.city,
-                    row.state,
-                    row.zipcode,
-                    row.country,
-                    row.phone
-                ]
-                    .filter(Boolean)
-                    .join(" ")
-                    .toLowerCase();
-
-                return searchableFields.includes(lowercasedValue);
-            });
-        }
-
-        setFilteredData(filtered);
-    };
-
+        return [...data].sort((a, b) => a.name.localeCompare(b.name));
+    }, [facilitiesData, facilitiesFilteredData, searchText]);
 
 
     const handleChange = event => {
@@ -381,44 +358,33 @@ const Myfacilities = () => {
                     <DataGrid
                         autoHeight
                         columns={columns}
+                        rows={filteredData}
+                        getRowId={row => row?.number}
+                        sortingMode="client"
+                        filterMode="client"
                         pageSizeOptions={[10, 25, 50]}
                         paginationModel={paginationModel}
+                        onPaginationModelChange={setPaginationModel}
                         slots={{
                             toolbar: QuickSearchToolbar,
                             footer: () => (
-                                <CustomFooter
-                                    totalRecords={
-                                        searchText ? filteredData?.length : finalFacilitiesData?.length
-                                    }
-                                />
+                                <CustomFooter totalRecords={filteredData.length} />
                             ),
                             noRowsOverlay: () => (
-                                <Box
-                                    sx={{
-                                        display: 'flex',
-                                        justifyContent: 'center',
-                                        color: 'text.secondary',
-                                        padding: '5px'
-                                    }}
-                                >
-                                    {searchText ? <Typography className='no-data-table'>No data available</Typography> : <Typography className='no-data-table'>No data available</Typography>}
+                                <Box sx={{ display: 'flex', justifyContent: 'center', color: 'text.secondary', p: 2 }}>
+                                    <Typography className='no-data-table'>No data available</Typography>
                                 </Box>
                             )
                         }}
-                        onPaginationModelChange={setPaginationModel}
-                        rows={searchText ? filteredData : finalFacilitiesData}
-                        getRowId={row => row.number}
                         slotProps={{
-                            baseButton: {
-                                variant: 'outlined'
-                            },
                             toolbar: {
                                 value: searchText,
-                                clearSearch: () => handleSearch(''),
-                                onChange: event => handleSearch(event.target.value)
+                                clearSearch: () => setSearchText(''),
+                                onChange: event => setSearchText(event.target.value)
                             }
                         }}
                     />
+
                 </Box>
             </Card>
 

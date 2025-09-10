@@ -53,11 +53,13 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
     const [isInputFocused, setIsInputFocused] = useState(false);
     const [activeStep, setActiveStep] = useState(1);
     const [submissionType, setSubmissionType] = useState("capcode")
+    const [normalProduct, setNormalProduct] = useState(null)
 
     // const currentStep = Array.isArray(steps) && steps.length > activeStep ? steps[0] : {};
     const currentStep = Array.isArray(steps) && steps.length >= activeStep
         ? steps[activeStep - 1]
         : {};
+
 
     const implantsProducts = currentStep.implants || [];
     const quantityLimit = currentStep.quantity_limited || 1;
@@ -155,36 +157,90 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
 
     useEffect(() => {
         if (product_info) {
-            setPrice(Number(product_info?.best_price).toFixed(2));
+            setPrice(Number(normalProduct?.unit_price).toFixed(2));
         }
     }, [productDetails]);
 
 
     useEffect(() => {
-        if (product_info) {
-            const newItem = {
-                product_type: 'Normal',
-                item_type: 'Normal',
-                partId: product_info?.partId,
-                product_number: product_info?.num,
-                product_name: product_info?.description,
-                upc: product_info?.upc,
-                qnt: 1,
-                image: product_info?.image,
-                unit_price: Number(product_info?.best_price).toFixed(2) || 0,
-                availability: '',
-                uom: '',
-                lot_num: '',
-                note: '',
-                total_price: Number(product_info?.best_price).toFixed(2) || 0,
-                default_unit_price: Number(product_info?.best_price).toFixed(2)
-            };
-
-            setCartItems(prev => [...prev, newItem]);
+        if (price && normalProduct?.partId) {
+            setCartItems(prevItems =>
+                prevItems.map(item =>
+                    item.partId === product_info?.partId
+                        ? { ...item, unit_price: price, total_price: price }
+                        : item
+                )
+            )
         }
+    }, [price, normalProduct?.partId, setCartItems])
 
 
-    }, [product_info])
+
+
+    // useEffect(() => {
+    //     if (product_info) {
+    //         const newItem = {
+    //             product_type: 'Normal',
+    //             item_type: 'Normal',
+    //             partId: normalProduct?.partId,
+    //             product_number: normalProduct?.num,
+    //             product_name: normalProduct?.description,
+    //             upc: normalProduct?.upc,
+    //             qnt: 1,
+    //             image: normalProduct?.image,
+    //             unit_price: Number(normalProduct?.unit_price).toFixed(2) || 0,
+    //             availability: '',
+    //             uom: '',
+    //             lot_num: '',
+    //             note: '',
+    //             total_price: Number(normalProduct?.unit_price).toFixed(2) || 0,
+    //             default_unit_price: Number(normalProduct?.unit_price).toFixed(2)
+    //         };
+
+    //         setCartItems(prev => [...prev, newItem]);
+    //     }
+
+
+    // }, [product_info])
+
+    useEffect(() => {
+        // if (cartProducts?.length > 0) {
+        //     const normalProducts = cartProducts
+        //         .filter(
+        //             (p) => p.product_type === 'Normal' && p.item_type === 'Normal'
+        //         )
+        //         .map((p) => ({
+        //             product_type: 'Normal',
+        //             item_type: 'Normal',
+        //             partId: p.partId,
+        //             product_number: p.num,
+        //             product_name: p.description,
+        //             upc: p.upc,
+        //             qnt: 1,
+        //             image: p.image,
+        //             unit_price: Number(p.unit_price).toFixed(2) || 0,
+        //             availability: '',
+        //             uom: '',
+        //             lot_num: '',
+        //             note: '',
+        //             total_price: Number(p.unit_price).toFixed(2) || 0,
+        //             default_unit_price: Number(p.unit_price).toFixed(2)
+        //         }));
+
+        //     // setCartItems(normalProducts);
+        //     setCartItems(prev => [...prev, normalProducts]);
+        // }
+        if (cartProducts?.length > 0) {
+            const normalProducts = cartProducts.filter(
+                (p) => p.product_type === 'Normal' && p.item_type === 'Normal'
+            );
+
+            if (normalProducts.length > 0) {
+                setCartItems((prev) => [...prev, ...normalProducts]);
+                setNormalProduct(normalProducts[0])
+            }
+        }
+    }, [cartProducts]);
 
 
     useEffect(() => {
@@ -384,7 +440,6 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
         setCartItems(updatedItems);
     };
 
-
     return (
         <div>
             <Dialog
@@ -405,9 +460,9 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
                 <DialogContent className='p-30' sx={{ width: '95%', my: '20px', mx: 'auto' }}>
                     <Grid container spacing={7} className="productInfoSec" sx={{ flexWrap: 'wrap' }}>
                         <Grid item className='productInfo'>
-                            <Typography variant='h4' sx={{ color: '#fdb615', mb: 2 }}>{product_info?.description}</Typography>
-                            <Typography variant='h6' sx={{ opacity: 0.4, mb: 2 }}>{product_info?.num}</Typography>
-                            <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: '#fdb615', mb: 2 }}>${Number(product_info?.best_price).toFixed(2)}</Typography>
+                            <Typography variant='h4' sx={{ color: '#fdb615', mb: 2 }}>{normalProduct?.product_name}</Typography>
+                            <Typography variant='h6' sx={{ opacity: 0.4, mb: 2 }}>{normalProduct?.product_number}</Typography>
+                            <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: '#fdb615', mb: 2 }}>${Number(normalProduct?.unit_price).toFixed(2)}</Typography>
 
                             <Box className="product-list" sx={{ mb: 5, mt: 5 }}>
                                 <label>
@@ -655,7 +710,7 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
                                 <CustomTextField
                                     id="unit-price"
                                     fullWidth
-                                    // value={Number(product_info?.best_price).toFixed(2)}
+                                    // value={Number(normalProduct?.unit_price).toFixed(2)}
                                     value={price}
                                     onChange={(e) => {
                                         const val = e.target.value;

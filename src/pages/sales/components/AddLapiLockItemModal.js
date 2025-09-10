@@ -286,8 +286,8 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
             setPrice('0.00');
         } else if (Number(cartTotalWithBestPrice) > 0) {
             setPrice(Number(cartTotalWithBestPrice).toFixed(2));
-        } else if (product?.price) {
-            setPrice(Number(product.price).toFixed(2));
+        } else if (product?.best_price) {
+            setPrice(Number(product.best_price).toFixed(2));
         }
     }, [productDetails, cartTotalWithBestPrice, invoiceFormat]);
 
@@ -1111,7 +1111,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                 ${
                                     invoiceFormat === 'ImplantAddOn-Only'
                                         ? '0.00'
-                                        : (Number(cartTotalWithBestPrice) ? Number(cartTotalWithBestPrice).toFixed(2) : Number(product?.price || 0).toFixed(2))
+                                        : (Number(cartTotalWithBestPrice) ? Number(cartTotalWithBestPrice).toFixed(2) : Number(product?.best_price || 0).toFixed(2))
                                 }
                             </Typography>
 

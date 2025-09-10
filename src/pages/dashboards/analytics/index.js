@@ -117,6 +117,93 @@ const index = () => {
   const [checked, setChecked] = useState(true)
   const [active, setActive] = useState(false)
 
+  // const [barChartState, setBarChartState] = useState({
+  //   series: [],
+  //   options: {
+  //     chart: {
+  //       height: 390,
+  //       type: 'area',
+  //       toolbar: { show: false },
+  //       zoom: { enabled: false }
+  //     },
+  //     responsive: [
+  //       {
+  //         breakpoint: 567,
+  //         options: {
+  //           chart: {
+  //             width: 300,
+  //             height: 200
+  //           },
+  //           legend: {
+  //             position: 'bottom'
+  //           }
+  //         }
+  //       }
+  //     ],
+  //     stroke: {
+  //       width: [5, 5, 0, 0],
+  //       curve: 'smooth'
+  //     },
+  //     grid: {
+  //       borderColor: '#e7e7e7'
+  //     },
+  //     legend: {
+  //       show: true,
+  //       offsetY: 10
+  //     },
+  //     colors: ['#D3D3D3', primary, warning, '#026CA1', '#E6B800'], fill: {
+  //       type: 'solid',
+  //       opacity: [0.3, 0.3, 0.3, 1, 1] // transparent for area series, solid for bars
+  //     },
+  //     plotOptions: {
+  //       bar: {
+  //         dataLabels: {
+  //           orientation: 'vertical',
+  //           position: 'center'
+  //         }
+  //       }
+  //     },
+  //     markers: {
+  //       size: 5,
+  //       hover: {
+  //         size: 5
+  //       }
+  //     },
+  //     dataLabels: {
+  //       enabled: true,
+  //       formatter: val => (val !== 0 ? `$${formatCash(val)}` : '')
+  //     },
+  //     xaxis: {
+  //       categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  //       labels: {
+  //         style: {
+  //           colors: primary
+  //         }
+  //       },
+  //       axisTicks: { show: true },
+  //       axisBorder: { show: false },
+  //       tickPlacement: 'on'
+  //     },
+  //     yaxis: {
+  //       tickAmount: 10,
+  //       labels: {
+  //         style: {
+  //           colors: strokeColor
+  //         },
+  //         formatter: value => `$${formatCash(value)}`
+  //       }
+  //     },
+  //     tooltip: {
+  //       shared: false,
+  //       x: { show: true },
+  //       y: {
+  //         formatter: value => (value !== undefined ? d3.format('$,')(value) : '$0')
+  //       }
+  //     }
+  //   }
+  // });
+
+
   const [barChartState, setBarChartState] = useState({
     series: [],
     options: {
@@ -141,7 +228,7 @@ const index = () => {
         }
       ],
       stroke: {
-        width: [5, 5, 0, 0],
+        width: [5, 5, 5, 0, 0],
         curve: 'smooth'
       },
       grid: {
@@ -151,7 +238,11 @@ const index = () => {
         show: true,
         offsetY: 10
       },
-      colors: ['#D3D3D3', primary, warning, '#026CA1', '#E6B800'],
+      colors: ['#D3D3D3', primary, warning, "#026CA1", "#E6B800"],
+      fill: {
+        type: 'solid',
+        opacity: [0.3, 0.3, 0.3, 1, 1]
+      },
       plotOptions: {
         bar: {
           dataLabels: {
@@ -161,17 +252,20 @@ const index = () => {
         }
       },
       markers: {
-        size: 5,
-        hover: {
-          size: 5
-        }
+        size: 4,
+        strokeWidth: 2,
+        strokeColors: '#fff',
+        hover: { size: 6 }
       },
       dataLabels: {
         enabled: true,
-        formatter: val => (val !== 0 ? `$${formatCash(val)}` : '')
+        formatter: val => (val && !isNaN(val) ? `$${formatCash(val)}` : '')
       },
       xaxis: {
-        categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        categories: [
+          'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+          'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+        ],
         labels: {
           style: {
             colors: primary
@@ -187,18 +281,23 @@ const index = () => {
           style: {
             colors: strokeColor
           },
-          formatter: value => `$${formatCash(value)}`
+          formatter: value =>
+            !isNaN(value) ? `$${formatCash(value)}` : '$0'
         }
       },
       tooltip: {
         shared: false,
         x: { show: true },
         y: {
-          formatter: value => (value !== undefined ? d3.format('$,')(value) : '$0')
+          formatter: value =>
+            value !== undefined && !isNaN(value)
+              ? d3.format('$,')(value)
+              : '$0'
         }
       }
     }
   });
+
 
   const [expenseReportOptions, setExpenseReportOptions] = useState({})
   const [series, setSeries] = useState([])
@@ -1697,7 +1796,6 @@ const index = () => {
         const { row } = params
         return (
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            {/* {renderClient(params)} */}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
               <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
                 {row.distributor}
@@ -1715,10 +1813,9 @@ const index = () => {
         const { row } = params
         return (
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            {/* {renderClient(params)} */}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
               <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                ${row.last_year_sales}
+                ${Number(row.last_year_sales).toLocaleString()}
               </Typography>
             </Box>
           </Box>
@@ -1729,15 +1826,13 @@ const index = () => {
       flex: 0.175,
       field: 'cyDateRange',
       headerName: distriYoyDownHeaders.cy,
-
       renderCell: params => {
         const { row } = params
         return (
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            {/* {renderClient(params)} */}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
               <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                ${row.current_year_sales}
+                ${Number(row.current_year_sales).toLocaleString()}
               </Typography>
             </Box>
           </Box>
@@ -1748,28 +1843,28 @@ const index = () => {
       flex: 0.1,
       headerName: 'Change',
       field: 'change',
-      renderCell: params => (
-        <>
-          <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-            {params.row.change > 0 && '-'}${params.row.change} <Icon icon="mdi:arrow-down"></Icon>
+      renderCell: params => {
+        const changeValue = Number(params.row.change) || 0
+        return (
+          <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }}>
+            {changeValue > 0 && '-'}${changeValue.toFixed(0)} <Icon icon="mdi:arrow-down" />
           </Typography>
-        </>
-      )
+        )
+      }
     },
-
     {
       flex: 0.1,
       headerName: '',
       field: 'percentage',
-      renderCell: params => (
-        <>
-          <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer', alignItems: 'center' }} >
-            {params.row.percent}% <Icon icon="mdi:arrow-down"></Icon>
+      renderCell: params => {
+        const percentValue = Number(params.row.percent) || 0
+        return (
+          <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer', alignItems: 'center' }}>
+            {percentValue.toFixed(1)}% <Icon icon="mdi:arrow-down" />
           </Typography>
-        </>
-      )
-    },
-
+        )
+      }
+    }
   ]
 
   const yoyDistTrendUpColumns = [
@@ -1777,80 +1872,62 @@ const index = () => {
       flex: 0.175,
       field: 'distributor',
       headerName: 'Distributor',
-      renderCell: params => {
-        const { row } = params
-        return (
-          <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            {/* {renderClient(params)} */}
-            <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-              <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                {row.distributor}
-              </Typography>
-            </Box>
+      renderCell: params => (
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+              {params.row.distributor}
+            </Typography>
           </Box>
-        )
-      }
+        </Box>
+      )
     },
     {
       flex: 0.175,
       field: 'lyDateRange',
       headerName: distriYoyUpHeaders.ly,
-
-      renderCell: params => {
-        const { row } = params
-        return (
-          <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            {/* {renderClient(params)} */}
-            <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-              <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                ${row.last_year_sales}
-              </Typography>
-            </Box>
-          </Box>
-        )
-      }
+      renderCell: params => (
+        <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+          ${Number(params.row.last_year_sales).toLocaleString()}
+        </Typography>
+      )
     },
     {
       flex: 0.175,
       field: 'cyDateRange',
       headerName: distriYoyUpHeaders.cy,
-
-      renderCell: params => {
-        const { row } = params
-        return (
-          <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            {/* {renderClient(params)} */}
-            <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-              <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                ${row.current_year_sales}
-              </Typography>
-            </Box>
-          </Box>
-        )
-      }
+      renderCell: params => (
+        <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+          ${Number(params.row.current_year_sales).toLocaleString()}
+        </Typography>
+      )
     },
     {
       flex: 0.1,
       headerName: 'Change',
       field: 'change',
-      renderCell: params => (
-        <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-          ${params.row.change} <Icon icon="mdi:arrow-up" ></Icon>
-        </Typography>
-      )
+      renderCell: params => {
+        const changeValue = Number(params.row.change) || 0
+        return (
+          <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }}>
+            ${changeValue.toFixed(0)} <Icon icon="mdi:arrow-up" />
+          </Typography>
+        )
+      }
     },
-
     {
       flex: 0.1,
       headerName: '',
       field: 'percentage',
-      renderCell: params => (
-        <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-          {params.row.percent}% <Icon icon="mdi:arrow-up" ></Icon>
-        </Typography>
-      )
-    },
-
+      renderCell: params => {
+        const percentValue = Number(params.row.percent) || 0
+        return (
+          <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }}>
+            {percentValue.toFixed(1)}% <Icon icon="mdi:arrow-up" />
+          </Typography>
+        )
+      }
+    }
   ]
 
   const momDistTrendDownColumns = [
@@ -1858,79 +1935,58 @@ const index = () => {
       flex: 0.175,
       field: 'distributor',
       headerName: 'Distributor',
-      renderCell: params => {
-        const { row } = params
-        return (
-          <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            {/* {renderClient(params)} */}
-            <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-              <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                {row.distributor}
-              </Typography>
-            </Box>
-          </Box>
-        )
-      }
+      renderCell: params => (
+        <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+          {params.row.distributor}
+        </Typography>
+      )
     },
     {
       flex: 0.175,
       field: 'lmDateRange',
       headerName: distriMomDownHeaders.lm,
-      renderCell: params => {
-        const { row } = params
-        return (
-          <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            {/* {renderClient(params)} */}
-            <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-              <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                ${row.last_month_sales}
-              </Typography>
-            </Box>
-          </Box>
-        )
-      }
+      renderCell: params => (
+        <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+          ${Number(params.row.last_month_sales).toLocaleString()}
+        </Typography>
+      )
     },
     {
       flex: 0.175,
       field: 'cmDateRange',
       headerName: distriMomDownHeaders.cm,
-
-      renderCell: params => {
-        const { row } = params
-        return (
-          <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            {/* {renderClient(params)} */}
-            <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-              <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                ${row.current_month_sales}
-              </Typography>
-            </Box>
-          </Box>
-        )
-      }
+      renderCell: params => (
+        <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+          ${Number(params.row.current_month_sales).toLocaleString()}
+        </Typography>
+      )
     },
     {
       flex: 0.1,
       headerName: 'Change',
       field: 'change',
-      renderCell: params => (
-        <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-          {params.row.change > 0 && '-'}${params.row.change}  <Icon icon="mdi:arrow-down"></Icon>
-        </Typography>
-      )
+      renderCell: params => {
+        const changeValue = Number(params.row.change) || 0
+        return (
+          <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }}>
+            {changeValue > 0 && '-'}${changeValue.toFixed(0)} <Icon icon="mdi:arrow-down" />
+          </Typography>
+        )
+      }
     },
-
     {
       flex: 0.1,
       headerName: '',
       field: 'percentage',
-      renderCell: params => (
-        <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-          {params.row.percent}%  <Icon icon="mdi:arrow-down"></Icon>
-        </Typography>
-      )
-    },
-
+      renderCell: params => {
+        const percentValue = Number(params.row.percent) || 0
+        return (
+          <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }}>
+            {percentValue.toFixed(1)}% <Icon icon="mdi:arrow-down" />
+          </Typography>
+        )
+      }
+    }
   ]
 
   const momDistTrendUpColumns = [
@@ -1938,81 +1994,60 @@ const index = () => {
       flex: 0.175,
       field: 'distributor',
       headerName: 'Distributor',
-      renderCell: params => {
-        const { row } = params
-        return (
-          <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            {/* {renderClient(params)} */}
-            <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-              <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                {row.distributor}
-              </Typography>
-            </Box>
-          </Box>
-        )
-      }
+      renderCell: params => (
+        <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+          {params.row.distributor}
+        </Typography>
+      )
     },
     {
       flex: 0.175,
       field: 'lmDateRange',
       headerName: distriMomUpHeaders.lm,
-
-      renderCell: params => {
-        const { row } = params
-        return (
-          <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            {/* {renderClient(params)} */}
-            <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-              <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                ${row.lm_month_sales}
-              </Typography>
-            </Box>
-          </Box>
-        )
-      }
+      renderCell: params => (
+        <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+          ${Number(params.row.lm_month_sales).toLocaleString()}
+        </Typography>
+      )
     },
     {
       flex: 0.175,
       field: 'cmDateRange',
       headerName: distriMomUpHeaders.cm,
-
-      renderCell: params => {
-        const { row } = params
-        return (
-          <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            {/* {renderClient(params)} */}
-            <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-              <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                ${row.cm_month_sales}
-              </Typography>
-            </Box>
-          </Box>
-        )
-      }
+      renderCell: params => (
+        <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+          ${Number(params.row.cm_month_sales).toLocaleString()}
+        </Typography>
+      )
     },
     {
       flex: 0.1,
       headerName: 'Change',
       field: 'change',
-      renderCell: params => (
-        <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-          ${params.row.change} <Icon icon="mdi:arrow-up" ></Icon>
-        </Typography>
-      )
+      renderCell: params => {
+        const changeValue = Number(params.row.change) || 0
+        return (
+          <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }}>
+            ${changeValue.toFixed(0)} <Icon icon="mdi:arrow-up" />
+          </Typography>
+        )
+      }
     },
-
     {
       flex: 0.1,
       headerName: '',
       field: 'percentage',
-      renderCell: params => (
-        <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-          {params.row.percent}% <Icon icon="mdi:arrow-up" ></Icon>
-        </Typography>
-      )
-    },
-
+      renderCell: params => {
+        const percentValue = Number(params.row.percent) || 0
+        return (
+          <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }}>
+            {percentValue.toFixed(1)}% <Icon icon="mdi:arrow-up" />
+          </Typography>
+        )
+      }
+    }
   ]
+
 
 
   const expenseReportColumns = [

@@ -572,7 +572,7 @@ const Regions = () => {
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
-                <Box sx={{ pointerEvents: openRegionWarning ? 'none' : 'auto', opacity: openRegionWarning ? 0.4 : 1 }}>
+                <Box sx={{ pointerEvents: openRegionWarning ? 'none' : 'auto', opacity: openRegionWarning ? 0.4 : 1, overflow: 'auto' }}>
                     <form onSubmit={handleSubmit(handleEditRegionSubmit)} noValidate>
                         <DialogContent >
                             <CustomTextField
@@ -593,103 +593,107 @@ const Regions = () => {
                                 sx={{ mb: 4 }}
                             />
 
-                            <Controller
-                                name="distributors"
-                                control={control}
-                                render={({ field }) => {
-                                    const defaultOption = updatedLocationGroupsData.find(opt => opt.isDefault);
+                            <Box className="reg_wrrpr">
+                                <Controller
+                                    name="distributors"
+                                    control={control}
+                                    render={({ field }) => {
+                                        const defaultOption = updatedLocationGroupsData.find(opt => opt.isDefault);
 
-                                    // const handleChange = async (_, newValue = []) => {
-                                    //     const justSelected = newValue.at(-1);
+                                        // const handleChange = async (_, newValue = []) => {
+                                        //     const justSelected = newValue.at(-1);
 
-                                    //     if (justSelected?.isDefault) {
-                                    //         field.onChange([defaultOption]);
-                                    //         return;
-                                    //     }
+                                        //     if (justSelected?.isDefault) {
+                                        //         field.onChange([defaultOption]);
+                                        //         return;
+                                        //     }
 
-                                    //     if (justSelected) {
-                                    //         await validateDistributor(justSelected)
+                                        //     if (justSelected) {
+                                        //         await validateDistributor(justSelected)
 
-                                    //         const filtered = newValue.filter(opt => !opt?.isDefault);
-                                    //         field.onChange(filtered);
-                                    //     }
-                                    // };
+                                        //         const filtered = newValue.filter(opt => !opt?.isDefault);
+                                        //         field.onChange(filtered);
+                                        //     }
+                                        // };
 
-                                    // const handleChange = async (_, newValue = []) => {
-                                    //     const previousValue = field.value || [];
-                                    //     const justSelected = newValue.find(
-                                    //         item => !previousValue.some(prev => prev.LocationGroupID === item.LocationGroupID)
-                                    //     );
+                                        // const handleChange = async (_, newValue = []) => {
+                                        //     const previousValue = field.value || [];
+                                        //     const justSelected = newValue.find(
+                                        //         item => !previousValue.some(prev => prev.LocationGroupID === item.LocationGroupID)
+                                        //     );
 
-                                    //     if (justSelected?.isDefault) {
-                                    //         field.onChange([defaultOption]);
-                                    //         return;
-                                    //     }
+                                        //     if (justSelected?.isDefault) {
+                                        //         field.onChange([defaultOption]);
+                                        //         return;
+                                        //     }
 
-                                    //     if (justSelected) {
-                                    //         await validateDistributor(justSelected, 'edit');
+                                        //     if (justSelected) {
+                                        //         await validateDistributor(justSelected, 'edit');
 
-                                    //         const filtered = newValue.filter(opt => !opt?.isDefault);
-                                    //         field.onChange(filtered);
-                                    //     } else {
-                                    //         const filtered = newValue.filter(opt => !opt?.isDefault);
-                                    //         field.onChange(filtered);
-                                    //     }
-                                    // };
-                                    // const handleChange = async (_, newValue = []) => {
-                                    //     const previousValue = field.value || [];
-                                    //     const justSelected = newValue.find(
-                                    //         item => !previousValue.some(prev => prev.LocationGroupID === item.LocationGroupID)
-                                    //     );
+                                        //         const filtered = newValue.filter(opt => !opt?.isDefault);
+                                        //         field.onChange(filtered);
+                                        //     } else {
+                                        //         const filtered = newValue.filter(opt => !opt?.isDefault);
+                                        //         field.onChange(filtered);
+                                        //     }
+                                        // };
+                                        // const handleChange = async (_, newValue = []) => {
+                                        //     const previousValue = field.value || [];
+                                        //     const justSelected = newValue.find(
+                                        //         item => !previousValue.some(prev => prev.LocationGroupID === item.LocationGroupID)
+                                        //     );
 
-                                    //     if (justSelected?.isDefault) {
-                                    //         field.onChange([defaultOption]);
-                                    //         return;
-                                    //     }
+                                        //     if (justSelected?.isDefault) {
+                                        //         field.onChange([defaultOption]);
+                                        //         return;
+                                        //     }
 
-                                    //     if (justSelected) {
-                                    //         const regionId = 'add' === 'add' ? 0 : selectedRow?.regionID || 0;
-                                    //         const response = await regionList.validateRegionLocationGroup(justSelected?.LocationGroupID, regionId);
+                                        //     if (justSelected) {
+                                        //         const regionId = 'add' === 'add' ? 0 : selectedRow?.regionID || 0;
+                                        //         const response = await regionList.validateRegionLocationGroup(justSelected?.LocationGroupID, regionId);
 
-                                    //         if (response?.messageCode === 200 && response?.messageType === 'success' && response?.data?.old_regions.length > 0) {
-                                    //             setPendingDistributor(justSelected);
-                                    //             setPendingNewValue(newValue);
-                                    //             setLocationGroup(justSelected);
-                                    //             setOldRegionsResponse(response?.data?.old_regions || []);
-                                    //             handleClickOpenRegionWarning();
-                                    //             return;
-                                    //         }
-                                    //     }
+                                        //         if (response?.messageCode === 200 && response?.messageType === 'success' && response?.data?.old_regions.length > 0) {
+                                        //             setPendingDistributor(justSelected);
+                                        //             setPendingNewValue(newValue);
+                                        //             setLocationGroup(justSelected);
+                                        //             setOldRegionsResponse(response?.data?.old_regions || []);
+                                        //             handleClickOpenRegionWarning();
+                                        //             return;
+                                        //         }
+                                        //     }
 
-                                    //     const filtered = newValue.filter(opt => !opt?.isDefault);
-                                    //     field.onChange(filtered);
-                                    // };
+                                        //     const filtered = newValue.filter(opt => !opt?.isDefault);
+                                        //     field.onChange(filtered);
+                                        // };
 
-                                    const value = field.value || [];
+                                        const value = field.value || [];
 
-                                    return (
-                                        <CustomAutocomplete
-                                            multiple
-                                            options={updatedLocationGroupsData}
-                                            filterSelectedOptions={false}
-                                            sx={{ width: '100%', mb: 4 }}
-                                            getOptionLabel={(option) => option?.LocationGroupName || option.label || ''}
-                                            value={value}
-                                            // onChange={handleChange}
-                                            onChange={handleDistributorChange({ field, defaultOption, modalType: 'edit' })}
-                                            isOptionEqualToValue={(option, value) => option.LocationGroupID === value.LocationGroupID}
-                                            renderInput={(params) => (
-                                                <CustomTextField
-                                                    {...params}
-                                                    label="Distributors"
-                                                    error={!!errors.distributors}
-                                                    helperText={errors.distributors?.message}
-                                                />
-                                            )}
-                                        />
-                                    );
-                                }}
-                            />
+                                        return (
+                                            <CustomAutocomplete
+                                                multiple
+                                                options={updatedLocationGroupsData}
+                                                filterSelectedOptions={false}
+                                                sx={{
+                                                    width: '100%', mb: 4
+                                                }}
+                                                getOptionLabel={(option) => option?.LocationGroupName || option.label || ''}
+                                                value={value}
+                                                // onChange={handleChange}
+                                                onChange={handleDistributorChange({ field, defaultOption, modalType: 'edit' })}
+                                                isOptionEqualToValue={(option, value) => option.LocationGroupID === value.LocationGroupID}
+                                                renderInput={(params) => (
+                                                    <CustomTextField
+                                                        {...params}
+                                                        label="Distributors"
+                                                        error={!!errors.distributors}
+                                                        helperText={errors.distributors?.message}
+                                                    />
+                                                )}
+                                            />
+                                        );
+                                    }}
+                                />
+                            </Box>
                         </DialogContent>
 
                         <DialogActions >

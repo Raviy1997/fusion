@@ -612,9 +612,7 @@ const InventoryOrdersProvider = ({ children }) => {
             // formData.append("parts", JSON.stringify(data.parts));
             // formData.append("so_sales_rep_id", data.salesRepId);
             // formData.append("so_sales_rep_username", data.salesRepUsername);
-            if (data?.locationGroup?.locationGroupName) {
-                formData.append("locationGroupName", data.locationGroup.locationGroupName);
-            }
+            formData.append("locationGroupName", data.locationGroup || '');
 
             if (data?.addressId) formData.append("addressID", data.addressId);
             if (data?.addressName) formData.append("addressName", data.addressName);
@@ -625,37 +623,36 @@ const InventoryOrdersProvider = ({ children }) => {
             if (data?.addressCode) formData.append("code", data.addressCode);
             if (data?.addressCountry) formData.append("country", data.addressCountry);
 
-            if (data?.orderId) formData.append("sales_order_id", data.orderId);
+            formData.append("sales_order_id", data.orderId || '');
             if (data?.type) {
                 formData.append("type", data.type);
             } else {
                 formData.append("type", "Ship"); // default
             }
 
-            if (data?.customerName) formData.append("customer_name", data.customerName);
-            if (data?.isAlloGraft) formData.append("is_this_allograft_inventory_order", data.isAlloGraft);
+            formData.append("customer_name", data.customerName || '');
+            formData.append("is_this_allograft_inventory_order", data.isAlloGraft);
 
-            if (data?.carrier) formData.append("carrier", data.carrier);
-            if (data?.carrierService) {
-                formData.append("carrier-service", data.carrierService);
-            }
+            formData.append("carrier", data.carrier);
 
-            if (data?.notes) formData.append("notes", data.notes);
-            if (data?.DataTables_Table_0_length) formData.append("DataTables_Table_0_length", data.DataTables_Table_0_length);
-            if (data?.landingPage) formData.append("landing-page", data.landingPage);
-            if (data?.facility) formData.append("facility", data.facility);
-            if (data?.noChargePo) formData.append("no-charge-po", data.noChargePo);
-            if (data?.arriveByDate) formData.append("arrive-by-date", data.arriveByDate);
+            formData.append("carrier-service", data.carrierService || '');
+
+            formData.append("notes", data.notes || '');
+            formData.append("DataTables_Table_0_length", data.DataTables_Table_0_length || '');
+            formData.append("landing-page", data.landingPage || '');
+            formData.append("facility", data.facility || '');
+            formData.append("no-charge-po", data.noChargePo || '');
+            formData.append("arrive-by-date", data.arriveByDate || '');
 
             if (data?.parts && data.parts.length > 0) {
                 formData.append("parts", JSON.stringify(data.parts));
             }
 
-            if (data?.salesRepId) formData.append("so_sales_rep_id", data.salesRepId);
-            if (data?.salesRepUsername) formData.append("so_sales_rep_username", data.salesRepUsername);
+            formData.append("so_sales_rep_id", data.salesRepId || '');
+            formData.append("so_sales_rep_username", data.salesRepUsername || '');
 
 
-
+            console.log(data, "ffffffffffffffffffffffff")
             const response = await apiRequest({
                 url: settingsConfig.restockRequestInventoryPlaceOrder,
                 method: 'POST',

@@ -167,6 +167,7 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
 
     const handleCloseModal = () => {
         setQuantity(1)
+        setPrice('0.00')
         setIsOverrideRequested(false)
         handleClose()
     }

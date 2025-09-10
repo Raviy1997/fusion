@@ -5,7 +5,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import { apiRequest } from 'src/store/apiHelper'
 import settingsConfig from 'src/configs/settings'
 import toast from 'react-hot-toast'
-import { fetchUserProfile } from '../authentication/utils/authHelpers'
+import { fetchUserProfile, loginAndFetchProfile } from '../authentication/utils/authHelpers'
 import { AuthContext } from '../authentication/AuthContext'
 import { useAuth } from 'src/hooks/authentication/useAuth'
 import { useRouter } from 'next/router'
@@ -246,7 +246,7 @@ const UsersProvider = ({ children }) => {
             })
 
             // toast.success(response?.message || 'Login as user successful')
-            const newToken = response.data.access_token
+            const newToken = response?.data?.access_token
 
 
             const currentToken = localStorage.getItem('accessToken')
@@ -280,15 +280,27 @@ const UsersProvider = ({ children }) => {
 
     const revertImpersonation = async () => {
         setLoading(true)
-
+        await logoutClear()
         const prevToken = localStorage.getItem('previousUserAccessToken')
+
+        const prevUserData = localStorage.getItem('previousUserData')
+        let prevUserEmail = null
+
+        if (prevUserData) {
+            const parsedData = JSON.parse(prevUserData)
+            prevUserEmail = parsedData?.useremail || null
+
+        }
+
+
         if (!prevToken) return
         console.log(prevToken, "prevToken")
         try {
 
-            const restoredProfile = await fetchUserProfile(prevToken)
-            localStorage.setItem('accessToken', prevToken)
-            localStorage.setItem('userData', JSON.stringify(restoredProfile))
+            const restoredProfile = await loginAndFetchProfile(prevUserEmail, prevToken)
+            console.log(restoredProfile, "restored")
+            localStorage.setItem('accessToken', restoredProfile?.login)
+            localStorage.setItem('userData', JSON.stringify(restoredProfile?.profile))
             localStorage.removeItem('previousUserAccessToken')
             localStorage.removeItem('previousUserData')
             localStorage.removeItem('isImpersonating')
@@ -311,7 +323,7 @@ const UsersProvider = ({ children }) => {
         try {
             if (isImpersonating) {
                 await revertImpersonation()
-                await logoutClear()
+
                 // window.location.reload();
                 router.replace('/').then(() => {
                     window.location.reload()

@@ -860,7 +860,6 @@ const createSalesOrder = () => {
                                             );
                                         }}
                                     /> */}
-                                    {console.log(selectedSalesRep, "setSelectedSalesRep")}
                                     <Controller
                                         name="salesRep"
                                         control={control}

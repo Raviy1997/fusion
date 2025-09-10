@@ -288,7 +288,7 @@ const SalesOrdersProvider = ({ children }) => {
         }
     }
 
-    const saveOrderInBillFacilityConfirm = async formDataValues => {
+    const saveOrderInBillFacilityConfirm = async (formDataValues) => {
         setLoading(true)
 
         try {

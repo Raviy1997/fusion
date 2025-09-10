@@ -1156,17 +1156,17 @@ const addPo = () => {
                                             type="date"
                                         /> */}
                                                     <DatePicker
-                                                        format="yyyy/MM/dd"
+                                                        format="MM/dd/yyyy"
                                                         placeholder="Select Date"
                                                         showOneCalendar
                                                         oneTap={true}
                                                         value={formData?.dateOfSurgery}
                                                         onChange={(value) => handleChange('dateOfSurgery', value)}
-                                                        shouldDisableDate={(date) => {
-                                                            const today = new Date();
-                                                            today.setHours(0, 0, 0, 0);
-                                                            return date < today;
-                                                        }}
+                                                    // shouldDisableDate={(date) => {
+                                                    //     const today = new Date();
+                                                    //     today.setHours(0, 0, 0, 0);
+                                                    //     return date < today;
+                                                    // }}
                                                     />
                                                 </Box>
                                             </Grid>

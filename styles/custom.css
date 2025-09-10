@@ -2262,6 +2262,11 @@ body .cus-tabel-data.alerts-data  .MuiDataGrid-footerContainer {
   .cus-tabel-data.alerts-data .MuiDataGrid-cell:hover .MuiBox-root {
   background:#f83a3b !important;
 }
+.reg_wrrpr .MuiInputBase-root.MuiFilledInput-root {
+  max-height: 204px;  
+  overflow-y: auto;
+  overflow-x: hidden;
+}
 /***************************************************************************media*****************************************************************************/
 
 @media (min-width: 0px) and (max-width: 567px) {

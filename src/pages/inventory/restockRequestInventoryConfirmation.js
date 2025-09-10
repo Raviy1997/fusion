@@ -344,7 +344,7 @@ const restockRequestInventoryConfirmation = () => {
     const addressSource = orderData?.fusion_address || responseData?.fusion_address || {};
     const allograftProducts = orderData?.allograft_products || responseData?.allograft_products || []
     const facilities = orderData?.customers || responseData?.customers || []
-    const isAlloGraftProduct = orderData?.is_this_allograft_inventory_order || responseData?.is_this_allograft_inventory_order || []
+    const isAlloGraftProduct = orderData?.allograft_products || responseData?.allograft_products || 0
 
     const defaultFacility = facilities.find(
         (cust) => cust.number === inventory?.customer_number
@@ -357,8 +357,12 @@ const restockRequestInventoryConfirmation = () => {
             )
             setFilteredAddresses(related)
             if (related.length > 0) {
-                setValue('addressName', related[0])
+                // Use the same object reference from filteredAddresses
+                setValue('addressName', related[0], { shouldValidate: true })
                 setSelectedAddress(related[0])
+            } else {
+                setValue('addressName', null)
+                setSelectedAddress(null)
             }
         } else {
             setFilteredAddresses([])
@@ -740,7 +744,7 @@ const restockRequestInventoryConfirmation = () => {
             </Head>
             <Box className="general-header-title" >
                 <Typography className="content-header-title" variant='h2' sx={{ pt: 2 }}>
-                    Request Restock <span style={{ marginLeft: 4 }}>{currentStep} / {totalSteps}</span><small>Review and confirm your request</small>
+                    Request Restock {isAlloGraftProduct?.length > 0 && <span style={{ marginLeft: 4 }}>{currentStep} / {totalSteps}</span>}<small>Review and confirm your request</small>
                 </Typography>
             </Box>
             {
@@ -1160,6 +1164,7 @@ const restockRequestInventoryConfirmation = () => {
                                                     {...field}
                                                     sx={{ width: '100%', mb: 3 }}
                                                     label=""
+                                                    fullWidth
                                                     placeholder="Enter Carrier PO"
                                                     error={!!error}
                                                     helperText={error ? error.message : ''}
