@@ -57,7 +57,7 @@ const MenuProps = {
     }
 }
 
-const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProducts, implantsProducts, allAddOns, isPriceLocked, myRole, selectedFacility, customers, submission, cartProducts }) => {
+const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProducts, implantsProducts, allAddOns, isPriceLocked, myRole, selectedFacility, customers, submission, cartProducts, onItemUpdated, notHitApi }) => {
     const productsArray = featuredProducts()
     const billFacility = useBillFacility()
     const skipEffectModalRef = useRef(false);
@@ -68,6 +68,8 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
     const [quantity, setQuantity] = useState(1)
     const [lot, setLot] = useState('')
     const [price, setPrice] = useState('0.00')
+    const [defaultPrice, setDefaultPrice] = useState('0.00')
+
     // const [invoiceFormat, setInvoiceFormat] = useState('No');
     const [cartItems, setCartItems] = useState([]);
 
@@ -320,13 +322,14 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
     const previousInvoiceFormatRef = useRef(null);
 
     useEffect(() => {
-        if (skipEffectModalRef.current) {
-            skipEffectModalRef.current = false;
-            return;
-        }
+
         const prev = previousInvoiceFormatRef.current;
         const current = invoiceFormat;
-
+        if (skipEffectModalRef.current === current) {
+            skipEffectModalRef.current = null
+            prevInvoiceFormatRef.current = current
+            return
+        }
 
         const movedToCodeOnly =
             (prev === 'Yes' || prev === 'ImplantAddOn-Only') &&
@@ -348,7 +351,6 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
             }
         }
 
-        // ✅ update previous value
         previousInvoiceFormatRef.current = current;
     }, [invoiceFormat, cartItems]);
 
@@ -377,9 +379,83 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
         } else if (Number(cartTotalWithBestPrice) > 0) {
             setPrice(Number(cartTotalWithBestPrice).toFixed(2));
         } else if (product?.unit_price) {
-            setPrice(Number(product.unit_price).toFixed(2));
+            setPrice(Number(product?.unit_price).toFixed(2));
         }
-    }, [product, cartTotalWithBestPrice, invoiceFormat]);
+        setDefaultPrice(product?.unit_price)
+    }, [open, cartTotalWithBestPrice, invoiceFormat]);
+
+
+    useEffect(() => {
+        if (notHitApi) {
+            if (cartItems.length > 0) {
+                const updatedCart = cartItems.map(item => {
+                    if (product && item.product_number === product.product_number) {
+                        return {
+                            ...item,
+                            unit_price: price,
+                            total_price: price
+                        };
+                    }
+                    return item;
+                });
+                setCartItems(updatedCart);
+
+            }
+        }
+    }, [price]);
+
+
+    useEffect(() => {
+        if (product && price && cartItems.length > 0) {
+            const updatedCart = cartItems.map(item => {
+                if (
+                    item.product_number === product.product_number &&
+                    item.unit_price !== price
+                ) {
+                    return {
+                        ...item,
+                        unit_price: price,
+                        total_price: (Number(price) * (item.quantity || 1)).toFixed(2),
+                    };
+                }
+                return item;
+            });
+
+            const isCartChanged = updatedCart.some((item, index) => item !== cartItems[index]);
+            if (isCartChanged) {
+                setCartItems(updatedCart);
+                onItemUpdated?.(updatedCart);
+            }
+        }
+    }, [price, product, cartItems]);
+
+    useEffect(() => {
+        if (!llProductDetails?.price) return;
+
+        setCartItems(prevCart => {
+            let cartChanged = false;
+
+            const updatedCart = prevCart.map(item => {
+                if (item.product_number === llProductDetails.product_number && item.unit_price !== llProductDetails.price) {
+                    cartChanged = true;
+                    const quantity = item.quantity || 1;
+                    return {
+                        ...item,
+                        unit_price: llProductDetails.price,
+                        total_price: (Number(llProductDetails.price) * quantity).toFixed(2),
+                    };
+                }
+                return item;
+            });
+
+            if (cartChanged) {
+                onItemUpdated?.(updatedCart);
+                return updatedCart;
+            }
+            return prevCart; // no change, avoid rerender
+        });
+    }, [llProductDetails?.price, llProductDetails?.product_number]);
+
 
 
     const updateCartTotalWithBestPrice = (product, cartItems) => {
@@ -416,9 +492,9 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
     // }, [invoiceFormat, product, cartItems]);
 
 
-    const prevInvoiceFormatRef = useRef(null);             // Tracks previous value
-    const initialInvoiceFormatRef = useRef(null);          // Tracks format when modal opens
-    const hasEnteredFirstTwoRef = useRef(false);           // Tracks entry into first two
+    const prevInvoiceFormatRef = useRef(null);
+    const initialInvoiceFormatRef = useRef(null);
+    const hasEnteredFirstTwoRef = useRef(false);
 
 
     useEffect(() => {
@@ -831,31 +907,12 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
         }
 
 
-        // const productItem = {
-        //     product_type: "Normal",
-        //     item_type: "Normal",
-        //     partId: product?.partId,
-        //     product_number: product?.num,
-        //     product_name: product?.description,
-        //     upc: "",
-        //     qnt: quantity,
-        //     image: product?.image,
-        //     unit_price: price,
-        //     availability: "0",
-        //     uom: product?.uom,
-        //     lot_num: "",
-        //     note: "",
-        //     total_price: price,
-        //     default_unit_price: product?.unit_price
-        // };
-
-        // const updatedCartItems = [...cartItems];
-
-        const res = await productsArray.addToCartLapiLockProduct(cartItems, submissionType)
-        billFacility.fetchBillFacilities()
+        if (notHitApi) {
+            const res = await productsArray.addToCartLapiLockProduct(cartItems, submissionType)
+            billFacility.fetchBillFacilities()
+        }
         handleCloseWithReset()
         setIsOverrideRequested(false)
-        // setInvoiceFormat('No');
         setSearchImplantTerm('')
         lastFetchKey.current = null
         setCartTotalWithBestPrice('0.00')
@@ -863,7 +920,8 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
         prevInvoiceFormatRef.current = null;
         initialInvoiceFormatRef.current = null;
         hasEnteredFirstTwoRef.current = false;
-        skipEffectRef.current = false;
+        skipEffectRef.current = true;
+        onItemUpdated?.(cartItems);
 
         reset({
             invoiceFormat: 'No',
@@ -875,6 +933,7 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
         })
 
     };
+
     // const handleCheckboxChange = (e, name, value) => {
     //     setValue(name, value);
 
@@ -1099,7 +1158,7 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
 
 
     const handleCloseWithReset = () => {
-        skipEffectModalRef.current = true;
+        skipEffectModalRef.current = defaultFormat;
         // setCartItems([])
         // setIsOverrideRequested(false)
         // setInvoiceFormat(defaultFormat);
@@ -1164,8 +1223,7 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
                                 ${
                                     invoiceFormat === 'ImplantAddOn-Only'
                                         ? '0.00'
-                                        : (Number(cartTotalWithBestPrice) ? Number(cartTotalWithBestPrice).toFixed(2) : Number(product?.unit_price
-                                            || 0).toFixed(2))
+                                        : (Number(cartTotalWithBestPrice) ? Number(cartTotalWithBestPrice).toFixed(2) : Number(defaultPrice || 0).toFixed(2))
                                 }
                             </Typography>
 

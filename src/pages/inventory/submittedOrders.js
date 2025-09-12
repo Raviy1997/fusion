@@ -3,10 +3,14 @@ import {
     Box, Button, Card, CardContent, IconButton, Menu, MenuItem, Grid,
     ListItemIcon,
     ListItemText, Typography,
-    Chip
+    Chip,
+    TextField,
+    FormControl,
+    InputLabel,
+    Select
 } from '@mui/material'
 import { DataGrid } from '@mui/x-data-grid'
-import React, { forwardRef, useEffect, useRef, useState } from 'react'
+import React, { forwardRef, useEffect, useMemo, useRef, useState } from 'react'
 import { rows } from 'src/@fake-db/table/static-data'
 import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
 import DeleteOrderModal from './components/savedOrdersModal/DeleteOrderModal'
@@ -25,6 +29,7 @@ import { format, startOfMonth, startOfWeek, endOfMonth, endOfWeek, subDays, addM
 import { useSalesReports } from 'src/hooks/reports/sales/useSales'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
+import { MaterialReactTable, MRT_TablePagination } from 'material-react-table'
 
 
 
@@ -143,91 +148,177 @@ const submittedOrders = () => {
 
 
 
-    const columns = [
+    // const columns = [
+    //     {
+    //         flex: 0.1,
+    //         minWidth: 290,
+    //         field: 'toNum',
+    //         headerName: 'TONum',
+    //         renderCell: params => {
+    //             const { row } = params
+
+    //             return (
+    //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
+    //                     {/* {renderClient(params)} */}
+    //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+    //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+    //                             {row.custom_toNum}
+    //                         </Typography>
+
+    //                     </Box>
+    //                 </Box>
+    //             )
+    //         }
+    //     },
+    //     {
+    //         flex: 0.3,
+    //         minWidth: 120,
+    //         headerName: 'Shipping Address',
+    //         field: 'shippingAddress',
+    //         valueGetter: params => new Date(params.value),
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
+    //                 {params.row.toAddress}, {params.row.toCity} {params.row.toState} {params.row.toZip}, {params.row.toCountry}
+    //             </Typography>
+    //         )
+    //     },
+    //     {
+    //         flex: 0.15,
+    //         minWidth: 110,
+    //         field: 'status',
+    //         headerName: 'Status',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
+    //                 {statusLabels[params.row.status] || params.row.status}
+    //             </Typography>
+    //         )
+    //     },
+    //     {
+    //         flex: 0.1,
+    //         minWidth: 110,
+    //         field: 'createdDate',
+    //         headerName: 'Created Date',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
+    //                 {format(new Date(params.row.createdDate), 'MM/dd/yyyy')}
+    //             </Typography>
+    //         )
+    //     },
+    //     {
+    //         flex: 0.125,
+    //         field: 'actions',
+    //         minWidth: 200,
+    //         headerName: '',
+    //         sortable: false,
+    //         renderCell: params => (
+    //             <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+    //                 <Button variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={(e) => handleClick(e, params.row)}>
+    //                     Actions
+    //                     <Icon icon='mdi:chevron-down' width={20} height={20} />
+    //                 </Button>
+    //                 <Menu id='simple-menu' anchorEl={anchorEl} onClose={handleClose} open={Boolean(anchorEl)}>
+    //                     <MenuItem onClick={() => handleOpenViewDetailsModal()}>
+    //                         <ListItemIcon>
+    //                             <Icon icon='mdi:truck-outline' fontSize={20} />
+    //                         </ListItemIcon>
+    //                         <ListItemText primary=' View Details' />
+    //                     </MenuItem>
+
+    //                 </Menu>
+
+
+
+    //             </Box>
+    //         )
+    //     },
+
+    // ]
+
+
+    const columns = useMemo(() => [
         {
-            flex: 0.1,
-            minWidth: 290,
-            field: 'toNum',
-            headerName: 'TONum',
-            renderCell: params => {
-                const { row } = params
-
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.custom_toNum}
-                            </Typography>
-
-                        </Box>
+            accessorFn: row => row.custom_toNum,
+            id: 'toNum',
+            header: 'TONum',
+            size: 290,
+            Cell: ({ row }) => (
+                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                        <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                            {row.original.custom_toNum}
+                        </Typography>
                     </Box>
-                )
-            }
+                </Box>
+            ),
         },
         {
-            flex: 0.3,
-            minWidth: 120,
-            headerName: 'Shipping Address',
-            field: 'shippingAddress',
-            valueGetter: params => new Date(params.value),
-            renderCell: params => (
+            accessorFn: row => `${row.toAddress}, ${row.toCity} ${row.toState} ${row.toZip}, ${row.toCountry}`,
+            id: 'shippingAddress',
+            header: 'Shipping Address',
+            size: 300,
+            Cell: ({ row }) => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.toAddress}, {params.row.toCity} {params.row.toState} {params.row.toZip}, {params.row.toCountry}
+                    {row.original.toAddress}, {row.original.toCity} {row.original.toState} {row.original.toZip}, {row.original.toCountry}
                 </Typography>
-            )
+            ),
         },
         {
-            flex: 0.15,
-            minWidth: 110,
-            field: 'status',
-            headerName: 'Status',
-            renderCell: params => (
+            accessorFn: row => row.status,
+            id: 'status',
+            header: 'Status',
+            size: 110,
+            Cell: ({ row }) => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {statusLabels[params.row.status] || params.row.status}
+                    {statusLabels[row.original.status] || row.original.status}
                 </Typography>
-            )
+            ),
         },
         {
-            flex: 0.1,
-            minWidth: 110,
-            field: 'createdDate',
-            headerName: 'Created Date',
-            renderCell: params => (
+            accessorFn: row => row.createdDate,
+            id: 'createdDate',
+            header: 'Created Date',
+            size: 110,
+            Cell: ({ row }) => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {format(new Date(params.row.createdDate), 'MM/dd/yyyy')}
+                    {row.original.createdDate ? format(new Date(row.original.createdDate), 'MM/dd/yyyy') : ''}
                 </Typography>
-            )
+            ),
         },
         {
-            flex: 0.125,
-            field: 'actions',
-            minWidth: 200,
-            headerName: '',
-            sortable: false,
-            renderCell: params => (
+            id: 'actions',
+            header: '',
+            size: 200,
+            enableSorting: false,
+            Cell: ({ row }) => (
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-                    <Button variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={(e) => handleClick(e, params.row)}>
+                    <Button
+                        variant='contained'
+                        onClick={e => {
+                            handleClick(e, row.original);
+                            setSelectedRow(row.original);
+                        }}
+                        endIcon={<Icon icon='mdi:chevron-down' width={20} height={20} />}
+                    >
                         Actions
-                        <Icon icon='mdi:chevron-down' width={20} height={20} />
                     </Button>
-                    <Menu id='simple-menu' anchorEl={anchorEl} onClose={handleClose} open={Boolean(anchorEl)}>
-                        <MenuItem onClick={() => handleOpenViewDetailsModal()}>
+                    <Menu
+                        id='simple-menu'
+                        anchorEl={anchorEl}
+                        onClose={handleClose}
+                        open={Boolean(anchorEl)}
+                    >
+                        <MenuItem onClick={handleOpenViewDetailsModal}>
                             <ListItemIcon>
                                 <Icon icon='mdi:truck-outline' fontSize={20} />
                             </ListItemIcon>
-                            <ListItemText primary=' View Details' />
+                            <ListItemText primary='View Details' />
                         </MenuItem>
-
                     </Menu>
-
-
-
                 </Box>
-            )
+            ),
         },
+    ], [anchorEl]);
 
-    ]
     const [roleReady, setRoleReady] = useState(false);
 
 
@@ -854,8 +945,8 @@ const submittedOrders = () => {
                         </Grid>
                     </Grid>
 
-                    <Box className="cus-tabel-data">
-                        <DataGrid
+                    <Box className="cus-tabel-data cus-fus-table">
+                        {/* <DataGrid
                             autoHeight
                             columns={columns}
                             pageSizeOptions={[10, 25, 50]}
@@ -890,7 +981,534 @@ const submittedOrders = () => {
                                 }
                             }}
 
+                        /> */}
+                        {/* <MaterialReactTable
+                            columns={columns || []}
+                            data={Array.isArray(finalOrders) ? finalOrders : []}
+                            enableSorting // client-side sorting
+                            enablePagination
+                            enableGlobalFilter={true}
+                            enableToolbarInternalActions={true}  // ✅ enable built-in global search
+                            initialState={{
+                                pagination: { pageSize: 10 },
+                                showGlobalFilter: true
+                            }}
+                            positionGlobalFilter='left'
+                            globalFilterFn="includesString"
+                            muiTablePaginationProps={{
+                                rowsPerPageOptions: [10, 25, 50],
+                                className: 'custom-transparent-table-container',
+                            }}
+                            renderBottomToolbarCustom={() => (
+                                <Box sx={{ p: 1, textAlign: 'center' }}>
+                                    <Typography variant="body2">
+                                        Total Records: {finalOrders?.length}
+                                    </Typography>
+                                </Box>
+                            )}
+                            muiTablePaperProps={{
+                                sx: {
+                                    backgroundColor: 'transparent !important', // table container
+                                    boxShadow: 'none !important', // remove shadow if needed
+                                },
+                            }}
+                            muiTableBodyProps={{
+                                sx: {
+                                    '& td': {
+                                        textAlign: 'center',
+                                        backgroundColor: 'transparent', // make cells transparent
+                                    },
+                                },
+                            }}
+                            renderEmptyRowsFallback={() => (
+                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                    <Typography className="no-data-table">No data available</Typography>
+                                </Box>
+                            )}
+                        /> */}
+
+                        {/* <MaterialReactTable
+                            columns={columns || []}
+                            data={Array.isArray(finalOrders) ? finalOrders : []}
+                            enableSorting
+                            enablePagination
+                            enableGlobalFilter
+                            enableToolbarInternalActions
+                            initialState={{
+                                pagination: { pageSize: 10 },
+                                showGlobalFilter: true,
+                            }}
+                            positionGlobalFilter="left"
+                            globalFilterFn="includesString"
+                            muiTablePaperProps={{
+                                sx: {
+                                    backgroundColor: 'transparent',
+                                    boxShadow: 'none',
+                                },
+                            }}
+                            muiTableBodyProps={{
+                                sx: {
+                                    '& td': {
+                                        textAlign: 'center',
+                                        backgroundColor: 'transparent',
+                                    },
+                                },
+                            }}
+                            muiTablePaginationProps={{
+                                rowsPerPageOptions: [10, 25, 50],
+                                showFirstButton: true,
+                                showLastButton: true,
+                            }}
+                            renderBottomToolbarCustomActions={() => (
+                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 1 }}>
+                                    <Box>
+                                        <Typography variant="body2">
+                                            Total Records: {finalOrders?.length}
+                                        </Typography>
+                                    </Box>
+
+                                </Box>
+                            )}
+                            renderEmptyRowsFallback={() => (
+                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                    <Typography className="no-data-table">No data available</Typography>
+                                </Box>
+                            )}
+                        /> */}
+
+
+                        {/* <MaterialReactTable
+                            columns={columns || []}
+                            data={Array.isArray(finalOrders) ? finalOrders : []}
+                            enableSorting
+                            enablePagination
+                            enableGlobalFilter
+                            enableToolbarInternalActions
+                            initialState={{
+                                pagination: { pageSize: 10 },
+                                showGlobalFilter: true,
+                            }}
+                            positionGlobalFilter="left"
+                            globalFilterFn="includesString"
+                            muiTablePaperProps={{
+                                sx: {
+                                    backgroundColor: 'transparent',
+                                    boxShadow: 'none',
+                                },
+                            }}
+                            muiTableBodyProps={{
+                                sx: {
+                                    '& td': {
+                                        textAlign: 'center',
+                                        backgroundColor: 'transparent',
+                                    },
+                                },
+                            }}
+                            muiTablePaginationProps={{
+                                rowsPerPageOptions: [10, 25, 50],
+                                showFirstButton: true,
+                                showLastButton: true,
+                            }}
+                            muiSearchTextFieldProps={{
+                                sx: {
+                                    width: '300px', // increase or decrease as needed
+                                },
+                                size: 'small', // optional: keeps it compact
+                            }}
+                            renderBottomToolbarCustomActions={() => (
+                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 1 }}>
+                                    <Box>
+                                        <Typography variant="body2">
+                                            Total Records: {finalOrders?.length}
+                                        </Typography>
+                                    </Box>
+                                </Box>
+                            )}
+                            renderEmptyRowsFallback={() => (
+                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                    <Typography className="no-data-table">No data available</Typography>
+                                </Box>
+                            )}
+                        /> */}
+                        {/* <MaterialReactTable
+                            columns={columns || []}
+                            data={Array.isArray(finalOrders) ? finalOrders : []}
+                            enableSorting
+                            enablePagination
+                            enableGlobalFilter
+                            enableToolbarInternalActions
+                            initialState={{
+                                pagination: { pageSize: 10 },
+                                showGlobalFilter: true,
+                            }}
+                            positionGlobalFilter="left"
+                            globalFilterFn="includesString"
+                            muiTablePaperProps={{
+                                sx: {
+                                    backgroundColor: 'transparent',
+                                    boxShadow: 'none',
+                                },
+                            }}
+                            muiTableBodyProps={{
+                                sx: {
+                                    '& td': {
+                                        textAlign: 'center',
+                                        backgroundColor: 'transparent',
+                                    },
+                                },
+                            }}
+                            muiTablePaginationProps={{
+                                rowsPerPageOptions: [10, 25, 50],
+                                showFirstButton: true,
+                                showLastButton: true,
+                            }}
+                            renderToolbarInternalActions={({ table }) => (
+                                <Box sx={{ display: 'flex', flexGrow: 1 }}>
+                                    <TextField
+                                        value={table.getState().globalFilter ?? ''}
+                                        onChange={(e) => table.setGlobalFilter(e.target.value)}
+                                        placeholder="Search..."
+                                        size="small"
+                                        sx={{ flexGrow: 1 }} // Makes it expand to full available width
+                                    />
+                                </Box>
+                            )}
+                            renderBottomToolbarCustomActions={() => (
+                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 1 }}>
+                                    <Box>
+                                        <Typography variant="body2">
+                                            Total Records: {finalOrders?.length}
+                                        </Typography>
+                                    </Box>
+                                </Box>
+                            )}
+                            renderEmptyRowsFallback={() => (
+                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                    <Typography className="no-data-table">No data available</Typography>
+                                </Box>
+                            )}
+                        /> */}
+                        {/* <MaterialReactTable
+                            columns={columns || []}
+                            data={Array.isArray(finalOrders) ? finalOrders : []}
+                            enableSorting
+                            enablePagination
+                            enableGlobalFilter
+                            enableToolbarInternalActions
+                            enableColumnActions={false}       // disables show/hide columns
+                            enableDensityToggle={false}       // disables density toggle
+                            enableFullScreenToggle={false}    // disables full screen toggle
+                            enableColumnFilters={false}
+                            initialState={{
+                                pagination: { pageSize: 10 },
+                                showGlobalFilter: true,
+                                enableColumnActions: false,
+                            }}
+                            positionGlobalFilter="left"
+                            globalFilterFn="includesString"
+                            muiSearchTextFieldProps={{
+                                size: 'small',
+                                sx: {
+                                    width: '400px !important',       // increase the width
+                                    minWidth: '300px !important',    // fallback minimum width
+                                },
+                            }}
+                            muiTablePaperProps={{
+                                sx: {
+                                    backgroundColor: 'transparent',
+                                    boxShadow: 'none',
+                                },
+                            }}
+                            muiTableBodyProps={{
+                                sx: {
+                                    '& td': {
+                                        textAlign: 'center',
+                                        backgroundColor: 'transparent',
+                                    },
+                                },
+                            }}
+                            muiTablePaginationProps={{
+                                rowsPerPageOptions: [10, 25, 50],
+                                showFirstButton: true,
+                                showLastButton: true,
+                            }}
+                            renderBottomToolbarCustomActions={() => (
+                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 1 }}>
+                                    <Box>
+                                        <Typography variant="body2">
+                                            Total Records: {finalOrders?.length}
+                                        </Typography>
+                                    </Box>
+                                </Box>
+                            )}
+                            renderEmptyRowsFallback={() => (
+                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                    <Typography className="no-data-table">No data available</Typography>
+                                </Box>
+                            )}
+                        /> */}
+
+                        {/* <MaterialReactTable
+                            columns={columns || []}
+                            data={Array.isArray(finalOrders) ? finalOrders : []}
+                            enableSorting
+                            enablePagination
+                            enableGlobalFilter
+                            enableToolbarInternalActions
+                            enableColumnActions={false}
+                            enableDensityToggle={false}
+                            enableFullScreenToggle={false}
+                            enableColumnFilters={false}
+                            initialState={{
+                                pagination: { pageSize: 10 },
+                                showGlobalFilter: true,
+                            }}
+                            positionGlobalFilter="left"
+                            globalFilterFn="includesString"
+                            muiSearchTextFieldProps={{
+                                size: 'small',
+                                sx: { width: '400px', minWidth: '300px' },
+                            }}
+                            renderToolbarInternalActions={() => (
+                                <Box sx={{ flexGrow: 1 }}>
+                                </Box>
+                            )}
+                            muiTablePaperProps={{
+                                sx: { backgroundColor: 'transparent', boxShadow: 'none' },
+                            }}
+                            muiTableBodyProps={{
+                                sx: {
+                                    '& td': { textAlign: 'center', backgroundColor: 'transparent' },
+                                },
+                            }}
+                            muiTablePaginationProps={{
+                                rowsPerPageOptions: [10, 25, 50],
+                                showFirstButton: true,
+                                showLastButton: true,
+                            }}
+                            renderBottomToolbarCustomActions={() => (
+                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 1 }}>
+                                    <Typography variant="body2">Total Records: {finalOrders?.length}</Typography>
+                                </Box>
+                            )}
+                            renderEmptyRowsFallback={() => (
+                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                    <Typography className="no-data-table">No data available</Typography>
+                                </Box>
+                            )}
+                        /> */}
+                        {/* <MaterialReactTable
+                            columns={columns || []}
+                            data={Array.isArray(finalOrders) ? finalOrders : []}
+                            enableSorting
+                            enablePagination
+                            enableGlobalFilter
+                            enableToolbarInternalActions
+                            enableColumnActions={false}
+                            enableDensityToggle={false}
+                            enableFullScreenToggle={false}
+                            enableColumnFilters={false}
+                            initialState={{
+                                pagination: { pageSize: 10 },
+                                showGlobalFilter: true,
+                            }}
+                            positionGlobalFilter="left"
+                            globalFilterFn="includesString"
+                            muiSearchTextFieldProps={{
+                                size: 'small',
+                                sx: { width: '400px', minWidth: '300px' },
+                            }}
+                            renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
+                            muiTablePaperProps={{
+                                sx: { backgroundColor: 'transparent', boxShadow: 'none' },
+                            }}
+                            muiTableBodyProps={{
+                                sx: { '& td': { textAlign: 'center', backgroundColor: 'transparent' } },
+                            }}
+                            // Remove bottom pagination
+                            muiTablePaginationProps={false}
+                            // Add pagination at top
+                            renderTopToolbarCustomActions={({ table }) => (
+                                <Box sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}>
+                                    <MRT_TablePagination table={table} rowsPerPageOptions={[10, 25, 50]} />
+                                </Box>
+                            )}
+                            renderBottomToolbarCustomActions={() => (
+                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 1 }}>
+                                    <Typography variant="body2">Total Records: {finalOrders?.length}</Typography>
+                                </Box>
+                            )}
+                            renderEmptyRowsFallback={() => (
+                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                    <Typography className="no-data-table">No data available</Typography>
+                                </Box>
+                            )}
+                        /> */}
+
+
+
+                        {/* 
+                        <MaterialReactTable
+                            columns={columns || []}
+                            data={Array.isArray(finalOrders) ? finalOrders : []}
+                            enableSorting
+                            enablePagination
+                            enableGlobalFilter
+                            enableToolbarInternalActions
+                            enableColumnActions={false}
+                            enableDensityToggle={false}
+                            enableFullScreenToggle={false}
+                            enableColumnFilters={false}
+                            initialState={{
+                                pagination: { pageSize: 10 },
+                                showGlobalFilter: true,
+                            }}
+                            positionGlobalFilter="left"
+                            globalFilterFn="includesString"
+                            muiSearchTextFieldProps={{
+                                size: 'small',
+                                sx: { width: '400px', minWidth: '300px' },
+                            }}
+                            renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
+                            muiTablePaperProps={{
+                                sx: { backgroundColor: 'transparent', boxShadow: 'none' },
+                            }}
+                            muiTableBodyProps={{
+                                sx: { '& td': { textAlign: 'center', backgroundColor: 'transparent' } },
+                            }}
+                            renderTopToolbarCustomActions={({ table }) => (
+                                <Box  sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}>
+                                    <FormControl size="small" sx={{ minWidth: 120 }}>
+                                        <InputLabel>Rows per page</InputLabel>
+                                        <Select
+                                            value={table.getState().pagination.pageSize}
+                                            label="Rows per page"
+                                            onChange={(e) => table.setPageSize(Number(e.target.value))}
+                                        >
+                                            {[10, 25, 50, 100].map((pageSize) => (
+                                                <MenuItem key={pageSize} value={pageSize}>
+                                                    {pageSize}
+                                                </MenuItem>
+                                            ))}
+                                        </Select>
+                                    </FormControl>
+                                </Box>
+                            )}
+                            muiTablePaginationProps={{
+                                rowsPerPageOptions: [10, 25, 50], // pagination remains at bottom
+                                showFirstButton: true,
+                                showLastButton: true,
+                            }}
+                            renderBottomToolbarCustomActions={() => (
+                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 1 }}>
+                                    <Typography variant="body2">Total Records: {finalOrders?.length}</Typography>
+                                </Box>
+                            )}
+                            renderEmptyRowsFallback={() => (
+                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                    <Typography className="no-data-table">No data available</Typography>
+                                </Box>
+                            )}
+                        /> */}
+
+
+
+
+
+                        <MaterialReactTable
+                            columns={columns || []}
+                            data={Array.isArray(finalOrders) ? finalOrders : []}
+                            enableSorting
+                            enablePagination
+                            enableGlobalFilter
+                            enableToolbarInternalActions
+                            enableColumnActions={false}
+                            enableDensityToggle={false}
+                            enableFullScreenToggle={false}
+                            enableColumnFilters={false}
+                            initialState={{
+                                pagination: { pageSize: 10 },
+                                showGlobalFilter: true,
+                            }}
+                            positionGlobalFilter="left"
+                            globalFilterFn="includesString"
+                            muiSearchTextFieldProps={{
+                                size: 'small',
+                                sx: { width: '400px', minWidth: '300px' },
+                            }}
+                            renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
+
+                            muiTablePaperProps={{
+                                sx: { backgroundColor: 'transparent', boxShadow: 'none' },
+                            }}
+                            muiTableContainerProps={{
+                                sx: { backgroundColor: 'transparent' },
+                            }}
+
+
+
+                            muiPaperProps={{ elevation: 0, sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 } }}
+
+                            /* Table container / table element */
+                            muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
+
+                            /* Head / body / cells / rows */
+                            muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableHeadCellProps={{ sx: { backgroundColor: 'transparent', borderBottom: 'none' } }}
+
+                            muiTableBodyProps={{
+                                sx: {
+                                    backgroundColor: 'transparent',
+                                    '& tr': { backgroundColor: 'transparent' },
+                                    '& tr:hover': { backgroundColor: 'transparent' },
+                                    '& td': { textAlign: 'left', backgroundColor: 'transparent', borderBottom: 'none' },
+                                },
+                            }}
+                            muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableRowProps={{
+                                sx: { backgroundColor: 'transparent' },
+                            }}
+                            /* Toolbars */
+                            muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                            muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+
+
+                            renderTopToolbarCustomActions={({ table }) => (
+                                <Box className="custom_row_page_wrrpr" sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}>
+                                    <FormControl size="small" sx={{ minWidth: 120 }}>
+                                        <InputLabel>Show</InputLabel>
+                                        <Select
+                                            value={table.getState().pagination.pageSize}
+                                            label=""
+                                            onChange={(e) => table.setPageSize(Number(e.target.value))}
+                                        >
+                                            {[10, 25, 50, 100].map((pageSize) => (
+                                                <MenuItem key={pageSize} value={pageSize}>
+                                                    {pageSize}
+                                                </MenuItem>
+                                            ))}
+                                        </Select>
+                                    </FormControl>
+                                </Box>
+                            )}
+                            muiTablePaginationProps={{
+                                rowsPerPageOptions: [],
+                                showFirstButton: true,
+                                showLastButton: true,
+                            }}
+                            renderBottomToolbarCustomActions={() => (
+                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 1 }}>
+                                    <Typography variant="body2">Total Records: {finalOrders?.length}</Typography>
+                                </Box>
+                            )}
+                            renderEmptyRowsFallback={() => (
+                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                    <Typography className="no-data-table">No data available</Typography>
+                                </Box>
+                            )}
                         />
+
                     </Box>
                 </CardContent>
             </Card>

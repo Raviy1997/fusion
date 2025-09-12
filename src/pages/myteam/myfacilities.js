@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, ListItemText } from '@mui/material'
+import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, ListItemText, TextField, FormControl, InputLabel, Select } from '@mui/material'
 import { rows } from 'src/@fake-db/table/static-data'
 import { DataGrid } from '@mui/x-data-grid'
 import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
@@ -13,6 +13,7 @@ import Head from 'next/head'
 import { useMyFacilities } from 'src/hooks/myTeam/myFacilities'
 import { CustomFooter } from 'src/@core/layouts/utils'
 import { useSpinner } from 'src/context/SpinnerContext'
+import { MaterialReactTable } from 'material-react-table'
 
 
 const Myfacilities = () => {
@@ -93,163 +94,163 @@ const Myfacilities = () => {
         }
     }, [qbClassListData])
 
-    const columns = [
-        {
-            flex: 0.18,
-            minWidth: 290,
-            field: 'name',
-            headerName: 'Name',
-            renderCell: params => {
-                const { row } = params
+    // const columns = [
+    //     {
+    //         flex: 0.18,
+    //         minWidth: 290,
+    //         field: 'name',
+    //         headerName: 'Name',
+    //         renderCell: params => {
+    //             const { row } = params
 
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.name}
-                            </Typography>
-                        </Box>
-                    </Box>
-                )
-            }
-        },
-        {
-            flex: 0.4,
-            minWidth: 120,
-            headerName: 'Address',
-            field: 'address',
-            valueGetter: params => new Date(params.value),
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.street} {params.row.city} {params.row.state} {params.row.zipcode} {params.row.country}
-                </Typography>
-            )
-        },
-        {
-            flex: 0.2,
-            minWidth: 110,
-            field: 'phone',
-            headerName: 'Phone #',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.phone}
-                </Typography>
-            )
-        },
+    //             return (
+    //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
+    //                     {/* {renderClient(params)} */}
+    //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+    //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+    //                             {row.name}
+    //                         </Typography>
+    //                     </Box>
+    //                 </Box>
+    //             )
+    //         }
+    //     },
+    //     {
+    //         flex: 0.4,
+    //         minWidth: 120,
+    //         headerName: 'Address',
+    //         field: 'address',
+    //         valueGetter: params => new Date(params.value),
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
+    //                 {params.row.street} {params.row.city} {params.row.state} {params.row.zipcode} {params.row.country}
+    //             </Typography>
+    //         )
+    //     },
+    //     {
+    //         flex: 0.2,
+    //         minWidth: 110,
+    //         field: 'phone',
+    //         headerName: 'Phone #',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
+    //                 {params.row.phone}
+    //             </Typography>
+    //         )
+    //     },
 
-        // {
-        //     flex: 0.125,
-        //     field: 'actions',
-        //     minWidth: 200,
-        //     headerName: '',
-        //     sortable: false,
-        //     renderCell: params => (
-        //         <>
-        //             <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-        //                 <Button variant='outlined'
-        //                     aria-haspopup='true' onClick={e => handleClick(e, params.row)} aria-controls='customized-menu'
-        //                 >Actions
-        //                     <ListItemIcon>
-        //                         <Icon icon='mdi:chevron-down' fontSize={20} />
-        //                     </ListItemIcon>
-        //                 </Button>
-        //             </Box>
-        //             <Menu
-        //                 keepMounted
-        //                 elevation={0}
-        //                 anchorEl={anchorEl}
-        //                 onClose={handleClose}
-        //                 id='customized-menu'
-        //                 open={Boolean(anchorEl)}
-        //                 anchorOrigin={{
-        //                     vertical: 'bottom',
-        //                     horizontal: 'center'
-        //                 }}
-        //                 transformOrigin={{
-        //                     vertical: 'top',
-        //                     horizontal: 'center'
-        //                 }}
-        //             >
-        //                 <MenuItem onClick={handleOpenEditFacilityModal}>
-        //                     <ListItemIcon>
-        //                         <Icon icon='mdi:pencil-outline' fontSize={20} />
-        //                     </ListItemIcon>
-        //                     <ListItemText primary='View / Edit' />
-        //                 </MenuItem>
-        //                 <MenuItem onClick={handleOpenReportModal}>
-        //                     <ListItemIcon>
-        //                         <Icon icon='mdi:trash-can-outline' fontSize={20} />
-        //                     </ListItemIcon>
-        //                     <ListItemText primary='Report Location Closed' />
-        //                 </MenuItem>
+    //     // {
+    //     //     flex: 0.125,
+    //     //     field: 'actions',
+    //     //     minWidth: 200,
+    //     //     headerName: '',
+    //     //     sortable: false,
+    //     //     renderCell: params => (
+    //     //         <>
+    //     //             <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+    //     //                 <Button variant='outlined'
+    //     //                     aria-haspopup='true' onClick={e => handleClick(e, params.row)} aria-controls='customized-menu'
+    //     //                 >Actions
+    //     //                     <ListItemIcon>
+    //     //                         <Icon icon='mdi:chevron-down' fontSize={20} />
+    //     //                     </ListItemIcon>
+    //     //                 </Button>
+    //     //             </Box>
+    //     //             <Menu
+    //     //                 keepMounted
+    //     //                 elevation={0}
+    //     //                 anchorEl={anchorEl}
+    //     //                 onClose={handleClose}
+    //     //                 id='customized-menu'
+    //     //                 open={Boolean(anchorEl)}
+    //     //                 anchorOrigin={{
+    //     //                     vertical: 'bottom',
+    //     //                     horizontal: 'center'
+    //     //                 }}
+    //     //                 transformOrigin={{
+    //     //                     vertical: 'top',
+    //     //                     horizontal: 'center'
+    //     //                 }}
+    //     //             >
+    //     //                 <MenuItem onClick={handleOpenEditFacilityModal}>
+    //     //                     <ListItemIcon>
+    //     //                         <Icon icon='mdi:pencil-outline' fontSize={20} />
+    //     //                     </ListItemIcon>
+    //     //                     <ListItemText primary='View / Edit' />
+    //     //                 </MenuItem>
+    //     //                 <MenuItem onClick={handleOpenReportModal}>
+    //     //                     <ListItemIcon>
+    //     //                         <Icon icon='mdi:trash-can-outline' fontSize={20} />
+    //     //                     </ListItemIcon>
+    //     //                     <ListItemText primary='Report Location Closed' />
+    //     //                 </MenuItem>
 
-        //             </Menu>
-        //         </>
-        //     )
-        // },
-        {
-            flex: 0.125,
-            field: 'actions',
-            minWidth: 200,
-            headerName: '',
-            sortable: false,
-            renderCell: params => (
-                <Box
-                    sx={{
-                        width: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        height: '100%',
-                        py: 1
-                    }}
-                >
-                    <Button
-                        variant='outlined'
-                        aria-haspopup='true'
-                        onClick={e => handleClick(e, params.row)}
-                        aria-controls='customized-menu'
-                        endIcon={<Icon icon='mdi:chevron-down' fontSize={20} />}
-                    >
-                        Actions
-                    </Button>
+    //     //             </Menu>
+    //     //         </>
+    //     //     )
+    //     // },
+    //     {
+    //         flex: 0.125,
+    //         field: 'actions',
+    //         minWidth: 200,
+    //         headerName: '',
+    //         sortable: false,
+    //         renderCell: params => (
+    //             <Box
+    //                 sx={{
+    //                     width: '100%',
+    //                     display: 'flex',
+    //                     alignItems: 'center',
+    //                     justifyContent: 'center',
+    //                     height: '100%',
+    //                     py: 1
+    //                 }}
+    //             >
+    //                 <Button
+    //                     variant='outlined'
+    //                     aria-haspopup='true'
+    //                     onClick={e => handleClick(e, params.row)}
+    //                     aria-controls='customized-menu'
+    //                     endIcon={<Icon icon='mdi:chevron-down' fontSize={20} />}
+    //                 >
+    //                     Actions
+    //                 </Button>
 
-                    <Menu
-                        keepMounted
-                        elevation={0}
-                        anchorEl={anchorEl}
-                        onClose={handleClose}
-                        id='customized-menu'
-                        open={Boolean(anchorEl)}
-                        anchorOrigin={{
-                            vertical: 'bottom',
-                            horizontal: 'center'
-                        }}
-                        transformOrigin={{
-                            vertical: 'top',
-                            horizontal: 'center'
-                        }}
-                    >
-                        <MenuItem onClick={handleOpenEditFacilityModal}>
-                            <ListItemIcon>
-                                <Icon icon='mdi:pencil-outline' fontSize={20} />
-                            </ListItemIcon>
-                            <ListItemText primary='View / Edit' />
-                        </MenuItem>
-                        <MenuItem onClick={handleOpenReportModal}>
-                            <ListItemIcon>
-                                <Icon icon='mdi:trash-can-outline' fontSize={20} />
-                            </ListItemIcon>
-                            <ListItemText primary='Report Location Closed' />
-                        </MenuItem>
-                    </Menu>
-                </Box>
-            )
-        }
+    //                 <Menu
+    //                     keepMounted
+    //                     elevation={0}
+    //                     anchorEl={anchorEl}
+    //                     onClose={handleClose}
+    //                     id='customized-menu'
+    //                     open={Boolean(anchorEl)}
+    //                     anchorOrigin={{
+    //                         vertical: 'bottom',
+    //                         horizontal: 'center'
+    //                     }}
+    //                     transformOrigin={{
+    //                         vertical: 'top',
+    //                         horizontal: 'center'
+    //                     }}
+    //                 >
+    //                     <MenuItem onClick={handleOpenEditFacilityModal}>
+    //                         <ListItemIcon>
+    //                             <Icon icon='mdi:pencil-outline' fontSize={20} />
+    //                         </ListItemIcon>
+    //                         <ListItemText primary='View / Edit' />
+    //                     </MenuItem>
+    //                     <MenuItem onClick={handleOpenReportModal}>
+    //                         <ListItemIcon>
+    //                             <Icon icon='mdi:trash-can-outline' fontSize={20} />
+    //                         </ListItemIcon>
+    //                         <ListItemText primary='Report Location Closed' />
+    //                     </MenuItem>
+    //                 </Menu>
+    //             </Box>
+    //         )
+    //     }
 
 
-    ]
+    // ]
 
 
     // const handleSearch = (searchValue) => {
@@ -270,6 +271,104 @@ const Myfacilities = () => {
 
     //     setFilteredData(filtered)
     // }
+
+    const columns = useMemo(
+        () => [
+            {
+                accessorKey: 'name', // instead of field
+                header: 'Name', // instead of headerName
+                Cell: ({ row }) => (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                            <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                {row.original.name}
+                            </Typography>
+                        </Box>
+                    </Box>
+                ),
+                size: 290, // instead of minWidth
+            },
+            {
+                accessorFn: (row) => `${row.street} ${row.city} ${row.state} ${row.zipcode} ${row.country}`,
+                id: 'address',
+                header: 'Address',
+                Cell: ({ row }) => (
+                    <Typography variant="body2" sx={{ color: 'text.primary' }}>
+                        {row.original.street} {row.original.city} {row.original.state} {row.original.zipcode} {row.original.country}
+                    </Typography>
+                ),
+                size: 120,
+            },
+            {
+                accessorKey: 'phone',
+                header: 'Phone #',
+                Cell: ({ row }) => (
+                    <Typography variant="body2" sx={{ color: 'text.primary' }}>
+                        {row.original.phone}
+                    </Typography>
+                ),
+                size: 110,
+            },
+            {
+                id: 'actions',
+                header: '',
+                enableSorting: false,
+                Cell: ({ row }) => (
+                    <Box
+                        sx={{
+                            width: '100%',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            py: 1,
+                        }}
+                    >
+                        <Button
+                            variant="outlined"
+                            aria-haspopup="true"
+                            onClick={(e) => handleClick(e, row.original)}
+                            aria-controls="customized-menu"
+                            endIcon={<Icon icon="mdi:chevron-down" fontSize={20} />}
+                        >
+                            Actions
+                        </Button>
+
+                        <Menu
+                            keepMounted
+                            elevation={0}
+                            anchorEl={anchorEl}
+                            onClose={handleClose}
+                            id="customized-menu"
+                            open={Boolean(anchorEl)}
+                            anchorOrigin={{
+                                vertical: 'bottom',
+                                horizontal: 'center',
+                            }}
+                            transformOrigin={{
+                                vertical: 'top',
+                                horizontal: 'center',
+                            }}
+                        >
+                            <MenuItem onClick={handleOpenEditFacilityModal}>
+                                <ListItemIcon>
+                                    <Icon icon="mdi:pencil-outline" fontSize={20} />
+                                </ListItemIcon>
+                                <ListItemText primary="View / Edit" />
+                            </MenuItem>
+                            <MenuItem onClick={handleOpenReportModal}>
+                                <ListItemIcon>
+                                    <Icon icon="mdi:trash-can-outline" fontSize={20} />
+                                </ListItemIcon>
+                                <ListItemText primary="Report Location Closed" />
+                            </MenuItem>
+                        </Menu>
+                    </Box>
+                ),
+                size: 200,
+            },
+        ],
+        [anchorEl, handleClick, handleClose, handleOpenEditFacilityModal, handleOpenReportModal],
+    );
 
 
     const filteredData = useMemo(() => {
@@ -354,8 +453,8 @@ const Myfacilities = () => {
                     </Button>
                 </Box>
 
-                <Box className="cus-tabel-data">
-                    <DataGrid
+                <Box className="cus-tabel-data cus-fus-table">
+                    {/* <DataGrid
                         autoHeight
                         columns={columns}
                         rows={filteredData}
@@ -383,6 +482,152 @@ const Myfacilities = () => {
                                 onChange: event => setSearchText(event.target.value)
                             }
                         }}
+                    /> */}
+                    {/* <MaterialReactTable
+                        columns={columns || []}
+                        data={Array.isArray(filteredData) ? filteredData : []}
+                        enableSorting // sortingMode="client"
+                        enableColumnFilters={false} // filterMode="client" (optional: disable MRT’s built-in filter UI)
+                        enablePagination
+                        enableGlobalFilter={false}
+                        initialState={{
+                            pagination: { pageSize: 10 }, // default page size
+                        }}
+                        globalFilterFn="includesString"
+                        muiTablePaginationProps={{
+                            rowsPerPageOptions: [10, 25, 50], // pageSizeOptions
+                        }}
+                        // Custom Toolbar
+                        renderTopToolbarCustomActions={() => (
+                            <Box sx={{ display: 'flex', gap: 2, p: 1 }}>
+                                <TextField
+                                    size="small"
+                                    placeholder="Search…"
+                                    value={searchText}
+                                    onChange={(e) => setSearchText(e.target.value)}
+                                />
+                                {searchText && (
+                                    <Typography
+                                        onClick={() => setSearchText('')}
+                                        sx={{ cursor: 'pointer', color: 'primary.main' }}
+                                    >
+                                        Clear
+                                    </Typography>
+                                )}
+                            </Box>
+                        )}
+                        // Custom Footer
+                        renderBottomToolbarCustom={() => (
+                            <Box sx={{ p: 1, textAlign: 'center' }}>
+                                <Typography variant="body2">
+                                    Total Records: {filteredData.length}
+                                </Typography>
+                            </Box>
+                        )}
+                        // No Data Message
+                        muiTableBodyProps={{
+                            sx: {
+                                '& td': { textAlign: 'center' },
+                            },
+                        }}
+                        renderEmptyRowsFallback={() => (
+                            <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                <Typography className="no-data-table">No data available</Typography>
+                            </Box>
+                        )}
+                    /> */}
+                    <MaterialReactTable
+                        columns={columns || []}
+                        data={Array.isArray(finalFacilitiesData) ? finalFacilitiesData : []}
+                        enableSorting
+                        enablePagination
+                        enableGlobalFilter
+                        enableToolbarInternalActions
+                        enableColumnActions={false}
+                        enableDensityToggle={false}
+                        enableFullScreenToggle={false}
+                        enableColumnFilters={false}
+                        initialState={{
+                            pagination: { pageSize: 10 },
+                            showGlobalFilter: true,
+                        }}
+                        positionGlobalFilter="left"
+                        globalFilterFn="includesString"
+                        muiSearchTextFieldProps={{
+                            size: 'small',
+                            sx: { width: '400px', minWidth: '300px' },
+                        }}
+                        renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
+
+                        muiTablePaperProps={{
+                            sx: { backgroundColor: 'transparent', boxShadow: 'none' },
+                        }}
+                        muiTableContainerProps={{
+                            sx: { backgroundColor: 'transparent' },
+                        }}
+
+
+
+                        muiPaperProps={{ elevation: 0, sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 } }}
+
+                        /* Table container / table element */
+                        muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
+
+                        /* Head / body / cells / rows */
+                        muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
+                        muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
+                        muiTableHeadCellProps={{ sx: { backgroundColor: 'transparent', borderBottom: 'none' } }}
+
+                        muiTableBodyProps={{
+                            sx: {
+                                backgroundColor: 'transparent',
+                                '& tr': { backgroundColor: 'transparent' },
+                                '& tr:hover': { backgroundColor: 'transparent' },
+                                '& td': { textAlign: 'left', backgroundColor: 'transparent', borderBottom: 'none' },
+                            },
+                        }}
+                        muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
+                        muiTableRowProps={{
+                            sx: { backgroundColor: 'transparent' },
+                        }}
+                        /* Toolbars */
+                        muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                        muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+
+
+                        renderTopToolbarCustomActions={({ table }) => (
+                            <Box className="custom_row_page_wrrpr" sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}>
+                                <FormControl size="small" sx={{ minWidth: 120 }}>
+                                    <InputLabel>Show</InputLabel>
+                                    <Select
+                                        value={table.getState().pagination.pageSize}
+                                        label=""
+                                        onChange={(e) => table.setPageSize(Number(e.target.value))}
+                                    >
+                                        {[10, 25, 50, 100].map((pageSize) => (
+                                            <MenuItem key={pageSize} value={pageSize}>
+                                                {pageSize}
+                                            </MenuItem>
+                                        ))}
+                                    </Select>
+                                </FormControl>
+                            </Box>
+                        )}
+                        muiTablePaginationProps={{
+                            rowsPerPageOptions: [],
+                            showFirstButton: true,
+                            showLastButton: true,
+                        }}
+                        renderBottomToolbarCustomActions={() => (
+                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 1 }}>
+                                <Typography variant="body2">Total Records: {finalFacilitiesData?.length}</Typography>
+                            </Box>
+                        )}
+                        renderEmptyRowsFallback={() => (
+                            <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                <Typography className="no-data-table">No data available</Typography>
+                            </Box>
+                        )}
                     />
 
                 </Box>

@@ -557,7 +557,7 @@ const restockRequestInventoryConfirmation = () => {
     // }
 
     const handleSubmitPlaceOrder = async (formValues) => {
-        const address = selectedAddress || selectedFacilityAddress || {};
+        const address = selectedAddress || {};
         const requestData = {
             locationGroup: formValues?.locationGroup?.locationGroupName,
             // addressName: selectedAddress?.addressName,
@@ -621,8 +621,7 @@ const restockRequestInventoryConfirmation = () => {
     }
 
     const handleSubmitAllograftPlaceOrder = async (formValues) => {
-
-        const address = selectedAddress || selectedFacilityAddress || {};
+        const address = selectedFacilityAddress || {};
         const formattedArriveByDate = formValues.arriveByDate
             ? new Date(formValues.arriveByDate).toLocaleDateString('en-US', {
                 month: '2-digit',
@@ -732,6 +731,13 @@ const restockRequestInventoryConfirmation = () => {
         setHideFields(false)
     }
 
+    useEffect(() => {
+        if (isAlloGraftProduct?.length > 0 && partsData?.length === 0) {
+            setActiveAllograft(true);
+            setSelectedAddress(null)
+        }
+    }, [isAlloGraftProduct, isAlloGraftProduct]);
+
     return (
         <div>
             <Head>
@@ -744,7 +750,7 @@ const restockRequestInventoryConfirmation = () => {
             </Head>
             <Box className="general-header-title" >
                 <Typography className="content-header-title" variant='h2' sx={{ pt: 2 }}>
-                    Request Restock {isAlloGraftProduct?.length > 0 && <span style={{ marginLeft: 4 }}>{currentStep} / {totalSteps}</span>}<small>Review and confirm your request</small>
+                    Request Restock {partsData?.length > 0 && isAlloGraftProduct?.length > 0 && <span style={{ marginLeft: 4 }}>{currentStep} / {totalSteps}</span>}<small>Review and confirm your request</small>
                 </Typography>
             </Box>
             {

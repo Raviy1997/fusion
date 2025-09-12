@@ -688,10 +688,14 @@ const SalesOrdersProvider = ({ children }) => {
                 data: formData.toString()
             })
 
-            toast.success(response.message || 'Cart item updated successfully')
-            // setUpdatedCartItem(response)
-            fetchBillFacilities()
-            return response
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setBillFacilities(response?.data || [])
+                toast.success(response.message || 'Cart item updated successfully')
+                fetchBillFacilities()
+                return response
+            } else {
+                // toast.error(response?.message || 'Failed to fetch bill facilities')
+            }
         } catch (error) {
             console.error('Error updating cart item:', error)
             toast.error(error.response?.data?.message || 'Failed to update cart item')
@@ -710,9 +714,13 @@ const SalesOrdersProvider = ({ children }) => {
                 method: 'GET',
                 token,
             })
-            setEditBillFacilities(response?.data)
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                await fetchBillFacilities()
+                setEditBillFacilities(response?.data)
+                return response
+            } else {
 
-            return response
+            }
         } catch (error) {
             console.error('Error fetching edit item:', error)
             toast.error(error.response?.data?.message || 'Failed to fetch item details')
@@ -756,7 +764,7 @@ const SalesOrdersProvider = ({ children }) => {
                 data: formData
             })
 
-            toast.success(response.message || 'Order email sent successfully')
+            toast.success(response.message)
             setUpdatedCartItem(response)
             return response
         } catch (error) {

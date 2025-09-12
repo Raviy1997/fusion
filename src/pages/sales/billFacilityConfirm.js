@@ -704,15 +704,17 @@ const billFacilityConfirm = () => {
         setFormData(prev => ({ ...prev, [field]: value }))
     }
 
+
     const isValidPoNumber = (po) => {
         if (!po) return false;
-
         const s = po.trim();
+
         if (/^\d+$/.test(s)) return true;
-        if (/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]+$/.test(s)) return true;
-        if (/^[A-Za-z]+[A-Za-z0-9]*-\d+$/.test(s)) return true;
+        if (/^(?=.*\d)[A-Za-z0-9]+$/.test(s)) return true;
+        if (/^(?=.*\d)[A-Za-z0-9-]+$/.test(s)) return true;
         return false;
     };
+
 
 
     const isFormValid = () => {
@@ -959,11 +961,27 @@ const billFacilityConfirm = () => {
                             <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 2 }}>Facility PO</Typography>
                             <label className='tooltip'>Add Facility PO Number <span className='astrick-sign'>*</span>
                                 <Tooltip title="If you do not have the PO # yet, do not worry. Complete the other fields and Save Progress for now. You can add the PO # when you receive it."><Icon icon="mdi:information" fontSize={18}></Icon></Tooltip> </label>
-                            <CustomTextField
+                            {/* <CustomTextField
                                 fullWidth
                                 sx={{ mb: 3 }}
                                 value={formData.facilityPoNumber}
                                 onChange={(e) => handleChange('facilityPoNumber', e.target.value)}
+                            /> */}
+                            <CustomTextField
+                                fullWidth
+                                sx={{ mb: 3 }}
+                                value={formData?.facilityPoNumber}
+                                onChange={(e) => handleChange('facilityPoNumber', e.target.value)}
+                                error={
+                                    formData?.facilityPoNumber &&
+                                    /[^A-Za-z0-9-]/.test(formData?.facilityPoNumber)
+                                }
+                                helperText={
+                                    formData?.facilityPoNumber &&
+                                        /[^A-Za-z0-9-]/.test(formData?.facilityPoNumber)
+                                        ? "Only letters, numbers, and '-' are allowed"
+                                        : ''
+                                }
                             />
                         </Box>
                         {responseData?.my_role !== 'Facility' &&
@@ -2319,14 +2337,14 @@ const billFacilityConfirm = () => {
                                     <Typography variant='div' sx={{ fontSize: '14px', textDecoration: 'underline' }} onClick={handleClickOpenOpenCustomerSignature}>{signatureData ? 'View Customer Signature' : 'Add Customer Signature'}</Typography>
                                 </Grid>
                                 <Grid className="rightSide" item xs={12} sm={12} md={8} lg={8} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'end', gap: 4 }}>
-                                    <Button variant="contained" onClick={() => handleClickSaveProgress(false)}>Save Progress</Button>
+                                    <Button variant="outlined" onClick={() => handleClickSaveProgress(false)}>Save Progress</Button>
                                     {responseData?.is_item_has_override_price_request === 'Yes' && responseData?.my_role !== 'Admin' && responseData?.my_role != 'Price Specialist' ?
                                         (
-                                            <Button variant="outlined" disabled={!isFormValid()} onClick={handleClickOpenOverriderRequest}>Submit Override Request</Button>
+                                            <Button variant="contained" disabled={!isFormValid()} onClick={handleClickOpenOverriderRequest}>Submit Override Request</Button>
                                         )
                                         :
                                         (
-                                            <Button variant="outlined" disabled={!isFormValid()} onClick={handleClickSubmit}>Submit Order</Button>
+                                            <Button variant="contained" disabled={!isFormValid()} onClick={handleClickSubmit}>Submit Order</Button>
                                         )
                                     }
 

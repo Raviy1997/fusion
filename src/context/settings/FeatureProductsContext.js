@@ -275,7 +275,7 @@ const FeaturedProductsProvider = ({ children }) => {
                 toast.success(response?.message || 'Product added to cart successfully');
             } else {
                 setLoading(false);
-                toast.error(response?.message || 'Failed to add product to cart');
+                // toast.error(response?.message || 'Failed to add product to cart');
             }
             setAddedProducts([])
             return response

@@ -2006,7 +2006,7 @@ const index = () => {
       headerName: distriMomUpHeaders.lm,
       renderCell: params => (
         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-          ${Number(params.row.lm_month_sales).toLocaleString()}
+          ${Number(params.row.last_month_sales).toLocaleString()}
         </Typography>
       )
     },
@@ -2016,7 +2016,7 @@ const index = () => {
       headerName: distriMomUpHeaders.cm,
       renderCell: params => (
         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-          ${Number(params.row.cm_month_sales).toLocaleString()}
+          ${Number(params.row.current_month_sales).toFixed(0)}
         </Typography>
       )
     },
@@ -2698,8 +2698,8 @@ const index = () => {
   const priceSign = filteredDashboard?.price_sign ?? dashboardData?.price_sign;
   const priceDiff = filteredDashboard?.diff_current_and_lastMonth_so_price ?? dashboardData?.diff_current_and_lastMonth_so_price;
 
-  const priceIcon = priceSign === 'positive' ? 'mdi:arrow-up' : 'mdi:arrow-down';
-  const priceColor = priceSign === 'positive' ? '#28C76F' : '#EA5455';
+  const priceIcon = priceSign === 'positive' ? 'mdi:arrow-down' : 'mdi:arrow-up';
+  const priceColor = priceSign === 'positive' ? '#EA5455' : '#28C76F';
 
   return (
     <>
@@ -3070,12 +3070,12 @@ const index = () => {
                     <Typography variant='div' sx={{ fontWeight: 700, fontSize: 18, color: '#FDB615' }}>{filteredDashboard?.total_sales_order_this_month ?? dashboardData?.total_sales_order_this_month} </Typography>
                     <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}><Icon icon={
                       (filteredDashboard?.sign ?? dashboardData?.sign) === 'positive'
-                        ? 'mdi:arrow-up'
-                        : 'mdi:arrow-down'
+                        ? 'mdi:arrow-down'
+                        : 'mdi:arrow-up'
                     } color={
                       (filteredDashboard?.sign ?? dashboardData?.sign) === 'positive'
-                        ? '#28C76F'
-                        : '#EA5455'
+                        ? '#EA5455'
+                        : '#28C76F'
                     } width={20} height={20} /> {filteredDashboard?.diff_current_and_last_month_so ?? dashboardData?.diff_current_and_last_month_so} <Typography variant='div' sx={{ fontWeight: 500 }}>From last month </Typography>
                     </Typography>
                   </Box>

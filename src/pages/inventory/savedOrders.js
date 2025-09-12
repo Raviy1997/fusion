@@ -3,10 +3,13 @@ import {
     Box, Button, Card, CardContent, IconButton, Menu, MenuItem, Typography, Grid,
     ListItemIcon,
     ListItemText,
-    Chip
+    Chip,
+    FormControl,
+    InputLabel,
+    Select
 } from '@mui/material'
 import { DataGrid } from '@mui/x-data-grid'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
 import DeleteOrderModal from './components/savedOrdersModal/DeleteOrderModal'
 import EditItemsModal from './components/savedOrdersModal/EditItemsModal'
@@ -18,6 +21,7 @@ import { useSalesReports } from 'src/hooks/reports/sales/useSales'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 import CustomTextField from 'src/@core/components/mui/text-field'
+import { MaterialReactTable } from 'material-react-table'
 
 
 
@@ -71,102 +75,225 @@ const savedOrders = () => {
         : [];
 
 
-    const columns = [
+    // const columns = [
+    //     {
+    //         flex: 0.275,
+    //         minWidth: 290,
+    //         field: 'fromLocationGroup',
+    //         headerName: 'From LocationGroup',
+    //         renderCell: params => {
+    //             const { row } = params
+
+    //             return (
+    //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
+    //                     {/* {renderClient(params)} */}
+    //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+    //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+    //                             {row.fromLocationGroup}
+    //                         </Typography>
+
+    //                     </Box>
+    //                 </Box>
+    //             )
+    //         }
+    //     },
+    //     {
+    //         flex: 0.2,
+    //         type: 'toLocationGroup',
+    //         minWidth: 120,
+    //         headerName: 'To LocationGroup',
+    //         field: 'start_date',
+    //         valueGetter: params => new Date(params.value),
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
+    //                 {params.row.toLocationGroupName}
+    //             </Typography>
+    //         )
+    //     },
+    //     {
+    //         flex: 0.2,
+    //         minWidth: 110,
+    //         field: 'salesPerson',
+    //         headerName: 'SalesPerson',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
+    //                 {params.row.salesperson}
+    //             </Typography>
+    //         )
+    //     },
+    //     {
+    //         flex: 0.2,
+    //         minWidth: 110,
+    //         field: 'items',
+    //         headerName: 'Items',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
+    //                 {params.row.num_product}
+    //             </Typography>
+    //         )
+    //     },
+    //     {
+    //         flex: 0.2,
+    //         minWidth: 110,
+    //         field: 'dateNeededBy',
+    //         headerName: 'Date Needed By',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
+    //                 {params.row.date_needed_by}
+    //             </Typography>
+    //         )
+    //     },
+    //     {
+    //         flex: 0.2,
+    //         minWidth: 110,
+    //         field: 'lastUpdatedBy',
+    //         headerName: 'Last Updated By',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
+    //                 {params.row.updatedOn}
+    //             </Typography>
+    //         )
+    //     },
+    //     {
+    //         flex: 0.125,
+    //         field: 'actions',
+    //         minWidth: 200,
+    //         headerName: '',
+    //         sortable: false,
+    //         renderCell: params => (
+    //             <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+    //                 <Button variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={event => {
+    //                     handleClick(event)
+    //                     setSelectedRow(params.row);
+    //                 }}
+    //                 >
+    //                     Actions
+    //                     <Icon icon='mdi:chevron-down' width={20} height={20} />
+    //                 </Button>
+    //                 <Menu id='simple-menu' anchorEl={anchorEl} onClose={handleClose} open={Boolean(anchorEl)}>
+    //                     <MenuItem onClick={handleOpenEditItemsModal}>
+    //                         <ListItemIcon>
+    //                             <Icon icon='mdi:pencil-outline' fontSize={20} />
+    //                         </ListItemIcon>
+    //                         <ListItemText primary='Edit Items' />
+    //                     </MenuItem>
+
+    //                     <MenuItem onClick={handleOpenEditOrderModal}>
+    //                         <ListItemIcon>
+    //                             <Icon icon='mdi:pencil-outline' fontSize={20} />
+    //                         </ListItemIcon>
+    //                         <ListItemText primary='Edit Order' />
+    //                     </MenuItem>
+
+    //                     <MenuItem onClick={handleOpenDeleteOrderModal}>
+    //                         <ListItemIcon>
+    //                             <Icon icon='mdi:trash-can-outline' fontSize={20} />
+    //                         </ListItemIcon>
+    //                         <ListItemText primary='Delete' />
+    //                     </MenuItem>
+    //                 </Menu>
+
+    //             </Box>
+    //         )
+    //     },
+
+    // ]
+
+    const columns = useMemo(() => [
         {
-            flex: 0.275,
-            minWidth: 290,
-            field: 'fromLocationGroup',
-            headerName: 'From LocationGroup',
-            renderCell: params => {
-                const { row } = params
-
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.fromLocationGroup}
-                            </Typography>
-
-                        </Box>
+            accessorFn: row => row.fromLocationGroup,
+            id: 'fromLocationGroup',
+            header: 'From LocationGroup',
+            size: 290,
+            Cell: ({ row }) => (
+                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                        <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                            {row.original.fromLocationGroup}
+                        </Typography>
                     </Box>
-                )
-            }
+                </Box>
+            ),
         },
         {
-            flex: 0.2,
-            type: 'toLocationGroup',
-            minWidth: 120,
-            headerName: 'To LocationGroup',
-            field: 'start_date',
-            valueGetter: params => new Date(params.value),
-            renderCell: params => (
+            accessorFn: row => row.toLocationGroupName,
+            id: 'toLocationGroup',
+            header: 'To LocationGroup',
+            size: 120,
+            Cell: ({ row }) => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.toLocationGroupName}
+                    {row.original.toLocationGroupName}
                 </Typography>
-            )
+            ),
         },
         {
-            flex: 0.2,
-            minWidth: 110,
-            field: 'salesPerson',
-            headerName: 'SalesPerson',
-            renderCell: params => (
+            accessorFn: row => row.salesperson,
+            id: 'salesPerson',
+            header: 'SalesPerson',
+            size: 110,
+            Cell: ({ row }) => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.salesperson}
+                    {row.original.salesperson}
                 </Typography>
-            )
+            ),
         },
         {
-            flex: 0.2,
-            minWidth: 110,
-            field: 'items',
-            headerName: 'Items',
-            renderCell: params => (
+            accessorFn: row => row.num_product,
+            id: 'items',
+            header: 'Items',
+            size: 110,
+            Cell: ({ row }) => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.num_product}
+                    {row.original.num_product}
                 </Typography>
-            )
+            ),
         },
         {
-            flex: 0.2,
-            minWidth: 110,
-            field: 'dateNeededBy',
-            headerName: 'Date Needed By',
-            renderCell: params => (
+            accessorFn: row => row.date_needed_by,
+            id: 'dateNeededBy',
+            header: 'Date Needed By',
+            size: 110,
+            Cell: ({ row }) => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.date_needed_by}
+                    {row.original.date_needed_by}
                 </Typography>
-            )
+            ),
         },
         {
-            flex: 0.2,
-            minWidth: 110,
-            field: 'lastUpdatedBy',
-            headerName: 'Last Updated By',
-            renderCell: params => (
+            accessorFn: row => row.updatedOn,
+            id: 'lastUpdatedBy',
+            header: 'Last Updated By',
+            size: 110,
+            Cell: ({ row }) => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.updatedOn}
+                    {row.original.updatedOn}
                 </Typography>
-            )
+            ),
         },
         {
-            flex: 0.125,
-            field: 'actions',
-            minWidth: 200,
-            headerName: '',
-            sortable: false,
-            renderCell: params => (
+            id: 'actions',
+            header: '',
+            size: 200,
+            enableSorting: false,
+            Cell: ({ row }) => (
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-                    <Button variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={event => {
-                        handleClick(event)
-                        setSelectedRow(params.row);
-                    }}
+                    <Button
+                        variant='contained'
+                        onClick={event => {
+                            handleClick(event);
+                            setSelectedRow(row.original);
+                        }}
+                        endIcon={<Icon icon='mdi:chevron-down' width={20} height={20} />}
                     >
                         Actions
-                        <Icon icon='mdi:chevron-down' width={20} height={20} />
                     </Button>
-                    <Menu id='simple-menu' anchorEl={anchorEl} onClose={handleClose} open={Boolean(anchorEl)}>
+
+                    <Menu
+                        id='simple-menu'
+                        anchorEl={anchorEl}
+                        onClose={handleClose}
+                        open={Boolean(anchorEl)}
+                    >
                         <MenuItem onClick={handleOpenEditItemsModal}>
                             <ListItemIcon>
                                 <Icon icon='mdi:pencil-outline' fontSize={20} />
@@ -188,12 +315,11 @@ const savedOrders = () => {
                             <ListItemText primary='Delete' />
                         </MenuItem>
                     </Menu>
-
                 </Box>
-            )
+            ),
         },
+    ], [anchorEl]);
 
-    ]
     const [roleReady, setRoleReady] = useState(false);
 
     const [searchText, setSearchText] = useState('')
@@ -767,8 +893,8 @@ const savedOrders = () => {
 
 
 
-                    <Box className="cus-tabel-data">
-                        <DataGrid
+                    <Box className="cus-tabel-data cus-fus-table">
+                        {/* <DataGrid
                             autoHeight
                             columns={columns}
                             pageSizeOptions={[10, 25, 50]}
@@ -803,7 +929,135 @@ const savedOrders = () => {
                                 }
                             }}
 
+                        /> */}
+
+                        {/* <MaterialReactTable
+                            columns={columns || []}
+                            data={Array.isArray(finalOrders) ? finalOrders : []}
+                            enableSorting // client-side sorting
+                            enablePagination
+                            enableGlobalFilter={true}
+                            enableToolbarInternalActions={true}  // ✅ enable built-in global search
+                            initialState={{
+                                pagination: { pageSize: 10 },
+                                showGlobalFilter: true
+                            }}
+                            globalFilterFn="includesString"
+                            muiTablePaginationProps={{
+                                rowsPerPageOptions: [10, 25, 50],
+                            }}
+                            renderBottomToolbarCustom={() => (
+                                <Box sx={{ p: 1, textAlign: 'center' }}>
+                                    <Typography variant="body2">
+                                        Total Records: {finalOrders.length}
+                                    </Typography>
+                                </Box>
+                            )}
+                            muiTableBodyProps={{
+                                sx: {
+                                    '& td': { textAlign: 'center' },
+                                },
+                            }}
+                            renderEmptyRowsFallback={() => (
+                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                    <Typography className="no-data-table">No data available</Typography>
+                                </Box>
+                            )}
+                        /> */}
+                        <MaterialReactTable
+                            columns={columns || []}
+                            data={Array.isArray(finalOrders) ? finalOrders : []}
+                            enableSorting
+                            enablePagination
+                            enableGlobalFilter
+                            enableToolbarInternalActions
+                            enableColumnActions={false}
+                            enableDensityToggle={false}
+                            enableFullScreenToggle={false}
+                            enableColumnFilters={false}
+                            initialState={{
+                                pagination: { pageSize: 10 },
+                                showGlobalFilter: true,
+                            }}
+                            positionGlobalFilter="left"
+                            globalFilterFn="includesString"
+                            muiSearchTextFieldProps={{
+                                size: 'small',
+                                sx: { width: '400px', minWidth: '300px' },
+                            }}
+                            renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
+
+                            muiTablePaperProps={{
+                                sx: { backgroundColor: 'transparent', boxShadow: 'none' },
+                            }}
+                            muiTableContainerProps={{
+                                sx: { backgroundColor: 'transparent' },
+                            }}
+
+
+
+                            muiPaperProps={{ elevation: 0, sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 } }}
+
+                            /* Table container / table element */
+                            muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
+
+                            /* Head / body / cells / rows */
+                            muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableHeadCellProps={{ sx: { backgroundColor: 'transparent', borderBottom: 'none' } }}
+
+                            muiTableBodyProps={{
+                                sx: {
+                                    backgroundColor: 'transparent',
+                                    '& tr': { backgroundColor: 'transparent' },
+                                    '& tr:hover': { backgroundColor: 'transparent' },
+                                    '& td': { textAlign: 'left', backgroundColor: 'transparent', borderBottom: 'none' },
+                                },
+                            }}
+                            muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableRowProps={{
+                                sx: { backgroundColor: 'transparent' },
+                            }}
+                            /* Toolbars */
+                            muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                            muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+
+
+                            renderTopToolbarCustomActions={({ table }) => (
+                                <Box className="custom_row_page_wrrpr" sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}>
+                                    <FormControl size="small" sx={{ minWidth: 120 }}>
+                                        <InputLabel>Show</InputLabel>
+                                        <Select
+                                            value={table.getState().pagination.pageSize}
+                                            label=""
+                                            onChange={(e) => table.setPageSize(Number(e.target.value))}
+                                        >
+                                            {[10, 25, 50, 100].map((pageSize) => (
+                                                <MenuItem key={pageSize} value={pageSize}>
+                                                    {pageSize}
+                                                </MenuItem>
+                                            ))}
+                                        </Select>
+                                    </FormControl>
+                                </Box>
+                            )}
+                            muiTablePaginationProps={{
+                                rowsPerPageOptions: [],
+                                showFirstButton: true,
+                                showLastButton: true,
+                            }}
+                            renderBottomToolbarCustomActions={() => (
+                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 1 }}>
+                                    <Typography variant="body2">Total Records: {finalOrders?.length}</Typography>
+                                </Box>
+                            )}
+                            renderEmptyRowsFallback={() => (
+                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                    <Typography className="no-data-table">No data available</Typography>
+                                </Box>
+                            )}
                         />
+
                     </Box>
                 </CardContent>
             </Card>

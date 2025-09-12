@@ -30,11 +30,31 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
 }))
 
 
-const EditItemModal = ({ open, handleClose, productDetails, onItemAdded, allograftProducts, isPriceLocked, myRole }) => {
+const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, isPriceLocked, myRole, onItemUpdated }) => {
     const billFacility = useBillFacility()
 
+    // const handleEditCartItem = async () => {
+    //     const total_price = (Number(price) * Number(quantity)).toFixed(2)
+
+    //     const res = await billFacility.updateCartItem({
+    //         product_number: productDetails?.product_number,
+    //         qty: quantity,
+    //         unit_price: price,
+    //         lot_num: lot,
+    //         note: '',
+    //         total_price: total_price,
+    //         default_unit_price: productDetails?.default_unit_price || price,
+    //         cart_type: 'invoice'
+    //     })
+
+    //     // if (res?.messageCode === 200) {
+    //     handleClose()
+    //     // }
+
+    // }
+
     const handleEditCartItem = async () => {
-        const total_price = (Number(price) * Number(quantity)).toFixed(2)
+        const total_price = (Number(price) * Number(quantity)).toFixed(2);
 
         const res = await billFacility.updateCartItem({
             product_number: productDetails?.product_number,
@@ -45,20 +65,28 @@ const EditItemModal = ({ open, handleClose, productDetails, onItemAdded, allogra
             total_price: total_price,
             default_unit_price: productDetails?.default_unit_price || price,
             cart_type: 'invoice'
-        })
+        });
 
-        // if (res?.messageCode === 200) {
-        handleClose()
-        // }
+        const updatedProduct = {
+            ...productDetails,
+            unit_price: Number(price).toFixed(2),
+            total_price,
+            qnt: quantity,
+            lot_num: lot
+        };
 
-    }
+        onItemUpdated?.(updatedProduct);
+
+        handleClose();
+    };
 
 
     const [price, setPrice] = useState('0.00')
+    const [defaultPrice, setDefaultPrice] = useState('0.00')
     const [quantity, setQuantity] = useState(1)
     const [lot, setLot] = useState('')
     const [isOverrideRequested, setIsOverrideRequested] = useState(false);
-
+    const [isEditingPrice, setIsEditingPrice] = useState(false);
 
     useEffect(() => {
         const parsed = Number(productDetails?.qnt);
@@ -78,9 +106,23 @@ const EditItemModal = ({ open, handleClose, productDetails, onItemAdded, allogra
 
     useEffect(() => {
         if (productDetails?.unit_price) {
-            setPrice(Number(productDetails.unit_price).toFixed(2))
+            setPrice(Number(productDetails.unit_price).toFixed(2));
+            setDefaultPrice(productDetails.unit_price)
         }
-    }, [productDetails])
+    }, [open]); // ✅ run only when modal opens
+
+
+    useEffect(() => {
+        if (price && productDetails) {
+            const updatedProduct = {
+                ...productDetails,
+                unit_price: Number(price).toFixed(2),
+                total_price: (Number(price) * Number(quantity)).toFixed(2),
+            };
+
+            onItemUpdated?.(updatedProduct);
+        }
+    }, [price, quantity]);
 
 
     const handleRequestPriceOverride = () => {
@@ -144,7 +186,7 @@ const EditItemModal = ({ open, handleClose, productDetails, onItemAdded, allogra
                         <Grid item className='productInfo'>
                             <Typography variant='h4' sx={{ color: '#fdb615', mb: 2 }}>{productDetails?.product_name}  </Typography>
                             <Typography variant='h6' sx={{ opacity: 0.4, mb: 2 }}>{productDetails?.product_number}</Typography>
-                            <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: '#fdb615', mb: 2 }}>${Number(productDetails?.unit_price).toFixed(2)}</Typography>
+                            <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: '#fdb615', mb: 2 }}>${Number(defaultPrice).toFixed(2)}</Typography>
 
                             <Box className="product-image" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around', gap: 4, pt: 5, pb: 5 }}>
                                 <img src={
@@ -229,6 +271,8 @@ const EditItemModal = ({ open, handleClose, productDetails, onItemAdded, allogra
                                         min: '0',
                                     }}
                                 />
+
+
                             </Box>
 
                             <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>

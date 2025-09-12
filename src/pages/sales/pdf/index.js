@@ -7,20 +7,22 @@ const PdfContent = forwardRef(({ orderPreview, fusionAddress }, ref) => {
     const border = {
         border: '1px solid #000',
         padding: '10px 10px',
-        minWidth: 140
+        minWidth: 140,
+        fontSize: '16px',
+        fontWeight: 400
     };
 
 
     const borderBottom = {
         borderBottom: '1px solid #000',
-        padding: '10px 10px',
-        fontSize: '14px',
+        padding: '6px 6px',
+        fontSize: '16px',
         fontWeight: 400,
         margin: 0
     };
     const borderBottom0 = {
-        padding: '10px 10px',
-        fontSize: '14px',
+        padding: '6px 6px',
+        fontSize: '16px',
         fontWeight: 400,
         margin: 0
     };
@@ -31,8 +33,8 @@ const PdfContent = forwardRef(({ orderPreview, fusionAddress }, ref) => {
     };
 
     const heading = {
-        fontWeight: 600,
-        fontSize: 22,
+        fontWeight: 700,
+        fontSize: 24,
         textAlign: 'center',
         color: '#000'
     };
@@ -44,7 +46,7 @@ const PdfContent = forwardRef(({ orderPreview, fusionAddress }, ref) => {
     };
 
     const address = {
-        fontSize: 14,
+        fontSize: 16,
         fontWeight: 400,
         width: '200px',
         marginLeft: 'auto',
@@ -52,19 +54,19 @@ const PdfContent = forwardRef(({ orderPreview, fusionAddress }, ref) => {
     }
     const tableHeader = {
         width: '85%',
-        margin: ' 30px auto 30px', paddingBottom: 4
+        margin: ' 30px auto 20px', paddingBottom: 4
 
     }
 
     const p = {
-        fontSize: '14px',
+        fontSize: '16px',
         fontWeight: 400,
         margin: 0,
         color: '#000'
     };
 
     const centerP = {
-        fontSize: '14px',
+        fontSize: '16px',
         fontWeight: 400,
         margin: 0,
         textAlign: 'center'
@@ -78,22 +80,30 @@ const PdfContent = forwardRef(({ orderPreview, fusionAddress }, ref) => {
     const alignTop = {
         verticalAlign: 'top',
         border: '1px solid rgb(0, 0, 0)',
-        padding: '10px'
+        padding: '6px'
     };
     const table = {
         width: '100%',
-        maxWidth: '900px',
-        padding: '20px',
+        maxWidth: '1200px',
+        padding: '40px',
         background: '#fff',
         margin: 'auto',
         borderRadius: '8px'
+    };
+
+    const headingh2 = {
+        width: '100%',
+        padding: '0px 40px 0',
+        textAlign: 'center',
+        fontSize: '22px',
+        fontWeight: 700
     };
 
     const orderPreviewSoData = orderPreview?.so || '';
     return (
         <div ref={ref}>
             {orderPreviewSoData?.invoice_facility !== 'Invoice facility from Metalogix' && (
-                <h2 style={{ textAlign: 'center' }}>
+                <h2 style={headingh2}>
                     &gt; Pay to the order of 'Fusion Orthopedics USA' not 'Fusion Orthopedics' &lt;
                 </h2>
             )}
@@ -119,14 +129,14 @@ const PdfContent = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                                 )}
                                         </td>
                                         <td colSpan="4">
-                                            <h1 style={heading}>Sales Order Form</h1></td>
+                                            <h1 style={heading}>Sales Order Form<br />P-{orderPreviewSoData?.so_num}</h1></td>
                                         <td>
                                             <p style={address} className='address'>
                                                 {orderPreviewSoData?.is_this_metalogix_SO === 'Yes' && orderPreviewSoData?.invoice_facility == 'Invoice facility from Metalogix' ? 'Metalogix' :
                                                     orderPreview?.fusion_address?.address_name} <br />
                                                 {orderPreview?.fusion_address?.address}<br />
                                                 {orderPreview?.fusion_address?.city}, {orderPreview?.fusion_address?.state} {orderPreview?.fusion_address?.zip_code}<br />
-                                                Fax: {orderPreview?.fusion_address?.fax}</p>
+                                                Email:ar@fusionorthopedics.com</p>
                                         </td>
                                     </tr>
                                 </tbody>

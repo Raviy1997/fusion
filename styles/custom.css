@@ -812,6 +812,81 @@ body .custom-file-label .Mui-focused {
   padding-left: 0;
   padding-right: 0;
 }
+.cus-tabel-data .Mui-TableHeadCell-Content-Wrapper {
+    font-weight: 700;
+    font-size: 12px;
+    text-transform: uppercase;
+    line-height: 1.2;
+}
+.cus-tabel-data.cus-fus-table .MuiFormControl-root {
+    width: 100%;
+}
+
+.cus-fus-table .MuiCollapse-root.MuiCollapse-horizontal.MuiCollapse-entered {
+    width: 45%;
+}
+
+.cus-fus-table .MuiCollapse-root.MuiCollapse-horizontal .MuiFormControl-root {
+    min-width: 100%;
+}
+
+
+body .cus-fus-table .custom_row_page_wrrpr  label.MuiFormLabel-root {
+    transform: unset !important;
+    width: 100%;
+    max-width: 100%;
+    position: static;
+    width: auto;
+    margin: 0;
+}
+
+.cus-fus-table .custom_row_page_wrrpr.MuiBox-root{
+    width: 55%;
+}
+.cus-fus-table th.MuiTableCell-root {
+    padding-top: 15px;
+    padding-bottom: 15px;
+}
+.cus-fus-table .MuiTablePagination-root label.MuiFormLabel-root,
+.cus-fus-table .MuiTablePagination-root  .MuiInputBase-root.MuiInput-root {
+    display: none;
+}
+.cus-fus-table .custom_row_page_wrrpr .MuiFormControl-root {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    justify-content: flex-end;
+}
+ 
+.cus-fus-table .custom_row_page_wrrpr .MuiFormControl-root .MuiSelect-select {
+    min-width: auto !important;
+}
+ 
+.cus-fus-table  .MuiCollapse-wrapperInner.MuiCollapse-horizontal {
+    width: 100%;
+}
+.cus-fus-table  .MuiTableContainer-root {
+    padding-top: 15px;
+}
+.cus-fus-table  .MuiTableBody-root .MuiTableCell-root {
+    border-bottom: 1px solid rgba(47, 43, 61, 0.16) !important;
+}
+.cus-fus-table  .MuiInputBase-root.MuiOutlinedInput-root.MuiInputBase-colorPrimary {
+    border: unset;width: auto;
+}
+.cus-fus-table  th.MuiTableCell-root {padding-top: 15px;padding-bottom: 15px;}
+
+.cus-fus-table tr.MuiTableRow-root {
+    background: transparent !important;
+}
+.cus-fus-table   tr.MuiTableRow-root:hover td.MuiTableCell-root:after {
+    background: transparent;
+}
+.cus-fus-table tr.MuiTableRow-root.MuiTableRow-head ,  
+.cus-fus-table tr.MuiTableRow-root:hover{
+    background: rgb(208 212 241 / 30%) !important;box-shadow: 0 0 0;
+}
 
 body .edit-pencil {
   position: relative;

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
     Box, Button, Card, CardContent, Divider, IconButton, InputAdornment,
     Dialog,
@@ -93,11 +93,12 @@ const editCreateSalesOrder = () => {
     }, [billFacility.loading, productsArray.loading, setLoading])
 
 
+
     // const productsList = billFacility?.editBillFacilities?.product_list || []
     const searchProductList = billFacility?.editBillFacilities?.product_list || []
     const customers = billFacility?.editBillFacilities?.customers || []
     const salesRep = billFacility?.editBillFacilities?.sales_reps || []
-    const cartProducts = billFacility?.editBillFacilities?.products || []
+    const cartProductsArray = billFacility?.editBillFacilities?.products || []
     const productBestPrice = billFacility?.productBestPrice?.data?.best_prices || []
     const updatedCartItem = billFacility?.updatedCartItem || null
     const newlyCartProducts = billFacility?.billFacilities?.products || []
@@ -127,6 +128,7 @@ const editCreateSalesOrder = () => {
     const [hideFields, setHideFields] = useState(false)
     const [facilitySearchTerm, setFacilitySearchTerm] = useState('');
     const [salesRepSearchTerm, setSalesRepSearchTerm] = useState('');
+    const [cartProducts, setCartProducts] = useState([])
 
     const [selectedFacility, setSelectedFacility] = useState("")
     const [selectedSalesRep, setSelectedSalesRep] = useState(null)
@@ -134,66 +136,170 @@ const editCreateSalesOrder = () => {
         return localStorage.getItem('selectedFacility') || ''
     })
 
-    // useEffect(() => {
-    //     if (selectedFacilityId) {
-    //         setInitialFacility(selectedFacilityId)
-    //         localStorage.setItem('selectedFacility', selectedFacilityId)
-    //     }
+    useEffect(() => {
+        setCartProducts(cartProductsArray)
+    }, [cartProductsArray])
 
-    // }, [selectedFacilityId])
+    const handleUpdateProduct = (updatedProduct) => {
+        setProductDetails(updatedProduct);
+    };
+
+    const [removedPartIds, setRemovedPartIds] = useState([]);
+
+    // const updatedCartProducts = useMemo(() => {
+    //     return [...cartProducts, ...newlyCartProducts]
+    //         .map((cartProduct) => {
+    //             const matchedBestPrice = productBestPrice.find(
+    //                 (priceItem) => priceItem.product_number === cartProduct.product_number
+    //             );
+
+    //             if (
+    //                 matchedBestPrice &&
+    //                 parseFloat(cartProduct.unit_price) !== parseFloat(matchedBestPrice.price)
+    //             ) {
+    //                 const updatedUnitPrice = parseFloat(matchedBestPrice.price);
+    //                 const quantity = parseInt(cartProduct.qnt);
+    //                 const updatedTotalPrice = updatedUnitPrice * quantity;
+
+    //                 return {
+    //                     ...cartProduct,
+    //                     unit_price: updatedUnitPrice.toFixed(2),
+    //                     total_price: updatedTotalPrice.toFixed(2),
+    //                 };
+    //             }
+
+    //             return cartProduct;
+    //         })
+    //         .filter(item => !removedPartIds.includes(parseInt(item.partId)));
+    // }, [cartProducts, newlyCartProducts, productBestPrice, removedPartIds]);
+
+    // const updatedCartProducts = useMemo(() => {
+    //     return [...cartProducts, ...newlyCartProducts]
+    //         .map((cartProduct, index) => {
+    //             const matchedBestPrice = productBestPrice.find(
+    //                 (priceItem) => priceItem.product_number === cartProduct.product_number
+    //             );
+
+    //             if (productDetails && cartProduct.product_number === productDetails.product_number) {
+    //                 return {
+    //                     ...cartProduct,
+    //                     ...productDetails,
+    //                 };
+    //             }
+
+    //             if (
+    //                 matchedBestPrice &&
+    //                 parseFloat(cartProduct.unit_price) !== parseFloat(matchedBestPrice.price)
+    //             ) {
+    //                 const updatedUnitPrice = parseFloat(matchedBestPrice.price);
+    //                 const quantity = parseInt(cartProduct.qnt);
+    //                 const updatedTotalPrice = updatedUnitPrice * quantity;
+
+    //                 return {
+    //                     ...cartProduct,
+    //                     unit_price: updatedUnitPrice.toFixed(2),
+    //                     total_price: updatedTotalPrice.toFixed(2),
+    //                 };
+    //             }
+
+    //             return cartProduct;
+    //         })
+    //         .filter(item => !removedPartIds.includes(parseInt(item.partId)));
+    // }, [cartProducts, newlyCartProducts, productBestPrice, removedPartIds, productDetails]);
+
+    const updatedCartProducts = useMemo(() => {
+        // Normalize productDetails to always be an array
+        const detailsArray = Array.isArray(productDetails)
+            ? productDetails
+            : productDetails
+                ? [productDetails]
+                : [];
+
+        return [...cartProducts, ...newlyCartProducts]
+            .map((cartProduct) => {
+                // Find matching product in normalized array
+                const matchedProductDetail = detailsArray.find(
+                    (pd) => pd.product_number === cartProduct.product_number
+                );
+
+                if (matchedProductDetail) {
+                    return {
+                        ...cartProduct,
+                        ...matchedProductDetail,
+                        unit_price: Number(matchedProductDetail.unit_price).toFixed(2),
+                        total_price: (
+                            Number(matchedProductDetail.unit_price) * (Number(cartProduct.qnt) || 1)
+                        ).toFixed(2),
+                    };
+                }
+
+                // Otherwise, check best price
+                const matchedBestPrice = productBestPrice?.find(
+                    (priceItem) => priceItem.product_number === cartProduct.product_number
+                );
+
+                if (
+                    matchedBestPrice &&
+                    parseFloat(cartProduct.unit_price) !== parseFloat(matchedBestPrice.price)
+                ) {
+                    const updatedUnitPrice = parseFloat(matchedBestPrice.price);
+                    const quantity = parseInt(cartProduct.qnt || 1);
+                    const updatedTotalPrice = updatedUnitPrice * quantity;
+
+                    return {
+                        ...cartProduct,
+                        unit_price: updatedUnitPrice.toFixed(2),
+                        total_price: updatedTotalPrice.toFixed(2),
+                    };
+                }
+
+                return cartProduct;
+            })
+            .filter((item) => !removedPartIds.includes(parseInt(item.partId)));
+    }, [cartProducts, newlyCartProducts, productBestPrice, removedPartIds, productDetails]);
 
 
-    // useEffect(() => {
-    //     if (salesRep && salesRep.length > 0) {
-    //         setSelectedSalesRep(salesRep[0])
-    //     }
-    // }, [salesRep])
+    // const updatedCartProducts = useMemo(() => {
+    //     const processedProducts = [...cartProducts, ...newlyCartProducts]
+    //         .map((cartProduct, index) => {
+    //             const matchedBestPrice = productBestPrice.find(
+    //                 (priceItem) => priceItem.product_number === cartProduct.product_number
+    //             );
 
-    // const updatedCartProducts = cartProducts.map((cartProduct) => {
-    //     const matchedBestPrice = productBestPrice.find(
-    //         (priceItem) => priceItem.product_number === cartProduct.product_number
-    //     );
+    //             if (productDetails && cartProduct.product_number === productDetails.product_number) {
+    //                 return {
+    //                     ...cartProduct,
+    //                     ...productDetails,
+    //                     _idx: index
+    //                 };
+    //             }
 
-    //     if (
-    //         matchedBestPrice &&
-    //         parseFloat(cartProduct.unit_price) !== parseFloat(matchedBestPrice.price)
-    //     ) {
-    //         const updatedUnitPrice = parseFloat(matchedBestPrice.price);
-    //         const quantity = parseInt(cartProduct.qnt);
-    //         const updatedTotalPrice = updatedUnitPrice * quantity;
+    //             if (
+    //                 matchedBestPrice &&
+    //                 parseFloat(cartProduct.unit_price) !== parseFloat(matchedBestPrice.price)
+    //             ) {
+    //                 const updatedUnitPrice = parseFloat(matchedBestPrice.price);
+    //                 const quantity = parseInt(cartProduct.qnt);
+    //                 const updatedTotalPrice = updatedUnitPrice * quantity;
 
-    //         return {
-    //             ...cartProduct,
-    //             unit_price: updatedUnitPrice.toFixed(2),
-    //             total_price: updatedTotalPrice.toFixed(2),
-    //         };
-    //     }
+    //                 return {
+    //                     ...cartProduct,
+    //                     unit_price: updatedUnitPrice.toFixed(2),
+    //                     total_price: updatedTotalPrice.toFixed(2),
+    //                     _idx: index
+    //                 };
+    //             }
 
-    //     return cartProduct;
-    // });
+    //             return { ...cartProduct, _idx: index };
+    //         })
+    //         .filter(item => !removedPartIds.includes(parseInt(item.partId)));
 
-    const updatedCartProducts = [...cartProducts, ...newlyCartProducts].map((cartProduct) => {
-        const matchedBestPrice = productBestPrice.find(
-            (priceItem) => priceItem.product_number === cartProduct.product_number
-        );
+    //     processedProducts.sort((a, b) => b._idx - a._idx);
 
-        if (
-            matchedBestPrice &&
-            parseFloat(cartProduct.unit_price) !== parseFloat(matchedBestPrice.price)
-        ) {
-            const updatedUnitPrice = parseFloat(matchedBestPrice.price);
-            const quantity = parseInt(cartProduct.qnt);
-            const updatedTotalPrice = updatedUnitPrice * quantity;
+    //     return processedProducts.map(({ _idx, ...rest }) => rest);
+    // }, [cartProducts, newlyCartProducts, productBestPrice, removedPartIds, productDetails]);
 
-            return {
-                ...cartProduct,
-                unit_price: updatedUnitPrice.toFixed(2),
-                total_price: updatedTotalPrice.toFixed(2),
-            };
-        }
 
-        return cartProduct;
-    });
 
     useEffect(() => {
         if (cartProducts.length > 0) {
@@ -206,7 +312,6 @@ const editCreateSalesOrder = () => {
     const lastFacility = useRef(null);
     const lastCartProducts = useRef([]);
     const hasUserChangedFacility = useRef(false);
-    console.log(selectedFacilityId, "selectedFacilityId")
 
     useEffect(() => {
         const activeFacility = selectedFacility || initialFacility;
@@ -320,9 +425,6 @@ const editCreateSalesOrder = () => {
 
         hasUserChanged.current = false // reset for next user change
     }, [watch('facility')])
-
-
-
 
 
     // const handleOpenAddFacilityModal = () => setopenAddFacilityModal(true)
@@ -453,40 +555,80 @@ const editCreateSalesOrder = () => {
     //         setSelectedSalesRep(null);
     //     }
     // }, [billFacility, salesRep, loggedInUserId, selectedSalesRepId, setValue]);
-    const defaultSalesRepSet = React.useRef(false);
+    // const defaultSalesRepSet = React.useRef(false);
+
+    // useEffect(() => {
+    //     if (
+    //         billFacility?.editBillFacilities?.sales_rep_field_visible_status === 1 &&
+    //         salesRep?.length > 0
+    //     ) {
+    //         // Only set default if it hasn't been set yet
+    //         if (!defaultSalesRepSet.current) {
+    //             const defaultRep = salesRep.find(rep => rep?.id === loggedInUserId);
+    //             const selectedRep = defaultRep;
+
+    //             if (selectedRep) {
+    //                 setValue('salesRep', selectedRep.id); // field expects id
+    //                 setSelectedSalesRep(selectedRep);    // store full object for your state
+    //                 defaultSalesRepSet.current = true;   // mark default as set
+    //             }
+    //         } else {
+    //             // If user has manually selected a sales rep, keep it
+    //             const stillValid = salesRep.find(rep => rep?.id === selectedSalesRep?.id);
+    //             if (!stillValid) {
+    //                 // If previously selected rep is no longer valid, fallback to default
+    //                 const defaultRep = salesRep.find(rep => rep?.id === loggedInUserId);
+    //                 const fallbackRep = defaultRep;
+    //                 setValue('salesRep', fallbackRep.id);
+    //                 setSelectedSalesRep(fallbackRep);
+    //             }
+    //         }
+    //     } else {
+    //         setValue('salesRep', '');
+    //         setSelectedSalesRep(null);
+    //         defaultSalesRepSet.current = false;
+    //     }
+    // }, [billFacility, salesRep, loggedInUserId, setValue, selectedSalesRep]);
+
+
+    const userChangedSalesRep = useRef(false);
 
     useEffect(() => {
-        if (
-            billFacility?.editBillFacilities?.sales_rep_field_visible_status === 1 &&
-            salesRep?.length > 0
-        ) {
-            // Only set default if it hasn't been set yet
-            if (!defaultSalesRepSet.current) {
-                const defaultRep = salesRep.find(rep => rep?.id === loggedInUserId);
-                const selectedRep = defaultRep;
+        const isVisible = billFacility?.editBillFacilities?.sales_rep_field_visible_status === 1;
+        const hasReps = salesRep?.length > 0;
 
-                if (selectedRep) {
-                    setValue('salesRep', selectedRep.id); // field expects id
-                    setSelectedSalesRep(selectedRep);    // store full object for your state
-                    defaultSalesRepSet.current = true;   // mark default as set
-                }
-            } else {
-                // If user has manually selected a sales rep, keep it
-                const stillValid = salesRep.find(rep => rep?.id === selectedSalesRep?.id);
-                if (!stillValid) {
-                    // If previously selected rep is no longer valid, fallback to default
-                    const defaultRep = salesRep.find(rep => rep?.id === loggedInUserId);
-                    const fallbackRep = defaultRep;
-                    setValue('salesRep', fallbackRep.id);
-                    setSelectedSalesRep(fallbackRep);
-                }
-            }
-        } else {
+        if (!isVisible || !hasReps) {
             setValue('salesRep', '');
             setSelectedSalesRep(null);
-            defaultSalesRepSet.current = false;
+            userChangedSalesRep.current = false;
+            return;
         }
-    }, [billFacility, salesRep, loggedInUserId, setValue, selectedSalesRep]);
+
+        // Step 1: Only use selectedSalesRepId if user hasn't manually changed selection
+        if (!userChangedSalesRep.current && selectedSalesRepId) {
+            const selectedRepObj = salesRep.find(rep => rep.id === selectedSalesRepId);
+            if (selectedRepObj) {
+                setValue('salesRep', selectedRepObj.id);
+                setSelectedSalesRep(selectedRepObj);
+                return;
+            }
+        }
+
+        // Step 2: Fallback to loggedInUserId if nothing selected yet
+        if (!selectedSalesRepId || !userChangedSalesRep.current) {
+            const defaultRep = salesRep.find(rep => rep.id === loggedInUserId);
+            if (defaultRep) {
+                setValue('salesRep', defaultRep.id);
+                setSelectedSalesRep(defaultRep);
+            } else {
+                setValue('salesRep', '');
+                setSelectedSalesRep(null);
+            }
+        }
+    }, [billFacility, salesRep, loggedInUserId, setValue, selectedSalesRepId]);
+
+
+
 
     // useEffect(() => {
     //     if (selectedFacilityId) {
@@ -660,12 +802,45 @@ const editCreateSalesOrder = () => {
 
 
     const handleRemoveCartItem = async (productNumber, partId, numOfItem) => {
+        await removeItem(partId)
+
         const res = await productsArray.removeCartItem(productNumber, partId, numOfItem, 'invoice')
         if (res.messageCode === 200) {
             billFacility.fetchBillFacilities()
             removeFromCart(partId, numOfItem)
         }
     }
+
+    const handleRemoveLapiLockCartItem = async (productNumbers) => {
+        const numbersToRemove = Array.isArray(productNumbers) ? productNumbers : [productNumbers];
+
+        const partIdsToRemove = cartProducts
+            .filter(item => numbersToRemove.includes(item.product_number))
+            .map(item => parseInt(item.partId));
+
+        removeItem(partIdsToRemove);
+
+        const res = await productsArray.removeLapiLockCartItem({
+            productNumbers: productNumbers,
+            submissionType: 'Normal'
+        });
+        if (res.messageCode === 200 && res.message === 'success') {
+            billFacility.fetchBillFacilities()
+        }
+    }
+
+    // const removeItem = (partId) => {
+    //     setRemovedPartIds(prev => [...prev, parseInt(partId)]);
+    // };
+    const removeItem = (partIdOrIds) => {
+        const partIds = Array.isArray(partIdOrIds) ? partIdOrIds.map(id => parseInt(id)) : [parseInt(partIdOrIds)];
+
+        setRemovedPartIds(prev => [...prev, ...partIds]);
+        setCartProducts(prevCart =>
+            prevCart.filter(item => !partIds.includes(parseInt(item.partId)))
+        );
+    };
+
 
 
     const handleReviewSalesOrder = async () => {
@@ -796,18 +971,14 @@ const editCreateSalesOrder = () => {
                                                 [sortedReps, salesRepSearchTerm]
                                             );
 
-                                            // const handleChange = (event) => {
-                                            //     const selectedId = event.target.value;
-                                            //     console.log(selectedId, "selecteddddddddd")
-                                            //     field.onChange(selectedId);
-                                            //     setSelectedSalesRep(selectedId);
-                                            //     setSalesRepSearchTerm("");
-                                            // };
                                             const handleChange = (event) => {
                                                 const selectedId = event.target.value;
                                                 const selectedRepObj = salesRep.find(rep => rep.id === selectedId); // full object
-                                                field.onChange(selectedId); // form expects id
-                                                setSelectedSalesRep(selectedRepObj); // store full object
+
+                                                userChangedSalesRep.current = true;
+
+                                                setValue('salesRep', selectedId);       // form expects id
+                                                setSelectedSalesRep(selectedRepObj);   // store full object
                                                 setSalesRepSearchTerm("");
                                             };
 
@@ -825,6 +996,11 @@ const editCreateSalesOrder = () => {
                                                                 onChange={(e) => setSalesRepSearchTerm(e.target.value)}
                                                                 onClick={(e) => e.stopPropagation()}
                                                                 onKeyDown={(e) => e.stopPropagation()}
+                                                                inputRef={(input) => {
+                                                                    if (input) {
+                                                                        setTimeout(() => input.focus(), 0)
+                                                                    }
+                                                                }}
                                                             />
                                                         </ListSubheader>
                                                     ),
@@ -876,141 +1052,6 @@ const editCreateSalesOrder = () => {
                                     </Box>
                                 </Box>
 
-                                {/* <Controller
-                                    name="facility"
-                                    control={control}
-                                    render={({ field }) => {
-                                        const handleChange = (event) => {
-                                            const selectedNumber = event.target.value
-
-                                            const selectedCustomer = customers.find(
-                                                (customer) => customer.Number === selectedNumber
-                                            )
-                                            hasUserChanged.current = true
-                                            field.onChange(selectedNumber)
-                                            setSelectedFacility(selectedNumber)
-                                        }
-
-                                        const selectedCustomer = customers.find(c => c.Number === field.value)
-
-                                        return (
-                                            <CustomTextField
-                                                select
-                                                fullWidth
-                                                label=""
-                                                SelectProps={{
-                                                    MenuProps,
-                                                    displayEmpty: true,
-                                                    renderValue: (selected) => {
-                                                        if (!selected) {
-                                                            return "-- Select Facility --"
-                                                        }
-                                                        const match = customers.find((c) => c.Number === selected)
-                                                        return match?.Name || "-- Select Facility --"
-                                                    }
-                                                }}
-                                                sx={{ mb: 6 }}
-                                                value={field.value || ""}
-                                                onChange={handleChange}
-                                            >
-                                                <MenuItem value="">-- Select Facility --</MenuItem>
-                                                {customers?.map((customer) => (
-                                                    <MenuItem key={customer?.Number} value={customer?.Number}>
-                                                        {customer?.Name}
-                                                    </MenuItem>
-                                                ))}
-                                            </CustomTextField>
-                                        )
-                                    }}
-                                /> */}
-
-
-                                {/* <Controller
-                                    name="facility"
-                                    control={control}
-                                    render={({ field }) => {
-                                        const isSingleCustomer = customers.length === 1;
-                                        const showNormalSelect = billFacility?.editBillFacilities?.isFacilityUser === "No";
-
-                                        const handleChange = (event) => {
-                                            const selectedNumber = event.target.value;
-                                            hasUserChangedFacility.current = true;
-
-                                            field.onChange(selectedNumber);
-                                            setSelectedFacility(selectedNumber);
-                                            localStorage.setItem("selectedFacility", selectedNumber);
-                                        };
-
-                                        const sortedCustomers = [...customers].sort((a, b) =>
-                                            a.Name.localeCompare(b.Name)
-                                        );
-
-                                        const filteredCustomers = sortedCustomers.filter((customer) =>
-                                            customer.Name.toLowerCase().includes(facilitySearchTerm.toLowerCase())
-                                        );
-
-                                        return (
-                                            <CustomTextField
-                                                select
-                                                fullWidth
-                                                label=""
-                                                SelectProps={{
-                                                    displayEmpty: true,
-                                                    renderValue: (selected) => {
-                                                        if (!selected) return "-- Select Facility --";
-                                                        const match = customers.find((c) => c.Number === selected);
-                                                        return match?.Name || "-- Select Facility --";
-                                                    },
-                                                    MenuProps: {
-                                                        PaperProps: {
-                                                            sx: { maxHeight: 300 }
-                                                        },
-                                                        MenuListProps: {
-                                                            subheader: (
-                                                                <ListSubheader>
-                                                                    <TextField
-                                                                        placeholder="Search facility..."
-                                                                        size="small"
-                                                                        fullWidth
-                                                                        value={facilitySearchTerm}
-                                                                        onChange={(e) => {
-                                                                            e.stopPropagation();
-                                                                            setFacilitySearchTerm(e.target.value);
-                                                                        }}
-                                                                        onClick={(e) => e.stopPropagation()}
-                                                                        onKeyDown={(e) => e.stopPropagation()}
-                                                                        autoFocus
-                                                                    />
-                                                                </ListSubheader>
-                                                            )
-                                                        }
-                                                    }
-                                                }}
-                                                sx={{ mb: 6 }}
-                                                value={
-                                                    showNormalSelect
-                                                        ? field.value || ""
-                                                        : isSingleCustomer
-                                                            ? customers[0].Number
-                                                            : field.value || ""
-                                                }
-                                                onChange={handleChange}
-                                                disabled={!showNormalSelect && isSingleCustomer}
-                                            >
-                                                {(!isSingleCustomer || showNormalSelect) && (
-                                                    <MenuItem value="">-- Select Facility --</MenuItem>
-                                                )}
-
-                                                {filteredCustomers.map((customer) => (
-                                                    <MenuItem key={customer.Number} value={customer.Number}>
-                                                        {customer.Name}
-                                                    </MenuItem>
-                                                ))}
-                                            </CustomTextField>
-                                        );
-                                    }}
-                                /> */}
-
 
                                 <Controller
                                     name="facility"
@@ -1054,6 +1095,11 @@ const editCreateSalesOrder = () => {
                                                             onChange={(e) => setFacilitySearchTerm(e.target.value)}
                                                             onClick={(e) => e.stopPropagation()}
                                                             onKeyDown={(e) => e.stopPropagation()}
+                                                            inputRef={(input) => {
+                                                                if (input) {
+                                                                    setTimeout(() => input.focus(), 0)
+                                                                }
+                                                            }}
                                                         />
                                                     </ListSubheader>
                                                 )
@@ -2150,12 +2196,12 @@ const editCreateSalesOrder = () => {
             <AddItemModal open={openAddItem} handleOpen={handleClickOpenAddItem} handleClose={handleClickCloseAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} />
 
 
-            <EditItemModal open={openEditItem} handleOpen={handleClickOpenEditItem} handleClose={handleClickCloseEditItem} productDetails={productDetails} />
+            <EditItemModal open={openEditItem} handleOpen={handleClickOpenEditItem} handleClose={handleClickCloseEditItem} productDetails={productDetails} onItemUpdated={handleUpdateProduct} />
 
             <AddLapiLockItemModal open={openAddLapiLockItem} handleClose={handleClickCloseAddLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} />
 
 
-            <EditLapiLockItemModal open={openEditLapiLockItem} handleClose={handleClickCloseEditLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} submission={submissionType} cartProducts={cartProducts} />
+            <EditLapiLockItemModal open={openEditLapiLockItem} handleClose={handleClickCloseEditLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} submission={submissionType} cartProducts={cartProducts} onItemUpdated={handleUpdateProduct} notHitApi={false} />
 
 
             <AddCapCodesModal open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} />

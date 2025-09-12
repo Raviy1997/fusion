@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect, useRef, useState } from 'react'
+import React, { forwardRef, useEffect, useMemo, useRef, useState } from 'react'
 import { Icon } from '@iconify/react'
 import {
     Box, Button, Card, CardContent,
@@ -13,7 +13,9 @@ import {
     FormLabel,
     FormControlLabel,
     IconButton, Menu, MenuItem, Typography, Grid,
-    Chip
+    Chip,
+    InputLabel,
+    Select
 } from '@mui/material'
 import { useForm, Controller, useWatch } from 'react-hook-form'
 import { DataGrid } from '@mui/x-data-grid'
@@ -34,6 +36,7 @@ import PdfContent from './pdf'
 import { CustomFooter } from 'src/@core/layouts/utils'
 import { useSalesReports } from 'src/hooks/reports/sales/useSales'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
+import { MaterialReactTable } from 'material-react-table'
 
 const dataGridStyles = {
     '& .MuiDataGrid-columnHeaderTitle': {
@@ -161,15 +164,169 @@ const submittedOrders = () => {
     }, [billFacility.loading, pdfLoading, csvLoading, reports.loading]);
 
 
-    const columns = [
+    // const columns = [
+    //     {
+    //         flex: 0.15,
+    //         field: 'status',
+    //         headerName: 'Status',
+    //         renderCell: params => {
+    //             const { row } = params
+    //             const isPendingApproval = row.status_title === 'Pending Approval'
+    //             const isPending = row.order_status === 'Pending'
+
+    //             return (
+    //                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+    //                     <Box
+    //                         sx={{
+    //                             px: 5,
+    //                             py: 0.5,
+    //                             borderRadius: '8px',
+    //                             backgroundColor: isPendingApproval ? 'error.main' : 'primary.main',
+    //                             color: 'white',
+    //                             fontSize: 14,
+    //                             fontWeight: 500,
+    //                             display: 'flex',
+    //                             alignItems: 'center',
+    //                             minHeight: 25,
+    //                             borderRadius: '3px',
+    //                             minWidth: 20,
+    //                             justifyContent: 'center'
+    //                         }}
+    //                         title={row.status_title}
+    //                     >
+    //                         {row.status_code}
+    //                     </Box>
+    //                     {isPending && (
+    //                         <Box component="span" title="Override Request">
+    //                             <img src="/images/pages/hand-holding-dollar-solid.svg" width={18} height={18} />
+    //                         </Box>
+    //                     )}
+    //                 </Box>
+    //             )
+    //         }
+    //     },
+    //     {
+    //         flex: 0.10,
+    //         type: 'toLocationGroup',
+    //         minWidth: 120,
+    //         headerName: 'SO #',
+    //         field: 'start_date',
+    //         valueGetter: params => new Date(params.value),
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
+    //                 {params.row.order_id}
+    //             </Typography>
+    //         )
+    //     },
+    //     {
+    //         flex: 0.37,
+    //         minWidth: 110,
+    //         field: 'salesPerson',
+    //         headerName: 'Facility',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
+    //                 {params.row.facility}
+    //             </Typography>
+    //         )
+    //     },
+    //     {
+    //         flex: 0.2,
+    //         minWidth: 110,
+    //         field: 'items',
+    //         headerName: 'Salesperson',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
+    //                 {params.row.salesman}
+    //             </Typography>
+    //         )
+    //     },
+
+    //     {
+    //         flex: 0.2,
+    //         minWidth: 110,
+    //         field: 'facilityPO',
+    //         headerName: 'Facility PO',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
+    //                 {params.row.po_num}
+    //             </Typography>
+    //         )
+    //     },
+
+    //     {
+    //         flex: 0.2,
+    //         minWidth: 110,
+    //         field: 'physician',
+    //         headerName: 'Physician',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
+    //                 {params.row.physician_name}
+    //             </Typography>
+    //         )
+    //     },
+
+    //     {
+    //         flex: 0.2,
+    //         minWidth: 110,
+    //         field: 'total',
+    //         headerName: 'Total',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
+    //                 ${params.row.total}
+    //             </Typography>
+    //         )
+    //     },
+
+    //     {
+    //         flex: 0.2,
+    //         minWidth: 110,
+    //         field: 'surgeryDate',
+    //         headerName: 'Surgery Date',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
+    //                 {params.row.surgery_date}
+    //             </Typography>
+    //         )
+    //     },
+    //     {
+    //         flex: 0.2,
+    //         minWidth: 110,
+    //         field: 'submitted',
+    //         headerName: 'Submitted',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
+    //                 {params?.row?.last_updated ? format(new Date(params.row.last_updated), 'MM/dd/yyyy') : ''}
+    //             </Typography>
+    //         )
+    //     },
+
+    //     {
+    //         flex: 0.125,
+    //         field: 'actions',
+    //         minWidth: 200,
+    //         headerName: '',
+    //         sortable: false,
+    //         renderCell: params => (
+    //             <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+    //                 <Button variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={(event) => handleClick(event, params.row)}>
+    //                     Actions
+    //                     <Icon icon='mdi:chevron-down' width={20} height={20} />
+    //                 </Button>
+    //             </Box>
+    //         )
+    //     },
+
+    // ]
+
+    const columns = useMemo(() => [
         {
-            flex: 0.15,
-            field: 'status',
-            headerName: 'Status',
-            renderCell: params => {
-                const { row } = params
-                const isPendingApproval = row.status_title === 'Pending Approval'
-                const isPending = row.order_status === 'Pending'
+            accessorFn: row => row.status_title || '', // use plain text for filtering
+            id: 'status',
+            header: 'Status',
+            size: 150,
+            Cell: ({ row }) => {
+                const isPendingApproval = row.original.status_title === 'Pending Approval';
+                const isPending = row.original.order_status === 'Pending';
 
                 return (
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -177,7 +334,7 @@ const submittedOrders = () => {
                             sx={{
                                 px: 5,
                                 py: 0.5,
-                                borderRadius: '8px',
+                                borderRadius: '3px',
                                 backgroundColor: isPendingApproval ? 'error.main' : 'primary.main',
                                 color: 'white',
                                 fontSize: 14,
@@ -185,13 +342,12 @@ const submittedOrders = () => {
                                 display: 'flex',
                                 alignItems: 'center',
                                 minHeight: 25,
-                                borderRadius: '3px',
                                 minWidth: 20,
-                                justifyContent: 'center'
+                                justifyContent: 'center',
                             }}
-                            title={row.status_title}
+                            title={row.original.status_title}
                         >
-                            {row.status_code}
+                            {row.original.status_code}
                         </Box>
                         {isPending && (
                             <Box component="span" title="Override Request">
@@ -199,121 +355,117 @@ const submittedOrders = () => {
                             </Box>
                         )}
                     </Box>
-                )
-            }
+                );
+            },
         },
         {
-            flex: 0.10,
-            type: 'toLocationGroup',
-            minWidth: 120,
-            headerName: 'SO #',
-            field: 'start_date',
-            valueGetter: params => new Date(params.value),
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.order_id}
+            accessorFn: row => row.order_id || '',
+            id: 'order_id',
+            header: 'SO #',
+            size: 120,
+            Cell: ({ row }) => (
+                <Typography variant="body2" sx={{ color: 'text.primary' }}>
+                    {row.original.order_id}
                 </Typography>
-            )
+            ),
         },
         {
-            flex: 0.37,
-            minWidth: 110,
-            field: 'salesPerson',
-            headerName: 'Facility',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.facility}
+            accessorFn: row => row.facility || '',
+            id: 'facility',
+            header: 'Facility',
+            size: 200,
+            Cell: ({ row }) => (
+                <Typography variant="body2" sx={{ color: 'text.primary' }}>
+                    {row.original.facility}
                 </Typography>
-            )
+            ),
         },
         {
-            flex: 0.2,
-            minWidth: 110,
-            field: 'items',
-            headerName: 'Salesperson',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.salesman}
+            accessorFn: row => row.salesman || '',
+            id: 'salesman',
+            header: 'Salesperson',
+            size: 150,
+            Cell: ({ row }) => (
+                <Typography variant="body2" sx={{ color: 'text.primary' }}>
+                    {row.original.salesman}
                 </Typography>
-            )
+            ),
         },
-
         {
-            flex: 0.2,
-            minWidth: 110,
-            field: 'facilityPO',
-            headerName: 'Facility PO',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.po_num}
+            accessorFn: row => row.po_num || '',
+            id: 'po_num',
+            header: 'Facility PO',
+            size: 150,
+            Cell: ({ row }) => (
+                <Typography variant="body2" sx={{ color: 'text.primary' }}>
+                    {row.original.po_num}
                 </Typography>
-            )
+            ),
         },
-
         {
-            flex: 0.2,
-            minWidth: 110,
-            field: 'physician',
-            headerName: 'Physician',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.physician_name}
+            accessorFn: row => row.physician_name || '',
+            id: 'physician_name',
+            header: 'Physician',
+            size: 150,
+            Cell: ({ row }) => (
+                <Typography variant="body2" sx={{ color: 'text.primary' }}>
+                    {row.original.physician_name}
                 </Typography>
-            )
+            ),
         },
-
         {
-            flex: 0.2,
-            minWidth: 110,
-            field: 'total',
-            headerName: 'Total',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    ${params.row.total}
+            accessorFn: row => row.total || '',
+            id: 'total',
+            header: 'Total',
+            size: 120,
+            Cell: ({ row }) => (
+                <Typography variant="body2" sx={{ color: 'text.primary' }}>
+                    ${row.original.total}
                 </Typography>
-            )
+            ),
         },
-
         {
-            flex: 0.2,
-            minWidth: 110,
-            field: 'surgeryDate',
-            headerName: 'Surgery Date',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.surgery_date}
+            accessorFn: row => row.surgery_date || '',
+            id: 'surgery_date',
+            header: 'Surgery Date',
+            size: 130,
+            Cell: ({ row }) => (
+                <Typography variant="body2" sx={{ color: 'text.primary' }}>
+                    {row.original.surgery_date}
                 </Typography>
-            )
+            ),
         },
         {
-            flex: 0.2,
-            minWidth: 110,
-            field: 'submitted',
-            headerName: 'Submitted',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params?.row?.last_updated ? format(new Date(params.row.last_updated), 'MM/dd/yyyy') : ''}
+            accessorFn: row => row.last_updated ? format(new Date(row.last_updated), 'MM/dd/yyyy') : '',
+            id: 'last_updated',
+            header: 'Submitted',
+            size: 130,
+            Cell: ({ row }) => (
+                <Typography variant="body2" sx={{ color: 'text.primary' }}>
+                    {row.original.last_updated ? format(new Date(row.original.last_updated), 'MM/dd/yyyy') : ''}
                 </Typography>
-            )
+            ),
         },
-
         {
-            flex: 0.125,
-            field: 'actions',
-            minWidth: 200,
-            headerName: '',
-            sortable: false,
-            renderCell: params => (
+            id: 'actions',
+            header: '',
+            size: 200,
+            enableSorting: false,
+            Cell: ({ row }) => (
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-                    <Button variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={(event) => handleClick(event, params.row)}>
+                    <Button
+                        variant="contained"
+                        onClick={(event) => handleClick(event, row.original)}
+                        endIcon={<Icon icon="mdi:chevron-down" width={20} height={20} />}
+                    >
                         Actions
-                        <Icon icon='mdi:chevron-down' width={20} height={20} />
                     </Button>
                 </Box>
-            )
+            ),
         },
+    ], []);
 
-    ]
+
 
     const [roleReady, setRoleReady] = useState(false);
 
@@ -588,6 +740,99 @@ const submittedOrders = () => {
         }
     }
 
+    // const pdfCreated = async (triggeredFromEmailModal = false) => {
+    //     setPdfLoading(true);
+
+    //     const waitForPdfContentToRender = () =>
+    //         new Promise((resolve) => {
+    //             const interval = setInterval(() => {
+    //                 const input = pdfRef.current;
+    //                 if (input && input.offsetHeight > 0) {
+    //                     clearInterval(interval);
+    //                     resolve(input);
+    //                 }
+    //             }, 100);
+    //         });
+
+    //     const waitForImagesToLoad = async (element) => {
+    //         const imgs = element.getElementsByTagName('img');
+    //         return Promise.all(
+    //             [...imgs].map((img) =>
+    //                 img.complete
+    //                     ? Promise.resolve()
+    //                     : new Promise((resolve) => {
+    //                         img.onload = img.onerror = resolve;
+    //                     })
+    //             )
+    //         );
+    //     };
+    //     try {
+    //         const input = await waitForPdfContentToRender();
+    //         if (input) {
+    //             await waitForImagesToLoad(input);
+
+    //             const canvas = await html2canvas(input, {
+    //                 scale: 2,
+    //                 useCORS: true,
+    //                 backgroundColor: "#ffffff",
+    //             });
+
+    //             const imgData = canvas.toDataURL('image/png');
+
+    //             if (!imgData.startsWith("data:image/png")) {
+    //                 console.error("Corrupt image data", imgData.slice(0, 50));
+    //                 return;
+    //             }
+
+    //             // const pdf = new jsPDF('p', 'pt', 'a4');
+    //             // const pdfWidth = pdf.internal.pageSize.getWidth();
+    //             // const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+    //             // const horizontalPadding = 15;
+
+    //             // pdf.addImage(imgData, 'PNG', horizontalPadding, 0, pdfWidth, pdfHeight);
+    //             const pdf = new jsPDF('p', 'pt', 'a4');
+    //             const pdfWidth = pdf.internal.pageSize.getWidth();
+    //             const horizontalPadding = 15;
+
+    //             const imgWidth = pdfWidth - horizontalPadding * 2;
+    //             const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+    //             pdf.addImage(imgData, 'PNG', horizontalPadding, 0, imgWidth, imgHeight);
+
+    //             // pdf.save(`sales-order-${selectedSoNumber}.pdf`);
+
+    //             const pdfBlob = pdf.output('blob');
+    //             const pdfFileName = `sales-order-${selectedSoNumber}.pdf`;
+    //             const file = new File([pdfBlob], pdfFileName, { type: 'application/pdf' });
+
+    //             // setFormData(prev => ({
+    //             //     ...prev,
+    //             //     attachedFile: file
+    //             // }))
+
+    //             const blobUrl = pdf.output('bloburl');
+    //             if (!triggeredFromEmailModal) {
+    //                 window.open(blobUrl);
+    //             }
+
+    //         }
+    //     }
+    //     finally {
+    //         setPdfLoading(false);
+    //     }
+    // }
+
+
+
+
+
+
+
+
+
+
+
+
     const pdfCreated = async (triggeredFromEmailModal = false) => {
         setPdfLoading(true);
 
@@ -614,6 +859,7 @@ const submittedOrders = () => {
                 )
             );
         };
+
         try {
             const input = await waitForPdfContentToRender();
             if (input) {
@@ -627,48 +873,70 @@ const submittedOrders = () => {
 
                 const imgData = canvas.toDataURL('image/png');
 
-                if (!imgData.startsWith("data:image/png")) {
-                    console.error("Corrupt image data", imgData.slice(0, 50));
-                    return;
-                }
-
-                // const pdf = new jsPDF('p', 'pt', 'a4');
-                // const pdfWidth = pdf.internal.pageSize.getWidth();
-                // const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-                // const horizontalPadding = 15;
-
-                // pdf.addImage(imgData, 'PNG', horizontalPadding, 0, pdfWidth, pdfHeight);
                 const pdf = new jsPDF('p', 'pt', 'a4');
                 const pdfWidth = pdf.internal.pageSize.getWidth();
-                const horizontalPadding = 40;
+                const pdfHeight = pdf.internal.pageSize.getHeight();
 
+                const horizontalPadding = 15;
                 const imgWidth = pdfWidth - horizontalPadding * 2;
                 const imgHeight = (canvas.height * imgWidth) / canvas.width;
 
-                pdf.addImage(imgData, 'PNG', horizontalPadding, 0, imgWidth, imgHeight);
+                const topPadding = 38;           // in PDF points
+                const bottomPadding = 39;
+                const usablePageHeightPts = pdfHeight - topPadding - bottomPadding;
 
-                // pdf.save(`sales-order-${selectedSoNumber}.pdf`);
+                const pageHeightPx = canvas.width * (usablePageHeightPts / imgWidth);
 
-                const pdfBlob = pdf.output('blob');
-                const pdfFileName = `sales-order-${selectedSoNumber}.pdf`;
-                const file = new File([pdfBlob], pdfFileName, { type: 'application/pdf' });
+                let renderedHeight = 0;
 
-                // setFormData(prev => ({
-                //     ...prev,
-                //     attachedFile: file
-                // }))
+                while (renderedHeight < canvas.height) {
+                    const remainingCanvasHeight = canvas.height - renderedHeight;
+                    const currentSliceHeightPx = Math.min(pageHeightPx, remainingCanvasHeight);
+
+                    const pageCanvas = document.createElement('canvas');
+                    pageCanvas.width = canvas.width;
+                    pageCanvas.height = currentSliceHeightPx;
+
+                    const ctx = pageCanvas.getContext('2d');
+                    ctx.drawImage(
+                        canvas,
+                        0, renderedHeight, canvas.width, currentSliceHeightPx, // source
+                        0, 0, canvas.width, currentSliceHeightPx               // dest
+                    );
+
+                    const imgData = pageCanvas.toDataURL('image/png');
+
+                    // Scale to maintain aspect ratio
+                    const imgHeightOnPage = (currentSliceHeightPx * imgWidth) / canvas.width;
+
+                    // If it's the last page and image is shorter than usable space, align it at the top padding
+                    pdf.addImage(
+                        imgData,
+                        'PNG',
+                        horizontalPadding,
+                        topPadding,
+                        imgWidth,
+                        imgHeightOnPage
+                    );
+
+                    renderedHeight += currentSliceHeightPx;
+
+                    if (renderedHeight < canvas.height) {
+                        pdf.addPage();
+                    }
+                }
+
+
 
                 const blobUrl = pdf.output('bloburl');
                 if (!triggeredFromEmailModal) {
                     window.open(blobUrl);
                 }
-
             }
-        }
-        finally {
+        } finally {
             setPdfLoading(false);
         }
-    }
+    };
 
     // const handleClickExportCsv = async () => {
     //     console.log(selectedRow?.facility, "selectedRow csvresponse")
@@ -1365,8 +1633,8 @@ const submittedOrders = () => {
                     </Grid>
 
 
-                    <Box className="cus-tabel-data">
-                        <DataGrid
+                    <Box className="cus-tabel-data cus-fus-table">
+                        {/* <DataGrid
                             autoHeight
                             columns={columns}
                             pageSizeOptions={[10, 25, 50]}
@@ -1401,6 +1669,167 @@ const submittedOrders = () => {
                                 }
                             }}
                             sx={dataGridStyles}
+                        /> */}
+
+
+                        {/* <MaterialReactTable
+                            columns={columns || []}
+                            data={Array.isArray(finalOrders) ? finalOrders : []}
+                            enableSorting // client-side sorting
+                            enablePagination
+                            enableGlobalFilter={true}
+                            enableToolbarInternalActions={true}  // ✅ enable built-in global search
+                            initialState={{
+                                pagination: { pageSize: 10 },
+                                showGlobalFilter: true
+                            }}
+                            muiTablePaginationProps={{
+                                rowsPerPageOptions: [10, 25, 50],
+                            }}
+                            renderBottomToolbarCustom={() => (
+                                <Box sx={{ p: 1, textAlign: 'center' }}>
+                                    <Typography variant="body2">
+                                        Total Records: {finalOrders.length}
+                                    </Typography>
+                                </Box>
+                            )}
+                            muiTableBodyProps={{
+                                sx: {
+                                    '& td': { textAlign: 'center' },
+                                },
+                            }}
+                            renderEmptyRowsFallback={() => (
+                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                    <Typography className="no-data-table">No data available</Typography>
+                                </Box>
+                            )}
+                        /> */}
+                        {/* <MaterialReactTable
+                            columns={columns}
+                            data={finalOrders}
+                            enableSorting
+                            enablePagination
+                            enableGlobalFilter
+                            enableToolbarInternalActions
+                            initialState={{
+                                pagination: { pageSize: 10 },
+                                showGlobalFilter: true
+                            }}
+                            // Use exact substring matching
+                            globalFilterFn="includesString"
+                            muiTablePaginationProps={{
+                                rowsPerPageOptions: [10, 25, 50],
+                            }}
+                            renderBottomToolbarCustom={() => (
+                                <Box sx={{ p: 1, textAlign: 'center' }}>
+                                    <Typography variant="body2">
+                                        Total Records: {finalOrders.length}
+                                    </Typography>
+                                </Box>
+                            )}
+                            muiTableBodyProps={{
+                                sx: {
+                                    '& td': { textAlign: 'center' },
+                                },
+                            }}
+                            renderEmptyRowsFallback={() => (
+                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                    <Typography className="no-data-table">No data available</Typography>
+                                </Box>
+                            )}
+                        /> */}
+                        <MaterialReactTable
+                            columns={columns || []}
+                            data={Array.isArray(finalOrders) ? finalOrders : []}
+                            enableSorting
+                            enablePagination
+                            enableGlobalFilter
+                            enableToolbarInternalActions
+                            enableColumnActions={false}
+                            enableDensityToggle={false}
+                            enableFullScreenToggle={false}
+                            enableColumnFilters={false}
+                            initialState={{
+                                pagination: { pageSize: 10 },
+                                showGlobalFilter: true,
+                            }}
+                            positionGlobalFilter="left"
+                            globalFilterFn="includesString"
+                            muiSearchTextFieldProps={{
+                                size: 'small',
+                                sx: { width: '400px', minWidth: '300px' },
+                            }}
+                            renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
+
+                            muiTablePaperProps={{
+                                sx: { backgroundColor: 'transparent', boxShadow: 'none' },
+                            }}
+                            muiTableContainerProps={{
+                                sx: { backgroundColor: 'transparent' },
+                            }}
+
+
+
+                            muiPaperProps={{ elevation: 0, sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 } }}
+
+                            /* Table container / table element */
+                            muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
+
+                            /* Head / body / cells / rows */
+                            muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableHeadCellProps={{ sx: { backgroundColor: 'transparent', borderBottom: 'none' } }}
+
+                            muiTableBodyProps={{
+                                sx: {
+                                    backgroundColor: 'transparent',
+                                    '& tr': { backgroundColor: 'transparent' },
+                                    '& tr:hover': { backgroundColor: 'transparent' },
+                                    '& td': { textAlign: 'left', backgroundColor: 'transparent', borderBottom: 'none' },
+                                },
+                            }}
+                            muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableRowProps={{
+                                sx: { backgroundColor: 'transparent' },
+                            }}
+                            /* Toolbars */
+                            muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                            muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+
+
+                            renderTopToolbarCustomActions={({ table }) => (
+                                <Box className="custom_row_page_wrrpr" sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}>
+                                    <FormControl size="small" sx={{ minWidth: 120 }}>
+                                        <InputLabel>Show</InputLabel>
+                                        <Select
+                                            value={table.getState().pagination.pageSize}
+                                            label=""
+                                            onChange={(e) => table.setPageSize(Number(e.target.value))}
+                                        >
+                                            {[10, 25, 50, 100].map((pageSize) => (
+                                                <MenuItem key={pageSize} value={pageSize}>
+                                                    {pageSize}
+                                                </MenuItem>
+                                            ))}
+                                        </Select>
+                                    </FormControl>
+                                </Box>
+                            )}
+                            muiTablePaginationProps={{
+                                rowsPerPageOptions: [],
+                                showFirstButton: true,
+                                showLastButton: true,
+                            }}
+                            renderBottomToolbarCustomActions={() => (
+                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 1 }}>
+                                    <Typography variant="body2">Total Records: {finalOrders?.length}</Typography>
+                                </Box>
+                            )}
+                            renderEmptyRowsFallback={() => (
+                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                    <Typography className="no-data-table">No data available</Typography>
+                                </Box>
+                            )}
                         />
                         {/* <Menu id='simple-menu' anchorEl={anchorEl} onClose={handleClose} open={Boolean(anchorEl)}> */}
                         <Menu

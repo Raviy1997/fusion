@@ -13,7 +13,9 @@ import {
     FormLabel,
     FormControlLabel, Grid,
     IconButton, Menu, MenuItem, Typography,
-    Chip
+    Chip,
+    InputLabel,
+    Select
 } from '@mui/material'
 import { useForm, Controller, useWatch } from 'react-hook-form'
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -31,6 +33,7 @@ import { useRouter } from 'next/router'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 import { useSalesReports } from 'src/hooks/reports/sales/useSales'
 import { CustomFooter } from 'src/@core/layouts/utils'
+import { MaterialReactTable } from 'material-react-table'
 
 // const dataGridStyles = {
 //     '& .MuiDataGrid-columnHeaderTitle': {
@@ -128,202 +131,437 @@ const savedOrders = () => {
     }
 
 
-    const columns = [
-        {
-            flex: 0.175,
-            minWidth: 290,
-            field: 'facility',
-            headerName: 'Facility',
-            renderCell: params => {
-                const { row } = params
-                return (
+    // const columns = [
+    //     {
+    //         flex: 0.175,
+    //         minWidth: 290,
+    //         field: 'facility',
+    //         headerName: 'Facility',
+    //         renderCell: params => {
+    //             const { row } = params
+    //             return (
+    //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
+    //                     {/* {renderClient(params)} */}
+    //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+    //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+    //                             {row.facility}
+    //                             <Icon className="edit-pencil" icon='mdi:pencil-outline' onClick={() => handleOpenEditModal(row.encrypted_so_num)}
+    //                             ></Icon>
+    //                             {row.order_status == 'override-request' &&
+    //                                 (<Box component="span" title="Override Request">
+    //                                     <img src="/images/pages/hand-holding-dollar-solid.svg" width={18} height={18} />
+    //                                 </Box>)}
+    //                         </Typography>
+    //                     </Box>
+    //                 </Box>
+    //             )
+    //         }
+    //     },
+    //     {
+    //         flex: 0.1,
+    //         minWidth: 120,
+    //         headerName: 'Facility PO',
+    //         field: 'facilityPO',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'text.primary', display: 'flex', gap: 1, cursor: 'pointer' }} onClick={() => handleClickOpenSalesReview(params.row)}>
+    //                 {params.row.po_num ? params.row.po_num : <><Icon icon='mdi:plus-circle-outline' width={18} height={18} />Add PO</>}
+    //             </Typography>
+    //         )
+    //     },
+    //     {
+    //         flex: 0.19,
+    //         minWidth: 110,
+    //         field: 'salesPerson',
+    //         headerName: 'SalesPerson',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
+    //                 {params.row.salesman}
+    //             </Typography>
+    //         )
+    //     },
+    //     {
+    //         flex: 0.2,
+    //         minWidth: 110,
+    //         field: 'total',
+    //         headerName: 'Total',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'text.primary', display: 'flex', alignItems: 'flex-start' }}>
+    //                 <Icon icon='mdi:currency-usd' fontSize={17}></Icon>{params.row.total}
+    //                 <Icon className="edit-pencil" icon='mdi:pencil-outline' onClick={() => handleOpenEditModal(params.row.encrypted_so_num)}
+    //                 ></Icon>
+    //             </Typography>
+    //         )
+    //     },
+    //     {
+    //         flex: 0.2,
+    //         minWidth: 110,
+    //         field: 'surgeryDate',
+    //         headerName: 'Surgery Date',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
+    //                 {params.row.surgery_date}
+    //             </Typography>
+    //         )
+    //     },
+    //     {
+    //         flex: 0.2,
+    //         minWidth: 110,
+    //         field: 'doctor',
+    //         headerName: 'Doctor',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
+    //                 {params.row.doctor}
+    //             </Typography>
+    //         )
+    //     },
+    //     {
+    //         flex: 0.35,
+    //         minWidth: 210,
+    //         field: 'patientInitialAndNumber',
+    //         headerName: 'patient details',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
+    //                 {params.row.patientInitials_Number}
+    //             </Typography>
+    //         )
+    //     },
+    //     {
+    //         flex: 0.125,
+    //         field: 'actions',
+    //         minWidth: 200,
+    //         headerName: '',
+    //         sortable: false,
+    //         // renderCell: params => (
+    //         //     <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+    //         //         <Box className="sales-action">
+
+    //         //             <Button className="left-btn" variant='contained' onClick={handleClickOpenSalesReview} >
+    //         //                 <Icon icon='mdi:plus-circle-outline' width={20} height={20} />
+    //         //                 Review
+    //         //             </Button>
+
+    //         //             <Button className="right-btn" variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={(event) => {
+    //         //                 setAnchorEl(event.currentTarget)
+    //         //                 setSelectedSoNumber(params.row.so_num)
+    //         //                 setSelectedRow(params.row)
+    //         //             }}>
+    //         //                 <Icon icon='mdi:chevron-down' width={20} height={20} />
+    //         //             </Button>
+    //         //         </Box>
+
+    //         //         <Menu id='simple-menu' anchorEl={anchorEl} onClose={handleClose} open={Boolean(anchorEl)} >
+    //         //             <MenuItem onClick={handleClickOpenPreviewOrder}>
+    //         //                 <ListItemIcon>
+    //         //                     <Icon icon='mdi:eye-outline' fontSize={20} />
+    //         //                 </ListItemIcon>
+    //         //                 <ListItemText primary='Preview' />
+    //         //             </MenuItem>
+    //         //             {params.row.is_this_metalogix_SO === "Yes" ? (
+    //         //                 <>
+    //         //                     <MenuItem onClick={() => handleClickCreateMetalogixPdf('metalogix')}>
+    //         //                         <ListItemIcon>
+    //         //                             <Icon icon='mdi:file-pdf-box' fontSize={20} />
+    //         //                         </ListItemIcon>
+    //         //                         <ListItemText primary='PDF - Metalogix' />
+    //         //                     </MenuItem>
+    //         //                     <MenuItem onClick={() => handleClickCreateMetalogixPdf('fusion')}>
+    //         //                         <ListItemIcon>
+    //         //                             <Icon icon='mdi:file-pdf-box' fontSize={20} />
+    //         //                         </ListItemIcon>
+    //         //                         <ListItemText primary='PDF - Fusion' />
+    //         //                     </MenuItem>
+    //         //                 </>
+    //         //             ) : (
+    //         //                 <MenuItem onClick={handleClickCreatePdf}>
+    //         //                     <ListItemIcon>
+    //         //                         <Icon icon='mdi:file-pdf-box' fontSize={20} />
+    //         //                     </ListItemIcon>
+    //         //                     <ListItemText primary='Pdf' />
+    //         //                 </MenuItem>
+    //         //             )}
+
+    //         //             <MenuItem onClick={handleClickOpenEmailModal}>
+    //         //                 <ListItemIcon>
+    //         //                     <Icon icon='mdi:email-outline' fontSize={20} />
+    //         //                 </ListItemIcon>
+    //         //                 <ListItemText primary=' Email' />
+    //         //             </MenuItem>
+    //         //             <MenuItem onClick={handleClickOpenDuplicateOrder}>
+    //         //                 <ListItemIcon>
+    //         //                     <Icon icon='mdi:content-copy' fontSize={20} />
+    //         //                 </ListItemIcon>
+    //         //                 <ListItemText primary=' Duplicate' />
+    //         //             </MenuItem>
+    //         //             <MenuItem onClick={handleClickOpenDeleteOrder}>
+    //         //                 <ListItemIcon>
+    //         //                     <Icon icon='mdi:trash-can-outline' fontSize={20} />
+    //         //                 </ListItemIcon>
+    //         //                 <ListItemText primary=' Delete' />
+    //         //             </MenuItem>
+    //         //         </Menu>
+
+    //         //     </Box >
+    //         // )
+    //         renderCell: params => (
+    //             <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+    //                 <Box className="sales-action">
+    //                     <Button className="left-btn" variant='contained' onClick={() => handleClickOpenSalesReview(params.row)}>
+    //                         <Icon icon='mdi:plus-circle-outline' width={20} height={20} />
+    //                         Review
+    //                     </Button>
+    //                     <Button
+    //                         className="right-btn"
+    //                         variant='contained'
+    //                         onClick={(event) => handleMenuOpen(event, params.row)}
+    //                     >
+    //                         <Icon icon='mdi:chevron-down' width={20} height={20} />
+    //                     </Button>
+    //                 </Box>
+    //             </Box>
+    //         )
+
+    //     },
+
+    // ]
+    // const columns = useMemo(
+    //     () => [
+    //         {
+    //             accessorKey: 'facility',
+    //             header: 'Facility',
+    //             size: 290,
+    //             Cell: ({ row }) => (
+    //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
+    //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+    //                         <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+    //                             {row.original.facility}
+    //                             <Icon
+    //                                 className="edit-pencil"
+    //                                 icon="mdi:pencil-outline"
+    //                                 onClick={() => handleOpenEditModal(row.original.encrypted_so_num)}
+    //                             />
+    //                             {row.original.order_status === 'override-request' && (
+    //                                 <Box component="span" title="Override Request">
+    //                                     <img src="/images/pages/hand-holding-dollar-solid.svg" width={18} height={18} />
+    //                                 </Box>
+    //                             )}
+    //                         </Typography>
+    //                     </Box>
+    //                 </Box>
+    //             ),
+    //         },
+    //         {
+    //             accessorKey: 'facilityPO',
+    //             header: 'Facility PO',
+    //             size: 120,
+    //             Cell: ({ row }) => (
+    //                 <Typography
+    //                     variant="body2"
+    //                     sx={{ color: 'text.primary', display: 'flex', gap: 1, cursor: 'pointer' }}
+    //                     onClick={() => handleClickOpenSalesReview(row.original)}
+    //                 >
+    //                     {row.original.po_num ? (
+    //                         row.original.po_num
+    //                     ) : (
+    //                         <>
+    //                             <Icon icon="mdi:plus-circle-outline" width={18} height={18} /> Add PO
+    //                         </>
+    //                     )}
+    //                 </Typography>
+    //             ),
+    //         },
+    //         {
+    //             accessorKey: 'salesman',
+    //             header: 'SalesPerson',
+    //             size: 110,
+    //             Cell: ({ cell }) => (
+    //                 <Typography variant="body2" sx={{ color: 'text.primary' }}>
+    //                     {cell.getValue()}
+    //                 </Typography>
+    //             ),
+    //         },
+    //         {
+    //             accessorKey: 'total',
+    //             header: 'Total',
+    //             size: 110,
+    //             Cell: ({ row }) => (
+    // <Typography variant="body2" sx={{ color: 'text.primary', display: 'flex', alignItems: 'flex-start' }}>
+    //     <Icon icon="mdi:currency-usd" fontSize={17} />
+    //     {row.original.total}
+    //     <Icon
+    //         className="edit-pencil"
+    //         icon="mdi:pencil-outline"
+    //         onClick={() => handleOpenEditModal(row.original.encrypted_so_num)}
+    //     />
+    // </Typography>
+    //             ),
+    //         },
+    //         {
+    //             accessorKey: 'surgery_date',
+    //             header: 'Surgery Date',
+    //             size: 110,
+    //         },
+    //         {
+    //             accessorKey: 'doctor',
+    //             header: 'Doctor',
+    //             size: 110,
+    //         },
+    //         {
+    //             accessorKey: 'patientInitials_Number',
+    //             header: 'Patient Details',
+    //             size: 210,
+    //         },
+    //         {
+    //             accessorKey: 'actions',
+    //             header: '',
+    //             size: 200,
+    //             enableSorting: false,
+    //             Cell: ({ row }) => (
+    //                 <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+    //                     <Box className="sales-action">
+    //                         <Button
+    //                             className="left-btn"
+    //                             variant="contained"
+    //                             onClick={() => handleClickOpenSalesReview(row.original)}
+    //                         >
+    //                             <Icon icon="mdi:plus-circle-outline" width={20} height={20} />
+    //                             Review
+    //                         </Button>
+    //                         <Button className="right-btn" variant="contained" onClick={(event) => handleMenuOpen(event, row.original)}>
+    //                             <Icon icon="mdi:chevron-down" width={20} height={20} />
+    //                         </Button>
+    //                     </Box>
+    //                 </Box>
+    //             ),
+    //         },
+    //     ],
+    //     []
+    // )
+
+
+
+    const columns = useMemo(
+        () => [
+            {
+                accessorFn: (row) => row.facility, // ✅ raw text for search
+                id: 'facility',
+                header: 'Facility',
+                size: 290,
+                Cell: ({ row }) => (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.facility}
-                                <Icon className="edit-pencil" icon='mdi:pencil-outline' onClick={() => handleOpenEditModal(row.encrypted_so_num)}
-                                ></Icon>
-                                {row.order_status == 'override-request' &&
-                                    (<Box component="span" title="Override Request">
-                                        <img src="/images/pages/hand-holding-dollar-solid.svg" width={18} height={18} />
-                                    </Box>)}
-                            </Typography>
+                        <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                            {row.original.facility}
+                            <Icon
+                                className="edit-pencil"
+                                icon="mdi:pencil-outline"
+                                onClick={() => handleOpenEditModal(row.original.encrypted_so_num)}
+                            />
+                        </Typography>
+                    </Box>
+                ),
+            },
+            {
+                accessorFn: (row) => row.po_num || 'Add PO',
+                id: 'facilityPO',
+                header: 'Facility PO',
+                size: 120,
+                Cell: ({ row }) => {
+                    const hasPO = !!row.original.po_num;
+
+                    return (
+                        <Typography
+                            variant="body2"
+                            sx={{
+                                color: 'text.primary',
+                                display: 'flex',
+                                gap: 1,
+                                cursor: hasPO ? 'default' : 'pointer',
+                            }}
+                            onClick={!hasPO ? () => handleClickOpenSalesReview(row.original) : undefined}
+                        >
+                            {hasPO ? (
+                                row.original.po_num
+                            ) : (
+                                <>
+                                    <Icon icon="mdi:plus-circle-outline" width={18} height={18} /> Add PO
+                                </>
+                            )}
+                        </Typography>
+                    );
+                },
+            },
+            {
+                accessorFn: (row) => row.salesman,
+                id: 'salesman',
+                header: 'SalesPerson',
+                size: 110,
+                Cell: ({ cell }) => <Typography variant="body2">{cell.getValue()}</Typography>,
+            },
+            {
+                accessorFn: (row) => String(row.total), // raw number as string for search
+                id: 'total',
+                header: 'Total',
+                size: 110,
+                Cell: ({ row }) => (
+                    <Typography variant="body2" sx={{ color: 'text.primary', display: 'flex', alignItems: 'flex-start' }}>
+                        <Icon icon="mdi:currency-usd" fontSize={17} />
+                        {row.original.total}
+                        <Icon
+                            className="edit-pencil"
+                            icon="mdi:pencil-outline"
+                            onClick={() => handleOpenEditModal(row.original.encrypted_so_num)}
+                        />
+                    </Typography>
+                ),
+            },
+            {
+                accessorFn: (row) => row.surgery_date,
+                id: 'surgery_date',
+                header: 'Surgery Date',
+                size: 110,
+            },
+            {
+                accessorFn: (row) => row.doctor,
+                id: 'doctor',
+                header: 'Doctor',
+                size: 110,
+            },
+            {
+                accessorFn: (row) => row.patientInitials_Number,
+                id: 'patientInitials_Number',
+                header: 'Patient Details',
+                size: 210,
+            },
+            {
+                id: 'actions',
+                header: '',
+                size: 200,
+                enableSorting: false,
+                Cell: ({ row }) => (
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+                        <Box className="sales-action">
+                            <Button
+                                className="left-btn"
+                                variant="contained"
+                                onClick={() => handleClickOpenSalesReview(row.original)}
+                            >
+                                <Icon icon="mdi:plus-circle-outline" width={20} height={20} />
+                                Review
+                            </Button>
+                            <Button className="right-btn" variant="contained" onClick={(event) => handleMenuOpen(event, row.original)}>
+                                <Icon icon="mdi:chevron-down" width={20} height={20} />
+                            </Button>
                         </Box>
                     </Box>
-                )
-            }
-        },
-        {
-            flex: 0.1,
-            minWidth: 120,
-            headerName: 'Facility PO',
-            field: 'facilityPO',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary', display: 'flex', gap: 1, cursor: 'pointer' }} onClick={() => handleClickOpenSalesReview(params.row)}>
-                    {params.row.po_num ? params.row.po_num : <><Icon icon='mdi:plus-circle-outline' width={18} height={18} />Add PO</>}
-                </Typography>
-            )
-        },
-        {
-            flex: 0.19,
-            minWidth: 110,
-            field: 'salesPerson',
-            headerName: 'SalesPerson',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.salesman}
-                </Typography>
-            )
-        },
-        {
-            flex: 0.2,
-            minWidth: 110,
-            field: 'total',
-            headerName: 'Total',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary', display: 'flex', alignItems: 'flex-start' }}>
-                    <Icon icon='mdi:currency-usd' fontSize={17}></Icon>{params.row.total}
-                    <Icon className="edit-pencil" icon='mdi:pencil-outline' onClick={() => handleOpenEditModal(params.row.encrypted_so_num)}
-                    ></Icon>
-                </Typography>
-            )
-        },
-        {
-            flex: 0.2,
-            minWidth: 110,
-            field: 'surgeryDate',
-            headerName: 'Surgery Date',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.surgery_date}
-                </Typography>
-            )
-        },
-        {
-            flex: 0.2,
-            minWidth: 110,
-            field: 'doctor',
-            headerName: 'Doctor',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.doctor}
-                </Typography>
-            )
-        },
-        {
-            flex: 0.35,
-            minWidth: 210,
-            field: 'patientInitialAndNumber',
-            headerName: 'patient details',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.patientInitials_Number}
-                </Typography>
-            )
-        },
-        {
-            flex: 0.125,
-            field: 'actions',
-            minWidth: 200,
-            headerName: '',
-            sortable: false,
-            // renderCell: params => (
-            //     <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-            //         <Box className="sales-action">
+                ),
+            },
+        ],
+        []
+    );
 
-            //             <Button className="left-btn" variant='contained' onClick={handleClickOpenSalesReview} >
-            //                 <Icon icon='mdi:plus-circle-outline' width={20} height={20} />
-            //                 Review
-            //             </Button>
-
-            //             <Button className="right-btn" variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={(event) => {
-            //                 setAnchorEl(event.currentTarget)
-            //                 setSelectedSoNumber(params.row.so_num)
-            //                 setSelectedRow(params.row)
-            //             }}>
-            //                 <Icon icon='mdi:chevron-down' width={20} height={20} />
-            //             </Button>
-            //         </Box>
-
-            //         <Menu id='simple-menu' anchorEl={anchorEl} onClose={handleClose} open={Boolean(anchorEl)} >
-            //             <MenuItem onClick={handleClickOpenPreviewOrder}>
-            //                 <ListItemIcon>
-            //                     <Icon icon='mdi:eye-outline' fontSize={20} />
-            //                 </ListItemIcon>
-            //                 <ListItemText primary='Preview' />
-            //             </MenuItem>
-            //             {params.row.is_this_metalogix_SO === "Yes" ? (
-            //                 <>
-            //                     <MenuItem onClick={() => handleClickCreateMetalogixPdf('metalogix')}>
-            //                         <ListItemIcon>
-            //                             <Icon icon='mdi:file-pdf-box' fontSize={20} />
-            //                         </ListItemIcon>
-            //                         <ListItemText primary='PDF - Metalogix' />
-            //                     </MenuItem>
-            //                     <MenuItem onClick={() => handleClickCreateMetalogixPdf('fusion')}>
-            //                         <ListItemIcon>
-            //                             <Icon icon='mdi:file-pdf-box' fontSize={20} />
-            //                         </ListItemIcon>
-            //                         <ListItemText primary='PDF - Fusion' />
-            //                     </MenuItem>
-            //                 </>
-            //             ) : (
-            //                 <MenuItem onClick={handleClickCreatePdf}>
-            //                     <ListItemIcon>
-            //                         <Icon icon='mdi:file-pdf-box' fontSize={20} />
-            //                     </ListItemIcon>
-            //                     <ListItemText primary='Pdf' />
-            //                 </MenuItem>
-            //             )}
-
-            //             <MenuItem onClick={handleClickOpenEmailModal}>
-            //                 <ListItemIcon>
-            //                     <Icon icon='mdi:email-outline' fontSize={20} />
-            //                 </ListItemIcon>
-            //                 <ListItemText primary=' Email' />
-            //             </MenuItem>
-            //             <MenuItem onClick={handleClickOpenDuplicateOrder}>
-            //                 <ListItemIcon>
-            //                     <Icon icon='mdi:content-copy' fontSize={20} />
-            //                 </ListItemIcon>
-            //                 <ListItemText primary=' Duplicate' />
-            //             </MenuItem>
-            //             <MenuItem onClick={handleClickOpenDeleteOrder}>
-            //                 <ListItemIcon>
-            //                     <Icon icon='mdi:trash-can-outline' fontSize={20} />
-            //                 </ListItemIcon>
-            //                 <ListItemText primary=' Delete' />
-            //             </MenuItem>
-            //         </Menu>
-
-            //     </Box >
-            // )
-            renderCell: params => (
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-                    <Box className="sales-action">
-                        <Button className="left-btn" variant='contained' onClick={() => handleClickOpenSalesReview(params.row)}>
-                            <Icon icon='mdi:plus-circle-outline' width={20} height={20} />
-                            Review
-                        </Button>
-                        <Button
-                            className="right-btn"
-                            variant='contained'
-                            onClick={(event) => handleMenuOpen(event, params.row)}
-                        >
-                            <Icon icon='mdi:chevron-down' width={20} height={20} />
-                        </Button>
-                    </Box>
-                </Box>
-            )
-
-        },
-
-    ]
 
     const [roleReady, setRoleReady] = useState(false);
     const [searchText, setSearchText] = useState('')
-    const [filteredData, setFilteredData] = useState([])
+    // const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
     const [selectedSoNumber, setSelectedSoNumber] = useState(null)
     const [selectedOrderId, setSelectedOrderId] = useState(null)
@@ -333,6 +571,11 @@ const savedOrders = () => {
     const [dynamicSalesPersonOptions, setDynamicSalesPersonOptions] = useState([]);
     const [hasFetchedFilteredData, setHasFetchedFilteredData] = useState(false);
     const [isFilteringApplied, setIsFilteringApplied] = useState(false);
+
+    const [pagination, setPagination] = useState({
+        pageIndex: 0,
+        pageSize: 10,
+    });
 
     const [formData, setFormData] = useState({
         so_num: '',
@@ -379,11 +622,46 @@ const savedOrders = () => {
         }));
     };
 
+
+
     const finalOrders = isFilteringApplied
-        ? [...filteredOrders].sort((a, b) => Number(b.so_num) - Number(a.so_num))
+        ? filteredOrders // ✅ no sort applied
         : defaultOrders;
 
+    // const filteredData = useMemo(() => {
+    //     const trimmedValue = searchText.trim().toLowerCase();
+
+    //     if (!trimmedValue) return finalOrders;
+
+    //     return finalOrders.filter(row =>
+    //         Object.values(row).some(val => {
+    //             if (val === null || val === undefined) return false;
+    //             return String(val).toLowerCase().includes(trimmedValue);
+    //         })
+    //     );
+    // }, [finalOrders, searchText]);
+    // const filteredData = useMemo(() => {
+    //     const trimmedValue = searchText.trim().toLowerCase();
+    //     if (!trimmedValue) return finalOrders;
+
+    //     const searchWords = trimmedValue.split(' ');
+
+    //     return finalOrders.filter(row =>
+    //         searchWords.every(word =>
+    //             Object.values(row).some(val => {
+    //                 if (val === null || val === undefined) return false;
+    //                 return String(val).toLowerCase().includes(word);
+    //             })
+    //         )
+    //     );
+    // }, [finalOrders, searchText]);
+
+
+
     const displayOrders = searchText ? filteredData : finalOrders;
+
+
+
 
     const [openDeleteOrderModal, setOpenDeleteOrderModal] = useState(false)
     const [openEditModal, setOpenEditModal] = useState(false)
@@ -689,25 +967,26 @@ const savedOrders = () => {
     }
 
 
-    const handleSearch = value => {
-        setSearchText(value)
+    // 🔍 Search function that checks all fields of the object
+    const handleSearch = (value) => {
+        setSearchText(value);
 
         if (!value) {
-            setFilteredData([])
-            return
+            setFilteredData([]); // reset
+            return;
         }
 
-        const lowercasedValue = value.toLowerCase()
-        const filtered = displayOrders.filter(order =>
-            // order.so_num?.toString().toLowerCase().includes(lowercasedValue) ||
-            // order.custom_so?.toString().toLowerCase().includes(lowercasedValue) ||
-            order.facility?.toLowerCase().includes(lowercasedValue)
-            // order.salesman?.toLowerCase().includes(lowercasedValue) ||
-            // order.po_num?.toString().toLowerCase().includes(lowercasedValue)
-        )
+        const lowercasedValue = value.toLowerCase();
 
-        setFilteredData(filtered)
-    }
+        const filtered = finalOrders.filter((row) =>
+            Object.values(row).some((field) =>
+                String(field).toLowerCase().includes(lowercasedValue)
+            )
+        );
+
+        setFilteredData(filtered);
+    };
+
 
 
     const handleSend = async (e) => {
@@ -733,14 +1012,16 @@ const savedOrders = () => {
             attachment: attachedFile
         });
 
-        if (res) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleClickCloseEmailModal()
         }
     };
 
     const handlefetchAddPO = async () => {
         const res = await billFacility.fetchAddPo(selectedRow?.so_num)
-        if (res) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
+            setOpenSalesReview(false)
+
             sessionStorage.setItem('addPoData', JSON.stringify(res?.data))
             // router.push('/sales/orders-without-po/add-po')
             router.replace('/sales/orders-without-po/add-po');
@@ -1270,8 +1551,8 @@ const savedOrders = () => {
 
 
 
-                    <Box className="cus-tabel-data">
-                        <DataGrid
+                    <Box className="cus-tabel-data cus-fus-table">
+                        {/* <DataGrid
                             autoHeight
                             columns={columns}
                             pageSizeOptions={[10, 25, 50]}
@@ -1306,7 +1587,192 @@ const savedOrders = () => {
                                 }
                             }}
 
+                        /> */}
+
+                        {/* <MaterialReactTable
+                            columns={columns || []}
+                            data={Array.isArray(finalOrders) ? finalOrders : []}
+                            enableSorting // sortingMode="client"
+                            // enableColumnFilters={false} // filterMode="client" (optional: disable MRT’s built-in filter UI)
+                            enablePagination
+                            // enableGlobalFilter={false}
+                            initialState={{
+                                pagination: { pageSize: 10 }, // default page size
+                            }}
+                            muiTablePaginationProps={{
+                                rowsPerPageOptions: [10, 25, 50], // pageSizeOptions
+                            }}
+                            // Custom Toolbar
+                            // renderTopToolbarCustomActions={() => (
+                            //     <Box sx={{ display: 'flex', gap: 2, p: 1 }}>
+                            //         <TextField
+                            //             size="small"
+                            //             placeholder="Search…"
+                            //             value={searchText}
+                            //         // onChange={(e) => setSearchText(e.target.value)}
+                            //         />
+                            //         {searchText && (
+                            //             <Typography
+                            //                 onClick={() => setSearchText('')}
+                            //                 sx={{ cursor: 'pointer', color: 'primary.main' }}
+                            //             >
+                            //                 Clear
+                            //             </Typography>
+                            //         )}
+                            //     </Box>
+                            // )}
+                            // Custom Footer
+                            renderBottomToolbarCustom={() => (
+                                <Box sx={{ p: 1, textAlign: 'center' }}>
+                                    <Typography variant="body2">
+                                        Total Records: {displayOrders.length}
+                                    </Typography>
+                                </Box>
+                            )}
+                            // No Data Message
+                            muiTableBodyProps={{
+                                sx: {
+                                    '& td': { textAlign: 'center' },
+                                },
+                            }}
+                            renderEmptyRowsFallback={() => (
+                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                    <Typography className="no-data-table">No data available</Typography>
+                                </Box>
+                            )}
+                        /> */}
+
+                        {/* 
+                        <MaterialReactTable
+                            columns={columns || []}
+                            data={Array.isArray(finalOrders) ? finalOrders : []}
+                            enableSorting // client-side sorting
+                            enablePagination
+                            enableGlobalFilter={true}
+                            enableToolbarInternalActions={true}  // ✅ enable built-in global search
+                            initialState={{
+                                pagination: { pageSize: 10 },
+                                showGlobalFilter: true
+                            }}
+                            globalFilterFn="includesString"
+                            muiTablePaginationProps={{
+                                rowsPerPageOptions: [10, 25, 50],
+                            }}
+                            renderBottomToolbarCustom={() => (
+                                <Box sx={{ p: 1, textAlign: 'center' }}>
+                                    <Typography variant="body2">
+                                        Total Records: {finalOrders.length}
+                                    </Typography>
+                                </Box>
+                            )}
+                            muiTableBodyProps={{
+                                sx: {
+                                    '& td': { textAlign: 'center' },
+                                },
+                            }}
+                            renderEmptyRowsFallback={() => (
+                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                    <Typography className="no-data-table">No data available</Typography>
+                                </Box>
+                            )}
+                        /> */}
+
+                        <MaterialReactTable
+                            columns={columns || []}
+                            data={Array.isArray(finalOrders) ? finalOrders : []}
+                            enableSorting
+                            enablePagination
+                            enableGlobalFilter
+                            enableToolbarInternalActions
+                            enableColumnActions={false}
+                            enableDensityToggle={false}
+                            enableFullScreenToggle={false}
+                            enableColumnFilters={false}
+                            initialState={{
+                                pagination: { pageSize: 10 },
+                                showGlobalFilter: true,
+                            }}
+                            positionGlobalFilter="left"
+                            globalFilterFn="includesString"
+                            muiSearchTextFieldProps={{
+                                size: 'small',
+                                sx: { width: '400px', minWidth: '300px' },
+                            }}
+                            renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
+
+                            muiTablePaperProps={{
+                                sx: { backgroundColor: 'transparent', boxShadow: 'none' },
+                            }}
+                            muiTableContainerProps={{
+                                sx: { backgroundColor: 'transparent' },
+                            }}
+
+
+
+                            muiPaperProps={{ elevation: 0, sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 } }}
+
+                            /* Table container / table element */
+                            muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
+
+                            /* Head / body / cells / rows */
+                            muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableHeadCellProps={{ sx: { backgroundColor: 'transparent', borderBottom: 'none' } }}
+
+                            muiTableBodyProps={{
+                                sx: {
+                                    backgroundColor: 'transparent',
+                                    '& tr': { backgroundColor: 'transparent' },
+                                    '& tr:hover': { backgroundColor: 'transparent' },
+                                    '& td': { textAlign: 'left', backgroundColor: 'transparent', borderBottom: 'none' },
+                                },
+                            }}
+                            muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableRowProps={{
+                                sx: { backgroundColor: 'transparent' },
+                            }}
+                            /* Toolbars */
+                            muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                            muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+
+
+                            renderTopToolbarCustomActions={({ table }) => (
+                                <Box className="custom_row_page_wrrpr" sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}>
+                                    <FormControl size="small" sx={{ minWidth: 120 }}>
+                                        <InputLabel>Show</InputLabel>
+                                        <Select
+                                            value={table.getState().pagination.pageSize}
+                                            label=""
+                                            onChange={(e) => table.setPageSize(Number(e.target.value))}
+                                        >
+                                            {[10, 25, 50, 100].map((pageSize) => (
+                                                <MenuItem key={pageSize} value={pageSize}>
+                                                    {pageSize}
+                                                </MenuItem>
+                                            ))}
+                                        </Select>
+                                    </FormControl>
+                                </Box>
+                            )}
+                            muiTablePaginationProps={{
+                                rowsPerPageOptions: [],
+                                showFirstButton: true,
+                                showLastButton: true,
+                            }}
+                            renderBottomToolbarCustomActions={() => (
+                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 1 }}>
+                                    <Typography variant="body2">Total Records: {finalOrders?.length}</Typography>
+                                </Box>
+                            )}
+                            renderEmptyRowsFallback={() => (
+                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                    <Typography className="no-data-table">No data available</Typography>
+                                </Box>
+                            )}
                         />
+
+
+
 
                         <Menu
                             id='simple-menu'

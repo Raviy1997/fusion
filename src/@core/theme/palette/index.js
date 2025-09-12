@@ -461,10 +461,19 @@ const DefaultPalette = (mode, skin) => {
   // ** Vars
   const whiteColor = '#FFF'
   const blackColor = '#000'
-  const lightColor = '47, 43, 61'
-  const darkColor = '208, 212, 241'
-  const darkPaperBgColor = '#2F3349'
+
+  // Keep raw RGB numbers for rgba()
+  const lightRgb = '47, 43, 61'
+  const darkRgb = '208, 212, 241'
+
+  // Full rgb() strings for solid colors
+  const lightColor = `rgb(${lightRgb})`
+  const darkColor = `rgb(${darkRgb})`
+
+  // Choose colors based on mode
+  const mainRgb = mode === 'light' ? lightRgb : darkRgb
   const mainColor = mode === 'light' ? lightColor : darkColor
+  const darkPaperBgColor = '#2F3349'
 
   const defaultBgColor = () => {
     if (skin === 'bordered' && mode === 'light') {
@@ -546,11 +555,11 @@ const DefaultPalette = (mode, skin) => {
       A700: '#616161'
     },
     text: {
-      primary: mode === 'light' ? blackColor : `rgba(${mainColor}, 0.78)`,
-      secondary: mode === 'light' ? blackColor : `rgba(${mainColor}, 0.68)`,
-      disabled: `rgba(${mainColor}, 0.42)`
+      primary: mode === 'light' ? blackColor : `rgba(${mainRgb}, 0.87)`,
+      secondary: mode === 'light' ? blackColor : `rgba(${mainRgb}, 0.68)`,
+      disabled: `rgba(${mainRgb}, 0.42)`
     },
-    divider: `rgba(${mainColor}, 0.16)`,
+    divider: `rgba(${mainRgb}, 0.16)`,
     background: {
       paper: mode === 'light' ? whiteColor : darkPaperBgColor,
       default: defaultBgColor()
@@ -561,13 +570,13 @@ const DefaultPalette = (mode, skin) => {
       selected: '#FDB615',
       focus: '#FDB615',
       selectedOpacity: 0.06,
-      disabled: `rgba(${mainColor}, 0.26)`,
-      disabledBackground: `rgba(${mainColor}, 0.12)`,
-      // **Explicitly setting text color**
-      overrideTextColor: whiteColor // Ensures white text on hover, active, and selected states
+      disabled: `rgba(${mainRgb}, 0.26)`,
+      disabledBackground: `rgba(${mainRgb}, 0.12)`,
+      overrideTextColor: whiteColor
     }
   }
 }
+
 
 export default DefaultPalette
 
