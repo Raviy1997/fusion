@@ -1246,7 +1246,7 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                             <tr>
                                 <td >
                                     <h1 style={heading}>Fusion Orthopedics</h1>
-                                    <h4 style={headingH4}>Sales Commission Summary</h4>
+                                    <h4 style={headingH4}>Sales Order Summary</h4>
                                     <h5 style={headingH5}>{responseData?.daterange}</h5>
                                 </td>
                             </tr>

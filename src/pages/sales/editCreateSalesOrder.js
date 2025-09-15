@@ -207,56 +207,54 @@ const editCreateSalesOrder = () => {
     //         .filter(item => !removedPartIds.includes(parseInt(item.partId)));
     // }, [cartProducts, newlyCartProducts, productBestPrice, removedPartIds, productDetails]);
 
-    const updatedCartProducts = useMemo(() => {
-        // Normalize productDetails to always be an array
-        const detailsArray = Array.isArray(productDetails)
-            ? productDetails
-            : productDetails
-                ? [productDetails]
-                : [];
 
-        return [...cartProducts, ...newlyCartProducts]
-            .map((cartProduct) => {
-                // Find matching product in normalized array
-                const matchedProductDetail = detailsArray.find(
-                    (pd) => pd.product_number === cartProduct.product_number
-                );
+    // const updatedCartProducts = useMemo(() => {
+    //     const detailsArray = Array.isArray(productDetails)
+    //         ? productDetails
+    //         : productDetails
+    //             ? [productDetails]
+    //             : [];
 
-                if (matchedProductDetail) {
-                    return {
-                        ...cartProduct,
-                        ...matchedProductDetail,
-                        unit_price: Number(matchedProductDetail.unit_price).toFixed(2),
-                        total_price: (
-                            Number(matchedProductDetail.unit_price) * (Number(cartProduct.qnt) || 1)
-                        ).toFixed(2),
-                    };
-                }
+    //     return [...cartProducts, ...newlyCartProducts]
+    //         .map((cartProduct) => {
+    //             const matchedProductDetail = detailsArray.find(
+    //                 (pd) => pd.product_number === cartProduct.product_number
+    //             );
 
-                // Otherwise, check best price
-                const matchedBestPrice = productBestPrice?.find(
-                    (priceItem) => priceItem.product_number === cartProduct.product_number
-                );
+    //             if (matchedProductDetail) {
+    //                 return {
+    //                     ...cartProduct,
+    //                     ...matchedProductDetail,
+    //                     unit_price: Number(matchedProductDetail.unit_price).toFixed(2),
+    //                     total_price: (
+    //                         Number(matchedProductDetail.unit_price) * (Number(cartProduct.qnt) || 1)
+    //                     ).toFixed(2),
+    //                 };
+    //             }
 
-                if (
-                    matchedBestPrice &&
-                    parseFloat(cartProduct.unit_price) !== parseFloat(matchedBestPrice.price)
-                ) {
-                    const updatedUnitPrice = parseFloat(matchedBestPrice.price);
-                    const quantity = parseInt(cartProduct.qnt || 1);
-                    const updatedTotalPrice = updatedUnitPrice * quantity;
+    //             const matchedBestPrice = productBestPrice?.find(
+    //                 (priceItem) => priceItem.product_number === cartProduct.product_number
+    //             );
 
-                    return {
-                        ...cartProduct,
-                        unit_price: updatedUnitPrice.toFixed(2),
-                        total_price: updatedTotalPrice.toFixed(2),
-                    };
-                }
+    //             if (
+    //                 matchedBestPrice &&
+    //                 parseFloat(cartProduct.unit_price) !== parseFloat(matchedBestPrice.price)
+    //             ) {
+    //                 const updatedUnitPrice = parseFloat(matchedBestPrice.price);
+    //                 const quantity = parseInt(cartProduct.qnt || 1);
+    //                 const updatedTotalPrice = updatedUnitPrice * quantity;
 
-                return cartProduct;
-            })
-            .filter((item) => !removedPartIds.includes(parseInt(item.partId)));
-    }, [cartProducts, newlyCartProducts, productBestPrice, removedPartIds, productDetails]);
+    //                 return {
+    //                     ...cartProduct,
+    //                     unit_price: updatedUnitPrice.toFixed(2),
+    //                     total_price: updatedTotalPrice.toFixed(2),
+    //                 };
+    //             }
+
+    //             return cartProduct;
+    //         })
+    //         .filter((item) => !removedPartIds.includes(parseInt(item.partId)));
+    // }, [cartProducts, newlyCartProducts, productBestPrice, removedPartIds, productDetails]);
 
 
     // const updatedCartProducts = useMemo(() => {
@@ -299,6 +297,230 @@ const editCreateSalesOrder = () => {
     //     return processedProducts.map(({ _idx, ...rest }) => rest);
     // }, [cartProducts, newlyCartProducts, productBestPrice, removedPartIds, productDetails]);
 
+
+
+    // const updatedCartProducts = useMemo(() => {
+    //     const detailsArray = Array.isArray(productDetails)
+    //         ? productDetails
+    //         : productDetails
+    //             ? [productDetails]
+    //             : [];
+
+    //     return [...cartProducts, ...newlyCartProducts]
+    //         .map((cartProduct) => {
+    //             const quantity = Number(cartProduct?.qnt);
+
+    //             const matchedProductDetail = detailsArray.find(
+    //                 (pd) => pd.product_number === cartProduct.product_number
+    //             );
+
+    //             if (matchedProductDetail) {
+    //                 const baseUnitPrice = Number(matchedProductDetail.unit_price) || 0;
+    //                 const calculatedUnitPrice = baseUnitPrice * quantity;
+    //                 console.log(calculatedUnitPrice, baseUnitPrice, matchedProductDetail.unit_price, quantity, cartProduct, productDetails, "calculatedUnitPricecalculatedUnitPricecalculatedUnitPrice")
+
+    //                 return {
+    //                     ...cartProduct,
+    //                     ...matchedProductDetail,
+    //                     unit_price: calculatedUnitPrice.toFixed(2),
+    //                     total_price: (calculatedUnitPrice).toFixed(2),
+    //                 };
+    //             }
+
+    //             const matchedBestPrice = productBestPrice?.find(
+    //                 (priceItem) => priceItem.product_number === cartProduct.product_number
+    //             );
+
+    //             if (
+    //                 matchedBestPrice &&
+    //                 parseFloat(cartProduct.unit_price) !== parseFloat(matchedBestPrice.price)
+    //             ) {
+    //                 const baseUnitPrice = parseFloat(matchedBestPrice.price) || 0;
+    //                 const calculatedUnitPrice = baseUnitPrice * quantity;
+
+    //                 return {
+    //                     ...cartProduct,
+    //                     unit_price: calculatedUnitPrice.toFixed(2),
+    //                     total_price: (calculatedUnitPrice).toFixed(2),
+    //                 };
+    //             }
+
+    //             return cartProduct;
+    //         })
+    //         .filter((item) => !removedPartIds.includes(parseInt(item.partId)));
+    // }, [cartProducts, newlyCartProducts, productBestPrice, removedPartIds, productDetails]);
+
+
+    // const updatedCartProducts = useMemo(() => {
+    //     const detailsArray = Array.isArray(productDetails)
+    //         ? productDetails
+    //         : productDetails
+    //             ? [productDetails]
+    //             : [];
+
+    //     return [...cartProducts, ...newlyCartProducts]
+    //         .map((cartProduct) => {
+    //             const matchedProductDetail = detailsArray.find(
+    //                 (pd) => pd.product_number === cartProduct.product_number
+    //             );
+
+    //             // Prefer qnt from matchedProductDetail if available
+    //             const quantity = Number(
+    //                 matchedProductDetail?.qnt ?? cartProduct?.qnt ?? 1
+    //             );
+
+    //             if (matchedProductDetail) {
+    //                 const baseUnitPrice = Number(matchedProductDetail.unit_price) || 0;
+    //                 const calculatedTotalPrice = baseUnitPrice * quantity;
+
+    //                 return {
+    //                     ...cartProduct,
+    //                     ...matchedProductDetail,
+    //                     qnt: quantity, // ensure qnt comes from detail
+    //                     unit_price: baseUnitPrice.toFixed(2), // keep per-unit price
+    //                     total_price: calculatedTotalPrice.toFixed(2),
+    //                 };
+    //             }
+
+    //             const matchedBestPrice = productBestPrice?.find(
+    //                 (priceItem) => priceItem.product_number === cartProduct.product_number
+    //             );
+
+    //             if (
+    //                 matchedBestPrice &&
+    //                 parseFloat(cartProduct.unit_price) !== parseFloat(matchedBestPrice.price)
+    //             ) {
+    //                 const baseUnitPrice = parseFloat(matchedBestPrice.price) || 0;
+    //                 const calculatedTotalPrice = baseUnitPrice * quantity;
+
+    //                 return {
+    //                     ...cartProduct,
+    //                     qnt: quantity,
+    //                     unit_price: baseUnitPrice.toFixed(2),
+    //                     total_price: calculatedTotalPrice.toFixed(2),
+    //                 };
+    //             }
+
+    //             return { ...cartProduct, qnt: quantity };
+    //         })
+    //         .filter((item) => !removedPartIds.includes(parseInt(item.partId)));
+    // }, [cartProducts, newlyCartProducts, productBestPrice, removedPartIds, productDetails]);
+
+
+
+
+
+    // const updatedCartProducts = useMemo(() => {
+    //     return [...cartProducts, ...newlyCartProducts]
+    //         .map((cartProduct) => {
+    //             // If productDetails exists and matches this cart product
+    //             const isMatchingDetail =
+    //                 productDetails &&
+    //                 productDetails.product_number === cartProduct.product_number;
+
+    //             // Use qnt from productDetails if available, else cartProduct
+    //             const quantity = Number(
+    //                 (isMatchingDetail ? productDetails.qnt : cartProduct?.qnt) ?? 1
+    //             );
+
+    //             if (isMatchingDetail) {
+    //                 const baseUnitPrice = Number(productDetails.unit_price) || 0;
+    //                 const calculatedTotalPrice = baseUnitPrice * quantity;
+
+    //                 return {
+    //                     ...cartProduct,
+    //                     ...productDetails, // overwrite with latest details
+    //                     qnt: quantity,
+    //                     unit_price: baseUnitPrice.toFixed(2),
+    //                     total_price: calculatedTotalPrice.toFixed(2),
+    //                 };
+    //             }
+
+    //             // Else check best price
+    //             const matchedBestPrice = productBestPrice?.find(
+    //                 (priceItem) => priceItem.product_number === cartProduct.product_number
+    //             );
+
+    //             if (
+    //                 matchedBestPrice &&
+    //                 parseFloat(cartProduct.unit_price) !== parseFloat(matchedBestPrice.price)
+    //             ) {
+    //                 const baseUnitPrice = parseFloat(matchedBestPrice.price) || 0;
+    //                 const calculatedTotalPrice = baseUnitPrice * quantity;
+
+    //                 return {
+    //                     ...cartProduct,
+    //                     qnt: quantity,
+    //                     unit_price: baseUnitPrice.toFixed(2),
+    //                     total_price: calculatedTotalPrice.toFixed(2),
+    //                 };
+    //             }
+
+    //             return { ...cartProduct, qnt: quantity };
+    //         })
+    //         .filter((item) => !removedPartIds.includes(parseInt(item.partId)));
+    // }, [cartProducts, newlyCartProducts, productBestPrice, removedPartIds, productDetails]);
+
+    const updatedCartProducts = useMemo(() => {
+        const detailsMapRef = useRef({});
+
+        if (productDetails) {
+            if (Array.isArray(productDetails)) {
+                productDetails.forEach((pd) => {
+                    if (pd?.product_number) {
+                        detailsMapRef.current[pd.product_number] = {
+                            ...(detailsMapRef.current[pd.product_number] || {}),
+                            ...pd,
+                        };
+                    }
+                });
+            } else if (productDetails.product_number) {
+                detailsMapRef.current[productDetails.product_number] = {
+                    ...(detailsMapRef.current[productDetails.product_number] || {}),
+                    ...productDetails,
+                };
+            }
+        }
+
+        return [...cartProducts, ...newlyCartProducts]
+            .map((cartProduct) => {
+                const matched = detailsMapRef.current[cartProduct.product_number];
+
+                const quantity = Number(matched?.qnt ?? cartProduct?.qnt ?? 1);
+
+                if (matched) {
+                    const baseUnitPrice = Number(matched.unit_price) || 0;
+                    const calculatedTotalPrice = baseUnitPrice * quantity;
+
+                    return {
+                        ...cartProduct,
+                        ...matched,
+                        qnt: quantity,
+                        unit_price: baseUnitPrice.toFixed(2),
+                        total_price: calculatedTotalPrice.toFixed(2),
+                    };
+                }
+
+                const matchedBestPrice = productBestPrice?.find(
+                    (p) => p.product_number === cartProduct.product_number
+                );
+
+                if (matchedBestPrice) {
+                    const baseUnitPrice = parseFloat(matchedBestPrice.price) || 0;
+                    const calculatedTotalPrice = baseUnitPrice * quantity;
+
+                    return {
+                        ...cartProduct,
+                        qnt: quantity,
+                        unit_price: baseUnitPrice.toFixed(2),
+                        total_price: calculatedTotalPrice.toFixed(2),
+                    };
+                }
+
+                return { ...cartProduct, qnt: quantity };
+            })
+            .filter((item) => !removedPartIds.includes(parseInt(item.partId, 10)));
+    }, [cartProducts, newlyCartProducts, productBestPrice, removedPartIds, productDetails]);
 
 
     useEffect(() => {
@@ -795,9 +1017,10 @@ const editCreateSalesOrder = () => {
         }
     };
 
-
     const total = updatedCartProducts.reduce((sum, item) => {
-        return sum + parseFloat(item.total_price || "0");
+        const quantity = parseFloat(item.qnt || 0);
+        const unitPrice = parseFloat(item.unit_price || 0);
+        return sum + quantity * unitPrice;
     }, 0);
 
 

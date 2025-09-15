@@ -15,7 +15,9 @@ import {
     IconButton, Menu, MenuItem, Typography,
     Chip,
     InputLabel,
-    Select
+    Select,
+    InputAdornment,
+    TablePagination
 } from '@mui/material'
 import { useForm, Controller, useWatch } from 'react-hook-form'
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -442,7 +444,7 @@ const savedOrders = () => {
     const columns = useMemo(
         () => [
             {
-                accessorFn: (row) => row.facility, // ✅ raw text for search
+                accessorFn: (row) => row.facility,
                 id: 'facility',
                 header: 'Facility',
                 size: 290,
@@ -497,7 +499,7 @@ const savedOrders = () => {
                 Cell: ({ cell }) => <Typography variant="body2">{cell.getValue()}</Typography>,
             },
             {
-                accessorFn: (row) => String(row.total), // raw number as string for search
+                accessorFn: (row) => String(row.total),
                 id: 'total',
                 header: 'Total',
                 size: 110,
@@ -518,42 +520,45 @@ const savedOrders = () => {
                 id: 'surgery_date',
                 header: 'Surgery Date',
                 size: 110,
+                Cell: ({ cell }) => <Typography variant="body2">{cell.getValue()}</Typography>,
             },
             {
                 accessorFn: (row) => row.doctor,
                 id: 'doctor',
                 header: 'Doctor',
                 size: 110,
+                Cell: ({ cell }) => <Typography variant="body2">{cell.getValue()}</Typography>,
             },
             {
                 accessorFn: (row) => row.patientInitials_Number,
                 id: 'patientInitials_Number',
                 header: 'Patient Details',
                 size: 210,
+                Cell: ({ cell }) => <Typography variant="body2">{cell.getValue()}</Typography>,
             },
-            {
-                id: 'actions',
-                header: '',
-                size: 200,
-                enableSorting: false,
-                Cell: ({ row }) => (
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-                        <Box className="sales-action">
-                            <Button
-                                className="left-btn"
-                                variant="contained"
-                                onClick={() => handleClickOpenSalesReview(row.original)}
-                            >
-                                <Icon icon="mdi:plus-circle-outline" width={20} height={20} />
-                                Review
-                            </Button>
-                            <Button className="right-btn" variant="contained" onClick={(event) => handleMenuOpen(event, row.original)}>
-                                <Icon icon="mdi:chevron-down" width={20} height={20} />
-                            </Button>
-                        </Box>
-                    </Box>
-                ),
-            },
+            // {
+            //     id: 'actions',
+            //     header: '',
+            //     size: 200,
+            //     enableSorting: false,
+            //     Cell: ({ row }) => (
+            //         <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+            //             <Box className="sales-action">
+            //                 <Button
+            //                     className="left-btn"
+            //                     variant="contained"
+            //                     onClick={() => handleClickOpenSalesReview(row.original)}
+            //                 >
+            //                     <Icon icon="mdi:plus-circle-outline" width={20} height={20} />
+            //                     Review
+            //                 </Button>
+            //                 <Button className="right-btn" variant="contained" onClick={(event) => handleMenuOpen(event, row.original)}>
+            //                     <Icon icon="mdi:chevron-down" width={20} height={20} />
+            //                 </Button>
+            //             </Box>
+            //         </Box>
+            //     ),
+            // },
         ],
         []
     );
@@ -736,8 +741,12 @@ const savedOrders = () => {
     }
 
     const [openDeleteOrder, setOpenDeleteOrder] = useState(false)
-    const handleClickOpenDeleteOrder = () => {
+    const handleClickOpenDeleteOrder = (row) => {
         setOpenDeleteOrder(true)
+        setSelectedRow(row)
+        setSelectedSoNumber(row?.so_num)
+        setSelectedEncryptedOrderId(row?.encrypted_order_id)
+        setSelectedOrderId(row?.order_id)
         setAnchorEl(null)
     }
 
@@ -750,14 +759,18 @@ const savedOrders = () => {
     const [openDuplicateOrder, setOpenDuplicateOrder] = useState(false)
     const handleClickOpenDuplicateOrder = () => {
         setAnchorEl(null)
+        setSelectedRow(row)
+        setSelectedSoNumber(row?.so_num)
+        setSelectedEncryptedOrderId(row?.encrypted_order_id)
+        setSelectedOrderId(row?.order_id)
         setOpenDuplicateOrder(true)
     }
 
     const handleClickCloseDuplicateOrder = () => setOpenDuplicateOrder(false)
 
     const [openPreviewOrder, setOpenPreviewOrder] = useState(false)
-    const handleClickOpenPreviewOrder = async () => {
-        const res = await billFacility.fetchOrderPreview(selectedOrderId)
+    const handleClickOpenPreviewOrder = async (order) => {
+        const res = await billFacility.fetchOrderPreview(order?.order_id)
         if (res.messageCode === 200) {
             setAnchorEl(null)
             setOpenPreviewOrder(true)
@@ -772,7 +785,11 @@ const savedOrders = () => {
     }
 
     const [openEmailModal, setOpenEmailModal] = useState(false)
-    const handleClickOpenEmailModal = async () => {
+    const handleClickOpenEmailModal = async (row) => {
+        setSelectedRow(row)
+        setSelectedSoNumber(row?.so_num)
+        setSelectedEncryptedOrderId(row?.encrypted_order_id)
+        setSelectedOrderId(row?.order_id)
         setAnchorEl(null)
         setOpenEmailModal(true)
         // const res = await billFacility.fetchOrderPreview(selectedSoNumber)
@@ -824,8 +841,12 @@ const savedOrders = () => {
     }
 
 
-    const handleClickCreatePdf = async () => {
-        const res = await billFacility.fetchSingleProductPdf(selectedEncryptedOrderId)
+    const handleClickCreatePdf = async (row) => {
+        setSelectedRow(row)
+        setSelectedSoNumber(row?.so_num)
+        setSelectedEncryptedOrderId(row?.encrypted_order_id)
+        setSelectedOrderId(row?.order_id)
+        const res = await billFacility.fetchSingleProductPdf(row?.encrypted_order_id)
         setAnchorEl(null)
         // if (res.messageCode === 200) {
 
@@ -849,8 +870,8 @@ const savedOrders = () => {
         // }
     }
 
-    const handleClickCreateMetalogixPdf = async (type) => {
-        const res = await billFacility.fetchMetalogixProductsPdf(selectedEncryptedOrderId, type);
+    const handleClickCreateMetalogixPdf = async (type, order) => {
+        const res = await billFacility.fetchMetalogixProductsPdf(order?.encrypted_order_id, type);
         setAnchorEl(null)
         if (res) {
 
@@ -872,8 +893,8 @@ const savedOrders = () => {
         }
     }
 
-    const handleClickLapilockPdf = async (type) => {
-        const res = await billFacility.fetchLapilockProductsPdf(selectedEncryptedOrderId, type);
+    const handleClickLapilockPdf = async (type, order) => {
+        const res = await billFacility.fetchLapilockProductsPdf(order?.encrypted_order_id, type);
         setAnchorEl(null);
         if (res) {
             pdfCreated();
@@ -1223,6 +1244,64 @@ const savedOrders = () => {
         billFacility.fetchFilteredSalesWithoutPo(salesPersonIds, distributorIds);
     };
 
+
+
+
+    const memoizedColumns = useMemo(() => columns || [], [columns])
+
+    const memoizedData = useMemo(
+        () => (Array.isArray(finalOrders) ? finalOrders : []),
+        [finalOrders]
+    )
+
+    const [globalFilter, setGlobalFilter] = useState('');
+
+    const filteredData = useMemo(() => {
+        if (!globalFilter) return memoizedData;
+        const lowercasedFilter = globalFilter.toLowerCase();
+
+        return memoizedData.filter((row) =>
+            Object.values(row).some(
+                (value) =>
+                    value &&
+                    value.toString().toLowerCase().includes(lowercasedFilter)
+            )
+        );
+    }, [memoizedData, globalFilter]);
+
+    const paginatedData = useMemo(() => {
+        const start = pagination.pageIndex * pagination.pageSize;
+        const end = start + pagination.pageSize;
+        return filteredData.slice(start, end);
+    }, [filteredData, pagination]);
+
+
+
+    const memoizedInitialState = useMemo(
+        () => ({
+            showGlobalFilter: true,
+        }),
+        []
+    )
+
+    useEffect(() => {
+        const maxPageIndex = Math.max(0, Math.ceil(memoizedData.length / pagination.pageSize) - 1);
+        if (pagination.pageIndex > maxPageIndex) {
+            setPagination((p) => ({ ...p, pageIndex: maxPageIndex }));
+        }
+    }, [memoizedData.length, pagination.pageSize]);
+
+
+
+    useEffect(() => {
+        const maxPageIndex = Math.max(
+            0,
+            Math.ceil(memoizedData.length / pagination.pageSize) - 1
+        );
+        if (pagination.pageIndex > maxPageIndex) {
+            setPagination((prev) => ({ ...prev, pageIndex: maxPageIndex }));
+        }
+    }, [memoizedData.length, pagination.pageIndex, pagination.pageSize]);
 
     return (
         <div>
@@ -1589,95 +1668,9 @@ const savedOrders = () => {
 
                         /> */}
 
+
+
                         {/* <MaterialReactTable
-                            columns={columns || []}
-                            data={Array.isArray(finalOrders) ? finalOrders : []}
-                            enableSorting // sortingMode="client"
-                            // enableColumnFilters={false} // filterMode="client" (optional: disable MRT’s built-in filter UI)
-                            enablePagination
-                            // enableGlobalFilter={false}
-                            initialState={{
-                                pagination: { pageSize: 10 }, // default page size
-                            }}
-                            muiTablePaginationProps={{
-                                rowsPerPageOptions: [10, 25, 50], // pageSizeOptions
-                            }}
-                            // Custom Toolbar
-                            // renderTopToolbarCustomActions={() => (
-                            //     <Box sx={{ display: 'flex', gap: 2, p: 1 }}>
-                            //         <TextField
-                            //             size="small"
-                            //             placeholder="Search…"
-                            //             value={searchText}
-                            //         // onChange={(e) => setSearchText(e.target.value)}
-                            //         />
-                            //         {searchText && (
-                            //             <Typography
-                            //                 onClick={() => setSearchText('')}
-                            //                 sx={{ cursor: 'pointer', color: 'primary.main' }}
-                            //             >
-                            //                 Clear
-                            //             </Typography>
-                            //         )}
-                            //     </Box>
-                            // )}
-                            // Custom Footer
-                            renderBottomToolbarCustom={() => (
-                                <Box sx={{ p: 1, textAlign: 'center' }}>
-                                    <Typography variant="body2">
-                                        Total Records: {displayOrders.length}
-                                    </Typography>
-                                </Box>
-                            )}
-                            // No Data Message
-                            muiTableBodyProps={{
-                                sx: {
-                                    '& td': { textAlign: 'center' },
-                                },
-                            }}
-                            renderEmptyRowsFallback={() => (
-                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                    <Typography className="no-data-table">No data available</Typography>
-                                </Box>
-                            )}
-                        /> */}
-
-                        {/* 
-                        <MaterialReactTable
-                            columns={columns || []}
-                            data={Array.isArray(finalOrders) ? finalOrders : []}
-                            enableSorting // client-side sorting
-                            enablePagination
-                            enableGlobalFilter={true}
-                            enableToolbarInternalActions={true}  // ✅ enable built-in global search
-                            initialState={{
-                                pagination: { pageSize: 10 },
-                                showGlobalFilter: true
-                            }}
-                            globalFilterFn="includesString"
-                            muiTablePaginationProps={{
-                                rowsPerPageOptions: [10, 25, 50],
-                            }}
-                            renderBottomToolbarCustom={() => (
-                                <Box sx={{ p: 1, textAlign: 'center' }}>
-                                    <Typography variant="body2">
-                                        Total Records: {finalOrders.length}
-                                    </Typography>
-                                </Box>
-                            )}
-                            muiTableBodyProps={{
-                                sx: {
-                                    '& td': { textAlign: 'center' },
-                                },
-                            }}
-                            renderEmptyRowsFallback={() => (
-                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                    <Typography className="no-data-table">No data available</Typography>
-                                </Box>
-                            )}
-                        /> */}
-
-                        <MaterialReactTable
                             columns={columns || []}
                             data={Array.isArray(finalOrders) ? finalOrders : []}
                             enableSorting
@@ -1711,10 +1704,8 @@ const savedOrders = () => {
 
                             muiPaperProps={{ elevation: 0, sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 } }}
 
-                            /* Table container / table element */
                             muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
 
-                            /* Head / body / cells / rows */
                             muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
                             muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
                             muiTableHeadCellProps={{ sx: { backgroundColor: 'transparent', borderBottom: 'none' } }}
@@ -1731,7 +1722,6 @@ const savedOrders = () => {
                             muiTableRowProps={{
                                 sx: { backgroundColor: 'transparent' },
                             }}
-                            /* Toolbars */
                             muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
                             muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
 
@@ -1769,11 +1759,307 @@ const savedOrders = () => {
                                     <Typography className="no-data-table">No data available</Typography>
                                 </Box>
                             )}
+                        /> */}
+
+                        <MaterialReactTable
+                            columns={memoizedColumns}
+                            data={paginatedData}
+                            initialState={memoizedInitialState}
+                            positionActionsColumn="last"
+                            enableSorting
+                            enablePagination={false}
+                            manualPagination
+                            enableGlobalFilter
+                            enableToolbarInternalActions
+                            enableColumnActions={false}
+                            enableDensityToggle={false}
+                            enableFullScreenToggle={false}
+                            enableColumnFilters={false}
+                            enableRowActions={true}
+                            state={{ pagination, globalFilter }}
+                            rowCount={filteredData.length}
+                            onPaginationChange={setPagination}
+                            onGlobalFilterChange={setGlobalFilter}
+                            displayColumnDefOptions={{
+                                'mrt-row-actions': {
+                                    header: '',
+                                    size: 80,
+                                },
+                            }}
+                            renderRowActions={({ row }) => {
+                                const [anchorEl, setAnchorEl] = React.useState(null);
+                                const open = Boolean(anchorEl);
+
+                                const handleClick = (event) => setAnchorEl(event.currentTarget);
+                                const handleClose = () => setAnchorEl(null);
+
+                                return (
+                                    <Box>
+                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+                                            <Box className="sales-action" sx={{ display: 'flex' }}>
+                                                <Button
+                                                    className="left-btn"
+                                                    variant="contained"
+                                                    onClick={() => handleClickOpenSalesReview(row.original)}
+
+                                                >
+                                                    <Icon icon="mdi:plus-circle-outline" width={20} height={20} />
+                                                    Review
+                                                </Button>
+                                                <Button className="right-btn" variant="contained" onClick={(event) => handleClick(event, row.original)}>
+                                                    <Icon icon="mdi:chevron-down" width={20} height={20} />
+                                                </Button>
+                                            </Box>
+                                        </Box>
+
+                                        <Menu anchorEl={anchorEl} open={open} onClose={handleClose}>
+                                            <MenuItem
+                                                onClick={() => {
+                                                    handleClickOpenPreviewOrder(row.original);
+                                                    handleClose();
+                                                }}
+                                            >
+                                                <ListItemIcon><Icon icon='mdi:eye-outline' fontSize={20} /></ListItemIcon>
+                                                <ListItemText primary='Preview' />
+                                            </MenuItem>
+
+                                            {row?.original?.submission_type === 'LapiLock_No' ? (
+                                                <>
+                                                    <MenuItem
+                                                        onClick={() => {
+                                                            handleClickLapilockPdf('Condensed', row.original);
+                                                            handleClose();
+                                                        }}
+                                                    >
+                                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                                        <ListItemText primary='PDF - Condensed' />
+                                                    </MenuItem>
+                                                    <MenuItem
+                                                        onClick={() => {
+                                                            handleClickLapilockPdf('Itemized', row.original);
+                                                            handleClose();
+                                                        }}
+                                                    >
+                                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                                        <ListItemText primary='PDF - Itemized' />
+                                                    </MenuItem>
+                                                </>
+                                            ) : row?.original?.is_this_mixed_metalogix_so === 'Yes' ? (
+                                                <>
+                                                    <MenuItem
+                                                        onClick={() => {
+                                                            handleClickCreateMetalogixPdf('Metalogix', row.original);
+                                                            handleClose();
+                                                        }}
+                                                    >
+                                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                                        <ListItemText primary='PDF - Metalogix' />
+                                                    </MenuItem>
+                                                    <MenuItem
+                                                        onClick={() => {
+                                                            handleClickCreateMetalogixPdf('Fusion', row.original);
+                                                            handleClose();
+                                                        }}
+                                                    >
+                                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                                        <ListItemText primary='PDF - Fusion' />
+                                                    </MenuItem>
+                                                </>
+                                            ) : row?.original?.submission_type === 'Lapilock-CodeOnly-ED' ? (
+                                                <MenuItem onClick={() => handleClickLapilockPdf('Lapilock-CodeOnly-ED')}>
+                                                    <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                                    <ListItemText primary='PDF' />
+                                                </MenuItem>
+                                            ) : row?.original?.submission_type === 'capcode' ? (
+                                                <MenuItem onClick={() => handleClickLapilockPdf('capcode')}>
+                                                    <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                                    <ListItemText primary='PDF' />
+                                                </MenuItem>
+                                            ) : (
+                                                <MenuItem
+                                                    onClick={() => {
+                                                        handleClickCreatePdf(row?.original);
+                                                        handleClose();
+                                                    }}
+                                                >
+                                                    <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                                    <ListItemText primary='PDF' />
+                                                </MenuItem>
+                                            )}
+
+                                            <MenuItem
+                                                onClick={() => {
+                                                    handleClickOpenEmailModal(row.original);
+                                                    handleClose();
+                                                }}
+                                            >
+                                                <ListItemIcon><Icon icon='mdi:email-outline' fontSize={20} /></ListItemIcon>
+                                                <ListItemText primary=' Email' />
+                                            </MenuItem>
+                                            <MenuItem
+                                                onClick={() => {
+                                                    handleClickOpenDuplicateOrder(row.original);
+                                                    handleClose();
+                                                }}
+                                            >
+                                                <ListItemIcon><Icon icon='mdi:content-copy' fontSize={20} /></ListItemIcon>
+                                                <ListItemText primary='Duplicate' />
+                                            </MenuItem>
+                                            <MenuItem
+                                                onClick={() => {
+                                                    handleClickOpenDeleteOrder(row.original);
+                                                    handleClose();
+                                                }}
+                                            >
+                                                <ListItemIcon><Icon icon='mdi:trash-can-outline' fontSize={20} /></ListItemIcon>
+                                                <ListItemText primary=' Delete' />
+                                            </MenuItem>
+                                        </Menu>
+                                    </Box>
+                                );
+                            }}
+                            positionGlobalFilter="left"
+                            globalFilterFn="includesString"
+                            muiSearchTextFieldProps={{
+                                size: 'small',
+                                sx: { width: '400px', minWidth: '300px' },
+                                value: globalFilter,
+                                onChange: (e) => {
+                                    setGlobalFilter(e.target.value);
+                                    setPagination((p) => ({ ...p, pageIndex: 0 }));
+                                },
+                                InputProps: {
+                                    endAdornment: (
+                                        <InputAdornment position="end">
+                                            {globalFilter && (
+                                                <IconButton
+                                                    onClick={() => {
+                                                        setGlobalFilter('');
+                                                        setPagination((p) => ({ ...p, pageIndex: 0 }));
+                                                    }}
+                                                    edge="end"
+                                                >
+                                                    <Icon icon="mdi:close" fontSize={18} />
+                                                </IconButton>
+                                            )}
+                                        </InputAdornment>
+                                    ),
+                                },
+
+                            }}
+                            renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
+                            muiTablePaperProps={{
+                                sx: { backgroundColor: 'transparent', boxShadow: 'none' },
+                            }}
+                            muiTableContainerProps={{
+                                sx: { backgroundColor: 'transparent' },
+                            }}
+                            muiPaperProps={{
+                                elevation: 0,
+                                sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 },
+                            }}
+                            muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableHeadCellProps={{
+                                sx: { backgroundColor: 'transparent', borderBottom: 'none' },
+                            }}
+                            muiTableBodyProps={{
+                                sx: {
+                                    backgroundColor: 'transparent',
+                                    '& tr': { backgroundColor: 'transparent' },
+                                    '& tr:hover': { backgroundColor: 'transparent' },
+                                    '& td': {
+                                        textAlign: 'left',
+                                        backgroundColor: 'transparent',
+                                        borderBottom: 'none',
+                                    },
+                                },
+                            }}
+                            muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableRowProps={{
+                                sx: { backgroundColor: 'transparent' },
+                            }}
+                            muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                            muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                            renderTopToolbarCustomActions={() => (
+                                <Box
+                                    className="custom_row_page_wrrpr"
+                                    sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}
+                                >
+                                    <FormControl size="small" sx={{ minWidth: 120 }}>
+                                        <InputLabel>Show</InputLabel>
+                                        <Select
+                                            value={pagination.pageSize}
+                                            label=""
+                                            onChange={(e) =>
+                                                setPagination((prev) => ({
+                                                    ...prev,
+                                                    pageSize: Number(e.target.value),
+                                                    pageIndex: 0,
+                                                }))
+                                            }
+                                        >
+                                            {[10, 25, 50, 100].map((pageSize) => (
+                                                <MenuItem key={pageSize} value={pageSize}>
+                                                    {pageSize}
+                                                </MenuItem>
+                                            ))}
+                                        </Select>
+                                    </FormControl>
+                                </Box>
+                            )}
+                            muiTablePaginationProps={{
+                                rowsPerPageOptions: [],
+                                showFirstButton: true,
+                                showLastButton: true,
+                            }}
+
+                            renderBottomToolbarCustomActions={() => {
+                                const totalRecords = filteredData.length;
+
+                                return (
+                                    <Box
+                                        className="custom_row_pagination_wrrpr"
+                                        sx={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'space-between',
+                                            p: 1,
+                                            width: '100%'
+                                        }}
+                                    >
+                                        <Typography variant="body2">
+                                            Total Records: {totalRecords}
+                                        </Typography>
+
+                                        <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexGrow: 1 }}>
+                                            <TablePagination
+                                                component="div"
+                                                count={filteredData.length}
+                                                page={pagination.pageIndex}
+                                                onPageChange={(_, newPage) =>
+                                                    setPagination((prev) => ({ ...prev, pageIndex: newPage }))
+                                                }
+                                                rowsPerPage={pagination.pageSize}
+                                                rowsPerPageOptions={[]}
+                                                onRowsPerPageChange={undefined}
+                                                showFirstButton
+                                                showLastButton
+                                            />
+                                        </Box>
+                                    </Box>
+                                );
+                            }}
+
+                            renderEmptyRowsFallback={() => (
+                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                    <Typography className="no-data-table">No data available</Typography>
+                                </Box>
+                            )}
                         />
 
-
-
-
+                        {/* 
                         <Menu
                             id='simple-menu'
                             anchorEl={anchorEl}
@@ -1785,24 +2071,6 @@ const savedOrders = () => {
                                 <ListItemText primary='Preview' />
                             </MenuItem>
 
-                            {/* {selectedRow?.is_this_metalogix_SO === "Yes"
-                                ? [
-                                    <MenuItem key="pdf-metalogix" onClick={() => handleClickCreateMetalogixPdf('Metalogix')}>
-                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                        <ListItemText primary='PDF - Metalogix' />
-                                    </MenuItem>,
-                                    <MenuItem key="pdf-fusion" onClick={() => handleClickCreateMetalogixPdf('fusion')}>
-                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                        <ListItemText primary='PDF - Fusion' />
-                                    </MenuItem>
-                                ]
-                                : (
-                                    <MenuItem onClick={handleClickCreatePdf}>
-                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                        <ListItemText primary='Pdf' />
-                                    </MenuItem>
-                                )
-                            } */}
                             {selectedRow?.submission_type === 'LapiLock_No' ? (
                                 <>
                                     <MenuItem onClick={() => handleClickLapilockPdf('Condensed')}>
@@ -1854,7 +2122,7 @@ const savedOrders = () => {
                                 <ListItemIcon><Icon icon='mdi:trash-can-outline' fontSize={20} /></ListItemIcon>
                                 <ListItemText primary=' Delete' />
                             </MenuItem>
-                        </Menu>
+                        </Menu> */}
 
                     </Box>
                 </CardContent>

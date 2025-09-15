@@ -15,7 +15,10 @@ import {
     IconButton, Menu, MenuItem, Typography, Grid,
     Chip,
     InputLabel,
-    Select
+    Select,
+    Divider,
+    TablePagination,
+    InputAdornment
 } from '@mui/material'
 import { useForm, Controller, useWatch } from 'react-hook-form'
 import { DataGrid } from '@mui/x-data-grid'
@@ -320,7 +323,7 @@ const submittedOrders = () => {
 
     const columns = useMemo(() => [
         {
-            accessorFn: row => row.status_title || '', // use plain text for filtering
+            accessorFn: row => row.status_title || '',
             id: 'status',
             header: 'Status',
             size: 150,
@@ -446,23 +449,23 @@ const submittedOrders = () => {
                 </Typography>
             ),
         },
-        {
-            id: 'actions',
-            header: '',
-            size: 200,
-            enableSorting: false,
-            Cell: ({ row }) => (
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-                    <Button
-                        variant="contained"
-                        onClick={(event) => handleClick(event, row.original)}
-                        endIcon={<Icon icon="mdi:chevron-down" width={20} height={20} />}
-                    >
-                        Actions
-                    </Button>
-                </Box>
-            ),
-        },
+        // {
+        //     id: 'actions',
+        //     header: '',
+        //     size: 200,
+        //     enableSorting: false,
+        //     Cell: ({ row }) => (
+        //         <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+        //             <Button
+        //                 variant="contained"
+        //                 onClick={(event) => handleClick(event, row.original)}
+        //                 endIcon={<Icon icon="mdi:chevron-down" width={20} height={20} />}
+        //             >
+        //                 Actions
+        //             </Button>
+        //         </Box>
+        //     ),
+        // },
     ], []);
 
 
@@ -471,7 +474,7 @@ const submittedOrders = () => {
 
     const [data] = useState(rows)
     const [searchText, setSearchText] = useState('')
-    const [filteredData, setFilteredData] = useState([])
+    // const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
     const [selectedSoNumber, setSelectedSoNumber] = useState(null)
     const [selectedOrderId, setSelectedOrderId] = useState(null)
@@ -585,15 +588,19 @@ const submittedOrders = () => {
     const handleClickCloseDeleteOrder = () => setOpenDeleteOrder(false)
 
     const [openDuplicateOrder, setOpenDuplicateOrder] = useState(false)
-    const handleClickOpenDuplicateOrder = () => {
+    const handleClickOpenDuplicateOrder = (row) => {
         setAnchorEl(null)
+        setSelectedRow(row)
+        setSelectedSoNumber(row?.so_num)
+        setSelectedEncryptedOrderId(row?.encrypted_order_id)
+        setSelectedOrderId(row?.order_id)
         setOpenDuplicateOrder(true)
     }
     const handleClickCloseDuplicateOrder = () => setOpenDuplicateOrder(false)
 
     const [openPreviewOrder, setOpenPreviewOrder] = useState(false)
-    const handleClickOpenPreviewOrder = async () => {
-        const res = await billFacility.fetchOrderPreview(selectedOrderId)
+    const handleClickOpenPreviewOrder = async (order) => {
+        const res = await billFacility.fetchOrderPreview(order?.order_id)
         if (res.messageCode === 200) {
             setAnchorEl(null)
             setOpenPreviewOrder(true)
@@ -602,7 +609,11 @@ const submittedOrders = () => {
     const handleClickClosePreviewOrder = () => setOpenPreviewOrder(false)
 
     const [openEmailModal, setOpenEmailModal] = useState(false)
-    const handleClickOpenEmailModal = () => {
+    const handleClickOpenEmailModal = (row) => {
+        setSelectedRow(row)
+        setSelectedSoNumber(row?.so_num)
+        setSelectedEncryptedOrderId(row?.encrypted_order_id)
+        setSelectedOrderId(row?.order_id)
         setAnchorEl(null)
         setOpenEmailModal(true)
     }
@@ -622,8 +633,12 @@ const submittedOrders = () => {
     }
 
     const [openRequestEdit, setOpenRequestEdit] = useState(false)
-    const handleClickOpenRequestEdit = () => {
+    const handleClickOpenRequestEdit = (row) => {
         setAnchorEl(null)
+        setSelectedRow(row)
+        setSelectedSoNumber(row?.so_num)
+        setSelectedEncryptedOrderId(row?.encrypted_order_id)
+        setSelectedOrderId(row?.order_id)
         setOpenRequestEdit(true)
     }
     const handleClickCloseRequestEdit = () => {
@@ -650,26 +665,26 @@ const submittedOrders = () => {
         }
     }))
 
-    const handleSearch = value => {
-        setSearchText(value)
+    // const handleSearch = value => {
+    //     setSearchText(value)
 
-        if (!value) {
-            setFilteredData([])
-            return
-        }
+    //     if (!value) {
+    //         setFilteredData([])
+    //         return
+    //     }
 
-        const lowercasedValue = value.toLowerCase()
+    //     const lowercasedValue = value.toLowerCase()
 
-        const filtered = displayOrders.filter(order =>
-            // order.so_num?.toString().toLowerCase().includes(lowercasedValue) ||
-            // order.custom_so?.toString().toLowerCase().includes(lowercasedValue) ||
-            order.facility?.toLowerCase().includes(lowercasedValue)
-            // order.salesman?.toLowerCase().includes(lowercasedValue) ||
-            // order.po_num?.toString().toLowerCase().includes(lowercasedValue)
-        )
+    //     const filtered = displayOrders.filter(order =>
+    //         // order.so_num?.toString().toLowerCase().includes(lowercasedValue) ||
+    //         // order.custom_so?.toString().toLowerCase().includes(lowercasedValue) ||
+    //         order.facility?.toLowerCase().includes(lowercasedValue)
+    //         // order.salesman?.toLowerCase().includes(lowercasedValue) ||
+    //         // order.po_num?.toString().toLowerCase().includes(lowercasedValue)
+    //     )
 
-        setFilteredData(filtered)
-    }
+    //     setFilteredData(filtered)
+    // }
 
     const handleCreateDuplicateOrder = async () => {
         const res = await billFacility.createDuplicateOrderPo({
@@ -685,31 +700,35 @@ const submittedOrders = () => {
     }
 
 
-    const handleClickCreatePdf = async () => {
-        const res = await billFacility.fetchSingleProductPdf(selectedEncryptedOrderId)
+    const handleClickCreatePdf = async (row) => {
+        setSelectedRow(row)
+        setSelectedSoNumber(row?.so_num)
+        setSelectedEncryptedOrderId(row?.encrypted_order_id)
+        setSelectedOrderId(row?.order_id)
+        const res = await billFacility.fetchSingleProductPdf(row?.encrypted_order_id)
         setAnchorEl(null)
-        // if (res.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
 
-        // setTimeout(async () => {
-        //     const input = pdfRef.current;
-        //     const canvas = await html2canvas(input);
-        //     const imgData = canvas.toDataURL('image/png');
+            // setTimeout(async () => {
+            //     const input = pdfRef.current;
+            //     const canvas = await html2canvas(input);
+            //     const imgData = canvas.toDataURL('image/png');
 
-        //     const pdf = new jsPDF('p', 'pt', 'a4');
-        //     const imgProps = pdf.getImageProperties(imgData);
-        //     const pdfWidth = pdf.internal.pageSize.getWidth();
-        //     const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+            //     const pdf = new jsPDF('p', 'pt', 'a4');
+            //     const imgProps = pdf.getImageProperties(imgData);
+            //     const pdfWidth = pdf.internal.pageSize.getWidth();
+            //     const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
 
-        //     pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-        //     pdf.save(`Sales_Order_${selectedSoNumber}.pdf`);
-        // }, 500);
+            //     pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+            //     pdf.save(`Sales_Order_${selectedSoNumber}.pdf`);
+            // }, 500);
 
-        pdfCreated()
-        // }
+            pdfCreated()
+        }
     }
 
-    const handleClickCreateMetalogixPdf = async (type) => {
-        const res = await billFacility.fetchMetalogixProductsPdf(selectedEncryptedOrderId, type);
+    const handleClickCreateMetalogixPdf = async (type, order) => {
+        const res = await billFacility.fetchMetalogixProductsPdf(order?.encrypted_order_id, type);
         setAnchorEl(null)
         if (res) {
 
@@ -732,8 +751,8 @@ const submittedOrders = () => {
     }
 
 
-    const handleClickLapilockPdf = async (type) => {
-        const res = await billFacility.fetchLapilockProductsPdf(selectedEncryptedOrderId, type);
+    const handleClickLapilockPdf = async (type, order) => {
+        const res = await billFacility.fetchLapilockProductsPdf(order?.encrypted_order_id, type);
         setAnchorEl(null);
         if (res) {
             pdfCreated();
@@ -833,9 +852,143 @@ const submittedOrders = () => {
 
 
 
+    // const pdfCreated = async (triggeredFromEmailModal = false) => {
+    //     setPdfLoading(true);
+
+    //     const waitForPdfContentToRender = () =>
+    //         new Promise((resolve) => {
+    //             const interval = setInterval(() => {
+    //                 const input = pdfRef.current;
+    //                 if (input && input.offsetHeight > 0) {
+    //                     clearInterval(interval);
+    //                     resolve(input);
+    //                 }
+    //             }, 100);
+    //         });
+
+    //     const waitForImagesToLoad = async (element) => {
+    //         const imgs = element.getElementsByTagName('img');
+    //         return Promise.all(
+    //             [...imgs].map((img) =>
+    //                 img.complete
+    //                     ? Promise.resolve()
+    //                     : new Promise((resolve) => {
+    //                         img.onload = img.onerror = resolve;
+    //                     })
+    //             )
+    //         );
+    //     };
+
+    //     try {
+    //         const input = await waitForPdfContentToRender();
+    //         if (input) {
+    //             await waitForImagesToLoad(input);
+
+    //             const canvas = await html2canvas(input, {
+    //                 scale: 2,
+    //                 useCORS: true,
+    //                 backgroundColor: "#ffffff",
+    //             });
+
+    //             const imgData = canvas.toDataURL('image/png');
+
+    //             const pdf = new jsPDF('p', 'pt', 'a4');
+    //             const pdfWidth = pdf.internal.pageSize.getWidth();
+    //             const pdfHeight = pdf.internal.pageSize.getHeight();
+
+    //             const horizontalPadding = 15;
+    //             const imgWidth = pdfWidth - horizontalPadding * 2;
+    //             const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+    //             const topPadding = 36;           // in PDF points
+    //             const bottomPadding = 38;
+    //             const usablePageHeightPts = pdfHeight - topPadding - bottomPadding;
+
+    //             const pageHeightPx = canvas.width * (usablePageHeightPts / imgWidth);
+
+    //             let renderedHeight = 0;
+
+    //             while (renderedHeight < canvas.height) {
+    //                 const remainingCanvasHeight = canvas.height - renderedHeight;
+    //                 const currentSliceHeightPx = Math.min(pageHeightPx, remainingCanvasHeight);
+
+    //                 const pageCanvas = document.createElement('canvas');
+    //                 pageCanvas.width = canvas.width;
+    //                 pageCanvas.height = currentSliceHeightPx;
+
+    //                 const ctx = pageCanvas.getContext('2d');
+    //                 ctx.drawImage(
+    //                     canvas,
+    //                     0, renderedHeight, canvas.width, currentSliceHeightPx, // source
+    //                     0, 0, canvas.width, currentSliceHeightPx               // dest
+    //                 );
+
+    //                 const imgData = pageCanvas.toDataURL('image/png');
+
+    //                 // Scale to maintain aspect ratio
+    //                 const imgHeightOnPage = (currentSliceHeightPx * imgWidth) / canvas.width;
+
+    //                 // If it's the last page and image is shorter than usable space, align it at the top padding
+    //                 pdf.addImage(
+    //                     imgData,
+    //                     'PNG',
+    //                     horizontalPadding,
+    //                     topPadding,
+    //                     imgWidth,
+    //                     imgHeightOnPage
+    //                 );
+
+    //                 renderedHeight += currentSliceHeightPx;
+
+    //                 if (renderedHeight < canvas.height) {
+    //                     pdf.addPage();
+    //                 }
+    //             }
+
+
+
+    //             const blobUrl = pdf.output('bloburl');
+    //             if (!triggeredFromEmailModal) {
+    //                 window.open(blobUrl);
+    //             }
+    //         }
+    //     } finally {
+    //         setPdfLoading(false);
+    //     }
+    // };
+
+
+
+
+
+
+
+    const getDynamicPadding = (element, pageHeightPx) => {
+        const children = Array.from(element.children);
+
+        // Find the first visible child for topPadding
+        const firstVisibleChild = children.find(
+            (child) => child.offsetTop + child.offsetHeight > 0
+        );
+        const topPadding = firstVisibleChild ? firstVisibleChild.offsetTop : 0;
+
+        // Find the last visible child for bottomPadding
+        const lastVisibleChild = children.reverse().find(
+            (child) => child.offsetTop < pageHeightPx
+        );
+        const bottomPadding = lastVisibleChild
+            ? pageHeightPx - (lastVisibleChild.offsetTop + lastVisibleChild.offsetHeight)
+            : 0;
+
+        return { topPadding, bottomPadding };
+    };
+
+
+
     const pdfCreated = async (triggeredFromEmailModal = false) => {
         setPdfLoading(true);
 
+        // Wait until the PDF content is rendered
         const waitForPdfContentToRender = () =>
             new Promise((resolve) => {
                 const interval = setInterval(() => {
@@ -847,96 +1000,232 @@ const submittedOrders = () => {
                 }, 100);
             });
 
+        // Wait for all images inside the content to load
         const waitForImagesToLoad = async (element) => {
-            const imgs = element.getElementsByTagName('img');
+            const imgs = element.getElementsByTagName("img");
             return Promise.all(
-                [...imgs].map((img) =>
-                    img.complete
-                        ? Promise.resolve()
-                        : new Promise((resolve) => {
+                [...imgs].map(
+                    (img) =>
+                        img.complete ||
+                        new Promise((resolve) => {
                             img.onload = img.onerror = resolve;
                         })
                 )
             );
         };
 
+        // Get dynamic padding for a page slice
+        const getDynamicPadding = (element, sliceStart, sliceHeight) => {
+            const children = Array.from(element.children);
+
+            // Top padding: distance from start of slice to first visible child
+            const firstVisibleChild = children.find(
+                (child) =>
+                    child.offsetTop + child.offsetHeight > sliceStart
+            );
+            const topPadding = firstVisibleChild
+                ? firstVisibleChild.offsetTop - sliceStart
+                : 0;
+
+            // Bottom padding: distance from last visible child to end of slice
+            const lastVisibleChild = children.reverse().find(
+                (child) =>
+                    child.offsetTop < sliceStart + sliceHeight
+            );
+            const bottomPadding = lastVisibleChild
+                ? sliceStart + sliceHeight - (lastVisibleChild.offsetTop + lastVisibleChild.offsetHeight)
+                : 0;
+
+            return { topPadding, bottomPadding };
+        };
+
         try {
             const input = await waitForPdfContentToRender();
-            if (input) {
-                await waitForImagesToLoad(input);
+            if (!input) return;
 
-                const canvas = await html2canvas(input, {
-                    scale: 2,
-                    useCORS: true,
-                    backgroundColor: "#ffffff",
-                });
+            await waitForImagesToLoad(input);
 
-                const imgData = canvas.toDataURL('image/png');
+            const canvas = await html2canvas(input, {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: "#ffffff",
+            });
 
-                const pdf = new jsPDF('p', 'pt', 'a4');
-                const pdfWidth = pdf.internal.pageSize.getWidth();
-                const pdfHeight = pdf.internal.pageSize.getHeight();
+            const pdf = new jsPDF("p", "pt", "a4");
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pdfHeight = pdf.internal.pageSize.getHeight();
 
-                const horizontalPadding = 15;
-                const imgWidth = pdfWidth - horizontalPadding * 2;
-                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+            const horizontalPadding = 15;
+            const topPadding = 35;
+            const bottomPadding = 37;
 
-                const topPadding = 38;           // in PDF points
-                const bottomPadding = 39;
-                const usablePageHeightPts = pdfHeight - topPadding - bottomPadding;
+            const imgWidth = pdfWidth - horizontalPadding * 2;
+            const usablePageHeightPts = pdfHeight - topPadding - bottomPadding;
+            let renderedHeight = 0;
 
-                const pageHeightPx = canvas.width * (usablePageHeightPts / imgWidth);
+            while (renderedHeight < canvas.height) {
+                const sliceHeightPx = Math.min(
+                    (canvas.width * usablePageHeightPts) / imgWidth,
+                    canvas.height - renderedHeight
+                );
 
-                let renderedHeight = 0;
+                const pageCanvas = document.createElement("canvas");
+                pageCanvas.width = canvas.width;
+                pageCanvas.height = sliceHeightPx;
 
-                while (renderedHeight < canvas.height) {
-                    const remainingCanvasHeight = canvas.height - renderedHeight;
-                    const currentSliceHeightPx = Math.min(pageHeightPx, remainingCanvasHeight);
+                const ctx = pageCanvas.getContext("2d");
+                ctx.drawImage(
+                    canvas,
+                    0,
+                    renderedHeight,
+                    canvas.width,
+                    sliceHeightPx,
+                    0,
+                    0,
+                    canvas.width,
+                    sliceHeightPx
+                );
 
-                    const pageCanvas = document.createElement('canvas');
-                    pageCanvas.width = canvas.width;
-                    pageCanvas.height = currentSliceHeightPx;
+                const imgData = pageCanvas.toDataURL("image/png");
+                const imgHeightOnPage = (sliceHeightPx * imgWidth) / canvas.width;
 
-                    const ctx = pageCanvas.getContext('2d');
-                    ctx.drawImage(
-                        canvas,
-                        0, renderedHeight, canvas.width, currentSliceHeightPx, // source
-                        0, 0, canvas.width, currentSliceHeightPx               // dest
-                    );
+                pdf.addImage(
+                    imgData,
+                    "PNG",
+                    horizontalPadding,
+                    topPadding,
+                    imgWidth,
+                    imgHeightOnPage  // do NOT subtract top/bottom padding
+                );
 
-                    const imgData = pageCanvas.toDataURL('image/png');
+                renderedHeight += sliceHeightPx;
 
-                    // Scale to maintain aspect ratio
-                    const imgHeightOnPage = (currentSliceHeightPx * imgWidth) / canvas.width;
-
-                    // If it's the last page and image is shorter than usable space, align it at the top padding
-                    pdf.addImage(
-                        imgData,
-                        'PNG',
-                        horizontalPadding,
-                        topPadding,
-                        imgWidth,
-                        imgHeightOnPage
-                    );
-
-                    renderedHeight += currentSliceHeightPx;
-
-                    if (renderedHeight < canvas.height) {
-                        pdf.addPage();
-                    }
+                if (renderedHeight < canvas.height) {
+                    pdf.addPage();
                 }
+            }
 
 
-
-                const blobUrl = pdf.output('bloburl');
-                if (!triggeredFromEmailModal) {
-                    window.open(blobUrl);
-                }
+            const blobUrl = pdf.output("bloburl");
+            if (!triggeredFromEmailModal) {
+                window.open(blobUrl);
             }
         } finally {
             setPdfLoading(false);
         }
     };
+
+
+
+    // const pdfCreated = async (triggeredFromEmailModal = false) => {
+    //     setPdfLoading(true);
+
+    //     const waitForPdfContentToRender = () =>
+    //         new Promise((resolve) => {
+    //             const interval = setInterval(() => {
+    //                 const input = pdfRef.current;
+    //                 if (input && input.offsetHeight > 0) {
+    //                     clearInterval(interval);
+    //                     resolve(input);
+    //                 }
+    //             }, 100);
+    //         });
+
+    //     const waitForImagesToLoad = async (element) => {
+    //         const imgs = element.getElementsByTagName("img");
+    //         return Promise.all(
+    //             [...imgs].map(
+    //                 (img) =>
+    //                     img.complete ||
+    //                     new Promise((resolve) => {
+    //                         img.onload = img.onerror = resolve;
+    //                     })
+    //             )
+    //         );
+    //     };
+
+    //     try {
+    //         const input = await waitForPdfContentToRender();
+    //         if (!input) return;
+
+    //         await waitForImagesToLoad(input);
+
+    //         const canvas = await html2canvas(input, {
+    //             scale: 2,
+    //             useCORS: true,
+    //             backgroundColor: "#ffffff",
+    //         });
+
+    //         const pdf = new jsPDF("p", "pt", "a4");
+    //         const pdfWidth = pdf.internal.pageSize.getWidth();
+    //         const pdfHeight = pdf.internal.pageSize.getHeight();
+
+    //         const horizontalPadding = 15;
+    //         const topPadding = 36;
+    //         const bottomPadding = 38;
+
+    //         const imgWidth = pdfWidth - horizontalPadding * 2;
+    //         const usablePageHeightPts = pdfHeight - topPadding - bottomPadding;
+
+    //         const bottomBuffer = 20
+    //         const pageHeightPx = (canvas.width * usablePageHeightPts) / imgWidth;
+    //         let renderedHeight = 0;
+
+    //         while (renderedHeight < canvas.height) {
+    //             const sliceHeightPx = Math.min(
+    //                 pageHeightPx,
+    //                 canvas.height - renderedHeight
+    //             );
+
+    //             const pageCanvas = document.createElement("canvas");
+    //             pageCanvas.width = canvas.width;
+    //             pageCanvas.height = sliceHeightPx;
+
+    //             const ctx = pageCanvas.getContext("2d");
+    //             ctx.drawImage(
+    //                 canvas,
+    //                 0,
+    //                 renderedHeight,
+    //                 canvas.width,
+    //                 sliceHeightPx,
+    //                 0,
+    //                 0,
+    //                 canvas.width,
+    //                 sliceHeightPx
+    //             );
+
+    //             const imgData = pageCanvas.toDataURL("image/png");
+    //             const imgHeightOnPage = (sliceHeightPx * imgWidth) / canvas.width;
+
+    //             pdf.addImage(
+    //                 imgData,
+    //                 "PNG",
+    //                 horizontalPadding,
+    //                 topPadding,
+    //                 imgWidth,
+    //                 imgHeightOnPage
+    //             );
+
+    //             renderedHeight += sliceHeightPx;
+
+    //             if (renderedHeight < canvas.height) {
+    //                 pdf.addPage();
+    //             }
+    //         }
+
+    //         const blobUrl = pdf.output("bloburl");
+    //         if (!triggeredFromEmailModal) {
+    //             window.open(blobUrl);
+    //         }
+    //     } finally {
+    //         setPdfLoading(false);
+    //     }
+    // };
+
+
+
+
+
 
     // const handleClickExportCsv = async () => {
     //     console.log(selectedRow?.facility, "selectedRow csvresponse")
@@ -979,11 +1268,15 @@ const submittedOrders = () => {
 
     // }
 
-    const handleClickExportCsv = async () => {
+    const handleClickExportCsv = async (row) => {
+        setSelectedRow(row)
+        setSelectedSoNumber(row?.so_num)
+        setSelectedEncryptedOrderId(row?.encrypted_order_id)
+        setSelectedOrderId(row?.order_id)
         setAnchorEl(null);
         setCsvLoading(true);
 
-        const res = await billFacility.exportCsv(selectedSoNumber);
+        const res = await billFacility.exportCsv(row?.order_id);
         if (res?.messageCode === 200) {
             setTimeout(() => {
                 csvCreated(res);
@@ -1281,6 +1574,65 @@ const submittedOrders = () => {
 
         billFacility.fetchFilteredSalesWithPo(formattedRange, salesPersonIds, distributorIds);
     };
+
+
+    const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+
+    const memoizedColumns = useMemo(() => columns || [], [columns])
+
+    const memoizedData = useMemo(
+        () => (Array.isArray(finalOrders) ? finalOrders : []),
+        [finalOrders]
+    )
+
+    const [globalFilter, setGlobalFilter] = useState('');
+
+    const filteredData = useMemo(() => {
+        if (!globalFilter) return memoizedData;
+        const lowercasedFilter = globalFilter.toLowerCase();
+
+        return memoizedData.filter((row) =>
+            Object.values(row).some(
+                (value) =>
+                    value &&
+                    value.toString().toLowerCase().includes(lowercasedFilter)
+            )
+        );
+    }, [memoizedData, globalFilter]);
+
+    const paginatedData = useMemo(() => {
+        const start = pagination.pageIndex * pagination.pageSize;
+        const end = start + pagination.pageSize;
+        return filteredData.slice(start, end);
+    }, [filteredData, pagination]);
+
+
+
+    const memoizedInitialState = useMemo(
+        () => ({
+            showGlobalFilter: true,
+        }),
+        []
+    )
+
+    useEffect(() => {
+        const maxPageIndex = Math.max(0, Math.ceil(memoizedData.length / pagination.pageSize) - 1);
+        if (pagination.pageIndex > maxPageIndex) {
+            setPagination((p) => ({ ...p, pageIndex: maxPageIndex }));
+        }
+    }, [memoizedData.length, pagination.pageSize]);
+
+
+
+    useEffect(() => {
+        const maxPageIndex = Math.max(
+            0,
+            Math.ceil(memoizedData.length / pagination.pageSize) - 1
+        );
+        if (pagination.pageIndex > maxPageIndex) {
+            setPagination((prev) => ({ ...prev, pageIndex: maxPageIndex }));
+        }
+    }, [memoizedData.length, pagination.pageIndex, pagination.pageSize]);
 
 
     return (
@@ -1671,140 +2023,283 @@ const submittedOrders = () => {
                             sx={dataGridStyles}
                         /> */}
 
-
-                        {/* <MaterialReactTable
-                            columns={columns || []}
-                            data={Array.isArray(finalOrders) ? finalOrders : []}
-                            enableSorting // client-side sorting
-                            enablePagination
-                            enableGlobalFilter={true}
-                            enableToolbarInternalActions={true}  // ✅ enable built-in global search
-                            initialState={{
-                                pagination: { pageSize: 10 },
-                                showGlobalFilter: true
-                            }}
-                            muiTablePaginationProps={{
-                                rowsPerPageOptions: [10, 25, 50],
-                            }}
-                            renderBottomToolbarCustom={() => (
-                                <Box sx={{ p: 1, textAlign: 'center' }}>
-                                    <Typography variant="body2">
-                                        Total Records: {finalOrders.length}
-                                    </Typography>
-                                </Box>
-                            )}
-                            muiTableBodyProps={{
-                                sx: {
-                                    '& td': { textAlign: 'center' },
-                                },
-                            }}
-                            renderEmptyRowsFallback={() => (
-                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                    <Typography className="no-data-table">No data available</Typography>
-                                </Box>
-                            )}
-                        /> */}
-                        {/* <MaterialReactTable
-                            columns={columns}
-                            data={finalOrders}
-                            enableSorting
-                            enablePagination
-                            enableGlobalFilter
-                            enableToolbarInternalActions
-                            initialState={{
-                                pagination: { pageSize: 10 },
-                                showGlobalFilter: true
-                            }}
-                            // Use exact substring matching
-                            globalFilterFn="includesString"
-                            muiTablePaginationProps={{
-                                rowsPerPageOptions: [10, 25, 50],
-                            }}
-                            renderBottomToolbarCustom={() => (
-                                <Box sx={{ p: 1, textAlign: 'center' }}>
-                                    <Typography variant="body2">
-                                        Total Records: {finalOrders.length}
-                                    </Typography>
-                                </Box>
-                            )}
-                            muiTableBodyProps={{
-                                sx: {
-                                    '& td': { textAlign: 'center' },
-                                },
-                            }}
-                            renderEmptyRowsFallback={() => (
-                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                    <Typography className="no-data-table">No data available</Typography>
-                                </Box>
-                            )}
-                        /> */}
                         <MaterialReactTable
-                            columns={columns || []}
-                            data={Array.isArray(finalOrders) ? finalOrders : []}
+                            columns={memoizedColumns}
+                            data={paginatedData}
+                            initialState={memoizedInitialState}
+                            positionActionsColumn="last"
                             enableSorting
-                            enablePagination
+                            enablePagination={false}
+                            manualPagination
                             enableGlobalFilter
                             enableToolbarInternalActions
                             enableColumnActions={false}
                             enableDensityToggle={false}
                             enableFullScreenToggle={false}
                             enableColumnFilters={false}
-                            initialState={{
-                                pagination: { pageSize: 10 },
-                                showGlobalFilter: true,
+                            enableRowActions={true}
+                            state={{ pagination, globalFilter }}
+                            rowCount={filteredData.length}
+                            onPaginationChange={setPagination}
+                            onGlobalFilterChange={setGlobalFilter}
+                            displayColumnDefOptions={{
+                                'mrt-row-actions': {
+                                    header: '',
+                                    size: 80,
+                                },
+                            }}
+                            renderRowActions={({ row }) => {
+                                const [anchorEl, setAnchorEl] = React.useState(null);
+                                const open = Boolean(anchorEl);
+
+                                const handleClick = (event) => setAnchorEl(event.currentTarget);
+                                const handleClose = () => setAnchorEl(null);
+
+                                return (
+                                    <Box>
+                                        <Button
+                                            variant="contained"
+                                            size="small"
+                                            endIcon={<Icon icon="mdi:chevron-down" width={18} height={18} />}
+                                            onClick={handleClick}
+                                        >
+                                            Actions
+                                        </Button>
+
+                                        <Menu anchorEl={anchorEl} open={open} onClose={handleClose}>
+                                            <MenuItem
+                                                onClick={() => {
+                                                    handleClickOpenPreviewOrder(row.original);
+                                                    handleClose();
+                                                }}
+                                            >
+                                                <ListItemIcon>
+                                                    <Icon icon="mdi:eye-outline" width={20} />
+                                                </ListItemIcon>
+                                                <ListItemText primary="Preview" />
+                                            </MenuItem>
+
+                                            <MenuItem
+                                                onClick={() => {
+                                                    handleClickOpenDuplicateOrder(row.original);
+                                                    handleClose();
+                                                }}
+                                            >
+                                                <ListItemIcon>
+                                                    <Icon icon="mdi:content-copy" width={20} />
+                                                </ListItemIcon>
+                                                <ListItemText primary="Duplicate" />
+                                            </MenuItem>
+
+                                            <MenuItem
+                                                onClick={() => {
+                                                    handleClickOpenRequestEdit(row.original);
+                                                    handleClose();
+                                                }}
+                                            >
+                                                <ListItemIcon>
+                                                    <Icon icon="mdi:file-edit-outline" width={20} />
+                                                </ListItemIcon>
+                                                <ListItemText primary="Request an Edit" />
+                                            </MenuItem>
+
+                                            <Divider />
+
+                                            {row?.original?.submission_type === 'LapiLock_No' ? (
+                                                <>
+                                                    <MenuItem
+                                                        onClick={() => {
+                                                            handleClickLapilockPdf('Condensed', row.original);
+                                                            handleClose();
+                                                        }}
+                                                    >
+                                                        <ListItemIcon>
+                                                            <Icon icon="mdi:file-pdf-box" fontSize={20} />
+                                                        </ListItemIcon>
+                                                        <ListItemText primary="PDF - Condensed" />
+                                                    </MenuItem>
+                                                    <MenuItem
+                                                        onClick={() => {
+                                                            handleClickLapilockPdf('Itemized', row.original);
+                                                            handleClose();
+                                                        }}
+                                                    >
+                                                        <ListItemIcon>
+                                                            <Icon icon="mdi:file-pdf-box" fontSize={20} />
+                                                        </ListItemIcon>
+                                                        <ListItemText primary="PDF - Itemized" />
+                                                    </MenuItem>
+                                                </>
+                                            ) : row?.original?.is_this_mixed_metalogix_so === 'Yes' ? (
+                                                <>
+                                                    <MenuItem
+                                                        onClick={() => {
+                                                            handleClickCreateMetalogixPdf('Metalogix', row.original);
+                                                            handleClose();
+                                                        }}
+                                                    >
+                                                        <ListItemIcon>
+                                                            <Icon icon="mdi:file-pdf-box" fontSize={20} />
+                                                        </ListItemIcon>
+                                                        <ListItemText primary="PDF - Metalogix" />
+                                                    </MenuItem>
+                                                    <MenuItem
+                                                        onClick={() => {
+                                                            handleClickCreateMetalogixPdf('Fusion', row.original);
+                                                            handleClose();
+                                                        }}
+                                                    >
+                                                        <ListItemIcon>
+                                                            <Icon icon="mdi:file-pdf-box" fontSize={20} />
+                                                        </ListItemIcon>
+                                                        <ListItemText primary="PDF - Fusion" />
+                                                    </MenuItem>
+                                                </>
+                                            ) : row?.original?.submission_type === 'Lapilock-CodeOnly-ED' ? (
+                                                <MenuItem
+                                                    onClick={() => {
+                                                        handleClickLapilockPdf('Lapilock-CodeOnly-ED', row.original);
+                                                        handleClose();
+                                                    }}
+                                                >
+                                                    <ListItemIcon>
+                                                        <Icon icon="mdi:file-pdf-box" fontSize={20} />
+                                                    </ListItemIcon>
+                                                    <ListItemText primary="PDF" />
+                                                </MenuItem>
+                                            ) : row?.original?.submission_type === 'capcode' ? (
+                                                <MenuItem
+                                                    onClick={() => {
+                                                        handleClickLapilockPdf('capcode', row.original);
+                                                        handleClose();
+                                                    }}
+                                                >
+                                                    <ListItemIcon>
+                                                        <Icon icon="mdi:file-pdf-box" fontSize={20} />
+                                                    </ListItemIcon>
+                                                    <ListItemText primary="PDF" />
+                                                </MenuItem>
+                                            ) : (
+                                                <MenuItem
+                                                    onClick={() => {
+                                                        handleClickCreatePdf(row?.original);
+                                                        handleClose();
+                                                    }}
+                                                >
+                                                    <ListItemIcon>
+                                                        <Icon icon="mdi:file-pdf-box" fontSize={20} />
+                                                    </ListItemIcon>
+                                                    <ListItemText primary="PDF" />
+                                                </MenuItem>
+                                            )}
+                                            <MenuItem
+                                                onClick={() => {
+                                                    handleClickOpenEmailModal(row.original);
+                                                    handleClose();
+                                                }}
+                                            >
+                                                <ListItemIcon>
+                                                    <Icon icon="mdi:email-outline" fontSize={20} />
+                                                </ListItemIcon>
+                                                <ListItemText primary="Email" />
+                                            </MenuItem>
+
+                                            <MenuItem
+                                                onClick={() => {
+                                                    handleClickExportCsv(row.original);
+                                                    handleClose();
+                                                }}
+                                            >
+                                                <ListItemIcon>
+                                                    <Icon icon="mdi:file-excel" fontSize={20} />
+                                                </ListItemIcon>
+                                                <ListItemText primary="CSV" />
+                                            </MenuItem>
+                                        </Menu>
+                                    </Box>
+                                );
                             }}
                             positionGlobalFilter="left"
                             globalFilterFn="includesString"
                             muiSearchTextFieldProps={{
                                 size: 'small',
                                 sx: { width: '400px', minWidth: '300px' },
+                                value: globalFilter,
+                                onChange: (e) => {
+                                    setGlobalFilter(e.target.value);
+                                    setPagination((p) => ({ ...p, pageIndex: 0 }));
+                                },
+                                InputProps: {
+                                    endAdornment: (
+                                        <InputAdornment position="end">
+                                            {globalFilter && (
+                                                <IconButton
+                                                    onClick={() => {
+                                                        setGlobalFilter('');
+                                                        setPagination((p) => ({ ...p, pageIndex: 0 }));
+                                                    }}
+                                                    edge="end"
+                                                >
+                                                    <Icon icon="mdi:close" fontSize={18} />
+                                                </IconButton>
+                                            )}
+                                        </InputAdornment>
+                                    ),
+                                },
+
                             }}
                             renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
-
                             muiTablePaperProps={{
                                 sx: { backgroundColor: 'transparent', boxShadow: 'none' },
                             }}
                             muiTableContainerProps={{
                                 sx: { backgroundColor: 'transparent' },
                             }}
-
-
-
-                            muiPaperProps={{ elevation: 0, sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 } }}
-
-                            /* Table container / table element */
+                            muiPaperProps={{
+                                elevation: 0,
+                                sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 },
+                            }}
                             muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
-
-                            /* Head / body / cells / rows */
                             muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
                             muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
-                            muiTableHeadCellProps={{ sx: { backgroundColor: 'transparent', borderBottom: 'none' } }}
-
+                            muiTableHeadCellProps={{
+                                sx: { backgroundColor: 'transparent', borderBottom: 'none' },
+                            }}
                             muiTableBodyProps={{
                                 sx: {
                                     backgroundColor: 'transparent',
                                     '& tr': { backgroundColor: 'transparent' },
                                     '& tr:hover': { backgroundColor: 'transparent' },
-                                    '& td': { textAlign: 'left', backgroundColor: 'transparent', borderBottom: 'none' },
+                                    '& td': {
+                                        textAlign: 'left',
+                                        backgroundColor: 'transparent',
+                                        borderBottom: 'none',
+                                    },
                                 },
                             }}
                             muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
                             muiTableRowProps={{
                                 sx: { backgroundColor: 'transparent' },
                             }}
-                            /* Toolbars */
                             muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
                             muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
-
-
-                            renderTopToolbarCustomActions={({ table }) => (
-                                <Box className="custom_row_page_wrrpr" sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}>
+                            renderTopToolbarCustomActions={() => (
+                                <Box
+                                    className="custom_row_page_wrrpr"
+                                    sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}
+                                >
                                     <FormControl size="small" sx={{ minWidth: 120 }}>
                                         <InputLabel>Show</InputLabel>
                                         <Select
-                                            value={table.getState().pagination.pageSize}
+                                            value={pagination.pageSize}
                                             label=""
-                                            onChange={(e) => table.setPageSize(Number(e.target.value))}
+                                            onChange={(e) =>
+                                                setPagination((prev) => ({
+                                                    ...prev,
+                                                    pageSize: Number(e.target.value),
+                                                    pageIndex: 0,
+                                                }))
+                                            }
                                         >
                                             {[10, 25, 50, 100].map((pageSize) => (
                                                 <MenuItem key={pageSize} value={pageSize}>
@@ -1820,19 +2315,62 @@ const submittedOrders = () => {
                                 showFirstButton: true,
                                 showLastButton: true,
                             }}
-                            renderBottomToolbarCustomActions={() => (
-                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 1 }}>
-                                    <Typography variant="body2">Total Records: {finalOrders?.length}</Typography>
-                                </Box>
-                            )}
+
+                            renderBottomToolbarCustomActions={() => {
+                                const totalRecords = filteredData.length;
+
+                                return (
+                                    <Box
+                                        className="custom_row_pagination_wrrpr"
+                                        sx={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'space-between',
+                                            p: 1,
+                                            width: '100%'
+                                        }}
+                                    >
+                                        <Typography variant="body2">
+                                            Total Records: {totalRecords}
+                                        </Typography>
+
+                                        <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexGrow: 1 }}>
+                                            <TablePagination
+                                                component="div"
+                                                count={filteredData.length}
+                                                page={pagination.pageIndex}
+                                                onPageChange={(_, newPage) =>
+                                                    setPagination((prev) => ({ ...prev, pageIndex: newPage }))
+                                                }
+                                                rowsPerPage={pagination.pageSize}
+                                                rowsPerPageOptions={[]}
+                                                onRowsPerPageChange={undefined}
+                                                showFirstButton
+                                                showLastButton
+                                            />
+                                        </Box>
+                                    </Box>
+                                );
+                            }}
+
                             renderEmptyRowsFallback={() => (
                                 <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
                                     <Typography className="no-data-table">No data available</Typography>
                                 </Box>
                             )}
                         />
+
+
+
+
+
+
+
+
+
+
                         {/* <Menu id='simple-menu' anchorEl={anchorEl} onClose={handleClose} open={Boolean(anchorEl)}> */}
-                        <Menu
+                        {/* <Menu
                             open={Boolean(anchorEl)}
                             onClose={handleClose}
                             anchorEl={anchorEl}
@@ -1854,14 +2392,7 @@ const submittedOrders = () => {
                                 </ListItemIcon>
                                 <ListItemText primary=' Duplicate' />
                             </MenuItem>
-                            {/* {selectedRow?.is_restock_needed === 1 &&
-                                <MenuItem>
-                                    <ListItemIcon>
-                                        <Icon icon='mdi:package-variant-closed' fontSize={20} />
-                                    </ListItemIcon>
-                                    <ListItemText primary=' Order Restocks' />
-                                </MenuItem>
-                            } */}
+                           
 
                             <MenuItem onClick={handleClickOpenRequestEdit}>
                                 <ListItemIcon>
@@ -1870,24 +2401,7 @@ const submittedOrders = () => {
                                 <ListItemText primary=' Request an Edit' />
                             </MenuItem>
                             <hr />
-                            {/* {selectedRow?.is_this_metalogix_SO === "Yes"
-                                ? [
-                                    <MenuItem key="pdf-metalogix" onClick={() => handleClickCreateMetalogixPdf('Metalogix')}>
-                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                        <ListItemText primary='PDF - Metalogix' />
-                                    </MenuItem>,
-                                    <MenuItem key="pdf-fusion" onClick={() => handleClickCreateMetalogixPdf('fusion')}>
-                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                        <ListItemText primary='PDF - Fusion' />
-                                    </MenuItem>
-                                ]
-                                : (
-                                    <MenuItem onClick={handleClickCreatePdf}>
-                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                        <ListItemText primary='Pdf' />
-                                    </MenuItem>
-                                )
-                            } */}
+                           
                             {selectedRow?.submission_type === 'LapiLock_No' ? (
                                 <>
                                     <MenuItem onClick={() => handleClickLapilockPdf('Condensed')}>
@@ -1940,7 +2454,7 @@ const submittedOrders = () => {
                                 </ListItemIcon>
                                 <ListItemText primary='CSV' />
                             </MenuItem>
-                        </Menu>
+                        </Menu> */}
                     </Box>
                 </CardContent>
             </Card>
@@ -2087,7 +2601,7 @@ const submittedOrders = () => {
                                                         <p className='signature'><img src={orderPreviewSoData && orderPreviewSoData?.signature} /></p>
                                                         <p> Signed on {orderPreviewSoData?.signature_time ? new Date(orderPreviewSoData.signature_time).toISOString().split('T')[0] : ''}</p>
                                                     </td>
-                                                    <td className='border' colSpan="3"><p>SEND PO: ORDERS@FUSIONORTHOPEDICS.COM</p></td>
+                                                    <td className='border' colSpan="3"><p>SEND PO: ORDERS@@.COM</p></td>
                                                 </tr>
                                             </tbody>
                                         </table>

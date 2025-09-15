@@ -215,7 +215,6 @@ const requestInventoryConfirmation = () => {
     const [selectedFacilityAddress, setSelectedFacilityAddress] = useState(null)
 
 
-    console.log(responseData, "responseDAta orderdata")
 
     // const partsData = responseData?.parts || []
     // const carrier = responseData?.carrier_list || []
@@ -229,7 +228,7 @@ const requestInventoryConfirmation = () => {
     const isAlloGraftProduct = responseData?.is_this_allograft_inventory_order || orderData?.is_this_allograft_inventory_order
     const facilities = orderData?.customers || responseData?.customers || []
     const inventoryData = responseData?.inventory || orderData?.inventory
-    console.log(responseData, "responseDAta orderdata", inventoryData)
+
     const activeInventory = responseData?.inventory || orderData?.inventory
 
     // const defaultFacility = facilities.find(
@@ -265,7 +264,6 @@ const requestInventoryConfirmation = () => {
     const selectedLocationGroup = watch('locationGroup')
     const selectedCarrier = watch('carrier')
 
-    console.log(orderData, "orderdata")
 
     useEffect(() => {
         if (normalizedLocationGroups.length > 0) {
@@ -521,8 +519,6 @@ const requestInventoryConfirmation = () => {
 
         }
 
-        console.log(requestData, "requetstDAta")
-
         const res = await inventory.placeInventoryOrder(requestData)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             sessionStorage.removeItem('requestInventory');
@@ -582,81 +578,6 @@ const requestInventoryConfirmation = () => {
         setHideFields(false)
     }
 
-
-
-    // useEffect(() => {
-    //     if (responseData?.inventory?.customer_name && responseData?.inventory?.customer_number) {
-    //         const matchedFacility = facilities.find(
-    //             f =>
-    //                 f.name === responseData.inventory.customer_name &&
-    //                 f.number === responseData.inventory.customer_number
-    //         );
-
-    //         if (matchedFacility) {
-    //             setValue("facility", matchedFacility); // set value in RHF
-    //             handleChangeFacilityAddress(matchedFacility.number); // call your handler
-    //         }
-    //     }
-    // }, [responseData, facilities, setValue]);
-
-    // // Carrier preselect
-    // useEffect(() => {
-    //     if (!responseData?.inventory?.carrier) return;
-    //     if (!uniqueCarriers || uniqueCarriers.length === 0) return;
-
-    //     const carrierName = responseData.inventory.carrier;
-    //     const matchedCarrier = uniqueCarriers.find(
-    //         c => c.carrier_name?.toLowerCase() === carrierName.toLowerCase()
-    //     );
-
-    //     if (matchedCarrier && getValues("carrier")?.carrier_id !== matchedCarrier.carrier_id) {
-    //         setValue("carrier", matchedCarrier);
-    //     }
-    // }, [responseData?.inventory?.carrier, uniqueCarriers, setValue, getValues]);
-
-    // // Carrier Service preselect
-    // useEffect(() => {
-    //     if (!responseData?.inventory?.carrier_service) return;
-    //     if (!filteredServices || filteredServices.length === 0) return;
-
-    //     const serviceName = responseData.inventory.carrier_service;
-    //     const matchedService = filteredServices.find(
-    //         s => s.carrierservice_name?.toLowerCase() === serviceName.toLowerCase()
-    //     );
-
-    //     if (
-    //         matchedService &&
-    //         getValues("carrierService")?.carrierservice_name !== matchedService.carrierservice_name
-    //     ) {
-    //         setValue("carrierService", matchedService);
-    //     }
-    // }, [responseData?.inventory?.carrier_service, filteredServices, setValue, getValues]);
-
-    // useEffect(() => {
-    //     if (!responseData?.inventory) return;
-
-    //     const { no_charge_po, note, date_needed_by } = responseData.inventory;
-
-    //     if (no_charge_po && !getValues("noChargePo")) {
-    //         setValue("noChargePo", no_charge_po);
-    //     }
-
-    //     if (note && !getValues("noteToFusion")) {
-    //         setValue("noteToFusion", note);
-    //     }
-
-    //     if (date_needed_by && !getValues("arriveByDate")) {
-    //         // Convert string to Date for DatePicker
-    //         const parsedDate = new Date(date_needed_by);
-    //         if (!isNaN(parsedDate)) {
-    //             setValue("arriveByDate", parsedDate);
-    //         }
-    //     }
-    // }, [responseData, setValue, getValues]);
-
-
-
-
     useEffect(() => {
         if (!activeInventory?.customer_name || !activeInventory?.customer_number) return;
 
@@ -705,7 +626,6 @@ const requestInventoryConfirmation = () => {
         }
     }, [activeInventory?.carrier_service, filteredServices, setValue, getValues]);
 
-    // Other fields
     useEffect(() => {
         if (!activeInventory) return;
 
@@ -728,39 +648,80 @@ const requestInventoryConfirmation = () => {
     }, [activeInventory, setValue, getValues]);
 
 
+    const initializedRef = useRef(false);
+    // useEffect(() => {
+    //     if (!activeInventory?.toLocationGroupName) return;
+    //     if (!normalizedLocationGroups || normalizedLocationGroups.length === 0) return;
+
+    //     const matchedGroup = normalizedLocationGroups.find(
+    //         g =>
+    //             g.locationGroupName?.toLowerCase() ===
+    //             activeInventory.toLocationGroupName?.toLowerCase()
+    //     );
+
+    //     if (matchedGroup && getValues("locationGroup")?.locationGroupId !== matchedGroup.locationGroupId) {
+    //         setValue("locationGroup", matchedGroup);
+    //     }
+    // }, [activeInventory?.toLocationGroupName, normalizedLocationGroups, setValue, getValues]);
+
+    // useEffect(() => {
+    //     if (!activeInventory?.toAddress_Id && !activeInventory?.toAddressName) return;
+    //     if (!filteredAddresses || filteredAddresses.length === 0) return;
+
+    //     const matchedAddress = filteredAddresses.find(
+    //         a =>
+    //             a.addressId?.toString() === activeInventory.toAddress_Id?.toString() ||
+    //             a.addressName?.toLowerCase() === activeInventory.toAddressName?.toLowerCase()
+    //     );
+
+    //     if (matchedAddress && getValues("addressName")?.addressId !== matchedAddress.addressId) {
+    //         setValue("addressName", matchedAddress);
+    //         setSelectedAddress(matchedAddress);
+    //     }
+    // }, [activeInventory?.toAddress_Id, activeInventory?.toAddressName, filteredAddresses, setValue, getValues]);
+
     useEffect(() => {
         if (!activeInventory?.toLocationGroupName) return;
         if (!normalizedLocationGroups || normalizedLocationGroups.length === 0) return;
 
-        const matchedGroup = normalizedLocationGroups.find(
-            g =>
-                g.locationGroupName?.toLowerCase() ===
-                activeInventory.toLocationGroupName?.toLowerCase()
-        );
+        if (!initializedRef.current) {
+            const matchedGroup = normalizedLocationGroups.find(
+                g =>
+                    g.locationGroupName?.toLowerCase() ===
+                    activeInventory.toLocationGroupName?.toLowerCase()
+            );
 
-        if (matchedGroup && getValues("locationGroup")?.locationGroupId !== matchedGroup.locationGroupId) {
-            setValue("locationGroup", matchedGroup);
+            if (matchedGroup) {
+                setValue("locationGroup", matchedGroup);
+            }
         }
-    }, [activeInventory?.toLocationGroupName, normalizedLocationGroups, setValue, getValues]);
+    }, [activeInventory?.toLocationGroupName, normalizedLocationGroups, setValue]);
 
-    // Address preselect
+
     useEffect(() => {
         if (!activeInventory?.toAddress_Id && !activeInventory?.toAddressName) return;
         if (!filteredAddresses || filteredAddresses.length === 0) return;
 
-        const matchedAddress = filteredAddresses.find(
-            a =>
-                a.addressId?.toString() === activeInventory.toAddress_Id?.toString() ||
-                a.addressName?.toLowerCase() === activeInventory.toAddressName?.toLowerCase()
-        );
+        if (!initializedRef.current) {
+            const matchedAddress = filteredAddresses.find(
+                a =>
+                    a.addressId?.toString() === activeInventory.toAddress_Id?.toString() ||
+                    a.addressName?.toLowerCase() === activeInventory.toAddressName?.toLowerCase()
+            );
 
-        if (matchedAddress && getValues("addressName")?.addressId !== matchedAddress.addressId) {
-            setValue("addressName", matchedAddress);
-            setSelectedAddress(matchedAddress);
+            if (matchedAddress) {
+                setValue("addressName", matchedAddress);
+                setSelectedAddress(matchedAddress);
+            }
         }
-    }, [activeInventory?.toAddress_Id, activeInventory?.toAddressName, filteredAddresses, setValue, getValues]);
+    }, [activeInventory?.toAddress_Id, activeInventory?.toAddressName, filteredAddresses, setValue]);
 
-    // Ensure selectedAddress is hydrated if not in filteredAddresses yet
+    useEffect(() => {
+        if (activeInventory) {
+            initializedRef.current = true;
+        }
+    }, [activeInventory]);
+
     useEffect(() => {
         if (!selectedAddress && activeInventory?.toAddressName) {
             setSelectedAddress({

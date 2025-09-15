@@ -587,11 +587,20 @@ const SalesOrdersProvider = ({ children }) => {
                 method: 'GET',
                 token,
             })
-            if (response.messageCode === 200 && response.message === 'success') {
-                toast.success(response.message || 'PDF fetched successfully')
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                toast.success(response.message)
                 setPdfResponse(response)
-            } else {
+                setLoading(false)
+
+            } else if (response.messageCode === 200 && response.messageType === 'warning') {
                 toast.error(response.message)
+                setLoading(false)
+
+            }
+            else {
+                toast.error(response.message)
+                setLoading(false)
+
             }
             return response
         } catch (error) {
@@ -612,7 +621,15 @@ const SalesOrdersProvider = ({ children }) => {
                 method: 'GET',
                 token,
             })
-            setPdfResponse(response)
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                toast.success(response.message)
+                setPdfResponse(response)
+            } else if (response.messageCode === 200 && response.messageType === 'warning') {
+                toast.error(response.message)
+            }
+            else {
+                toast.error(response.message)
+            }
             return response
         } catch (error) {
             console.error('Error fetching SO estimate PDF:', error)
@@ -792,8 +809,11 @@ const SalesOrdersProvider = ({ children }) => {
                 },
                 data: formData.toString()
             })
-
-            toast.success(response.message)
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response.message)
+            } else {
+                toast.error(response?.message)
+            }
             return response
         } catch (error) {
             console.error('Error duplicating order:', error)
@@ -819,8 +839,12 @@ const SalesOrdersProvider = ({ children }) => {
                 data: formData
             })
 
-            toast.success(response.message)
-            setExportCsvResponse(response)
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response.message)
+                setExportCsvResponse(response)
+            } else {
+                toast.error(response?.message)
+            }
             return response
         } catch (error) {
             console.error('Error exporting CSV:', error)
@@ -978,7 +1002,14 @@ const SalesOrdersProvider = ({ children }) => {
                 method: 'GET',
                 token,
             })
-            setPdfResponse(response)
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                toast.success(response.message)
+                setPdfResponse(response)
+            } else if (response.messageCode === 200 && response.messageType === 'warning') {
+                toast.error(response.message)
+            } else {
+                toast.error(response.message)
+            }
             return response
         } catch (error) {
             console.error('Error fetching SO estimate PDF:', error)

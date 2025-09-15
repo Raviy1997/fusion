@@ -28,6 +28,53 @@ import { useCart } from 'src/context/CartContext'
 import { useinventory } from 'src/hooks/orders/inventoryOrders/inventoryOrders'
 
 
+const SaveProgressButton = styled(Button)(({ theme }) => ({
+    textTransform: 'none',
+    borderRadius: '8px',
+    padding: '6px 20px',
+    fontWeight: 500,
+    '&.before': {
+        backgroundColor: '#FDB615',
+        color: '#fff',
+        '&:hover': {
+            backgroundColor: '#FDB615',
+            boxShadow: '0px 0px 12px rgba(253, 182, 21, 0.7)',
+        },
+    },
+    '&.after': {
+        border: '2px solid #FDB615',
+        color: '#FDB615',
+        backgroundColor: '#fff',
+        '&:hover': {
+            boxShadow: '0px 0px 12px rgba(253, 182, 21, 0.7)',
+        },
+    },
+}));
+
+const SubmitOrderButton = styled(Button)(({ theme }) => ({
+    textTransform: 'none',
+    borderRadius: '8px',
+    padding: '6px 20px',
+    fontWeight: 500,
+    '&.before': {
+        backgroundColor: '#efefef',
+        color: '#adadad',
+        fontWeight: 500,
+        '&:hover': {
+            backgroundColor: '#efefef',
+        },
+    },
+    '&.after': {
+        backgroundColor: '#FDB615',
+        color: '#fff',
+        '&:hover': {
+            backgroundColor: '#FDB615',
+            boxShadow: '0px 0px 12px rgba(253, 182, 21, 0.7)',
+        },
+    },
+}));
+
+
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
     right: 0,
@@ -2337,14 +2384,34 @@ const billFacilityConfirm = () => {
                                     <Typography variant='div' sx={{ fontSize: '14px', textDecoration: 'underline' }} onClick={handleClickOpenOpenCustomerSignature}>{signatureData ? 'View Customer Signature' : 'Add Customer Signature'}</Typography>
                                 </Grid>
                                 <Grid className="rightSide" item xs={12} sm={12} md={8} lg={8} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'end', gap: 4 }}>
-                                    <Button variant="outlined" onClick={() => handleClickSaveProgress(false)}>Save Progress</Button>
+                                    {/* <Button variant="outlined" onClick={() => handleClickSaveProgress(false)}>Save Progress</Button> */}
+                                    <SaveProgressButton
+                                        className={isFormValid() ? 'after' : 'before'}
+                                        onClick={() => handleClickSaveProgress(false)}
+                                    >
+                                        Save Progress
+                                    </SaveProgressButton>
                                     {responseData?.is_item_has_override_price_request === 'Yes' && responseData?.my_role !== 'Admin' && responseData?.my_role != 'Price Specialist' ?
                                         (
-                                            <Button variant="contained" disabled={!isFormValid()} onClick={handleClickOpenOverriderRequest}>Submit Override Request</Button>
+                                            // <Button variant="contained" disabled={!isFormValid()} onClick={handleClickOpenOverriderRequest}>Submit Override Request</Button>
+                                            <SubmitOrderButton
+                                                className={isFormValid() ? 'after' : 'before'}
+                                                disabled={!isFormValid()}
+                                                onClick={handleClickOpenOverriderRequest}
+                                            >
+                                                Submit Override Request
+                                            </SubmitOrderButton>
                                         )
                                         :
                                         (
-                                            <Button variant="contained" disabled={!isFormValid()} onClick={handleClickSubmit}>Submit Order</Button>
+                                            // <Button variant="contained" disabled={!isFormValid()} onClick={handleClickSubmit}>Submit Order</Button>
+                                            <SubmitOrderButton
+                                                className={isFormValid() ? 'after' : 'before'}
+                                                disabled={!isFormValid()}
+                                                onClick={handleClickSubmit}
+                                            >
+                                                Submit Order
+                                            </SubmitOrderButton>
                                         )
                                     }
 
