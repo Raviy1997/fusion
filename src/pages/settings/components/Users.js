@@ -58,6 +58,7 @@ import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 import { userRoles } from 'src/hooks/settings/userRole'
 import { useMyFacilities } from 'src/hooks/myTeam/myFacilities'
 import toast from 'react-hot-toast'
+import { useRouter } from 'next/router'
 
 
 const schema = yup.object().shape({
@@ -227,6 +228,8 @@ const names = [
 
 
 const Users = () => {
+    const router = useRouter()
+
     const columns = [
         {
             flex: 0.275,
@@ -913,7 +916,7 @@ const Users = () => {
         const roleData = visibilityRoleData.find(role => role.roleName === userDetails?.iam);
         const res = await roles.getRoleMenuDetails(roleData?.roleID);
 
-        if (res.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             const defaultRole = visibilityRoleData.find(role => role.roleName === userDetails?.iam);
             const regionDataObj = regionData.find(region => region.regionName === userDetails?.regionName[0]);
             const storedCustomMenu = typeof userDetails?.custom_menu_accessibility === 'string'
@@ -1364,8 +1367,8 @@ const Users = () => {
         if (!selectedUser?.email) return
 
         await usersData.loginAsUser(selectedUser.email)
+        window.location.reload();
         setOpenLogin(false)
-
     }
 
 

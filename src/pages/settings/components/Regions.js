@@ -203,7 +203,6 @@ const Regions = () => {
         setAnchorEl(null)
     }
 
-
     const locationGroupsData = regionList?.trayMinders?.data?.location_groups || [];
     const regionsData = regionList?.trayMinders?.data?.user_region_list || [];
 
@@ -777,8 +776,21 @@ const Regions = () => {
                     </CustomCloseButton>
                 </DialogTitle>
                 <DialogContent >
-                    <Typography>{locationGroup?.LocationGroupName} is currently assigned to {oldRegionsResponse.join(', ')}. Do you want to proceed with moving {locationGroup?.LocationGroupName} to ?
+                    {/* <Typography>{locationGroup?.LocationGroupName} is currently assigned to {oldRegionsResponse.join(', ')}. Do you want to proceed with moving {locationGroup?.LocationGroupName} to {selectedRow?.region_name} ?
+                        <br /><i style={{ color: '#d6dce1' }}>This will transfer all of the distributor's historical sales to the new region.</i>
+                    </Typography> */}
+                    <Typography>
+                        {`${locationGroup?.LocationGroupName} is currently assigned to ${oldRegionsResponse.join(', ')}. 
+                            Do you want to proceed with moving ${locationGroup?.LocationGroupName} to ${selectedRow?.region_name}?`}
                     </Typography>
+
+                    <Typography
+                        variant="body2"
+                        sx={{ color: '#717273', fontStyle: 'italic', mt: 1 }}
+                    >
+                        This will transfer all of the distributor's historical sales to the new region.
+                    </Typography>
+
                 </DialogContent>
                 <DialogActions >
                     <Button onClick={handleClickCloseRegionWarning} variant='outlined'>Cancel</Button>

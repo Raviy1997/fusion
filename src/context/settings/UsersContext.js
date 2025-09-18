@@ -172,7 +172,6 @@ const UsersProvider = ({ children }) => {
     }
 
     const resetPassword = async (username, password) => {
-        console.log(username, password)
         setLoading(true)
         const payload = new URLSearchParams()
         payload.append('username', username)
@@ -294,11 +293,9 @@ const UsersProvider = ({ children }) => {
 
 
         if (!prevToken) return
-        console.log(prevToken, "prevToken")
         try {
 
             const restoredProfile = await loginAndFetchProfile(prevUserEmail, prevToken)
-            console.log(restoredProfile, "restored")
             localStorage.setItem('accessToken', restoredProfile?.login)
             localStorage.setItem('userData', JSON.stringify(restoredProfile?.profile))
             localStorage.removeItem('previousUserAccessToken')

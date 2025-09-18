@@ -74,7 +74,7 @@ const PdfContent = forwardRef(({ orderPreview, fusionAddress }, ref) => {
 
     const signature = {
         margin: 0,
-        height: '70px'
+        height: '100px'
     };
 
     const alignTop = {
@@ -211,7 +211,7 @@ const PdfContent = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                     <tr>
                                         <td style={border} colSpan="3">
                                             <p style={p} className='signature'>Customer Signature : </p>
-                                            <p style={signature}><img src={orderPreviewSoData && orderPreviewSoData?.signature} /></p>
+                                            <p style={signature}><img width={120} height={'auto'} src={orderPreviewSoData && orderPreviewSoData?.signature} /></p>
                                             {orderPreview && <p style={p}> Signed on {orderPreviewSoData?.signature_time ? format(new Date(orderPreviewSoData.signature_time), 'yyyy-MM-dd') : ''}</p>}
                                         </td>
                                         <td style={border} colSpan="3"><p style={centerP}>SEND PO: AR@FUSIONORTHOPEDICS.COM</p></td>

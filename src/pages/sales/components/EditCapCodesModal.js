@@ -284,7 +284,7 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             const product_info = res?.data?.product_info;
             const product_image = product_info.image === "" || product_info.image === undefined
-                ? prd_image_placeholder
+                ? '/images/products/image-placeholder-icon.png'
                 : `data:;base64,${product_info.image}`;
 
             const partId = product_info.partId;

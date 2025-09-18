@@ -48,12 +48,31 @@ const schema = yup.object().shape({
         })
     ).min(1, 'Select at least one region'),
 
+    // includeIndividuals: yup.array().of(
+    //     yup.object().shape({
+    //         salesPeopleID: yup.mixed().required(),
+    //         salesPeopleName: yup.string().required()
+    //     })
+    // ).min(1, 'Please select at least one individual'),
+
     includeIndividuals: yup.array().of(
         yup.object().shape({
             salesPeopleID: yup.mixed().required(),
             salesPeopleName: yup.string().required()
         })
-    ).min(1, 'Please select at least one individual'),
+    )
+        .test(
+            'require-if-individual-only',
+            'Please select at least one individual',
+            function (value) {
+                const { toRoles } = this.parent; // get the parent form values
+                const isIndividualOnlySelected = toRoles?.some(role => role.roleName === 'Individuals Only');
+                if (isIndividualOnlySelected) {
+                    return Array.isArray(value) && value.length > 0;
+                }
+                return true; // not required otherwise
+            }
+        ),
 
     messageBody: yup.string().required('Message body is required'),
 
@@ -71,13 +90,6 @@ const schema = yup.object().shape({
             }
             return yup.mixed().nullable();
         }),
-
-    // media: yup.mixed()
-    //     .required('Please upload a media file')
-    //     .test('fileType', 'Only image files are allowed', (value) => {
-    //         if (!value) return false;
-    //         return ['image/jpeg', 'image/png', 'image/jpg'].includes(value.type);
-    //     }),
 });
 
 
@@ -114,10 +126,11 @@ const Sms = () => {
         isDefault: true,
     };
 
-
     const updatedVisibilityRole = [defaultOption, ...visibilityRoleData];
     const updatedRegion = [defaultRegionOption, ...regionData];
 
+    const initialRegions =
+        regionData.length === 1 ? [regionData[0]] : updatedRegion;
 
     const {
         control,
@@ -126,12 +139,15 @@ const Sms = () => {
         setValue,
         watch,
         formState: { errors },
-        reset
+        reset,
+        trigger,
+        clearErrors
+
     } = useForm({
         resolver: yupResolver(schema),
         defaultValues: {
             toRoles: [defaultOption],
-            inRegions: [defaultRegionOption],
+            // inRegions: initialRegions,
             includeIndividuals: [],
             messageBody: '',
             scheduleOption: 'sendNow',
@@ -139,6 +155,14 @@ const Sms = () => {
             media: null
         }
     })
+
+    useEffect(() => {
+        if (regionData.length === 1) {
+            setValue('inRegions', [initialRegions[0]]);
+        } else {
+            setValue('inRegions', [initialRegions[0]]);
+        }
+    }, [initialRegions])
 
     const onSubmit = async (data) => {
         let selectedRoles = data.toRoles;
@@ -170,16 +194,33 @@ const Sms = () => {
 
 
         const res = await smsData.sendSMS(updatedData);
-        if (res.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             reset()
-            // if (fileInputRef.current) {
-            //     fileInputRef.current.value = '';
-            // }
+            setValue('media', null);
+            if (fileInputRef.current) {
+                fileInputRef.current.value = '';
+            }
         }
     };
 
 
     const scheduleOption = watch('scheduleOption')
+
+    const toRolesValue = watch('toRoles') || [];
+    const isIndividualOnlySelected = toRolesValue.some(role => role.roleName === 'Individuals Only');
+
+
+    useEffect(() => {
+        const isIndividualOnlySelected = toRolesValue?.some(role => role.roleName === 'Individuals Only');
+
+        if (!isIndividualOnlySelected) {
+            setValue('includeIndividuals', []);
+            clearErrors('includeIndividuals');
+        } else {
+            trigger('includeIndividuals');
+        }
+    }, [toRolesValue, setValue, trigger, clearErrors]);
+
 
     return (
         <Box sx={{ flex: 1, p: 3 }}>
@@ -209,7 +250,7 @@ const Sms = () => {
                             <form onSubmit={handleSubmit(onSubmit, (error) => {
                             })} noValidate>
                                 <Box>
-                                    <Controller
+                                    {/* <Controller
                                         name="toRoles"
                                         control={control}
                                         render={({ field }) => {
@@ -250,7 +291,71 @@ const Sms = () => {
                                                 />
                                             );
                                         }}
+                                    /> */}
+                                    <Controller
+                                        name="toRoles"
+                                        control={control}
+                                        render={({ field }) => {
+                                            const defaultOption = updatedVisibilityRole.find(opt => opt?.isDefault);
+                                            const individualOnlyOption = updatedVisibilityRole.find(opt => opt.roleName === 'Individuals Only');
+
+                                            const handleChange = (_, newValue = []) => {
+                                                const justSelected = newValue.at(-1);
+                                                const currentValue = field.value || [];
+
+                                                // Case 1: Default option selected
+                                                if (justSelected?.isDefault) {
+                                                    field.onChange([defaultOption]);
+                                                    return;
+                                                }
+
+                                                // Case 2: If current value is Individuals Only, only allow switching to default
+                                                if (currentValue.some(v => v.roleName === 'Individuals Only')) {
+                                                    // If user selects default, allow change
+                                                    if (justSelected?.isDefault) {
+                                                        field.onChange([defaultOption]);
+                                                    }
+                                                    // Otherwise, keep Individuals Only selected
+                                                    else {
+                                                        field.onChange([individualOnlyOption]);
+                                                    }
+                                                    return;
+                                                }
+
+                                                // Case 3: If just selected Individuals Only, replace everything
+                                                if (justSelected?.roleName === 'Individuals Only') {
+                                                    field.onChange([individualOnlyOption]);
+                                                    return;
+                                                }
+
+                                                // Case 4: Normal selection, filter out default
+                                                const filtered = newValue.filter(opt => !opt?.isDefault);
+                                                field.onChange(filtered);
+                                            };
+
+                                            return (
+                                                <CustomAutocomplete
+                                                    multiple
+                                                    options={updatedVisibilityRole}
+                                                    filterSelectedOptions={false}
+                                                    sx={{ width: '100%', mb: 4 }}
+                                                    getOptionLabel={(option) => option?.roleName || option.label || ''}
+                                                    value={field.value || []}
+                                                    onChange={handleChange}
+                                                    isOptionEqualToValue={(option, value) => option.roleID === value.roleID}
+                                                    renderInput={(params) => (
+                                                        <CustomTextField
+                                                            {...params}
+                                                            label="To Role(s)"
+                                                            error={!!errors.toRoles}
+                                                            helperText={errors.toRoles?.message}
+                                                        />
+                                                    )}
+                                                />
+                                            );
+                                        }}
                                     />
+
 
                                     <Controller
                                         name="inRegions"
@@ -271,17 +376,23 @@ const Sms = () => {
                                             };
 
                                             const value = field.value || [];
-
+                                            const isDisabled = regionData.length === 1 || isIndividualOnlySelected;
                                             return (
                                                 <CustomAutocomplete
                                                     multiple
                                                     options={updatedRegion}
                                                     filterSelectedOptions={false}
-                                                    sx={{ width: '100%', mb: 4 }}
+                                                    sx={{
+                                                        width: '100%', mb: 4,
+                                                        '& .MuiInputBase-root.Mui-disabled': {
+                                                            backgroundColor: '#F5F6F4 !important',
+                                                        },
+                                                    }}
                                                     getOptionLabel={(option) => option?.regionName || option.label || ''}
                                                     value={value}
                                                     onChange={handleChange}
                                                     isOptionEqualToValue={(option, value) => option.regionID === value.regionID}
+                                                    disabled={isDisabled}
                                                     renderInput={(params) => (
                                                         <CustomTextField
                                                             {...params}

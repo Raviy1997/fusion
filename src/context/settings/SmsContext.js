@@ -32,8 +32,11 @@ const SmsProvider = ({ children }) => {
                 method: 'GET',
                 token
             })
-            setSms(response)
-            return response
+
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setSms(response)
+                return response
+            } else { }
         } catch (error) {
             console.error('Error fetching SMS data:', error)
             toast.error(error.response?.data?.message || 'Failed to fetch SMS data')
@@ -61,7 +64,6 @@ const SmsProvider = ({ children }) => {
             if (data.scheduleOption === 'scheduleForLater' && data.sms_schedule_date) {
                 formData.append('sms_shedule_date', data.sms_schedule_date)
             }
-            console.log([...formData.entries()], "formData Entries");
 
             const response = await apiRequest({
                 url: settingsConfig.sendSms,
@@ -73,8 +75,13 @@ const SmsProvider = ({ children }) => {
                 }
             })
 
-            toast.success(response?.message || 'SMS sent successfully')
-            return response
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response?.message || 'SMS sent successfully')
+                return response
+            }
+            else {
+                toast.error(response?.message || 'Failed to send SMS')
+            }
         } catch (error) {
             console.error('Error sending SMS:', error)
             toast.error(error.response?.data?.message || 'Failed to send SMS')

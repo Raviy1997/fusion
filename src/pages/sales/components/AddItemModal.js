@@ -92,7 +92,7 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
             lot_num: lot || '',
             note: '',
             total_price: price * quantity,
-            default_unit_price: productData?.price,
+            default_unit_price: productData?.best_price,
             product_image: productData?.image || '',
         };
 

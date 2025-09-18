@@ -53,32 +53,6 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
 
     // }
 
-    const handleEditCartItem = async () => {
-        const total_price = (Number(price) * Number(quantity)).toFixed(2);
-
-        const res = await billFacility.updateCartItem({
-            product_number: productDetails?.product_number,
-            qty: quantity,
-            unit_price: price,
-            lot_num: lot,
-            note: '',
-            total_price: total_price,
-            default_unit_price: productDetails?.default_unit_price || price,
-            cart_type: 'invoice'
-        });
-
-        const updatedProduct = {
-            ...productDetails,
-            unit_price: Number(price).toFixed(2),
-            total_price,
-            qnt: quantity,
-            lot_num: lot
-        };
-
-        onItemUpdated?.(updatedProduct);
-
-        handleClose();
-    };
 
 
     const [price, setPrice] = useState('0.00')
@@ -104,12 +78,39 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
     }
 
 
+    const handleEditCartItem = async () => {
+        const total_price = (Number(price) * Number(quantity)).toFixed(2);
+
+        const res = await billFacility.updateCartItem({
+            product_number: productDetails?.product_number,
+            qty: quantity,
+            unit_price: price,
+            lot_num: lot,
+            note: '',
+            total_price: total_price,
+            default_unit_price: defaultPrice || price,
+            cart_type: 'invoice'
+        });
+
+        const updatedProduct = {
+            ...productDetails,
+            unit_price: Number(price).toFixed(2),
+            total_price,
+            qnt: quantity,
+            lot_num: lot
+        };
+
+        onItemUpdated?.(updatedProduct);
+
+        handleClose();
+    };
+
     useEffect(() => {
         if (productDetails?.unit_price) {
             setPrice(Number(productDetails.unit_price).toFixed(2));
             setDefaultPrice(productDetails.unit_price)
         }
-    }, [open]); // ✅ run only when modal opens
+    }, [open]);
 
 
     useEffect(() => {

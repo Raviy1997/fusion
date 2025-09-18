@@ -1028,11 +1028,11 @@ const restockRequestInventoryConfirmation = () => {
                                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap' }}>
                                             <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 1 }}>Ship To Facility</Typography>
                                             {responseData?.is_facility_user === 'No' && (
-                                                <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
+                                                <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }} onClick={() => handleOpenAddFacilityModal(true)}>
                                                     <IconButton sx={{ padding: 0, marginRight: 1 }}>
                                                         <Icon icon="mdi:plus-circle-outline"></Icon>
                                                     </IconButton>
-                                                    <Typography variant='div' sx={{ mb: 0 }} onClick={() => handleOpenAddFacilityModal(true)}>Add Facility</Typography>
+                                                    <Typography variant='div' sx={{ mb: 0 }} >Add Facility</Typography>
                                                 </Box>
                                             )}
                                         </Box>

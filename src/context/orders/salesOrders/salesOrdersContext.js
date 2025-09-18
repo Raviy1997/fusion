@@ -510,8 +510,11 @@ const SalesOrdersProvider = ({ children }) => {
                 },
                 data: formData.toString()
             })
-            setProductBestPrice(response)
-            return response
+
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setProductBestPrice(response)
+                return response
+            } else { }
         } catch (error) {
             console.error('Error fetching product best price:', error)
             toast.error(error.response?.data?.message || 'Failed to fetch product best price')
@@ -641,7 +644,7 @@ const SalesOrdersProvider = ({ children }) => {
 
 
     const fetchSearchAcuityDoctor = async (soSalesRepID, searchText, pageNum = 1) => {
-        setLoading(true);
+        // setLoading(true);
 
         // Build URL-encoded form data
         const formData = new URLSearchParams();
@@ -662,12 +665,16 @@ const SalesOrdersProvider = ({ children }) => {
                 token,
             });
 
-            setAcuityDoctors(response);
-            return response;
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setAcuityDoctors(response);
+                return response;
+            } else {
+
+            }
         } catch (error) {
             toast.error(error?.response?.data?.message);
         } finally {
-            setLoading(false);
+            // setLoading(false);
         }
     };
 
@@ -824,12 +831,12 @@ const SalesOrdersProvider = ({ children }) => {
         }
     }
 
-    const exportCsv = async (soNum) => {
+    const exportCsv = async (facility, soNum) => {
         setLoading(true)
 
         try {
             const formData = new FormData()
-            // formData.append('facility', 'orders-with-po')
+            formData.append('facility', facility)
             formData.append('so__num', soNum)
 
             const response = await apiRequest({
@@ -982,8 +989,11 @@ const SalesOrdersProvider = ({ children }) => {
                 data: formData.toString()
             })
 
-            setSalesWithPo(response || [])
-            return response
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setSalesWithPo(response || [])
+                return response
+            }
+            else { }
         } catch (error) {
             console.error('Error fetching filtered orders with PO date:', error)
             toast.error(error.response?.data?.message || 'Failed to fetch orders')

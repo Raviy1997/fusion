@@ -100,6 +100,81 @@ const SalesReportProvider = ({ children }) => {
         }
     }
 
+    // const fetchFilteredSalesCommissionSummaryReportInfo = async ({
+    //     locationGroup = [],
+    //     salesPerson = [],
+    //     myFacility = [],
+    //     physician = [],
+    //     daterange = '',
+    //     hideLineItems = 'No',
+    //     isAllLocationGroups = true,
+    //     isAllSalesPersons = true,
+    //     isAllFacilities = true,
+    //     isAllPhysicians = true,
+    // }) => {
+    //     setLoading(true)
+    //     try {
+    //         const formData = new URLSearchParams()
+
+    //         if (isAllLocationGroups) {
+    //             const locationGroupStr = locationGroup.join(';')
+    //             formData.append('location-group', locationGroupStr)
+    //         } else {
+    //             formData.append('location-group', locationGroup)
+    //         }
+
+    //         if (isAllSalesPersons) {
+    //             const facilityStr = myFacility.join(';')
+    //             formData.append('my_facility', facilityStr)
+    //         } else {
+    //             formData.append('my_facility', myFacility)
+    //         }
+
+    //         if (isAllFacilities) {
+    //             const salesPersonStr = salesPerson.join(';')
+    //             formData.append('salesperson', salesPersonStr)
+    //         } else {
+    //             formData.append('salesperson', salesPerson)
+    //         }
+
+    //         if (isAllPhysicians) {
+    //             formData.append('my_physician', physician)
+    //         } else {
+    //             const physicianStr = physician;
+    //             formData.append('my_physician', physicianStr)
+    //         }
+    //         if (daterange) {
+    //             formData.append('daterange', daterange)
+    //         }
+
+    //         formData.append('hide_line_items', hideLineItems)
+
+    //         const response = await apiRequest({
+    //             url: reportConfig.getSaleSummaryReport,
+    //             method: 'POST',
+    //             headers: {
+    //                 'Content-Type': 'application/x-www-form-urlencoded'
+    //             },
+    //             token,
+    //             data: formData
+    //         })
+
+    //         if (response?.messageCode === 200 && response?.messageType === 'success') {
+    //             setFilteredReportInfo(response?.data || [])
+    //             return response
+    //         } else {
+    //             toast.error(response?.message)
+    //         }
+
+    //     } catch (error) {
+    //         console.error('Error fetching filtered report info:', error)
+    //         toast.error(error?.response?.data?.message || 'Failed to fetch filtered report info')
+    //     } finally {
+    //         setLoading(false)
+    //     }
+    // }
+
+
     const fetchFilteredSalesCommissionSummaryReportInfo = async ({
         locationGroup = [],
         salesPerson = [],
@@ -112,62 +187,78 @@ const SalesReportProvider = ({ children }) => {
         isAllFacilities = true,
         isAllPhysicians = true,
     }) => {
-        setLoading(true)
+        setLoading(true);
         try {
-            const formData = new URLSearchParams()
+            const formData = new URLSearchParams();
 
+            // helper to safely append array or single value
+            const appendParam = (key, value) => {
+                if (Array.isArray(value)) {
+                    formData.append(key, value.join(';'));
+                } else if (value !== undefined && value !== null && value !== '') {
+                    formData.append(key, value);
+                }
+            };
+
+            // Location Group
             if (isAllLocationGroups) {
-                const locationGroupStr = locationGroup.join(';')
-                formData.append('location-group', locationGroupStr)
+                appendParam('location-group', locationGroup);
             } else {
-                formData.append('location-group', locationGroup)
+                appendParam('location-group', locationGroup);
             }
 
+            // Facility
             if (isAllSalesPersons) {
-                const facilityStr = myFacility.join(';')
-                formData.append('my_facility', facilityStr)
+                appendParam('my_facility', myFacility);
             } else {
-                formData.append('my_facility', myFacility)
+                appendParam('my_facility', myFacility);
             }
 
+            // Sales Person
             if (isAllFacilities) {
-                const salesPersonStr = salesPerson.join(';')
-                formData.append('salesperson', salesPersonStr)
+                appendParam('salesperson', salesPerson);
             } else {
-                formData.append('salesperson', salesPerson)
+                appendParam('salesperson', salesPerson);
             }
 
+            // Physician
             if (isAllPhysicians) {
-                formData.append('my_physician', physician)
+                appendParam('my_physician', physician);
             } else {
-                const physicianStr = physician;
-                formData.append('my_physician', physicianStr)
-            }
-            if (daterange) {
-                formData.append('daterange', daterange)
+                appendParam('my_physician', physician);
             }
 
-            formData.append('hide_line_items', hideLineItems)
+            // Date range
+            if (daterange) {
+                formData.append('daterange', daterange);
+            }
+
+            formData.append('hide_line_items', hideLineItems);
 
             const response = await apiRequest({
                 url: reportConfig.getSaleSummaryReport,
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded'
+                    'Content-Type': 'application/x-www-form-urlencoded',
                 },
                 token,
-                data: formData
-            })
+                data: formData,
+            });
 
-            setFilteredReportInfo(response.data || [])
-            return response
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setFilteredReportInfo(response?.data || []);
+                return response;
+            } else {
+                toast.error(response?.message);
+            }
         } catch (error) {
-            console.error('Error fetching filtered report info:', error)
-            toast.error(error?.response?.data?.message || 'Failed to fetch filtered report info')
+            console.error('Error fetching filtered report info:', error);
+            toast.error(error?.response?.data?.message || 'Failed to fetch filtered report info');
         } finally {
-            setLoading(false)
+            setLoading(false);
         }
-    }
+    };
+
 
     const fetchSalesOrderSummaryReportsInformation = async () => {
         setLoading(true)

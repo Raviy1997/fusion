@@ -326,7 +326,7 @@ const submittedOrders = () => {
             accessorFn: row => row.status_title || '',
             id: 'status',
             header: 'Status',
-            size: 150,
+            size: 20,
             Cell: ({ row }) => {
                 const isPendingApproval = row.original.status_title === 'Pending Approval';
                 const isPending = row.original.order_status === 'Pending';
@@ -365,7 +365,7 @@ const submittedOrders = () => {
             accessorFn: row => row.order_id || '',
             id: 'order_id',
             header: 'SO #',
-            size: 120,
+            size: 50,
             Cell: ({ row }) => (
                 <Typography variant="body2" sx={{ color: 'text.primary' }}>
                     {row.original.order_id}
@@ -417,13 +417,17 @@ const submittedOrders = () => {
             ),
         },
         {
-            accessorFn: row => row.total || '',
+            accessorFn: (row) => Number(row.total) || 0,
             id: 'total',
             header: 'Total',
             size: 120,
             Cell: ({ row }) => (
-                <Typography variant="body2" sx={{ color: 'text.primary' }}>
-                    ${row.original.total}
+                <Typography
+                    variant="body2"
+                    sx={{ color: 'text.primary', display: 'flex', alignItems: 'flex-start' }}
+                >
+                    <Icon icon="mdi:currency-usd" fontSize={17} />
+                    {row.original.total}
                 </Typography>
             ),
         },
@@ -554,6 +558,13 @@ const submittedOrders = () => {
             attachedFile
         } = formData;
 
+        const newErrors = {};
+        if (!to?.trim()) newErrors.to = "To email is required";
+
+        setEmailErrors(newErrors);
+
+        if (Object.keys(newErrors).length > 0) return;
+
         const res = await billFacility.sendEmailOrder({
             so_num,
             is_this_mixed_metalogix_so,
@@ -571,6 +582,7 @@ const submittedOrders = () => {
     };
 
     const [openViewDetailsModal, setOpenViewDetailsModal] = useState(false)
+    const [emailErrors, setEmailErrors] = useState({});
 
     const handleOpenViewDetailsModal = () => {
         setOpenViewDetailsModal(true)
@@ -988,7 +1000,6 @@ const submittedOrders = () => {
     const pdfCreated = async (triggeredFromEmailModal = false) => {
         setPdfLoading(true);
 
-        // Wait until the PDF content is rendered
         const waitForPdfContentToRender = () =>
             new Promise((resolve) => {
                 const interval = setInterval(() => {
@@ -1000,7 +1011,6 @@ const submittedOrders = () => {
                 }, 100);
             });
 
-        // Wait for all images inside the content to load
         const waitForImagesToLoad = async (element) => {
             const imgs = element.getElementsByTagName("img");
             return Promise.all(
@@ -1012,31 +1022,6 @@ const submittedOrders = () => {
                         })
                 )
             );
-        };
-
-        // Get dynamic padding for a page slice
-        const getDynamicPadding = (element, sliceStart, sliceHeight) => {
-            const children = Array.from(element.children);
-
-            // Top padding: distance from start of slice to first visible child
-            const firstVisibleChild = children.find(
-                (child) =>
-                    child.offsetTop + child.offsetHeight > sliceStart
-            );
-            const topPadding = firstVisibleChild
-                ? firstVisibleChild.offsetTop - sliceStart
-                : 0;
-
-            // Bottom padding: distance from last visible child to end of slice
-            const lastVisibleChild = children.reverse().find(
-                (child) =>
-                    child.offsetTop < sliceStart + sliceHeight
-            );
-            const bottomPadding = lastVisibleChild
-                ? sliceStart + sliceHeight - (lastVisibleChild.offsetTop + lastVisibleChild.offsetHeight)
-                : 0;
-
-            return { topPadding, bottomPadding };
         };
 
         try {
@@ -1086,16 +1071,17 @@ const submittedOrders = () => {
                     sliceHeightPx
                 );
 
-                const imgData = pageCanvas.toDataURL("image/png");
+                const imgData = pageCanvas.toDataURL("image/jpeg", 0.7);
+
                 const imgHeightOnPage = (sliceHeightPx * imgWidth) / canvas.width;
 
                 pdf.addImage(
                     imgData,
-                    "PNG",
+                    "JPEG",
                     horizontalPadding,
                     topPadding,
                     imgWidth,
-                    imgHeightOnPage  // do NOT subtract top/bottom padding
+                    imgHeightOnPage
                 );
 
                 renderedHeight += sliceHeightPx;
@@ -1276,11 +1262,22 @@ const submittedOrders = () => {
         setAnchorEl(null);
         setCsvLoading(true);
 
-        const res = await billFacility.exportCsv(row?.order_id);
-        if (res?.messageCode === 200) {
-            setTimeout(() => {
-                csvCreated(res);
-            }, 2000);
+        const res = await billFacility.exportCsv(row?.facility, row?.order_id);
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
+            const downloadUrl = res?.data?.csv_url
+            if (downloadUrl) {
+                const link = document.createElement('a');
+                link.href = downloadUrl;
+                link.setAttribute('download', `${row?.facility || 'export'}.csv`);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+            setCsvLoading(false);
+
+            // setTimeout(() => {
+            //     csvCreated(res);
+            // }, 2000);
         } else {
             setCsvLoading(false);
         }
@@ -1587,24 +1584,47 @@ const submittedOrders = () => {
 
     const [globalFilter, setGlobalFilter] = useState('');
 
+    // const filteredData = useMemo(() => {
+    //     if (!globalFilter) return memoizedData;
+    //     const lowercasedFilter = globalFilter.toLowerCase();
+
+    //     return memoizedData.filter((row) =>
+    //         Object.values(row).some(
+    //             (value) =>
+    //                 value &&
+    //                 value.toString().toLowerCase().includes(lowercasedFilter)
+    //         )
+    //     );
+    // }, [memoizedData, globalFilter]);
+
+    // const paginatedData = useMemo(() => {
+    //     const start = pagination.pageIndex * pagination.pageSize;
+    //     const end = start + pagination.pageSize;
+    //     return filteredData.slice(start, end);
+    // }, [filteredData, pagination]);
+
     const filteredData = useMemo(() => {
         if (!globalFilter) return memoizedData;
-        const lowercasedFilter = globalFilter.toLowerCase();
+
+        const filter = globalFilter.toLowerCase();
+        const filterNumeric = filter.replace(/[^0-9.-]+/g, "");
 
         return memoizedData.filter((row) =>
-            Object.values(row).some(
-                (value) =>
-                    value &&
-                    value.toString().toLowerCase().includes(lowercasedFilter)
-            )
+            Object.entries(row).some(([key, value]) => {
+                if (["encrypted_so_num", "encrypted_order_id"].includes(key) || !value) {
+                    return false;
+                }
+
+                const strVal = String(value).toLowerCase();
+                const numericVal = strVal.replace(/[^0-9.-]+/g, "");
+
+                return (
+                    strVal.includes(filter) ||
+                    (filterNumeric && numericVal.includes(filterNumeric))
+                );
+            })
         );
     }, [memoizedData, globalFilter]);
-
-    const paginatedData = useMemo(() => {
-        const start = pagination.pageIndex * pagination.pageSize;
-        const end = start + pagination.pageSize;
-        return filteredData.slice(start, end);
-    }, [filteredData, pagination]);
 
 
 
@@ -1634,6 +1654,53 @@ const submittedOrders = () => {
         }
     }, [memoizedData.length, pagination.pageIndex, pagination.pageSize]);
 
+
+    const [sorting, setSorting] = useState([]);
+
+    const extractSortableValue = (row, columnId) => {
+        // If your data has nested fields for some columns, adapt this to fetch accordingly
+        const raw = row[columnId] ?? row[columnId]; // typically row.total for 'total'
+        // special-case numeric columns (add more ids if you have more numeric columns)
+        if (columnId === "total") {
+            // remove anything that's not digit, dot or minus (handles "1,234.56" or "$1,234.56")
+            const n = Number(String(row.total ?? "").replace(/[^0-9.-]+/g, ""));
+            return Number.isNaN(n) ? 0 : n;
+        }
+
+        // generic numeric detection
+        if (typeof raw === "number") return raw;
+        const numTry = Number(String(raw ?? "").replace(/[^0-9.-]+/g, ""));
+        if (!Number.isNaN(numTry)) return numTry;
+
+        // fallback to string compare (lowercase)
+        return String(raw ?? "").toLowerCase();
+    };
+
+    // 2) paginatedData: apply sorting on filteredData BEFORE slicing to page
+    const paginatedData = useMemo(() => {
+        let data = Array.isArray(filteredData) ? [...filteredData] : [];
+
+        if (sorting && sorting.length > 0) {
+            // use only last sort (enforce single-column sorting)
+            const { id, desc } = sorting[sorting.length - 1];
+
+            data.sort((a, b) => {
+                const aVal = extractSortableValue(a, id);
+                const bVal = extractSortableValue(b, id);
+
+                // numeric compare if both are numbers, else string compare
+                const order =
+                    typeof aVal === "number" && typeof bVal === "number"
+                        ? (aVal === bVal ? 0 : aVal > bVal ? 1 : -1)
+                        : (aVal === bVal ? 0 : aVal > bVal ? 1 : -1);
+
+                return desc ? -order : order;
+            });
+        }
+
+        const start = pagination.pageIndex * pagination.pageSize;
+        return data.slice(start, start + pagination.pageSize);
+    }, [filteredData, pagination, sorting]);
 
     return (
         <div>
@@ -2023,7 +2090,7 @@ const submittedOrders = () => {
                             sx={dataGridStyles}
                         /> */}
 
-                        <MaterialReactTable
+                        {/* <MaterialReactTable
                             columns={memoizedColumns}
                             data={paginatedData}
                             initialState={memoizedInitialState}
@@ -2358,9 +2425,362 @@ const submittedOrders = () => {
                                     <Typography className="no-data-table">No data available</Typography>
                                 </Box>
                             )}
+                        /> */}
+
+
+
+
+                        <MaterialReactTable
+                            columns={memoizedColumns}
+                            data={paginatedData}
+                            enableSorting
+                            enableMultiSort={false}
+                            initialState={memoizedInitialState}
+                            state={{
+                                pagination,
+                                globalFilter,
+                                sorting,
+                            }}
+                            onSortingChange={(updater) => {
+                                setSorting((prev) => {
+                                    const next = typeof updater === "function" ? updater(prev) : updater;
+                                    if (!next || next.length === 0) return [];
+                                    const last = next[next.length - 1];
+                                    return last ? [last] : [];
+                                });
+                            }}
+                            positionActionsColumn="last"
+                            enableSortingRemoval={false}
+                            sortDescFirst={false}
+                            enablePagination={false}
+                            manualPagination
+                            enableGlobalFilter
+                            enableToolbarInternalActions
+                            enableColumnActions={false}
+                            enableDensityToggle={false}
+                            enableFullScreenToggle={false}
+                            enableColumnFilters={false}
+                            enableRowActions={true}
+                            onPaginationChange={setPagination}
+                            onGlobalFilterChange={setGlobalFilter}
+                            rowCount={filteredData.length}
+                            displayColumnDefOptions={{
+                                'mrt-row-actions': {
+                                    header: '',
+                                    size: 80,
+                                },
+                            }}
+                            renderRowActions={({ row }) => {
+                                const [anchorEl, setAnchorEl] = React.useState(null);
+                                const open = Boolean(anchorEl);
+
+                                const handleClick = (event) => setAnchorEl(event.currentTarget);
+                                const handleClose = () => setAnchorEl(null);
+
+                                return (
+                                    <Box>
+                                        <Button
+                                            variant="contained"
+                                            size="small"
+                                            endIcon={<Icon icon="mdi:chevron-down" width={18} height={18} />}
+                                            onClick={handleClick}
+                                        >
+                                            Actions
+                                        </Button>
+
+                                        <Menu anchorEl={anchorEl} open={open} onClose={handleClose}>
+                                            <MenuItem
+                                                onClick={() => {
+                                                    handleClickOpenPreviewOrder(row.original);
+                                                    handleClose();
+                                                }}
+                                            >
+                                                <ListItemIcon>
+                                                    <Icon icon="mdi:eye-outline" width={20} />
+                                                </ListItemIcon>
+                                                <ListItemText primary="Preview" />
+                                            </MenuItem>
+
+                                            <MenuItem
+                                                onClick={() => {
+                                                    handleClickOpenDuplicateOrder(row.original);
+                                                    handleClose();
+                                                }}
+                                            >
+                                                <ListItemIcon>
+                                                    <Icon icon="mdi:content-copy" width={20} />
+                                                </ListItemIcon>
+                                                <ListItemText primary="Duplicate" />
+                                            </MenuItem>
+
+                                            <MenuItem
+                                                onClick={() => {
+                                                    handleClickOpenRequestEdit(row.original);
+                                                    handleClose();
+                                                }}
+                                            >
+                                                <ListItemIcon>
+                                                    <Icon icon="mdi:file-edit-outline" width={20} />
+                                                </ListItemIcon>
+                                                <ListItemText primary="Request an Edit" />
+                                            </MenuItem>
+
+                                            <Divider />
+
+                                            {row?.original?.submission_type === 'LapiLock_No' ? (
+                                                <>
+                                                    <MenuItem
+                                                        onClick={() => {
+                                                            handleClickLapilockPdf('Condensed', row.original);
+                                                            handleClose();
+                                                        }}
+                                                    >
+                                                        <ListItemIcon>
+                                                            <Icon icon="mdi:file-pdf-box" fontSize={20} />
+                                                        </ListItemIcon>
+                                                        <ListItemText primary="PDF - Condensed" />
+                                                    </MenuItem>
+                                                    <MenuItem
+                                                        onClick={() => {
+                                                            handleClickLapilockPdf('Itemized', row.original);
+                                                            handleClose();
+                                                        }}
+                                                    >
+                                                        <ListItemIcon>
+                                                            <Icon icon="mdi:file-pdf-box" fontSize={20} />
+                                                        </ListItemIcon>
+                                                        <ListItemText primary="PDF - Itemized" />
+                                                    </MenuItem>
+                                                </>
+                                            ) : row?.original?.is_this_mixed_metalogix_so === 'Yes' ? (
+                                                <>
+                                                    <MenuItem
+                                                        onClick={() => {
+                                                            handleClickCreateMetalogixPdf('Metalogix', row.original);
+                                                            handleClose();
+                                                        }}
+                                                    >
+                                                        <ListItemIcon>
+                                                            <Icon icon="mdi:file-pdf-box" fontSize={20} />
+                                                        </ListItemIcon>
+                                                        <ListItemText primary="PDF - Metalogix" />
+                                                    </MenuItem>
+                                                    <MenuItem
+                                                        onClick={() => {
+                                                            handleClickCreateMetalogixPdf('Fusion', row.original);
+                                                            handleClose();
+                                                        }}
+                                                    >
+                                                        <ListItemIcon>
+                                                            <Icon icon="mdi:file-pdf-box" fontSize={20} />
+                                                        </ListItemIcon>
+                                                        <ListItemText primary="PDF - Fusion" />
+                                                    </MenuItem>
+                                                </>
+                                            ) : row?.original?.submission_type === 'Lapilock-CodeOnly-ED' ? (
+                                                <MenuItem
+                                                    onClick={() => {
+                                                        handleClickLapilockPdf('Lapilock-CodeOnly-ED', row.original);
+                                                        handleClose();
+                                                    }}
+                                                >
+                                                    <ListItemIcon>
+                                                        <Icon icon="mdi:file-pdf-box" fontSize={20} />
+                                                    </ListItemIcon>
+                                                    <ListItemText primary="PDF" />
+                                                </MenuItem>
+                                            ) : row?.original?.submission_type === 'capcode' ? (
+                                                <MenuItem
+                                                    onClick={() => {
+                                                        handleClickLapilockPdf('capcode', row.original);
+                                                        handleClose();
+                                                    }}
+                                                >
+                                                    <ListItemIcon>
+                                                        <Icon icon="mdi:file-pdf-box" fontSize={20} />
+                                                    </ListItemIcon>
+                                                    <ListItemText primary="PDF" />
+                                                </MenuItem>
+                                            ) : (
+                                                <MenuItem
+                                                    onClick={() => {
+                                                        handleClickCreatePdf(row?.original);
+                                                        handleClose();
+                                                    }}
+                                                >
+                                                    <ListItemIcon>
+                                                        <Icon icon="mdi:file-pdf-box" fontSize={20} />
+                                                    </ListItemIcon>
+                                                    <ListItemText primary="PDF" />
+                                                </MenuItem>
+                                            )}
+                                            <MenuItem
+                                                onClick={() => {
+                                                    handleClickOpenEmailModal(row.original);
+                                                    handleClose();
+                                                }}
+                                            >
+                                                <ListItemIcon>
+                                                    <Icon icon="mdi:email-outline" fontSize={20} />
+                                                </ListItemIcon>
+                                                <ListItemText primary="Email" />
+                                            </MenuItem>
+
+                                            <MenuItem
+                                                onClick={() => {
+                                                    handleClickExportCsv(row.original);
+                                                    handleClose();
+                                                }}
+                                            >
+                                                <ListItemIcon>
+                                                    <Icon icon="mdi:file-excel" fontSize={20} />
+                                                </ListItemIcon>
+                                                <ListItemText primary="CSV" />
+                                            </MenuItem>
+                                        </Menu>
+                                    </Box>
+                                );
+                            }}
+                            positionGlobalFilter="left"
+                            globalFilterFn="includesString"
+                            muiSearchTextFieldProps={{
+                                size: 'small',
+                                sx: { width: '400px', minWidth: '300px' },
+                                value: globalFilter,
+                                onChange: (e) => {
+                                    setGlobalFilter(e.target.value);
+                                    setPagination((p) => ({ ...p, pageIndex: 0 }));
+                                },
+                                InputProps: {
+                                    endAdornment: (
+                                        <InputAdornment position="end">
+                                            {globalFilter && (
+                                                <IconButton
+                                                    onClick={() => {
+                                                        setGlobalFilter('');
+                                                        setPagination((p) => ({ ...p, pageIndex: 0 }));
+                                                    }}
+                                                    edge="end"
+                                                >
+                                                    <Icon icon="mdi:close" fontSize={18} />
+                                                </IconButton>
+                                            )}
+                                        </InputAdornment>
+                                    ),
+                                },
+
+                            }}
+                            renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
+                            muiTablePaperProps={{
+                                sx: { backgroundColor: 'transparent', boxShadow: 'none' },
+                            }}
+                            muiTableContainerProps={{
+                                sx: { backgroundColor: 'transparent' },
+                            }}
+                            muiPaperProps={{
+                                elevation: 0,
+                                sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 },
+                            }}
+                            muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableHeadCellProps={{
+                                sx: { backgroundColor: 'transparent', borderBottom: 'none' },
+                            }}
+                            muiTableBodyProps={{
+                                sx: {
+                                    backgroundColor: 'transparent',
+                                    '& tr': { backgroundColor: 'transparent' },
+                                    '& tr:hover': { backgroundColor: 'transparent' },
+                                    '& td': {
+                                        textAlign: 'left',
+                                        backgroundColor: 'transparent',
+                                        borderBottom: 'none',
+                                    },
+                                },
+                            }}
+                            muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableRowProps={{
+                                sx: { backgroundColor: 'transparent' },
+                            }}
+                            muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                            muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                            renderTopToolbarCustomActions={() => (
+                                <Box
+                                    className="custom_row_page_wrrpr"
+                                    sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}
+                                >
+                                    <FormControl size="small" sx={{ minWidth: 120 }}>
+                                        <InputLabel>Show</InputLabel>
+                                        <Select
+                                            value={pagination.pageSize}
+                                            label=""
+                                            onChange={(e) =>
+                                                setPagination((prev) => ({
+                                                    ...prev,
+                                                    pageSize: Number(e.target.value),
+                                                    pageIndex: 0,
+                                                }))
+                                            }
+                                        >
+                                            {[10, 25, 50, 100].map((pageSize) => (
+                                                <MenuItem key={pageSize} value={pageSize}>
+                                                    {pageSize}
+                                                </MenuItem>
+                                            ))}
+                                        </Select>
+                                    </FormControl>
+                                </Box>
+                            )}
+                            muiTablePaginationProps={{
+                                rowsPerPageOptions: [],
+                                showFirstButton: true,
+                                showLastButton: true,
+                            }}
+
+                            renderBottomToolbarCustomActions={() => {
+                                const totalRecords = filteredData.length;
+
+                                return (
+                                    <Box
+                                        className="custom_row_pagination_wrrpr"
+                                        sx={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'space-between',
+                                            p: 1,
+                                            width: '100%'
+                                        }}
+                                    >
+                                        <Typography variant="body2">
+                                            Total Records: {totalRecords}
+                                        </Typography>
+
+                                        <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexGrow: 1 }}>
+                                            <TablePagination
+                                                component="div"
+                                                count={filteredData.length}
+                                                page={pagination.pageIndex}
+                                                onPageChange={(_, newPage) =>
+                                                    setPagination((prev) => ({ ...prev, pageIndex: newPage }))
+                                                }
+                                                rowsPerPage={pagination.pageSize}
+                                                rowsPerPageOptions={[]}
+                                                onRowsPerPageChange={undefined}
+                                                showFirstButton
+                                                showLastButton
+                                            />
+                                        </Box>
+                                    </Box>
+                                );
+                            }}
+
+                            renderEmptyRowsFallback={() => (
+                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                    <Typography className="no-data-table">No data available</Typography>
+                                </Box>
+                            )}
                         />
-
-
 
 
 
@@ -2754,6 +3174,8 @@ const submittedOrders = () => {
                             name="to"
                             value={formData.to}
                             onChange={handleChange}
+                            error={!!emailErrors.to}
+                            helperText={emailErrors.to}
                         />
                         <CustomTextField
                             fullWidth
@@ -2784,12 +3206,12 @@ const submittedOrders = () => {
 
                         <FormLabel component="legend">Attached File</FormLabel>
                         <Box sx={{ display: 'flex', alignItems: 'center', fontSize: '16px', mb: 4 }}>
-                            <Icon icon="mdi:file-pdf-box" fontSize="30px" /> {formData.attachedFile?.name || 'No file selected'}
+                            <Icon icon="mdi:file-pdf-box" fontSize="30px" /> {selectedRow?.order_id ? `sales_order_report_${selectedRow.order_id}.pdf` : 'No file selected'}
                         </Box>
                         <TextField
                             type="file"
                             fullWidth
-                            className="custom-file-label"
+                            className={`custom-file-label ${!formData.attachedFile ? "custom_file_wrrpr" : ""}`}
                             variant="outlined"
                             sx={{ mb: 2 }}
                             onChange={handleFileChange}

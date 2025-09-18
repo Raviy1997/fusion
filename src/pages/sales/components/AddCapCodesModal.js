@@ -214,7 +214,7 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             const product_info = res?.data?.product_info;
             const product_image = product_info.image === "" || product_info.image === undefined
-                ? prd_image_placeholder
+                ? '/images/products/image-placeholder-icon.png'
                 : `data:;base64,${product_info.image}`;
 
             const partId = product_info.partId;
@@ -253,9 +253,12 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
 
     const handleAdd = async () => {
         const currentStep =
-            Array.isArray(steps) && steps.length > activeStep ? steps[activeStep] : {};
-        const categoryName = currentStep.category_name;
+            Array.isArray(steps) && steps.length >= activeStep
+                ? steps[activeStep - 1]
+                : {};
 
+
+        const categoryName = currentStep.category_name;
         const hasSelectedItem = cartItems.some(
             item => item.step_number === activeStep
         );

@@ -1,5 +1,5 @@
 // ** React Imports
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 // ** MUI Imports
 import TabPanel from '@mui/lab/TabPanel'
@@ -27,7 +27,11 @@ import {
     DialogTitle,
     DialogContent,
     DialogActions,
-    MenuItem
+    MenuItem,
+    TablePagination,
+    Select,
+    InputLabel,
+    InputAdornment
 } from '@mui/material'
 
 import * as source from 'src/views/forms/form-elements/autocomplete/AutocompleteSourceCode'
@@ -49,6 +53,7 @@ import { useForm, Controller } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import Link from 'next/link'
 import { CustomFooter } from 'src/@core/layouts/utils'
+import { MaterialReactTable } from 'material-react-table'
 
 
 
@@ -183,120 +188,171 @@ const documentSchema = yup.object().shape({
 
 
 const Forms = () => {
-    const columns = [
-        {
-            flex: 0.3,
-            minWidth: 250,
-            field: 'name',
-            headerName: 'Name',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ fontWeight: 600 }}>
-                    {params.row.formName}
-                </Typography>
-            )
-        },
-        {
-            flex: 0.15,
-            field: 'actions',
-            minWidth: 150,
-            headerName: 'Actions',
-            sortable: false,
-            renderCell: params => (
-                <Box sx={{ display: 'flex', gap: 2 }}>
-                    <IconButton
-                        onClick={() => handleClickOpenEditFormCategory(params.row)}
-                        sx={{
-                            color: 'orange',
-                            '&:hover': { backgroundColor: 'rgba(255, 165, 0, 0.2)' },
-                        }}
-                    >
-                        <Icon icon='mdi:square-edit-outline' width={20} height={20} />
-                    </IconButton>
-                    <IconButton
-                        // onClick={() => handleDelete(params.row)}
-                        onClick={() => handleClickOpenDeleteFormCategory(params.row)}
-                        sx={{
-                            color: 'red',
-                            '&:hover': { backgroundColor: 'rgba(255, 0, 0, 0.1)' },
-                        }}
-                    >
-                        <Icon icon='mdi:delete-outline' width={20} height={20} />
-                    </IconButton>
-                </Box>
-            )
-        }
-    ]
+    // const columns = [
+    //     {
+    //         flex: 0.3,
+    //         minWidth: 250,
+    //         field: 'name',
+    //         headerName: 'Name',
+    //         renderCell: params => (
+    //             <Typography variant='body2' sx={{ fontWeight: 600 }}>
+    //                 {params.row.formName}
+    //             </Typography>
+    //         )
+    //     },
+    //     {
+    //         flex: 0.15,
+    //         field: 'actions',
+    //         minWidth: 150,
+    //         headerName: 'Actions',
+    //         sortable: false,
+    //         renderCell: params => (
+    //             <Box sx={{ display: 'flex', gap: 2 }}>
+    //                 <IconButton
+    //                     onClick={() => handleClickOpenEditFormCategory(params.row)}
+    //                     sx={{
+    //                         color: 'orange',
+    //                         '&:hover': { backgroundColor: 'rgba(255, 165, 0, 0.2)' },
+    //                     }}
+    //                 >
+    //                     <Icon icon='mdi:square-edit-outline' width={20} height={20} />
+    //                 </IconButton>
+    //                 <IconButton
+    //                     // onClick={() => handleDelete(params.row)}
+    //                     onClick={() => handleClickOpenDeleteFormCategory(params.row)}
+    //                     sx={{
+    //                         color: 'red',
+    //                         '&:hover': { backgroundColor: 'rgba(255, 0, 0, 0.1)' },
+    //                     }}
+    //                 >
+    //                     <Icon icon='mdi:delete-outline' width={20} height={20} />
+    //                 </IconButton>
+    //             </Box>
+    //         )
+    //     }
+    // ]
 
 
-    const formsColumns = [
-        {
-            flex: 0.25,
-            minWidth: 150,
-            field: 'name',
-            headerName: 'Name',
-            renderCell: params => (
-                <Typography noWrap variant='body2' sx={{ fontWeight: 600 }}>
-                    {params.row.type_form_name}
-                </Typography>
-            )
-        },
-        {
-            flex: 0.2,
-            minWidth: 180,
-            field: 'category',
-            headerName: 'Category',
-            renderCell: params => (
-                <Typography noWrap variant='body2'>
-                    {params.row.form_category_name}
-                </Typography>
-            )
-        },
-        {
-            flex: 0.2,
-            minWidth: 180,
-            field: 'roles',
-            headerName: 'isActive',
-            renderCell: params => (
-                <Typography noWrap variant='body2'>
-                    {params.row.isActive === 1 ? 'True' : 'False'}
-                </Typography>
-            )
-        },
-        {
-            flex: 0.125,
-            field: 'actions',
-            minWidth: 150,
-            headerName: 'Actions',
-            sortable: false,
-            renderCell: params => (
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-                    <IconButton
-                        onClick={() => handleEditDocument(params.row)}
-                        sx={{
-                            color: 'orange',
-                            '&:hover': {
-                                backgroundColor: 'rgba(255, 165, 0, 0.2)'
-                            }
-                        }}
-                    >
-                        <Icon icon='mdi:square-edit-outline' width={20} height={20} />
-                    </IconButton>
-                    <IconButton
-                        onClick={() => handleClickOpenDeleteSubmissionForm(params.row)}
-                        sx={{
-                            color: 'red',
-                            '&:hover': {
-                                backgroundColor: 'rgba(255, 0, 0, 0.1)'
-                            }
-                        }}
-                    >
-                        <Icon icon='mdi:delete-outline' width={20} height={20} />
-                    </IconButton>
-                </Box>
-            )
-        }
-    ]
+    const columns = useMemo(
+        () => [
+            {
+                accessorFn: (row) => row.formName,
+                id: "formName",
+                header: "Name",
+                size: 200,
+                Cell: ({ row }) => (
+                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                        {row.original.formName}
+                        {console.log(row, "row.formName")}
+                    </Typography>
+                ),
+                enableSorting: true,
+            },
+            {
+                id: "actions",
+                header: "Actions",
+                size: 150,
+                enableSorting: false,
+                Cell: ({ row }) => (
+                    <Box sx={{ display: "flex", gap: 2 }}>
+                        <IconButton
+                            onClick={() => handleClickOpenEditFormCategory(row.original)}
+                            sx={{
+                                color: "orange",
+                                "&:hover": { backgroundColor: "rgba(255, 165, 0, 0.2)" },
+                            }}
+                        >
+                            <Icon icon="mdi:square-edit-outline" width={20} height={20} />
+                        </IconButton>
+                        <IconButton
+                            onClick={() => handleClickOpenDeleteFormCategory(row.original)}
+                            sx={{
+                                color: "red",
+                                "&:hover": { backgroundColor: "rgba(255, 0, 0, 0.1)" },
+                            }}
+                        >
+                            <Icon icon="mdi:delete-outline" width={20} height={20} />
+                        </IconButton>
+                    </Box>
+                ),
+            },
+        ],
+        []
+    );
 
+    const formsColumns = useMemo(
+        () => [
+            {
+                accessorFn: (row) => row.type_form_name,
+                id: 'name',
+                header: 'Name',
+                size: 150,
+                Cell: ({ row }) => (
+                    <Typography noWrap variant="body2" sx={{ fontWeight: 600 }}>
+                        {row.original.type_form_name}
+                    </Typography>
+                ),
+                enableSorting: true,
+            },
+            {
+                accessorFn: (row) => row.form_category_name,
+                id: 'category',
+                header: 'Category',
+                size: 180,
+                Cell: ({ row }) => (
+                    <Typography noWrap variant="body2">
+                        {row.original.form_category_name}
+                    </Typography>
+                ),
+                enableSorting: true,
+            },
+            {
+                accessorFn: (row) => (row.isActive === 1 ? 'True' : 'False'),
+                id: 'isActive',
+                header: 'isActive',
+                size: 180,
+                Cell: ({ row }) => (
+                    <Typography noWrap variant="body2">
+                        {row.original.isActive === 1 ? 'True' : 'False'}
+                    </Typography>
+                ),
+                enableSorting: true,
+            },
+            {
+                id: 'actions',
+                header: 'Actions',
+                size: 150,
+                enableSorting: false,
+                Cell: ({ row }) => (
+                    <Box>
+                        <IconButton
+                            onClick={() => handleEditDocument(row.original)}
+                            sx={{
+                                color: 'orange',
+                                '&:hover': {
+                                    backgroundColor: 'rgba(255, 165, 0, 0.2)',
+                                },
+                            }}
+                        >
+                            <Icon icon="mdi:square-edit-outline" width={20} height={20} />
+                        </IconButton>
+                        <IconButton
+                            onClick={() => handleClickOpenDeleteSubmissionForm(row.original)}
+                            sx={{
+                                color: 'red',
+                                '&:hover': {
+                                    backgroundColor: 'rgba(255, 0, 0, 0.1)',
+                                },
+                            }}
+                        >
+                            <Icon icon="mdi:delete-outline" width={20} height={20} />
+                        </IconButton>
+                    </Box>
+                ),
+            },
+        ],
+        []
+    );
 
 
     const formsData = forms()
@@ -395,6 +451,10 @@ const Forms = () => {
     const [openDeleteFormCategory, setOpenDeleteFormCategory] = useState(false)
     const [openDeleteSubmissionForm, setOpenDeleteSubmissionForm] = useState(false)
 
+    const [pagination, setPagination] = useState({
+        pageIndex: 0,
+        pageSize: 5,
+    });
     // const handleClickOpenDeleteFormCategory = () => setOpenDeleteFormCategory(true)
 
     const handleClickOpenDeleteFormCategory = (row) => {
@@ -659,21 +719,220 @@ const Forms = () => {
     };
 
 
+    // const getAllValues = (obj) => {
+    //     let values = [];
 
-    const handleFormSearch = (value) => {
-        setFormSearchText(value);
+    //     if (Array.isArray(obj)) {
+    //         obj.forEach(item => {
+    //             values = values.concat(getAllValues(item));
+    //         });
+    //     } else if (typeof obj === "object" && obj !== null) {
+    //         Object.values(obj).forEach(val => {
+    //             values = values.concat(getAllValues(val));
+    //         });
+    //     } else {
+    //         values.push(String(obj));
+    //     }
 
-        if (value.trim() === '') {
-            setFormFilteredData([]);
-        } else {
-            const filtered = documents.filter(doc =>
-                doc.documentName.toLowerCase().includes(value.toLowerCase()) ||
-                doc.folderName.toLowerCase().includes(value.toLowerCase()) ||
-                doc.url.toLowerCase().includes(value.toLowerCase())
-            );
-            setFormFilteredData(filtered);
+    //     return values;
+    // };
+
+    // const handleFormSearch = (value) => {
+    //     setFormSearchText(value);
+
+    //     if (value.trim() === '') {
+    //         setFormFilteredData([]);
+    //     } else {
+    //         const searchText = value.toLowerCase();
+
+    //         const filtered = formsArray.filter((doc) => {
+    //             // Recursively get all values (flatten object)
+    //             const getAllValues = (obj) => {
+    //                 if (Array.isArray(obj)) {
+    //                     return obj.map(getAllValues).join(' ');
+    //                 } else if (typeof obj === 'object' && obj !== null) {
+    //                     return Object.values(obj).map(getAllValues).join(' ');
+    //                 } else {
+    //                     if (typeof obj === 'number' && (obj === 1 || obj === 0)) {
+    //                         return obj === 1 ? 'true' : 'false'; // Convert isActive style fields
+    //                     }
+    //                     return String(obj);
+    //                 }
+    //             };
+
+    //             const combinedValues = getAllValues(doc).toLowerCase();
+
+    //             return combinedValues.includes(searchText);
+    //         });
+
+    //         setFormFilteredData(filtered);
+    //     }
+    // };
+
+
+    const memoizedColumns = useMemo(() => formsColumns || [], [formsColumns])
+
+    const memoizedData = useMemo(
+        () => (Array.isArray(formsArray) ? formsArray : []),
+        [formsArray]
+    )
+
+    const [globalFilter, setGlobalFilter] = useState('');
+
+    const filteredFormsData = useMemo(() => {
+        if (!globalFilter) return memoizedData;
+
+        const filter = globalFilter.toLowerCase();
+
+        // Also normalize the filter by stripping commas/non-digits
+        const filterNumeric = filter.replace(/[^0-9.-]+/g, "");
+
+        return memoizedData.filter((row) =>
+            Object.values(row).some((value) => {
+                if (!value) return false;
+
+                const strVal = String(value).toLowerCase();
+
+                // normalized numeric version of this cell
+                const numericVal = strVal.replace(/[^0-9.-]+/g, "");
+
+                return (
+                    strVal.includes(filter) ||                // plain text match
+                    (filterNumeric && numericVal.includes(filterNumeric)) // numeric match (ignoring commas)
+                );
+            })
+        );
+    }, [memoizedData, globalFilter]);
+
+
+    const memoizedInitialState = useMemo(
+        () => ({
+            showGlobalFilter: true,
+        }),
+        []
+    )
+
+    useEffect(() => {
+        const maxPageIndex = Math.max(0, Math.ceil(memoizedData.length / pagination.pageSize) - 1);
+        if (pagination.pageIndex > maxPageIndex) {
+            setPagination((p) => ({ ...p, pageIndex: maxPageIndex }));
         }
+    }, [memoizedData.length, pagination.pageSize]);
+
+
+
+    useEffect(() => {
+        const maxPageIndex = Math.max(
+            0,
+            Math.ceil(memoizedData.length / pagination.pageSize) - 1
+        );
+        if (pagination.pageIndex > maxPageIndex) {
+            setPagination((prev) => ({ ...prev, pageIndex: maxPageIndex }));
+        }
+    }, [memoizedData.length, pagination.pageIndex, pagination.pageSize]);
+
+    const [sorting, setSorting] = useState([]);
+
+
+
+    const extractSortableValue = (row, columnId) => {
+        // If your data has nested fields for some columns, adapt this to fetch accordingly
+        const raw = row[columnId] ?? row[columnId]; // typically row.total for 'total'
+        // special-case numeric columns (add more ids if you have more numeric columns)
+        if (columnId === "total") {
+            // remove anything that's not digit, dot or minus (handles "1,234.56" or "$1,234.56")
+            const n = Number(String(row.total ?? "").replace(/[^0-9.-]+/g, ""));
+            return Number.isNaN(n) ? 0 : n;
+        }
+
+        // generic numeric detection
+        if (typeof raw === "number") return raw;
+        const numTry = Number(String(raw ?? "").replace(/[^0-9.-]+/g, ""));
+        if (!Number.isNaN(numTry)) return numTry;
+
+        // fallback to string compare (lowercase)
+        return String(raw ?? "").toLowerCase();
     };
+
+    // 2) paginatedData: apply sorting on filteredFormsData BEFORE slicing to page
+    const paginatedData = useMemo(() => {
+        let data = Array.isArray(filteredFormsData) ? [...filteredFormsData] : [];
+
+        if (sorting && sorting.length > 0) {
+            // use only last sort (enforce single-column sorting)
+            const { id, desc } = sorting[sorting.length - 1];
+
+            data.sort((a, b) => {
+                const aVal = extractSortableValue(a, id);
+                const bVal = extractSortableValue(b, id);
+
+                // numeric compare if both are numbers, else string compare
+                const order =
+                    typeof aVal === "number" && typeof bVal === "number"
+                        ? (aVal === bVal ? 0 : aVal > bVal ? 1 : -1)
+                        : (aVal === bVal ? 0 : aVal > bVal ? 1 : -1);
+
+                return desc ? -order : order;
+            });
+        }
+
+        const start = pagination.pageIndex * pagination.pageSize;
+        return data.slice(start, start + pagination.pageSize);
+    }, [filteredFormsData, pagination, sorting]);
+
+
+
+
+
+
+
+    const memoizedFormCategoriesData = useMemo(
+        () =>
+            Array.isArray(formsCategoryArray)
+                ? formsCategoryArray.map((formCategory) => ({
+                    id: formCategory.formID,
+                    formName: formCategory.formName,
+                    activeRoles: formCategory.activeRoles
+                        .map((role) => role.roleName)
+                        .join(", "),
+                    activeIndividual: formCategory.activeIndividual
+                        .map((ind) => ind.salesPeopleName)
+                        .join(", "),
+                }))
+                : [],
+        [formsCategoryArray]
+    );
+
+
+    const [globalFilterFormsCategories, setGlobalFilterFormsCategories] = useState("");
+    const [paginationFormsCategories, setPaginationFormsCategories] = useState({ pageIndex: 0, pageSize: 5 });
+    const [sortingFormCategories, setSortingFormCategories] = useState([]);
+
+
+    const filteredFormsCategoriesData = useMemo(() => {
+        let data = [...memoizedFormCategoriesData];
+
+        data.sort((a, b) => a.formName.localeCompare(b.formName));
+
+        if (!globalFilterFormsCategories) return data;
+
+        const filter = globalFilterFormsCategories.toLowerCase();
+        return data.filter(
+            (row) =>
+                row.formName.toLowerCase().includes(filter) ||
+                row.activeRoles.toLowerCase().includes(filter) ||
+                row.activeIndividual.toLowerCase().includes(filter)
+        );
+    }, [memoizedFormCategoriesData, globalFilterFormsCategories]);
+    const paginatedFormsCategoriesData = useMemo(() => {
+        const start = paginationFormsCategories.pageIndex * paginationFormsCategories.pageSize;
+        return filteredFormsCategoriesData.slice(
+            start,
+            start + paginationFormsCategories.pageSize
+        );
+    }, [filteredFormsCategoriesData, paginationFormsCategories]);
+
+
 
     return (
         <>
@@ -697,8 +956,8 @@ const Forms = () => {
 
                     </Box>
 
-                    <Box className="cus-tabel-data">
-                        <DataGrid
+                    <Box className="cus-tabel-data cus-fus-table">
+                        {/* <DataGrid
                             autoHeight
                             columns={columns}
                             pageSizeOptions={[5, 10, 25, 50]}
@@ -737,6 +996,184 @@ const Forms = () => {
                                     onChange: event => handleFormCategorySearch(event.target.value)
                                 }
                             }}
+                        /> */}
+
+                        <MaterialReactTable
+                            columns={columns}
+                            data={paginatedFormsCategoriesData}
+                            enableSorting
+                            enableMultiSort={false}
+                            initialState={{
+                                showGlobalFilter: true,
+                            }}
+                            state={{
+                                pagination: paginationFormsCategories,
+                                globalFilter: globalFilterFormsCategories,
+                                sorting: sortingFormCategories,
+                            }}
+                            onSortingChange={(updater) => {
+                                setSortingFormCategories((prev) => {
+                                    const next = typeof updater === "function" ? updater(prev) : updater;
+                                    if (!next || next.length === 0) return [];
+                                    const last = next[next.length - 1];
+                                    return last ? [last] : [];
+                                });
+                            }}
+                            // positionActionsColumn="last"
+                            // enableSortingRemoval={false}
+                            // sortDescFirst={false}
+                            enablePagination={false}
+                            manualPagination
+                            enableGlobalFilter
+                            // enableToolbarInternalActions
+                            enableColumnActions={false}
+                            enableDensityToggle={false}
+                            enableFullScreenToggle={false}
+                            enableColumnFilters={false}
+                            // enableRowActions={true}
+                            onPaginationChange={setPaginationFormsCategories}
+                            onGlobalFilterChange={setGlobalFilterFormsCategories}
+                            rowCount={filteredFormsCategoriesData?.length}
+
+                            positionGlobalFilter="left"
+                            globalFilterFn="includesString"
+                            muiSearchTextFieldProps={{
+                                size: 'small',
+                                sx: { width: '400px', minWidth: '300px' },
+                                value: globalFilterFormsCategories,
+                                onChange: (e) => {
+                                    setGlobalFilterFormsCategories(e.target.value);
+                                    setPaginationFormsCategories((p) => ({ ...p, pageIndex: 0 }));
+                                },
+                                InputProps: {
+                                    endAdornment: (
+                                        <InputAdornment position="end">
+                                            {globalFilterFormsCategories && (
+                                                <IconButton
+                                                    onClick={() => {
+                                                        setGlobalFilterFormsCategories('');
+                                                        setPaginationFormsCategories((p) => ({ ...p, pageIndex: 0 }));
+                                                    }}
+                                                    edge="end"
+                                                >
+                                                    <Icon icon="mdi:close" fontSize={18} />
+                                                </IconButton>
+                                            )}
+                                        </InputAdornment>
+                                    ),
+                                },
+
+                            }}
+                            renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
+                            muiTablePaperProps={{
+                                sx: { backgroundColor: 'transparent', boxShadow: 'none' },
+                            }}
+                            muiTableContainerProps={{
+                                sx: { backgroundColor: 'transparent' },
+                            }}
+                            muiPaperProps={{
+                                elevation: 0,
+                                sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 },
+                            }}
+                            muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableHeadCellProps={{
+                                sx: { backgroundColor: 'transparent', borderBottom: 'none' },
+                            }}
+                            muiTableBodyProps={{
+                                sx: {
+                                    backgroundColor: 'transparent',
+                                    '& tr': { backgroundColor: 'transparent' },
+                                    '& tr:hover': { backgroundColor: 'transparent' },
+                                    '& td': {
+                                        textAlign: 'left',
+                                        backgroundColor: 'transparent',
+                                        borderBottom: 'none',
+                                    },
+                                },
+                            }}
+                            muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableRowProps={{
+                                sx: { backgroundColor: 'transparent' },
+                            }}
+                            muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                            muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                            renderTopToolbarCustomActions={() => (
+                                <Box
+                                    className="custom_row_page_wrrpr"
+                                    sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}
+                                >
+                                    <FormControl size="small" sx={{ minWidth: 120 }}>
+                                        <InputLabel>Show</InputLabel>
+                                        <Select
+                                            value={paginationFormsCategories.pageSize}
+                                            label=""
+                                            onChange={(e) =>
+                                                setPaginationFormsCategories((prev) => ({
+                                                    ...prev,
+                                                    pageSize: Number(e.target.value),
+                                                    pageIndex: 0,
+                                                }))
+                                            }
+                                        >
+                                            {[5, 25, 50, 100].map((pageSize) => (
+                                                <MenuItem key={pageSize} value={pageSize}>
+                                                    {pageSize}
+                                                </MenuItem>
+                                            ))}
+                                        </Select>
+                                    </FormControl>
+                                </Box>
+                            )}
+                            muiTablePaginationProps={{
+                                rowsPerPageOptions: [],
+                                showFirstButton: true,
+                                showLastButton: true,
+                            }}
+
+                            renderBottomToolbarCustomActions={() => {
+                                const totalRecords = filteredFormsCategoriesData?.length;
+
+                                return (
+                                    <Box
+                                        className="custom_row_pagination_wrrpr"
+                                        sx={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'space-between',
+                                            p: 1,
+                                            width: '100%'
+                                        }}
+                                    >
+                                        <Typography variant="body2">
+                                            Total Records: {totalRecords}
+                                        </Typography>
+
+                                        <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexGrow: 1 }}>
+                                            <TablePagination
+                                                component="div"
+                                                count={filteredFormsCategoriesData?.length}
+                                                page={paginationFormsCategories.pageIndex}
+                                                onPageChange={(_, newPage) =>
+                                                    setPaginationFormsCategories((prev) => ({ ...prev, pageIndex: newPage }))
+                                                }
+                                                rowsPerPage={paginationFormsCategories.pageSize}
+                                                rowsPerPageOptions={[]}
+                                                onRowsPerPageChange={undefined}
+                                                showFirstButton
+                                                showLastButton
+                                            />
+                                        </Box>
+                                    </Box>
+                                );
+                            }}
+
+                            renderEmptyRowsFallback={() => (
+                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                    <Typography className="no-data-table">No data available</Typography>
+                                </Box>
+                            )}
                         />
 
                     </Box>
@@ -759,8 +1196,8 @@ const Forms = () => {
                             Add Form
                         </Button>
                     </Box>
-                    <Box className="cus-tabel-data">
-                        <DataGrid
+                    <Box className="cus-tabel-data cus-fus-table">
+                        {/* <DataGrid
                             autoHeight
                             columns={formsColumns}
                             pageSizeOptions={[5, 10, 25, 50]}
@@ -792,6 +1229,210 @@ const Forms = () => {
                                     onChange: event => handleFormSearch(event.target.value)
                                 }
                             }}
+                        /> */}
+
+                        {/* 
+                        <MaterialReactTable
+                            columns={formsColumns}
+                            data={formSearchText ? formFilteredData : formsArray}
+                            enableColumnActions={false} // hides ⋮ menu
+                            enableColumnFilters={false} // hides filter row
+                            enableSorting // enable sorting globally
+                            enableSortingRemoval={true} // allows cycle ASC → DESC → NONE
+                            initialState={{
+                                pagination: { pageIndex: 0, pageSize: 10 },
+                            }}
+                            muiTableContainerProps={{ sx: { maxHeight: '600px' } }}
+                            muiToolbarAlertBannerProps={
+                                !formSearchText && formsArray.length === 0
+                                    ? { color: 'error', children: 'No data available' }
+                                    : undefined
+                            }
+                            renderTopToolbarCustomActions={() => (
+                                <QuickSearchToolbar
+                                    value={formSearchText}
+                                    onChange={(event) => handleFormSearch(event.target.value)}
+                                    clearSearch={() => handleFormSearch('')}
+                                />
+                            )}
+                        />
+ */}
+
+
+                        <MaterialReactTable
+                            columns={memoizedColumns}
+                            data={paginatedData}
+                            enableSorting
+                            enableMultiSort={false}
+                            initialState={memoizedInitialState}
+                            state={{
+                                pagination,
+                                globalFilter,
+                                sorting,
+                            }}
+                            onSortingChange={(updater) => {
+                                setSorting((prev) => {
+                                    const next = typeof updater === "function" ? updater(prev) : updater;
+                                    if (!next || next.length === 0) return [];
+                                    const last = next[next.length - 1];
+                                    return last ? [last] : [];
+                                });
+                            }}
+                            // positionActionsColumn="last"
+                            // enableSortingRemoval={false}
+                            // sortDescFirst={false}
+                            enablePagination={false}
+                            manualPagination
+                            enableGlobalFilter
+                            // enableToolbarInternalActions
+                            enableColumnActions={false}
+                            enableDensityToggle={false}
+                            enableFullScreenToggle={false}
+                            enableColumnFilters={false}
+                            // enableRowActions={true}
+                            onPaginationChange={setPagination}
+                            onGlobalFilterChange={setGlobalFilter}
+                            rowCount={filteredFormsData.length}
+
+                            positionGlobalFilter="left"
+                            globalFilterFn="includesString"
+                            muiSearchTextFieldProps={{
+                                size: 'small',
+                                sx: { width: '400px', minWidth: '300px' },
+                                value: globalFilter,
+                                onChange: (e) => {
+                                    setGlobalFilter(e.target.value);
+                                    setPagination((p) => ({ ...p, pageIndex: 0 }));
+                                },
+                                InputProps: {
+                                    endAdornment: (
+                                        <InputAdornment position="end">
+                                            {globalFilter && (
+                                                <IconButton
+                                                    onClick={() => {
+                                                        setGlobalFilter('');
+                                                        setPagination((p) => ({ ...p, pageIndex: 0 }));
+                                                    }}
+                                                    edge="end"
+                                                >
+                                                    <Icon icon="mdi:close" fontSize={18} />
+                                                </IconButton>
+                                            )}
+                                        </InputAdornment>
+                                    ),
+                                },
+
+                            }}
+                            renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
+                            muiTablePaperProps={{
+                                sx: { backgroundColor: 'transparent', boxShadow: 'none' },
+                            }}
+                            muiTableContainerProps={{
+                                sx: { backgroundColor: 'transparent' },
+                            }}
+                            muiPaperProps={{
+                                elevation: 0,
+                                sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 },
+                            }}
+                            muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableHeadCellProps={{
+                                sx: { backgroundColor: 'transparent', borderBottom: 'none' },
+                            }}
+                            muiTableBodyProps={{
+                                sx: {
+                                    backgroundColor: 'transparent',
+                                    '& tr': { backgroundColor: 'transparent' },
+                                    '& tr:hover': { backgroundColor: 'transparent' },
+                                    '& td': {
+                                        textAlign: 'left',
+                                        backgroundColor: 'transparent',
+                                        borderBottom: 'none',
+                                    },
+                                },
+                            }}
+                            muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableRowProps={{
+                                sx: { backgroundColor: 'transparent' },
+                            }}
+                            muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                            muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                            renderTopToolbarCustomActions={() => (
+                                <Box
+                                    className="custom_row_page_wrrpr"
+                                    sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}
+                                >
+                                    <FormControl size="small" sx={{ minWidth: 120 }}>
+                                        <InputLabel>Show</InputLabel>
+                                        <Select
+                                            value={pagination.pageSize}
+                                            label=""
+                                            onChange={(e) =>
+                                                setPagination((prev) => ({
+                                                    ...prev,
+                                                    pageSize: Number(e.target.value),
+                                                    pageIndex: 0,
+                                                }))
+                                            }
+                                        >
+                                            {[5, 25, 50, 100].map((pageSize) => (
+                                                <MenuItem key={pageSize} value={pageSize}>
+                                                    {pageSize}
+                                                </MenuItem>
+                                            ))}
+                                        </Select>
+                                    </FormControl>
+                                </Box>
+                            )}
+                            muiTablePaginationProps={{
+                                rowsPerPageOptions: [],
+                                showFirstButton: true,
+                                showLastButton: true,
+                            }}
+
+                            renderBottomToolbarCustomActions={() => {
+                                const totalRecords = filteredFormsData.length;
+
+                                return (
+                                    <Box
+                                        className="custom_row_pagination_wrrpr"
+                                        sx={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'space-between',
+                                            p: 1,
+                                            width: '100%'
+                                        }}
+                                    >
+                                        <Typography variant="body2">
+                                            Total Records: {totalRecords}
+                                        </Typography>
+
+                                        <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexGrow: 1 }}>
+                                            <TablePagination
+                                                component="div"
+                                                count={filteredFormsData.length}
+                                                page={pagination.pageIndex}
+                                                onPageChange={(_, newPage) =>
+                                                    setPagination((prev) => ({ ...prev, pageIndex: newPage }))
+                                                }
+                                                rowsPerPage={pagination.pageSize}
+                                                rowsPerPageOptions={[]}
+                                                onRowsPerPageChange={undefined}
+                                                showFirstButton
+                                                showLastButton
+                                            />
+                                        </Box>
+                                    </Box>
+                                );
+                            }}
+
+                            renderEmptyRowsFallback={() => (
+                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                    <Typography className="no-data-table">No data available</Typography>
+                                </Box>
+                            )}
                         />
 
                     </Box>

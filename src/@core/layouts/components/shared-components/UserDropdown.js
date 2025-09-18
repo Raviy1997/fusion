@@ -116,24 +116,33 @@ const UserDropdown = props => {
           )}
         </Box>
 
-
         <Badge
-          overlap='circular'
           onClick={handleDropdownOpen}
           sx={{ ml: 2, cursor: 'pointer' }}
-          badgeContent={<BadgeContentSpan />}
-          anchorOrigin={{
-            vertical: 'bottom',
-            horizontal: 'right'
-          }}
+        // badgeContent={<BadgeContentSpan />}
+        // anchorOrigin={{
+        //   vertical: 'bottom',
+        //   horizontal: 'right'
+        // }}
         >
-          <Avatar
-            alt='John Doe'
-            src='/images/avatars/1.png'
-            onClick={handleDropdownOpen}
-            sx={{ width: 38, height: 38 }}
-          />
+          <Box className='cus-user-avatar' sx={{ width: 50, height: 50 }}>
+            <Avatar
+              className='display-none'
+              alt='User'
+              src='/images/avatars/avatar-man.svg'
+              onClick={handleDropdownOpen}
+              sx={{ width: 50, height: 50 }}
+            />
+            <Avatar
+              className='display-block'
+              alt='User'
+              src='/images/avatars/avatar-man-hover-jumploop.gif'
+              onClick={handleDropdownOpen}
+              sx={{ width: 50, height: 50, display: 'none', }}
+            />
+          </Box>
         </Badge>
+
       </Box>
       <Menu
         anchorEl={anchorEl}

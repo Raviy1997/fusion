@@ -396,9 +396,92 @@ const overrideRequest = () => {
     }
 
 
+    // const pdfCreated = async (triggeredFromEmailModal = false) => {
+    //     setPdfLoading(true);
+
+    //     const waitForPdfContentToRender = () =>
+    //         new Promise((resolve) => {
+    //             const interval = setInterval(() => {
+    //                 const input = pdfRef.current;
+    //                 if (input && input.offsetHeight > 0) {
+    //                     clearInterval(interval);
+    //                     resolve(input);
+    //                 }
+    //             }, 100);
+    //         });
+
+    //     const waitForImagesToLoad = async (element) => {
+    //         const imgs = element.getElementsByTagName('img');
+    //         return Promise.all(
+    //             [...imgs].map((img) =>
+    //                 img.complete
+    //                     ? Promise.resolve()
+    //                     : new Promise((resolve) => {
+    //                         img.onload = img.onerror = resolve;
+    //                     })
+    //             )
+    //         );
+    //     };
+    //     try {
+    //         const input = await waitForPdfContentToRender();
+    //         if (input) {
+    //             await waitForImagesToLoad(input);
+
+    //             const canvas = await html2canvas(input, {
+    //                 scale: 2,
+    //                 useCORS: true,
+    //                 backgroundColor: "#ffffff",
+    //             });
+
+    //             const imgData = canvas.toDataURL('image/png');
+
+    //             if (!imgData.startsWith("data:image/png")) {
+    //                 console.error("Corrupt image data", imgData.slice(0, 50));
+    //                 return;
+    //             }
+
+    //             // const pdf = new jsPDF('p', 'pt', 'a4');
+    //             // const pdfWidth = pdf.internal.pageSize.getWidth();
+    //             // const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+    //             // const horizontalPadding = 15;
+
+    //             // pdf.addImage(imgData, 'PNG', horizontalPadding, 0, pdfWidth, pdfHeight);
+    //             const pdf = new jsPDF('p', 'pt', 'a4');
+    //             const pdfWidth = pdf.internal.pageSize.getWidth();
+    //             const horizontalPadding = 40;
+
+    //             const imgWidth = pdfWidth - horizontalPadding * 2;
+    //             const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+    //             pdf.addImage(imgData, 'PNG', horizontalPadding, 0, imgWidth, imgHeight);
+
+    //             // pdf.save(`sales-order-${selectedSoNumber}.pdf`);
+
+    //             const pdfBlob = pdf.output('blob');
+    //             const pdfFileName = `sales-order-${selectedRow?.so_num}.pdf`;
+    //             const file = new File([pdfBlob], pdfFileName, { type: 'application/pdf' });
+
+    //             setFormData(prev => ({
+    //                 ...prev,
+    //                 attachedFile: file
+    //             }))
+
+    //             const blobUrl = pdf.output('bloburl');
+    //             if (!triggeredFromEmailModal) {
+    //                 window.open(blobUrl);
+    //             }
+
+    //         }
+    //     }
+    //     finally {
+    //         setPdfLoading(false);
+    //     }
+    // }
+
     const pdfCreated = async (triggeredFromEmailModal = false) => {
         setPdfLoading(true);
 
+        // Wait until the PDF content is rendered
         const waitForPdfContentToRender = () =>
             new Promise((resolve) => {
                 const interval = setInterval(() => {
@@ -410,73 +493,122 @@ const overrideRequest = () => {
                 }, 100);
             });
 
+        // Wait for all images inside the content to load
         const waitForImagesToLoad = async (element) => {
-            const imgs = element.getElementsByTagName('img');
+            const imgs = element.getElementsByTagName("img");
             return Promise.all(
-                [...imgs].map((img) =>
-                    img.complete
-                        ? Promise.resolve()
-                        : new Promise((resolve) => {
+                [...imgs].map(
+                    (img) =>
+                        img.complete ||
+                        new Promise((resolve) => {
                             img.onload = img.onerror = resolve;
                         })
                 )
             );
         };
+
+        // Get dynamic padding for a page slice
+        const getDynamicPadding = (element, sliceStart, sliceHeight) => {
+            const children = Array.from(element.children);
+
+            // Top padding: distance from start of slice to first visible child
+            const firstVisibleChild = children.find(
+                (child) =>
+                    child.offsetTop + child.offsetHeight > sliceStart
+            );
+            const topPadding = firstVisibleChild
+                ? firstVisibleChild.offsetTop - sliceStart
+                : 0;
+
+            // Bottom padding: distance from last visible child to end of slice
+            const lastVisibleChild = children.reverse().find(
+                (child) =>
+                    child.offsetTop < sliceStart + sliceHeight
+            );
+            const bottomPadding = lastVisibleChild
+                ? sliceStart + sliceHeight - (lastVisibleChild.offsetTop + lastVisibleChild.offsetHeight)
+                : 0;
+
+            return { topPadding, bottomPadding };
+        };
+
         try {
             const input = await waitForPdfContentToRender();
-            if (input) {
-                await waitForImagesToLoad(input);
+            if (!input) return;
 
-                const canvas = await html2canvas(input, {
-                    scale: 2,
-                    useCORS: true,
-                    backgroundColor: "#ffffff",
-                });
+            await waitForImagesToLoad(input);
 
-                const imgData = canvas.toDataURL('image/png');
+            const canvas = await html2canvas(input, {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: "#ffffff",
+            });
 
-                if (!imgData.startsWith("data:image/png")) {
-                    console.error("Corrupt image data", imgData.slice(0, 50));
-                    return;
+            const pdf = new jsPDF("p", "pt", "a4");
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pdfHeight = pdf.internal.pageSize.getHeight();
+
+            const horizontalPadding = 15;
+            const topPadding = 35;
+            const bottomPadding = 37;
+
+            const imgWidth = pdfWidth - horizontalPadding * 2;
+            const usablePageHeightPts = pdfHeight - topPadding - bottomPadding;
+            let renderedHeight = 0;
+
+            while (renderedHeight < canvas.height) {
+                const sliceHeightPx = Math.min(
+                    (canvas.width * usablePageHeightPts) / imgWidth,
+                    canvas.height - renderedHeight
+                );
+
+                const pageCanvas = document.createElement("canvas");
+                pageCanvas.width = canvas.width;
+                pageCanvas.height = sliceHeightPx;
+
+                const ctx = pageCanvas.getContext("2d");
+                ctx.drawImage(
+                    canvas,
+                    0,
+                    renderedHeight,
+                    canvas.width,
+                    sliceHeightPx,
+                    0,
+                    0,
+                    canvas.width,
+                    sliceHeightPx
+                );
+
+                const imgData = pageCanvas.toDataURL("image/jpeg", 0.7);
+
+                const imgHeightOnPage = (sliceHeightPx * imgWidth) / canvas.width;
+
+                pdf.addImage(
+                    imgData,
+                    "JPEG",
+                    horizontalPadding,
+                    topPadding,
+                    imgWidth,
+                    imgHeightOnPage
+                );
+
+                renderedHeight += sliceHeightPx;
+
+                if (renderedHeight < canvas.height) {
+                    pdf.addPage();
                 }
-
-                // const pdf = new jsPDF('p', 'pt', 'a4');
-                // const pdfWidth = pdf.internal.pageSize.getWidth();
-                // const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-                // const horizontalPadding = 15;
-
-                // pdf.addImage(imgData, 'PNG', horizontalPadding, 0, pdfWidth, pdfHeight);
-                const pdf = new jsPDF('p', 'pt', 'a4');
-                const pdfWidth = pdf.internal.pageSize.getWidth();
-                const horizontalPadding = 40;
-
-                const imgWidth = pdfWidth - horizontalPadding * 2;
-                const imgHeight = (canvas.height * imgWidth) / canvas.width;
-
-                pdf.addImage(imgData, 'PNG', horizontalPadding, 0, imgWidth, imgHeight);
-
-                // pdf.save(`sales-order-${selectedSoNumber}.pdf`);
-
-                const pdfBlob = pdf.output('blob');
-                const pdfFileName = `sales-order-${selectedRow?.so_num}.pdf`;
-                const file = new File([pdfBlob], pdfFileName, { type: 'application/pdf' });
-
-                setFormData(prev => ({
-                    ...prev,
-                    attachedFile: file
-                }))
-
-                const blobUrl = pdf.output('bloburl');
-                if (!triggeredFromEmailModal) {
-                    window.open(blobUrl);
-                }
-
             }
-        }
-        finally {
+
+
+
+            const blobUrl = pdf.output("bloburl");
+            if (!triggeredFromEmailModal) {
+                window.open(blobUrl);
+            }
+        } finally {
             setPdfLoading(false);
         }
-    }
+    };
 
 
     const [searchText, setSearchText] = useState('')

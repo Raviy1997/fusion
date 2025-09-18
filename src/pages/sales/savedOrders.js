@@ -457,6 +457,11 @@ const savedOrders = () => {
                                 icon="mdi:pencil-outline"
                                 onClick={() => handleOpenEditModal(row.original.encrypted_so_num)}
                             />
+                            {row.original.order_status === 'override-request' && (
+                                <Box component="span" title="Override Request">
+                                    <img src="/images/pages/hand-holding-dollar-solid.svg" width={18} height={18} />
+                                </Box>
+                            )}
                         </Typography>
                     </Box>
                 ),
@@ -499,12 +504,15 @@ const savedOrders = () => {
                 Cell: ({ cell }) => <Typography variant="body2">{cell.getValue()}</Typography>,
             },
             {
-                accessorFn: (row) => String(row.total),
+                accessorFn: (row) => Number(row.total) || 0,
                 id: 'total',
                 header: 'Total',
                 size: 110,
                 Cell: ({ row }) => (
-                    <Typography variant="body2" sx={{ color: 'text.primary', display: 'flex', alignItems: 'flex-start' }}>
+                    <Typography
+                        variant="body2"
+                        sx={{ color: 'text.primary', display: 'flex', alignItems: 'flex-start' }}
+                    >
                         <Icon icon="mdi:currency-usd" fontSize={17} />
                         {row.original.total}
                         <Icon
@@ -739,6 +747,7 @@ const savedOrders = () => {
         setSelectedRow(null)
         setOpenSalesReview(false)
     }
+    const [emailErrors, setEmailErrors] = useState({});
 
     const [openDeleteOrder, setOpenDeleteOrder] = useState(false)
     const handleClickOpenDeleteOrder = (row) => {
@@ -903,6 +912,98 @@ const savedOrders = () => {
 
 
 
+    // const pdfCreated = async (triggeredFromEmailModal = false) => {
+    //     setPdfLoading(true);
+
+    //     const waitForPdfContentToRender = () =>
+    //         new Promise((resolve) => {
+    //             const interval = setInterval(() => {
+    //                 const input = pdfRef.current;
+    //                 if (input && input.offsetHeight > 0) {
+    //                     clearInterval(interval);
+    //                     resolve(input);
+    //                 }
+    //             }, 100);
+    //         });
+
+    //     const waitForImagesToLoad = async (element) => {
+    //         const imgs = element.getElementsByTagName('img');
+    //         return Promise.all(
+    //             [...imgs].map((img) =>
+    //                 img.complete
+    //                     ? Promise.resolve()
+    //                     : new Promise((resolve) => {
+    //                         img.onload = img.onerror = resolve;
+    //                     })
+    //             )
+    //         );
+    //     };
+    //     try {
+    //         const input = await waitForPdfContentToRender();
+    //         if (input) {
+    //             await waitForImagesToLoad(input);
+
+    //             const canvas = await html2canvas(input, {
+    //                 scale: 2,
+    //                 useCORS: true,
+    //                 backgroundColor: "#ffffff",
+    //             });
+
+    //             // const imgData = canvas.toDataURL('image/png');
+    //             const imgData = canvas.toDataURL('image/jpeg', 0.7);
+
+
+    //             // if (!imgData.startsWith("data:image/png")) {
+    //             //     console.error("Corrupt image data", imgData.slice(0, 50));
+    //             //     return;
+    //             // }
+
+    //             // const pdf = new jsPDF('p', 'pt', 'a4');
+    //             // const pdfWidth = pdf.internal.pageSize.getWidth();
+    //             // const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+    //             // const horizontalPadding = 15;
+
+    //             // pdf.addImage(imgData, 'PNG', horizontalPadding, 0, pdfWidth, pdfHeight);
+    //             const pdf = new jsPDF('p', 'pt', 'a4');
+    //             const pdfWidth = pdf.internal.pageSize.getWidth();
+    //             const horizontalPadding = 40;
+
+    //             const imgWidth = pdfWidth - horizontalPadding * 2;
+    //             const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+    //             pdf.addImage(imgData, 'JPEG', horizontalPadding, 0, imgWidth, imgHeight);
+    //             // const imgData = canvas.toDataURL('image/jpeg', 0.7);
+    //             // const imgHeightOnPage = (sliceHeightPx * imgWidth) / canvas.width;
+
+    //             // pdf.addImage(imgData, "JPEG", horizontalPadding, topPadding, imgWidth, imgHeightOnPage);
+
+    //             // pdf.save(`sales-order-${selectedSoNumber}.pdf`);
+
+    //             const pdfBlob = pdf.output('blob');
+    //             const pdfFileName = `sales-order-${selectedSoNumber}.pdf`;
+    //             const file = new File([pdfBlob], pdfFileName, { type: 'application/pdf' });
+
+    //             setPdfFile(file);
+    //             // setFormData(prev => ({
+    //             //     ...prev,
+    //             //     attachedFile: file
+    //             // }))
+
+    //             const blobUrl = pdf.output('bloburl');
+    //             setPdfBlobUrl(blobUrl)
+    //             if (!triggeredFromEmailModal) {
+    //                 window.open(blobUrl);
+    //             }
+
+    //         }
+    //     }
+    //     finally {
+    //         setPdfLoading(false);
+    //     }
+    // }
+
+
+
     const pdfCreated = async (triggeredFromEmailModal = false) => {
         setPdfLoading(true);
 
@@ -918,74 +1019,206 @@ const savedOrders = () => {
             });
 
         const waitForImagesToLoad = async (element) => {
-            const imgs = element.getElementsByTagName('img');
+            const imgs = element.getElementsByTagName("img");
             return Promise.all(
-                [...imgs].map((img) =>
-                    img.complete
-                        ? Promise.resolve()
-                        : new Promise((resolve) => {
+                [...imgs].map(
+                    (img) =>
+                        img.complete ||
+                        new Promise((resolve) => {
                             img.onload = img.onerror = resolve;
                         })
                 )
             );
         };
+
         try {
             const input = await waitForPdfContentToRender();
-            if (input) {
-                await waitForImagesToLoad(input);
+            if (!input) return;
 
-                const canvas = await html2canvas(input, {
-                    scale: 2,
-                    useCORS: true,
-                    backgroundColor: "#ffffff",
-                });
+            await waitForImagesToLoad(input);
 
-                const imgData = canvas.toDataURL('image/png');
+            const canvas = await html2canvas(input, {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: "#ffffff",
+            });
 
-                if (!imgData.startsWith("data:image/png")) {
-                    console.error("Corrupt image data", imgData.slice(0, 50));
-                    return;
+            const pdf = new jsPDF("p", "pt", "a4");
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pdfHeight = pdf.internal.pageSize.getHeight();
+
+            const horizontalPadding = 15;
+            const topPadding = 35;
+            const bottomPadding = 37;
+
+            const imgWidth = pdfWidth - horizontalPadding * 2;
+            const usablePageHeightPts = pdfHeight - topPadding - bottomPadding;
+            let renderedHeight = 0;
+
+            while (renderedHeight < canvas.height) {
+                const sliceHeightPx = Math.min(
+                    (canvas.width * usablePageHeightPts) / imgWidth,
+                    canvas.height - renderedHeight
+                );
+
+                const pageCanvas = document.createElement("canvas");
+                pageCanvas.width = canvas.width;
+                pageCanvas.height = sliceHeightPx;
+
+                const ctx = pageCanvas.getContext("2d");
+                ctx.drawImage(
+                    canvas,
+                    0,
+                    renderedHeight,
+                    canvas.width,
+                    sliceHeightPx,
+                    0,
+                    0,
+                    canvas.width,
+                    sliceHeightPx
+                );
+
+                const imgData = pageCanvas.toDataURL("image/jpeg", 0.7);
+
+                const imgHeightOnPage = (sliceHeightPx * imgWidth) / canvas.width;
+
+                pdf.addImage(
+                    imgData,
+                    "JPEG",
+                    horizontalPadding,
+                    topPadding,
+                    imgWidth,
+                    imgHeightOnPage
+                );
+
+                renderedHeight += sliceHeightPx;
+
+                if (renderedHeight < canvas.height) {
+                    pdf.addPage();
                 }
-
-                // const pdf = new jsPDF('p', 'pt', 'a4');
-                // const pdfWidth = pdf.internal.pageSize.getWidth();
-                // const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-                // const horizontalPadding = 15;
-
-                // pdf.addImage(imgData, 'PNG', horizontalPadding, 0, pdfWidth, pdfHeight);
-                const pdf = new jsPDF('p', 'pt', 'a4');
-                const pdfWidth = pdf.internal.pageSize.getWidth();
-                const horizontalPadding = 40;
-
-                const imgWidth = pdfWidth - horizontalPadding * 2;
-                const imgHeight = (canvas.height * imgWidth) / canvas.width;
-
-                pdf.addImage(imgData, 'PNG', horizontalPadding, 0, imgWidth, imgHeight);
-
-                // pdf.save(`sales-order-${selectedSoNumber}.pdf`);
-
-                const pdfBlob = pdf.output('blob');
-                const pdfFileName = `sales-order-${selectedSoNumber}.pdf`;
-                const file = new File([pdfBlob], pdfFileName, { type: 'application/pdf' });
-
-                setPdfFile(file);
-                // setFormData(prev => ({
-                //     ...prev,
-                //     attachedFile: file
-                // }))
-
-                const blobUrl = pdf.output('bloburl');
-                setPdfBlobUrl(blobUrl)
-                if (!triggeredFromEmailModal) {
-                    window.open(blobUrl);
-                }
-
             }
-        }
-        finally {
+
+
+            const blobUrl = pdf.output("bloburl");
+            if (!triggeredFromEmailModal) {
+                window.open(blobUrl);
+            }
+        } finally {
             setPdfLoading(false);
         }
-    }
+    };
+
+
+    // const pdfCreated = async (triggeredFromEmailModal = false) => {
+    //     setPdfLoading(true);
+
+    //     const waitForPdfContentToRender = () =>
+    //         new Promise((resolve) => {
+    //             const interval = setInterval(() => {
+    //                 const input = pdfRef.current;
+    //                 if (input && input.offsetHeight > 0) {
+    //                     clearInterval(interval);
+    //                     resolve(input);
+    //                 }
+    //             }, 100);
+    //         });
+
+    //     const waitForImagesToLoad = async (element) => {
+    //         const imgs = element.getElementsByTagName("img");
+    //         return Promise.all(
+    //             [...imgs].map(
+    //                 (img) =>
+    //                     img.complete ||
+    //                     new Promise((resolve) => {
+    //                         img.onload = img.onerror = resolve;
+    //                     })
+    //             )
+    //         );
+    //     };
+
+    //     try {
+    //         const input = await waitForPdfContentToRender();
+    //         if (!input) return;
+
+    //         await waitForImagesToLoad(input);
+
+    //         const canvas = await html2canvas(input, {
+    //             scale: 2,
+    //             useCORS: true,
+    //             backgroundColor: "#ffffff",
+    //         });
+
+    //         const pdf = new jsPDF("p", "pt", "a4");
+    //         const pdfWidth = pdf.internal.pageSize.getWidth();
+    //         const pdfHeight = pdf.internal.pageSize.getHeight();
+
+    //         const horizontalPadding = 15;
+    //         const topPadding = 35;
+    //         const bottomPadding = 37;
+
+    //         const imgWidth = pdfWidth - horizontalPadding * 2;
+    //         const usablePageHeightPts = pdfHeight - topPadding - bottomPadding;
+
+    //         let renderedHeight = 0;
+
+    //         while (renderedHeight < canvas.height) {
+    //             let sliceHeightPx = Math.min(
+    //                 (canvas.width * usablePageHeightPts) / imgWidth,
+    //                 canvas.height - renderedHeight
+    //             );
+
+    //             // --- NEW LOGIC: check if remaining content fits on this page ---
+    //             const remainingContent = canvas.height - renderedHeight;
+
+    //             // If the remaining content is less than one full page
+    //             // BUT not enough space left for it here -> push to next page
+    //             if (remainingContent < (canvas.width * usablePageHeightPts) / imgWidth) {
+    //                 // If what's left doesn't fit neatly, just move it to a fresh page
+    //                 if (sliceHeightPx < remainingContent) {
+    //                     sliceHeightPx = remainingContent;
+    //                 }
+    //             }
+
+    //             const pageCanvas = document.createElement("canvas");
+    //             pageCanvas.width = canvas.width;
+    //             pageCanvas.height = sliceHeightPx;
+
+    //             const ctx = pageCanvas.getContext("2d");
+    //             ctx.drawImage(
+    //                 canvas,
+    //                 0,
+    //                 renderedHeight,
+    //                 canvas.width,
+    //                 sliceHeightPx,
+    //                 0,
+    //                 0,
+    //                 canvas.width,
+    //                 sliceHeightPx
+    //             );
+
+    //             // const imgData = pageCanvas.toDataURL("image/png");
+
+    //             const imgData = canvas.toDataURL('image/jpeg', 0.7);
+    //             const imgHeightOnPage = (sliceHeightPx * imgWidth) / canvas.width;
+
+    //             pdf.addImage(imgData, "JPEG", horizontalPadding, topPadding, imgWidth, imgHeightOnPage);
+
+    //             renderedHeight += sliceHeightPx;
+
+    //             if (renderedHeight < canvas.height) {
+    //                 pdf.addPage();
+    //             }
+    //         }
+
+
+    //         const blobUrl = pdf.output("bloburl");
+    //         if (!triggeredFromEmailModal) {
+    //             window.open(blobUrl);
+    //         }
+    //     } finally {
+    //         setPdfLoading(false);
+    //     }
+    // };
 
 
     // 🔍 Search function that checks all fields of the object
@@ -1012,7 +1245,6 @@ const savedOrders = () => {
 
     const handleSend = async (e) => {
         e.preventDefault();
-
         const {
             so_num,
             is_this_mixed_metalogix_so,
@@ -1022,6 +1254,15 @@ const savedOrders = () => {
             messageBody,
             attachedFile
         } = formData;
+
+        const newErrors = {};
+        if (!to?.trim()) newErrors.to = "To email is required";
+        if (!cc?.trim()) newErrors.cc = "CC email is required";
+
+        setEmailErrors(newErrors);
+
+        if (Object.keys(newErrors).length > 0) return;
+
 
         const res = await billFacility.sendEmailOrder({
             so_num,
@@ -1256,24 +1497,29 @@ const savedOrders = () => {
 
     const [globalFilter, setGlobalFilter] = useState('');
 
+
     const filteredData = useMemo(() => {
         if (!globalFilter) return memoizedData;
-        const lowercasedFilter = globalFilter.toLowerCase();
+
+        const filter = globalFilter.toLowerCase();
+        const filterNumeric = filter.replace(/[^0-9.-]+/g, "");
 
         return memoizedData.filter((row) =>
-            Object.values(row).some(
-                (value) =>
-                    value &&
-                    value.toString().toLowerCase().includes(lowercasedFilter)
-            )
+            Object.entries(row).some(([key, value]) => {
+                if (["encrypted_so_num", "encrypted_order_id"].includes(key) || !value) {
+                    return false;
+                }
+
+                const strVal = String(value).toLowerCase();
+                const numericVal = strVal.replace(/[^0-9.-]+/g, "");
+
+                return (
+                    strVal.includes(filter) ||
+                    (filterNumeric && numericVal.includes(filterNumeric))
+                );
+            })
         );
     }, [memoizedData, globalFilter]);
-
-    const paginatedData = useMemo(() => {
-        const start = pagination.pageIndex * pagination.pageSize;
-        const end = start + pagination.pageSize;
-        return filteredData.slice(start, end);
-    }, [filteredData, pagination]);
 
 
 
@@ -1302,6 +1548,55 @@ const savedOrders = () => {
             setPagination((prev) => ({ ...prev, pageIndex: maxPageIndex }));
         }
     }, [memoizedData.length, pagination.pageIndex, pagination.pageSize]);
+
+    const [sorting, setSorting] = useState([]);
+
+
+
+    const extractSortableValue = (row, columnId) => {
+        // If your data has nested fields for some columns, adapt this to fetch accordingly
+        const raw = row[columnId] ?? row[columnId]; // typically row.total for 'total'
+        // special-case numeric columns (add more ids if you have more numeric columns)
+        if (columnId === "total") {
+            // remove anything that's not digit, dot or minus (handles "1,234.56" or "$1,234.56")
+            const n = Number(String(row.total ?? "").replace(/[^0-9.-]+/g, ""));
+            return Number.isNaN(n) ? 0 : n;
+        }
+
+        // generic numeric detection
+        if (typeof raw === "number") return raw;
+        const numTry = Number(String(raw ?? "").replace(/[^0-9.-]+/g, ""));
+        if (!Number.isNaN(numTry)) return numTry;
+
+        // fallback to string compare (lowercase)
+        return String(raw ?? "").toLowerCase();
+    };
+
+    // 2) paginatedData: apply sorting on filteredData BEFORE slicing to page
+    const paginatedData = useMemo(() => {
+        let data = Array.isArray(filteredData) ? [...filteredData] : [];
+
+        if (sorting && sorting.length > 0) {
+            // use only last sort (enforce single-column sorting)
+            const { id, desc } = sorting[sorting.length - 1];
+
+            data.sort((a, b) => {
+                const aVal = extractSortableValue(a, id);
+                const bVal = extractSortableValue(b, id);
+
+                // numeric compare if both are numbers, else string compare
+                const order =
+                    typeof aVal === "number" && typeof bVal === "number"
+                        ? (aVal === bVal ? 0 : aVal > bVal ? 1 : -1)
+                        : (aVal === bVal ? 0 : aVal > bVal ? 1 : -1);
+
+                return desc ? -order : order;
+            });
+        }
+
+        const start = pagination.pageIndex * pagination.pageSize;
+        return data.slice(start, start + pagination.pageSize);
+    }, [filteredData, pagination, sorting]);
 
     return (
         <div>
@@ -1761,12 +2056,39 @@ const savedOrders = () => {
                             )}
                         /> */}
 
+                        {/* */}
+
+
+
+
+
+
+
+
+
+
                         <MaterialReactTable
                             columns={memoizedColumns}
                             data={paginatedData}
-                            initialState={memoizedInitialState}
-                            positionActionsColumn="last"
                             enableSorting
+                            enableMultiSort={false}
+                            initialState={memoizedInitialState}
+                            state={{
+                                pagination,
+                                globalFilter,
+                                sorting,
+                            }}
+                            onSortingChange={(updater) => {
+                                setSorting((prev) => {
+                                    const next = typeof updater === "function" ? updater(prev) : updater;
+                                    if (!next || next.length === 0) return [];
+                                    const last = next[next.length - 1];
+                                    return last ? [last] : [];
+                                });
+                            }}
+                            positionActionsColumn="last"
+                            enableSortingRemoval={false}
+                            sortDescFirst={false}
                             enablePagination={false}
                             manualPagination
                             enableGlobalFilter
@@ -1776,10 +2098,9 @@ const savedOrders = () => {
                             enableFullScreenToggle={false}
                             enableColumnFilters={false}
                             enableRowActions={true}
-                            state={{ pagination, globalFilter }}
-                            rowCount={filteredData.length}
                             onPaginationChange={setPagination}
                             onGlobalFilterChange={setGlobalFilter}
+                            rowCount={filteredData.length}
                             displayColumnDefOptions={{
                                 'mrt-row-actions': {
                                     header: '',
@@ -2059,6 +2380,17 @@ const savedOrders = () => {
                             )}
                         />
 
+
+
+
+
+
+
+
+
+
+
+
                         {/* 
                         <Menu
                             id='simple-menu'
@@ -2266,7 +2598,7 @@ const savedOrders = () => {
                                                 </tr>
                                                 <tr>
                                                     <td className='border' colSpan="3"><p>Customer Signature:</p>
-                                                        <p className='signature'><img src={orderPreviewSoData && orderPreviewSoData?.signature} /></p>
+                                                        <p className='signature'><img width={200} height={'auto'} src={orderPreviewSoData && orderPreviewSoData?.signature} /></p>
                                                         <p> Signed on {orderPreviewSoData?.signature_time ? new Date(orderPreviewSoData.signature_time).toISOString().split('T')[0] : ''}
                                                         </p>
                                                     </td>
@@ -2338,6 +2670,8 @@ const savedOrders = () => {
                             name="to"
                             value={formData.to}
                             onChange={handleChange}
+                            error={!!emailErrors.to}
+                            helperText={emailErrors.to}
                         />
                         <CustomTextField
                             fullWidth
@@ -2368,27 +2702,24 @@ const savedOrders = () => {
 
                         <FormLabel component="legend">Attached File</FormLabel>
                         <Box sx={{ display: 'flex', alignItems: 'center', fontSize: '16px', mb: 4 }}>
-                            <Icon icon="mdi:file-pdf-box" fontSize="30px" /> {formData.attachedFile?.name || 'No file selected'}
+                            <Icon icon="mdi:file-pdf-box" fontSize="30px" /> {selectedRow?.order_id ? `sales_order_report_${selectedRow.order_id}.pdf` : 'No file selected'}
                         </Box>
                         <TextField
                             type="file"
                             fullWidth
-                            className="custom-file-label"
+                            placeholder='Attach additional items for this case (optional)'
+                            className={`custom-file-label ${!formData.attachedFile ? "custom_file_wrrpr" : ""}`}
                             variant="outlined"
                             sx={{ mb: 2 }}
                             onChange={handleFileChange}
                         />
                     </form>
-
-
-
                 </DialogContent>
                 <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
                     <Button onClick={handleClickCloseEmailModal} variant='outlined'>Cancel</Button>
                     <Button variant='contained' color='warning' onClick={handleSend}>Send</Button>
                 </DialogActions>
-
-            </Dialog >
+            </Dialog>
 
 
             {/* DELETE ORDER MODAL */}

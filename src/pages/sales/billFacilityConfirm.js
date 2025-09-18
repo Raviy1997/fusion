@@ -9,7 +9,8 @@ import {
     FormControl,
     FormLabel,
     RadioGroup,
-    Radio
+    Radio,
+    CircularProgress
 } from '@mui/material'
 import Head from 'next/head'
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -1649,6 +1650,17 @@ const billFacilityConfirm = () => {
                                                                             label=""
                                                                             error={!!errors.doctor}
                                                                             helperText={errors.doctor?.message}
+                                                                            InputProps={{
+                                                                                ...params.InputProps,
+                                                                                endAdornment: (
+                                                                                    <>
+                                                                                        {loadingDoctors ? (
+                                                                                            <CircularProgress color="inherit" size={20} sx={{ mr: 1 }} />
+                                                                                        ) : null}
+                                                                                        {params.InputProps.endAdornment}
+                                                                                    </>
+                                                                                ),
+                                                                            }}
                                                                         />
                                                                     )}
                                                                     renderOption={(props, option) => (
@@ -1873,9 +1885,10 @@ const billFacilityConfirm = () => {
                                     )}
                                 <Grid item xs={12} sm={12}>
                                     <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
-                                        <label>Note (To Fusion Billing)</label>
+                                        <label htmlFor="noteToBilling">Note (To Fusion Billing)</label>
                                         <TextareaAutosize
                                             aria-label="minimum height"
+                                            id="noteToBilling"
                                             minRows={5}
                                             value={formData.noteToBilling}
                                             onChange={(e) => handleChange('noteToBilling', e.target.value)}
@@ -1885,9 +1898,10 @@ const billFacilityConfirm = () => {
                                 {responseData?.my_role !== 'Facility' &&
                                     <Grid item xs={12} sm={12}>
                                         <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
-                                            <label>Note (For Facility's Reference)</label>
+                                            <label htmlFor="noteToFacility">Note (For Facility's Reference)</label>
                                             <TextareaAutosize
                                                 aria-label="minimum height"
+                                                id="noteToFacility"
                                                 minRows={5}
                                                 value={formData.noteToFacility}
                                                 onChange={(e) => handleChange('noteToFacility', e.target.value)}

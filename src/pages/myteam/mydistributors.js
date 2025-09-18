@@ -135,7 +135,6 @@ const Mydistributors = () => {
 
     const myRole = distributors?.myDistributors?.my_role || ''
 
-
     // const columns = [
     //     {
     //         flex: 0.275,
@@ -310,7 +309,7 @@ const Mydistributors = () => {
         headerName: 'Distributor',
         renderCell: params => (
             <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                {params.row.distributor || '—'}
+                {params.row.lg_name || '—'}
             </Typography>
         )
     }
