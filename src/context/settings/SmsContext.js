@@ -47,12 +47,11 @@ const SmsProvider = ({ children }) => {
     }
 
     const sendSMS = async (data) => {
-
         setLoading(true)
 
         try {
             const formData = new FormData()
-            formData.append('user_roles_info', JSON.stringify(data.toRoles))
+            formData.append('user_roles_info', JSON.stringify(data.toRoles.map(role => role.roleID)))
             formData.append('user_region_info', JSON.stringify(data.inRegions))
             formData.append('individualList', JSON.stringify(data.includeIndividuals))
             // formData.append('individualList', JSON.stringify([]))

@@ -674,7 +674,7 @@ const billFacilityConfirm = () => {
                     route.push('/inventory/restockRequestInventoryConfirmation/')
                 }
             } else {
-                route.push('/')
+                route.push('/sales/orders-without-po/')
             }
 
         }
@@ -742,7 +742,7 @@ const billFacilityConfirm = () => {
                     route.push('/inventory/restockRequestInventoryConfirmation/')
                 }
             } else {
-                route.push('/')
+                route.push('/sales/orders-with-po')
             }
         }
     }

@@ -658,7 +658,7 @@ const addPo = () => {
 
         })
 
-        if (res.messageCode === 200) {
+        if (res.messageCode === 200 && res?.messageType === 'success') {
             await billFacility.fetchBillFacilities()
             localStorage.setItem('addedProducts', JSON.stringify([]))
             localStorage.removeItem("selectedFacility");
@@ -671,7 +671,7 @@ const addPo = () => {
                     route.push('/inventory/restockRequestInventoryConfirmation/')
                 }
             } else {
-                route.push('/')
+                route.push('/sales/orders-without-po/')
             }
 
         }
@@ -727,7 +727,7 @@ const addPo = () => {
         })
 
 
-        if (res.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             await billFacility.fetchBillFacilities()
             localStorage.removeItem("selectedFacility");
             localStorage.setItem('addedProducts', JSON.stringify([]))
@@ -741,7 +741,7 @@ const addPo = () => {
                     route.push('/inventory/restockRequestInventoryConfirmation/')
                 }
             } else {
-                route.push('/')
+                route.push('/sales/orders-with-po')
             }
         }
     }

@@ -59,6 +59,7 @@ import { userRoles } from 'src/hooks/settings/userRole'
 import { useMyFacilities } from 'src/hooks/myTeam/myFacilities'
 import toast from 'react-hot-toast'
 import { useRouter } from 'next/router'
+import { regions } from 'src/hooks/settings/regions'
 
 
 const schema = yup.object().shape({
@@ -84,7 +85,7 @@ const schema = yup.object().shape({
         .required('Select a role'),
     inRegions: yup
         .object({
-            regionName: yup.string().required('Region is required'),
+            region_name: yup.string().required('Region is required'),
             regionID: yup.number().required('Region ID is required'),
         })
         .nullable()
@@ -117,7 +118,7 @@ const userSchema = yup.object().shape({
         .required('Select a role'),
     inRegions: yup
         .object({
-            regionName: yup.string().required('Region is required'),
+            region_name: yup.string().required('Region is required'),
             regionID: yup.number().required('Region ID is required'),
         })
         .nullable()
@@ -630,15 +631,18 @@ const Users = () => {
     const smsData = useSms()
     const roles = userRoles()
     const myFacilities = useMyFacilities()
+    const regionList = regions()
     const userDetails = usersData?.userDetails || null
 
     const { setLoading } = useSpinner()
 
     useEffect(() => {
         usersData.fetchUsersForApproval()
-        smsData.fetchSMSData()
+        // smsData.fetchSMSData()
+        roles.fetchRoles()
         usersData.fetchApprovedUsers()
         myFacilities.fetchMyFacilities()
+        regionList.fetchRegions()
     }, [])
 
     useEffect(() => {
@@ -648,8 +652,9 @@ const Users = () => {
 
 
     const userApproval = usersData?.usersForApproval?.data || []
-    const visibilityRoleData = smsData?.sms?.data?.visibilityRole || []
-    const regionData = smsData?.sms?.data?.regionList || []
+    const visibilityRoleData = roles?.roleMenu?.data || []
+    // const visibilityRoleData = smsData?.sms?.data?.visibilityRole || []
+    const regionData = regionList?.trayMinders?.data?.user_region_list || []
     const approvedUsers = usersData?.approvedUsers?.users || []
     const facilities = myFacilities?.myFacilities?.fullqbclass_list || []
     // const productCategories = usersData?.approvedUsers?.product_categories || []
@@ -918,7 +923,7 @@ const Users = () => {
 
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             const defaultRole = visibilityRoleData.find(role => role.roleName === userDetails?.iam);
-            const regionDataObj = regionData.find(region => region.regionName === userDetails?.regionName[0]);
+            const regionDataObj = regionData.find(region => region.region_name === userDetails?.regionName[0]);
             const storedCustomMenu = typeof userDetails?.custom_menu_accessibility === 'string'
                 ? JSON.parse(userDetails?.custom_menu_accessibility)
                 : userDetails?.custom_menu_accessibility || [];
@@ -1308,7 +1313,7 @@ const Users = () => {
             // items: isRolesChanged ? updatedUserRolesData : null,
             items,
             regionID: updatedRegion.regionID ?? data.regionID,
-            regionName: updatedRegion.regionName ?? data.regionName,
+            regionName: updatedRegion.region_name ?? data.region_name,
             dist_or_salesrep: updatedRole,
             facility_class_id: data.facilityVisibility,
             custom_doctor: data.additionalDoctorVisibility[0]?.id,
@@ -2387,50 +2392,31 @@ const Users = () => {
                                     name="inRegions"
                                     control={controlEdit}
                                     render={({ field }) => {
-                                        // const handleChange = (_, newValue) => {
-                                        //     const updatedRegion = newValue ? {
-                                        //         regionID: newValue.regionID,
-                                        //         regionName: newValue.regionName
-                                        //     } : null;
-                                        //     field.onChange(updatedRegion);
-                                        // };
-
-                                        // const handleChange = (_, newValue) => {
-                                        //     const original = getValuesEdit('inRegions');
-
-                                        //     if (newValue?.regionID !== original?.regionID) {
-                                        //         toast.error('Please don’t change the region manually. It will automatically reset based on the default location group');
-
-                                        //         setTimeout(() => {
-                                        //             setValueEdit('inRegions', original, { shouldValidate: false });
-                                        //         }, 0);
-
-                                        //         return;
-                                        //     }
-
-                                        //     field.onChange(newValue);
-                                        // };
                                         const handleChange = (_, newValue) => {
                                             const original = getValuesEdit('inRegions');
 
-                                            if (newValue?.regionID !== original?.regionID) {
-                                                toast.error('Please don’t change the region manually. It will automatically reset based on the default location group');
-                                                return; // Don't let Autocomplete update its value
+                                            if (newValue === null) {
+                                                field.onChange(null);
+                                                return;
                                             }
 
+                                            if (original?.regionID && newValue?.regionID !== original?.regionID) {
+                                                toast.error(
+                                                    "Please don’t change the region manually. It will automatically reset based on the default location group"
+                                                );
+                                                return;
+                                            }
                                             field.onChange(newValue);
                                         };
 
                                         const handleInputChange = (event, newInputValue) => {
-                                            // Block typing or dropdown label change by overriding inputValue
                                             const selected = getValuesEdit('inRegions');
-                                            setInputValue(selected?.regionName || '');
+                                            setInputValue(selected?.region_name || '');
                                         };
 
                                         useEffect(() => {
-                                            // Ensure input always reflects selected region
                                             const selected = getValuesEdit('inRegions');
-                                            setInputValue(selected?.regionName || '');
+                                            setInputValue(selected?.region_name || '');
                                         }, []);
 
                                         return (
@@ -2440,7 +2426,7 @@ const Users = () => {
                                                 onChange={handleChange}
                                                 inputValue={inputValue}
                                                 onInputChange={handleInputChange}
-                                                getOptionLabel={(option) => option?.regionName || ''}
+                                                getOptionLabel={(option) => option?.region_name || ''}
                                                 isOptionEqualToValue={(option, value) => option?.regionID === value?.regionID}
 
                                                 filterSelectedOptions
@@ -2452,7 +2438,7 @@ const Users = () => {
                                                         error={!!errorsEdit.inRegions}
                                                         helperText={
                                                             errorsEdit.inRegions?.message ||
-                                                            errorsEdit.inRegions?.regionName?.message
+                                                            errorsEdit.inRegions?.region_name?.message
                                                         }
                                                     />
                                                 )}
@@ -3427,7 +3413,7 @@ const Users = () => {
                                                 options={regionData}
                                                 filterSelectedOptions={false}
                                                 sx={{ width: '100%', mb: 4 }}
-                                                getOptionLabel={(option) => option?.regionName || option.label || ''}
+                                                getOptionLabel={(option) => option?.region_name || option.label || ''}
                                                 value={value}
                                                 onChange={handleChange}
                                                 isOptionEqualToValue={(option, value) => option.regionID === value.regionID}
@@ -3436,7 +3422,7 @@ const Users = () => {
                                                         {...params}
                                                         label="In Region"
                                                         error={!!errors.inRegions}
-                                                        helperText={errors.inRegions?.regionName?.message}
+                                                        helperText={errors.inRegions?.region_name?.message}
                                                     />
                                                 )}
                                             />

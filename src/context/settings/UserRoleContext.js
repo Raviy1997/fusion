@@ -37,9 +37,10 @@ const UserRoleProvider = ({ children }) => {
                 method: 'GET',
                 token
             })
-
-            setRoles(response || [])
-            return response
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setRoles(response || [])
+                return response
+            } else { }
         } catch (error) {
             console.error('Error fetching roles:', error)
             toast.error(error?.response?.data?.message || 'Failed to fetch roles')
@@ -88,9 +89,13 @@ const UserRoleProvider = ({ children }) => {
                     'Content-Type': 'application/x-www-form-urlencoded'
                 }
             })
-            toast.success(response?.message || 'Role saved successfully')
-            fetchRoleMenu()
-            return response
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response?.message || 'Role saved successfully')
+                fetchRoleMenu()
+                return response
+            } else {
+                toast.error(response?.message)
+            }
         } catch (error) {
             console.error('Error saving role:', error)
             // toast.error(error?.response?.data?.message || 'Failed to save role')

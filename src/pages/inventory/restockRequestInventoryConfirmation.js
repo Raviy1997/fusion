@@ -333,7 +333,7 @@ const restockRequestInventoryConfirmation = () => {
     const selectedCarrier = watch('carrier')
     const selectedCarrierAllo = watchAllo('carrierAllo')
 
-
+    console.log(responseData, "responseData")
     // const partsData = responseData?.parts || []
     // const carrier = responseData?.carrier_list || []
     // const addressList = responseData?.address || []
@@ -345,6 +345,7 @@ const restockRequestInventoryConfirmation = () => {
     const allograftProducts = orderData?.allograft_products || responseData?.allograft_products || []
     const facilities = orderData?.customers || responseData?.customers || []
     const isAlloGraftProduct = orderData?.allograft_products || responseData?.allograft_products || 0
+    const orderType = responseData?.order_type || 'saved'
 
     const defaultFacility = facilities.find(
         (cust) => cust.number === inventory?.customer_number
@@ -516,11 +517,16 @@ const restockRequestInventoryConfirmation = () => {
 
     const handleRestockRequestNotNeeded = async () => {
         const res = await inventory.restockRequestNotNeeded(responseData?.sales_order_id)
+        console.log(res, "response")
         if (res.messageCode === 200 && res.message === 'success') {
             if (allograftProducts.length === 0) {
                 sessionStorage.removeItem('restockRequestInventory');
                 removeFromCart();
-                route.push('/')
+                if (orderType === 'saved') {
+                    route.push('/sales/orders-without-po')
+                } else {
+                    route.push('/sales/orders-with-po')
+                }
             } else {
                 setActiveAllograft(true)
                 setSelectedAddress(null)
@@ -588,7 +594,11 @@ const restockRequestInventoryConfirmation = () => {
         const res = await inventory.restockRequestPlaceOrder(requestData)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             if (allograftProducts.length === 0) {
-                route.push('/')
+                if (orderType === 'saved') {
+                    route.push('/sales/orders-without-po')
+                } else {
+                    route.push('/sales/orders-with-po')
+                }
                 sessionStorage.removeItem('restockRequestInventory');
                 removeFromCart();
             } else {
@@ -609,7 +619,11 @@ const restockRequestInventoryConfirmation = () => {
             removeFromCart();
             setCurrentStep(1)
             setActiveAllograft(false)
-            route.push('/')
+            if (orderType === 'saved') {
+                route.push('/sales/orders-without-po')
+            } else {
+                route.push('/sales/orders-with-po')
+            }
 
             // } else {
             //     setActiveAllograft(true)
@@ -667,7 +681,11 @@ const restockRequestInventoryConfirmation = () => {
             removeFromCart();
             setCurrentStep(1)
             setActiveAllograft(false)
-            route.push('/')
+            if (orderType === 'saved') {
+                route.push('/sales/orders-without-po')
+            } else {
+                route.push('/sales/orders-with-po')
+            }
         }
     }
 

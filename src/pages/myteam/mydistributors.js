@@ -16,6 +16,7 @@ import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 import { useUsers } from 'src/hooks/settings/users'
 import { useSms } from 'src/hooks/settings/sms'
 import { useRouter } from 'next/router'
+import { userRoles } from 'src/hooks/settings/userRole'
 
 const ITEM_HEIGHT = 48
 const ITEM_PADDING_TOP = 8
@@ -64,6 +65,7 @@ const Mydistributors = () => {
     const smsData = useSms()
     const { setLoading } = useSpinner()
     const usersData = useUsers()
+    const roles = userRoles()
     const route = useRouter()
 
     const [anchorEl, setAnchorEl] = useState(null)
@@ -117,7 +119,8 @@ const Mydistributors = () => {
 
     useEffect(() => {
         distributors.fetchMyDistributors()
-        smsData.fetchSMSData()
+        // smsData.fetchSMSData()
+        roles.fetchRoles()
     }, [])
 
 
@@ -129,124 +132,11 @@ const Mydistributors = () => {
     const locationGroupData = distributors?.myDistributors?.location_groups || []
     const defaultLgId = distributors?.myDistributors?.default_lg_id || ''
     const filteredDistributorsData = distributors?.filteredMyDistributors?.distributors || []
-    const visibilityRoleData = smsData?.sms?.data?.visibilityRole || []
+    const visibilityRoleData = roles?.roleMenu?.data || []
 
     const finalDistributorsData = isFiltered ? filteredDistributorsData : distributorData
 
     const myRole = distributors?.myDistributors?.my_role || ''
-
-    // const columns = [
-    //     {
-    //         flex: 0.275,
-    //         minWidth: 290,
-    //         field: 'name',
-    //         headerName: 'Name',
-    //         renderCell: params => {
-    //             const { row } = params
-
-    //             return (
-    //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-    //                     {/* {renderClient(params)} */}
-    //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-    //                         {console.log(row, "row")}
-    //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-    //                             {row.first_name} {row.last_name}
-    //                         </Typography>
-
-    //                     </Box>
-    //                 </Box>
-    //             )
-    //         }
-    //     },
-    //     {
-    //         flex: 0.2,
-    //         minWidth: 120,
-    //         headerName: 'Role',
-    //         field: 'role',
-    //         valueGetter: params => new Date(params.value),
-    //         renderCell: params => (
-    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
-    //                 {params.row.iam}
-    //             </Typography>
-    //         )
-    //     },
-
-
-    //     {
-    //         flex: 0.2,
-    //         minWidth: 110,
-    //         field: 'email',
-    //         headerName: 'Email',
-    //         renderCell: params => (
-    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
-    //                 {params.row.email}
-    //             </Typography>
-    //         )
-    //     },
-    //     {
-    //         flex: 0.2,
-    //         minWidth: 110,
-    //         field: 'phone',
-    //         headerName: 'Phone #',
-    //         renderCell: params => (
-    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
-    //                 {params.row.phone}
-    //             </Typography>
-    //         )
-    //     },
-
-    //     {
-    //         flex: 0.125,
-    //         field: 'actions',
-    //         minWidth: 200,
-    //         headerName: '',
-    //         sortable: false,
-    //         renderCell: params => (
-    //             <>
-    //                 <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-    //                     <Button variant='outlined'
-    //                         aria-haspopup='true' onClick={handleClick} aria-controls='customized-menu'
-    //                     >Actions
-    //                         <ListItemIcon>
-    //                             <Icon icon='mdi:chevron-down' fontSize={20} />
-    //                         </ListItemIcon>
-    //                     </Button>
-    //                 </Box>
-    //                 <Menu
-    //                     keepMounted
-    //                     elevation={0}
-    //                     anchorEl={anchorEl}
-    //                     onClose={handleClose}
-    //                     id='customized-menu'
-    //                     open={Boolean(anchorEl)}
-    //                     anchorOrigin={{
-    //                         vertical: 'bottom',
-    //                         horizontal: 'center'
-    //                     }}
-    //                     transformOrigin={{
-    //                         vertical: 'top',
-    //                         horizontal: 'center'
-    //                     }}
-    //                 >
-    //                     <MenuItem onClick={() => handleOpenLogInModal(params.row)}>
-    //                         <ListItemIcon>
-    //                             <Icon icon='mdi:login' fontSize={20} />
-    //                         </ListItemIcon>
-    //                         <ListItemText primary='Log-in as' />
-    //                     </MenuItem>
-    //                     <MenuItem onClick={handleOpenDeleteModal}>
-    //                         <ListItemIcon>
-    //                             <Icon icon='mdi:trash-can-outline' fontSize={20} />
-    //                         </ListItemIcon>
-    //                         <ListItemText primary='Delete' />
-    //                     </MenuItem>
-
-    //                 </Menu>
-    //             </>
-    //         )
-    //     },
-
-    // ]
 
     const baseColumns = [
         {
@@ -356,7 +246,7 @@ const Mydistributors = () => {
 
     const columns = [
         ...baseColumns,
-        ...(myRole === 'Regional' ? [distributorColumn] : []),
+        ...(myRole === 'Regional' || myRole === 'Admin' ? [distributorColumn] : []),
         actionsColumn
     ]
 
@@ -446,7 +336,7 @@ const Mydistributors = () => {
 
 
     useEffect(() => {
-        if (myRole === 'Regional' && locationGroupData.length > 0 && !selectedGroup) {
+        if (myRole === 'Regional' || myRole === 'Admin' && locationGroupData.length > 0 && !selectedGroup) {
             const allValue = locationGroupData.map(lg => lg.LocationGroupID).join(',');
             handleChange({ target: { value: allValue } });
         }
@@ -545,7 +435,7 @@ const Mydistributors = () => {
                             disabled={myRole === 'Sales Rep'}
                             sx={{ maxWidth: 300 }}
                         >
-                            {myRole === 'Regional' && locationGroupData.length > 0 && (
+                            {myRole === 'Regional' || myRole === 'Admin' && locationGroupData.length > 0 && (
                                 <MenuItem value={locationGroupData.map(lg => lg.LocationGroupID).join(',')}>
                                     All Distributorships, or select one from the list...
                                 </MenuItem>

@@ -1611,7 +1611,7 @@ const submittedOrders = () => {
 
         return memoizedData.filter((row) =>
             Object.entries(row).some(([key, value]) => {
-                if (["encrypted_so_num", "encrypted_order_id"].includes(key) || !value) {
+                if (["encrypted_so_num", "encrypted_order_id", "customer_email"].includes(key) || !value) {
                     return false;
                 }
 
@@ -1625,8 +1625,6 @@ const submittedOrders = () => {
             })
         );
     }, [memoizedData, globalFilter]);
-
-
 
     const memoizedInitialState = useMemo(
         () => ({

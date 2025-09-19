@@ -36,6 +36,7 @@ import { useRouter } from 'next/router';
 import { useSalesReports } from 'src/hooks/reports/sales/useSales';
 import { MaterialReactTable } from 'material-react-table';
 import Link from 'next/link';
+import Head from 'next/head';
 
 const ReactApexChart = dynamic(() => import('react-apexcharts'), { ssr: false })
 
@@ -2752,6 +2753,14 @@ const index = () => {
 
   return (
     <>
+      <Head>
+        <title>{`MyAccount - Fusion Orthopedics`}</title>
+
+        <meta
+          name="requestRestock"
+          content={`MyAccount - Fusion Orthopedics`}
+        />
+      </Head>
       <Grid container spacing={1} sx={{ mb: 0, alignItems: 'flex-start', justifyContent: 'flex-end' }} className='general-header-title '>
         <Grid item xs={12} sm={12} md={5} lg={5}>
           <Box className="dashboard" sx={{ display: 'flex', alignItems: 'start', justifyContent: 'space-between', gap: 4, flexWrap: 'wrap' }}>
@@ -3077,19 +3086,19 @@ const index = () => {
 
       <Grid container spacing={7} sx={{ mb: 7 }} className="doctor-trends">
         <Grid item xs={12} sm={12} md={6} sx={{}} >
-          <Card sx={{ padding: 0, width: 'auto' }}>
-            <CardContent>
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
-                <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Monthly Sales Goal
-                </Typography>
-
-                <Typography variant='div' onClick={handleOpenSetGoalModal} sx={{ display: 'flex', gap: 2, color: '#FDB615', fontSize: 14, fontWeight: 500, lineHeight: 'normal', letterSpacing: 0.5, cursor: 'pointer' }}> <Icon icon='mdi:bullseye' color={'#FDB615'} width={20} height={20} />Set Goal
-                </Typography>
-
-              </Box>
-              <Grid container spacing={7}  >
+          <Card className='monthlySales' sx={{ padding: 0, width: 'auto' }}>
+            <CardContent sx={{ height: '100%', pb: 0, pt: 0 }}>
+              <Grid container spacing={0} sx={{ display: 'flex', alignItems: 'flex-end' }} >
                 <Grid item xs={12} sm={6} md={6} sx={{}} >
-                  <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexDirection: 'column', gap: 4, mb: 4 }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexDirection: 'column', }}>
+                    <Box sx={{ mb: 4, mt: 5, width: '100%' }}>
+                      <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Monthly Sales Goal
+                      </Typography>
+
+                      {/* <Typography variant='div' onClick={handleOpenSetGoalModal} sx={{ display: 'flex', gap: 2, color: '#FDB615', fontSize: 14, fontWeight: 500, lineHeight: 'normal', letterSpacing: 0.5, cursor: 'pointer' }}> <Icon icon='mdi:bullseye' color={'#FDB615'} width={20} height={20} />Set Goal
+                      </Typography> */}
+
+                    </Box>
 
                     {(filteredDashboard?.completed_goal_percentage >= 0 || dashboardData?.completed_goal_percentage >= 0) && (
                       <ReactApexChart
@@ -3099,14 +3108,18 @@ const index = () => {
                         height={230}
                       />
                     )}
-                    <Typography variant='body' sx={{ fontSize: 18, fontWeight: 700 }}>
-                      ${filteredDashboard?.target_humanize ?? dashboardData?.target_humanize}
+                    <Typography className="dashboardwraper" variant='body' sx={{ fontSize: 18, fontWeight: 700, mt: 3 }}>
+                      ${filteredDashboard?.target_humanize ?? dashboardData?.target_humanize}  <span><Icon icon='mdi:pencil' onClick={handleOpenSetGoalModal} color={'#FDB615'} width={15} height={15} sx={{ fontSize: 14, fontWeight: 500, lineHeight: 'normal', letterSpacing: 0.5, }} /></span>
                     </Typography>
                   </Box>
+                  <Box className="borderbottom" sx={{ display: 'flex', alignItems: 'center', gap: 2, flexDirection: 'column', px: 3, py: 9, mt: 9 }}>
+                    <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}>Total Sales (MTD) </Typography>
+                    <Typography variant='div' sx={{ fontWeight: 700, fontSize: 18, color: '#28C76F' }}>${filteredDashboard?.total_sales_order_price_this_month ?? dashboardData?.total_sales_order_price_this_month} </Typography>
+                    <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}><Icon icon={priceIcon} color={priceColor} width={20} height={20} /> ${priceDiff} <Typography variant='div' sx={{ fontWeight: 500 }}>From last month </Typography></Typography>
+                  </Box>
                 </Grid>
-                <Grid item xs={12} sm={6} md={6} sx={{}} >
-
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 4, flexDirection: 'column', mb: 4 }}>
+                <Grid className='borderLeft' item xs={12} sm={6} md={6} sx={{ borderLeft: '1px solid #e7eae5' }} >
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexDirection: 'column', borderBottom: '1px solid #e7eae5', px: 3, py: 9 }}>
                     <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}>Cases Submitted (MTD) </Typography>
                     <Typography variant='div' sx={{ fontWeight: 700, fontSize: 18, color: '#FDB615' }}><Link href="/sales/orders-with-po" style={{ color: 'inherit', textDecoration: 'none' }} >{filteredDashboard?.total_sales_order_this_month ?? dashboardData?.total_sales_order_this_month} </Link></Typography>
                     <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}><Icon icon={
@@ -3121,23 +3134,12 @@ const index = () => {
                     </Typography>
                   </Box>
 
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 4, flexDirection: 'column', mb: 4, mt: 7 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexDirection: 'column', borderBottom: '1px solid #e7eae5', px: 3, py: 9 }}>
                     <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}>Cases Saved (MTD) </Typography>
-                    <Typography variant='div' sx={{ fontWeight: 700, fontSize: 18, color: '#FDB615' }}>{filteredDashboard?.total_saved_sales_order_mtd ?? dashboardData?.total_saved_sales_order_mtd} </Typography>
+                    <Typography variant='div' sx={{ fontWeight: 700, fontSize: 18, color: '#FDB615' }}><Link href="/sales/orders-without-po" style={{ color: 'inherit', textDecoration: 'none' }} >{filteredDashboard?.total_saved_sales_order_mtd ?? dashboardData?.total_saved_sales_order_mtd}</Link> </Typography>
                     <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}><Typography variant='div' sx={{ fontWeight: 500 }}>Totaling: </Typography>${filteredDashboard?.total_saved_so_sales_mtd ?? dashboardData?.total_saved_so_sales_mtd} </Typography>
                   </Box>
-                </Grid>
-
-                <Grid item xs={12} sm={6} md={6} sx={{}} >
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 4, flexDirection: 'column', mb: 4, mt: 7 }}>
-                    <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}>Total Sales (MTD) </Typography>
-                    <Typography variant='div' sx={{ fontWeight: 700, fontSize: 18, color: '#28C76F' }}>${filteredDashboard?.total_sales_order_price_this_month ?? dashboardData?.total_sales_order_price_this_month} </Typography>
-                    <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}><Icon icon={priceIcon} color={priceColor} width={20} height={20} /> ${priceDiff} <Typography variant='div' sx={{ fontWeight: 500 }}>From last month </Typography></Typography>
-                  </Box>
-                </Grid>
-
-                <Grid item xs={12} sm={6} md={6} sx={{}} >
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 4, flexDirection: 'column', mb: 4, mt: 7 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexDirection: 'column', px: 3, py: 9 }}>
                     <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}>Cases Saved (All) </Typography>
                     <Typography variant='div' sx={{ fontWeight: 700, fontSize: 18, color: '#FDB615' }}><Link href="/sales/orders-without-po" style={{ color: 'inherit', textDecoration: 'none' }} >{filteredDashboard?.total_saved_so_sales ?? dashboardData?.total_saved_sales_order} </Link></Typography>
                     <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}><Typography variant='div' sx={{ fontWeight: 500 }}>Totaling: </Typography>${filteredDashboard?.total_saved_so_sales ?? dashboardData?.total_saved_so_sales} </Typography>

@@ -1506,7 +1506,7 @@ const savedOrders = () => {
 
         return memoizedData.filter((row) =>
             Object.entries(row).some(([key, value]) => {
-                if (["encrypted_so_num", "encrypted_order_id"].includes(key) || !value) {
+                if (["encrypted_so_num", "encrypted_order_id", "customer_email"].includes(key) || !value) {
                     return false;
                 }
 
@@ -1526,6 +1526,12 @@ const savedOrders = () => {
     const memoizedInitialState = useMemo(
         () => ({
             showGlobalFilter: true,
+            sorting: [
+                {
+                    id: 'facility', // column id (must match your accessorKey or accessorFn in columns)
+                    desc: false,    // false = ascending (A → Z), true = descending (Z → A)
+                },
+            ],
         }),
         []
     )
@@ -1554,37 +1560,30 @@ const savedOrders = () => {
 
 
     const extractSortableValue = (row, columnId) => {
-        // If your data has nested fields for some columns, adapt this to fetch accordingly
-        const raw = row[columnId] ?? row[columnId]; // typically row.total for 'total'
-        // special-case numeric columns (add more ids if you have more numeric columns)
+        const raw = row[columnId] ?? row[columnId];
         if (columnId === "total") {
-            // remove anything that's not digit, dot or minus (handles "1,234.56" or "$1,234.56")
             const n = Number(String(row.total ?? "").replace(/[^0-9.-]+/g, ""));
             return Number.isNaN(n) ? 0 : n;
         }
 
-        // generic numeric detection
         if (typeof raw === "number") return raw;
         const numTry = Number(String(raw ?? "").replace(/[^0-9.-]+/g, ""));
         if (!Number.isNaN(numTry)) return numTry;
 
-        // fallback to string compare (lowercase)
         return String(raw ?? "").toLowerCase();
     };
 
-    // 2) paginatedData: apply sorting on filteredData BEFORE slicing to page
+
     const paginatedData = useMemo(() => {
         let data = Array.isArray(filteredData) ? [...filteredData] : [];
 
         if (sorting && sorting.length > 0) {
-            // use only last sort (enforce single-column sorting)
             const { id, desc } = sorting[sorting.length - 1];
 
             data.sort((a, b) => {
                 const aVal = extractSortableValue(a, id);
                 const bVal = extractSortableValue(b, id);
 
-                // numeric compare if both are numbers, else string compare
                 const order =
                     typeof aVal === "number" && typeof bVal === "number"
                         ? (aVal === bVal ? 0 : aVal > bVal ? 1 : -1)
@@ -2087,8 +2086,8 @@ const savedOrders = () => {
                                 });
                             }}
                             positionActionsColumn="last"
-                            enableSortingRemoval={false}
-                            sortDescFirst={false}
+                            // enableSortingRemoval={false}
+                            // sortDescFirst={false}
                             enablePagination={false}
                             manualPagination
                             enableGlobalFilter

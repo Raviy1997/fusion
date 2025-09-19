@@ -299,36 +299,60 @@ const Sms = () => {
                                             const defaultOption = updatedVisibilityRole.find(opt => opt?.isDefault);
                                             const individualOnlyOption = updatedVisibilityRole.find(opt => opt.roleName === 'Individuals Only');
 
+                                            // const handleChange = (_, newValue = []) => {
+                                            //     const justSelected = newValue.at(-1);
+                                            //     const currentValue = field.value || [];
+
+                                            //     if (justSelected?.isDefault) {
+                                            //         field.onChange([defaultOption]);
+                                            //         return;
+                                            //     }
+
+                                            //     if (currentValue.some(v => v.roleName === 'Individuals Only')) {
+                                            //         if (justSelected?.isDefault) {
+                                            //             field.onChange([defaultOption]);
+                                            //         }
+                                            //         else {
+                                            //             field.onChange([individualOnlyOption]);
+                                            //         }
+                                            //         return;
+                                            //     }
+
+                                            //     if (justSelected?.roleName === 'Individuals Only') {
+                                            //         field.onChange([individualOnlyOption]);
+                                            //         return;
+                                            //     }
+
+                                            //     const filtered = newValue.filter(opt => !opt?.isDefault);
+                                            //     field.onChange(filtered);
+                                            // };
+
                                             const handleChange = (_, newValue = []) => {
                                                 const justSelected = newValue.at(-1);
                                                 const currentValue = field.value || [];
 
-                                                // Case 1: Default option selected
+                                                const removedIndividuals = currentValue.some(v => v.roleName === 'Individuals Only') &&
+                                                    !newValue.some(v => v.roleName === 'Individuals Only');
+
+                                                if (removedIndividuals) {
+                                                    if (defaultOption) {
+                                                        field.onChange([defaultOption]);
+                                                    } else {
+                                                        field.onChange(newValue);
+                                                    }
+                                                    return;
+                                                }
+
                                                 if (justSelected?.isDefault) {
                                                     field.onChange([defaultOption]);
                                                     return;
                                                 }
 
-                                                // Case 2: If current value is Individuals Only, only allow switching to default
-                                                if (currentValue.some(v => v.roleName === 'Individuals Only')) {
-                                                    // If user selects default, allow change
-                                                    if (justSelected?.isDefault) {
-                                                        field.onChange([defaultOption]);
-                                                    }
-                                                    // Otherwise, keep Individuals Only selected
-                                                    else {
-                                                        field.onChange([individualOnlyOption]);
-                                                    }
-                                                    return;
-                                                }
-
-                                                // Case 3: If just selected Individuals Only, replace everything
                                                 if (justSelected?.roleName === 'Individuals Only') {
                                                     field.onChange([individualOnlyOption]);
                                                     return;
                                                 }
 
-                                                // Case 4: Normal selection, filter out default
                                                 const filtered = newValue.filter(opt => !opt?.isDefault);
                                                 field.onChange(filtered);
                                             };
