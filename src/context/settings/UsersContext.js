@@ -34,6 +34,8 @@ const defaultProvider = {
     updateUser: () => Promise.resolve(),
     fetchUserDetails: () => Promise.resolve(),
     logoutClear: () => Promise.resolve(),
+    downloadUserActivityDetails: () => Promise.resolve(),
+    exportAllUsers: () => Promise.resolve(),
     setLoading: () => { }
 }
 
@@ -459,6 +461,60 @@ const UsersProvider = ({ children }) => {
         }
     }
 
+    const downloadUserActivityDetails = async (id) => {
+        setLoading(true)
+
+        const payload = new FormData()
+        payload.append('auth_user_id', id)
+
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.downloadUserActivity,
+                method: 'POST',
+                data: payload,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                token,
+            })
+
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response?.message || 'User updated successfully')
+                return response
+            } else {
+                toast.error(response?.message)
+            }
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Failed to update user')
+            throw error
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const exportAllUsers = async () => {
+        setLoading(true)
+
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.exportAllUsers,
+                method: 'GET',
+                token,
+            })
+
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response?.message)
+                return response
+            } else {
+                toast.error(response?.message)
+            }
+        } catch (error) {
+            toast.error(error.response?.data?.message)
+            throw error
+        } finally {
+            setLoading(false)
+        }
+    }
 
     const values = {
         loading,
@@ -480,6 +536,8 @@ const UsersProvider = ({ children }) => {
         updateUser,
         fetchUserDetails,
         logoutClear,
+        downloadUserActivityDetails,
+        exportAllUsers,
         setLoading
     }
 

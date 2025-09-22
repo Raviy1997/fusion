@@ -107,7 +107,7 @@ const PdfContent = forwardRef(({ orderPreview, fusionAddress }, ref) => {
         <div ref={ref}>
             {orderPreviewSoData?.invoice_facility !== 'Invoice facility from Metalogix' && (
                 <h2 style={headingh2}>
-                    &gt; Pay to the order of 'Fusion Orthopedics USA' not 'Fusion Orthopedics' &lt;
+                    &gt; Issue PO to 'Fusion Orthopedics USA' not 'Fusion Orthopedics' &lt;
                 </h2>
             )}
 
@@ -139,7 +139,7 @@ const PdfContent = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                                     orderPreview?.fusion_address?.address_name} <br />
                                                 {orderPreview?.fusion_address?.address}<br />
                                                 {orderPreview?.fusion_address?.city}, {orderPreview?.fusion_address?.state} {orderPreview?.fusion_address?.zip_code}<br />
-                                                ar@fusionorthopedics.com</p>
+                                            </p>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -214,7 +214,7 @@ const PdfContent = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                             <p style={signature}><img width={120} height={'auto'} src={orderPreviewSoData && orderPreviewSoData?.signature} /></p>
                                             {orderPreview && <p style={p}> Signed on {orderPreviewSoData?.signature_time ? format(new Date(orderPreviewSoData.signature_time), 'yyyy-MM-dd') : ''}</p>}
                                         </td>
-                                        <td style={border} colSpan="3"><p style={centerP}>SEND PO: AR@FUSIONORTHOPEDICS.COM</p></td>
+                                        <td style={border} colSpan="3"><p style={centerP}>SEND PO: PO@FUSIONORTHOPEDICS.COM</p></td>
                                     </tr>
                                 </tbody>
                             </table>

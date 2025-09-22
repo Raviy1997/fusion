@@ -1,5 +1,5 @@
 // ** React Imports
-import { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 // ** MUI Imports
 import {
@@ -15,6 +15,7 @@ import {
     Radio,
     FormControl,
     FormLabel,
+    createFilterOptions,
 } from '@mui/material'
 
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
@@ -434,24 +435,50 @@ const Sms = () => {
                                         name="includeIndividuals"
                                         control={control}
                                         render={({ field }) => {
+                                            const value = Array.isArray(field.value) ? field.value : [];
+
                                             const handleChange = (_, newValue = []) => {
-                                                const filtered = newValue.filter(opt => !opt?.isDefault);
-                                                field.onChange(filtered);
+                                                field.onChange(
+                                                    Array.isArray(newValue)
+                                                        ? newValue.filter(opt => !opt?.isDefault)
+                                                        : []
+                                                );
                                             };
 
-                                            const value = field.value || [];
+                                            const uniqueIndividuals = useMemo(() => {
+                                                const seen = new Set();
+                                                return includeIndividualsData.filter(opt => {
+                                                    if (!opt?.salesPeopleID || seen.has(opt.salesPeopleID)) return false;
+                                                    seen.add(opt.salesPeopleID);
+                                                    return true;
+                                                });
+                                            }, [includeIndividualsData]);
+
+                                            const [inputValue, setInputValue] = useState("");
+
+                                            const filteredIndividuals = useMemo(() => {
+                                                if (!inputValue.trim()) return uniqueIndividuals;
+                                                const normalized = inputValue.toLowerCase();
+                                                return uniqueIndividuals.filter(opt =>
+                                                    (opt.salesPeopleName || "").toLowerCase().includes(normalized)
+                                                );
+                                            }, [uniqueIndividuals, inputValue]);
 
                                             return (
                                                 <CustomAutocomplete
                                                     multiple
-                                                    options={includeIndividualsData}
-                                                    filterSelectedOptions={false}
-                                                    sx={{ width: '100%', mb: 4 }}
-                                                    getOptionLabel={(option) => option?.salesPeopleName || option.label || ''}
+                                                    options={filteredIndividuals}
                                                     value={value}
                                                     onChange={handleChange}
-                                                    isOptionEqualToValue={(option, value) => option.salesPeopleID === value.salesPeopleID}
-                                                    renderInput={(params) => (
+                                                    inputValue={inputValue}
+                                                    onInputChange={(_, newInput) => setInputValue(newInput)}
+                                                    filterSelectedOptions
+                                                    getOptionLabel={option => option.salesPeopleName || ""}
+                                                    isOptionEqualToValue={(option, val) =>
+                                                        option.salesPeopleID === val.salesPeopleID
+                                                    }
+                                                    sx={{ width: "100%", mb: 4 }}
+                                                    renderInput={params => (
                                                         <CustomTextField
                                                             {...params}
                                                             label="Include Individual(s)"

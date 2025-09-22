@@ -769,6 +769,26 @@ const index = () => {
 
     return (
         <>
+            {/* <Box sx={{ background: '#fdb615', py: '80px', px: '20px', mb: 7, borderRadius: '6px' }}>
+                <Grid container spacing={1} className="customDashboard-feedback" sx={{
+                    mb: 3, display: 'flex', alignItems: 'center',
+                    background: '#fff', borderRadius: '10px', width: '90%', margin: 'auto', maxWidth: '840px', overflow: 'hidden'
+                }}>
+                    <Grid item xs={12} sm={12} >
+                        <Box sx={{ mb: 6, px: '30px', py: '30px' }}>
+                            <Typography variant='div' sx={{ mb: 1.5, color: '#FDB615', fontWeight: 700, fontSize: '32px', width: '100%', display: 'block', lineHeight: '1.1' }}>
+                                Product Category Dashboard
+                            </Typography>
+                            <Typography variant='div' sx={{ mb: 1.5, fontSize: '28px', fontWeight: 600, width: '100%', display: 'block' }}>
+                                No Category Assigned
+                            </Typography>
+                            <Typography sx={{ color: 'text.secondary', fontSize: '20px', width: '100%', display: 'block' }}>
+                                You currently don't have any category assigned. Please contact support or your administrator.
+                            </Typography>
+                        </Box>
+                    </Grid>
+                </Grid>
+            </Box> */}
             <Grid container spacing={1} className="general-header-title" sx={{ mb: 3 }}>
                 <Grid item xs={12} sm={6} >
                     <Box className="general-header-title">

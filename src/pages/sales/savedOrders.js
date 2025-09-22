@@ -1528,8 +1528,8 @@ const savedOrders = () => {
             showGlobalFilter: true,
             sorting: [
                 {
-                    id: 'facility', // column id (must match your accessorKey or accessorFn in columns)
-                    desc: false,    // false = ascending (A → Z), true = descending (Z → A)
+                    id: 'facility',
+                    desc: false,
                 },
             ],
         }),
@@ -1925,147 +1925,6 @@ const savedOrders = () => {
 
 
                     <Box className="cus-tabel-data cus-fus-table">
-                        {/* <DataGrid
-                            autoHeight
-                            columns={columns}
-                            pageSizeOptions={[10, 25, 50]}
-                            paginationModel={paginationModel}
-                            slots={{
-                                toolbar: QuickSearchToolbar,
-                                noRowsOverlay: () => (
-                                    <Box
-                                        sx={{
-                                            display: 'flex',
-                                            justifyContent: 'center',
-                                            color: 'text.secondary',
-                                            padding: '5px'
-                                        }}
-                                    >
-                                        {searchText ? <Typography className='no-data-table'>No data available</Typography> : <Typography className='no-data-table'>No data available</Typography>}
-                                    </Box>
-                                ),
-                                footer: () => <CustomFooter totalRecords={displayOrders?.length} />,
-                            }}
-                            onPaginationModelChange={setPaginationModel}
-                            rows={displayOrders}
-                            getRowId={row => row?.so_num}
-                            slotProps={{
-                                baseButton: {
-                                    variant: 'outlined'
-                                },
-                                toolbar: {
-                                    value: searchText,
-                                    clearSearch: () => handleSearch(''),
-                                    onChange: event => handleSearch(event.target.value)
-                                }
-                            }}
-
-                        /> */}
-
-
-
-                        {/* <MaterialReactTable
-                            columns={columns || []}
-                            data={Array.isArray(finalOrders) ? finalOrders : []}
-                            enableSorting
-                            enablePagination
-                            enableGlobalFilter
-                            enableToolbarInternalActions
-                            enableColumnActions={false}
-                            enableDensityToggle={false}
-                            enableFullScreenToggle={false}
-                            enableColumnFilters={false}
-                            initialState={{
-                                pagination: { pageSize: 10 },
-                                showGlobalFilter: true,
-                            }}
-                            positionGlobalFilter="left"
-                            globalFilterFn="includesString"
-                            muiSearchTextFieldProps={{
-                                size: 'small',
-                                sx: { width: '400px', minWidth: '300px' },
-                            }}
-                            renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
-
-                            muiTablePaperProps={{
-                                sx: { backgroundColor: 'transparent', boxShadow: 'none' },
-                            }}
-                            muiTableContainerProps={{
-                                sx: { backgroundColor: 'transparent' },
-                            }}
-
-
-
-                            muiPaperProps={{ elevation: 0, sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 } }}
-
-                            muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
-
-                            muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
-                            muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
-                            muiTableHeadCellProps={{ sx: { backgroundColor: 'transparent', borderBottom: 'none' } }}
-
-                            muiTableBodyProps={{
-                                sx: {
-                                    backgroundColor: 'transparent',
-                                    '& tr': { backgroundColor: 'transparent' },
-                                    '& tr:hover': { backgroundColor: 'transparent' },
-                                    '& td': { textAlign: 'left', backgroundColor: 'transparent', borderBottom: 'none' },
-                                },
-                            }}
-                            muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
-                            muiTableRowProps={{
-                                sx: { backgroundColor: 'transparent' },
-                            }}
-                            muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
-                            muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
-
-
-                            renderTopToolbarCustomActions={({ table }) => (
-                                <Box className="custom_row_page_wrrpr" sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}>
-                                    <FormControl size="small" sx={{ minWidth: 120 }}>
-                                        <InputLabel>Show</InputLabel>
-                                        <Select
-                                            value={table.getState().pagination.pageSize}
-                                            label=""
-                                            onChange={(e) => table.setPageSize(Number(e.target.value))}
-                                        >
-                                            {[10, 25, 50, 100].map((pageSize) => (
-                                                <MenuItem key={pageSize} value={pageSize}>
-                                                    {pageSize}
-                                                </MenuItem>
-                                            ))}
-                                        </Select>
-                                    </FormControl>
-                                </Box>
-                            )}
-                            muiTablePaginationProps={{
-                                rowsPerPageOptions: [],
-                                showFirstButton: true,
-                                showLastButton: true,
-                            }}
-                            renderBottomToolbarCustomActions={() => (
-                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 1 }}>
-                                    <Typography variant="body2">Total Records: {finalOrders?.length}</Typography>
-                                </Box>
-                            )}
-                            renderEmptyRowsFallback={() => (
-                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                    <Typography className="no-data-table">No data available</Typography>
-                                </Box>
-                            )}
-                        /> */}
-
-                        {/* */}
-
-
-
-
-
-
-
-
-
-
                         <MaterialReactTable
                             columns={memoizedColumns}
                             data={paginatedData}
@@ -2186,12 +2045,18 @@ const savedOrders = () => {
                                                     </MenuItem>
                                                 </>
                                             ) : row?.original?.submission_type === 'Lapilock-CodeOnly-ED' ? (
-                                                <MenuItem onClick={() => handleClickLapilockPdf('Lapilock-CodeOnly-ED')}>
+                                                <MenuItem onClick={() => {
+                                                    handleClickLapilockPdf('Lapilock-CodeOnly-ED', row.original);
+                                                    handleClose();
+                                                }}>
                                                     <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
                                                     <ListItemText primary='PDF' />
                                                 </MenuItem>
                                             ) : row?.original?.submission_type === 'capcode' ? (
-                                                <MenuItem onClick={() => handleClickLapilockPdf('capcode')}>
+                                                <MenuItem onClick={() => {
+                                                    handleClickLapilockPdf('capcode', row.original);
+                                                    handleClose();
+                                                }}>
                                                     <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
                                                     <ListItemText primary='PDF' />
                                                 </MenuItem>

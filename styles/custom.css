@@ -835,7 +835,9 @@ body .custom-file-label .Mui-focused {
 .cus-tabel-data.cus-fus-table .MuiFormControl-root {
     width: 100%;
 }
-
+.cus-tabel-data.cus-fus-table.MuiBox-root .MuiPaper-root {
+    width: 100%;
+}
 .cus-fus-table .MuiCollapse-root.MuiCollapse-horizontal.MuiCollapse-entered {
     width: 45%;
 }

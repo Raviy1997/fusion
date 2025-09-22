@@ -76,7 +76,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
 
         try {
             const response = await apiRequest({
-                url: `${dashboardsConfig.fetchDashboardAnalytics}?fo_sysuser_id=${encodeURIComponent(user?.fishbowl_sys_id)}`,
+                url: `${dashboardsConfig.fetchDashboardAnalytics}`,
                 method: 'GET',
                 token,
             })

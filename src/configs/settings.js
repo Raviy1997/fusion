@@ -113,6 +113,8 @@ export default {
     activeAndDeactivate: '/settings/user-action/',
     loginAsUser: '/settings/user-action/login-as/',
     updateUser: '/settings/user-action/edit-user/',
+    downloadUserActivity: '/settings/user-action/edit-user/download-user-activity/',
+    exportAllUsers: '/settings/users/export-all-user/',
 
 
     // National Map

@@ -102,7 +102,7 @@ const index = () => {
                 }
             ],
             stroke: {
-                width: [5, 5, 0, 0],
+                width: [5, 5, 5, 0, 0],
                 curve: 'smooth'
             },
             grid: {
@@ -112,7 +112,11 @@ const index = () => {
                 show: true,
                 offsetY: 10
             },
-            colors: ['#D3D3D3', primary, warning, '#026CA1', '#E6B800'],
+            colors: ['#D3D3D3', primary, warning, "#026CA1", "#E6B800"],
+            fill: {
+                type: 'solid',
+                opacity: [0.3, 0.3, 0.3, 1, 1]
+            },
             plotOptions: {
                 bar: {
                     dataLabels: {
@@ -122,17 +126,20 @@ const index = () => {
                 }
             },
             markers: {
-                size: 5,
-                hover: {
-                    size: 5
-                }
+                size: 4,
+                strokeWidth: 2,
+                strokeColors: '#fff',
+                hover: { size: 6 }
             },
             dataLabels: {
                 enabled: true,
-                formatter: val => (val !== 0 ? `$${formatCash(val)}` : '')
+                formatter: val => (val && !isNaN(val) ? `$${formatCash(val)}` : '')
             },
             xaxis: {
-                categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                categories: [
+                    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+                ],
                 labels: {
                     style: {
                         colors: primary
@@ -148,14 +155,18 @@ const index = () => {
                     style: {
                         colors: strokeColor
                     },
-                    formatter: value => `$${formatCash(value)}`
+                    formatter: value =>
+                        !isNaN(value) ? `$${formatCash(value)}` : '$0'
                 }
             },
             tooltip: {
                 shared: false,
                 x: { show: true },
                 y: {
-                    formatter: value => (value !== undefined ? d3.format('$,')(value) : '$0')
+                    formatter: value =>
+                        value !== undefined && !isNaN(value)
+                            ? d3.format('$,')(value)
+                            : '$0'
                 }
             }
         }
@@ -1843,7 +1854,7 @@ const index = () => {
                             <Box className='monthly-sales-data '>
 
                                 <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexDirection: 'column', gap: 4, mb: 4 }}>
-                                    {dashboardData?.completed_goal_percentage.length > 0 &&
+                                    {dashboardData?.completed_goal_percentage.length >= 0 &&
                                         <ReactApexChart
                                             options={chartOptions}
                                             series={[dashboardData?.completed_goal_percentage]}

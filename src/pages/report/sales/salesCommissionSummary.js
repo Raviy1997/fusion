@@ -1,4 +1,4 @@
-import React, { useState, forwardRef, useEffect, useRef } from 'react'
+import React, { useState, forwardRef, useEffect, useRef, useMemo } from 'react'
 import { Box, Button, Card, Checkbox, Grid, FormControlLabel, FormGroup, MenuItem, Typography, Chip } from '@mui/material'
 import Head from 'next/head'
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -544,11 +544,20 @@ const salesCommissionSummary = () => {
                                                     ? [selectedLocation]
                                                     : [defaultOption];
 
+                                        const sortedOptions = useMemo(() => {
+                                            const defaultOption = updatedLocationGroupsData.find(opt => opt.isDefault);
+                                            const others = updatedLocationGroupsData
+                                                .filter(opt => !opt.isDefault)
+                                                .sort((a, b) => a.lg_name.localeCompare(b.lg_name));
+
+                                            return defaultOption ? [defaultOption, ...others] : others;
+                                        }, [updatedLocationGroupsData]);
+
                                         return (
                                             <>
                                                 <CustomAutocomplete
                                                     multiple
-                                                    options={updatedLocationGroupsData}
+                                                    options={sortedOptions}
                                                     filterSelectedOptions={false}
                                                     sx={{ width: '100%', mb: 6 }}
                                                     disabled={isSalesRep}
@@ -606,79 +615,6 @@ const salesCommissionSummary = () => {
                                     }}
                                 />
 
-
-                                {/* <Controller
-                                    name="salesPerson"
-                                    control={control}
-                                    render={({ field }) => {
-
-                                        const handleChange = (_, newValue = []) => {
-                                            const defaultOption = dynamicSalesPersonOptions.find(opt => opt.isDefault);
-
-                                            if (newValue.length === 0) {
-                                                field.onChange([defaultOption]);
-                                                return;
-                                            }
-
-                                            const justSelected = newValue.at(-1);
-                                            if (justSelected?.isDefault) {
-                                                field.onChange([defaultOption]);
-                                                return;
-                                            }
-
-                                            const filtered = newValue.filter(opt => !opt?.isDefault);
-                                            field.onChange(filtered);
-                                        };
-
-                                        const value = field.value || [];
-
-                                        return (
-                                            <CustomAutocomplete
-                                                multiple
-                                                options={dynamicSalesPersonOptions}
-                                                filterSelectedOptions={false}
-                                                sx={{ width: '100%', mb: 6 }}
-                                                getOptionLabel={(option) => option?.name || option.label || ''}
-                                                value={value}
-                                                noOptionsText={
-                                                    dynamicSalesPersonOptions.length === 0 ? "No results found" : "Loading..."
-                                                }
-                                                onChange={handleChange}
-                                                isOptionEqualToValue={(option, value) => parseInt(option.id) === parseInt(value.id)}
-                                                renderInput={(params) => (
-                                                    <CustomTextField
-                                                        {...params}
-                                                        label="Salesperson"
-                                                        error={!!errors.salesPerson}
-                                                        helperText={errors.salesPerson?.message}
-                                                    />
-                                                )}
-                                                renderTags={(value, getTagProps) =>
-                                                    value.map((option, index) => {
-                                                        const isDefault = option?.isDefault;
-
-                                                        return (
-                                                            <Chip
-                                                                label={option.name}
-                                                                {...getTagProps({ index })}
-                                                                onDelete={isDefault ? undefined : getTagProps({ index }).onDelete}
-                                                                sx={{
-                                                                    backgroundColor: '#fdb615',
-                                                                    color: 'white',
-                                                                    fontWeight: 'bold',
-                                                                    '& .MuiChip-deleteIcon': {
-                                                                        display: isDefault ? 'none' : 'inline',
-                                                                    },
-                                                                }}
-                                                            />
-                                                        );
-                                                    })
-                                                }
-                                            />
-                                        );
-                                    }}
-                                /> */}
-
                                 <Controller
                                     name="salesPerson"
                                     control={control}
@@ -703,12 +639,21 @@ const salesCommissionSummary = () => {
                                             field.onChange(filtered);
                                         };
 
+                                        const sortedOptions = useMemo(() => {
+                                            const defaultOption = dynamicSalesPersonOptions.find(opt => opt.isDefault);
+                                            const others = dynamicSalesPersonOptions
+                                                .filter(opt => !opt.isDefault)
+                                                .sort((a, b) => a.name.localeCompare(b.name));
+
+                                            return defaultOption ? [defaultOption, ...others] : others;
+                                        }, [dynamicSalesPersonOptions]);
+
                                         return (
                                             <>
                                                 <CustomAutocomplete
                                                     multiple
                                                     disabled={isSalesRep}
-                                                    options={dynamicSalesPersonOptions}
+                                                    options={sortedOptions}
                                                     filterSelectedOptions={false}
                                                     value={value}
                                                     onChange={handleChange}
@@ -718,7 +663,7 @@ const salesCommissionSummary = () => {
                                                         parseInt(option.id) === parseInt(value.id)
                                                     }
                                                     noOptionsText={
-                                                        dynamicSalesPersonOptions.length === 0 ? "No results found" : "Loading..."
+                                                        sortedOptions.length === 0 ? "No results found" : "Loading..."
                                                     }
                                                     renderInput={(params) => (
                                                         <CustomTextField
@@ -788,10 +733,19 @@ const salesCommissionSummary = () => {
 
                                         const value = field.value || [];
 
+                                        const sortedOptions = useMemo(() => {
+                                            const defaultOption = updatedFacilitiesData.find(opt => opt.isDefault);
+                                            const others = updatedFacilitiesData
+                                                .filter(opt => !opt.isDefault)
+                                                .sort((a, b) => a.name.localeCompare(b.name));
+
+                                            return defaultOption ? [defaultOption, ...others] : others;
+                                        }, [updatedFacilitiesData]);
+
                                         return (
                                             <CustomAutocomplete
                                                 multiple
-                                                options={updatedFacilitiesData}
+                                                options={sortedOptions}
                                                 filterSelectedOptions={false}
                                                 sx={{ width: '100%', mb: 6 }}
                                                 getOptionLabel={(option) => option?.name || option.label || ''}

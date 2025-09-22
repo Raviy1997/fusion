@@ -361,7 +361,7 @@ const index = () => {
         setSearchText(searchValue)
         const searchRegex = new RegExp(escapeRegExp(searchValue), 'i')
 
-        const filteredRows = data.filter(row => {
+        const filteredRows = trayMinderData.filter(row => {
             return Object.keys(row).some(field => {
                 return searchRegex.test(row[field].toString())
             })
@@ -373,6 +373,7 @@ const index = () => {
         }
     }
 
+    console.log(filteredData, "filteredData",)
     const handleSearchImage = () => {
         const filtered = images?.filter(image =>
             image.image_name.toLowerCase().includes(searchImageText.toLowerCase())

@@ -1,5 +1,5 @@
 // ** React Imports
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 // ** MUI Imports
 import { styled } from '@mui/material/styles'
@@ -29,6 +29,9 @@ import {
     FormLabel,
     RadioGroup,
     Radio,
+    TablePagination,
+    InputLabel,
+    Select,
 } from '@mui/material'
 
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -60,6 +63,7 @@ import { useMyFacilities } from 'src/hooks/myTeam/myFacilities'
 import toast from 'react-hot-toast'
 import { useRouter } from 'next/router'
 import { regions } from 'src/hooks/settings/regions'
+import { MaterialReactTable } from 'material-react-table'
 
 
 const schema = yup.object().shape({
@@ -565,66 +569,50 @@ const Users = () => {
 
     ]
 
-    const activityLogColumns = [
-        {
-            flex: 0.275,
-            field: 'user',
-            headerName: 'User',
-            minWidth: 200,
-            renderCell: params => {
-                const { row } = params
-
-                return (
+    const activityLogColumns = useMemo(
+        () => [
+            {
+                accessorKey: 'userName',
+                header: 'User ',
+                Cell: ({ row }) => (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.email}
+                            <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                {row.original.user}
                             </Typography>
                         </Box>
                     </Box>
-                )
-            }
-        },
-        {
-            flex: 0.275,
-            field: 'url_name',
-            minWidth: 200,
-            headerName: 'URL Name',
-            renderCell: params => {
-                const { row } = params
-
-                return (
+                ),
+            },
+            {
+                accessorKey: 'url_name',
+                header: 'URL Name',
+                Cell: ({ row }) => (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.first_name}
+                            <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                {row.original.url_name}
                             </Typography>
                         </Box>
                     </Box>
-                )
-            }
-        },
-        {
-            flex: 0.275,
-            field: 'data_time',
-            headerName: 'Date and Time',
-            minWidth: 200,
-            renderCell: params => {
-                const { row } = params
-
-                return (
+                ),
+            },
+            {
+                accessorKey: 'data_time',
+                header: 'Date and Time',
+                Cell: ({ row }) => (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.first_name}
+                            <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                {row.original.accessed_on}
                             </Typography>
                         </Box>
                     </Box>
-                )
-            }
-        },
-
-    ]
+                ),
+            },
+        ],
+        []
+    );
 
 
     const usersData = useUsers()
@@ -739,7 +727,11 @@ const Users = () => {
     const [inputValue, setInputValue] = useState('');
     const [productCategories, setProductCategories] = useState([]);
     const [nationalAccounts, setNationalAccounts] = useState([]);
-
+    const [userActivity, setUserActivity] = useState([]);
+    const [pagination, setPagination] = useState({
+        pageIndex: 0,
+        pageSize: 10,
+    });
 
     const [showSSN, setShowSSN] = useState(false)
     const [selectedUser, setSelectedUser] = useState(null)
@@ -751,6 +743,8 @@ const Users = () => {
     const [openExportUser, setOpenExportUser] = useState(false)
     const handleClickOpenExportUser = () => setOpenExportUser(true)
     const handleClickCloseExportUser = () => setOpenExportUser(false)
+
+    const [globalFilter, setGlobalFilter] = useState('');
 
     const handleClickOpen = () => setOpen(true)
     const handleClose = () => setOpen(false)
@@ -909,7 +903,7 @@ const Users = () => {
         setSelectedUser(userDetails)
         setProductCategories(userDetails?.product_categories)
         setNationalAccounts(userDetails?.national_accounts_regions)
-
+        setUserActivity(response?.data?.user_activity_logs)
         if (!rowData) return;
         setAnchorEl(null);
         setSelectedRow(null);
@@ -1330,7 +1324,7 @@ const Users = () => {
         };
 
         const res = await usersData.updateUser(updatedData)
-        if (res?.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             setUserId(null)
             handleClickCloseEditUser()
         }
@@ -1383,19 +1377,24 @@ const Users = () => {
         { id: 3, name: 'Charlie', email: 'charlie@example.com', role: 'Viewer' }
     ]
 
-    const exportUsersToCSV = () => {
-        const csvHeader = 'ID,Name,Email,Role\n'
-        const csvRows = users.map(user => `${user.id},${user.name},${user.email},${user.role}`).join('\n')
-        const csvData = csvHeader + csvRows
+    const handleExportUsersToCSV = async () => {
+        const response = await usersData.exportAllUsers()
+        if (response?.messageCode === 200 && response?.messageType === 'success') {
+            const downloadUrl = response?.data?.csv_url
+            if (downloadUrl) {
+                const link = document.createElement('a');
+                link.href = downloadUrl;
+                const user = userDetails?.users?.[0];
+                const fileName = user
+                    ? `${user.first_name || ''}${user.last_name || ''}.csv`
+                    : 'export.csv';
 
-        const blob = new Blob([csvData], { type: 'text/csv' })
-        const url = URL.createObjectURL(blob)
-
-        const a = document.createElement('a')
-        a.href = url
-        a.download = 'users_list.csv'
-        a.click()
-        URL.revokeObjectURL(url)
+                link.setAttribute('download', fileName);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
     }
 
 
@@ -1409,6 +1408,115 @@ const Users = () => {
     }, [visibilityRoleData, resetUserInvite]);
 
 
+    const memoizedData = useMemo(
+        () => (Array.isArray(userActivity) ? userActivity : []),
+        [userActivity]
+    )
+
+
+    const filteredActivityData = useMemo(() => {
+        if (!globalFilter) return memoizedData;
+
+        const filter = globalFilter.toLowerCase();
+        const filterNumeric = filter.replace(/[^0-9.-]+/g, "");
+
+        return memoizedData.filter((row) =>
+            Object.entries(row).some(([key, value]) => {
+                if (["encrypted_so_num", "encrypted_order_id", "customer_email"].includes(key) || !value) {
+                    return false;
+                }
+
+                const strVal = String(value).toLowerCase();
+                const numericVal = strVal.replace(/[^0-9.-]+/g, "");
+
+                return (
+                    strVal.includes(filter) ||
+                    (filterNumeric && numericVal.includes(filterNumeric))
+                );
+            })
+        );
+    }, [memoizedData, globalFilter]);
+
+    useEffect(() => {
+        const maxPageIndex = Math.max(0, Math.ceil(memoizedData.length / pagination.pageSize) - 1);
+        if (pagination.pageIndex > maxPageIndex) {
+            setPagination((p) => ({ ...p, pageIndex: maxPageIndex }));
+        }
+    }, [memoizedData.length, pagination.pageSize]);
+
+
+    useEffect(() => {
+        const maxPageIndex = Math.max(
+            0,
+            Math.ceil(memoizedData.length / pagination.pageSize) - 1
+        );
+        if (pagination.pageIndex > maxPageIndex) {
+            setPagination((prev) => ({ ...prev, pageIndex: maxPageIndex }));
+        }
+    }, [memoizedData.length, pagination.pageIndex, pagination.pageSize]);
+
+    const [sorting, setSorting] = useState([]);
+
+
+
+    const extractSortableValue = (row, columnId) => {
+        const raw = row[columnId] ?? row[columnId];
+        if (columnId === "total") {
+            const n = Number(String(row.total ?? "").replace(/[^0-9.-]+/g, ""));
+            return Number.isNaN(n) ? 0 : n;
+        }
+
+        if (typeof raw === "number") return raw;
+        const numTry = Number(String(raw ?? "").replace(/[^0-9.-]+/g, ""));
+        if (!Number.isNaN(numTry)) return numTry;
+
+        return String(raw ?? "").toLowerCase();
+    };
+
+
+    const paginatedData = useMemo(() => {
+        let data = Array.isArray(filteredActivityData) ? [...filteredActivityData] : [];
+
+        if (sorting && sorting.length > 0) {
+            const { id, desc } = sorting[sorting.length - 1];
+
+            data.sort((a, b) => {
+                const aVal = extractSortableValue(a, id);
+                const bVal = extractSortableValue(b, id);
+
+                const order =
+                    typeof aVal === "number" && typeof bVal === "number"
+                        ? (aVal === bVal ? 0 : aVal > bVal ? 1 : -1)
+                        : (aVal === bVal ? 0 : aVal > bVal ? 1 : -1);
+
+                return desc ? -order : order;
+            });
+        }
+
+        const start = pagination.pageIndex * pagination.pageSize;
+        return data.slice(start, start + pagination.pageSize);
+    }, [filteredActivityData, pagination, sorting]);
+
+
+    const handleDownloadUserActivity = async () => {
+        const response = await usersData.downloadUserActivityDetails(userId)
+        if (response?.messageCode === 200 && response?.messageType === 'success') {
+            const downloadUrl = response?.data?.csv_url
+            if (downloadUrl) {
+                const link = document.createElement('a');
+                link.href = downloadUrl;
+                const user = userDetails?.users?.[0];
+                const fileName = user
+                    ? `${user.first_name || ''}${user.last_name || ''}.csv`
+                    : 'export.csv';
+
+                link.setAttribute('download', fileName);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+    }
     return (
         <>
             <Card sx={{ padding: 0, width: 'auto' }}>
@@ -1480,13 +1588,13 @@ const Users = () => {
                         <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#fdb615', }}>
                             Users List
                         </Typography>
-                        {/* <Button variant='outlined'
+                        <Button variant='outlined'
                             onClick={handleClickOpenExportUser}
                         >
 
                             <Icon icon='mdi:tray-arrow-down' width={20} height={20} />
                             Export All Users
-                        </Button> */}
+                        </Button>
                     </Box>
 
                     <Box className="cus-tabel-data">
@@ -2830,31 +2938,173 @@ const Users = () => {
                             </Typography>
                         </Box>
 
-                        <Box className="cus-tabel-data" sx={{ mb: 3 }}>
-                            <DataGrid
-                                autoHeight
+                        <Box className="cus-tabel-data cus-fus-table" sx={{ mb: 3, }}>
+                            <MaterialReactTable
                                 columns={activityLogColumns}
-                                pageSizeOptions={[10, 25, 50]}
-                                paginationModel={paginationModel}
-                                slots={{ toolbar: QuickSearchToolbar }}
-                                onPaginationModelChange={setPaginationModel}
-                                rows={0}
-                                slotProps={{
-                                    baseButton: {
-                                        variant: 'outlined'
-                                    },
-                                    toolbar: {
-                                        value: searchText,
-                                        clearSearch: () => handleSearch(''),
-                                        onChange: event => handleSearch(event.target.value)
-                                    }
+                                data={paginatedData || []}
+                                enableSorting
+                                enableMultiSort={false}
+                                initialState={{ showGlobalFilter: true }}
+                                enablePagination={false}
+                                manualPagination
+                                enableGlobalFilter
+                                enableToolbarInternalActions
+                                enableColumnActions={false}
+                                enableDensityToggle={false}
+                                enableFullScreenToggle={false}
+                                enableColumnFilters={false}
+                                onGlobalFilterChange={setGlobalFilter}
+                                onPaginationChange={setPagination}
+                                state={{
+                                    pagination,
+                                    globalFilter,
+                                    sorting,
                                 }}
+                                rowCount={filteredActivityData.length}
+                                positionGlobalFilter="left"
+                                globalFilterFn="includesString"
+                                muiSearchTextFieldProps={{
+                                    size: 'small',
+                                    sx: { width: '400px', minWidth: '300px' },
+                                    value: globalFilter,
+                                    onChange: (e) => {
+                                        setGlobalFilter(e.target.value);
+                                        setPagination((p) => ({ ...p, pageIndex: 0 }));
+                                    },
+                                    InputProps: {
+                                        endAdornment: (
+                                            <InputAdornment position="end">
+                                                {globalFilter && (
+                                                    <IconButton
+                                                        onClick={() => {
+                                                            setGlobalFilter('');
+                                                            setPagination((p) => ({ ...p, pageIndex: 0 }));
+                                                        }}
+                                                        edge="end"
+                                                    >
+                                                        <Icon icon="mdi:close" fontSize={18} />
+                                                    </IconButton>
+                                                )}
+                                            </InputAdornment>
+                                        ),
+                                    },
+
+                                }}
+                                renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
+                                muiTablePaperProps={{
+                                    sx: { backgroundColor: 'transparent', boxShadow: 'none' },
+                                }}
+                                muiTableContainerProps={{
+                                    sx: { backgroundColor: 'transparent' },
+                                }}
+                                muiPaperProps={{
+                                    elevation: 0,
+                                    sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 },
+                                }}
+                                muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableHeadCellProps={{
+                                    sx: { backgroundColor: 'transparent', borderBottom: 'none' },
+                                }}
+                                muiTableBodyProps={{
+                                    sx: {
+                                        backgroundColor: 'transparent',
+                                        '& tr': { backgroundColor: 'transparent' },
+                                        '& tr:hover': { backgroundColor: 'transparent' },
+                                        '& td': {
+                                            textAlign: 'left',
+                                            backgroundColor: 'transparent',
+                                            borderBottom: 'none',
+                                        },
+                                    },
+                                }}
+                                muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableRowProps={{
+                                    sx: { backgroundColor: 'transparent' },
+                                }}
+                                muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                                muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                                renderTopToolbarCustomActions={() => (
+                                    <Box
+                                        className="custom_row_page_wrrpr"
+                                        sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}
+                                    >
+                                        <FormControl size="small" sx={{ minWidth: 120 }}>
+                                            <InputLabel>Show</InputLabel>
+                                            <Select
+                                                value={pagination.pageSize}
+                                                label=""
+                                                onChange={(e) =>
+                                                    setPagination((prev) => ({
+                                                        ...prev,
+                                                        pageSize: Number(e.target.value),
+                                                        pageIndex: 0,
+                                                    }))
+                                                }
+                                            >
+                                                {[10, 25, 50, 100].map((pageSize) => (
+                                                    <MenuItem key={pageSize} value={pageSize}>
+                                                        {pageSize}
+                                                    </MenuItem>
+                                                ))}
+                                            </Select>
+                                        </FormControl>
+                                    </Box>
+                                )}
+                                muiTablePaginationProps={{
+                                    rowsPerPageOptions: [],
+                                    showFirstButton: true,
+                                    showLastButton: true,
+                                }}
+
+                                renderBottomToolbarCustomActions={() => {
+                                    const totalRecords = filteredActivityData.length;
+
+                                    return (
+                                        <Box
+                                            className="custom_row_pagination_wrrpr"
+                                            sx={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'space-between',
+                                                p: 1,
+                                                width: '100%'
+                                            }}
+                                        >
+                                            <Typography variant="body2">
+                                                Total Records: {totalRecords}
+                                            </Typography>
+
+                                            <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexGrow: 1 }}>
+                                                <TablePagination
+                                                    component="div"
+                                                    count={filteredActivityData.length}
+                                                    page={pagination.pageIndex}
+                                                    onPageChange={(_, newPage) =>
+                                                        setPagination((prev) => ({ ...prev, pageIndex: newPage }))
+                                                    }
+                                                    rowsPerPage={pagination.pageSize}
+                                                    rowsPerPageOptions={[]}
+                                                    onRowsPerPageChange={undefined}
+                                                    showFirstButton
+                                                    showLastButton
+                                                />
+                                            </Box>
+                                        </Box>
+                                    );
+                                }}
+
+                                renderEmptyRowsFallback={() => (
+                                    <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                        <Typography className="no-data-table">No data available</Typography>
+                                    </Box>
+                                )}
                             />
                         </Box>
                         <Box>
 
-                            <Button variant='contained'
-                            > Download Activity Log
+                            <Button variant='contained' onClick={handleDownloadUserActivity} > Download Activity Log
                             </Button>
                         </Box>
 
@@ -3508,7 +3758,7 @@ const Users = () => {
                 <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 4 }}>
                     <Button onClick={handleClickCloseExportUser} variant='outlined'>No</Button>
                     <Button variant='contained' color='warning' type='submit' onClick={() => {
-                        exportUsersToCSV()
+                        handleExportUsersToCSV()
                         handleClickCloseExportUser()
                     }}>Yes</Button>
                 </DialogActions >

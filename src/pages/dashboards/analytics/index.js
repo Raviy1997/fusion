@@ -3109,19 +3109,59 @@ const index = () => {
                       />
                     )}
                     <Typography className="dashboardwraper" variant='body' sx={{ fontSize: 18, fontWeight: 700, mt: 3 }}>
-                      ${filteredDashboard?.target_humanize ?? dashboardData?.target_humanize}  <span><Icon icon='mdi:pencil' onClick={handleOpenSetGoalModal} color={'#FDB615'} width={15} height={15} sx={{ fontSize: 14, fontWeight: 500, lineHeight: 'normal', letterSpacing: 0.5, }} /></span>
+                      ${filteredDashboard?.target_humanize ?? dashboardData?.target_humanize}  <span><IconButton sx={{
+                        borderRadius: '100px', '&:hover': {
+                          background: '#f5f6f4'
+                        },
+                      }}><Icon icon='mdi:pencil' onClick={handleOpenSetGoalModal} color={'#FDB615'} width={15} height={15} sx={{ fontSize: 14, fontWeight: 500, lineHeight: 'normal', letterSpacing: 0.5, }} /></IconButton></span>
                     </Typography>
                   </Box>
                   <Box className="borderbottom" sx={{ display: 'flex', alignItems: 'center', gap: 2, flexDirection: 'column', px: 3, py: 9, mt: 9 }}>
                     <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}>Total Sales (MTD) </Typography>
-                    <Typography variant='div' sx={{ fontWeight: 700, fontSize: 18, color: '#28C76F' }}>${filteredDashboard?.total_sales_order_price_this_month ?? dashboardData?.total_sales_order_price_this_month} </Typography>
+                    <Typography variant='div' sx={{
+                      fontWeight: 700,
+                      fontSize: 18,
+                      color: '#28C76F',
+                      width: '100%',
+                      maxWidth: 'fit-content',
+                      textAlign: 'center',
+                      padding: '1px 30px',
+                      borderRadius: '6px',
+                      minHeight: '35px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      lineHeight: 1.5,
+                      transition: 'background 0.3s ease',
+                      '&:hover': {
+                        background: '#f5f6f4',
+                      },
+                    }}>
+                      <Link href="/sales/orders-with-po" style={{ color: 'inherit', textDecoration: 'none' }} >${filteredDashboard?.total_sales_order_price_this_month ?? dashboardData?.total_sales_order_price_this_month}</Link> </Typography>
                     <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}><Icon icon={priceIcon} color={priceColor} width={20} height={20} /> ${priceDiff} <Typography variant='div' sx={{ fontWeight: 500 }}>From last month </Typography></Typography>
                   </Box>
                 </Grid>
                 <Grid className='borderLeft' item xs={12} sm={6} md={6} sx={{ borderLeft: '1px solid #e7eae5' }} >
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexDirection: 'column', borderBottom: '1px solid #e7eae5', px: 3, py: 9 }}>
                     <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}>Cases Submitted (MTD) </Typography>
-                    <Typography variant='div' sx={{ fontWeight: 700, fontSize: 18, color: '#FDB615' }}><Link href="/sales/orders-with-po" style={{ color: 'inherit', textDecoration: 'none' }} >{filteredDashboard?.total_sales_order_this_month ?? dashboardData?.total_sales_order_this_month} </Link></Typography>
+                    <Typography variant='div' sx={{
+                      fontWeight: 700, fontSize: 18, color: '#FDB615',
+                      width: '100%',
+                      maxWidth: 'fit-content',
+                      textAlign: 'center',
+                      padding: '1px 30px',
+                      borderRadius: '6px',
+                      minHeight: '35px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      lineHeight: 1.5,
+                      transition: 'background 0.3s ease',
+                      '&:hover': {
+                        background: '#f5f6f4',
+                      },
+                    }}>
+                      <Link href="/sales/orders-with-po" style={{ color: 'inherit', textDecoration: 'none' }} >{filteredDashboard?.total_sales_order_this_month ?? dashboardData?.total_sales_order_this_month} </Link></Typography>
                     <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}><Icon icon={
                       (filteredDashboard?.sign ?? dashboardData?.sign) === 'positive'
                         ? 'mdi:arrow-down'
@@ -3136,12 +3176,44 @@ const index = () => {
 
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexDirection: 'column', borderBottom: '1px solid #e7eae5', px: 3, py: 9 }}>
                     <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}>Cases Saved (MTD) </Typography>
-                    <Typography variant='div' sx={{ fontWeight: 700, fontSize: 18, color: '#FDB615' }}><Link href="/sales/orders-without-po" style={{ color: 'inherit', textDecoration: 'none' }} >{filteredDashboard?.total_saved_sales_order_mtd ?? dashboardData?.total_saved_sales_order_mtd}</Link> </Typography>
+                    <Typography variant='div' sx={{
+                      fontWeight: 700, fontSize: 18, color: '#FDB615',
+                      width: '100%',
+                      maxWidth: 'fit-content',
+                      textAlign: 'center',
+                      padding: '1px 30px',
+                      borderRadius: '6px',
+                      minHeight: '35px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      lineHeight: 1.5,
+                      transition: 'background 0.3s ease',
+                      '&:hover': {
+                        background: '#f5f6f4',
+                      },
+                    }}><Link href="/sales/orders-without-po" style={{ color: 'inherit', textDecoration: 'none' }} >{filteredDashboard?.total_saved_sales_order_mtd ?? dashboardData?.total_saved_sales_order_mtd}</Link> </Typography>
                     <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}><Typography variant='div' sx={{ fontWeight: 500 }}>Totaling: </Typography>${filteredDashboard?.total_saved_so_sales_mtd ?? dashboardData?.total_saved_so_sales_mtd} </Typography>
                   </Box>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexDirection: 'column', px: 3, py: 9 }}>
                     <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}>Cases Saved (All) </Typography>
-                    <Typography variant='div' sx={{ fontWeight: 700, fontSize: 18, color: '#FDB615' }}><Link href="/sales/orders-without-po" style={{ color: 'inherit', textDecoration: 'none' }} >{filteredDashboard?.total_saved_so_sales ?? dashboardData?.total_saved_sales_order} </Link></Typography>
+                    <Typography variant='div' sx={{
+                      fontWeight: 700, fontSize: 18, color: '#FDB615',
+                      width: '100%',
+                      maxWidth: 'fit-content',
+                      textAlign: 'center',
+                      padding: '1px 30px',
+                      borderRadius: '6px',
+                      minHeight: '35px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      lineHeight: 1.5,
+                      transition: 'background 0.3s ease',
+                      '&:hover': {
+                        background: '#f5f6f4',
+                      },
+                    }}><Link href="/sales/orders-without-po" style={{ color: 'inherit', textDecoration: 'none' }} >{filteredDashboard?.total_saved_so_sales ?? dashboardData?.total_saved_sales_order} </Link></Typography>
                     <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}><Typography variant='div' sx={{ fontWeight: 500 }}>Totaling: </Typography>${filteredDashboard?.total_saved_so_sales ?? dashboardData?.total_saved_so_sales} </Typography>
                   </Box>
                 </Grid>
