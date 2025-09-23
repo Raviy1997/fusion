@@ -101,6 +101,8 @@ const addPo = () => {
     const [openAddItem, setOpenAddItem] = useState(false);
     const [openCustomerSignature, setOpenCustomerSignature] = useState(false);
     const [openLmrFeedback, setOpenLmrFeedback] = useState(false);
+    const [saveProgressClicked, setSaveProgressClicked] = useState(false);
+
     const [lmrProduct, setLmrProduct] = useState(null);
     const [actionType, setActionType] = useState(null)
     const [lmrFeedback, setLmrFeedback] = useState(null)
@@ -577,7 +579,7 @@ const addPo = () => {
             }
         }
 
-        handleSaveProgress(lmrFeedback, override)
+        handleSaveProgress(lmrFeedback, override, 'save')
     }
 
     const handleFeedbackSubmit = (feedback) => {
@@ -585,7 +587,7 @@ const addPo = () => {
         setOpenLmrFeedback(false)
 
         if (actionType === 'save') {
-            handleSaveProgress(feedback, pendingOverride)
+            handleSaveProgress(feedback, override, 'save')
         } else if (actionType === 'submit') {
             handleSubmitOrder(feedback)
         }
@@ -653,7 +655,7 @@ const addPo = () => {
             doctor_satisfaction: feedback?.satisfaction || '',
             lmr_comments: feedback?.comments || '',
             invoice_facility: formData?.is_this_metalogix_sales_order === 'Yes' ? 'Invoice facility from Metalogix' : 'Invoice facility from Fusion Orthopedics',
-            btn_type: override ? 'Submit-Override-Request' : 'Save-Progress',
+            btn_type: saveProgressClicked ? 'Save-Progress' : 'Submit-Override-Request',
             surgeryTypes: formData?.surgeryTypes
 
         })
@@ -2334,7 +2336,10 @@ const addPo = () => {
                                     {/* <Button variant="outlined" onClick={() => handleClickSaveProgress(false)}>Save Progress</Button> */}
                                     <SaveProgressButton
                                         className={isFormValid() ? 'after' : 'before'}
-                                        onClick={() => handleClickSaveProgress(false)}
+                                        onClick={() => {
+                                            handleClickSaveProgress(false)
+                                            setSaveProgressClicked(true)
+                                        }}
                                     >
                                         Save Progress
                                     </SaveProgressButton>
@@ -2346,7 +2351,10 @@ const addPo = () => {
                                             <SubmitOrderButton
                                                 className={isFormValid() ? 'after' : 'before'}
                                                 disabled={!isFormValid()}
-                                                onClick={handleClickOpenOverriderRequest}
+                                                onClick={() => {
+                                                    handleClickOpenOverriderRequest()
+                                                    setSaveProgressClicked(false)
+                                                }}
                                             >
                                                 Submit Override Request
                                             </SubmitOrderButton>

@@ -186,7 +186,7 @@ const UserRoles = () => {
 
         const res = await roles.getRoleMenuDetails(roleData?.roleID)
         if (res.messageCode === 200) {
-            setUpdatedUserRolesData(res?.data)
+            setUpdatedUserRolesData(res?.data?.role_menu)
         }
         setOpenEditRole(true);
     };

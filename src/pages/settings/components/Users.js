@@ -927,7 +927,7 @@ const Users = () => {
             // } else {
             //     setUpdatedUserRolesData(res.data);
             // }
-            const updatedDataToUse = userDetails?.custom_menu_accessibility && userDetails?.custom_menu_accessibility.length > 0 ? storedCustomMenu : res.data;
+            const updatedDataToUse = userDetails?.custom_menu_accessibility && userDetails?.custom_menu_accessibility.length > 0 ? storedCustomMenu : res?.data?.role_menu;
 
             setUpdatedUserRolesData(updatedDataToUse);
             setCustomMenuData(storedCustomMenu)

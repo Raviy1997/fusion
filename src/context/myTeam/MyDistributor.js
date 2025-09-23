@@ -50,7 +50,6 @@ const MyDistributorProvider = ({ children }) => {
     }
 
     const fetchFilteredMyDistributors = async (location_group = null) => {
-        console.log(location_group, "locationddddddddddddddd")
         setLoading(true)
         try {
             const formData = new URLSearchParams()
@@ -70,7 +69,7 @@ const MyDistributorProvider = ({ children }) => {
 
             if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setFilteredMydistributors(response.data)
-                toast.success(response?.data?.message)
+                toast.success(response?.message)
                 return response
             }
         } catch (error) {

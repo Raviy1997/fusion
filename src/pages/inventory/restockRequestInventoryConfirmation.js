@@ -224,12 +224,15 @@ const restockRequestInventoryConfirmation = () => {
     ]
 
     const handleRemoveCartItem = async (productNumber, partId, numOfItem) => {
+        removePart(productNumber)
         const res = await productsArray.removeCartItem(productNumber, partId, numOfItem, 'cart')
-        if (res.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             removeFromCart(partId, numOfItem)
             inventory.fetchRequestInventory()
         }
     }
+
+
 
     const [anchorEl, setAnchorEl] = useState(null)
 
@@ -320,6 +323,8 @@ const restockRequestInventoryConfirmation = () => {
     // const [selectedCarrier, setSelectedCarrier] = useState(null)
     const [filteredServices, setFilteredServices] = useState([])
 
+    const [partsData, setPartsData] = useState([])
+
     const [selectedAddress, setSelectedAddress] = useState(null)
     const [selectedFacilityAddress, setSelectedFacilityAddress] = useState(null)
     const [filteredAddresses, setFilteredAddresses] = useState([])
@@ -333,12 +338,11 @@ const restockRequestInventoryConfirmation = () => {
     const selectedCarrier = watch('carrier')
     const selectedCarrierAllo = watchAllo('carrierAllo')
 
-    console.log(responseData, "responseData")
     // const partsData = responseData?.parts || []
     // const carrier = responseData?.carrier_list || []
     // const addressList = responseData?.address || []
 
-    const partsData = orderData?.parts || responseData?.parts || [];
+    const inventoryPartsData = orderData?.parts || responseData?.parts || [];
     const carrier = orderData?.carrier_list || responseData?.carrier_list || [];
     const addressList = orderData?.address || responseData?.address || [];
     const addressSource = orderData?.fusion_address || responseData?.fusion_address || {};
@@ -346,6 +350,16 @@ const restockRequestInventoryConfirmation = () => {
     const facilities = orderData?.customers || responseData?.customers || []
     const isAlloGraftProduct = orderData?.allograft_products || responseData?.allograft_products || 0
     const orderType = responseData?.order_type || 'saved'
+
+    useEffect(() => {
+        setPartsData(inventoryPartsData)
+    }, [inventoryPartsData])
+
+    const removePart = (productNumber) => {
+        setPartsData(prev =>
+            prev.filter(item => String(item.part_number) !== String(productNumber))
+        );
+    };
 
     const defaultFacility = facilities.find(
         (cust) => cust.number === inventory?.customer_number
@@ -517,8 +531,7 @@ const restockRequestInventoryConfirmation = () => {
 
     const handleRestockRequestNotNeeded = async () => {
         const res = await inventory.restockRequestNotNeeded(responseData?.sales_order_id)
-        console.log(res, "response")
-        if (res.messageCode === 200 && res.message === 'success') {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             if (allograftProducts.length === 0) {
                 sessionStorage.removeItem('restockRequestInventory');
                 removeFromCart();
@@ -613,7 +626,7 @@ const restockRequestInventoryConfirmation = () => {
 
     const handleRestockRequestNotNeededAllograft = async () => {
         const res = await inventory.restockRequestNotNeeded(responseData?.sales_order_id)
-        if (res.messageCode === 200 && res.message === 'success') {
+        if (res.messageCode === 200 && res.messageType === 'success') {
             // if (allograftProducts.length === 0) {
             sessionStorage.removeItem('restockRequestInventory');
             removeFromCart();
@@ -689,7 +702,7 @@ const restockRequestInventoryConfirmation = () => {
         }
     }
 
-    const isDisabled = responseData?.parts?.length < 0
+    const isDisabled = responseData?.parts?.length < 0 || partsData?.length <= 0
 
     const watchFacility = watchAllo('facility');
 

@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react'
-import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, ListItemText, TextField, FormControl, InputLabel, Select, TablePagination, InputAdornment } from '@mui/material'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, ListItemText, TextField, FormControl, InputLabel, Select, TablePagination, InputAdornment, ListSubheader } from '@mui/material'
 import { rows } from 'src/@fake-db/table/static-data'
 import { DataGrid } from '@mui/x-data-grid'
 import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
@@ -14,6 +14,7 @@ import { useMyFacilities } from 'src/hooks/myTeam/myFacilities'
 import { CustomFooter } from 'src/@core/layouts/utils'
 import { useSpinner } from 'src/context/SpinnerContext'
 import { MaterialReactTable } from 'material-react-table'
+import { Controller, useForm } from 'react-hook-form'
 
 
 const Myfacilities = () => {
@@ -372,6 +373,19 @@ const Myfacilities = () => {
     );
 
 
+
+
+
+    const {
+        control,
+        handleSubmit,
+        setValue,
+        register,
+        formState: { errors },
+        watch
+    } = useForm({
+        defaultValues: {},
+    })
     // const filteredData = useMemo(() => {
     //     const trimmedValue = searchText.trim().toLowerCase();
 
@@ -392,15 +406,22 @@ const Myfacilities = () => {
     // }, [facilitiesData, facilitiesFilteredData, searchText]);
 
 
-    const handleChange = event => {
-        const selected = event.target.value
-        setSelectedQbClassId(selected)
+    // const handleChange = event => {
+    //     const selected = event.target.value
+    //     setSelectedQbClassId(selected)
 
-        if (selected) {
-            facilities.fetchFilteredMyFacilities(selected)
+    //     if (selected) {
+    //         facilities.fetchFilteredMyFacilities(selected)
+    //     }
+    // }
+
+    const selectedQbClassOption = watch("qbclassID");
+
+    useEffect(() => {
+        if (selectedQbClassOption) {
+            facilities.fetchFilteredMyFacilities(selectedQbClassOption);
         }
-    }
-
+    }, [selectedQbClassOption]);
     // getEditFacility
 
 
@@ -485,7 +506,7 @@ const Myfacilities = () => {
 
             <Card sx={{ padding: 5 }}>
                 <Box className="general-tabel-header" display="flex" alignItems="center" justifyContent="space-between" sx={{ mb: 7 }}>
-                    <CustomTextField
+                    {/* <CustomTextField
                         select
                         fullWidth
                         name="qbclassID"
@@ -508,7 +529,137 @@ const Myfacilities = () => {
                                     {qb.name}
                                 </MenuItem>
                             ))}
-                    </CustomTextField>
+                    </CustomTextField> */}
+
+
+                    <Controller
+                        name="qbclassID"
+                        control={control}
+                        render={({ field }) => {
+                            const viewAllValue = qbClassListData.map((qb) => qb.id).join(';');
+
+                            const sortedQbClasses = useMemo(() => {
+                                const others = qbClassListData
+                                    .filter((qb) => qb.id !== viewAllValue)
+                                    .sort((a, b) => a.name.localeCompare(b.name));
+                                return [{ id: viewAllValue, name: 'View All' }, ...others];
+                            }, [qbClassListData, viewAllValue]);
+
+                            const [searchTerm, setSearchTerm] = useState('');
+                            const filteredQbClasses = useMemo(
+                                () =>
+                                    sortedQbClasses.filter((qb) =>
+                                        qb.name.toLowerCase().includes(searchTerm.toLowerCase())
+                                    ),
+                                [sortedQbClasses, searchTerm]
+                            );
+
+                            const [menuOpen, setMenuOpen] = useState(false);
+                            const [highlightIndex, setHighlightIndex] = useState(-1);
+                            const menuItemRefs = useRef([]);
+
+                            const chooseItem = (qb) => {
+                                if (!qb) return;
+                                field.onChange(qb.id);
+                                setSearchTerm('');
+                                setMenuOpen(false);
+                                setHighlightIndex(-1);
+                            };
+
+                            const handleInputChange = (e) => {
+                                setSearchTerm(e.target.value);
+                                setMenuOpen(true);
+                            };
+
+                            const handleSearchKeyDown = (e) => {
+                                e.stopPropagation();
+                                const max = filteredQbClasses.length - 1;
+
+                                if (e.key === 'ArrowDown') {
+                                    e.preventDefault();
+                                    setMenuOpen(true);
+                                    setHighlightIndex((prev) => (prev < max ? prev + 1 : max));
+                                } else if (e.key === 'ArrowUp') {
+                                    e.preventDefault();
+                                    setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
+                                } else if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    if (highlightIndex >= 0 && filteredQbClasses[highlightIndex]) {
+                                        chooseItem(filteredQbClasses[highlightIndex]);
+                                    }
+                                } else if (e.key === 'Escape') {
+                                    e.preventDefault();
+                                    setMenuOpen(false);
+                                }
+                            };
+
+                            const handleSelectOpen = () => setMenuOpen(true);
+                            const handleSelectClose = () => {
+                                setMenuOpen(false);
+                                setHighlightIndex(-1);
+                                setSearchTerm('');
+                            };
+
+                            return (
+                                <CustomTextField
+                                    select
+                                    fullWidth
+                                    label=""
+                                    value={field.value || viewAllValue}
+                                    onChange={(e) => {
+                                        const val = e.target.value;
+                                        const selectedQb = qbClassListData.find((qb) => String(qb.id) === String(val)) || { id: viewAllValue };
+                                        field.onChange(selectedQb.id);
+                                        setSearchTerm('');
+                                        setMenuOpen(false);
+                                    }}
+                                    SelectProps={{
+                                        displayEmpty: true,
+                                        open: menuOpen,
+                                        onOpen: handleSelectOpen,
+                                        onClose: handleSelectClose,
+                                        MenuProps: {
+                                            PaperProps: { sx: { maxHeight: 300 } },
+                                            MenuListProps: {
+                                                onKeyDown: (e) => e.stopPropagation(),
+                                                subheader: (
+                                                    <ListSubheader disableSticky>
+                                                        <TextField
+                                                            placeholder="Search QB Class..."
+                                                            size="small"
+                                                            fullWidth
+                                                            value={searchTerm}
+                                                            onChange={handleInputChange}
+                                                            onKeyDown={handleSearchKeyDown}
+                                                            inputProps={{ autoComplete: 'off' }}
+                                                            inputRef={(input) => input && setTimeout(() => input.focus(), 0)}
+                                                        />
+                                                    </ListSubheader>
+                                                ),
+                                            },
+                                            disableAutoFocusItem: true,
+                                        },
+                                    }}
+                                    sx={{ maxWidth: 300 }}
+                                >
+                                    {filteredQbClasses.map((qb, index) => (
+                                        <MenuItem
+                                            key={qb.id}
+                                            value={qb.id}
+                                            ref={(el) => (menuItemRefs.current[index] = el)}
+                                            selected={index === highlightIndex || field.value === qb.id}
+                                            onMouseEnter={() => setHighlightIndex(index)}
+                                            onClick={() => chooseItem(qb)}
+                                            sx={index === highlightIndex ? { backgroundColor: 'action.selected' } : {}}
+                                        >
+                                            {qb.name}
+                                        </MenuItem>
+                                    ))}
+                                </CustomTextField>
+                            );
+                        }}
+                    />
+
 
 
                     <Button variant="outlined" sx={{ height: 40, ml: 2 }} onClick={handleOpenAddFacilityModal}>

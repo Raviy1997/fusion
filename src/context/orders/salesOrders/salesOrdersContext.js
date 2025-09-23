@@ -186,7 +186,7 @@ const SalesOrdersProvider = ({ children }) => {
             })
             if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setFilteredSalesWithPo(response?.data || [])
-                toast.success(response?.data?.message)
+                toast.success(response?.message)
                 return response
             } else {
                 toast.error(response.message)
@@ -350,9 +350,13 @@ const SalesOrdersProvider = ({ children }) => {
                 },
                 data: formData.toString()
             })
-
-            toast.success(response.message || 'Order saved successfully')
-            return response
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response.message || 'Order saved successfully')
+                return response
+            }
+            else {
+                toast.error(response?.message)
+            }
         } catch (error) {
             console.error('Error saving order:', error)
             toast.error(error.response?.data?.message || 'Failed to save order')

@@ -71,7 +71,7 @@ const LMRFeedbackModal = ({ open, handleClose, product, onSubmitFeedback }) => {
         }
 
         if (onSubmitFeedback) {
-            onSubmitFeedback(feedback)
+            onSubmitFeedback(feedback, true)
         }
 
         setSelectedSatisfaction('')

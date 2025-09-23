@@ -17,7 +17,8 @@ import {
     InputLabel,
     Select,
     InputAdornment,
-    TablePagination
+    TablePagination,
+    ListSubheader
 } from '@mui/material'
 import { useForm, Controller, useWatch } from 'react-hook-form'
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -95,7 +96,6 @@ const savedOrders = () => {
 
     const [pdfLoading, setPdfLoading] = useState(false);
     const [anchorEl, setAnchorEl] = useState(null)
-
 
     useEffect(() => {
         setLoading(billFacility.loading || pdfLoading || reports.loading);
@@ -584,6 +584,9 @@ const savedOrders = () => {
     const [dynamicSalesPersonOptions, setDynamicSalesPersonOptions] = useState([]);
     const [hasFetchedFilteredData, setHasFetchedFilteredData] = useState(false);
     const [isFilteringApplied, setIsFilteringApplied] = useState(false);
+
+    const [distributorSearchTerm, setDistributorSearchTerm] = useState('');
+    const [salesPersonSearchTerm, setSalesPersonSearchTerm] = useState('');
 
     const [pagination, setPagination] = useState({
         pageIndex: 0,
@@ -1321,6 +1324,8 @@ const savedOrders = () => {
     useEffect(() => {
         if (selectedLocation && selectedLocation?.lg_id) {
             setValue('distributors', selectedLocation);
+        } else {
+            setValue('distributors', defaultOption);
         }
     }, [locationGroupsData, selectedLgId]);
 
@@ -1615,298 +1620,286 @@ const savedOrders = () => {
                             {roleReady && myRole !== 'Admin' && (
                                 <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'anchor-center' }}>
                                     <Grid item xs={12} sm={4} md={4} lg={4}>
-                                        {/* <Controller
-                                            name="distributors"
-                                            control={control}
-                                            render={({ field }) => {
-                                                const handleChange = (_, newValue = []) => {
-                                                    const justSelected = newValue.at(-1);
-
-                                                    if (newValue.length === 0) {
-                                                        field.onChange([defaultOption]);
-                                                        return;
-                                                    }
-
-                                                    if (justSelected?.isDefault) {
-                                                        field.onChange([defaultOption]);
-                                                        return;
-                                                    }
-
-                                                    const filtered = newValue.filter(opt => !opt?.isDefault);
-                                                    field.onChange(filtered);
-                                                };
-
-                                                const value =
-                                                    field.value?.length > 0
-                                                        ? field.value
-                                                        : selectedLocation
-                                                            ? [selectedLocation]
-                                                            : [defaultOption];
-
-                                                return (
-                                                    <>
-                                                        <CustomAutocomplete
-                                                            multiple
-                                                            options={updatedLocationGroupsData}
-                                                            filterSelectedOptions={false}
-                                                            sx={{ width: '100%', mb: 6 }}
-                                                            disabled={isSalesRep}
-                                                            getOptionLabel={(option) => option?.lg_name || option.label || ''}
-                                                            value={value}
-                                                            onChange={handleChange}
-                                                            isOptionEqualToValue={(option, value) => option.lg_id === value.lg_id}
-                                                            disableClearable
-                                                            openOnFocus={!isSalesRep}
-                                                            readOnly={isSalesRep}
-                                                            onOpen={(event) => {
-                                                                if (isSalesRep) event.preventDefault();
-                                                            }}
-                                                            renderInput={(params) => (
-                                                                <CustomTextField
-                                                                    {...params}
-                                                                    label="Distributors"
-                                                                    error={!!errors.distributors}
-                                                                    helperText={errors.distributors?.message}
-                                                                    InputProps={{
-                                                                        ...params.InputProps,
-                                                                        readOnly: isSalesRep,
-                                                                        style: {
-                                                                            backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
-                                                                            pointerEvents: isSalesRep ? 'none' : 'auto'
-                                                                        }
-                                                                    }}
-                                                                />
-                                                            )}
-                                                            renderTags={(value, getTagProps) =>
-                                                                value.map((option, index) => {
-                                                                    const isDefault = option?.isDefault;
-
-                                                                    return (
-                                                                        <Chip
-                                                                            label={option.lg_name}
-                                                                            {...getTagProps({ index })}
-                                                                            onDelete={isDefault || isSalesRep ? undefined : getTagProps({ index }).onDelete}
-                                                                            sx={{
-                                                                                backgroundColor: '#fdb615',
-                                                                                color: 'white',
-                                                                                fontWeight: 'bold',
-                                                                                '& .MuiChip-deleteIcon': {
-                                                                                    display: isDefault || isSalesRep ? 'none' : 'inline'
-                                                                                }
-                                                                            }}
-                                                                        />
-                                                                    );
-                                                                })
-                                                            }
-                                                        />
-                                                    </>
-                                                );
-                                            }}
-                                        /> */}
-
                                         <Controller
                                             name="distributors"
                                             control={control}
                                             render={({ field }) => {
-                                                const handleChange = (_, newValue) => {
-                                                    if (!newValue) {
-                                                        field.onChange(defaultOption);
-                                                        return;
-                                                    }
+                                                const sortedDistributors = useMemo(() => {
+                                                    const others = updatedLocationGroupsData
+                                                        .filter(d => !d.isDefault)
+                                                        .sort((a, b) => a.lg_name.localeCompare(b.lg_name));
+                                                    return [defaultOption, ...others];
+                                                }, [updatedLocationGroupsData]);
 
-                                                    if (newValue?.isDefault) {
-                                                        field.onChange(defaultOption);
-                                                        return;
-                                                    }
+                                                const filteredDistributors = useMemo(
+                                                    () =>
+                                                        sortedDistributors.filter((d) =>
+                                                            d.lg_name.toLowerCase().includes(distributorSearchTerm.toLowerCase())
+                                                        ),
+                                                    [sortedDistributors, distributorSearchTerm]
+                                                );
 
-                                                    field.onChange(newValue);
+                                                const [menuOpen, setMenuOpen] = useState(false);
+                                                const [highlightIndex, setHighlightIndex] = useState(-1);
+                                                const menuItemRefs = useRef([]);
+
+                                                const chooseItem = (dist) => {
+                                                    if (!dist) return;
+                                                    field.onChange(dist); // update form
+                                                    setDistributorSearchTerm('');
+                                                    setMenuOpen(false);
+                                                    setHighlightIndex(-1);
                                                 };
 
-                                                const matchedValue =
-                                                    updatedLocationGroupsData.find(
-                                                        opt => String(opt.lg_id) === String(field.value?.lg_id)
-                                                    ) || defaultOption
+                                                const handleInputChange = (e) => {
+                                                    setDistributorSearchTerm(e.target.value);
+                                                    setMenuOpen(true);
+                                                };
+
+                                                const handleSearchKeyDown = (e) => {
+                                                    e.stopPropagation();
+                                                    const max = filteredDistributors.length - 1;
+                                                    if (e.key === 'ArrowDown') {
+                                                        e.preventDefault();
+                                                        setMenuOpen(true);
+                                                        setHighlightIndex((prev) => (prev < max ? prev + 1 : max));
+                                                    } else if (e.key === 'ArrowUp') {
+                                                        e.preventDefault();
+                                                        setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
+                                                    } else if (e.key === 'Enter') {
+                                                        e.preventDefault();
+                                                        if (highlightIndex >= 0 && filteredDistributors[highlightIndex]) {
+                                                            chooseItem(filteredDistributors[highlightIndex]);
+                                                        }
+                                                    } else if (e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        setMenuOpen(false);
+                                                    }
+                                                };
+
+                                                const handleSelectOpen = () => setMenuOpen(true);
+                                                const handleSelectClose = () => {
+                                                    setMenuOpen(false);
+                                                    setHighlightIndex(-1);
+                                                    setDistributorSearchTerm('');
+                                                };
 
                                                 return (
-                                                    <CustomAutocomplete
-                                                        options={updatedLocationGroupsData}
-                                                        filterSelectedOptions={false}
-                                                        sx={{ width: '100%', mb: 6 }}
+                                                    <CustomTextField
+                                                        select
+                                                        fullWidth
+                                                        label="Distributors"
+                                                        value={field.value?.lg_id || ''}
+                                                        onChange={(e) => {
+                                                            const val = e.target.value;
+                                                            const selectedDist = updatedLocationGroupsData.find((d) => String(d.lg_id) === String(val));
+                                                            field.onChange(selectedDist);
+                                                            setDistributorSearchTerm('');
+                                                            setMenuOpen(false);
+                                                        }}
                                                         disabled={isSalesRep}
-                                                        getOptionLabel={(option) => {
-                                                            if (typeof option === 'string') return option;
-                                                            if (!option || typeof option !== 'object') return '';
-                                                            return option.lg_name || option.label || '';
+                                                        InputProps={{
+                                                            ...field.InputProps,
+                                                            readOnly: isSalesRep,
+                                                            style: {
+                                                                backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
+                                                                pointerEvents: isSalesRep ? 'none' : 'auto'
+                                                            }
                                                         }}
-                                                        value={matchedValue}
-                                                        onChange={handleChange}
-                                                        isOptionEqualToValue={(option, value) => option?.lg_id === value?.lg_id}
-                                                        disableClearable
-                                                        openOnFocus={!isSalesRep}
-                                                        readOnly={isSalesRep}
-                                                        onOpen={(event) => {
-                                                            if (isSalesRep) event.preventDefault();
+                                                        SelectProps={{
+                                                            displayEmpty: true,
+                                                            renderValue: (selected) =>
+                                                                selected
+                                                                    ? updatedLocationGroupsData.find((d) => d.lg_id === selected)?.lg_name || ''
+                                                                    : '',
+                                                            MenuProps: {
+                                                                PaperProps: { sx: { maxHeight: 300 } },
+                                                                MenuListProps: {
+                                                                    onKeyDown: (e) => e.stopPropagation(),
+                                                                    subheader: (
+                                                                        <ListSubheader disableSticky>
+                                                                            <TextField
+                                                                                placeholder="Search distributor..."
+                                                                                size="small"
+                                                                                fullWidth
+                                                                                value={distributorSearchTerm}
+                                                                                onChange={handleInputChange}
+                                                                                onKeyDown={handleSearchKeyDown}
+                                                                                inputProps={{ autoComplete: 'off' }}
+                                                                                inputRef={(input) => {
+                                                                                    if (input) setTimeout(() => input.focus(), 0);
+                                                                                }}
+                                                                                disabled={isSalesRep}
+                                                                            />
+                                                                        </ListSubheader>
+                                                                    ),
+                                                                },
+                                                                disableAutoFocusItem: true,
+                                                                onClose: handleSelectClose,
+                                                            },
+                                                            open: menuOpen,
+                                                            onOpen: handleSelectOpen,
+                                                            onClose: handleSelectClose,
                                                         }}
-                                                        renderInput={(params) => (
-                                                            <CustomTextField
-                                                                {...params}
-                                                                label="Distributors"
-                                                                error={!!errors.distributors}
-                                                                helperText={errors.distributors?.message}
-                                                                InputProps={{
-                                                                    ...params.InputProps,
-                                                                    readOnly: isSalesRep,
-                                                                    style: {
-                                                                        backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
-                                                                        pointerEvents: isSalesRep ? 'none' : 'auto'
-                                                                    }
-                                                                }}
-                                                            />
-                                                        )}
-                                                    />
+                                                        sx={{ mb: 6 }}
+                                                    >
+                                                        {filteredDistributors.map((dist, index) => (
+                                                            <MenuItem
+                                                                key={dist.lg_id}
+                                                                value={dist.lg_id}
+                                                                ref={(el) => (menuItemRefs.current[index] = el)}
+                                                                selected={index === highlightIndex}
+                                                                onMouseEnter={() => setHighlightIndex(index)}
+                                                                onClick={() => chooseItem(dist)}
+                                                                sx={index === highlightIndex ? { backgroundColor: 'action.selected' } : {}}
+                                                            >
+                                                                {dist.lg_name}
+                                                            </MenuItem>
+                                                        ))}
+                                                    </CustomTextField>
                                                 );
                                             }}
                                         />
-
                                     </Grid>
 
                                     <Grid item xs={12} sm={4} md={4} lg={4} className="">
-                                        {/* <Controller
-                                            name="salesPerson"
-                                            control={control}
-                                            render={({ field }) => {
-                                                const value = field.value || [];
 
-                                                const handleChange = (_, newValue = []) => {
-                                                    const defaultOption = dynamicSalesPersonOptions.find(opt => opt.isDefault);
-
-                                                    if (newValue.length === 0) {
-                                                        field.onChange([defaultOption]);
-                                                        return;
-                                                    }
-
-                                                    const justSelected = newValue.at(-1);
-                                                    if (justSelected?.isDefault) {
-                                                        field.onChange([defaultOption]);
-                                                        return;
-                                                    }
-
-                                                    const filtered = newValue.filter(opt => !opt?.isDefault);
-                                                    field.onChange(filtered);
-                                                };
-
-                                                return (
-                                                    <>
-                                                        <CustomAutocomplete
-                                                            multiple
-                                                            disabled={isSalesRep}
-                                                            options={dynamicSalesPersonOptions}
-                                                            filterSelectedOptions={false}
-                                                            value={value}
-                                                            onChange={handleChange}
-                                                            sx={{ width: '100%', mb: 6 }}
-                                                            getOptionLabel={(option) => option?.name || option.label || ''}
-                                                            isOptionEqualToValue={(option, value) =>
-                                                                parseInt(option.id) === parseInt(value.id)
-                                                            }
-                                                            noOptionsText={
-                                                                dynamicSalesPersonOptions.length === 0 ? "No results found" : "Loading..."
-                                                            }
-                                                            renderInput={(params) => (
-                                                                <CustomTextField
-                                                                    {...params}
-                                                                    label="Salesperson"
-                                                                    error={!!errors.salesPerson}
-                                                                    helperText={errors.salesPerson?.message}
-                                                                    InputProps={{
-                                                                        ...params.InputProps,
-                                                                        readOnly: isSalesRep,
-                                                                        style: {
-                                                                            backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
-                                                                            pointerEvents: isSalesRep ? 'none' : 'auto'
-                                                                        }
-                                                                    }}
-                                                                />
-                                                            )}
-                                                            renderTags={(value, getTagProps) =>
-                                                                value.map((option, index) => {
-                                                                    const isDefault = option?.isDefault;
-                                                                    const label = isDefault
-                                                                        ? option.name
-                                                                        : `${option.name.charAt(0).toUpperCase() + option.name.slice(1)}${option.initials ? ` (${option.initials})` : ''}`;
-
-                                                                    return (
-                                                                        <Chip
-                                                                            label={label}
-                                                                            {...getTagProps({ index })}
-                                                                            onDelete={isDefault || isSalesRep ? undefined : getTagProps({ index }).onDelete}
-                                                                            sx={{
-                                                                                backgroundColor: '#fdb615',
-                                                                                color: 'white',
-                                                                                fontWeight: 'bold',
-                                                                                '& .MuiChip-deleteIcon': {
-                                                                                    display: isDefault || isSalesRep ? 'none' : 'inline',
-                                                                                },
-                                                                            }}
-                                                                        />
-                                                                    );
-                                                                })
-                                                            }
-                                                        />
-                                                    </>
-                                                );
-                                            }}
-                                        /> */}
                                         <Controller
                                             name="salesPerson"
                                             control={control}
                                             render={({ field }) => {
                                                 const value = field.value?.[0] || null;
 
-                                                const handleChange = (_, newValue) => {
-                                                    if (!newValue) return;
-
-                                                    const selectedOption = newValue?.isDefault
-                                                        ? dynamicSalesPersonOptions.find(opt => opt.isDefault)
-                                                        : newValue;
-
-                                                    field.onChange(selectedOption ? [selectedOption] : []);
+                                                const filteredSalesPersons = useMemo(
+                                                    () =>
+                                                        dynamicSalesPersonOptions.filter((sp) =>
+                                                            sp.name.toLowerCase().includes(salesPersonSearchTerm.toLowerCase())
+                                                        ),
+                                                    [dynamicSalesPersonOptions, salesPersonSearchTerm]
+                                                );
+                                                const [menuOpen, setMenuOpen] = useState(false);
+                                                const [highlightIndex, setHighlightIndex] = useState(-1);
+                                                const menuItemRefs = useRef([]);
+                                                const chooseItem = (sp) => {
+                                                    if (!sp) return;
+                                                    field.onChange([sp]); // store as array
+                                                    setSalesPersonSearchTerm('');
+                                                    setMenuOpen(false);
+                                                    setHighlightIndex(-1);
                                                 };
 
-                                                return (
-                                                    <CustomAutocomplete
-                                                        options={dynamicSalesPersonOptions}
-                                                        filterSelectedOptions={false}
-                                                        value={value}
-                                                        onChange={handleChange}
-                                                        sx={{ width: '100%', mb: 6 }}
-                                                        disabled={isSalesRep}
-                                                        getOptionLabel={(option) => option?.name || option?.label || ''}
-                                                        isOptionEqualToValue={(option, val) => String(option?.id) === String(val?.id)}
-                                                        noOptionsText={
-                                                            dynamicSalesPersonOptions.length === 0 ? "No results found" : "Loading..."
+                                                const handleInputChange = (e) => {
+                                                    setSalesPersonSearchTerm(e.target.value);
+                                                    setMenuOpen(true);
+                                                };
+
+                                                const handleSearchKeyDown = (e) => {
+                                                    e.stopPropagation();
+                                                    const max = filteredSalesPersons.length - 1;
+                                                    if (e.key === 'ArrowDown') {
+                                                        e.preventDefault();
+                                                        setMenuOpen(true);
+                                                        setHighlightIndex((prev) => (prev < max ? prev + 1 : max));
+                                                    } else if (e.key === 'ArrowUp') {
+                                                        e.preventDefault();
+                                                        setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
+                                                    } else if (e.key === 'Enter') {
+                                                        e.preventDefault();
+                                                        if (highlightIndex >= 0 && filteredSalesPersons[highlightIndex]) {
+                                                            chooseItem(filteredSalesPersons[highlightIndex]);
                                                         }
-                                                        renderInput={(params) => (
-                                                            <CustomTextField
-                                                                {...params}
-                                                                label="Salesperson"
-                                                                error={!!errors.salesPerson}
-                                                                helperText={errors.salesPerson?.message}
-                                                                InputProps={{
-                                                                    ...params.InputProps,
-                                                                    readOnly: isSalesRep,
-                                                                    style: {
-                                                                        backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
-                                                                        pointerEvents: isSalesRep ? 'none' : 'auto'
-                                                                    }
-                                                                }}
-                                                            />
-                                                        )}
-                                                    />
+                                                    } else if (e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        setMenuOpen(false);
+                                                    }
+                                                };
+
+                                                const handleSelectOpen = () => setMenuOpen(true);
+                                                const handleSelectClose = () => {
+                                                    setMenuOpen(false);
+                                                    setHighlightIndex(-1);
+                                                    setSalesPersonSearchTerm('');
+                                                };
+
+                                                // Always show default option on top
+                                                const displayOptions = dynamicSalesPersonOptions;
+
+                                                return (
+                                                    <CustomTextField
+                                                        select
+                                                        fullWidth
+                                                        label="Salesperson"
+                                                        value={value?.id || ''}
+                                                        onChange={(e) => {
+                                                            const val = e.target.value;
+                                                            const selectedSP = dynamicSalesPersonOptions.find((sp) => String(sp.id) === String(val));
+                                                            field.onChange([selectedSP]);
+                                                            setSalesPersonSearchTerm('');
+                                                            setMenuOpen(false);
+                                                        }}
+                                                        disabled={isSalesRep}
+                                                        InputProps={{
+                                                            ...field.InputProps,
+                                                            readOnly: isSalesRep,
+                                                            style: {
+                                                                backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
+                                                                pointerEvents: isSalesRep ? 'none' : 'auto'
+                                                            }
+                                                        }}
+                                                        SelectProps={{
+                                                            displayEmpty: true,
+                                                            renderValue: (selected) =>
+                                                                selected
+                                                                    ? dynamicSalesPersonOptions.find((sp) => sp.id === selected)?.name || ''
+                                                                    : '-- Select Salesperson --',
+                                                            MenuProps: {
+                                                                PaperProps: { sx: { maxHeight: 300 } },
+                                                                MenuListProps: {
+                                                                    onKeyDown: (e) => e.stopPropagation(),
+                                                                    subheader: (
+                                                                        <ListSubheader disableSticky>
+                                                                            <TextField
+                                                                                placeholder="Search salesperson..."
+                                                                                size="small"
+                                                                                fullWidth
+                                                                                value={salesPersonSearchTerm}
+                                                                                onChange={handleInputChange}
+                                                                                onKeyDown={handleSearchKeyDown}
+                                                                                inputProps={{ autoComplete: 'off' }}
+                                                                                inputRef={(input) => {
+                                                                                    if (input) setTimeout(() => input.focus(), 0);
+                                                                                }}
+                                                                                disabled={isSalesRep}
+                                                                            />
+                                                                        </ListSubheader>
+                                                                    ),
+                                                                },
+                                                                disableAutoFocusItem: true,
+                                                                onClose: handleSelectClose,
+                                                            },
+                                                            open: menuOpen,
+                                                            onOpen: handleSelectOpen,
+                                                            onClose: handleSelectClose,
+                                                        }}
+                                                        sx={{ mb: 6 }}
+                                                    >
+                                                        {filteredSalesPersons.map((sp, index) => (
+                                                            <MenuItem
+                                                                key={sp.id}
+                                                                value={sp.id}
+                                                                ref={(el) => (menuItemRefs.current[index] = el)}
+                                                                selected={index === highlightIndex}
+                                                                onMouseEnter={() => setHighlightIndex(index)}
+                                                                onClick={() => chooseItem(sp)}
+                                                                sx={index === highlightIndex ? { backgroundColor: 'action.selected' } : {}}
+                                                            >
+                                                                {sp.name}
+                                                            </MenuItem>
+                                                        ))}
+                                                    </CustomTextField>
                                                 );
                                             }}
                                         />
-
 
                                     </Grid>
                                     <Grid item xs={12} sm={4} md={4} lg={4} >

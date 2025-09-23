@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react'
-import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, ListItemText, Dialog, DialogContent, DialogTitle, Grid, DialogActions } from '@mui/material'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, ListItemText, Dialog, DialogContent, DialogTitle, Grid, DialogActions, Chip, ListSubheader, TextField } from '@mui/material'
 import { rows } from 'src/@fake-db/table/static-data'
 import { DataGrid } from '@mui/x-data-grid'
 import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
@@ -123,7 +123,7 @@ const Mydistributors = () => {
         roles.fetchRoles()
     }, [])
 
-
+    console.log(selectedGroup, "selectedGroup")
     useEffect(() => {
         setLoading(distributors.loading || usersData.loading || smsData.loading)
     }, [distributors.loading, usersData.loading, smsData.loading])
@@ -271,12 +271,22 @@ const Mydistributors = () => {
         setFilteredData(filtered)
     }
 
+    const defaultOption = {
+        LocationGroupID: "0",
+        LocationGroupName: "All Distributorships, or select one from the list..",
+        isDefault: true,
+    };
+
+    const updatedLocationGroupsData = [defaultOption, ...locationGroupData];
+
+
     const {
         control,
         handleSubmit,
         setValue,
         reset,
-        formState: { errors }
+        formState: { errors },
+        watch
     } = useForm({
         resolver: yupResolver(userInviteSchema),
         defaultValues: {
@@ -284,6 +294,25 @@ const Mydistributors = () => {
             roles: null,
         }
     });
+
+    // useEffect(() => {
+    //     if (selectedGroup?.length === 1) {
+    //         const selectedOption = updatedLocationGroupsData.find(
+    //             (opt) => opt.LocationGroupID === selectedGroup[0]
+    //         );
+    //         if (selectedOption) {
+    //             setValue('locationGroup', selectedOption);
+    //             setInputValue(selectedOption.LocationGroupName);
+    //         } else {
+    //             setValue('locationGroup', defaultOption);
+    //             setInputValue(defaultOption?.LocationGroupName || '');
+    //         }
+    //     } else {
+    //         setValue('locationGroup', defaultOption);
+    //         setInputValue(defaultOption?.LocationGroupName || '');
+    //     }
+    // }, [selectedGroup, defaultOption, updatedLocationGroupsData, setValue]);
+
 
     const sendUserInvite = async (data) => {
         const payload = {
@@ -317,30 +346,29 @@ const Mydistributors = () => {
 
 
 
-    const handleChange = (event) => {
-        const selected = event.target.value;
-        setSelectedGroup(selected);
+    // const handleChange = (event) => {
+    //     const selected = event.target.value;
+    //     setSelectedGroup(selected);
 
-        if (selected && selected.length > 0) {
-            setIsFiltered(true);
+    //     if (selected && selected.length > 0) {
+    //         setIsFiltered(true);
 
-            const formatted = selected.includes(',') ? selected.split(',').join('|') : selected;
+    //         const formatted = selected.includes(',') ? selected.split(',').join('|') : selected;
 
-            console.log(formatted, "formatted");
-            distributors.fetchFilteredMyDistributors(formatted);
-        } else {
-            setIsFiltered(false);
-            distributors.fetchMyDistributors();
-        }
-    };
+    //         distributors.fetchFilteredMyDistributors(formatted);
+    //     } else {
+    //         setIsFiltered(false);
+    //         distributors.fetchMyDistributors();
+    //     }
+    // };
 
 
-    useEffect(() => {
-        if (myRole === 'Regional' || myRole === 'Admin' && locationGroupData.length > 0 && !selectedGroup) {
-            const allValue = locationGroupData.map(lg => lg.LocationGroupID).join(',');
-            handleChange({ target: { value: allValue } });
-        }
-    }, [myRole, locationGroupData]);
+    // useEffect(() => {
+    //     if (myRole === 'Regional' || myRole === 'Admin' && locationGroupData.length > 0 && !selectedGroup) {
+    //         const allValue = locationGroupData.map(lg => lg.LocationGroupID).join(',');
+    //         handleChange({ target: { value: allValue } });
+    //     }
+    // }, [myRole, locationGroupData]);
 
 
 
@@ -365,6 +393,115 @@ const Mydistributors = () => {
             }
         }
     }, [visibilityRoleData, reset]);
+
+
+    // const locationGroup = watch('locationGroup');
+    // const prevLocationGroupRef = useRef(null);
+
+    // const prevSelectedGroup = useRef(null);
+
+    // useEffect(() => {
+    //     if (
+    //         JSON.stringify(prevSelectedGroup.current) ===
+    //         JSON.stringify(selectedGroup)
+    //     ) return;
+
+    //     prevSelectedGroup.current = selectedGroup;
+    //     const allValue = locationGroupData.map((lg) => lg.LocationGroupID).join(',');
+
+    //     let selectedId = allValue; // fallback to "All Distributorships"
+
+    //     if (selectedGroup?.length === 1) {
+    //         const found = updatedLocationGroupsData.find(
+    //             opt => opt.LocationGroupID === selectedGroup[0]
+    //         );
+    //         if (found) {
+    //             selectedId = found.LocationGroupID;
+    //         }
+    //     }
+
+    //     console.log(selectedId, "selectedId");
+    //     setValue('locationGroup', selectedId);
+    // }, [selectedGroup, updatedLocationGroupsData, setValue]);
+
+
+
+
+    // useEffect(() => {
+    //     if (!locationGroup) return;
+
+    //     const curr = Array.isArray(locationGroup)
+    //         ? locationGroup.map(lg => lg.LocationGroupID).join(',')
+    //         : locationGroup.LocationGroupID;
+
+    //     if (!curr) return;
+    //     if (prevLocationGroupRef.current === curr) return;
+    //     prevLocationGroupRef.current = curr;
+
+    //     const allValue = locationGroupData.map(lg => lg.LocationGroupID).join(',');
+    //     let idsToSend = (curr === '0' || curr === 0) ? allValue : curr;
+    //     const formatted = idsToSend.includes(',') ? idsToSend.split(',').join('|') : idsToSend;
+
+    //     setIsFiltered(!!formatted);
+
+    //     if (formatted) distributors.fetchFilteredMyDistributors(formatted);
+    //     else distributors.fetchMyDistributors();
+    // }, [locationGroup, locationGroupData, distributors]);
+
+    const locationGroup = watch('locationGroup');
+    const prevLocationGroupRef = useRef(null);
+    const prevSelectedGroup = useRef(null);
+
+    // 1️⃣ Update form value when selectedGroup changes
+    useEffect(() => {
+        if (JSON.stringify(prevSelectedGroup.current) === JSON.stringify(selectedGroup)) return;
+
+        prevSelectedGroup.current = selectedGroup;
+
+        // All values fallback
+        const allValue = locationGroupData.map(lg => lg.LocationGroupID).join(',');
+        let selectedId = allValue;
+
+        if (selectedGroup?.length === 1) {
+            const found = updatedLocationGroupsData.find(
+                opt => opt.LocationGroupID === selectedGroup[0]
+            );
+            if (found) selectedId = found.LocationGroupID;
+        }
+
+        // Update react-hook-form value and trigger validation
+        setValue('locationGroup', selectedId, { shouldDirty: true, shouldValidate: true });
+
+        console.log(selectedId, "selectedId set in form");
+    }, [selectedGroup, updatedLocationGroupsData, locationGroupData, setValue]);
+
+    // 2️⃣ Trigger API when locationGroup changes
+    useEffect(() => {
+        if (!locationGroup) return;
+
+        const curr = Array.isArray(locationGroup)
+            ? locationGroup.map(lg => lg.LocationGroupID).join(',')
+            : locationGroup;
+
+        // Skip if same as previous
+        if (prevLocationGroupRef.current === curr) return;
+        prevLocationGroupRef.current = curr;
+
+        // All values fallback
+        const allValue = locationGroupData.map(lg => lg.LocationGroupID).join(',');
+        const idsToSend = curr === '0' || curr === 0 ? allValue : curr;
+        const formatted = idsToSend.includes(',') ? idsToSend.split(',').join('|') : idsToSend;
+
+        setIsFiltered(!!formatted);
+
+        if (formatted) distributors.fetchFilteredMyDistributors(formatted);
+        else distributors.fetchMyDistributors();
+
+        console.log(curr, "locationGroup -> API formatted:", formatted);
+    }, [locationGroup, locationGroupData, distributors]);
+
+
+
 
 
     return (
@@ -424,7 +561,7 @@ const Mydistributors = () => {
                                 ))}
                         </CustomTextField> */}
 
-                        <CustomTextField
+                        {/* <CustomTextField
                             select
                             fullWidth
                             SelectProps={{
@@ -433,9 +570,9 @@ const Mydistributors = () => {
                                 onChange: handleChange,
                             }}
                             disabled={myRole === 'Sales Rep'}
-                            sx={{ maxWidth: 300 }}
+                            sx={{ maxWidth: 320 }}
                         >
-                            {myRole === 'Regional' || myRole === 'Admin' && locationGroupData.length > 0 && (
+                            {locationGroupData.length > 0 && (
                                 <MenuItem value={locationGroupData.map(lg => lg.LocationGroupID).join(',')}>
                                     All Distributorships, or select one from the list...
                                 </MenuItem>
@@ -450,7 +587,266 @@ const Mydistributors = () => {
                                         {lg.LocationGroupName}
                                     </MenuItem>
                                 ))}
-                        </CustomTextField>
+                        </CustomTextField> */}
+
+                        {/* <Controller
+                            name="locationGroup"
+                            control={control}
+                            render={({ field }) => {
+                                const handleChange = (_, newValue) => {
+                                    if (!newValue || newValue.isDefault) {
+                                        field.onChange(defaultOption);
+                                    } else {
+                                        field.onChange(newValue);
+                                    }
+                                };
+
+                                const sortedOptions = useMemo(() => {
+                                    const defaultOpt = updatedLocationGroupsData.find(opt => opt.isDefault);
+                                    const others = updatedLocationGroupsData
+                                        .filter(opt => !opt.isDefault)
+                                        .sort((a, b) =>
+                                            (a.lg_name_without_parenthesis || a.LocationGroupName)
+                                                .localeCompare(b.lg_name_without_parenthesis || b.LocationGroupName)
+                                        );
+                                    return defaultOpt ? [defaultOpt, ...others] : others;
+                                }, [updatedLocationGroupsData]);
+
+                                return (
+                                    <CustomAutocomplete
+                                        options={sortedOptions}
+                                        getOptionLabel={(option) => option?.LocationGroupName || option?.lg_name || ''}
+                                        value={field.value || defaultOption}
+                                        onChange={handleChange}
+                                        isOptionEqualToValue={(option, val) => option?.LocationGroupID === val?.LocationGroupID}
+                                        disableClearable
+                                        sx={{ width: '100%', mb: 4, maxWidth: 320 }}
+                                        renderInput={(params) => (
+                                            <CustomTextField
+                                                {...params}
+                                                label="Distributorship"
+                                                error={!!errors.locationGroup}
+                                                helperText={errors.locationGroup?.message}
+                                            />
+                                        )}
+                                    />
+                                );
+                            }}
+                        /> */}
+
+                        {/* <Controller
+                            name="locationGroup"
+                            control={control}
+                            render={({ field }) => {
+                                const handleChange = (_, newValue) => {
+                                    if (!newValue) {
+                                        field.onChange(defaultOption);
+                                        setInputValue(defaultOption?.LocationGroupName || '');
+                                    } else {
+                                        field.onChange(newValue);
+                                        setInputValue(newValue?.LocationGroupName || '');
+                                    }
+                                };
+
+                                const sortedOptions = useMemo(() => {
+                                    const defaultOpt = updatedLocationGroupsData.find(opt => opt.isDefault);
+                                    const others = updatedLocationGroupsData
+                                        .filter(opt => !opt.isDefault)
+                                        .sort((a, b) =>
+                                            (a.LocationGroupName).localeCompare(b.LocationGroupName)
+                                        );
+                                    return defaultOpt ? [defaultOpt, ...others] : others;
+                                }, [updatedLocationGroupsData]);
+
+                                useEffect(() => {
+                                    setInputValue(field.value?.LocationGroupName || defaultOption?.LocationGroupName || '');
+                                }, [field.value]);
+
+                                return (
+                                    <CustomAutocomplete
+                                        options={sortedOptions}
+                                        getOptionLabel={(option) => option?.LocationGroupName || ''}
+                                        value={field.value}
+                                        inputValue={inputValue}
+                                        onInputChange={(_, newInputValue, reason) => {
+                                            if (reason === 'input') {
+                                                setInputValue(newInputValue);  // user typing
+                                            }
+                                        }}
+                                        onChange={handleChange}
+                                        isOptionEqualToValue={(option, val) => option?.LocationGroupID === val?.LocationGroupID}
+                                        disableClearable
+                                        autoHighlight
+                                        onOpen={() => setInputValue('')}  // clear when dropdown opens
+                                        onClose={() => {
+                                            // reset inputValue to the selected option when dropdown closes
+                                            setInputValue(field.value?.LocationGroupName || '');
+                                        }}
+                                        sx={{ width: '100%', mb: 4, maxWidth: 320 }}
+                                        renderInput={(params) => (
+                                            <CustomTextField
+                                                {...params}
+                                                label=""
+                                                error={!!errors.locationGroup}
+                                                helperText={errors.locationGroup?.message}
+                                                disabled={myRole === 'Sales Rep'}
+                                                InputProps={{
+                                                    ...params.InputProps,
+                                                    readOnly: myRole === 'Sales Rep',
+                                                    style: {
+                                                        backgroundColor: myRole === 'Sales Rep' ? '#f5f5f5' : 'inherit',
+                                                        pointerEvents: myRole === 'Sales Rep' ? 'none' : 'auto'
+                                                    }
+                                                }}
+                                            />
+                                        )}
+                                    />
+                                );
+                            }}
+                        /> */}
+
+                        <Controller
+                            name="locationGroup"
+                            control={control}
+                            render={({ field }) => {
+                                const allValue = locationGroupData.map((lg) => lg.LocationGroupID).join(',');
+
+                                const sortedLocationGroups = useMemo(() => {
+                                    const others = locationGroupData
+                                        .filter((lg) => lg.LocationGroupID !== allValue)
+                                        .sort((a, b) =>
+                                            a.LocationGroupName.localeCompare(b.LocationGroupName)
+                                        );
+                                    return [{ LocationGroupID: allValue, LocationGroupName: 'All Distributorships, or select one from the list...' }, ...others];
+                                }, [locationGroupData, allValue]);
+
+                                const [searchTerm, setSearchTerm] = useState('');
+                                const filteredLocationGroups = useMemo(
+                                    () =>
+                                        sortedLocationGroups.filter((lg) =>
+                                            lg.LocationGroupName.toLowerCase().includes(searchTerm.toLowerCase())
+                                        ),
+                                    [sortedLocationGroups, searchTerm]
+                                );
+
+                                const [menuOpen, setMenuOpen] = useState(false);
+                                const [highlightIndex, setHighlightIndex] = useState(-1);
+                                const menuItemRefs = useRef([]);
+
+                                const chooseItem = (lg) => {
+                                    if (!lg) return;
+                                    field.onChange(lg.LocationGroupID);
+                                    setSearchTerm('');
+                                    setMenuOpen(false);
+                                    setHighlightIndex(-1);
+                                };
+
+                                const handleInputChange = (e) => {
+                                    setSearchTerm(e.target.value);
+                                    setMenuOpen(true);
+                                };
+
+                                const handleSearchKeyDown = (e) => {
+                                    e.stopPropagation();
+                                    const max = filteredLocationGroups.length - 1;
+                                    if (e.key === 'ArrowDown') {
+                                        e.preventDefault();
+                                        setMenuOpen(true);
+                                        setHighlightIndex((prev) => (prev < max ? prev + 1 : max));
+                                    } else if (e.key === 'ArrowUp') {
+                                        e.preventDefault();
+                                        setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
+                                    } else if (e.key === 'Enter') {
+                                        e.preventDefault();
+                                        if (highlightIndex >= 0 && filteredLocationGroups[highlightIndex]) {
+                                            chooseItem(filteredLocationGroups[highlightIndex]);
+                                        }
+                                    } else if (e.key === 'Escape') {
+                                        e.preventDefault();
+                                        setMenuOpen(false);
+                                    }
+                                };
+
+                                const handleSelectOpen = () => setMenuOpen(true);
+                                const handleSelectClose = () => {
+                                    setMenuOpen(false);
+                                    setHighlightIndex(-1);
+                                    setSearchTerm('');
+                                };
+
+                                return (
+                                    <CustomTextField
+                                        select
+                                        fullWidth
+                                        value={field.value || allValue}
+                                        onChange={(e) => {
+                                            const val = e.target.value;
+                                            const selectedLg =
+                                                locationGroupData.find((lg) => String(lg.LocationGroupID) === String(val)) ||
+                                                { LocationGroupID: allValue };
+                                            field.onChange(selectedLg.LocationGroupID);
+                                            setSearchTerm('');
+                                            setMenuOpen(false);
+                                        }}
+                                        disabled={myRole === 'Sales Rep'}
+                                        InputProps={{
+                                            ...field.InputProps,
+                                            readOnly: myRole === 'Sales Rep',
+                                            style: {
+                                                backgroundColor: myRole === 'Sales Rep' ? '#f5f5f5' : 'inherit',
+                                                pointerEvents: myRole === 'Sales Rep' ? 'none' : 'auto'
+                                            }
+                                        }}
+                                        SelectProps={{
+                                            displayEmpty: true,
+                                            open: menuOpen,
+                                            onOpen: handleSelectOpen,
+                                            onClose: handleSelectClose,
+                                            MenuProps: {
+                                                PaperProps: { sx: { maxHeight: 300 } },
+                                                MenuListProps: {
+                                                    onKeyDown: (e) => e.stopPropagation(),
+                                                    subheader: (
+                                                        <ListSubheader disableSticky>
+                                                            <TextField
+                                                                placeholder="Search location group..."
+                                                                size="small"
+                                                                fullWidth
+                                                                value={searchTerm}
+                                                                onChange={handleInputChange}
+                                                                onKeyDown={handleSearchKeyDown}
+                                                                inputProps={{ autoComplete: 'off' }}
+                                                                inputRef={(input) => {
+                                                                    if (input) setTimeout(() => input.focus(), 0);
+                                                                }}
+                                                                disabled={myRole === 'Sales Rep'}
+                                                            />
+                                                        </ListSubheader>
+                                                    ),
+                                                },
+                                                disableAutoFocusItem: true,
+                                                onClose: handleSelectClose,
+                                            },
+                                        }}
+                                        sx={{ maxWidth: 320 }}
+                                    >
+                                        {filteredLocationGroups.map((lg, index) => (
+                                            <MenuItem
+                                                key={lg.LocationGroupID}
+                                                value={lg.LocationGroupID}
+                                                ref={(el) => (menuItemRefs.current[index] = el)}
+                                                selected={index === highlightIndex}
+                                                onMouseEnter={() => setHighlightIndex(index)}
+                                                onClick={() => chooseItem(lg)}
+                                                sx={index === highlightIndex ? { backgroundColor: 'action.selected' } : {}}
+                                            >
+                                                {lg.LocationGroupName}
+                                            </MenuItem>
+                                        ))}
+                                    </CustomTextField>
+                                );
+                            }}
+                        />
 
                         <Button variant="outlined" sx={{ height: 40, ml: 2 }} onClick={handleOpenInviteNewMemberModal}>
                             <Icon icon='mdi:plus'></Icon> Invite New Member

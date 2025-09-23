@@ -18,7 +18,8 @@ import {
     Select,
     Divider,
     TablePagination,
-    InputAdornment
+    InputAdornment,
+    ListSubheader
 } from '@mui/material'
 import { useForm, Controller, useWatch } from 'react-hook-form'
 import { DataGrid } from '@mui/x-data-grid'
@@ -131,6 +132,9 @@ const submittedOrders = () => {
     const [dynamicSalesPersonOptions, setDynamicSalesPersonOptions] = useState([]);
     const [hasFetchedFilteredData, setHasFetchedFilteredData] = useState(false);
     const [isFilteringApplied, setIsFilteringApplied] = useState(false);
+
+    const [distributorSearchTerm, setDistributorSearchTerm] = useState('');
+    const [salesPersonSearchTerm, setSalesPersonSearchTerm] = useState('');
 
     const handleOnChange = dates => {
         const [start, end] = dates
@@ -1433,6 +1437,8 @@ const submittedOrders = () => {
     useEffect(() => {
         if (selectedLocation) {
             setValue('distributors', selectedLocation);
+        } else {
+            setValue('distributors', defaultOption);
         }
     }, [locationGroupsData, selectedLgId]);
 
@@ -1835,7 +1841,7 @@ const submittedOrders = () => {
                                                 );
                                             }}
                                         /> */}
-                                        <Controller
+                                        {/* <Controller
                                             name="distributors"
                                             control={control}
                                             render={({ field }) => {
@@ -1897,8 +1903,148 @@ const submittedOrders = () => {
                                                     />
                                                 );
                                             }}
-                                        />
+                                        /> */}
 
+                                        <Controller
+                                            name="distributors"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const sortedDistributors = useMemo(() => {
+                                                    const others = updatedLocationGroupsData
+                                                        .filter(d => !d.isDefault)
+                                                        .sort((a, b) => a.lg_name.localeCompare(b.lg_name));
+                                                    return [defaultOption, ...others];
+                                                }, [updatedLocationGroupsData]);
+
+                                                const filteredDistributors = useMemo(
+                                                    () =>
+                                                        sortedDistributors.filter((d) =>
+                                                            d.lg_name.toLowerCase().includes(distributorSearchTerm.toLowerCase())
+                                                        ),
+                                                    [sortedDistributors, distributorSearchTerm]
+                                                );
+
+                                                const [menuOpen, setMenuOpen] = useState(false);
+                                                const [highlightIndex, setHighlightIndex] = useState(-1);
+                                                const menuItemRefs = useRef([]);
+
+                                                const chooseItem = (dist) => {
+                                                    if (!dist) return;
+                                                    field.onChange(dist); // update form
+                                                    setDistributorSearchTerm('');
+                                                    setMenuOpen(false);
+                                                    setHighlightIndex(-1);
+                                                };
+
+                                                const handleInputChange = (e) => {
+                                                    setDistributorSearchTerm(e.target.value);
+                                                    setMenuOpen(true);
+                                                };
+
+                                                const handleSearchKeyDown = (e) => {
+                                                    e.stopPropagation();
+                                                    const max = filteredDistributors.length - 1;
+                                                    if (e.key === 'ArrowDown') {
+                                                        e.preventDefault();
+                                                        setMenuOpen(true);
+                                                        setHighlightIndex((prev) => (prev < max ? prev + 1 : max));
+                                                    } else if (e.key === 'ArrowUp') {
+                                                        e.preventDefault();
+                                                        setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
+                                                    } else if (e.key === 'Enter') {
+                                                        e.preventDefault();
+                                                        if (highlightIndex >= 0 && filteredDistributors[highlightIndex]) {
+                                                            chooseItem(filteredDistributors[highlightIndex]);
+                                                        }
+                                                    } else if (e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        setMenuOpen(false);
+                                                    }
+                                                };
+
+                                                const handleSelectOpen = () => setMenuOpen(true);
+                                                const handleSelectClose = () => {
+                                                    setMenuOpen(false);
+                                                    setHighlightIndex(-1);
+                                                    setDistributorSearchTerm('');
+                                                };
+
+                                                return (
+                                                    <CustomTextField
+                                                        select
+                                                        fullWidth
+                                                        label="Distributors"
+                                                        value={field.value?.lg_id || ''}
+                                                        onChange={(e) => {
+                                                            const val = e.target.value;
+                                                            const selectedDist = updatedLocationGroupsData.find((d) => String(d.lg_id) === String(val));
+                                                            field.onChange(selectedDist);
+                                                            setDistributorSearchTerm('');
+                                                            setMenuOpen(false);
+                                                        }}
+                                                        disabled={isSalesRep}
+                                                        InputProps={{
+                                                            ...field.InputProps,
+                                                            readOnly: isSalesRep,
+                                                            style: {
+                                                                backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
+                                                                pointerEvents: isSalesRep ? 'none' : 'auto'
+                                                            }
+                                                        }}
+                                                        SelectProps={{
+                                                            displayEmpty: true,
+                                                            renderValue: (selected) =>
+                                                                selected
+                                                                    ? updatedLocationGroupsData.find((d) => d.lg_id === selected)?.lg_name || ''
+                                                                    : '',
+                                                            MenuProps: {
+                                                                PaperProps: { sx: { maxHeight: 300 } },
+                                                                MenuListProps: {
+                                                                    onKeyDown: (e) => e.stopPropagation(),
+                                                                    subheader: (
+                                                                        <ListSubheader disableSticky>
+                                                                            <TextField
+                                                                                placeholder="Search distributor..."
+                                                                                size="small"
+                                                                                fullWidth
+                                                                                value={distributorSearchTerm}
+                                                                                onChange={handleInputChange}
+                                                                                onKeyDown={handleSearchKeyDown}
+                                                                                inputProps={{ autoComplete: 'off' }}
+                                                                                inputRef={(input) => {
+                                                                                    if (input) setTimeout(() => input.focus(), 0);
+                                                                                }}
+                                                                                disabled={isSalesRep}
+                                                                            />
+                                                                        </ListSubheader>
+                                                                    ),
+                                                                },
+                                                                disableAutoFocusItem: true,
+                                                                onClose: handleSelectClose,
+                                                            },
+                                                            open: menuOpen,
+                                                            onOpen: handleSelectOpen,
+                                                            onClose: handleSelectClose,
+                                                        }}
+                                                        sx={{ mb: 6 }}
+                                                    >
+                                                        {filteredDistributors.map((dist, index) => (
+                                                            <MenuItem
+                                                                key={dist.lg_id}
+                                                                value={dist.lg_id}
+                                                                ref={(el) => (menuItemRefs.current[index] = el)}
+                                                                selected={index === highlightIndex}
+                                                                onMouseEnter={() => setHighlightIndex(index)}
+                                                                onClick={() => chooseItem(dist)}
+                                                                sx={index === highlightIndex ? { backgroundColor: 'action.selected' } : {}}
+                                                            >
+                                                                {dist.lg_name}
+                                                            </MenuItem>
+                                                        ))}
+                                                    </CustomTextField>
+                                                );
+                                            }}
+                                        />
                                     </Grid>
 
                                     <Grid item xs={12} sm={4} md={4} lg={4} >
@@ -1988,7 +2134,7 @@ const submittedOrders = () => {
                                                 );
                                             }}
                                         /> */}
-                                        <Controller
+                                        {/* <Controller
                                             name="salesPerson"
                                             control={control}
                                             render={({ field }) => {
@@ -2034,6 +2180,144 @@ const submittedOrders = () => {
                                                             />
                                                         )}
                                                     />
+                                                );
+                                            }}
+                                        /> */}
+
+                                        <Controller
+                                            name="salesPerson"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const value = field.value?.[0] || null;
+
+                                                const filteredSalesPersons = useMemo(
+                                                    () =>
+                                                        dynamicSalesPersonOptions.filter((sp) =>
+                                                            sp.name.toLowerCase().includes(salesPersonSearchTerm.toLowerCase())
+                                                        ),
+                                                    [dynamicSalesPersonOptions, salesPersonSearchTerm]
+                                                );
+                                                const [menuOpen, setMenuOpen] = useState(false);
+                                                const [highlightIndex, setHighlightIndex] = useState(-1);
+                                                const menuItemRefs = useRef([]);
+                                                const chooseItem = (sp) => {
+                                                    if (!sp) return;
+                                                    field.onChange([sp]); // store as array
+                                                    setSalesPersonSearchTerm('');
+                                                    setMenuOpen(false);
+                                                    setHighlightIndex(-1);
+                                                };
+
+                                                const handleInputChange = (e) => {
+                                                    setSalesPersonSearchTerm(e.target.value);
+                                                    setMenuOpen(true);
+                                                };
+
+                                                const handleSearchKeyDown = (e) => {
+                                                    e.stopPropagation();
+                                                    const max = filteredSalesPersons.length - 1;
+                                                    if (e.key === 'ArrowDown') {
+                                                        e.preventDefault();
+                                                        setMenuOpen(true);
+                                                        setHighlightIndex((prev) => (prev < max ? prev + 1 : max));
+                                                    } else if (e.key === 'ArrowUp') {
+                                                        e.preventDefault();
+                                                        setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
+                                                    } else if (e.key === 'Enter') {
+                                                        e.preventDefault();
+                                                        if (highlightIndex >= 0 && filteredSalesPersons[highlightIndex]) {
+                                                            chooseItem(filteredSalesPersons[highlightIndex]);
+                                                        }
+                                                    } else if (e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        setMenuOpen(false);
+                                                    }
+                                                };
+
+                                                const handleSelectOpen = () => setMenuOpen(true);
+                                                const handleSelectClose = () => {
+                                                    setMenuOpen(false);
+                                                    setHighlightIndex(-1);
+                                                    setSalesPersonSearchTerm('');
+                                                };
+
+                                                // Always show default option on top
+                                                const displayOptions = dynamicSalesPersonOptions;
+
+                                                return (
+                                                    <CustomTextField
+                                                        select
+                                                        fullWidth
+                                                        label="Salesperson"
+                                                        value={value?.id || ''}
+                                                        onChange={(e) => {
+                                                            const val = e.target.value;
+                                                            const selectedSP = dynamicSalesPersonOptions.find((sp) => String(sp.id) === String(val));
+                                                            field.onChange([selectedSP]);
+                                                            setSalesPersonSearchTerm('');
+                                                            setMenuOpen(false);
+                                                        }}
+                                                        disabled={isSalesRep}
+                                                        InputProps={{
+                                                            ...field.InputProps,
+                                                            readOnly: isSalesRep,
+                                                            style: {
+                                                                backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
+                                                                pointerEvents: isSalesRep ? 'none' : 'auto'
+                                                            }
+                                                        }}
+                                                        SelectProps={{
+                                                            displayEmpty: true,
+                                                            renderValue: (selected) =>
+                                                                selected
+                                                                    ? dynamicSalesPersonOptions.find((sp) => sp.id === selected)?.name || ''
+                                                                    : '-- Select Salesperson --',
+                                                            MenuProps: {
+                                                                PaperProps: { sx: { maxHeight: 300 } },
+                                                                MenuListProps: {
+                                                                    onKeyDown: (e) => e.stopPropagation(),
+                                                                    subheader: (
+                                                                        <ListSubheader disableSticky>
+                                                                            <TextField
+                                                                                placeholder="Search salesperson..."
+                                                                                size="small"
+                                                                                fullWidth
+                                                                                value={salesPersonSearchTerm}
+                                                                                onChange={handleInputChange}
+                                                                                onKeyDown={handleSearchKeyDown}
+                                                                                inputProps={{ autoComplete: 'off' }}
+                                                                                inputRef={(input) => {
+                                                                                    if (input) setTimeout(() => input.focus(), 0);
+                                                                                }}
+                                                                                disabled={isSalesRep}
+
+                                                                            />
+                                                                        </ListSubheader>
+                                                                    ),
+                                                                },
+                                                                disableAutoFocusItem: true,
+                                                                onClose: handleSelectClose,
+                                                            },
+                                                            open: menuOpen,
+                                                            onOpen: handleSelectOpen,
+                                                            onClose: handleSelectClose,
+                                                        }}
+                                                        sx={{ mb: 6 }}
+                                                    >
+                                                        {filteredSalesPersons.map((sp, index) => (
+                                                            <MenuItem
+                                                                key={sp.id}
+                                                                value={sp.id}
+                                                                ref={(el) => (menuItemRefs.current[index] = el)}
+                                                                selected={index === highlightIndex}
+                                                                onMouseEnter={() => setHighlightIndex(index)}
+                                                                onClick={() => chooseItem(sp)}
+                                                                sx={index === highlightIndex ? { backgroundColor: 'action.selected' } : {}}
+                                                            >
+                                                                {sp.name}
+                                                            </MenuItem>
+                                                        ))}
+                                                    </CustomTextField>
                                                 );
                                             }}
                                         />
