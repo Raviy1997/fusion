@@ -248,7 +248,7 @@ const Regions = () => {
             distributor_lg_name_lg_id: selectedDistributors
         }
         const res = await regionList.addRegion(formattedData)
-        if (res.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             reset()
             handleCloseAddRole()
             setSelectedRow(null)
@@ -278,7 +278,7 @@ const Regions = () => {
             selectedDistributors[0]?.LocationGroupID === "0";
 
         if (isOnlyDefaultSelected) {
-            selectedDistributors = locationGroupsData;
+            selectedDistributors = [defaultOption];
         }
 
         const formattedData = {

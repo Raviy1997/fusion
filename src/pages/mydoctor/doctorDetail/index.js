@@ -130,7 +130,7 @@ const doctorDetails = () => {
             renderCell: ({ row }) => {
                 const { opportunity_value } = row;
                 return (
-                    <Typography>
+                    <Typography sx={{ color: '#F44336' }}>
                         {opportunity_value}
                     </Typography>
                 )
@@ -139,7 +139,10 @@ const doctorDetails = () => {
     ]
 
 
-
+    const strokeColor = '#b9c3cd'
+    const primary = '#013047'
+    const warning = '#FDB615'
+    const labelColor = '#e7e7e7'
 
     const [barChartState, setBarChartState] = useState({
         series: [],
@@ -152,10 +155,10 @@ const doctorDetails = () => {
             },
             responsive: [
                 {
-                    breakpoint: 767,
+                    breakpoint: 567,
                     options: {
                         chart: {
-                            width: 200,
+                            width: 300,
                             height: 200
                         },
                         legend: {
@@ -165,17 +168,21 @@ const doctorDetails = () => {
                 }
             ],
             stroke: {
-                width: [5, 5, 0, 0],
+                width: [5, 5, 5, 0, 0],
                 curve: 'smooth'
             },
             grid: {
-                borderColor: '#e7e7e7'
+                borderColor: labelColor
             },
             legend: {
                 show: true,
                 offsetY: 10
             },
-            colors: ['#D3D3D3', '#013047', '#FDB615', '#026CA1', '#E6B800'],
+            colors: ['#D3D3D3', primary, warning, "#026CA1", "#E6B800"],
+            fill: {
+                type: 'solid',
+                opacity: [0.3, 0.3, 0.3, 1, 1]
+            },
             plotOptions: {
                 bar: {
                     dataLabels: {
@@ -185,20 +192,23 @@ const doctorDetails = () => {
                 }
             },
             markers: {
-                size: 5,
-                hover: {
-                    size: 5
-                }
+                size: 4,
+                strokeWidth: 2,
+                strokeColors: '#fff',
+                hover: { size: 6 }
             },
             dataLabels: {
                 enabled: true,
-                formatter: val => (val !== 0 ? `$${formatCash(val)}` : '')
+                formatter: val => (val && !isNaN(val) ? `$${formatCash(val)}` : '')
             },
             xaxis: {
-                categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                categories: [
+                    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+                ],
                 labels: {
                     style: {
-                        colors: '#013047'
+                        colors: primary
                     }
                 },
                 axisTicks: { show: true },
@@ -209,16 +219,20 @@ const doctorDetails = () => {
                 tickAmount: 10,
                 labels: {
                     style: {
-                        colors: '#b9c3cd'
+                        colors: strokeColor
                     },
-                    formatter: value => `$${formatCash(value)}`
+                    formatter: value =>
+                        !isNaN(value) ? `$${formatCash(value)}` : '$0'
                 }
             },
             tooltip: {
                 shared: false,
                 x: { show: true },
                 y: {
-                    formatter: value => (value !== undefined ? d3.format('$,')(value) : '$0')
+                    formatter: value =>
+                        value !== undefined && !isNaN(value)
+                            ? d3.format('$,')(value)
+                            : '$0'
                 }
             }
         }
@@ -263,40 +277,7 @@ const doctorDetails = () => {
         };
     }, []);
 
-    // useEffect(() => {
-    //     if (!myDoctor) return;
 
-    //     setBarChartState(prev => ({
-    //         ...prev,
-    //         series: [
-    //             {
-    //                 name: `${Number(myDoctor?.previous_year) - 1}`,
-    //                 type: 'area',
-    //                 data: myDoctor?.two_year_ago_monthly_sales || [],
-    //             },
-    //             {
-    //                 name: myDoctor?.previous_year,
-    //                 type: 'area',
-    //                 data: myDoctor?.sales_trends?.monthly_last_year_sales || [],
-    //             },
-    //             {
-    //                 name: myDoctor?.current_year,
-    //                 type: 'area',
-    //                 data: myDoctor?.monthly_current_year_sales_till_Previous_month || [],
-    //             },
-    //             {
-    //                 name: `${myDoctor?.previous_year} MTD`,
-    //                 type: 'bar',
-    //                 data: myDoctor?.last_year_sales_MTD || [],
-    //             },
-    //             {
-    //                 name: `${myDoctor?.current_year} MTD`,
-    //                 type: 'bar',
-    //                 data: myDoctor?.current_year_sales_MTD || [],
-    //             },
-    //         ],
-    //     }));
-    // }, [myDoctor]);
 
     useEffect(() => {
         if (!myDoctor) return;
@@ -452,12 +433,16 @@ const doctorDetails = () => {
                             <Grid container spacing={5} sx={{ display: 'flex', justifyContent: 'space-between', mb: 7, mt: 4 }}>
                                 <Grid className="leftSide" item xs={12} sm={6} md={6} lg={6}>
                                     {myDoctor?.phone && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:phone" fontSize={18} />  {myDoctor?.phone}</Typography>)}
-                                    <Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:card-account-details" fontSize={18} /> {myDoctor?.npi}</Typography>
+                                    {myDoctor?.npi && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:card-account-details" fontSize={18} /> {myDoctor?.npi}</Typography>)}
+                                    {myDoctor?.last_distributor && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:office-building" fontSize={18} /> {myDoctor?.last_distributor}</Typography>)}
+                                    {myDoctor?.last_facility && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:hospital-building" fontSize={18} /> {myDoctor?.last_facility}</Typography>)}
                                 </Grid>
 
                                 <Grid className="rightSide" item xs={12} sm={6} md={6} lg={6}>
                                     {myDoctor?.email && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:email-outline" fontSize={18} /> {myDoctor?.email}</Typography>)}
-                                    <Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:map-marker" fontSize={18} /> {myDoctor?.location}</Typography>
+                                    {myDoctor?.location && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:map-marker" fontSize={18} /> {myDoctor?.location}</Typography>)}
+                                    {myDoctor?.last_sales_person && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:account-tie" fontSize={18} /> {myDoctor?.last_sales_person}</Typography>)}
+                                    {myDoctor?.last_surgery_date && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:calendar-clock" fontSize={18} /> {myDoctor?.last_surgery_date}</Typography>)}
                                 </Grid>
                             </Grid>
 

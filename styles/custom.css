@@ -2105,6 +2105,25 @@ body .rs-picker-daterange-header {
 body .myDoctorpage .MuiBox-root .MuiTabs-root {
   border: 0;
 }
+.myDoctorpage button.gm-ui-hover-effect {
+    position: absolute !important;
+    right: 5px;
+    top: 5px;
+    width: 20px !important;
+    height: 20px !important;
+}
+ 
+.myDoctorpage .gm-style-iw-ch {
+    display: none;
+}
+ 
+.myDoctorpage .gm-ui-hover-effect>span {
+    margin:0 !important;
+}
+ 
+.myDoctorpage .gm-style .gm-style-iw-d {
+    padding-top: 10px;
+}
 .userCotent.MuiBox-root.css-0 {
   margin-top: 2px;
 }

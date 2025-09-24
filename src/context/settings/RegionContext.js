@@ -53,7 +53,6 @@ const RegionProvider = ({ children }) => {
             'distributor_lg_name_lg_id',
             JSON.stringify(payload.distributor_lg_name_lg_id)
         );
-
         try {
             const response = await apiRequest({
                 url: settingsConfig.addRegion,
@@ -64,10 +63,15 @@ const RegionProvider = ({ children }) => {
                     'Content-Type': 'application/x-www-form-urlencoded'
                 }
             })
-            setLoading(false)
-            toast.success(response?.message)
-            fetchRegions()
-            return response
+
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response?.message)
+                fetchRegions()
+                return response
+
+            } else {
+                toast.error(response?.message)
+            }
         } catch (error) {
             console.error('Error adding region:', error)
             toast.error(error?.response?.data?.message)
@@ -81,7 +85,7 @@ const RegionProvider = ({ children }) => {
         const formattedPayload = {
             ...payload,
             distributor_lg_name_lg_id: payload.distributor_lg_name_lg_id.map(item => ({
-                LocationGroupID: parseInt(item.LocationGroupID, 10),
+                LocationGroupID: item.LocationGroupID,
                 LocationGroupName: item.LocationGroupName
             }))
         }

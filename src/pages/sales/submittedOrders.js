@@ -1434,14 +1434,23 @@ const submittedOrders = () => {
         },
     })
 
-    useEffect(() => {
-        if (selectedLocation) {
-            setValue('distributors', selectedLocation);
-        } else {
-            setValue('distributors', defaultOption);
-        }
-    }, [locationGroupsData, selectedLgId]);
+    // useEffect(() => {
+    //     if (selectedLocation) {
+    //         setValue('distributors', selectedLocation);
+    //     } else {
+    //         setValue('distributors', defaultOption);
+    //     }
+    // }, [locationGroupsData, selectedLgId]);
 
+    useEffect(() => {
+        const currentDistributor = watch("distributors");
+
+        if (selectedLocation?.lg_id && currentDistributor?.lg_id !== selectedLocation?.lg_id) {
+            setValue("distributors", selectedLocation);
+        } else if (!selectedLocation?.lg_id && currentDistributor?.lg_id !== defaultOption.lg_id) {
+            setValue("distributors", defaultOption);
+        }
+    }, [selectedLgId, locationGroupsData, selectedLocation, watch, setValue]);
 
     const watchedDistributors = useWatch({ control, name: 'distributors' }) || {};
     const watchedSalesPerson = useWatch({ control, name: 'salesPerson' }) || [];

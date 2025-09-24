@@ -70,7 +70,7 @@ const savedOrders = () => {
 
     const isSalesRep = billFacility?.salesWithoutPo?.data?.my_role === 'Sales Rep'
     const myRole = billFacility?.salesWithoutPo?.data?.my_role
-    const selectedLgId = billFacility?.salesWithoutPo?.data?.selected_lg_id
+    const selectedLgId = billFacility?.salesWithoutPo?.data?.selected_lg_id || ''
     const selectedSalesPersonRaw = billFacility?.salesWithoutPo?.data?.selected_sales_person;
     const filteredSalesPersonData = reports?.salesPerson?.sales_persons || [];
     const salesPersonData = billFacility?.salesWithoutPo?.data?.sales_persons || [];
@@ -79,7 +79,6 @@ const savedOrders = () => {
     // const finalOrders = filteredOrders.length > 0
     //     ? [...filteredOrders].sort((a, b) => Number(b.so_num) - Number(a.so_num))
     //     : defaultOrders;
-
 
     const selectedLocation = locationGroupsData.find(
         loc => String(loc?.lg_id) === String(selectedLgId)
@@ -1321,13 +1320,24 @@ const savedOrders = () => {
         },
     })
 
+    // useEffect(() => {
+    //     if (selectedLocation && selectedLocation?.lg_id) {
+    //         setValue('distributors', selectedLocation);
+    //     } else {
+    //         setValue('distributors', defaultOption);
+    //     }
+    // }, [locationGroupsData, selectedLgId]);
     useEffect(() => {
-        if (selectedLocation && selectedLocation?.lg_id) {
-            setValue('distributors', selectedLocation);
-        } else {
-            setValue('distributors', defaultOption);
+        const currentDistributor = watch("distributors");
+
+        if (selectedLocation?.lg_id && currentDistributor?.lg_id !== selectedLocation?.lg_id) {
+            setValue("distributors", selectedLocation);
+        } else if (!selectedLocation?.lg_id && currentDistributor?.lg_id !== defaultOption.lg_id) {
+            setValue("distributors", defaultOption);
         }
-    }, [locationGroupsData, selectedLgId]);
+    }, [selectedLgId, locationGroupsData, selectedLocation, watch, setValue]);
+
+    console.log(selectedLocation, "selectedLocation")
 
     const watchedDistributors = useWatch({ control, name: 'distributors' }) || [];
     const watchedSalesPerson = useWatch({ control, name: 'salesPerson' }) || [];
@@ -1601,6 +1611,15 @@ const savedOrders = () => {
         const start = pagination.pageIndex * pagination.pageSize;
         return data.slice(start, start + pagination.pageSize);
     }, [filteredData, pagination, sorting]);
+
+
+    // const renderCount = useRef(0);
+
+    // useEffect(() => {
+    //     renderCount.current += 1;
+    //     console.log("🔄 Component render count:", renderCount.current);
+    // });
+
 
     return (
         <div>
