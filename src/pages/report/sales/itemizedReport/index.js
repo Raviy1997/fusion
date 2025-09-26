@@ -180,6 +180,9 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
 
     const dateRange = responseData?.daterange || '';
     const reports = responseData?.reports || [];
+    const zipCodes = responseData?.zipcodes || '';
+    const showZip = zipCodes !== null && zipCodes !== undefined && String(zipCodes).trim() !== '';
+
     const isDisabled = reports.length === 0;
 
     useEffect(() => {
@@ -189,50 +192,6 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
 
         return () => clearTimeout(timeout)
     }, [reports])
-
-    // const handlePdfExport = async (e) => {
-
-    //     setPdfLoading(true);
-    //     try {
-    //         const input = pdfRef.current;
-    //         if (!input) return;
-
-    //         const canvas = await html2canvas(input, { scale: 2 });
-    //         const imgData = canvas.toDataURL("image/png");
-
-    //         const pdf = new jsPDF("p", "mm", "a4");
-    //         const pdfWidth = pdf.internal.pageSize.getWidth();
-    //         const pdfHeight = pdf.internal.pageSize.getHeight();
-
-    //         const imgProps = pdf.getImageProperties(imgData);
-    //         const imgHeight = (imgProps.height * pdfWidth) / imgProps.width;
-
-    //         let heightLeft = imgHeight;
-    //         let position = 0;
-
-    //         pdf.addImage(imgData, "PNG", 0, position, pdfWidth, imgHeight);
-    //         heightLeft -= pdfHeight;
-
-    //         while (heightLeft > 0) {
-    //             position -= pdfHeight;
-    //             pdf.addPage();
-    //             pdf.addImage(imgData, "PNG", 0, position, pdfWidth, imgHeight);
-    //             heightLeft -= pdfHeight;
-    //         }
-
-    //         const pdfBlob = pdf.output("blob");
-    //         const blobUrl = URL.createObjectURL(pdfBlob);
-    //         window.open(blobUrl, "_blank");
-
-    //     } catch (error) {
-    //         console.error("Error generating PDF:", error);
-    //     } finally {
-    //         setPdfLoading(false);
-    //     }
-
-
-    // };
-
 
     const handlePdfExport = (isTriggeredFromEmail = false) => {
         setPdfLoading(true);
@@ -245,8 +204,9 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
             // Define headers
             const headers = [
                 'State',
+                ...(showZip ? ['Zip'] : []),
                 'Facility',
-                'Facility PО #',
+                'Facility PO #',
                 'Type',
                 'SO #',
                 'Item Number',
@@ -264,11 +224,11 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                 style: 'tableHeader'
             })));
 
-            // Add data rows
             if (reports.length > 0) {
                 reports.forEach(report => {
                     tableBody.push([
                         { text: report.state || '-', style: 'tableCell' },
+                        ...(showZip ? [{ text: report.zipcode || '-', style: 'tableCell' }] : []),
                         { text: report.facility || '-', style: 'tableCell' },
                         { text: report.facility_po || '-', style: 'tableCell' },
                         { text: report.type || '-', style: 'tableCell' },
@@ -289,6 +249,30 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                     ...Array(headers.length - 1).fill({})
                 ]);
             }
+
+            // const widths = [
+            //     50,
+            //     ...(showZip ? [20] : []),
+            //     80, 50, 40, 20, 65, 90, 55, 20, 50, 40, 60, 60
+            // ];
+
+            const widths = [
+                45,
+                ...(showZip ? [30] : []),
+                75,
+                50,
+                35,
+                20,
+                60,
+                85,
+                50,
+                20,
+                45,
+                35,
+                55,
+                55
+            ];
+
 
             const docDefinition = {
                 pageSize: 'A4',
@@ -312,9 +296,7 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                         table: {
                             headerRows: 0,
                             // widths: Array(headers.length).fill('*'),
-                            widths: [
-                                50, 80, 50, 40, 20, 65, 90, 55, 20, 50, 40, 60, 60
-                            ],
+                            widths: widths,
                             body: tableBody
                         },
                         layout: {
@@ -405,9 +387,9 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
             return str;
         };
 
-        // Define header row based on your table columns
         const headerRow = [
             'State',
+            ...(showZip ? ['Zip'] : []),
             'Facility',
             'Facility PO #',
             'Type',
@@ -428,6 +410,7 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
         reports.forEach((item) => {
             const row = [
                 csvSafe(item?.state),
+                ...(showZip ? [csvSafe(item?.zipcode)] : []),
                 csvSafe(item?.facility),
                 csvSafe(item?.facility_po),
                 csvSafe(item?.type),
@@ -452,7 +435,7 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
 
         const link = document.createElement('a');
         link.href = url;
-        link.setAttribute('download', 'SalesCommissionReport.csv');
+        link.setAttribute('download', 'ItemizedSalesReport.csv');
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -498,7 +481,7 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
 
             <div className='cusPdfBlock' ref={ref}>
                 <Card style={table}>
-                    {responseData?.is_error_occured === false ? (
+                    {!responseData?.is_error_occured ? (
                         <>
                             <table style={socialIcons} className="socialIcons pdf">
                                 <tbody>
@@ -562,6 +545,9 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                                             <tr>
 
                                                 <th style={th}>State</th>
+                                                {zipCodes &&
+                                                    <th style={th}>Zip</th>
+                                                }
                                                 <th style={th}>Facility</th>
                                                 <th style={th}>Facility PО #</th>
                                                 <th style={th}>Type </th>
@@ -580,6 +566,9 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                                             {reports?.map((item, index) => (
                                                 <tr key={index}>
                                                     <td style={border}><p style={textOrg}>{item?.state}</p></td>
+                                                    {zipCodes &&
+                                                        <td style={border}><p style={textOrg}>{item?.zipcode}</p></td>
+                                                    }
                                                     <td style={border}><p style={textOrg}>{item?.facility}</p></td>
                                                     <td style={border}><p style={textOrg}>{item?.facility_po}</p></td>
                                                     <td style={border}><p style={textOrg}>{item?.type}</p></td>

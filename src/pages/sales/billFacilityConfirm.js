@@ -569,7 +569,7 @@ const billFacilityConfirm = () => {
         }
     }, [responseData])
 
-    const handleClickSaveProgress = (override = false) => {
+    const handleClickSaveProgress = (override = false, isSaveProgress = false) => {
         if (responseData?.is_so_items_has_LMR_implant === 1) {
             const lmrItem = cartItems.find(item =>
                 item.product_name?.toUpperCase().includes("LMR")
@@ -582,7 +582,7 @@ const billFacilityConfirm = () => {
                 return
             }
         }
-        handleSaveProgress(lmrFeedback, override, 'save')
+        handleSaveProgress(lmrFeedback, override, isSaveProgress)
     }
 
     const handleFeedbackSubmit = (feedback, override = false) => {
@@ -616,7 +616,7 @@ const billFacilityConfirm = () => {
         handleSubmitOrder(lmrFeedback)
     }
 
-    const handleSaveProgress = async (feedback = {}, override = false) => {
+    const handleSaveProgress = async (feedback = {}, override = false, isSaveProgress = false) => {
         const res = await billFacility.saveOrderInBillFacilityConfirm({
             customer_number: responseData?.customer_number,
             submission_type: responseData?.submission_type,
@@ -634,7 +634,7 @@ const billFacilityConfirm = () => {
             signature: signatureData || '',
             external_note: formData?.noteToFacility || '',
             billTo: {
-                name: billToAddress?.Name || '',
+                name: billToAddress?.Attn || '',
                 address: billToAddress?.Street || '',
                 city: billToAddress?.City || '',
                 state: billToAddress?.State || '',
@@ -642,7 +642,7 @@ const billFacilityConfirm = () => {
                 country: billToAddress?.Country || ''
             },
             shipTo: {
-                name: shipToAddress?.Name || '',
+                name: shipToAddress?.Attn || '',
                 address: shipToAddress?.Street || '',
                 city: shipToAddress?.City || '',
                 state: shipToAddress?.State || '',
@@ -658,7 +658,7 @@ const billFacilityConfirm = () => {
             doctor_satisfaction: feedback?.satisfaction || '',
             lmr_comments: feedback?.comments || '',
             invoice_facility: formData?.is_this_metalogix_sales_order === 'Yes' ? 'Invoice facility from Metalogix' : 'Invoice facility from Fusion Orthopedics',
-            btn_type: saveProgressClicked ? 'Save-Progress' : 'Submit-Override-Request',
+            btn_type: isSaveProgress ? 'Save-Progress' : 'Submit-Override-Request',
             surgeryTypes: formData?.surgeryTypes
 
         })
@@ -2404,8 +2404,9 @@ const billFacilityConfirm = () => {
                                     <SaveProgressButton
                                         className={isFormValid() ? 'after' : 'before'}
                                         onClick={() => {
-                                            handleClickSaveProgress(false)
                                             setSaveProgressClicked(true)
+                                            // handleClickSaveProgress(false)
+                                            handleClickSaveProgress(false, true)
                                         }}
                                     >
                                         Save Progress

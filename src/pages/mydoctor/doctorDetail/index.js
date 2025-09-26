@@ -399,7 +399,8 @@ const doctorDetails = () => {
                                         </Box>
                                         <Box>
                                             <Typography className="weight-600 mb_0" variant='h4' sx={{ display: 'block', lineHeight: 1 }}>{myDoctor?.full_name}</Typography>
-                                            <Typography variant='body' sx={{ pb: 1, display: 'block', fontSize: 14, lineHeight: 1 }}>{myDoctor?.primary_soc_name}</Typography>
+                                            <Typography variant='body' sx={{ pb: 1, display: 'block', fontSize: 14, lineHeight: 1 }}>{myDoctor?.npi}</Typography>
+                                            {/* <Typography variant='body' sx={{ pb: 1, display: 'block', fontSize: 14, lineHeight: 1 }}>{myDoctor?.primary_soc_name}</Typography> */}
                                         </Box>
                                     </Box>
 
@@ -416,22 +417,24 @@ const doctorDetails = () => {
                                             <Icon icon="mdi:phone" />
                                         </Button>
                                     </Box>
-                                    <Box>
-                                        <Button
-                                            variant="contained"
-                                            component="a"
-                                            sx={{ px: '7px', py: '12px', minWidth: '80px !important' }}
-                                            href={myDoctor?.email ? `mailto:${myDoctor?.email}` : undefined}
-                                            disabled={!myDoctor?.email}
-                                        >
-                                            <Icon icon="mdi:email-outline" />
-                                        </Button>
-                                    </Box>
+                                    {myDoctor?.email &&
+                                        <Box>
+                                            <Button
+                                                variant="contained"
+                                                component="a"
+                                                sx={{ px: '7px', py: '12px', minWidth: '80px !important' }}
+                                                href={myDoctor?.email ? `mailto:${myDoctor?.email}` : undefined}
+                                                disabled={!myDoctor?.email}
+                                            >
+                                                <Icon icon="mdi:email-outline" />
+                                            </Button>
+                                        </Box>
+                                    }
                                 </Grid>
                             </Grid>
                             <Divider />
-                            <Grid container spacing={5} sx={{ display: 'flex', justifyContent: 'space-between', mb: 7, mt: 4 }}>
-                                <Grid className="leftSide" item xs={12} sm={6} md={6} lg={6}>
+                            <Grid container spacing={2} sx={{ display: 'flex', justifyContent: 'space-between', mb: 0, mt: 2 }}>
+                                {/* <Grid className="leftSide" item xs={12} sm={6} md={6} lg={6}>
                                     {myDoctor?.phone && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:phone" fontSize={18} />  {myDoctor?.phone}</Typography>)}
                                     {myDoctor?.npi && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:card-account-details" fontSize={18} /> {myDoctor?.npi}</Typography>)}
                                     {myDoctor?.last_distributor && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:office-building" fontSize={18} /> {myDoctor?.last_distributor}</Typography>)}
@@ -443,10 +446,117 @@ const doctorDetails = () => {
                                     {myDoctor?.location && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:map-marker" fontSize={18} /> {myDoctor?.location}</Typography>)}
                                     {myDoctor?.last_sales_person && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:account-tie" fontSize={18} /> {myDoctor?.last_sales_person}</Typography>)}
                                     {myDoctor?.last_surgery_date && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:calendar-clock" fontSize={18} /> {myDoctor?.last_surgery_date}</Typography>)}
+                                </Grid> */}
+                                {myDoctor?.phone && (
+                                    <Grid className="leftSide" item xs={12} sm={6} md={6} lg={6}>
+                                        <Box sx={{ mb: 4, display: 'flex', fontSize: 16, alignItems: 'center', gap: 4 }}>
+                                            <Box sx={{ padding: '10px', textAlign: 'center', borderRadius: '50%', width: '50px', height: '50px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                                                <Icon icon="mdi:phone" fontSize={24} />
+                                            </Box>
+                                            <Typography variant='div' sx={{ display: 'flex', flexDirection: 'column', fontSize: 16, gap: '4px', lineHeight: 1.1 }}>
+                                                <label>PHONE</label>
+                                                {myDoctor?.phone}
+                                            </Typography>
+                                        </Box>
+                                    </Grid>
+                                )}
+
+                                {myDoctor?.email && (
+                                    <Grid className="rightSide" item xs={12} sm={6} md={6} lg={6}>
+                                        <Box sx={{ mb: 4, display: 'flex', fontSize: 16, alignItems: 'center', gap: 4 }}>
+                                            <Box sx={{ padding: '10px', textAlign: 'center', borderRadius: '50%', width: '50px', height: '50px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                                                <Icon icon="mdi:email-outline" fontSize={24} />
+                                            </Box>
+                                            <Typography variant='div' sx={{ display: 'flex', flexDirection: 'column', fontSize: 16, gap: '4px', lineHeight: 1.1 }}>
+                                                <label>Email</label>{myDoctor?.email}</Typography>
+                                        </Box>
+                                    </Grid>
+                                )}
+
+                                {myDoctor?.location && (
+                                    <Grid className="leftSide" item xs={12} sm={12} md={12} lg={12}>
+                                        <Box sx={{ mb: 4, display: 'flex', fontSize: 16, alignItems: 'center', gap: 4 }}>
+                                            <Box sx={{ padding: '10px', textAlign: 'center', borderRadius: '50%', width: '50px', height: '50px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                                                <Icon icon="mdi:map-marker" fontSize={24} />
+                                            </Box>
+                                            <Typography variant='div' sx={{ display: 'flex', flexDirection: 'column', fontSize: 16, gap: '4px', lineHeight: 1.1 }}>
+                                                <label>{myDoctor?.primary_soc_name}</label>{myDoctor?.location}
+                                            </Typography>
+                                        </Box>
+                                    </Grid>
+                                )}
+
+                                <Grid item xs={12} sm={12} md={12} lg={12} sx={{ p: 0, mb: 2 }}>
+                                    <Divider />
                                 </Grid>
+                                {myDoctor?.last_distributor && (
+                                    <Grid className="leftSide" item xs={12} sm={6} md={6} lg={6}>
+                                        <Box sx={{ mb: 4, display: 'flex', fontSize: 16, alignItems: 'center', gap: 4 }}>
+                                            <Box sx={{ padding: '10px', textAlign: 'center', borderRadius: '50%', width: '50px', height: '50px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                                                <Icon icon="mdi:office-building" fontSize={24} />
+                                            </Box>
+                                            <Typography variant='div' sx={{ display: 'flex', flexDirection: 'column', fontSize: 16, gap: '4px', lineHeight: 1.1 }}>
+                                                <label>Distributor</label>{myDoctor?.last_distributor}
+                                            </Typography>
+                                        </Box>
+                                    </Grid>
+                                )}
+
+                                {myDoctor?.last_sales_person && (
+                                    <Grid className="rightSide" item xs={12} sm={6} md={6} lg={6}>
+                                        <Box sx={{ mb: 4, display: 'flex', fontSize: 16, alignItems: 'center', gap: 4 }}>
+                                            <Box sx={{ padding: '10px', textAlign: 'center', borderRadius: '50%', width: '50px', height: '50px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                                                <Icon icon="mdi:account-tie" fontSize={24} />
+                                            </Box>
+
+                                            <Typography variant='div' sx={{ display: 'flex', flexDirection: 'column', fontSize: 16, gap: '4px', lineHeight: 1.1 }}>
+                                                <label>Sales Rep</label>{myDoctor?.last_sales_person}
+                                            </Typography>
+                                        </Box>
+                                    </Grid>
+                                )}
+
+                                {myDoctor?.last_surgery_date && (
+                                    <Grid className="leftSide" item xs={12} sm={6} md={6} lg={6}>
+                                        <Box sx={{ mb: 4, display: 'flex', fontSize: 16, alignItems: 'center', gap: 4 }}>
+                                            <Box sx={{ padding: '10px', textAlign: 'center', borderRadius: '50%', width: '50px', height: '50px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                                                <Icon icon="mdi:calendar-clock" fontSize={24} />
+                                            </Box>
+
+                                            <Typography variant='div' sx={{ display: 'flex', flexDirection: 'column', fontSize: 16, gap: '4px', lineHeight: 1.1 }}>
+                                                <label>Last Case On</label> {myDoctor?.last_surgery_date}</Typography>
+                                        </Box>
+                                    </Grid>
+                                )}
+
+                                {myDoctor?.last_facility && (
+                                    <Grid className="rightSide" item xs={12} sm={6} md={6} lg={6}>
+                                        <Box sx={{ mb: 4, display: 'flex', fontSize: 16, alignItems: 'center', gap: 4 }}>
+                                            <Box sx={{ padding: '10px', textAlign: 'center', borderRadius: '50%', width: '50px', height: '50px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                                                <Icon icon="mdi:hospital-building" fontSize={24} />
+                                            </Box>
+
+                                            <Typography variant='div' sx={{ display: 'flex', flexDirection: 'column', fontSize: 16, gap: '4px', lineHeight: 1.1 }}>
+                                                <label>Last Case at</label>{myDoctor?.last_facility}
+                                            </Typography>
+                                        </Box>
+                                    </Grid>
+                                )}
+
+                                {/* {myDoctor?.npi && (
+                                    <Grid className="leftSide" item xs={12} sm={6} md={6} lg={6}>
+                                        <Box sx={{ mb: 4, display: 'flex', fontSize: 16, alignItems: 'center', gap: 7 }}>
+                                            <Icon icon="mdi:card-account-details" fontSize={24} />
+                                            <Typography variant='div' sx={{ display: 'flex', flexDirection: 'column', fontSize: 16, gap: '4px', lineHeight: 1.1 }}>
+                                                <label>Last Case on</label> {myDoctor?.npi}</Typography>
+                                        </Box>
+                                    </Grid>
+                                )} */}
                             </Grid>
-
-
+                        </Box>
+                    </Card>
+                    <Card sx={{ padding: 5, minHeight: 120, mb: 8 }}>
+                        <Box display="flex" flexDirection="column" >
                             <Grid container spacing={5} sx={{ display: 'flex', justifyContent: 'space-between', mb: 3 }}>
                                 <Grid className="leftSide" item xs={12} sm={6} md={6} lg={6}>
                                     <Typography variant='div' sx={{ mb: 2, display: 'flex', fontSize: 14, alignItems: 'center', gap: 1 }}>Fusion YTD Sales</Typography>

@@ -376,11 +376,11 @@ const SalesReportProvider = ({ children }) => {
 
     const fetchFilteredItemizedSales = async ({
         myState = [],
+        myZips = [],
         myFacility = [],
         myProductItemNumbers = [],
         daterange = '',
     }) => {
-
         setLoading(true)
         try {
             const formData = new URLSearchParams()
@@ -389,6 +389,11 @@ const SalesReportProvider = ({ children }) => {
             if (myState.length > 0) {
                 const stateStr = myState.join(';')
                 formData.append('states', stateStr)
+            }
+
+            if (myZips.length > 0) {
+                const stateStr = myZips.join(';')
+                formData.append('zipcodes', stateStr)
             }
 
             if (myFacility.length > 0) {
@@ -414,9 +419,13 @@ const SalesReportProvider = ({ children }) => {
                 token,
                 data: formData
             })
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setFilteredReportInfo(response.data || [])
+                return response
+            } else {
+                toast.error(response?.message)
+            }
 
-            setFilteredReportInfo(response.data || [])
-            return response
         } catch (error) {
             console.error('Error fetching filtered report info:', error)
             toast.error(error?.response?.data?.message || 'Failed to fetch filtered report info')

@@ -2385,7 +2385,10 @@ body .fo-box-shadow {
 .dashboardwraper svg.iconify {
     cursor: pointer;
 }
-
+.doctorDetails label {
+    font-weight: 600;
+    text-transform: uppercase;padding-left: 0px;
+}
 /***************************************************************************media*****************************************************************************/
 
 @media (min-width: 0px) and (max-width: 567px) {
