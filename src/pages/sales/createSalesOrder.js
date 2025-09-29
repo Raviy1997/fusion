@@ -126,12 +126,18 @@ const createSalesOrder = () => {
     const [productDetails, setProductDetails] = useState(null)
     const [disabled, setDisabled] = useState(false)
     const [hideFields, setHideFields] = useState(false)
+    const [facilityRefreshState, setFacilityRefreshState] = useState(false)
 
     const [selectedFacility, setSelectedFacility] = useState("")
     const [selectedSalesRep, setSelectedSalesRep] = useState(null)
     const [initialFacility, setInitialFacility] = useState(() => {
         return localStorage.getItem('selectedFacility') || ''
     })
+
+
+    useEffect(() => {
+        billFacility.fetchBillFacilities()
+    }, [facilityRefreshState])
 
 
     const {
@@ -2425,7 +2431,7 @@ const createSalesOrder = () => {
 
 
             <AddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} hideFields={hideFields}
-            />
+                setFacilityRefreshState={setFacilityRefreshState} facilityRefreshState={facilityRefreshState} />
 
 
             <AddItemModal open={openAddItem} handleOpen={handleClickOpenAddItem} handleClose={handleClickCloseAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} allograftProducts={allograftProducts} isPriceLocked={isPriceLocked} myRole={myRole} />

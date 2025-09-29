@@ -567,6 +567,7 @@ const requestInventoryConfirmation = () => {
 
     const [openAddFacilityModal, setopenAddFacilityModal] = useState(false)
     const [hideFields, setHideFields] = useState(false)
+    const [facilityRefreshState, setFacilityRefreshState] = useState(false)
 
     const handleOpenAddFacilityModal = (hideFieldsFlag = false) => {
         setHideFields(hideFieldsFlag);
@@ -1130,7 +1131,7 @@ const requestInventoryConfirmation = () => {
 
             </Card >
 
-            <AddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} hideFields={hideFields} />
+            <AddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} hideFields={hideFields} setFacilityRefreshState={setFacilityRefreshState} facilityRefreshState={facilityRefreshState} />
 
         </div >
     )

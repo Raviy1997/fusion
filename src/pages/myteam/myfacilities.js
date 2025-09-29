@@ -46,6 +46,8 @@ const Myfacilities = () => {
     const [openEditFacilityModal, setOpenEditFacilityModal] = useState(false)
     const [openAddFacilityModal, setOpenAddFacilityModal] = useState(false)
 
+    const [facilityRefreshState, setFacilityRefreshState] = useState(false)
+
     const handleOpenReportModal = (row) => {
         setAnchorEl(null)
         setSelectedFacility(row)
@@ -1063,7 +1065,7 @@ const Myfacilities = () => {
 
             <EditFacility open={openEditFacilityModal} handleOpen={handleOpenEditFacilityModal} handleClose={handleCloseEditFacilityModal} facility={editSelectedFacility} />
 
-            <AddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} />
+            <AddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} setFacilityRefreshState={setFacilityRefreshState} facilityRefreshState={facilityRefreshState} />
         </div >
     )
 }

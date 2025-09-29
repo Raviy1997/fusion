@@ -242,6 +242,10 @@ const createInventoryOrder = () => {
 
     const handleClickSaveProgress = async () => {
         const res = await inventory.saveProgress(cartProducts)
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
+            router.push('/inventory/saved-orders/')
+        }
+
     }
 
     const handleCartValidation = (partNumber) => {

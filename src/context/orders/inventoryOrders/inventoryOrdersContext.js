@@ -167,9 +167,12 @@ const InventoryOrdersProvider = ({ children }) => {
                 token,
                 params: orderId ? { orderId } : undefined,
             })
-
-            setRequestInventoryData(response?.data || [])
-            return response
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setRequestInventoryData(response?.data || [])
+                return response
+            } else {
+                toast.error(response?.message)
+            }
         } catch (error) {
             console.error('Error fetching :', error)
             toast.error(error?.response?.data?.message || 'Failed to fetch saved orders')
@@ -194,9 +197,12 @@ const InventoryOrdersProvider = ({ children }) => {
                 },
                 data: formData.toString()
             })
-
-            setProductRequestInventoryData(response || [])
-            return response
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setProductRequestInventoryData(response || [])
+                return response
+            } else {
+                toast.error(response?.message)
+            }
         } catch (error) {
             console.error('Error fetching :', error)
             toast.error(error?.response?.data?.message || 'Failed to fetch product request inventory')
@@ -210,7 +216,7 @@ const InventoryOrdersProvider = ({ children }) => {
 
         try {
             const formData = new URLSearchParams()
-            formData.append('parts', data.parts)
+            formData.append('parts', JSON.stringify(data))
             formData.append('orderId', '')
 
             const response = await apiRequest({
@@ -222,9 +228,13 @@ const InventoryOrdersProvider = ({ children }) => {
                 },
                 data: formData.toString()
             })
-
-            toast.success(response?.message || 'Progress saved successfully')
-            return response
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                await fetchRequestInventory()
+                toast.success(response?.message || 'Progress saved successfully')
+                return response
+            } else {
+                toast.error(response?.message)
+            }
         } catch (error) {
             console.error('Error saving progress:', error)
             toast.error(error?.response?.data?.message || 'Failed to save progress')
@@ -526,12 +536,12 @@ const InventoryOrdersProvider = ({ children }) => {
                 },
                 data: formData.toString()
             })
-            // if (response?.messageCode === 200 && response?.messageType === 'success') {
-            toast.success(response?.message)
-            return response
-            // } else {
-            //     toast.error(response.message)
-            // }
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response?.message)
+                return response
+            } else {
+                toast.error(response.message)
+            }
         } catch (error) {
             console.error('Error to fetch order details:', error)
             toast.error(error.response?.data?.message || 'Failed to fetch order details')
@@ -556,12 +566,12 @@ const InventoryOrdersProvider = ({ children }) => {
                 },
                 data: formData.toString()
             })
-            // if (response?.messageCode === 200 && response?.messageType === 'success') {
-            toast.success(response?.message)
-            return response
-            // } else {
-            //     toast.error(response.message)
-            // }
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response?.message)
+                return response
+            } else {
+                toast.error(response.message)
+            }
         } catch (error) {
             console.error('Error to fetch order details:', error)
             toast.error(error.response?.data?.message || 'Failed to fetch order details')
@@ -652,7 +662,6 @@ const InventoryOrdersProvider = ({ children }) => {
             formData.append("so_sales_rep_username", data.salesRepUsername || '');
 
 
-            console.log(data, "ffffffffffffffffffffffff")
             const response = await apiRequest({
                 url: settingsConfig.restockRequestInventoryPlaceOrder,
                 method: 'POST',

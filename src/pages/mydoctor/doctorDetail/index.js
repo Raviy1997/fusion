@@ -560,7 +560,7 @@ const doctorDetails = () => {
                             <Grid container spacing={5} sx={{ display: 'flex', justifyContent: 'space-between', mb: 3 }}>
                                 <Grid className="leftSide" item xs={12} sm={6} md={6} lg={6}>
                                     <Typography variant='div' sx={{ mb: 2, display: 'flex', fontSize: 14, alignItems: 'center', gap: 1 }}>Fusion YTD Sales</Typography>
-                                    <Typography variant='div' sx={{ mb: 2, display: 'flex', fontSize: 14, alignItems: 'center', gap: 1 }}><strong class="sales-value text-org"> ${Number(myDoctor?.fusion_ytd_sales || 0).toFixed(2)}</strong> / year</Typography>
+                                    <Typography variant='div' sx={{ mb: 2, display: 'flex', fontSize: 14, alignItems: 'center', gap: 1 }}><strong class="sales-value text-org"> ${myDoctor?.total_sales_price_this_year}</strong> / year</Typography>
                                 </Grid>
 
                                 <Grid className="rightSide" item xs={12} sm={6} md={6} lg={6}>

@@ -751,6 +751,7 @@ const restockRequestInventoryConfirmation = () => {
 
     const [openAddFacilityModal, setopenAddFacilityModal] = useState(false)
     const [hideFields, setHideFields] = useState(false)
+    const [facilityRefreshState, setFacilityRefreshState] = useState(false)
 
     const handleOpenAddFacilityModal = (hideFieldsFlag = false) => {
         setHideFields(hideFieldsFlag);
@@ -1338,7 +1339,7 @@ const restockRequestInventoryConfirmation = () => {
 
 
             <AddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} hideFields={hideFields}
-            />
+                setFacilityRefreshState={setFacilityRefreshState} facilityRefreshState={facilityRefreshState} />
         </div >
     )
 }

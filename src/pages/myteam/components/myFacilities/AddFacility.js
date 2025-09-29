@@ -171,7 +171,7 @@ const facilityAddressSchema = yup.object().shape({
 
 
 
-const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
+const AddFacility = ({ open, handleOpen, handleClose, hideFields, setFacilityRefreshState }) => {
     const myFacilities = useMyFacilities()
     const fileInputRef = useRef(null)
 
@@ -400,7 +400,7 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
             contact_fax: data.fax || '',
             alternative_email_ischecked: data.alternative_email_ischecked ? 1 : 0,
             alternative_email: data.alternateEmail || '',
-            quickbooks_classname: 'Nevada',
+            quickbooks_classname: data?.facility?.name,
             facility_address_name: data.addressName || 'Facility Address',
             facility_name: data.name || 'tsfusion',
             facility_street_address: data.streetAddress || '',
@@ -430,9 +430,10 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields }) => {
 
 
         const res = await myFacilities.saveFacility(payload)
-        if (res?.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             reset()
             handleClose()
+            setFacilityRefreshState(true)
         }
     }
 

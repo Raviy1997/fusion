@@ -130,6 +130,7 @@ const editCreateSalesOrder = () => {
     const [facilitySearchTerm, setFacilitySearchTerm] = useState('');
     const [salesRepSearchTerm, setSalesRepSearchTerm] = useState('');
     const [cartProducts, setCartProducts] = useState([])
+    const [facilityRefreshState, setFacilityRefreshState] = useState(false)
 
     const [selectedFacility, setSelectedFacility] = useState("")
     const [selectedSalesRep, setSelectedSalesRep] = useState(null)
@@ -144,6 +145,10 @@ const editCreateSalesOrder = () => {
     const handleUpdateProduct = (updatedProduct) => {
         setProductDetails(updatedProduct);
     };
+
+    useEffect(() => {
+        billFacility.fetchBillFacilities()
+    }, [facilityRefreshState])
 
     const [removedPartIds, setRemovedPartIds] = useState([]);
 
@@ -2981,7 +2986,7 @@ const editCreateSalesOrder = () => {
 
 
             <AddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} hideFields={hideFields}
-            />
+                setFacilityRefreshState={setFacilityRefreshState} facilityRefreshState={facilityRefreshState} />
 
 
             <AddItemModal open={openAddItem} handleOpen={handleClickOpenAddItem} handleClose={handleClickCloseAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} isPriceLocked={getIsPriceLocked || isPriceLocked} />

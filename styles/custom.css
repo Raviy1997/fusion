@@ -2387,7 +2387,8 @@ body .fo-box-shadow {
 }
 .doctorDetails label {
     font-weight: 600;
-    text-transform: uppercase;padding-left: 0px;
+    text-transform: uppercase;
+    padding-left: 0px !important;
 }
 /***************************************************************************media*****************************************************************************/
 

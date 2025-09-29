@@ -105,6 +105,15 @@ const myDoctor = () => {
   let zoomingIn = false;
 
 
+  const offsetLatLng = (lat, lng, index) => {
+    const offset = 0.00001;
+    return {
+      lat: lat + offset * (index % 5),
+      lng: lng + offset * Math.floor(index / 5)
+    };
+  };
+
+
   const initMap = async (map) => {
     if (!window.google || !Array.isArray(doctorsArray)) return;
 
@@ -134,54 +143,6 @@ const myDoctor = () => {
       }
     }
 
-    const offsetLatLng = (lat, lng, index) => {
-      const offset = 0.00001;
-      return {
-        lat: lat + offset * (index % 5),
-        lng: lng + offset * Math.floor(index / 5)
-      };
-    };
-
-
-    // const markers = uniqueDoctors
-    //   .filter(item => typeof item.latitude === 'number' && typeof item.longitude === 'number')
-    //   .map(item => {
-    //     const {
-    //       latitude: lat,
-    //       longitude: lng,
-    //       opportunity_value,
-    //       full_name,
-    //       location,
-    //       npi,
-    //       encrypted_npi,
-    //     } = item;
-
-    //     const marker = new google.maps.Marker({
-    //       position: { lat, lng },
-    //       icon,
-    //       label: {
-    //         text: `$${formatCash(opportunity_value)}`,
-    //         color: 'black',
-    //         fontSize: '14px',
-    //         fontWeight: 'bold',
-    //       },
-    //       title: full_name,
-    //     });
-
-    //     marker.remainingOpportunity = opportunity_value;
-
-    //     marker.addListener('click', () => {
-    //       const content = `
-    //       <div>
-    //         <h4 style="cursor:pointer" onclick="doctorDashboard('${encrypted_npi}', '${npi}')">${full_name}</h4>
-    //         <p>${USDollar.format(opportunity_value)}<br>${location}</p>
-    //       </div>`;
-    //       infoWindow.setContent(content);
-    //       infoWindow.open(map, marker);
-    //     });
-
-    //     return marker;
-    //   });
 
     const markers = uniqueDoctors
       .filter(item => typeof item.latitude === 'number' && typeof item.longitude === 'number')
@@ -201,7 +162,8 @@ const myDoctor = () => {
           title: full_name,
         });
 
-        marker.remainingOpportunity = opportunity_value;
+        marker.remainingOpportunity = opportunity_value || 0;
+        marker.doctor_npi = npi || 0;
 
         marker.addListener('click', () => {
           const content = `
@@ -333,6 +295,44 @@ const myDoctor = () => {
 
       updateTopSalesInView();
       createClusterer();
+
+      let doctorNpiList = [];
+      let topSales = 0;
+
+      if (clusterer && clusterer.getClusters) {
+        clusterer.getClusters().forEach(cluster => {
+          const clusterMarkers = cluster.markers;
+          clusterMarkers.forEach(m => {
+            if (m.doctor_npi) doctorNpiList.push(m.doctor_npi);
+          });
+
+          const total = clusterMarkers.reduce(
+            (sum, m) => sum + (m.remainingOpportunity || 0),
+            0
+          );
+          if (total > topSales) topSales = total;
+        });
+      } else {
+        const visibleMarkers = markers.filter(marker =>
+          map.getBounds()?.contains(marker.getPosition())
+        );
+
+        visibleMarkers.forEach(m => {
+          if (m.doctor_npi) doctorNpiList.push(m.doctor_npi);
+        });
+
+        topSales = visibleMarkers.reduce(
+          (max, m) =>
+            (m.remainingOpportunity || 0) > max
+              ? m.remainingOpportunity
+              : max,
+          0
+        );
+      }
+
+      topSalesInView = topSales || 1;
+
+      filterDoctors(doctorNpiList, doctorsArray)
     };
 
 
@@ -392,7 +392,7 @@ const myDoctor = () => {
 
     const markers = uniqueDoctors
       .filter(item => typeof item.latitude === 'number' && typeof item.longitude === 'number')
-      .map(item => {
+      .map((item, index) => {
         const lat = item.latitude;
         const lng = item.longitude;
         const total_sales_change = item.change;
@@ -401,6 +401,7 @@ const myDoctor = () => {
         const npi = item.npi;
         const encrypted_npi = item.encrypted_npi;
         const trend_type = item.trend_type;
+        const position = offsetLatLng(lat, lng, index);
 
         const color = trend_type === 'up' ? '#28C76F' : '#EA5455';
         const labelColor = trend_type === 'up' ? 'black' : 'white';
@@ -416,13 +417,15 @@ const myDoctor = () => {
         };
 
         const marker = new window.google.maps.Marker({
-          position: { lat, lng },
+          position: position,
           icon,
           label,
           title: full_name,
         });
 
         marker.salesTrends = total_sales_change;
+        marker.trend = trend_type;
+        marker.doctor_npi = npi || 0;
 
         marker.addListener("click", () => {
           infoWindow.setContent(
@@ -483,31 +486,6 @@ const myDoctor = () => {
       },
     });
 
-    // const clusterer = new MarkerClusterer({
-    //   map,
-    //   markers,
-    //   renderer,
-    //   onClusterClick: (event) => {
-    //     const markers = event?.markers;
-
-    //     if (!Array.isArray(markers) || markers.length === 0) {
-    //       infoWindow.setContent(`<b>No data available for this cluster.</b>`);
-    //       infoWindow.setPosition(event?.cluster?.position || null);
-    //       infoWindow.open(event?.map);
-    //       return;
-    //     }
-
-    //     const total = markers.reduce((sum, m) => sum + (m.salesTrends || 0), 0);
-    //     infoWindow.setContent(`<b>Total Change:</b> $${formatCash(total)}`);
-    //     infoWindow.setPosition(event.cluster.position);
-    //     infoWindow.open(event.map);
-    //   },
-
-    //   algorithmOptions: {
-    //     maxZoom: 14,
-    //     radius: 60,
-    //   },
-    // });
 
     clusterer.addListener("clusterclick", (cluster) => {
       const markers = cluster.getMarkers();
@@ -529,6 +507,18 @@ const myDoctor = () => {
     map._markers = markers;
     map._markerClusterer = clusterer;
     map.setOptions({ scrollwheel: true });
+
+
+    map.addListener("idle", () => {
+      if (!map.getBounds()) return;
+
+      const doctorNpiList = markers
+        .filter(marker => map.getBounds().contains(marker.getPosition()))
+        .map(marker => marker.doctor_npi)
+        .filter(Boolean);
+
+      filterDoctors(doctorNpiList, mydoctors);
+    });
   }
 
 
@@ -685,6 +675,30 @@ const myDoctor = () => {
       </Box> */}
     </Box>
   )
+
+
+
+
+  const filterDoctors = (doctorNpiList, doctors) => {
+    if (!Array.isArray(doctorNpiList)) doctorNpiList = [];
+
+    const normalizedSet = new Set(
+      doctorNpiList
+        .filter(v => v !== undefined && v !== null)
+        .map(v => String(v).trim())
+    );
+
+    const matchedDoctors = (doctors || []).filter(doc => {
+      const npiStr = doc.npi ? String(doc.npi).trim() : null;
+
+      if (npiStr && normalizedSet.has(npiStr)) {
+        return true;
+      } else {
+        return false;
+      }
+    });
+    setFilteredDoctors(matchedDoctors)
+  };
 
 
   return (

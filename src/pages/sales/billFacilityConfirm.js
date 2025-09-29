@@ -576,7 +576,7 @@ const billFacilityConfirm = () => {
             )
             if (lmrItem) {
                 setLmrProduct(lmrItem)
-                setActionType('save')
+                // setActionType('save')
                 setOpenLmrFeedback(true)
                 // setPendingOverride(true)
                 return
@@ -585,14 +585,14 @@ const billFacilityConfirm = () => {
         handleSaveProgress(lmrFeedback, override, isSaveProgress)
     }
 
-    const handleFeedbackSubmit = (feedback, override = false) => {
+    const handleFeedbackSubmit = (feedback, override = false, isSaveProgress = false) => {
         setLmrFeedback(feedback)
         setOpenLmrFeedback(false)
 
         if (actionType === 'save') {
-            handleSaveProgress(feedback, override, 'save')
+            handleSaveProgress(feedback, override, true)
         } else if (actionType === 'submit') {
-            handleSubmitOrder(feedback)
+            handleSaveProgress(feedback, override, false)
         }
 
         setActionType(null)
@@ -2406,6 +2406,7 @@ const billFacilityConfirm = () => {
                                         onClick={() => {
                                             setSaveProgressClicked(true)
                                             // handleClickSaveProgress(false)
+                                            setActionType('save')
                                             handleClickSaveProgress(false, true)
                                         }}
                                     >
@@ -2419,6 +2420,7 @@ const billFacilityConfirm = () => {
                                                 disabled={!isFormValid()}
                                                 onClick={() => {
                                                     handleClickOpenOverriderRequest()
+                                                    setActionType('submit')
                                                     setSaveProgressClicked(false)
                                                 }}
                                             >

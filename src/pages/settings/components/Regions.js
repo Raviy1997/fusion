@@ -1,5 +1,5 @@
 // ** React Imports
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 // ** MUI Imports
 import { styled } from '@mui/material/styles'
@@ -15,7 +15,12 @@ import {
     DialogContent,
     DialogActions,
     MenuItem,
-    Menu
+    Menu,
+    InputAdornment,
+    FormControl,
+    InputLabel,
+    Select,
+    TablePagination
 } from '@mui/material'
 
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
@@ -32,6 +37,7 @@ import { useSpinner } from 'src/context/SpinnerContext'
 import { locationGroup } from 'src/hooks/trayMinder/trayMinderLocationGroup'
 import { regions } from 'src/hooks/settings/regions'
 import { CustomFooter } from 'src/@core/layouts/utils'
+import { MaterialReactTable } from 'material-react-table'
 
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
@@ -83,60 +89,57 @@ const schema = yup.object().shape({
 
 
 const Regions = () => {
-    const columns = [
+    const columns = useMemo(() => [
         {
-            flex: 0.275,
-            minWidth: 290,
-            field: 'region_name',
-            headerName: 'Region Name',
-            renderCell: params => {
-                const { region_name, regionID } = params.row;
-
-                return (
-                    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                        <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                            {region_name}
-                        </Typography>
-                    </Box>
-                );
-            }
+            accessorKey: 'region_name',
+            header: 'Region Name',
+            enableSorting: true,
+            size: 290,
+            accessorFn: (row) => row.region_name?.trim().toLowerCase(),
+            Cell: ({ row }) => (
+                <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                    <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                        {row.original.region_name}
+                    </Typography>
+                </Box>
+            ),
         },
         {
-            flex: 0.4,
-            minWidth: 250,
-            headerName: 'Training Portal URL',
-            field: 'training_portal_url',
-            renderCell: params => (
+            accessorKey: 'training_portal_url',
+            header: 'Training Portal URL',
+            enableSorting: false,
+            size: 250,
+            accessorFn: (row) => row.training_portal_url?.trim(),
+            Cell: ({ row }) => (
                 <Typography
-                    variant='body2'
+                    variant="body2"
                     component="a"
-                    href={params.row.training_portal_url}
+                    href={row.original.training_portal_url}
                     target="_blank"
                     sx={{ color: 'primary.main', textDecoration: 'underline' }}
                 >
-                    {params.row.training_portal_url}
+                    {row.original.training_portal_url}
                 </Typography>
-            )
+            ),
         },
-        {
-            flex: 0.125,
-            field: 'actions',
-            minWidth: 200,
-            headerName: 'Actions',
-            sortable: false,
-            renderCell: params => (
-                <Box className="actions-btn" sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-                    <Button
-                        aria-controls='simple-menu'
-                        aria-haspopup='true'
-                        onClick={(e) => handleClick(e, params.row)}
-                    >
-                        <Icon icon='mdi:dots-vertical' width={20} height={20} />
-                    </Button>
-                </Box>
-            )
-        }
-    ];
+        // {
+        //     accessorKey: 'actions',
+        //     header: 'Actions',
+        //     enableSorting: false,
+        //     size: 200,
+        //     Cell: ({ row }) => (
+        //         <Box className="actions-btn" sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+        //             <Button
+        //                 aria-controls="simple-menu"
+        //                 aria-haspopup="true"
+        //                 onClick={(e) => handleClick(e, row.original)}
+        //             >
+        //                 <Icon icon="mdi:dots-vertical" width={20} height={20} />
+        //             </Button>
+        //         </Box>
+        //     ),
+        // },
+    ], []);
 
 
     // const groupData = locationGroup()
@@ -156,7 +159,7 @@ const Regions = () => {
 
 
     const [searchText, setSearchText] = useState('')
-    const [filteredData, setFilteredData] = useState([])
+    // const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
     const [openEdit, setOpenEdit] = useState(false)
     const [openAddRole, setOpenAddRole] = useState(false)
@@ -258,6 +261,7 @@ const Regions = () => {
 
 
     const handleEdit = (row) => {
+        setSelectedRow(row)
         const distributorIDs = row.distributors.map(id => id.toString())
 
         const matchedDistributors = updatedLocationGroupsData.filter(opt =>
@@ -314,19 +318,19 @@ const Regions = () => {
     const handleAddRoleClickOpen = () => setOpenAddRole(true)
     const handleCloseAddRole = () => setOpenAddRole(false)
 
-    const handleSearch = (value) => {
-        setSearchText(value)
-        const trimmedValue = value.trim().toLowerCase()
+    // const handleSearch = (value) => {
+    //     setSearchText(value)
+    //     const trimmedValue = value.trim().toLowerCase()
 
-        const filtered = regionsData.filter(row => {
-            return (
-                row.region_name?.toLowerCase().includes(trimmedValue) ||
-                row.training_portal_url?.toLowerCase().includes(trimmedValue) ||
-                row.regionID?.toString().includes(trimmedValue)
-            )
-        })
-        setFilteredData(filtered)
-    }
+    //     const filtered = regionsData.filter(row => {
+    //         return (
+    //             row.region_name?.toLowerCase().includes(trimmedValue) ||
+    //             row.training_portal_url?.toLowerCase().includes(trimmedValue) ||
+    //             row.regionID?.toString().includes(trimmedValue)
+    //         )
+    //     })
+    //     setFilteredData(filtered)
+    // }
 
 
     const handleRegionWarningProceed = () => {
@@ -390,6 +394,95 @@ const Regions = () => {
         };
     };
 
+
+
+
+    const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+
+    const memoizedColumns = useMemo(() => columns || [], [columns])
+
+    const memoizedData = useMemo(
+        () => (Array.isArray(regionsData) ? regionsData : []),
+        [regionsData]
+    )
+
+    const [globalFilter, setGlobalFilter] = useState('');
+
+    const filteredData = useMemo(() => {
+        if (!Array.isArray(memoizedData)) return [];
+
+        if (!globalFilter) return memoizedData;
+
+        const filter = globalFilter.toLowerCase();
+        const filterNumeric = filter.replace(/[^0-9.-]+/g, '');
+
+        return memoizedData.filter((row) =>
+            columns.some((col) => {
+                const rawValue = col.accessorFn ? col.accessorFn(row) : row[col.accessorKey];
+                const strVal = String(rawValue ?? '').toLowerCase();
+                const numericVal = strVal.replace(/[^0-9.-]+/g, '');
+                return strVal.includes(filter) || (filterNumeric && numericVal.includes(filterNumeric));
+            })
+        );
+    }, [memoizedData, globalFilter, columns]);
+
+    const memoizedInitialState = useMemo(
+        () => ({
+            showGlobalFilter: true,
+        }),
+        []
+    )
+
+    useEffect(() => {
+        const maxPageIndex = Math.max(0, Math.ceil(memoizedData.length / pagination.pageSize) - 1);
+        if (pagination.pageIndex > maxPageIndex) {
+            setPagination((p) => ({ ...p, pageIndex: maxPageIndex }));
+        }
+    }, [memoizedData.length, pagination.pageSize]);
+
+    useEffect(() => {
+        const maxPageIndex = Math.max(
+            0,
+            Math.ceil(memoizedData.length / pagination.pageSize) - 1
+        );
+        if (pagination.pageIndex > maxPageIndex) {
+            setPagination((prev) => ({ ...prev, pageIndex: maxPageIndex }));
+        }
+    }, [memoizedData.length, pagination.pageIndex, pagination.pageSize]);
+
+    const [sorting, setSorting] = useState([])
+
+
+    const sortedData = useMemo(() => {
+        if (!Array.isArray(filteredData)) return [];
+
+        if (sorting.length === 0) {
+            return [...filteredData].sort((a, b) => {
+                const aVal = columns[0]?.accessorFn ? columns[0].accessorFn(a) : a.region_name ?? '';
+                const bVal = columns[0]?.accessorFn ? columns[0].accessorFn(b) : b.region_name ?? '';
+                return String(aVal).localeCompare(String(bVal), undefined, { sensitivity: 'base' });
+            });
+        }
+
+        const { id, desc } = sorting[sorting.length - 1];
+        const col = columns.find(c => c.accessorKey === id);
+
+        return [...filteredData].sort((a, b) => {
+            const aVal = col?.accessorFn ? col.accessorFn(a) : a[id] ?? '';
+            const bVal = col?.accessorFn ? col.accessorFn(b) : b[id] ?? '';
+            return desc
+                ? String(bVal).localeCompare(String(aVal), undefined, { sensitivity: 'base' })
+                : String(aVal).localeCompare(String(bVal), undefined, { sensitivity: 'base' });
+        });
+    }, [filteredData, sorting, columns]);
+
+
+    const paginatedData = useMemo(() => {
+        const start = pagination.pageIndex * pagination.pageSize;
+        return sortedData.slice(start, start + pagination.pageSize);
+    }, [sortedData, pagination]);
+
+
     return (
         <>
             <Card sx={{ padding: 0, width: 'auto' }}>
@@ -418,67 +511,218 @@ const Regions = () => {
                                 Export All Regions</Button> */}
                         </Typography>
                     </Box>
-                    <Box className="cus-tabel-data">
+                    <Box className="cus-tabel-data cus-fus-table">
+                        {paginatedData &&
+                            <MaterialReactTable
+                                columns={memoizedColumns}
+                                data={paginatedData}
+                                enableSorting
+                                enableMultiSort={false}
+                                initialState={memoizedInitialState}
+                                state={{
+                                    pagination,
+                                    globalFilter,
+                                    sorting,
+                                }}
+                                onSortingChange={(updater) => {
+                                    setSorting((prev) => {
+                                        const next = typeof updater === "function" ? updater(prev) : updater;
+                                        if (!next || next.length === 0) return [];
+                                        const last = next[next.length - 1];
+                                        return last ? [last] : [];
+                                    });
+                                }}
+                                positionActionsColumn="last"
+                                enableSortingRemoval
+                                enablePagination={false}
+                                manualPagination
+                                enableGlobalFilter
+                                enableToolbarInternalActions
+                                enableColumnActions={false}
+                                enableDensityToggle={false}
+                                enableFullScreenToggle={false}
+                                enableColumnFilters={false}
+                                enableRowActions={true}
+                                onPaginationChange={setPagination}
+                                onGlobalFilterChange={setGlobalFilter}
+                                rowCount={filteredData.length}
+                                renderRowActions={({ row }) => {
+                                    const [anchorEl, setAnchorEl] = useState(null);
+                                    const open = Boolean(anchorEl);
 
-                        <DataGrid
-                            autoHeight
-                            columns={columns}
-                            rows={searchText ? filteredData : regionsData}
-                            getRowId={(row) => row.regionID}
-                            pageSizeOptions={[10, 25, 50]}
-                            paginationModel={paginationModel}
-                            onPaginationModelChange={setPaginationModel}
-                            slots={{
-                                toolbar: QuickSearchToolbar,
-                                footer: () => (
-                                    <CustomFooter
-                                        totalRecords={
-                                            searchText ? filteredData?.length : regionsData?.length
-                                        }
-                                    />
-                                ),
-                                noRowsOverlay: () => (
+                                    const handleClick = (event) => setAnchorEl(event.currentTarget);
+                                    const handleClose = () => setAnchorEl(null);
+
+                                    return (
+                                        <Box>
+                                            <Box className="actions-btn" sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+                                                <Button
+                                                    aria-controls="simple-menu"
+                                                    aria-haspopup="true"
+                                                    onClick={(e) => handleClick(e, row.original)}
+                                                >
+                                                    <Icon icon="mdi:dots-vertical" width={20} height={20} />
+                                                </Button>
+                                            </Box>
+
+                                            <Menu id='simple-menu' anchorEl={anchorEl} onClose={handleClose} open={Boolean(anchorEl)}>
+                                                <MenuItem onClick={() => {
+                                                    handleEdit(row?.original)
+                                                    handleClose()
+                                                }}>
+                                                    View / Edit
+                                                </MenuItem>
+                                                <MenuItem onClick={() => {
+                                                    handleClickDeleteOpen(row?.original)
+                                                    handleClose()
+                                                }}>
+                                                    Delete
+                                                </MenuItem>
+                                            </Menu>
+                                        </Box >
+                                    );
+                                }}
+                                positionGlobalFilter="left"
+                                globalFilterFn="includesString"
+                                muiSearchTextFieldProps={{
+                                    size: 'small',
+                                    sx: { width: '400px', minWidth: '300px' },
+                                    value: globalFilter,
+                                    onChange: (e) => {
+                                        setGlobalFilter(e.target.value);
+                                        setPagination((p) => ({ ...p, pageIndex: 0 }));
+                                    },
+                                    InputProps: {
+                                        endAdornment: (
+                                            <InputAdornment position="end">
+                                                {globalFilter && (
+                                                    <IconButton
+                                                        onClick={() => {
+                                                            setGlobalFilter('');
+                                                            setPagination((p) => ({ ...p, pageIndex: 0 }));
+                                                        }}
+                                                        edge="end"
+                                                    >
+                                                        <Icon icon="mdi:close" fontSize={18} />
+                                                    </IconButton>
+                                                )}
+                                            </InputAdornment>
+                                        ),
+                                    },
+
+                                }}
+                                renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
+                                muiTablePaperProps={{
+                                    sx: { backgroundColor: 'transparent', boxShadow: 'none' },
+                                }}
+                                muiTableContainerProps={{
+                                    sx: { backgroundColor: 'transparent' },
+                                }}
+                                muiPaperProps={{
+                                    elevation: 0,
+                                    sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 },
+                                }}
+                                muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableHeadCellProps={{
+                                    sx: { backgroundColor: 'transparent', borderBottom: 'none' },
+                                }}
+                                muiTableBodyProps={{
+                                    sx: {
+                                        backgroundColor: 'transparent',
+                                        '& tr': { backgroundColor: 'transparent' },
+                                        '& tr:hover': { backgroundColor: 'transparent' },
+                                        '& td': {
+                                            textAlign: 'left',
+                                            backgroundColor: 'transparent',
+                                            borderBottom: 'none',
+                                        },
+                                    },
+                                }}
+                                muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableRowProps={{
+                                    sx: { backgroundColor: 'transparent' },
+                                }}
+                                muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                                muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                                renderTopToolbarCustomActions={() => (
                                     <Box
-                                        sx={{
-                                            display: 'flex',
-                                            justifyContent: 'center',
-                                            color: 'text.secondary',
-                                            padding: '5px'
-                                        }}
+                                        className="custom_row_page_wrrpr"
+                                        sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}
                                     >
-                                        {searchText ? <Typography className='no-data-table'>No data available</Typography> : <Typography className='no-data-table'>No data available</Typography>}
+                                        <FormControl size="small" sx={{ minWidth: 120 }}>
+                                            <InputLabel>Show</InputLabel>
+                                            <Select
+                                                value={pagination.pageSize}
+                                                label=""
+                                                onChange={(e) =>
+                                                    setPagination((prev) => ({
+                                                        ...prev,
+                                                        pageSize: Number(e.target.value),
+                                                        pageIndex: 0,
+                                                    }))
+                                                }
+                                            >
+                                                {[10, 25, 50, 100].map((pageSize) => (
+                                                    <MenuItem key={pageSize} value={pageSize}>
+                                                        {pageSize}
+                                                    </MenuItem>
+                                                ))}
+                                            </Select>
+                                        </FormControl>
                                     </Box>
-                                )
-                            }}
-                            slotProps={{
-                                baseButton: { variant: 'outlined' },
-                                toolbar: {
-                                    value: searchText,
-                                    clearSearch: () => handleSearch(''),
-                                    onChange: (event) => handleSearch(event.target.value)
-                                }
-                            }}
-                        />
+                                )}
+                                muiTablePaginationProps={{
+                                    rowsPerPageOptions: [],
+                                    showFirstButton: true,
+                                    showLastButton: true,
+                                }}
 
-                        <Menu
-                            id='simple-menu'
-                            anchorEl={anchorEl}
-                            open={Boolean(anchorEl)}
-                            onClose={handleMenuClose}
-                        >
-                            <MenuItem onClick={() => {
-                                handleEdit(selectedRow)
-                                handleMenuClose()
-                            }}>
-                                View / Edit
-                            </MenuItem>
-                            <MenuItem onClick={() => {
-                                handleClickDeleteOpen()
-                                handleMenuClose()
-                            }}>
-                                Delete
-                            </MenuItem>
-                        </Menu>
+                                renderBottomToolbarCustomActions={() => {
+                                    const totalRecords = filteredData.length;
+
+                                    return (
+                                        <Box
+                                            className="custom_row_pagination_wrrpr"
+                                            sx={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'space-between',
+                                                p: 1,
+                                                width: '100%'
+                                            }}
+                                        >
+                                            <Typography variant="body2">
+                                                Total Records: {totalRecords}
+                                            </Typography>
+
+                                            <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexGrow: 1 }}>
+                                                <TablePagination
+                                                    component="div"
+                                                    count={filteredData.length}
+                                                    page={pagination.pageIndex}
+                                                    onPageChange={(_, newPage) =>
+                                                        setPagination((prev) => ({ ...prev, pageIndex: newPage }))
+                                                    }
+                                                    rowsPerPage={pagination.pageSize}
+                                                    rowsPerPageOptions={[]}
+                                                    onRowsPerPageChange={undefined}
+                                                    showFirstButton
+                                                    showLastButton
+                                                />
+                                            </Box>
+                                        </Box>
+                                    );
+                                }}
+
+                                renderEmptyRowsFallback={() => (
+                                    <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                        <Typography className="no-data-table">No data available</Typography>
+                                    </Box>
+                                )}
+                            />
+                        }
                     </Box>
                 </CardContent>
             </Card>

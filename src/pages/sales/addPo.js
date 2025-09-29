@@ -573,7 +573,7 @@ const addPo = () => {
             )
             if (lmrItem) {
                 setLmrProduct(lmrItem)
-                setActionType('save')
+                // setActionType('save')
                 setOpenLmrFeedback(true)
                 return
             }
@@ -582,14 +582,14 @@ const addPo = () => {
         handleSaveProgress(lmrFeedback, override, isSaveProgress)
     }
 
-    const handleFeedbackSubmit = (feedback) => {
+    const handleFeedbackSubmit = (feedback, override = false, isSaveProgress = false) => {
         setLmrFeedback(feedback)
         setOpenLmrFeedback(false)
 
         if (actionType === 'save') {
-            handleSaveProgress(feedback, override, 'save')
+            handleSaveProgress(feedback, override, true)
         } else if (actionType === 'submit') {
-            handleSubmitOrder(feedback)
+            handleSaveProgress(feedback, override, false)
         }
 
         setActionType(null)
@@ -2339,6 +2339,7 @@ const addPo = () => {
                                         onClick={() => {
                                             setSaveProgressClicked(true)
                                             // handleClickSaveProgress(false)
+                                            setActionType('save')
                                             handleClickSaveProgress(false, true)
                                         }}
                                     >
@@ -2354,6 +2355,7 @@ const addPo = () => {
                                                 disabled={!isFormValid()}
                                                 onClick={() => {
                                                     handleClickOpenOverriderRequest()
+                                                    setActionType('submit')
                                                     setSaveProgressClicked(false)
                                                 }}
                                             >
