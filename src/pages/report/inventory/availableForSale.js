@@ -37,7 +37,7 @@ const inventoryAvailableForSale = () => {
         setLoading(reports.loading)
     }, [reports.loading])
 
-    const locationGroupsData = reports?.filteredInventoryAvailableForSale?.location_group || [];
+    const locationGroupsData = reports?.filteredInventoryAvailableForSale?.location_group?.sort((a, b) => a.LocationGroupName.localeCompare(b.LocationGroupName)) || [];
 
     const {
         control,

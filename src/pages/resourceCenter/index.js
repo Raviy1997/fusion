@@ -72,10 +72,8 @@ const index = () => {
             }
         });
 
-        return folders;
+        return folders.sort((a, b) => a.folderName.localeCompare(b.folderName));
     }, [allFolders, allDocuments, userRole, userId]);
-
-
 
 
     const selectedDocuments = useMemo(() => {
@@ -88,8 +86,6 @@ const index = () => {
             return roleMatch || userMatch;
         });
     }, [allDocuments, selectedFolder, userRole, userId]);
-
-    // const isFolderView = !selectedFolder;
 
 
     const isFolderView = !selectedFolder && !selectedDocument
@@ -126,9 +122,6 @@ const index = () => {
                 <Grid container spacing={6}>
                     {!isFolderView && (
                         <Grid item xs={12}>
-                            {/* <Button variant="outlined" onClick={() => setSelectedFolder(null)}>
-                                ← Back
-                            </Button> */}
                             <Button
                                 variant="outlined"
                                 onClick={() => {
@@ -143,60 +136,6 @@ const index = () => {
                             </Button>
                         </Grid>
                     )}
-
-
-
-                    {/* {(isFolderView ? validFolders : selectedDocuments).length > 0 ? (
-                        (isFolderView ? validFolders : selectedDocuments).map((item, index) => (
-                            <Grid item xs={6} sm={4} md={3} key={index}>
-                                <Card sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', p: 2, boxShadow: 3 }}>
-                                    <IconButton sx={{ color: '#f7a847', fontSize: 50 }}>
-                                        <Icon
-                                            icon={
-                                                isFolderView
-                                                    ? iconMap['Folder']
-                                                    : iconMap[item.icon] || iconMap['Default']
-                                            }
-                                        />
-                                    </IconButton>
-                                    {console.log(item, "item", item.url, item.downloadUrl)}
-                                    <CardContent sx={{ textAlign: 'center', width: '100%' }}>
-                                        <Typography variant="div" sx={{ fontSize: 15, textTransform: 'capitalize' }}>
-                                            {isFolderView ? item.folderName : item.documentName || 'Untitled'}
-                                        </Typography>
-
-                                        <Divider sx={{ my: 7, width: '90%', mx: 'auto' }} />
-
-                                        {isFolderView ? (
-                                            <Button
-                                                variant="contained"
-                                                sx={{ backgroundColor: '#f7a847' }}
-                                                onClick={() => setSelectedFolder(item.folderName)}
-                                            >
-                                                View
-                                            </Button>
-                                        ) : (
-                                            <Button
-                                                variant="contained"
-                                                sx={{ backgroundColor: '#f7a847' }}
-                                                href={item.url || item.downloadUrl}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                            >
-                                                Open
-                                            </Button>
-                                        )}
-                                    </CardContent>
-                                </Card>
-                            </Grid>
-                        ))
-                    ) : (
-                        <Grid item xs={12}>
-                            <Typography variant="body1" sx={{ mt: 4 }}>
-                                No data available
-                            </Typography>
-                        </Grid>
-                    )} */}
 
                     {isFolderView &&
                         (validFolders.length > 0 ? (

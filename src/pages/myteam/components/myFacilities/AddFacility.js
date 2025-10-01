@@ -182,15 +182,17 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields, setFacilityRef
 
 
 
-    const facilities = myFacilities?.myFacilities?.fullqbclass_list || []
+    const facilities = myFacilities?.myFacilities?.fullqbclass_list?.sort((a, b) =>
+        (a?.name || '').localeCompare(b?.name || '', undefined, {
+            sensitivity: 'base',
+        })) || []
     const facilitiesStateListRaw = myFacilities?.myFacilities?.state_list || []
-    const facilitiesCountryList = myFacilities?.myFacilities?.country_list || []
-    const hospitalGroups = myFacilities?.myFacilities?.hospital_groups || []
+    const facilitiesCountryList = myFacilities?.myFacilities?.country_list?.sort((a, b) => a.name.localeCompare(b.name)) || []
+    const hospitalGroups = myFacilities?.myFacilities?.hospital_groups?.sort((a, b) => a.group_name.localeCompare(b.group_name)) || []
 
     const facilitiesStateList = facilitiesStateListRaw.map((item) =>
         item.code === 'ZZ' ? { ...item, name: '--' } : item
-    );
-
+    ).sort((a, b) => a.name.localeCompare(b.name));
 
     const [selectedFile, setSelectedFile] = useState(null)
     const [selectedGroup, setSelectedGroup] = useState(null)

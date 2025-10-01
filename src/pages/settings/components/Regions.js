@@ -215,7 +215,11 @@ const Regions = () => {
         isDefault: true,
     };
 
-    const updatedLocationGroupsData = [defaultOption, ...locationGroupsData];
+    const sortedRoles = [...locationGroupsData].sort((a, b) =>
+        a.LocationGroupName.localeCompare(b.LocationGroupName)
+    );
+
+    const updatedLocationGroupsData = [defaultOption, ...sortedRoles];
 
 
     const {

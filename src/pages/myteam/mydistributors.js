@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, ListItemText, Dialog, DialogContent, DialogTitle, Grid, DialogActions, Chip, ListSubheader, TextField } from '@mui/material'
+import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, ListItemText, Dialog, DialogContent, DialogTitle, Grid, DialogActions, Chip, ListSubheader, TextField, TablePagination, InputLabel, Select, FormControl, InputAdornment } from '@mui/material'
 import { rows } from 'src/@fake-db/table/static-data'
 import { DataGrid } from '@mui/x-data-grid'
 import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
@@ -17,6 +17,8 @@ import { useUsers } from 'src/hooks/settings/users'
 import { useSms } from 'src/hooks/settings/sms'
 import { useRouter } from 'next/router'
 import { userRoles } from 'src/hooks/settings/userRole'
+import { MaterialReactTable } from 'material-react-table'
+import toast from 'react-hot-toast'
 
 const ITEM_HEIGHT = 48
 const ITEM_PADDING_TOP = 8
@@ -81,7 +83,7 @@ const Mydistributors = () => {
 
     const [data] = useState(rows)
     const [searchText, setSearchText] = useState('')
-    const [filteredData, setFilteredData] = useState([])
+    // const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 7 })
     const [selectedRow, setSelectedRow] = useState(null)
     const [selectedUser, setSelectedUser] = useState(null)
@@ -123,7 +125,6 @@ const Mydistributors = () => {
         roles.fetchRoles()
     }, [])
 
-    console.log(selectedGroup, "selectedGroup")
     useEffect(() => {
         setLoading(distributors.loading || usersData.loading || smsData.loading)
     }, [distributors.loading, usersData.loading, smsData.loading])
@@ -134,142 +135,167 @@ const Mydistributors = () => {
     const filteredDistributorsData = distributors?.filteredMyDistributors?.distributors || []
     const visibilityRoleData = roles?.roleMenu?.data || []
 
+    const sortedRoleData = useMemo(
+        () =>
+            [...visibilityRoleData].sort((a, b) =>
+                (a?.roleName || '').localeCompare(b?.roleName || '', undefined, {
+                    sensitivity: 'base',
+                })
+            ),
+        [visibilityRoleData]
+    );
+
+
     const finalDistributorsData = isFiltered ? filteredDistributorsData : distributorData
 
     const myRole = distributors?.myDistributors?.my_role || ''
 
-    const baseColumns = [
-        {
-            flex: 0.275,
-            minWidth: 290,
-            field: 'name',
-            headerName: 'Name',
-            renderCell: params => {
-                const { row } = params
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.first_name} {row.last_name}
-                            </Typography>
-                        </Box>
+    const [columns, setColumns] = useState([])
+
+    useEffect(() => {
+        if (!myRole) return;
+
+        const dataColumns = [
+            {
+                accessorKey: 'full_name',
+                header: 'Name',
+                size: 290,
+                accessorFn: (row) => `${row.first_name || ''} ${row.last_name || ''}`.trim(),
+                Cell: ({ row }) => (
+                    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                        <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                            {row.original.first_name} {row.original.last_name}
+                        </Typography>
                     </Box>
-                )
-            }
-        },
-        {
-            flex: 0.2,
-            minWidth: 120,
-            headerName: 'Role',
-            field: 'role',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.iam}
+                ),
+            },
+            {
+                accessorKey: 'iam',
+                header: 'Role',
+                size: 120,
+                accessorFn: (row) => row.iam || '',
+                Cell: ({ row }) => (
+                    <Typography variant="body2" sx={{ color: 'text.primary' }}>
+                        {row.original.iam}
+                    </Typography>
+                ),
+            },
+            {
+                accessorKey: 'email',
+                header: 'Email',
+                size: 150,
+                accessorFn: (row) => row.email || '',
+                Cell: ({ row }) => (
+                    <Typography variant="body2" sx={{ color: 'text.primary' }}>
+                        {row.original.email}
+                    </Typography>
+                ),
+            },
+            {
+                accessorKey: 'phone',
+                header: 'Phone #',
+                size: 150,
+                accessorFn: (row) => row.phone || '',
+                Cell: ({ row }) => (
+                    <Typography variant="body2" sx={{ color: 'text.primary' }}>
+                        {row.original.phone}
+                    </Typography>
+                ),
+            },
+        ];
+
+        const distributorColumn = {
+            accessorKey: 'distributor',
+            header: 'Distributor',
+            size: 150,
+            accessorFn: (row) => row.lg_name || '—',
+            Cell: ({ row }) => (
+                <Typography variant="body2" sx={{ color: 'text.primary' }}>
+                    {row.original.lg_name || '—'}
                 </Typography>
-            )
-        },
-        {
-            flex: 0.2,
-            minWidth: 110,
-            field: 'email',
-            headerName: 'Email',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.email}
-                </Typography>
-            )
-        },
-        {
-            flex: 0.2,
-            minWidth: 110,
-            field: 'phone',
-            headerName: 'Phone #',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.phone}
-                </Typography>
-            )
+            ),
+        };
+
+        const actionsColumn = {
+            accessorKey: 'actions',
+            header: 'Actions',
+            size: 200,
+            enableSorting: false,
+            enableColumnOrdering: false,
+            Cell: ({ row }) => {
+                const isMenuOpen =
+                    Boolean(anchorEl) && selectedRow?.userID === row.original.userID;
+
+                const handleClick = (event, row) => {
+                    setAnchorEl(event.currentTarget);
+                    setSelectedRow(row);
+                };
+
+                const handleCloseMenu = () => {
+                    setAnchorEl(null);
+                    setSelectedRow(null);
+                };
+
+                return (
+                    <>
+                        <Box sx={{ display: 'flex', justifyContent: 'flex-start', gap: 1 }}>
+                            <Button
+                                variant="outlined"
+                                onClick={(event) => handleClick(event, row.original)}
+                            >
+                                Actions
+                                <ListItemIcon>
+                                    <Icon icon="mdi:chevron-down" fontSize={20} />
+                                </ListItemIcon>
+                            </Button>
+                        </Box>
+                        <Menu
+                            keepMounted
+                            elevation={0}
+                            anchorEl={anchorEl}
+                            onClose={handleCloseMenu}
+                            open={isMenuOpen}
+                            anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+                            transformOrigin={{ vertical: 'top', horizontal: 'center' }}
+                        >
+                            <MenuItem onClick={() => handleOpenLogInModal(row.original)}>
+                                <ListItemIcon>
+                                    <Icon icon="mdi:login" fontSize={20} />
+                                </ListItemIcon>
+                                <ListItemText primary="Log-in as" />
+                            </MenuItem>
+                            <MenuItem onClick={() => handleOpenDeleteModal(row.original)}>
+                                <ListItemIcon>
+                                    <Icon icon="mdi:trash-can-outline" fontSize={20} />
+                                </ListItemIcon>
+                                <ListItemText primary="Delete" />
+                            </MenuItem>
+                        </Menu>
+                    </>
+                );
+            },
+        };
+
+        // ✅ Start building
+        let finalColumns = [...dataColumns];
+
+        // Add distributor if role allows
+        if (myRole === 'Regional' || myRole === 'Admin') {
+            finalColumns.push(distributorColumn);
         }
-    ]
 
-    const distributorColumn = {
-        flex: 0.2,
-        minWidth: 150,
-        field: 'distributor',
-        headerName: 'Distributor',
-        renderCell: params => (
-            <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                {params.row.lg_name || '—'}
-            </Typography>
-        )
-    }
+        // ✅ Ensure actions column is always last
+        finalColumns = [
+            ...finalColumns.filter((col) => col.accessorKey !== 'actions'),
+            actionsColumn,
+        ];
 
-    const actionsColumn = {
-        flex: 0.125,
-        field: 'actions',
-        minWidth: 200,
-        headerName: '',
-        sortable: false,
-        renderCell: params => (
-            <>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-                    <Button variant='outlined' aria-haspopup='true' onClick={(event) => handleClick(event, params.row)}
-                        aria-controls='customized-menu'>
-                        Actions
-                        <ListItemIcon>
-                            <Icon icon='mdi:chevron-down' fontSize={20} />
-                        </ListItemIcon>
-                    </Button>
-                </Box>
-                <Menu
-                    keepMounted
-                    elevation={0}
-                    anchorEl={anchorEl}
-                    onClose={handleClose}
-                    id='customized-menu'
-                    open={Boolean(anchorEl)}
-                    anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-                    transformOrigin={{ vertical: 'top', horizontal: 'center' }}
-                >
-                    <MenuItem onClick={() => handleOpenLogInModal(params.row)}>
-                        <ListItemIcon><Icon icon='mdi:login' fontSize={20} /></ListItemIcon>
-                        <ListItemText primary='Log-in as' />
-                    </MenuItem>
-                    <MenuItem onClick={() => handleOpenDeleteModal(params.row)}>
-                        <ListItemIcon><Icon icon='mdi:trash-can-outline' fontSize={20} /></ListItemIcon>
-                        <ListItemText primary='Delete' />
-                    </MenuItem>
-                </Menu>
-            </>
-        )
-    }
-
-    const columns = [
-        ...baseColumns,
-        ...(myRole === 'Regional' || myRole === 'Admin' ? [distributorColumn] : []),
-        actionsColumn
-    ]
+        setColumns(finalColumns);
+    }, [anchorEl, selectedRow, myRole]);
 
 
 
-    const handleSearch = (searchValue) => {
-        setSearchText(searchValue)
 
-        if (!searchValue.trim()) {
-            setFilteredData(finalDistributorsData)
-            return
-        }
-
-        const lowercasedValue = searchValue.toLowerCase()
-
-        const filtered = finalDistributorsData.filter(row =>
-            Object.values(row).some(val =>
-                val?.toString().toLowerCase().includes(lowercasedValue)
-            )
-        )
-
-        setFilteredData(filtered)
-    }
 
     const defaultOption = {
         LocationGroupID: "0",
@@ -295,25 +321,6 @@ const Mydistributors = () => {
         }
     });
 
-    // useEffect(() => {
-    //     if (selectedGroup?.length === 1) {
-    //         const selectedOption = updatedLocationGroupsData.find(
-    //             (opt) => opt.LocationGroupID === selectedGroup[0]
-    //         );
-    //         if (selectedOption) {
-    //             setValue('locationGroup', selectedOption);
-    //             setInputValue(selectedOption.LocationGroupName);
-    //         } else {
-    //             setValue('locationGroup', defaultOption);
-    //             setInputValue(defaultOption?.LocationGroupName || '');
-    //         }
-    //     } else {
-    //         setValue('locationGroup', defaultOption);
-    //         setInputValue(defaultOption?.LocationGroupName || '');
-    //     }
-    // }, [selectedGroup, defaultOption, updatedLocationGroupsData, setValue]);
-
-
     const sendUserInvite = async (data) => {
         const payload = {
             to_email: data.email,
@@ -329,6 +336,14 @@ const Mydistributors = () => {
     const handleConfirmLoginAs = async () => {
         if (!selectedRow?.email) return
 
+        const isAlreadyImpersonating = localStorage.getItem('isImpersonating') === 'true'
+
+        if (isAlreadyImpersonating) {
+            toast.error(
+                'You are currently logged in as another user. Please revert to your original account before attempting to log in as a different user.'
+            )
+            return
+        }
         const res = await usersData.loginAsUser(selectedRow?.email)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             setOpenLogInModal(false)
@@ -342,34 +357,6 @@ const Mydistributors = () => {
             setSelectedGroup(defaultLgId)
         }
     }, [defaultLgId])
-
-
-
-
-    // const handleChange = (event) => {
-    //     const selected = event.target.value;
-    //     setSelectedGroup(selected);
-
-    //     if (selected && selected.length > 0) {
-    //         setIsFiltered(true);
-
-    //         const formatted = selected.includes(',') ? selected.split(',').join('|') : selected;
-
-    //         distributors.fetchFilteredMyDistributors(formatted);
-    //     } else {
-    //         setIsFiltered(false);
-    //         distributors.fetchMyDistributors();
-    //     }
-    // };
-
-
-    // useEffect(() => {
-    //     if (myRole === 'Regional' || myRole === 'Admin' && locationGroupData.length > 0 && !selectedGroup) {
-    //         const allValue = locationGroupData.map(lg => lg.LocationGroupID).join(',');
-    //         handleChange({ target: { value: allValue } });
-    //     }
-    // }, [myRole, locationGroupData]);
-
 
 
     const handleDeleteDistributor = async () => {
@@ -394,71 +381,15 @@ const Mydistributors = () => {
         }
     }, [visibilityRoleData, reset]);
 
-
-    // const locationGroup = watch('locationGroup');
-    // const prevLocationGroupRef = useRef(null);
-
-    // const prevSelectedGroup = useRef(null);
-
-    // useEffect(() => {
-    //     if (
-    //         JSON.stringify(prevSelectedGroup.current) ===
-    //         JSON.stringify(selectedGroup)
-    //     ) return;
-
-    //     prevSelectedGroup.current = selectedGroup;
-    //     const allValue = locationGroupData.map((lg) => lg.LocationGroupID).join(',');
-
-    //     let selectedId = allValue; // fallback to "All Distributorships"
-
-    //     if (selectedGroup?.length === 1) {
-    //         const found = updatedLocationGroupsData.find(
-    //             opt => opt.LocationGroupID === selectedGroup[0]
-    //         );
-    //         if (found) {
-    //             selectedId = found.LocationGroupID;
-    //         }
-    //     }
-
-    //     console.log(selectedId, "selectedId");
-    //     setValue('locationGroup', selectedId);
-    // }, [selectedGroup, updatedLocationGroupsData, setValue]);
-
-
-
-
-    // useEffect(() => {
-    //     if (!locationGroup) return;
-
-    //     const curr = Array.isArray(locationGroup)
-    //         ? locationGroup.map(lg => lg.LocationGroupID).join(',')
-    //         : locationGroup.LocationGroupID;
-
-    //     if (!curr) return;
-    //     if (prevLocationGroupRef.current === curr) return;
-    //     prevLocationGroupRef.current = curr;
-
-    //     const allValue = locationGroupData.map(lg => lg.LocationGroupID).join(',');
-    //     let idsToSend = (curr === '0' || curr === 0) ? allValue : curr;
-    //     const formatted = idsToSend.includes(',') ? idsToSend.split(',').join('|') : idsToSend;
-
-    //     setIsFiltered(!!formatted);
-
-    //     if (formatted) distributors.fetchFilteredMyDistributors(formatted);
-    //     else distributors.fetchMyDistributors();
-    // }, [locationGroup, locationGroupData, distributors]);
-
     const locationGroup = watch('locationGroup');
     const prevLocationGroupRef = useRef(null);
     const prevSelectedGroup = useRef(null);
 
-    // 1️⃣ Update form value when selectedGroup changes
     useEffect(() => {
         if (JSON.stringify(prevSelectedGroup.current) === JSON.stringify(selectedGroup)) return;
 
         prevSelectedGroup.current = selectedGroup;
 
-        // All values fallback
         const allValue = locationGroupData.map(lg => lg.LocationGroupID).join(',');
         let selectedId = allValue;
 
@@ -469,13 +400,10 @@ const Mydistributors = () => {
             if (found) selectedId = found.LocationGroupID;
         }
 
-        // Update react-hook-form value and trigger validation
         setValue('locationGroup', selectedId, { shouldDirty: true, shouldValidate: true });
 
-        console.log(selectedId, "selectedId set in form");
     }, [selectedGroup, updatedLocationGroupsData, locationGroupData, setValue]);
 
-    // 2️⃣ Trigger API when locationGroup changes
     useEffect(() => {
         if (!locationGroup) return;
 
@@ -483,11 +411,9 @@ const Mydistributors = () => {
             ? locationGroup.map(lg => lg.LocationGroupID).join(',')
             : locationGroup;
 
-        // Skip if same as previous
         if (prevLocationGroupRef.current === curr) return;
         prevLocationGroupRef.current = curr;
 
-        // All values fallback
         const allValue = locationGroupData.map(lg => lg.LocationGroupID).join(',');
         const idsToSend = curr === '0' || curr === 0 ? allValue : curr;
         const formatted = idsToSend.includes(',') ? idsToSend.split(',').join('|') : idsToSend;
@@ -503,6 +429,99 @@ const Mydistributors = () => {
 
 
 
+    const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+
+    const memoizedColumns = useMemo(() => columns || [], [columns])
+
+    const memoizedData = useMemo(
+        () => (Array.isArray(finalDistributorsData) ? finalDistributorsData : []),
+        [finalDistributorsData]
+    )
+
+    const [globalFilter, setGlobalFilter] = useState('');
+
+    const filteredData = useMemo(() => {
+        if (!Array.isArray(memoizedData)) return [];
+
+        if (!globalFilter) return memoizedData;
+
+        const filter = globalFilter.toLowerCase();
+        const filterNumeric = filter.replace(/[^0-9.-]+/g, '');
+
+        return memoizedData.filter((row) =>
+            columns.some((col) => {
+                const rawValue = col.accessorFn ? col.accessorFn(row) : row[col.accessorKey];
+                const strVal = String(rawValue ?? '').toLowerCase();
+                const numericVal = strVal.replace(/[^0-9.-]+/g, '');
+                return strVal.includes(filter) || (filterNumeric && numericVal.includes(filterNumeric));
+            })
+        );
+    }, [memoizedData, globalFilter, columns]);
+
+    const memoizedInitialState = useMemo(
+        () => ({
+            showGlobalFilter: true,
+        }),
+        []
+    )
+
+    useEffect(() => {
+        const maxPageIndex = Math.max(0, Math.ceil(memoizedData.length / pagination.pageSize) - 1);
+        if (pagination.pageIndex > maxPageIndex) {
+            setPagination((p) => ({ ...p, pageIndex: maxPageIndex }));
+        }
+    }, [memoizedData.length, pagination.pageSize]);
+
+    useEffect(() => {
+        const maxPageIndex = Math.max(
+            0,
+            Math.ceil(memoizedData.length / pagination.pageSize) - 1
+        );
+        if (pagination.pageIndex > maxPageIndex) {
+            setPagination((prev) => ({ ...prev, pageIndex: maxPageIndex }));
+        }
+    }, [memoizedData.length, pagination.pageIndex, pagination.pageSize]);
+
+    const [sorting, setSorting] = useState([])
+
+    const sortedData = useMemo(() => {
+        const data = [...filteredData];
+
+        if (sorting.length === 0) {
+            return data.sort((a, b) => {
+                const aVal = `${a.first_name || ''} ${a.last_name || ''}`.trim().toLowerCase();
+                const bVal = `${b.first_name || ''} ${b.last_name || ''}`.trim().toLowerCase();
+                return aVal.localeCompare(bVal);
+            });
+        }
+
+        const { id, desc } = sorting[sorting.length - 1];
+        const col = columns.find(c => c.accessorKey === id);
+        if (!col) return data;
+
+        return data.sort((a, b) => {
+            let aVal = (col.accessorFn ? col.accessorFn(a) : a[id]) ?? '';
+            let bVal = (col.accessorFn ? col.accessorFn(b) : b[id]) ?? '';
+
+            aVal = aVal.toString().trim().toLowerCase();
+            bVal = bVal.toString().trim().toLowerCase();
+
+            return desc
+                ? bVal.localeCompare(aVal, undefined, { sensitivity: 'base' })
+                : aVal.localeCompare(bVal, undefined, { sensitivity: 'base' });
+
+
+        });
+    }, [filteredData, sorting, columns]);
+
+
+
+    const paginatedData = useMemo(() => {
+        const start = pagination.pageIndex * pagination.pageSize;
+        return sortedData.slice(start, start + pagination.pageSize);
+    }, [sortedData, pagination]);
+
+
 
     return (
         <div>
@@ -513,198 +532,6 @@ const Mydistributors = () => {
 
                 <Card sx={{ padding: 5 }}>
                     <Box className="general-tabel-header" display="flex" alignItems="center" justifyContent="space-between" sx={{ mb: 7 }}>
-                        {/* <CustomTextField
-                            select
-                            fullWidth
-                            id="select-multiple-default"
-                            SelectProps={{
-                                MenuProps,
-                                value: personName.length > 0 ? personName : ["All Distributors, or select one from the list..."],
-                                onChange: handleChange,
-                            }}
-                            sx={{ maxWidth: 300 }}
-                        >
-                            <MenuItem value="All Distributors, or select one from the list...">All Distributors, or select one from the list...</MenuItem>
-                            {names.map((name) => (
-                                <MenuItem key={name} value={name}>
-                                    {name}
-                                </MenuItem>
-                            ))}
-                        </CustomTextField> */}
-
-                        {/* <CustomTextField
-                            select
-                            fullWidth
-                            SelectProps={{
-                                MenuProps,
-                                value: selectedGroup,
-                                onChange: handleChange,
-                            }}
-                            disabled={myRole === 'Sales Rep'}
-                            sx={{ maxWidth: 300 }}
-                        >
-                            {myRole === 'Regional' && locationGroupData.length > 0 && (
-                                <MenuItem value={locationGroupData.map(lg => lg.LocationGroupID).join(',')}>
-                                    All Distributorships, or select one from the list...
-                                </MenuItem>
-                            )}
-
-                            {locationGroupData
-                                .sort((a, b) => a.lg_name_without_parenthesis.localeCompare(b.lg_name_without_parenthesis))
-                                .map(lg => (
-                                    <MenuItem
-                                        key={lg.LocationGroupID}
-                                        value={lg.LocationGroupID}
-                                    >
-                                        {lg.LocationGroupName}
-                                    </MenuItem>
-                                ))}
-                        </CustomTextField> */}
-
-                        {/* <CustomTextField
-                            select
-                            fullWidth
-                            SelectProps={{
-                                MenuProps,
-                                value: selectedGroup,
-                                onChange: handleChange,
-                            }}
-                            disabled={myRole === 'Sales Rep'}
-                            sx={{ maxWidth: 320 }}
-                        >
-                            {locationGroupData.length > 0 && (
-                                <MenuItem value={locationGroupData.map(lg => lg.LocationGroupID).join(',')}>
-                                    All Distributorships, or select one from the list...
-                                </MenuItem>
-                            )}
-
-                            {locationGroupData
-                                .sort((a, b) =>
-                                    a.lg_name_without_parenthesis.localeCompare(b.lg_name_without_parenthesis)
-                                )
-                                .map((lg) => (
-                                    <MenuItem key={lg.LocationGroupID} value={lg.LocationGroupID}>
-                                        {lg.LocationGroupName}
-                                    </MenuItem>
-                                ))}
-                        </CustomTextField> */}
-
-                        {/* <Controller
-                            name="locationGroup"
-                            control={control}
-                            render={({ field }) => {
-                                const handleChange = (_, newValue) => {
-                                    if (!newValue || newValue.isDefault) {
-                                        field.onChange(defaultOption);
-                                    } else {
-                                        field.onChange(newValue);
-                                    }
-                                };
-
-                                const sortedOptions = useMemo(() => {
-                                    const defaultOpt = updatedLocationGroupsData.find(opt => opt.isDefault);
-                                    const others = updatedLocationGroupsData
-                                        .filter(opt => !opt.isDefault)
-                                        .sort((a, b) =>
-                                            (a.lg_name_without_parenthesis || a.LocationGroupName)
-                                                .localeCompare(b.lg_name_without_parenthesis || b.LocationGroupName)
-                                        );
-                                    return defaultOpt ? [defaultOpt, ...others] : others;
-                                }, [updatedLocationGroupsData]);
-
-                                return (
-                                    <CustomAutocomplete
-                                        options={sortedOptions}
-                                        getOptionLabel={(option) => option?.LocationGroupName || option?.lg_name || ''}
-                                        value={field.value || defaultOption}
-                                        onChange={handleChange}
-                                        isOptionEqualToValue={(option, val) => option?.LocationGroupID === val?.LocationGroupID}
-                                        disableClearable
-                                        sx={{ width: '100%', mb: 4, maxWidth: 320 }}
-                                        renderInput={(params) => (
-                                            <CustomTextField
-                                                {...params}
-                                                label="Distributorship"
-                                                error={!!errors.locationGroup}
-                                                helperText={errors.locationGroup?.message}
-                                            />
-                                        )}
-                                    />
-                                );
-                            }}
-                        /> */}
-
-                        {/* <Controller
-                            name="locationGroup"
-                            control={control}
-                            render={({ field }) => {
-                                const handleChange = (_, newValue) => {
-                                    if (!newValue) {
-                                        field.onChange(defaultOption);
-                                        setInputValue(defaultOption?.LocationGroupName || '');
-                                    } else {
-                                        field.onChange(newValue);
-                                        setInputValue(newValue?.LocationGroupName || '');
-                                    }
-                                };
-
-                                const sortedOptions = useMemo(() => {
-                                    const defaultOpt = updatedLocationGroupsData.find(opt => opt.isDefault);
-                                    const others = updatedLocationGroupsData
-                                        .filter(opt => !opt.isDefault)
-                                        .sort((a, b) =>
-                                            (a.LocationGroupName).localeCompare(b.LocationGroupName)
-                                        );
-                                    return defaultOpt ? [defaultOpt, ...others] : others;
-                                }, [updatedLocationGroupsData]);
-
-                                useEffect(() => {
-                                    setInputValue(field.value?.LocationGroupName || defaultOption?.LocationGroupName || '');
-                                }, [field.value]);
-
-                                return (
-                                    <CustomAutocomplete
-                                        options={sortedOptions}
-                                        getOptionLabel={(option) => option?.LocationGroupName || ''}
-                                        value={field.value}
-                                        inputValue={inputValue}
-                                        onInputChange={(_, newInputValue, reason) => {
-                                            if (reason === 'input') {
-                                                setInputValue(newInputValue);  // user typing
-                                            }
-                                        }}
-                                        onChange={handleChange}
-                                        isOptionEqualToValue={(option, val) => option?.LocationGroupID === val?.LocationGroupID}
-                                        disableClearable
-                                        autoHighlight
-                                        onOpen={() => setInputValue('')}  // clear when dropdown opens
-                                        onClose={() => {
-                                            // reset inputValue to the selected option when dropdown closes
-                                            setInputValue(field.value?.LocationGroupName || '');
-                                        }}
-                                        sx={{ width: '100%', mb: 4, maxWidth: 320 }}
-                                        renderInput={(params) => (
-                                            <CustomTextField
-                                                {...params}
-                                                label=""
-                                                error={!!errors.locationGroup}
-                                                helperText={errors.locationGroup?.message}
-                                                disabled={myRole === 'Sales Rep'}
-                                                InputProps={{
-                                                    ...params.InputProps,
-                                                    readOnly: myRole === 'Sales Rep',
-                                                    style: {
-                                                        backgroundColor: myRole === 'Sales Rep' ? '#f5f5f5' : 'inherit',
-                                                        pointerEvents: myRole === 'Sales Rep' ? 'none' : 'auto'
-                                                    }
-                                                }}
-                                            />
-                                        )}
-                                    />
-                                );
-                            }}
-                        /> */}
-
                         <Controller
                             name="locationGroup"
                             control={control}
@@ -852,48 +679,181 @@ const Mydistributors = () => {
                             <Icon icon='mdi:plus'></Icon> Invite New Member
                         </Button>
                     </Box>
-                    <Box className="cus-tabel-data">
-                        <DataGrid
-                            autoHeight
-                            columns={columns}
-                            pageSizeOptions={[10, 25, 50]}
-                            paginationModel={paginationModel}
-                            getRowId={row => row?.fouserID}
-                            slots={{
-                                toolbar: QuickSearchToolbar,
-                                footer: () => (
-                                    <CustomFooter
-                                        totalRecords={
-                                            searchText ? filteredData.length : finalDistributorsData.length
-                                        }
-                                    />
-                                ),
-                                noRowsOverlay: () => (
+                    <Box className="cus-tabel-data cus-fus-table">
+                        {paginatedData &&
+                            <MaterialReactTable
+                                columns={memoizedColumns}
+                                data={paginatedData}
+                                enableSorting
+                                enableMultiSort={false}
+                                initialState={memoizedInitialState}
+                                state={{
+                                    pagination,
+                                    globalFilter,
+                                    sorting,
+                                }}
+                                onSortingChange={(updater) => {
+                                    setSorting((prev) => {
+                                        const next = typeof updater === "function" ? updater(prev) : updater;
+                                        if (!next || next.length === 0) return [];
+                                        const last = next[next.length - 1];
+                                        return last ? [last] : [];
+                                    });
+                                }}
+                                positionActionsColumn="last"
+                                enableSortingRemoval
+                                enablePagination={false}
+                                manualPagination
+                                enableGlobalFilter
+                                enableToolbarInternalActions
+                                enableColumnActions={false}
+                                enableDensityToggle={false}
+                                enableFullScreenToggle={false}
+                                enableColumnFilters={false}
+                                onPaginationChange={setPagination}
+                                onGlobalFilterChange={setGlobalFilter}
+                                rowCount={filteredData.length}
+                                positionGlobalFilter="left"
+                                globalFilterFn="includesString"
+                                muiSearchTextFieldProps={{
+                                    size: 'small',
+                                    sx: { width: '400px', minWidth: '300px' },
+                                    value: globalFilter,
+                                    onChange: (e) => {
+                                        setGlobalFilter(e.target.value);
+                                        setPagination((p) => ({ ...p, pageIndex: 0 }));
+                                    },
+                                    InputProps: {
+                                        endAdornment: (
+                                            <InputAdornment position="end">
+                                                {globalFilter && (
+                                                    <IconButton
+                                                        onClick={() => {
+                                                            setGlobalFilter('');
+                                                            setPagination((p) => ({ ...p, pageIndex: 0 }));
+                                                        }}
+                                                        edge="end"
+                                                    >
+                                                        <Icon icon="mdi:close" fontSize={18} />
+                                                    </IconButton>
+                                                )}
+                                            </InputAdornment>
+                                        ),
+                                    },
+
+                                }}
+                                renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
+                                muiTablePaperProps={{
+                                    sx: { backgroundColor: 'transparent', boxShadow: 'none' },
+                                }}
+                                muiTableContainerProps={{
+                                    sx: { backgroundColor: 'transparent' },
+                                }}
+                                muiPaperProps={{
+                                    elevation: 0,
+                                    sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 },
+                                }}
+                                muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableHeadCellProps={{
+                                    sx: { backgroundColor: 'transparent', borderBottom: 'none' },
+                                }}
+                                muiTableBodyProps={{
+                                    sx: {
+                                        backgroundColor: 'transparent',
+                                        '& tr': { backgroundColor: 'transparent' },
+                                        '& tr:hover': { backgroundColor: 'transparent' },
+                                        '& td': {
+                                            textAlign: 'left',
+                                            backgroundColor: 'transparent',
+                                            borderBottom: 'none',
+                                        },
+                                    },
+                                }}
+                                muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableRowProps={{
+                                    sx: { backgroundColor: 'transparent' },
+                                }}
+                                muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                                muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                                renderTopToolbarCustomActions={() => (
                                     <Box
-                                        sx={{
-                                            display: 'flex',
-                                            justifyContent: 'center',
-                                            color: 'text.secondary',
-                                            padding: '5px'
-                                        }}
+                                        className="custom_row_page_wrrpr"
+                                        sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}
                                     >
-                                        {searchText ? <Typography className='no-data-table'>No data available</Typography> : <Typography className='no-data-table'>No data available</Typography>}
+                                        <FormControl size="small" sx={{ minWidth: 120 }}>
+                                            <InputLabel>Show</InputLabel>
+                                            <Select
+                                                value={pagination.pageSize}
+                                                label=""
+                                                onChange={(e) =>
+                                                    setPagination((prev) => ({
+                                                        ...prev,
+                                                        pageSize: Number(e.target.value),
+                                                        pageIndex: 0,
+                                                    }))
+                                                }
+                                            >
+                                                {[10, 25, 50, 100].map((pageSize) => (
+                                                    <MenuItem key={pageSize} value={pageSize}>
+                                                        {pageSize}
+                                                    </MenuItem>
+                                                ))}
+                                            </Select>
+                                        </FormControl>
                                     </Box>
-                                )
-                            }}
-                            onPaginationModelChange={setPaginationModel}
-                            rows={searchText ? filteredData : finalDistributorsData}
-                            slotProps={{
-                                baseButton: {
-                                    variant: 'outlined'
-                                },
-                                toolbar: {
-                                    value: searchText,
-                                    clearSearch: () => handleSearch(''),
-                                    onChange: event => handleSearch(event.target.value)
-                                }
-                            }}
-                        />
+                                )}
+                                muiTablePaginationProps={{
+                                    rowsPerPageOptions: [],
+                                    showFirstButton: true,
+                                    showLastButton: true,
+                                }}
+
+                                renderBottomToolbarCustomActions={() => {
+                                    const totalRecords = filteredData.length;
+
+                                    return (
+                                        <Box
+                                            className="custom_row_pagination_wrrpr"
+                                            sx={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'space-between',
+                                                p: 1,
+                                                width: '100%'
+                                            }}
+                                        >
+                                            <Typography variant="body2">
+                                                Total Records: {totalRecords}
+                                            </Typography>
+
+                                            <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexGrow: 1 }}>
+                                                <TablePagination
+                                                    component="div"
+                                                    count={filteredData.length}
+                                                    page={pagination.pageIndex}
+                                                    onPageChange={(_, newPage) =>
+                                                        setPagination((prev) => ({ ...prev, pageIndex: newPage }))
+                                                    }
+                                                    rowsPerPage={pagination.pageSize}
+                                                    rowsPerPageOptions={[]}
+                                                    onRowsPerPageChange={undefined}
+                                                    showFirstButton
+                                                    showLastButton
+                                                />
+                                            </Box>
+                                        </Box>
+                                    );
+                                }}
+
+                                renderEmptyRowsFallback={() => (
+                                    <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                        <Typography className="no-data-table">No data available</Typography>
+                                    </Box>
+                                )}
+                            />
+                        }
                     </Box>
                 </Card>
 
@@ -928,7 +888,7 @@ const Mydistributors = () => {
 
                                     return (
                                         <CustomAutocomplete
-                                            options={visibilityRoleData}
+                                            options={sortedRoleData}
                                             filterSelectedOptions={false}
                                             sx={{ width: '100%', mb: 4 }}
                                             getOptionLabel={(option) => option?.roleName || option.label || ''}

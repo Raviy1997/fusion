@@ -171,6 +171,7 @@ export default {
     deniedOverrideRequest: '/override-requests/denied-pending-order/',
     getLapiLockProductDetails: '/lapilock-products-details/',
     getFacilityPricingStatus: 'bill-facility/facility-pricing-status/',
+    getFacilityAlternateEmail: '/orders-without-po/alternate-email/',
 
 
     // Inventory Orders URLs

@@ -565,8 +565,8 @@ const overrideRequest = () => {
         setSelectedSoNumber(row?.so_num)
         setSelectedEncryptedOrderId(row?.encrypted_order_id)
         setSelectedOrderId(row?.order_id)
-        const res = await billFacility.fetchOverrideRequestOrderDetails(row?.original?.so_num)
-        if (res.messageCode === 200) {
+        const res = await billFacility.fetchOverrideRequestOrderDetails(row?.so_num)
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             setAnchorEl(null)
             setOpenSalesReview(true)
         }
@@ -907,7 +907,7 @@ const overrideRequest = () => {
                                     <Box>
                                         <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
                                             <Box className="sales-action" sx={{ display: 'flex' }}>
-                                                <Button className="left-btn" variant='contained' onClick={() => handleClickOpenSalesReview(row)} >
+                                                <Button className="left-btn" variant='contained' onClick={() => handleClickOpenSalesReview(row.original)} >
                                                     <Icon icon='mdi:thumb-up' width={20} height={20} />
                                                     Approve
                                                 </Button>
@@ -1211,7 +1211,7 @@ const overrideRequest = () => {
                                     <td>{item?.productNumber}</td>
                                     <td>{item?.productDescription}</td>
                                     <td>{item?.qty}</td>
-                                    <td>{item?.original_price}</td>
+                                    <td>{Number(item?.original_price).toFixed(2)}</td>
                                     <td>{item?.requested_price}</td>
                                     <td>
                                         <div class="input-group">

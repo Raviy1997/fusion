@@ -351,12 +351,11 @@ const ResourceCenter = () => {
     const resources = resourceCenter()
 
     const visibilityRoleData = resources?.rolesAndIndividuals?.data?.visibilityRole || []
-    const includeIndividuals = resources?.rolesAndIndividuals?.data?.individualList || []
-    const folders = resources?.folders?.data?.activeFolders || []
+    const includeIndividuals = resources?.rolesAndIndividuals?.data?.individualList?.sort((a, b) => a.salesPeopleName.localeCompare(b.salesPeopleName)) || []
+    const folders = resources?.folders?.data?.activeFolders?.sort((a, b) => a.folderName.localeCompare(b.folderName)) || []
     const documents = resources?.documents?.data?.documentList || []
     // const documentsRoleData = resources?.documentRolesAndIndividuals?.data?.visibilityRole || []
     // const documentsIncludeIndividualsData = resources?.documentRolesAndIndividuals?.data?.individualList || []
-    // console.log(documentsIncludeIndividualsData, "folders")
 
     const defaultOption = {
         roleID: "0",
@@ -364,10 +363,13 @@ const ResourceCenter = () => {
         isDefault: true,
     };
 
-    const updatedVisibilityRole = [defaultOption, ...visibilityRoleData];
+    const sortedRoles = [...visibilityRoleData].sort((a, b) =>
+        a.roleName.localeCompare(b.roleName)
+    );
+    const updatedVisibilityRole = [defaultOption, ...sortedRoles];
     // const updatedDocumentVisibilityRole = [defaultOption, ...documentsRoleData];
 
-    const staticIcons = ['PDF', 'XLSX', 'MP4'];
+    const staticIcons = ['MP4', 'PDF', 'XLSX'];
 
     const {
         control,

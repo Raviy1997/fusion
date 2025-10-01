@@ -235,315 +235,6 @@ const savedOrders = () => {
         setSelectedSoNumber(null)
     }
 
-
-    // const columns = [
-    //     {
-    //         flex: 0.175,
-    //         minWidth: 290,
-    //         field: 'facility',
-    //         headerName: 'Facility',
-    //         renderCell: params => {
-    //             const { row } = params
-    //             return (
-    //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-    //                     {/* {renderClient(params)} */}
-    //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-    //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-    //                             {row.facility}
-    //                             <Icon className="edit-pencil" icon='mdi:pencil-outline' onClick={() => handleOpenEditModal(row.encrypted_so_num)}
-    //                             ></Icon>
-    //                             {row.order_status == 'override-request' &&
-    //                                 (<Box component="span" title="Override Request">
-    //                                     <img src="/images/pages/hand-holding-dollar-solid.svg" width={18} height={18} />
-    //                                 </Box>)}
-    //                         </Typography>
-    //                     </Box>
-    //                 </Box>
-    //             )
-    //         }
-    //     },
-    //     {
-    //         flex: 0.1,
-    //         minWidth: 120,
-    //         headerName: 'Facility PO',
-    //         field: 'facilityPO',
-    //         renderCell: params => (
-    //             <Typography variant='body2' sx={{ color: 'text.primary', display: 'flex', gap: 1, cursor: 'pointer' }} onClick={() => handleClickOpenSalesReview(params.row)}>
-    //                 {params.row.po_num ? params.row.po_num : <><Icon icon='mdi:plus-circle-outline' width={18} height={18} />Add PO</>}
-    //             </Typography>
-    //         )
-    //     },
-    //     {
-    //         flex: 0.19,
-    //         minWidth: 110,
-    //         field: 'salesPerson',
-    //         headerName: 'SalesPerson',
-    //         renderCell: params => (
-    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
-    //                 {params.row.salesman}
-    //             </Typography>
-    //         )
-    //     },
-    //     {
-    //         flex: 0.2,
-    //         minWidth: 110,
-    //         field: 'total',
-    //         headerName: 'Total',
-    //         renderCell: params => (
-    //             <Typography variant='body2' sx={{ color: 'text.primary', display: 'flex', alignItems: 'flex-start' }}>
-    //                 <Icon icon='mdi:currency-usd' fontSize={17}></Icon>{params.row.total}
-    //                 <Icon className="edit-pencil" icon='mdi:pencil-outline' onClick={() => handleOpenEditModal(params.row.encrypted_so_num)}
-    //                 ></Icon>
-    //             </Typography>
-    //         )
-    //     },
-    //     {
-    //         flex: 0.2,
-    //         minWidth: 110,
-    //         field: 'surgeryDate',
-    //         headerName: 'Surgery Date',
-    //         renderCell: params => (
-    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
-    //                 {params.row.surgery_date}
-    //             </Typography>
-    //         )
-    //     },
-    //     {
-    //         flex: 0.2,
-    //         minWidth: 110,
-    //         field: 'doctor',
-    //         headerName: 'Doctor',
-    //         renderCell: params => (
-    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
-    //                 {params.row.doctor}
-    //             </Typography>
-    //         )
-    //     },
-    //     {
-    //         flex: 0.35,
-    //         minWidth: 210,
-    //         field: 'patientInitialAndNumber',
-    //         headerName: 'patient details',
-    //         renderCell: params => (
-    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
-    //                 {params.row.patientInitials_Number}
-    //             </Typography>
-    //         )
-    //     },
-    //     {
-    //         flex: 0.125,
-    //         field: 'actions',
-    //         minWidth: 200,
-    //         headerName: '',
-    //         sortable: false,
-    //         // renderCell: params => (
-    //         //     <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-    //         //         <Box className="sales-action">
-
-    //         //             <Button className="left-btn" variant='contained' onClick={handleClickOpenSalesReview} >
-    //         //                 <Icon icon='mdi:plus-circle-outline' width={20} height={20} />
-    //         //                 Review
-    //         //             </Button>
-
-    //         //             <Button className="right-btn" variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={(event) => {
-    //         //                 setAnchorEl(event.currentTarget)
-    //         //                 setSelectedSoNumber(params.row.so_num)
-    //         //                 setSelectedRow(params.row)
-    //         //             }}>
-    //         //                 <Icon icon='mdi:chevron-down' width={20} height={20} />
-    //         //             </Button>
-    //         //         </Box>
-
-    //         //         <Menu id='simple-menu' anchorEl={anchorEl} onClose={handleClose} open={Boolean(anchorEl)} >
-    //         //             <MenuItem onClick={handleClickOpenPreviewOrder}>
-    //         //                 <ListItemIcon>
-    //         //                     <Icon icon='mdi:eye-outline' fontSize={20} />
-    //         //                 </ListItemIcon>
-    //         //                 <ListItemText primary='Preview' />
-    //         //             </MenuItem>
-    //         //             {params.row.is_this_metalogix_SO === "Yes" ? (
-    //         //                 <>
-    //         //                     <MenuItem onClick={() => handleClickCreateMetalogixPdf('metalogix')}>
-    //         //                         <ListItemIcon>
-    //         //                             <Icon icon='mdi:file-pdf-box' fontSize={20} />
-    //         //                         </ListItemIcon>
-    //         //                         <ListItemText primary='PDF - Metalogix' />
-    //         //                     </MenuItem>
-    //         //                     <MenuItem onClick={() => handleClickCreateMetalogixPdf('fusion')}>
-    //         //                         <ListItemIcon>
-    //         //                             <Icon icon='mdi:file-pdf-box' fontSize={20} />
-    //         //                         </ListItemIcon>
-    //         //                         <ListItemText primary='PDF - Fusion' />
-    //         //                     </MenuItem>
-    //         //                 </>
-    //         //             ) : (
-    //         //                 <MenuItem onClick={handleClickCreatePdf}>
-    //         //                     <ListItemIcon>
-    //         //                         <Icon icon='mdi:file-pdf-box' fontSize={20} />
-    //         //                     </ListItemIcon>
-    //         //                     <ListItemText primary='Pdf' />
-    //         //                 </MenuItem>
-    //         //             )}
-
-    //         //             <MenuItem onClick={handleClickOpenEmailModal}>
-    //         //                 <ListItemIcon>
-    //         //                     <Icon icon='mdi:email-outline' fontSize={20} />
-    //         //                 </ListItemIcon>
-    //         //                 <ListItemText primary=' Email' />
-    //         //             </MenuItem>
-    //         //             <MenuItem onClick={handleClickOpenDuplicateOrder}>
-    //         //                 <ListItemIcon>
-    //         //                     <Icon icon='mdi:content-copy' fontSize={20} />
-    //         //                 </ListItemIcon>
-    //         //                 <ListItemText primary=' Duplicate' />
-    //         //             </MenuItem>
-    //         //             <MenuItem onClick={handleClickOpenDeleteOrder}>
-    //         //                 <ListItemIcon>
-    //         //                     <Icon icon='mdi:trash-can-outline' fontSize={20} />
-    //         //                 </ListItemIcon>
-    //         //                 <ListItemText primary=' Delete' />
-    //         //             </MenuItem>
-    //         //         </Menu>
-
-    //         //     </Box >
-    //         // )
-    //         renderCell: params => (
-    //             <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-    //                 <Box className="sales-action">
-    //                     <Button className="left-btn" variant='contained' onClick={() => handleClickOpenSalesReview(params.row)}>
-    //                         <Icon icon='mdi:plus-circle-outline' width={20} height={20} />
-    //                         Review
-    //                     </Button>
-    //                     <Button
-    //                         className="right-btn"
-    //                         variant='contained'
-    //                         onClick={(event) => handleMenuOpen(event, params.row)}
-    //                     >
-    //                         <Icon icon='mdi:chevron-down' width={20} height={20} />
-    //                     </Button>
-    //                 </Box>
-    //             </Box>
-    //         )
-
-    //     },
-
-    // ]
-    // const columns = useMemo(
-    //     () => [
-    //         {
-    //             accessorKey: 'facility',
-    //             header: 'Facility',
-    //             size: 290,
-    //             Cell: ({ row }) => (
-    //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-    //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-    //                         <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
-    //                             {row.original.facility}
-    //                             <Icon
-    //                                 className="edit-pencil"
-    //                                 icon="mdi:pencil-outline"
-    //                                 onClick={() => handleOpenEditModal(row.original.encrypted_so_num)}
-    //                             />
-    //                             {row.original.order_status === 'override-request' && (
-    //                                 <Box component="span" title="Override Request">
-    //                                     <img src="/images/pages/hand-holding-dollar-solid.svg" width={18} height={18} />
-    //                                 </Box>
-    //                             )}
-    //                         </Typography>
-    //                     </Box>
-    //                 </Box>
-    //             ),
-    //         },
-    //         {
-    //             accessorKey: 'facilityPO',
-    //             header: 'Facility PO',
-    //             size: 120,
-    //             Cell: ({ row }) => (
-    //                 <Typography
-    //                     variant="body2"
-    //                     sx={{ color: 'text.primary', display: 'flex', gap: 1, cursor: 'pointer' }}
-    //                     onClick={() => handleClickOpenSalesReview(row.original)}
-    //                 >
-    //                     {row.original.po_num ? (
-    //                         row.original.po_num
-    //                     ) : (
-    //                         <>
-    //                             <Icon icon="mdi:plus-circle-outline" width={18} height={18} /> Add PO
-    //                         </>
-    //                     )}
-    //                 </Typography>
-    //             ),
-    //         },
-    //         {
-    //             accessorKey: 'salesman',
-    //             header: 'SalesPerson',
-    //             size: 110,
-    //             Cell: ({ cell }) => (
-    //                 <Typography variant="body2" sx={{ color: 'text.primary' }}>
-    //                     {cell.getValue()}
-    //                 </Typography>
-    //             ),
-    //         },
-    //         {
-    //             accessorKey: 'total',
-    //             header: 'Total',
-    //             size: 110,
-    //             Cell: ({ row }) => (
-    // <Typography variant="body2" sx={{ color: 'text.primary', display: 'flex', alignItems: 'flex-start' }}>
-    //     <Icon icon="mdi:currency-usd" fontSize={17} />
-    //     {row.original.total}
-    //     <Icon
-    //         className="edit-pencil"
-    //         icon="mdi:pencil-outline"
-    //         onClick={() => handleOpenEditModal(row.original.encrypted_so_num)}
-    //     />
-    // </Typography>
-    //             ),
-    //         },
-    //         {
-    //             accessorKey: 'surgery_date',
-    //             header: 'Surgery Date',
-    //             size: 110,
-    //         },
-    //         {
-    //             accessorKey: 'doctor',
-    //             header: 'Doctor',
-    //             size: 110,
-    //         },
-    //         {
-    //             accessorKey: 'patientInitials_Number',
-    //             header: 'Patient Details',
-    //             size: 210,
-    //         },
-    //         {
-    //             accessorKey: 'actions',
-    //             header: '',
-    //             size: 200,
-    //             enableSorting: false,
-    //             Cell: ({ row }) => (
-    //                 <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-    //                     <Box className="sales-action">
-    //                         <Button
-    //                             className="left-btn"
-    //                             variant="contained"
-    //                             onClick={() => handleClickOpenSalesReview(row.original)}
-    //                         >
-    //                             <Icon icon="mdi:plus-circle-outline" width={20} height={20} />
-    //                             Review
-    //                         </Button>
-    //                         <Button className="right-btn" variant="contained" onClick={(event) => handleMenuOpen(event, row.original)}>
-    //                             <Icon icon="mdi:chevron-down" width={20} height={20} />
-    //                         </Button>
-    //                     </Box>
-    //                 </Box>
-    //             ),
-    //         },
-    //     ],
-    //     []
-    // )
-
-
-
     const columns = useMemo(
         () => [
             {
@@ -684,6 +375,7 @@ const savedOrders = () => {
     const [selectedEncryptedOrderId, setSelectedEncryptedOrderId] = useState(null)
     const [selectedEncryptedSoNumber, setSelectedEncryptedSoNumber] = useState(null)
     const [selectedRow, setSelectedRow] = useState(null);
+    const [alternateFacilityEmail, setAlternateFacilityEmail] = useState(null);
     const [dynamicSalesPersonOptions, setDynamicSalesPersonOptions] = useState([]);
     const [hasFetchedFilteredData, setHasFetchedFilteredData] = useState(false);
     const [isFilteringApplied, setIsFilteringApplied] = useState(false);
@@ -710,7 +402,7 @@ const savedOrders = () => {
         if (selectedRow) {
             setFormData((prevData) => ({
                 ...prevData,
-                to: selectedRow?.customer_email || '',
+                to: alternateFacilityEmail || selectedRow?.customer_email || '',
                 cc: billFacility?.salesWithoutPo?.data?.rep_email || '',
                 so_num: selectedRow?.order_id || '',
                 is_this_mixed_metalogix_so: selectedRow?.is_this_metalogix_SO || '',
@@ -856,6 +548,12 @@ const savedOrders = () => {
 
     const [openEmailModal, setOpenEmailModal] = useState(false)
     const handleClickOpenEmailModal = async (row) => {
+        const res = await billFacility.getFacilityAlternateEmail(row?.facility)
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
+            setAlternateFacilityEmail(res?.data?.alternate_email)
+        } else {
+            setAlternateFacilityEmail(null)
+        }
         setSelectedRow(row)
         setSelectedSoNumber(row?.so_num)
         setSelectedEncryptedOrderId(row?.encrypted_order_id)
@@ -1196,119 +894,6 @@ const savedOrders = () => {
         };
     }
 
-    // const pdfCreated = async (triggeredFromEmailModal = false) => {
-    //     setPdfLoading(true);
-
-    //     const waitForPdfContentToRender = () =>
-    //         new Promise((resolve) => {
-    //             const interval = setInterval(() => {
-    //                 const input = pdfRef.current;
-    //                 if (input && input.offsetHeight > 0) {
-    //                     clearInterval(interval);
-    //                     resolve(input);
-    //                 }
-    //             }, 100);
-    //         });
-
-    //     const waitForImagesToLoad = async (element) => {
-    //         const imgs = element.getElementsByTagName("img");
-    //         return Promise.all(
-    //             [...imgs].map(
-    //                 (img) =>
-    //                     img.complete ||
-    //                     new Promise((resolve) => {
-    //                         img.onload = img.onerror = resolve;
-    //                     })
-    //             )
-    //         );
-    //     };
-
-    //     try {
-    //         const input = await waitForPdfContentToRender();
-    //         if (!input) return;
-
-    //         await waitForImagesToLoad(input);
-
-    //         const canvas = await html2canvas(input, {
-    //             scale: 2,
-    //             useCORS: true,
-    //             backgroundColor: "#ffffff",
-    //         });
-
-    //         const pdf = new jsPDF("p", "pt", "a4");
-    //         const pdfWidth = pdf.internal.pageSize.getWidth();
-    //         const pdfHeight = pdf.internal.pageSize.getHeight();
-
-    //         const horizontalPadding = 15;
-    //         const topPadding = 35;
-    //         const bottomPadding = 37;
-
-    //         const imgWidth = pdfWidth - horizontalPadding * 2;
-    //         const usablePageHeightPts = pdfHeight - topPadding - bottomPadding;
-
-    //         let renderedHeight = 0;
-
-    //         while (renderedHeight < canvas.height) {
-    //             let sliceHeightPx = Math.min(
-    //                 (canvas.width * usablePageHeightPts) / imgWidth,
-    //                 canvas.height - renderedHeight
-    //             );
-
-    //             // --- NEW LOGIC: check if remaining content fits on this page ---
-    //             const remainingContent = canvas.height - renderedHeight;
-
-    //             // If the remaining content is less than one full page
-    //             // BUT not enough space left for it here -> push to next page
-    //             if (remainingContent < (canvas.width * usablePageHeightPts) / imgWidth) {
-    //                 // If what's left doesn't fit neatly, just move it to a fresh page
-    //                 if (sliceHeightPx < remainingContent) {
-    //                     sliceHeightPx = remainingContent;
-    //                 }
-    //             }
-
-    //             const pageCanvas = document.createElement("canvas");
-    //             pageCanvas.width = canvas.width;
-    //             pageCanvas.height = sliceHeightPx;
-
-    //             const ctx = pageCanvas.getContext("2d");
-    //             ctx.drawImage(
-    //                 canvas,
-    //                 0,
-    //                 renderedHeight,
-    //                 canvas.width,
-    //                 sliceHeightPx,
-    //                 0,
-    //                 0,
-    //                 canvas.width,
-    //                 sliceHeightPx
-    //             );
-
-    //             // const imgData = pageCanvas.toDataURL("image/png");
-
-    //             const imgData = canvas.toDataURL('image/jpeg', 0.7);
-    //             const imgHeightOnPage = (sliceHeightPx * imgWidth) / canvas.width;
-
-    //             pdf.addImage(imgData, "JPEG", horizontalPadding, topPadding, imgWidth, imgHeightOnPage);
-
-    //             renderedHeight += sliceHeightPx;
-
-    //             if (renderedHeight < canvas.height) {
-    //                 pdf.addPage();
-    //             }
-    //         }
-
-
-    //         const blobUrl = pdf.output("bloburl");
-    //         if (!triggeredFromEmailModal) {
-    //             window.open(blobUrl);
-    //         }
-    //     } finally {
-    //         setPdfLoading(false);
-    //     }
-    // };
-
-
-    // 🔍 Search function that checks all fields of the object
     const handleSearch = (value) => {
         setSearchText(value);
 
@@ -1405,13 +990,6 @@ const savedOrders = () => {
         },
     })
 
-    // useEffect(() => {
-    //     if (selectedLocation && selectedLocation?.lg_id) {
-    //         setValue('distributors', selectedLocation);
-    //     } else {
-    //         setValue('distributors', defaultOption);
-    //     }
-    // }, [locationGroupsData, selectedLgId]);
     useEffect(() => {
         const currentDistributor = watch("distributors");
 
@@ -1425,31 +1003,6 @@ const savedOrders = () => {
 
     const watchedDistributors = useWatch({ control, name: 'distributors' }) || [];
     const watchedSalesPerson = useWatch({ control, name: 'salesPerson' }) || [];
-
-    // useEffect(() => {
-    //     if (!didMountRef.current) {
-    //         didMountRef.current = true;
-    //         return;
-    //     }
-
-    //     const currentIds = watchedDistributors.lg_id;
-    //     const prevIds = prevIdsRef.current;
-
-    //     const areSame =
-    //         currentIds.length === prevIds.length &&
-    //         currentIds.every((id, idx) => id === prevIds[idx]);
-
-    //     if (!areSame) {
-    //         prevIdsRef.current = currentIds;
-
-    //         const isDefaultSelected = currentIds.includes("0");
-    //         const idsToSend = isDefaultSelected ? [] : currentIds;
-
-    //         reports.fetchSalesPerson(idsToSend).then(() => {
-    //             setHasFetchedFilteredData(true);
-    //         });
-    //     }
-    // }, [watchedDistributors]);
 
     useEffect(() => {
         if (!didMountRef.current) {
@@ -1483,11 +1036,6 @@ const savedOrders = () => {
         const isDefaultSelected = watchedDistributors.lg_id;
         const hasDistributorSelected = Boolean(watchedDistributors?.lg_id);
 
-        // Determine data source: full or filtered
-        // const sortedSalesData =
-        //     isDefaultSelected || !hasFetchedFilteredData
-        //         ? [...salesPersonData]
-        //         : [...filteredSalesPersonData];
 
         const sortedSalesData =
             hasDistributorSelected && hasFetchedFilteredData
@@ -1495,17 +1043,14 @@ const savedOrders = () => {
                 : [...salesPersonData];
 
 
-        // Alphabetically sort
         const sorted = sortedSalesData.sort((a, b) => a.name.localeCompare(b.name));
 
         const shouldAddDefault = sorted.length > 0 || isSalesRep;
 
-        // Add default option to the beginning
         const finalOptions = shouldAddDefault
             ? [defaultSalesPersonOption, ...sorted]
             : [];
 
-        // Set updated options to state only if changed
         setDynamicSalesPersonOptions(prev => {
             const optionsEqual =
                 prev.length === finalOptions.length &&
@@ -1513,7 +1058,6 @@ const savedOrders = () => {
             return optionsEqual ? prev : finalOptions;
         });
 
-        // Check if all currently selected salesPersons still exist in finalOptions
         const allSelectedValid = watchedSalesPerson.every(sel =>
             finalOptions.some(opt => String(opt.id) === String(sel.id))
         );
@@ -1521,10 +1065,8 @@ const savedOrders = () => {
         let intended = [];
 
         if (allSelectedValid && watchedSalesPerson.length > 0) {
-            // Keep current selection
             intended = watchedSalesPerson;
         } else {
-            // Fallback to assigned sales rep or default
             const fallback =
                 isSalesRep && selectedSalesPersonId
                     ? finalOptions.find(opt => String(opt.id) === String(selectedSalesPersonId))
@@ -1535,7 +1077,6 @@ const savedOrders = () => {
             }
         }
 
-        // Only update if changed
         if (!arraysAreEqual(watchedSalesPerson, intended)) {
             setValue('salesPerson', intended, {
                 shouldValidate: false,
@@ -1625,12 +1166,6 @@ const savedOrders = () => {
     const memoizedInitialState = useMemo(
         () => ({
             showGlobalFilter: true,
-            sorting: [
-                {
-                    id: 'facility',
-                    desc: false,
-                },
-            ],
         }),
         []
     )
@@ -1656,45 +1191,48 @@ const savedOrders = () => {
 
     const [sorting, setSorting] = useState([]);
 
+    const sortedData = useMemo(() => {
+        const data = [...filteredData];
+        if (data.length === 0) return [];
 
-
-    const extractSortableValue = (row, columnId) => {
-        const raw = row[columnId] ?? row[columnId];
-        if (columnId === "total") {
-            const n = Number(String(row.total ?? "").replace(/[^0-9.-]+/g, ""));
-            return Number.isNaN(n) ? 0 : n;
-        }
-
-        if (typeof raw === "number") return raw;
-        const numTry = Number(String(raw ?? "").replace(/[^0-9.-]+/g, ""));
-        if (!Number.isNaN(numTry)) return numTry;
-
-        return String(raw ?? "").toLowerCase();
-    };
-
-
-    const paginatedData = useMemo(() => {
-        let data = Array.isArray(filteredData) ? [...filteredData] : [];
-
-        if (sorting && sorting.length > 0) {
-            const { id, desc } = sorting[sorting.length - 1];
-
-            data.sort((a, b) => {
-                const aVal = extractSortableValue(a, id);
-                const bVal = extractSortableValue(b, id);
-
-                const order =
-                    typeof aVal === "number" && typeof bVal === "number"
-                        ? (aVal === bVal ? 0 : aVal > bVal ? 1 : -1)
-                        : (aVal === bVal ? 0 : aVal > bVal ? 1 : -1);
-
-                return desc ? -order : order;
+        if (sorting.length === 0) {
+            return data.sort((a, b) => {
+                const aVal = (a.facility ?? '').toString().trim().toLowerCase();
+                const bVal = (b.facility ?? '').toString().trim().toLowerCase();
+                return aVal.localeCompare(bVal, undefined, { sensitivity: 'base' });
             });
         }
 
+        const { id, desc } = sorting[sorting.length - 1];
+        const col = memoizedColumns.find(c => c.id === id);
+        if (!col) return data;
+
+        return data.sort((a, b) => {
+            let aVal = col.accessorFn ? col.accessorFn(a) : a[col.id];
+            let bVal = col.accessorFn ? col.accessorFn(b) : b[col.id];
+
+            aVal = aVal ?? '';
+            bVal = bVal ?? '';
+
+            if (!isNaN(aVal) && !isNaN(bVal)) {
+                aVal = Number(aVal);
+                bVal = Number(bVal);
+            } else {
+                aVal = aVal.toString().trim().toLowerCase();
+                bVal = bVal.toString().trim().toLowerCase();
+            }
+
+            if (aVal > bVal) return desc ? -1 : 1;
+            if (aVal < bVal) return desc ? 1 : -1;
+            return 0;
+        });
+    }, [filteredData, sorting, memoizedColumns]);
+
+
+    const paginatedData = useMemo(() => {
         const start = pagination.pageIndex * pagination.pageSize;
-        return data.slice(start, start + pagination.pageSize);
-    }, [filteredData, pagination, sorting]);
+        return sortedData.slice(start, start + pagination.pageSize);
+    }, [sortedData, pagination]);
 
     return (
         <div>
@@ -2330,83 +1868,6 @@ const savedOrders = () => {
                                 </Box>
                             )}
                         />
-
-
-
-
-
-
-
-
-
-
-
-
-                        {/* 
-                        <Menu
-                            id='simple-menu'
-                            anchorEl={anchorEl}
-                            onClose={handleMenuClose}
-                            open={Boolean(anchorEl)}
-                        >
-                            <MenuItem onClick={handleClickOpenPreviewOrder}>
-                                <ListItemIcon><Icon icon='mdi:eye-outline' fontSize={20} /></ListItemIcon>
-                                <ListItemText primary='Preview' />
-                            </MenuItem>
-
-                            {selectedRow?.submission_type === 'LapiLock_No' ? (
-                                <>
-                                    <MenuItem onClick={() => handleClickLapilockPdf('Condensed')}>
-                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                        <ListItemText primary='PDF - Condensed' />
-                                    </MenuItem>
-                                    <MenuItem onClick={() => handleClickLapilockPdf('Itemized')}>
-                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                        <ListItemText primary='PDF - Itemized' />
-                                    </MenuItem>
-                                </>
-                            ) : selectedRow?.is_this_mixed_metalogix_so === 'Yes' ? (
-                                <>
-                                    <MenuItem onClick={() => handleClickCreateMetalogixPdf('Metalogix')}>
-                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                        <ListItemText primary='PDF - Metalogix' />
-                                    </MenuItem>
-                                    <MenuItem onClick={() => handleClickCreateMetalogixPdf('Fusion')}>
-                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                        <ListItemText primary='PDF - Fusion' />
-                                    </MenuItem>
-                                </>
-                            ) : selectedRow?.submission_type === 'Lapilock-CodeOnly-ED' ? (
-                                <MenuItem onClick={() => handleClickLapilockPdf('Lapilock-CodeOnly-ED')}>
-                                    <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                    <ListItemText primary='PDF' />
-                                </MenuItem>
-                            ) : selectedRow?.submission_type === 'capcode' ? (
-                                <MenuItem onClick={() => handleClickLapilockPdf('capcode')}>
-                                    <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                    <ListItemText primary='PDF' />
-                                </MenuItem>
-                            ) : (
-                                <MenuItem onClick={handleClickCreatePdf}>
-                                    <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                    <ListItemText primary='PDF' />
-                                </MenuItem>
-                            )}
-
-                            <MenuItem onClick={handleClickOpenEmailModal}>
-                                <ListItemIcon><Icon icon='mdi:email-outline' fontSize={20} /></ListItemIcon>
-                                <ListItemText primary=' Email' />
-                            </MenuItem>
-                            <MenuItem onClick={handleClickOpenDuplicateOrder}>
-                                <ListItemIcon><Icon icon='mdi:content-copy' fontSize={20} /></ListItemIcon>
-                                <ListItemText primary='Duplicate' />
-                            </MenuItem>
-                            <MenuItem onClick={handleClickOpenDeleteOrder}>
-                                <ListItemIcon><Icon icon='mdi:trash-can-outline' fontSize={20} /></ListItemIcon>
-                                <ListItemText primary=' Delete' />
-                            </MenuItem>
-                        </Menu> */}
-
                     </Box>
                 </CardContent>
             </Card>
@@ -2727,10 +2188,6 @@ const savedOrders = () => {
                     </Button>
                 </DialogActions>
             </Dialog>
-
-
-
-
 
             {
                 rawResponse && (

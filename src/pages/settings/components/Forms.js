@@ -358,9 +358,9 @@ const Forms = () => {
     const formsData = forms()
 
     const visibilityRoleData = formsData?.rolesAndIndividuals?.data?.visibilityRole || []
-    const includeIndividuals = formsData?.rolesAndIndividuals?.data?.individualList || []
+    const includeIndividuals = formsData?.rolesAndIndividuals?.data?.individualList?.sort((a, b) => a.salesPeopleName.localeCompare(b.salesPeopleName)) || []
 
-    const formsCategoryArray = formsData?.formsCategory?.data?.activeFolders || []
+    const formsCategoryArray = formsData?.formsCategory?.data?.activeFolders?.sort((a, b) => a.formName.localeCompare(b.formName)) || []
     const formsArray = formsData?.forms?.data?.typeformList || []
     // const documentsRoleData = resources?.documentRolesAndIndividuals?.data?.visibilityRole || []
     // const documentsIncludeIndividualsData = resources?.documentRolesAndIndividuals?.data?.individualList || []
@@ -371,7 +371,11 @@ const Forms = () => {
         isDefault: true,
     };
 
-    const updatedVisibilityRole = [defaultOption, ...visibilityRoleData];
+    const sortedRoles = [...visibilityRoleData].sort((a, b) =>
+        a.roleName.localeCompare(b.roleName)
+    );
+
+    const updatedVisibilityRole = [defaultOption, ...sortedRoles];
     // const updatedDocumentVisibilityRole = [defaultOption, ...documentsRoleData];
 
     const staticIcons = ['PDF', 'XLSX', 'MP4'];
@@ -1788,59 +1792,6 @@ const Forms = () => {
                                 );
                             }}
                         />
-
-
-
-                        {/* <Controller
-                            name="folder"
-                            control={documentControl}
-                            render={({ field }) => {
-                                const handleChange = (event) => {
-                                    const value = event.target.value;
-                                    if (value === "") {
-                                        field.onChange([]);
-                                    } else {
-                                        field.onChange([value]);
-                                    }
-                                };
-
-                                return (
-                                    <CustomTextField
-                                        select
-                                        fullWidth
-                                        label="Folder"
-                                        SelectProps={{
-                                            MenuProps,
-                                            displayEmpty: true,
-                                            renderValue: (selected) => {
-                                                console.log(selected, "ddd")
-                                                if (!selected || selected.length === 0) {
-                                                    return "-- Select Folder --";
-                                                }
-                                                return selected;
-                                            },
-                                        }}
-                                        sx={{ mb: 4 }}
-                                        error={!!documentErrors.folder}
-                                        helperText={documentErrors.folder?.message}
-
-                                        value={field.value.length > 0 ? field.value[0] : ""}
-                                        onChange={handleChange}
-                                    >
-                                        <MenuItem value="">
-                                            -- Select Folder --
-                                        </MenuItem>
-
-                                        {formsCategoryArray.map(folder => (
-                                            <MenuItem key={folder.documenation_folder_category_ID} value={folder.documenation_folder_category_ID}>
-                                                {folder.folderName}
-                                            </MenuItem>
-                                        ))}
-                                    </CustomTextField>
-                                );
-                            }}
-                        /> */}
-
 
                         <Typography sx={{ mb: 4 }}>Document Visibility</Typography>
 

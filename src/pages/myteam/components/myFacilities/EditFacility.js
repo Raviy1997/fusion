@@ -75,10 +75,13 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
 
 
 
-    const facilities = myFacilities?.myFacilities?.fullqbclass_list || []
+    const facilities = myFacilities?.myFacilities?.fullqbclass_list?.sort((a, b) =>
+        (a?.name || '').localeCompare(b?.name || '', undefined, {
+            sensitivity: 'base',
+        })) || []
     const facilitiesStateListRaw = myFacilities?.myFacilities?.state_list || []
-    const facilitiesCountryList = myFacilities?.myFacilities?.country_list || []
-    const hospitalGroups = myFacilities?.myFacilities?.hospital_groups || []
+    const facilitiesCountryList = myFacilities?.myFacilities?.country_list?.sort((a, b) => a.name.localeCompare(b.name)) || []
+    const hospitalGroups = myFacilities?.myFacilities?.hospital_groups?.sort((a, b) => a.group_name.localeCompare(b.group_name)) || []
     const userRole = myFacilities?.myFacilities?.my_role;
     const hasAccess = ['Admin', 'National', 'Price Specialist'].includes(userRole);
 
@@ -86,13 +89,15 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
 
     const facilitiesStateList = facilitiesStateListRaw.map((item) =>
         item.code === 'ZZ' ? { ...item, name: '--' } : item
-    );
+    ).sort((a, b) => a.name.localeCompare(b.name));
+
     const facilityInfo = facility?.facilities || {}
     const defaultCountry = facilitiesCountryList.find(c => c.abbreviation === 'US');
 
     const [selectedFile, setSelectedFile] = useState(null)
     const [selectedGroup, setSelectedGroup] = useState(null)
 
+    console.log(hospitalGroups, "hospitalGroups")
 
 
     const {
@@ -302,7 +307,6 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
 
 
     const onSubmit = async (data) => {
-        console.log(data, "Datat")
         let groupData = null
         if (data?.pricing_group_name === 'Hospital') {
             groupData = 'Custom-1'

@@ -52,6 +52,7 @@ const defaultProvider = {
     fetchFacilityPricingStatus: () => Promise.resolve(),
     fetchFilteredSalesWithoutPo: () => Promise.resolve(),
     fetchFilteredSalesWithPo: () => Promise.resolve(),
+    getFacilityAlternateEmail: () => Promise.resolve(),
     setLoading: () => { }
 }
 
@@ -121,9 +122,10 @@ const SalesOrdersProvider = ({ children }) => {
                 method: 'GET',
                 token
             })
-
-            setSalesWithoutPo(response || [])
-            return response
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setSalesWithoutPo(response || [])
+                return response
+            } else { }
         } catch (error) {
             console.error('Error fetching bill facilities:', error)
             toast.error(error?.response?.data?.message || 'Failed to fetch bill facilities')
@@ -214,9 +216,12 @@ const SalesOrdersProvider = ({ children }) => {
                 },
                 data: formData.toString()
             })
-
-            toast.success(response?.message)
-            return response
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response?.message)
+                return response
+            } else {
+                toast.error(response?.message)
+            }
         } catch (error) {
             console.error('Error deleting sales order:', error)
             toast.error(error.response?.data?.message || 'Failed to delete sales order')
@@ -256,9 +261,10 @@ const SalesOrdersProvider = ({ children }) => {
                 },
                 data: formData.toString()
             })
-
-            toast.success(response.message)
-            return response
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response.message)
+                return response
+            } else { }
         } catch (error) {
             console.error('Error confirming bill facility:', error)
             toast.error(error.response?.data?.message || 'Failed to confirm bill facility')
@@ -277,9 +283,10 @@ const SalesOrdersProvider = ({ children }) => {
                 method: 'GET',
                 token
             })
-
-            setSalesWithPo(response || [])
-            return response
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setSalesWithPo(response || [])
+                return response
+            } else { }
         } catch (error) {
             console.error('Error fetching bill facilities:', error)
             toast.error(error?.response?.data?.message || 'Failed to fetch bill facilities')
@@ -544,8 +551,10 @@ const SalesOrdersProvider = ({ children }) => {
                 // },
                 // data: formData.toString()
             })
-            setOrderPreview(response)
-            return response
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setOrderPreview(response)
+                return response
+            } else { }
         } catch (error) {
             console.error('Error fetching order preview:', error)
             toast.error(error.response?.data?.message || 'Failed to fetch order preview')
@@ -572,9 +581,10 @@ const SalesOrdersProvider = ({ children }) => {
                 },
                 data: formData.toString()
             })
-
-            toast.success(response.message || 'Order duplicated successfully')
-            return response
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response.message || 'Order duplicated successfully')
+                return response
+            } else { }
         } catch (error) {
             console.error('Error duplicating order:', error)
             toast.error(error.response?.data?.message || 'Failed to duplicate order')
@@ -672,9 +682,7 @@ const SalesOrdersProvider = ({ children }) => {
             if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setAcuityDoctors(response);
                 return response;
-            } else {
-
-            }
+            } else { }
         } catch (error) {
             toast.error(error?.response?.data?.message);
         } finally {
@@ -746,9 +754,7 @@ const SalesOrdersProvider = ({ children }) => {
                 await fetchBillFacilities()
                 setEditBillFacilities(response?.data)
                 return response
-            } else {
-
-            }
+            } else { }
         } catch (error) {
             console.error('Error fetching edit item:', error)
             toast.error(error.response?.data?.message || 'Failed to fetch item details')
@@ -792,9 +798,11 @@ const SalesOrdersProvider = ({ children }) => {
                 data: formData
             })
 
-            toast.success(response.message)
-            setUpdatedCartItem(response)
-            return response
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response.message)
+                setUpdatedCartItem(response)
+                return response
+            } else { }
         } catch (error) {
             console.error('Error sending email order:', error)
             toast.error(error.response?.data?.message || 'Failed to send email order')
@@ -875,9 +883,10 @@ const SalesOrdersProvider = ({ children }) => {
                 method: 'GET',
                 token
             })
-
-            setOverrideRequest(response?.data || [])
-            return response
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setOverrideRequest(response?.data || [])
+                return response
+            } else { }
         } catch (error) {
             console.error('Error fetching bill facilities:', error)
             toast.error(error?.response?.data?.message || 'Failed to fetch bill facilities')
@@ -903,9 +912,10 @@ const SalesOrdersProvider = ({ children }) => {
                 },
                 data: formData.toString()
             })
-
-            setOverrideRequestOrderDetails(response?.data || [])
-            return response
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setOverrideRequestOrderDetails(response?.data || [])
+                return response
+            } else { }
         } catch (error) {
             console.error('Error fetching bill facilities:', error)
             toast.error(error?.response?.data?.message || 'Failed to fetch bill facilities')
@@ -937,8 +947,12 @@ const SalesOrdersProvider = ({ children }) => {
                 },
                 data: formData.toString()
             })
-
-            return response
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response?.message)
+                return response
+            } else {
+                toast.error(response?.message)
+            }
         } catch (error) {
             console.error('Error fetching bill facilities:', error)
             toast.error(error?.response?.data?.message || 'Failed to fetch bill facilities')
@@ -965,8 +979,10 @@ const SalesOrdersProvider = ({ children }) => {
                 },
                 data: formData.toString()
             })
-
-            return response
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response?.message)
+                return response
+            } else { }
         } catch (error) {
             console.error('Error fetching bill facilities:', error)
             toast.error(error?.response?.data?.message || 'Failed to fetch bill facilities')
@@ -1044,9 +1060,10 @@ const SalesOrdersProvider = ({ children }) => {
                 method: 'GET',
                 token,
             });
-
-            setFacilityPricingStatus(response?.data);
-            return response;
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setFacilityPricingStatus(response?.data);
+                return response;
+            } else { setFacilityPricingStatus(null) }
         } catch (error) {
             console.error('Error fetching facility pricing status:', error);
             toast.error(error?.response?.data?.message || 'Failed to fetch pricing status');
@@ -1055,6 +1072,33 @@ const SalesOrdersProvider = ({ children }) => {
         }
     };
 
+    const getFacilityAlternateEmail = async (facility) => {
+        setLoading(true)
+        try {
+            const formData = new URLSearchParams()
+            formData.append('facility_name', facility)
+
+            const response = await apiRequest({
+                url: settingsConfig.getFacilityAlternateEmail,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                // toast.success(response?.message)
+            } else { }
+            return response
+        } catch (error) {
+            console.error('Error deleting sales order:', error)
+            toast.error(error.response?.data?.message || 'Failed to delete sales order')
+            throw error
+        } finally {
+            setLoading(false)
+        }
+    }
 
     const values = {
         loading,
@@ -1101,6 +1145,7 @@ const SalesOrdersProvider = ({ children }) => {
         fetchFacilityPricingStatus,
         fetchFilteredSalesWithoutPo,
         fetchFilteredSalesWithPo,
+        getFacilityAlternateEmail,
         setLoading
     }
 

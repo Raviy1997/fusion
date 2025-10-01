@@ -2390,6 +2390,21 @@ body .fo-box-shadow {
     text-transform: uppercase;
     padding-left: 0px !important;
 }
+.cus-tabel-data.no-searchbar.cus-fus-table.hide-search-bar.MuiBox-root.css-0 .MuiCollapse-wrapperInner.MuiCollapse-horizontal {
+    display: none;
+}
+
+
+.MuiSwitch-root .MuiSwitch-track {
+    border: 2px solid #fdb615;
+}
+
+.MuiSwitch-root .MuiSwitch-switchBase span.MuiSwitch-thumb { 
+    background: #fdb615;
+}
+.MuiSwitch-root .MuiSwitch-switchBase.Mui-checked.Mui-checked .MuiSwitch-thumb {background: #fff;}
+
+
 /***************************************************************************media*****************************************************************************/
 
 @media (min-width: 0px) and (max-width: 567px) {

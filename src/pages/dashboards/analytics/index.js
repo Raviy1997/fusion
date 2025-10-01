@@ -126,93 +126,6 @@ const index = () => {
   const [checked, setChecked] = useState(true)
   const [active, setActive] = useState(false)
 
-  // const [barChartState, setBarChartState] = useState({
-  //   series: [],
-  //   options: {
-  //     chart: {
-  //       height: 390,
-  //       type: 'area',
-  //       toolbar: { show: false },
-  //       zoom: { enabled: false }
-  //     },
-  //     responsive: [
-  //       {
-  //         breakpoint: 567,
-  //         options: {
-  //           chart: {
-  //             width: 300,
-  //             height: 200
-  //           },
-  //           legend: {
-  //             position: 'bottom'
-  //           }
-  //         }
-  //       }
-  //     ],
-  //     stroke: {
-  //       width: [5, 5, 0, 0],
-  //       curve: 'smooth'
-  //     },
-  //     grid: {
-  //       borderColor: '#e7e7e7'
-  //     },
-  //     legend: {
-  //       show: true,
-  //       offsetY: 10
-  //     },
-  //     colors: ['#D3D3D3', primary, warning, '#026CA1', '#E6B800'], fill: {
-  //       type: 'solid',
-  //       opacity: [0.3, 0.3, 0.3, 1, 1] // transparent for area series, solid for bars
-  //     },
-  //     plotOptions: {
-  //       bar: {
-  //         dataLabels: {
-  //           orientation: 'vertical',
-  //           position: 'center'
-  //         }
-  //       }
-  //     },
-  //     markers: {
-  //       size: 5,
-  //       hover: {
-  //         size: 5
-  //       }
-  //     },
-  //     dataLabels: {
-  //       enabled: true,
-  //       formatter: val => (val !== 0 ? `$${formatCash(val)}` : '')
-  //     },
-  //     xaxis: {
-  //       categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-  //       labels: {
-  //         style: {
-  //           colors: primary
-  //         }
-  //       },
-  //       axisTicks: { show: true },
-  //       axisBorder: { show: false },
-  //       tickPlacement: 'on'
-  //     },
-  //     yaxis: {
-  //       tickAmount: 10,
-  //       labels: {
-  //         style: {
-  //           colors: strokeColor
-  //         },
-  //         formatter: value => `$${formatCash(value)}`
-  //       }
-  //     },
-  //     tooltip: {
-  //       shared: false,
-  //       x: { show: true },
-  //       y: {
-  //         formatter: value => (value !== undefined ? d3.format('$,')(value) : '$0')
-  //       }
-  //     }
-  //   }
-  // });
-
-
   const [barChartState, setBarChartState] = useState({
     series: [],
     options: {
@@ -248,6 +161,7 @@ const index = () => {
         offsetY: 10
       },
       colors: ['#D3D3D3', primary, warning, "#026CA1", "#E6B800"],
+      // colors: ['#D3D3D3', primary, warning, "#026CA1", "#E6B800", "#FF6384"],
       fill: {
         type: 'solid',
         opacity: [0.3, 0.3, 0.3, 1, 1]
@@ -687,7 +601,15 @@ const index = () => {
           name: `${filteredDashboard?.current_year || filteredSalesTrendGraphData?.current_year || dashboardData?.current_year} MTD`,
           type: 'bar',
           data: filteredDashboard?.current_year_sales_MTD || filteredSalesTrendGraphData?.current_year_sales_MTD || dashboardData?.current_year_sales_MTD || []
-        }
+        },
+        // {
+        //   name: `${filteredDashboard?.current_year || filteredSalesTrendGraphData?.current_year || dashboardData?.current_year} Saved Orders`,
+        //   type: 'bar',
+        //   data:
+        //     filteredDashboard?.sales_trends?.cm_saved_order_sales ||
+        //     filteredSalesTrendGraphData?.sales_trends?.cm_saved_order_sales ||
+        //     dashboardData?.sales_trends?.cm_saved_order_sales || []
+        // }
       ]
     }));
   }, [dashboardData, filteredSalesTrendGraphData, filteredDashboard, route]);
@@ -954,8 +876,23 @@ const index = () => {
 
   const allPhysicians = (filteredDashboard?.physicians ?? dashboardData?.physicians) || [];
   const allRegionalUsers = (filteredDashboard?.regional_users ?? dashboardData?.regional_users) || [];
-  const updatedMyTopDoctorsOptions = [defaultMyTopDoctorsOption, ...allPhysicians]
-  const updatedRegionlUsersOptions = [defaultRegionalsOption, ...allRegionalUsers]
+  const updatedMyTopDoctorsOptions =
+    allPhysicians?.length > 1
+      ? [{ npi: "0", full_name: "All doctors", isDefault: true }, ...allPhysicians]
+      : [...allPhysicians];
+
+  const defaultMyDoctorsValue =
+    allPhysicians?.length === 1 ? allPhysicians[0] : updatedMyTopDoctorsOptions[0];
+
+  const updatedRegionlUsersOptions =
+    allRegionalUsers?.length > 1
+      ? [{ userid: "0", name: "All Regionals", isDefault: true }, ...allRegionalUsers]
+      : [...allRegionalUsers];
+
+  const defaultRegionalValue =
+    allRegionalUsers?.length === 1 ? allRegionalUsers[0] : updatedRegionlUsersOptions[0];
+
+
 
   const locationGroupsData = updatedDistriSalesPersonOptions?.location_groups || []
   const selectedLgId = dashboardData?.selected_lg_id
@@ -1041,57 +978,6 @@ const index = () => {
   }, [selectedLocation]);
 
 
-  // const regionalUserId = watchedRegional?.userid;
-
-  // useEffect(() => {
-  //   if (!didMountRegionalRef.current) {
-  //     didMountRegionalRef.current = true;
-  //     return;
-  //   }
-
-  //   if (!regionalUserId) return;
-  //   if (allRegionalUsers.length === 0) return;
-
-  //   if (prevRegionalIdRef.current !== regionalUserId) {
-  //     prevRegionalIdRef.current = regionalUserId;
-
-  //     const idsToSend = String(regionalUserId) === '0'
-  //       ? allRegionalUsers?.map((item) => item.userid).join(';')
-  //       : [regionalUserId];
-
-  //     productCategory.filteredRegionalUsers(idsToSend).then((res) => {
-  //       if (!res) return;
-
-  //       alert()
-
-  //       console.log([...res?.data?.location_groups], "[...res?.data?.location_groups]")
-  //       const sortedDistributors = [...res?.data?.location_groups].sort((a, b) =>
-  //         a.lg_name.localeCompare(b.lg_name)
-  //       );
-  //       const finalDistributors = [defaultOption, ...sortedDistributors];
-
-  //       // Sort sales persons
-  //       const sortedSales = [...res?.data?.sales_persons].sort((a, b) =>
-  //         a.name.localeCompare(b.name)
-  //       );
-  //       const finalSalespersons = [defaultSalesPersonOption, ...sortedSales];
-
-  //       // ✅ Directly update form fields (no extra state variables)
-  //       setValue('distributors', finalDistributors, {
-  //         shouldValidate: false,
-  //         shouldDirty: false
-  //       });
-  //       setValue('salesPerson', finalSalespersons, {
-  //         shouldValidate: false,
-  //         shouldDirty: false
-  //       });
-  //     });
-
-  //   }
-  // }, [watchedRegional, allRegionalUsers]);
-
-
-
   const [distributorChanged, setDistributorChanged] = useState(false);
 
 
@@ -1123,28 +1009,20 @@ const index = () => {
   useEffect(() => {
     const isDefaultSelected = watchedDistributors?.lg_id;
     const hasDistributorSelected = Boolean(watchedDistributors?.lg_id);
-    // Determine data source: full or filtered
-    // const sortedSalesData =
-    //   isDefaultSelected || !hasFetchedFilteredData
-    //     ? [...salesPersonData]
-    //     : [...filteredSalesPersonData];
 
     const sortedSalesData =
       hasDistributorSelected && hasFetchedFilteredData
         ? [...filteredSalesPersonData]
         : [...salesPersonData];
 
-    // Alphabetically sort
     const sorted = sortedSalesData.sort((a, b) => a.name.localeCompare(b.name));
 
     const shouldAddDefault = sorted.length > 0 || isSalesRep;
 
-    // Add default option to the beginning
     const finalOptions = shouldAddDefault
       ? [defaultSalesPersonOption, ...sorted]
       : [];
 
-    // Set updated options to state only if changed
     setDynamicSalesPersonOptions(prev => {
       const optionsEqual =
         prev.length === finalOptions.length &&
@@ -1152,7 +1030,6 @@ const index = () => {
       return optionsEqual ? prev : finalOptions;
     });
 
-    // Check if all currently selected salesPersons still exist in finalOptions
     const allSelectedValid = watchedSalesPerson.every(sel =>
       finalOptions.some(opt => String(opt.id) === String(sel.id))
     );
@@ -1160,10 +1037,8 @@ const index = () => {
     let intended = [];
 
     if (allSelectedValid && watchedSalesPerson.length > 0) {
-      // Keep current selection
       intended = watchedSalesPerson;
     } else {
-      // Fallback to assigned sales rep or default
       const fallback =
         isSalesRep && selectedSalesPersonId
           ? finalOptions.find(opt => String(opt.id) === String(selectedSalesPersonId))
@@ -1174,7 +1049,6 @@ const index = () => {
       }
     }
 
-    // Only update if changed
     if (!arraysAreEqual(watchedSalesPerson, intended)) {
       setValue('salesPerson', intended, {
         shouldValidate: false,
@@ -2246,7 +2120,7 @@ const index = () => {
         salesPersonIds
       });
     } else {
-      productCategory.fetchFilteredMyDoctor(finalDoctor);
+      productCategory.fetchFilteredMyDoctor(finalDoctor, { distributorIds, salesPersonIds });
     }
   }
 
@@ -2784,61 +2658,6 @@ const index = () => {
               {isNational && (
                 <>
                   <Grid item xs={12} sm={3} md={3} lg={3}>
-
-                    {/* <Controller
-                      name="regional"
-                      control={control}
-                      render={({ field }) => {
-                        const handleChange = (_, newValue) => {
-                          if (!newValue) {
-                            field.onChange(defaultRegionalsOption);
-                            return;
-                          }
-
-                          if (newValue?.isDefault) {
-                            field.onChange(defaultRegionalsOption);
-                            return;
-                          }
-
-                          field.onChange(newValue);
-                        };
-
-                        const matchedValue =
-                          updatedRegionlUsersOptions.find(
-                            opt => String(opt.userid) === String(field.value?.userid)
-                          ) || defaultRegionalsOption
-
-                        return (
-                          <CustomAutocomplete
-                            options={updatedRegionlUsersOptions}
-                            filterSelectedOptions={false}
-                            sx={{ width: '100%', mb: 6 }}
-                            getOptionLabel={(option) => {
-                              if (typeof option === 'string') return option;
-                              if (!option || typeof option !== 'object') return '';
-                              return option.name || option.label || '';
-                            }}
-                            value={matchedValue}
-                            onChange={handleChange}
-                            isOptionEqualToValue={(option, value) => option?.userid === value?.userid}
-                            disableClearable
-                            renderInput={(params) => (
-                              <CustomTextField
-                                {...params}
-                                label="Regional"
-                                error={!!errors.regional}
-                                helperText={errors.regional?.message}
-                                InputProps={{
-                                  ...params.InputProps,
-                                }}
-                              />
-                            )}
-                          />
-                        );
-                      }}
-                    /> */}
-
-
                     <Controller
                       name="regional"
                       control={control}
@@ -4189,16 +4008,16 @@ const index = () => {
                   <Controller
                     name="myDoctors"
                     control={control}
-                    defaultValue={defaultMyTopDoctorsOption}
+                    defaultValue={defaultMyDoctorsValue}
                     render={({ field }) => {
                       const handleChange = (_, newValue) => {
                         if (!newValue) {
-                          field.onChange(defaultMyTopDoctorsOption);
+                          field.onChange(defaultMyDoctorsValue);
                           return;
                         }
 
                         if (newValue?.isDefault) {
-                          field.onChange(defaultMyTopDoctorsOption);
+                          field.onChange(defaultMyDoctorsValue);
                           return;
                         }
 
@@ -4208,7 +4027,7 @@ const index = () => {
                       const matchedValue =
                         updatedMyTopDoctorsOptions.find(
                           opt => String(opt.npi) === String(field.value?.npi)
-                        ) || defaultMyTopDoctorsOption
+                        ) || defaultMyDoctorsValue
 
                       return (
                         <CustomAutocomplete
@@ -4859,16 +4678,16 @@ const index = () => {
                         <Controller
                           name="expenseReportRegionals"
                           control={control}
-                          defaultValue={defaultRegionalsOption}
+                          defaultValue={defaultRegionalValue}
                           render={({ field }) => {
                             const handleChange = (_, newValue) => {
                               if (!newValue) {
-                                field.onChange(defaultRegionalsOption);
+                                field.onChange(defaultRegionalValue);
                                 return;
                               }
 
                               if (newValue?.isDefault) {
-                                field.onChange(defaultRegionalsOption);
+                                field.onChange(defaultRegionalValue);
                                 return;
                               }
 
@@ -4878,7 +4697,7 @@ const index = () => {
                             const matchedValue =
                               updatedRegionlUsersOptions.find(
                                 opt => String(opt.userid) === String(field.value?.userid)
-                              ) || defaultRegionalsOption
+                              ) || defaultRegionalValue
 
                             return (
                               <CustomAutocomplete

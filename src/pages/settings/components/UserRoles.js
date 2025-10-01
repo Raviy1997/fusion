@@ -1,5 +1,5 @@
 // ** React Imports
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 // ** MUI Imports
 import TabPanel from '@mui/lab/TabPanel'
@@ -28,7 +28,12 @@ import {
     DialogTitle,
     DialogContent,
     DialogActions,
-    MenuItem
+    MenuItem,
+    TablePagination,
+    InputLabel,
+    Select,
+    InputAdornment,
+    Menu
 } from '@mui/material'
 
 import * as source from 'src/views/forms/form-elements/autocomplete/AutocompleteSourceCode'
@@ -48,6 +53,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { useSpinner } from 'src/context/SpinnerContext'
 import { CustomFooter } from 'src/@core/layouts/utils'
 import { userRoles } from 'src/hooks/settings/userRole'
+import { MaterialReactTable } from 'material-react-table'
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
@@ -74,60 +80,53 @@ const schema = yup.object().shape({
 
 const UserRoles = () => {
 
-    const columns = [
+    const columns = useMemo(() => [
         {
-            flex: 0.275,
-            minWidth: 290,
-            field: 'id',
-            headerName: '#Id',
-            renderCell: params => {
-                const { row } = params
-
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.roleID}
-                            </Typography>
-                        </Box>
+            accessorKey: 'roleID',
+            header: '#Id',
+            size: 290,
+            accessorFn: (row) => row.roleID ?? '',
+            Cell: ({ row }) => (
+                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                        <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                            {row.original.roleID}
+                        </Typography>
                     </Box>
-                )
-            }
+                </Box>
+            ),
         },
         {
-            flex: 0.2,
-            minWidth: 120,
-            headerName: 'Role',
-            field: 'role_name',
-            valueGetter: params => new Date(params.value),
-            renderCell: params => (
+            accessorKey: 'roleName',
+            header: 'Role',
+            size: 120,
+            accessorFn: (row) => row.roleName ?? '',
+            Cell: ({ row }) => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.roleName}
+                    {row.original.roleName}
                 </Typography>
-            )
+            ),
         },
         {
-            flex: 0.2,
-            minWidth: 110,
-            field: 'roleDescription',
-            headerName: 'Description',
-            renderCell: params => (
+            accessorKey: 'roleDescription',
+            header: 'Description',
+            size: 110,
+            accessorFn: (row) => row.roleDescription ?? '',
+            Cell: ({ row }) => (
                 <Typography variant='body2' sx={{ color: 'text.primary' }}>
-                    {params.row.roleDescription}
+                    {row.original.roleDescription}
                 </Typography>
-            )
+            ),
         },
         {
-            flex: 0.125,
-            field: 'actions',
-            minWidth: 200,
-            headerName: 'Actions',
-            sortable: false,
-            renderCell: params => (
+            id: 'actions',
+            header: 'Actions',
+            size: 200,
+            enableSorting: false,
+            Cell: ({ row }) => (
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
                     <IconButton
-                        onClick={() => handleClickEditOpen(params.row)}
+                        onClick={() => handleClickEditOpen(row.original)}
                         sx={{
                             color: 'orange',
                             '&:hover': {
@@ -137,18 +136,12 @@ const UserRoles = () => {
                     >
                         <Icon icon='mdi:square-edit-outline' width={20} height={20} />
                     </IconButton>
-                    {/* <IconButton onClick={handleDeleteRole} sx={{
-                        color: 'red', '&:hover': {
-                            backgroundColor: 'rgba(255, 0, 0, 0.1)',
-                        },
-                    }}>
-                        <Icon icon='mdi:delete-outline' width={20} height={20} />
-                    </IconButton> */}
                 </Box>
-            )
+            ),
         },
+    ], []);
 
-    ]
+
 
 
     const roles = userRoles()
@@ -156,7 +149,7 @@ const UserRoles = () => {
     const { setLoading } = useSpinner()
 
     const [searchText, setSearchText] = useState('')
-    const [filteredData, setFilteredData] = useState([])
+    // const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
     const [openAddRole, setOpenAddRole] = useState(false)
     const [openEditRole, setOpenEditRole] = useState(false)
@@ -315,24 +308,92 @@ const UserRoles = () => {
         }
     }
 
-    const handleSearch = (value) => {
-        setSearchText(value)
+    const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
 
-        if (value === '') {
-            setFilteredData([])
-            return
+    const memoizedColumns = useMemo(() => columns || [], [columns])
+
+    const memoizedData = useMemo(
+        () => (Array.isArray(userRoleTableData) ? userRoleTableData : []),
+        [userRoleTableData]
+    )
+
+    const [globalFilter, setGlobalFilter] = useState('');
+
+    const filteredData = useMemo(() => {
+        if (!Array.isArray(memoizedData)) return [];
+
+        if (!globalFilter) return memoizedData;
+
+        const filter = globalFilter.toLowerCase();
+        const filterNumeric = filter.replace(/[^0-9.-]+/g, '');
+
+        return memoizedData.filter((row) =>
+            columns.some((col) => {
+                const rawValue = col.accessorFn ? col.accessorFn(row) : row[col.accessorKey];
+                const strVal = String(rawValue ?? '').toLowerCase();
+                const numericVal = strVal.replace(/[^0-9.-]+/g, '');
+                return strVal.includes(filter) || (filterNumeric && numericVal.includes(filterNumeric));
+            })
+        );
+    }, [memoizedData, globalFilter, columns]);
+
+    const memoizedInitialState = useMemo(
+        () => ({
+            showGlobalFilter: true,
+        }),
+        []
+    )
+
+    useEffect(() => {
+        const maxPageIndex = Math.max(0, Math.ceil(memoizedData.length / pagination.pageSize) - 1);
+        if (pagination.pageIndex > maxPageIndex) {
+            setPagination((p) => ({ ...p, pageIndex: maxPageIndex }));
+        }
+    }, [memoizedData.length, pagination.pageSize]);
+
+    useEffect(() => {
+        const maxPageIndex = Math.max(
+            0,
+            Math.ceil(memoizedData.length / pagination.pageSize) - 1
+        );
+        if (pagination.pageIndex > maxPageIndex) {
+            setPagination((prev) => ({ ...prev, pageIndex: maxPageIndex }));
+        }
+    }, [memoizedData.length, pagination.pageIndex, pagination.pageSize]);
+
+    const [sorting, setSorting] = useState([])
+
+
+    const sortedData = useMemo(() => {
+        if (!Array.isArray(filteredData)) return [];
+
+        if (sorting.length === 0) {
+            return [...filteredData].sort((a, b) => {
+                const aVal = columns.find(c => c.accessorKey === 'roleName')?.accessorFn?.(a) ?? '';
+                const bVal = columns.find(c => c.accessorKey === 'roleName')?.accessorFn?.(b) ?? '';
+                return String(aVal).localeCompare(String(bVal), undefined, { sensitivity: 'base' });
+            });
         }
 
-        const lowercasedValue = value.toLowerCase()
+        const { id, desc } = sorting[sorting.length - 1];
+        const col = columns.find(c => c.accessorKey === id);
 
-        const filtered = userRoleTableData.filter((item) => {
-            return (
-                (item.roleName && item.roleName.toLowerCase().includes(lowercasedValue))
-            )
-        })
+        if (!col) return [...filteredData];
 
-        setFilteredData(filtered)
-    }
+        return [...filteredData].sort((a, b) => {
+            const aVal = col.accessorFn ? col.accessorFn(a) : '';
+            const bVal = col.accessorFn ? col.accessorFn(b) : '';
+            return desc
+                ? String(bVal).localeCompare(String(aVal), undefined, { sensitivity: 'base' })
+                : String(aVal).localeCompare(String(bVal), undefined, { sensitivity: 'base' });
+        });
+    }, [filteredData, sorting, columns]);
+
+    const paginatedData = useMemo(() => {
+        const start = pagination.pageIndex * pagination.pageSize;
+        return sortedData.slice(start, start + pagination.pageSize);
+    }, [sortedData, pagination]);
+
 
 
     return (
@@ -358,52 +419,181 @@ const UserRoles = () => {
                         </Button>
                     </Box>
 
-                    <Box className="cus-tabel-data">
-                        <DataGrid
-                            autoHeight
-                            columns={columns}
-                            pageSizeOptions={[10, 25, 50, 100]}
-                            paginationModel={paginationModel}
-                            slots={{
-                                toolbar: QuickSearchToolbar,
-                                footer: () => (
-                                    <CustomFooter
-                                        totalRecords={
-                                            searchText ? filteredData?.length : userRoleTableData?.length
-                                        }
-                                    />
-                                ),
-                                noRowsOverlay: () => (
+                    <Box className="cus-tabel-data cus-fus-table">
+                        {paginatedData &&
+                            <MaterialReactTable
+                                columns={memoizedColumns}
+                                data={paginatedData}
+                                enableSorting
+                                enableMultiSort={false}
+                                initialState={memoizedInitialState}
+                                state={{
+                                    pagination,
+                                    globalFilter,
+                                    sorting,
+                                }}
+                                onSortingChange={(updater) => {
+                                    setSorting((prev) => {
+                                        const next = typeof updater === "function" ? updater(prev) : updater;
+                                        if (!next || next.length === 0) return [];
+                                        const last = next[next.length - 1];
+                                        return last ? [last] : [];
+                                    });
+                                }}
+                                positionActionsColumn="last"
+                                enableSortingRemoval
+                                enablePagination={false}
+                                manualPagination
+                                enableGlobalFilter
+                                enableToolbarInternalActions
+                                enableColumnActions={false}
+                                enableDensityToggle={false}
+                                enableFullScreenToggle={false}
+                                enableColumnFilters={false}
+                                onPaginationChange={setPagination}
+                                onGlobalFilterChange={setGlobalFilter}
+                                rowCount={filteredData.length}
+                                positionGlobalFilter="left"
+                                globalFilterFn="includesString"
+                                muiSearchTextFieldProps={{
+                                    size: 'small',
+                                    sx: { width: '400px', minWidth: '300px' },
+                                    value: globalFilter,
+                                    onChange: (e) => {
+                                        setGlobalFilter(e.target.value);
+                                        setPagination((p) => ({ ...p, pageIndex: 0 }));
+                                    },
+                                    InputProps: {
+                                        endAdornment: (
+                                            <InputAdornment position="end">
+                                                {globalFilter && (
+                                                    <IconButton
+                                                        onClick={() => {
+                                                            setGlobalFilter('');
+                                                            setPagination((p) => ({ ...p, pageIndex: 0 }));
+                                                        }}
+                                                        edge="end"
+                                                    >
+                                                        <Icon icon="mdi:close" fontSize={18} />
+                                                    </IconButton>
+                                                )}
+                                            </InputAdornment>
+                                        ),
+                                    },
+
+                                }}
+                                renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
+                                muiTablePaperProps={{
+                                    sx: { backgroundColor: 'transparent', boxShadow: 'none' },
+                                }}
+                                muiTableContainerProps={{
+                                    sx: { backgroundColor: 'transparent' },
+                                }}
+                                muiPaperProps={{
+                                    elevation: 0,
+                                    sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 },
+                                }}
+                                muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableHeadCellProps={{
+                                    sx: { backgroundColor: 'transparent', borderBottom: 'none' },
+                                }}
+                                muiTableBodyProps={{
+                                    sx: {
+                                        backgroundColor: 'transparent',
+                                        '& tr': { backgroundColor: 'transparent' },
+                                        '& tr:hover': { backgroundColor: 'transparent' },
+                                        '& td': {
+                                            textAlign: 'left',
+                                            backgroundColor: 'transparent',
+                                            borderBottom: 'none',
+                                        },
+                                    },
+                                }}
+                                muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableRowProps={{
+                                    sx: { backgroundColor: 'transparent' },
+                                }}
+                                muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                                muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                                renderTopToolbarCustomActions={() => (
                                     <Box
-                                        sx={{
-                                            display: 'flex',
-                                            justifyContent: 'center',
-                                            alignItems: 'center',
-                                            height: '100%',
-                                            color: 'text.secondary',
-                                            p: 2
-                                        }}
+                                        className="custom_row_page_wrrpr"
+                                        sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}
                                     >
-                                        <Typography className='no-data-table'>
-                                            {searchText ? 'No matching records found.' : 'No data available'}
-                                        </Typography>
+                                        <FormControl size="small" sx={{ minWidth: 120 }}>
+                                            <InputLabel>Show</InputLabel>
+                                            <Select
+                                                value={pagination.pageSize}
+                                                label=""
+                                                onChange={(e) =>
+                                                    setPagination((prev) => ({
+                                                        ...prev,
+                                                        pageSize: Number(e.target.value),
+                                                        pageIndex: 0,
+                                                    }))
+                                                }
+                                            >
+                                                {[10, 25, 50, 100].map((pageSize) => (
+                                                    <MenuItem key={pageSize} value={pageSize}>
+                                                        {pageSize}
+                                                    </MenuItem>
+                                                ))}
+                                            </Select>
+                                        </FormControl>
                                     </Box>
-                                )
-                            }}
-                            onPaginationModelChange={setPaginationModel}
-                            rows={searchText ? filteredData : userRoleTableData}
-                            getRowId={row => row.roleID}
-                            slotProps={{
-                                baseButton: {
-                                    variant: 'outlined'
-                                },
-                                toolbar: {
-                                    value: searchText,
-                                    clearSearch: () => handleSearch(''),
-                                    onChange: event => handleSearch(event.target.value)
-                                }
-                            }}
-                        />
+                                )}
+                                muiTablePaginationProps={{
+                                    rowsPerPageOptions: [],
+                                    showFirstButton: true,
+                                    showLastButton: true,
+                                }}
+
+                                renderBottomToolbarCustomActions={() => {
+                                    const totalRecords = filteredData.length;
+
+                                    return (
+                                        <Box
+                                            className="custom_row_pagination_wrrpr"
+                                            sx={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'space-between',
+                                                p: 1,
+                                                width: '100%'
+                                            }}
+                                        >
+                                            <Typography variant="body2">
+                                                Total Records: {totalRecords}
+                                            </Typography>
+
+                                            <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexGrow: 1 }}>
+                                                <TablePagination
+                                                    component="div"
+                                                    count={filteredData.length}
+                                                    page={pagination.pageIndex}
+                                                    onPageChange={(_, newPage) =>
+                                                        setPagination((prev) => ({ ...prev, pageIndex: newPage }))
+                                                    }
+                                                    rowsPerPage={pagination.pageSize}
+                                                    rowsPerPageOptions={[]}
+                                                    onRowsPerPageChange={undefined}
+                                                    showFirstButton
+                                                    showLastButton
+                                                />
+                                            </Box>
+                                        </Box>
+                                    );
+                                }}
+
+                                renderEmptyRowsFallback={() => (
+                                    <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                        <Typography className="no-data-table">No data available</Typography>
+                                    </Box>
+                                )}
+                            />
+                        }
                     </Box>
                 </CardContent>
             </Card>

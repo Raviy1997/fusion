@@ -234,340 +234,283 @@ const names = [
 
 const Users = () => {
     const router = useRouter()
+    const [selectedRow, setSelectedRow] = useState(null);
+    const [anchorEl, setAnchorEl] = useState(null)
 
-    const columns = [
+    const columns = useMemo(() => [
         {
-            flex: 0.275,
-            field: 'email',
-            headerName: 'Email',
-            minWidth: 240,
-            renderCell: params => {
-                const { row } = params
-
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.email}
-                            </Typography>
-                        </Box>
-                    </Box>
-                )
-            }
+            accessorKey: 'email',
+            header: 'Email',
+            size: 240,
+            accessorFn: (row) => String(row.email ?? '').trim().toLowerCase(),
+            Cell: ({ row }) => (
+                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                        {row.original.email}
+                    </Typography>
+                </Box>
+            ),
         },
         {
-            flex: 0.275,
-            field: 'first_name',
-            headerName: 'First Name',
-            minWidth: 120,
-            renderCell: params => {
-                const { row } = params
-
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.first_name}
-                            </Typography>
-                        </Box>
-                    </Box>
-                )
-            }
+            accessorKey: 'first_name',
+            header: 'First Name',
+            size: 120,
+            accessorFn: (row) => String(row.first_name ?? '').trim().toLowerCase(),
+            Cell: ({ row }) => (
+                <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                    {row.original.first_name}
+                </Typography>
+            ),
         },
         {
-            flex: 0.275,
-            field: 'last_name',
-            headerName: 'Last Name',
-            minWidth: 120,
-            renderCell: params => {
-                const { row } = params
-
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.last_name}
-                            </Typography>
-
-                        </Box>
-                    </Box>
-                )
-            }
+            accessorKey: 'last_name',
+            header: 'Last Name',
+            size: 120,
+            accessorFn: (row) => String(row.last_name ?? '').trim().toLowerCase(),
+            Cell: ({ row }) => (
+                <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                    {row.original.last_name}
+                </Typography>
+            ),
         },
         {
-            flex: 0.275,
-            field: 'role',
-            headerName: 'Role',
-            minWidth: 120,
-            renderCell: params => {
-                const { row } = params
-
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.iam}
-                            </Typography>
-                        </Box>
-                    </Box>
-                )
-            }
+            accessorKey: 'iam',
+            header: 'Role',
+            size: 120,
+            accessorFn: (row) => String(row.iam ?? '').trim().toLowerCase(),
+            Cell: ({ row }) => (
+                <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                    {row.original.iam}
+                </Typography>
+            ),
         },
         {
-            flex: 0.275,
-            field: 'date_registered',
-            minWidth: 120,
-            headerName: 'Date Registered',
-            renderCell: params => {
-                const { row } = params
-
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.registered_date ? format(new Date(row.registered_date), 'MM/dd/yyyy') : ''}
-                            </Typography>
-                        </Box>
-                    </Box>
-                )
-            }
+            accessorKey: 'registered_date',
+            header: 'Date Registered',
+            size: 120,
+            accessorFn: (row) => (row.registered_date ? Number(new Date(row.registered_date)) : null),
+            Cell: ({ row }) => (
+                <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                    {row.original.registered_date ? format(new Date(row.original.registered_date), 'MM/dd/yyyy') : ''}
+                </Typography>
+            ),
         },
         {
-            flex: 0.125,
-            field: 'actions',
-            headerName: 'Actions',
-            minWidth: 120,
-            sortable: false,
-            renderCell: params => (
+            id: 'actions',
+            header: 'Actions',
+            size: 120,
+            enableSorting: false,
+            Cell: ({ row }) => (
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
                     <IconButton
-                        onClick={() => handleClickOpenAccountApproval(params.row)}
-                        sx={{
-                            color: 'orange',
-                            '&:hover': {
-                                backgroundColor: 'rgba(255, 165, 0, 0.2)',
-                            },
-                        }}
+                        onClick={() => handleClickOpenAccountApproval(row.original)}
+                        sx={{ color: 'orange', '&:hover': { backgroundColor: 'rgba(255,165,0,0.2)' } }}
                     >
-                        <Icon icon='mdi:account-check' color='green' width={20} height={20} />
+                        <Icon icon="mdi:account-check" color="green" width={20} height={20} />
                     </IconButton>
-
                 </Box>
-            )
+            ),
         },
+    ], []);
 
-    ]
 
-    const formColumns = [
-        {
-            flex: 0.350,
-            field: 'email',
-            headerName: 'Email',
-            minWidth: 240,
-            renderCell: params => {
-                const { row } = params
 
-                return (
+    const formColumns = useMemo(
+        () => [
+            {
+                accessorKey: 'email',
+                header: 'Email',
+                size: 240,
+                Cell: ({ row }) => (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.email}
-                            </Typography>
+                        <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                            {row.original.email}
+                        </Typography>
+                    </Box>
+                ),
+            },
+            {
+                accessorKey: 'first_name',
+                header: 'First Name',
+                size: 120,
+                accessorFn: (row) => row.first_name || '', // ensures sorting works properly
+                Cell: ({ row }) => (
+                    <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                        {row.original.first_name}
+                    </Typography>
+                ),
+            },
+            {
+                accessorKey: 'last_name',
+                header: 'Last Name',
+                size: 120,
+                accessorFn: (row) => row.last_name || '',
+                Cell: ({ row }) => (
+                    <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                        {row.original.last_name}
+                    </Typography>
+                ),
+            },
+            {
+                accessorKey: 'full_name',
+                header: 'Full Name',
+                accessorFn: (row) => `${row.first_name || ''} ${row.last_name || ''}`.trim(),
+                enableSorting: false,
+                enableColumnFilter: false,
+                enableGlobalFilter: true,
+                enableHiding: true,
+            },
+            {
+                accessorKey: 'default_location_group',
+                header: 'Location Group',
+                size: 120,
+                accessorFn: (row) => row.default_location_group || '',
+                Cell: ({ row }) => (
+                    <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                        {row.original.default_location_group}
+                    </Typography>
+                ),
+            },
+            {
+                accessorKey: 'iam',
+                header: 'Role',
+                size: 120,
+                accessorFn: (row) => row.iam || '',
+                Cell: ({ row }) => (
+                    <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                        {row.original.iam}
+                    </Typography>
+                ),
+            },
+            {
+                accessorKey: 'is_active',
+                header: 'Status',
+                size: 120,
+                accessorFn: (row) => (row.is_active === 1 ? 'Active' : 'Inactive'), // sorting now works as strings
+                Cell: ({ row }) =>
+                    row.original.is_active === 1 ? (
+                        <Chip label="Active" color="success" />
+                    ) : (
+                        <Chip label="In-active" color="error" />
+                    ),
+            },
+            {
+                accessorKey: 'last_activity',
+                header: 'Last Activity',
+                size: 120,
+                accessorFn: (row) => row.last_activity || '',
+                Cell: ({ row }) => (
+                    <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                        {row.original.last_activity}
+                    </Typography>
+                ),
+            },
+            {
+                id: 'actions',
+                header: 'Actions',
+                size: 120,
+                enableSorting: false,
+                Cell: ({ row }) => {
+                    const isMenuOpen = Boolean(anchorEl) && selectedRow?.userID === row.original.userID
+
+                    return (
+                        <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+                            <IconButton onClick={(event) => handleClick(event, row.original)}>
+                                <Icon icon="mdi:dots-vertical" width={20} height={20} />
+                            </IconButton>
+
+                            <Menu
+                                keepMounted
+                                elevation={4}
+                                anchorEl={anchorEl}
+                                id="customized-menu"
+                                onClose={handleCloseMenu}
+                                open={isMenuOpen}
+                                anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+                                transformOrigin={{ vertical: 'top', horizontal: 'center' }}
+                            >
+                                {selectedRow?.is_active === 1 ? (
+                                    <>
+                                        <MenuItem
+                                            onClick={() => {
+                                                handleClickOpenEditUser(selectedRow)
+                                                handleCloseMenu()
+                                            }}
+                                        >
+                                            <ListItemIcon>
+                                                <Icon icon="mdi:square-edit-outline" fontSize={20} />
+                                            </ListItemIcon>
+                                            <ListItemText primary="View/Edit" />
+                                        </MenuItem>
+                                        <MenuItem
+                                            onClick={() => {
+                                                handleClickOpenDeactivate(selectedRow)
+                                                handleCloseMenu()
+                                            }}
+                                        >
+                                            <ListItemIcon>
+                                                <Icon icon="mdi:account-remove-outline" fontSize={20} />
+                                            </ListItemIcon>
+                                            <ListItemText primary="Deactivate" />
+                                        </MenuItem>
+                                        <MenuItem
+                                            onClick={() => {
+                                                handleClickOpenResetPassword(selectedRow)
+                                                handleCloseMenu()
+                                            }}
+                                        >
+                                            <ListItemIcon>
+                                                <Icon icon="mdi:lock-outline" fontSize={20} />
+                                            </ListItemIcon>
+                                            <ListItemText primary="Reset Password" />
+                                        </MenuItem>
+                                        <MenuItem
+                                            onClick={() => {
+                                                handleClickOpenLogin(selectedRow)
+                                                handleCloseMenu()
+                                            }}
+                                        >
+                                            <ListItemIcon>
+                                                <Icon icon="mdi:login" fontSize={20} />
+                                            </ListItemIcon>
+                                            <ListItemText primary="Log-in as" />
+                                        </MenuItem>
+                                    </>
+                                ) : (
+                                    <>
+                                        <MenuItem
+                                            onClick={() => {
+                                                handleClickOpenDeactivate(selectedRow)
+                                                handleCloseMenu()
+                                            }}
+                                        >
+                                            <ListItemIcon>
+                                                <Icon icon="mdi:restore" fontSize={20} />
+                                            </ListItemIcon>
+                                            <ListItemText primary="Activate" />
+                                        </MenuItem>
+                                        <MenuItem
+                                            onClick={() => {
+                                                handleCloseMenu()
+                                            }}
+                                        >
+                                            <ListItemIcon>
+                                                <Icon icon="mdi:trash" fontSize={20} />
+                                            </ListItemIcon>
+                                            <ListItemText primary="Delete" />
+                                        </MenuItem>
+                                    </>
+                                )}
+                            </Menu>
                         </Box>
-                    </Box>
-                )
-            }
-        },
-        {
-            flex: 0.18,
-            field: 'first_name',
-            headerName: 'First Name',
-            minWidth: 120,
-            renderCell: params => {
-                const { row } = params
+                    )
+                },
+            },
 
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.first_name}
-                            </Typography>
-                        </Box>
-                    </Box>
-                )
-            }
-        },
-        {
-            flex: 0.19,
-            field: 'last_name',
-            headerName: 'Last Name',
-            minWidth: 120,
-            renderCell: params => {
-                const { row } = params
+        ],
+        [anchorEl, selectedRow]
+    )
 
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.last_name}
-                            </Typography>
-                        </Box>
-                    </Box>
-                )
-            }
-        }, {
-            flex: 0.275,
-            field: 'location_group',
-            headerName: 'Location Group',
-            minWidth: 120,
-            renderCell: params => {
-                const { row } = params
-
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.default_location_group}
-                            </Typography>
-                        </Box>
-                    </Box>
-                )
-            }
-        }, {
-            flex: 0.210,
-            field: 'role',
-            headerName: 'Role',
-            minWidth: 120,
-            renderCell: params => {
-                const { row } = params
-
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.iam}
-                            </Typography>
-                        </Box>
-                    </Box>
-                )
-            }
-        },
-        {
-            flex: 0.150,
-            field: 'status',
-            headerName: 'Status',
-            minWidth: 120,
-            renderCell: params => {
-                const { row } = params
-
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.is_active === 1 ? <Chip label='Active' color='success' /> : <Chip label='In-active' color='error' />}
-
-                            </Typography>
-                        </Box>
-                    </Box>
-                )
-            }
-        },
-        {
-            flex: 0.190,
-            field: 'last_activity',
-            minWidth: 120,
-            headerName: 'Last Activity',
-            renderCell: params => {
-                const { row } = params
-
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.last_activity}
-                            </Typography>
-                        </Box>
-                    </Box>
-                )
-            }
-        },
-        {
-            flex: 0.150,
-            field: 'actions',
-            minWidth: 120,
-            headerName: 'Actions',
-            sortable: false,
-            renderCell: params => {
-                const row = params.row
-                const isMenuOpen = Boolean(anchorEl) && selectedRow?.userID === row.userID
-
-                return (
-                    <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-                        <IconButton onClick={(event) => handleClick(event, row)}>
-                            <Icon icon='mdi:dots-vertical' width={20} height={20} />
-                        </IconButton>
-
-                        <Menu
-                            keepMounted
-                            elevation={4}
-                            anchorEl={anchorEl}
-                            id='customized-menu'
-                            onClose={handleCloseMenu}
-                            open={isMenuOpen}
-                            anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-                            transformOrigin={{ vertical: 'top', horizontal: 'center' }}
-                        >
-                            {selectedRow?.is_active === 1
-                                ? [
-                                    <MenuItem key='edit' onClick={() => { handleClickOpenEditUser(selectedRow); handleCloseMenu(); }}>
-                                        <ListItemIcon>
-                                            <Icon icon='mdi:square-edit-outline' fontSize={20} />
-                                        </ListItemIcon>
-                                        <ListItemText primary='View/Edit' />
-                                    </MenuItem>,
-                                    <MenuItem key='deactivate' onClick={() => { handleClickOpenDeactivate(selectedRow); handleCloseMenu(); }}>
-                                        <ListItemIcon>
-                                            <Icon icon='mdi:account-remove-outline' fontSize={20} />
-                                        </ListItemIcon>
-                                        <ListItemText primary='Deactivate' />
-                                    </MenuItem>,
-                                    <MenuItem key='reset' onClick={() => { handleClickOpenResetPassword(selectedRow); handleCloseMenu(); }}>
-                                        <ListItemIcon>
-                                            <Icon icon='mdi:lock-outline' fontSize={20} />
-                                        </ListItemIcon>
-                                        <ListItemText primary='Reset Password' />
-                                    </MenuItem>,
-                                    <MenuItem key='login' onClick={() => { handleClickOpenLogin(selectedRow); handleCloseMenu(); }}>
-                                        <ListItemIcon>
-                                            <Icon icon='mdi:login' fontSize={20} />
-                                        </ListItemIcon>
-                                        <ListItemText primary='Log-in as' />
-                                    </MenuItem>,
-                                ]
-                                : [
-                                    <MenuItem key='activate' onClick={() => { handleClickOpenDeactivate(selectedRow); handleCloseMenu(); }}>
-                                        <ListItemIcon>
-                                            <Icon icon='mdi:restore' fontSize={20} />
-                                        </ListItemIcon>
-                                        <ListItemText primary='Activate' />
-                                    </MenuItem>,
-                                    <MenuItem key='delete' onClick={() => { handleCloseMenu(); }}>
-                                        <ListItemIcon>
-                                            <Icon icon='mdi:trash' fontSize={20} />
-                                        </ListItemIcon>
-                                        <ListItemText primary='Delete' />
-                                    </MenuItem>,
-                                ]
-                            }
-                        </Menu>
-                    </Box>
-                )
-            }
-
-
-        }
-
-    ]
 
     const activityLogColumns = useMemo(
         () => [
@@ -762,7 +705,7 @@ const Users = () => {
     const handleChangeRadioButton = (event) => {
         setRadioValue(event.target.value);
     };
-    const [anchorEl, setAnchorEl] = useState(null)
+    // const [anchorEl, setAnchorEl] = useState(null)
 
     const handleClick = (event, row) => {
         setAnchorEl(event.currentTarget)
@@ -847,7 +790,7 @@ const Users = () => {
 
 
     const [openEditUser, setOpenEditUser] = useState(false)
-    const [selectedRow, setSelectedRow] = useState(null);
+    // const [selectedRow, setSelectedRow] = useState(null);
     const [registeredDate, setRegisteredDate] = useState(null)
     const [lastLoginActivity, setLastLoginActivity] = useState(null)
     const [userId, setUserId] = useState(null)
@@ -1365,9 +1308,20 @@ const Users = () => {
     const handleConfirmLoginAs = async () => {
         if (!selectedUser?.email) return
 
-        await usersData.loginAsUser(selectedUser.email)
-        window.location.reload();
-        setOpenLogin(false)
+        const isAlreadyImpersonating = localStorage.getItem('isImpersonating') === 'true'
+
+        if (isAlreadyImpersonating) {
+            toast.error(
+                'You are currently logged in as another user. Please revert to your original account before attempting to log in as a different user.'
+            )
+            return
+        }
+
+        const res = await usersData.loginAsUser(selectedUser.email)
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
+            window.location.reload();
+            setOpenLogin(false)
+        }
     }
 
 
@@ -1517,6 +1471,198 @@ const Users = () => {
             }
         }
     }
+
+
+    // APPROVAL USERS
+    const [paginationUserApproval, setPaginationUserApproval] = useState({ pageIndex: 0, pageSize: 10 });
+    const memoizedColumns = useMemo(() => columns || [], [columns])
+    const memoizedUserApprovalData = useMemo(
+        () => (Array.isArray(userApproval) ? userApproval : []),
+        [userApproval]
+    )
+
+    const [userApprovalGlobalFilter, setuserApprovalGlobalFilter] = useState('');
+
+    const filteredUserApprovalData = useMemo(() => {
+        if (!Array.isArray(memoizedUserApprovalData)) return [];
+        if (!userApprovalGlobalFilter) return memoizedUserApprovalData;
+        const filter = userApprovalGlobalFilter.toLowerCase();
+        const filterNumeric = filter.replace(/[^0-9.-]+/g, '');
+
+        return memoizedUserApprovalData.filter((row) =>
+            columns.some((col) => {
+                const rawValue = col.accessorFn ? col.accessorFn(row) : row[col.accessorKey];
+                const strVal = String(rawValue ?? '').toLowerCase();
+                const numericVal = strVal.replace(/[^0-9.-]+/g, '');
+                return strVal.includes(filter) || (filterNumeric && numericVal.includes(filterNumeric));
+            })
+        );
+    }, [memoizedUserApprovalData, userApprovalGlobalFilter, columns]);
+
+    const memoizedInitialState = useMemo(
+        () => ({
+            showGlobalFilter: true,
+        }),
+        []
+    )
+
+    useEffect(() => {
+        const maxPageIndex = Math.max(0, Math.ceil(memoizedUserApprovalData.length / paginationUserApproval.pageSize) - 1);
+        if (paginationUserApproval.pageIndex > maxPageIndex) {
+            setPaginationUserApproval((p) => ({ ...p, pageIndex: maxPageIndex }));
+        }
+    }, [memoizedUserApprovalData.length, paginationUserApproval.pageSize]);
+
+    useEffect(() => {
+        const maxPageIndex = Math.max(
+            0,
+            Math.ceil(memoizedUserApprovalData.length / paginationUserApproval.pageSize) - 1
+        );
+        if (paginationUserApproval.pageIndex > maxPageIndex) {
+            setPaginationUserApproval((prev) => ({ ...prev, pageIndex: maxPageIndex }));
+        }
+    }, [memoizedUserApprovalData.length, paginationUserApproval.pageIndex, paginationUserApproval.pageSize]);
+
+    const [userApprovalSorting, setUserApprovalSorting] = useState([])
+
+    const sortedData = useMemo(() => {
+        if (!Array.isArray(filteredUserApprovalData)) return [];
+
+        if (userApprovalSorting.length === 0) {
+            return [...filteredUserApprovalData];
+        }
+
+        const { id, desc } = userApprovalSorting[userApprovalSorting.length - 1];
+        const col = memoizedColumns.find((c) => (c.accessorKey === id) || (c.id === id));
+        if (!col) return [...filteredUserApprovalData];
+
+        const getVal = (row) => {
+            if (col.accessorFn) return col.accessorFn(row);
+            if (col.accessorKey) return row[col.accessorKey];
+            return '';
+        };
+
+        return [...filteredUserApprovalData].sort((a, b) => {
+            const aVal = getVal(a);
+            const bVal = getVal(b);
+
+            if (typeof aVal === 'number' && typeof bVal === 'number') {
+                return desc ? bVal - aVal : aVal - bVal;
+            }
+
+            const aStr = aVal == null ? '' : String(aVal);
+            const bStr = bVal == null ? '' : String(bVal);
+            const cmp = aStr.localeCompare(bStr, undefined, { sensitivity: 'base', numeric: true });
+            return desc ? -cmp : cmp;
+        });
+    }, [filteredUserApprovalData, userApprovalSorting, memoizedColumns]);
+
+
+    const userApprovalPaginatedData = useMemo(() => {
+        const start = paginationUserApproval.pageIndex * paginationUserApproval.pageSize;
+        return sortedData.slice(start, start + paginationUserApproval.pageSize);
+    }, [sortedData, paginationUserApproval]);
+
+
+    //APPROVED USERS
+    const [paginationUserApproved, setPaginationUserApproved] = useState({ pageIndex: 0, pageSize: 10 });
+    const memoizedColumnsUserApproved = useMemo(() => formColumns || [], [formColumns])
+    const [userApprovedGlobalFilter, setuserApprovedGlobalFilter] = useState('');
+    const [userApprovedSorting, setUserApprovedSorting] = useState([])
+
+
+    const memoizedUserApprovedData = useMemo(
+        () => (Array.isArray(approvedUsers) ? approvedUsers : []),
+        [approvedUsers]
+    )
+
+    const filteredUserApprovedData = useMemo(() => {
+        if (!Array.isArray(memoizedUserApprovedData)) return [];
+        if (!userApprovedGlobalFilter) return memoizedUserApprovedData;
+
+        const filter = userApprovedGlobalFilter.toLowerCase();
+        const filterNumeric = filter.replace(/[^0-9.-]+/g, '');
+
+        return memoizedUserApprovedData.filter((row) =>
+            formColumns.some((col) => {
+                if (!col.accessorKey && !col.accessorFn) return false;
+
+                const rawValue = col.accessorFn ? col.accessorFn(row) : row[col.accessorKey];
+                if (rawValue === undefined || rawValue === null) return false;
+
+                const strVal = String(rawValue).toLowerCase();
+                const numericVal = strVal.replace(/[^0-9.-]+/g, '');
+                return strVal.includes(filter) || (filterNumeric && numericVal.includes(filterNumeric));
+            })
+        );
+    }, [memoizedUserApprovedData, userApprovedGlobalFilter, formColumns]);
+
+
+
+
+    const memoizedApprovedUsersInitialState = useMemo(
+        () => ({
+            showGlobalFilter: true,
+            columnVisibility: {
+                full_name: false,
+            },
+        }),
+        []
+    )
+
+
+    useEffect(() => {
+        const maxPageIndex = Math.max(0, Math.ceil(memoizedUserApprovedData.length / paginationUserApproved.pageSize) - 1);
+        if (paginationUserApproved.pageIndex > maxPageIndex) {
+            setPaginationUserApproved((p) => ({ ...p, pageIndex: maxPageIndex }));
+        }
+    }, [memoizedUserApprovedData.length, paginationUserApproved.pageSize]);
+
+    useEffect(() => {
+        const maxPageIndex = Math.max(
+            0,
+            Math.ceil(memoizedUserApprovedData.length / paginationUserApproved.pageSize) - 1
+        );
+        if (paginationUserApproved.pageIndex > maxPageIndex) {
+            setPaginationUserApproved((prev) => ({ ...prev, pageIndex: maxPageIndex }));
+        }
+    }, [memoizedUserApprovedData.length, paginationUserApproved.pageIndex, paginationUserApproved.pageSize]);
+
+    const sortedApprovedUsersData = useMemo(() => {
+        if (!Array.isArray(filteredUserApprovedData)) return [];
+
+        let col = memoizedColumnsUserApproved[0]; // default to first column
+        let desc = false;
+
+        if (userApprovedSorting.length > 0) {
+            const lastSort = userApprovedSorting[userApprovedSorting.length - 1];
+            desc = lastSort.desc;
+            col = memoizedColumnsUserApproved.find(
+                (c) => c.accessorKey === lastSort.id || c.id === lastSort.id
+            ) || col;
+        }
+
+        const getVal = (row) => col.accessorFn ? col.accessorFn(row) : row[col.accessorKey] ?? '';
+
+        return [...filteredUserApprovedData].sort((a, b) => {
+            const aVal = getVal(a);
+            const bVal = getVal(b);
+
+            if (typeof aVal === 'number' && typeof bVal === 'number') return desc ? bVal - aVal : aVal - bVal;
+
+            const cmp = String(aVal).localeCompare(String(bVal), undefined, { sensitivity: 'base', numeric: true });
+            return desc ? -cmp : cmp;
+        });
+    }, [filteredUserApprovedData, userApprovedSorting, memoizedColumnsUserApproved]);
+
+
+
+    const userApprovedPaginatedData = useMemo(() => {
+        const start = paginationUserApproved.pageIndex * paginationUserApproved.pageSize;
+        return sortedApprovedUsersData.slice(start, start + paginationUserApproved.pageSize);
+    }, [sortedApprovedUsersData, paginationUserApproved]);
+
+
     return (
         <>
             <Card sx={{ padding: 0, width: 'auto' }}>
@@ -1545,37 +1691,177 @@ const Users = () => {
                         Approval Requests
                     </Typography>
 
-                    <Box className="cus-tabel-data no-searchbar">
-                        <DataGrid
-                            autoHeight
-                            columns={columns}
-                            pageSizeOptions={[10, 25, 50, 100]}
-                            paginationModel={paginationModel}
-                            slots={{
-                                footer: () => (
-                                    <CustomFooter totalRecords={userApproval?.length} />
-                                ),
-                                noRowsOverlay: () => (
+                    <Box className="cus-tabel-data no-searchbar cus-fus-table hide-search-bar">
+                        {paginationUserApproval &&
+                            <MaterialReactTable
+                                columns={memoizedColumns}
+                                data={userApprovalPaginatedData}
+                                enableSorting
+                                enableMultiSort={false}
+                                initialState={memoizedInitialState}
+                                state={{
+                                    pagination: paginationUserApproval,
+                                    sorting: userApprovalSorting,
+                                    globalFilter: userApprovalGlobalFilter,
+                                }}
+                                onSortingChange={(updater) => {
+                                    setUserApprovalSorting((prev) => {
+                                        const next = typeof updater === 'function' ? updater(prev) : updater
+                                        if (!next || next.length === 0) return []
+                                        return [next[next.length - 1]]
+                                    })
+                                }}
+
+
+                                onPaginationChange={setPaginationUserApproval}
+                                onGlobalFilterChange={setuserApprovalGlobalFilter}
+                                positionActionsColumn="last"
+                                enableSortingRemoval
+                                enablePagination={false}
+                                manualPagination
+                                enableGlobalFilter
+                                enableToolbarInternalActions
+                                enableColumnActions={false}
+                                enableDensityToggle={false}
+                                enableFullScreenToggle={false}
+                                enableColumnFilters={false}
+                                rowCount={filteredUserApprovalData.length}
+                                positionGlobalFilter="left"
+                                globalFilterFn="includesString"
+                                muiSearchTextFieldProps={{
+                                    size: 'small',
+                                    sx: { width: '400px', minWidth: '300px' },
+                                    value: userApprovalGlobalFilter,
+                                    onChange: (e) => {
+                                        setuserApprovalGlobalFilter(e.target.value)
+                                        setPaginationUserApproval((p) => ({ ...p, pageIndex: 0 }))
+                                    },
+                                    InputProps: {
+                                        endAdornment: (
+                                            <InputAdornment position="end">
+                                                {userApprovalGlobalFilter && (
+                                                    <IconButton
+                                                        onClick={() => {
+                                                            setuserApprovalGlobalFilter('')
+                                                            setPaginationUserApproval((p) => ({ ...p, pageIndex: 0 }))
+                                                        }}
+                                                        edge="end"
+                                                    >
+                                                        <Icon icon="mdi:close" fontSize={18} />
+                                                    </IconButton>
+                                                )}
+                                            </InputAdornment>
+                                        ),
+                                    },
+                                }}
+                                renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
+                                muiTablePaperProps={{
+                                    sx: { backgroundColor: 'transparent', boxShadow: 'none' },
+                                }}
+                                muiTableContainerProps={{
+                                    sx: { backgroundColor: 'transparent' },
+                                }}
+                                muiPaperProps={{
+                                    elevation: 0,
+                                    sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 },
+                                }}
+                                muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableHeadCellProps={{
+                                    sx: { backgroundColor: 'transparent', borderBottom: 'none' },
+                                }}
+                                muiTableBodyProps={{
+                                    sx: {
+                                        backgroundColor: 'transparent',
+                                        '& tr': { backgroundColor: 'transparent' },
+                                        '& tr:hover': { backgroundColor: 'transparent' },
+                                        '& td': {
+                                            textAlign: 'left',
+                                            backgroundColor: 'transparent',
+                                            borderBottom: 'none',
+                                        },
+                                    },
+                                }}
+                                muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableRowProps={{
+                                    sx: { backgroundColor: 'transparent' },
+                                }}
+                                muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                                muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                                renderTopToolbarCustomActions={() => (
                                     <Box
-                                        sx={{
-                                            display: 'flex',
-                                            justifyContent: 'center',
-                                            alignItems: 'center',
-                                            height: '100%',
-                                            color: 'text.secondary',
-                                            p: 2
-                                        }}
+                                        className="custom_row_page_wrrpr"
+                                        sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}
                                     >
-                                        <Typography className='no-data-table'>
-                                            {'No data available'}
-                                        </Typography>
+                                        <FormControl size="small" sx={{ minWidth: 120 }}>
+                                            <InputLabel>Show</InputLabel>
+                                            <Select
+                                                value={paginationUserApproval.pageSize}
+                                                onChange={(e) =>
+                                                    setPaginationUserApproval((prev) => ({
+                                                        ...prev,
+                                                        pageSize: Number(e.target.value),
+                                                        pageIndex: 0,
+                                                    }))
+                                                }
+                                            >
+                                                {[10, 25, 50, 100].map((pageSize) => (
+                                                    <MenuItem key={pageSize} value={pageSize}>
+                                                        {pageSize}
+                                                    </MenuItem>
+                                                ))}
+                                            </Select>
+                                        </FormControl>
                                     </Box>
-                                )
-                            }}
-                            onPaginationModelChange={setPaginationModel}
-                            rows={userApproval}
-                            getRowId={row => row?.userID}
-                        />
+                                )}
+                                muiTablePaginationProps={{
+                                    rowsPerPageOptions: [],
+                                    showFirstButton: true,
+                                    showLastButton: true,
+                                }}
+                                renderBottomToolbarCustomActions={() => {
+                                    const totalRecords = filteredUserApprovalData.length
+                                    return (
+                                        <Box
+                                            className="custom_row_pagination_wrrpr"
+                                            sx={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'space-between',
+                                                p: 1,
+                                                width: '100%',
+                                            }}
+                                        >
+                                            <Typography variant="body2">
+                                                Total Records: {totalRecords}
+                                            </Typography>
+                                            <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexGrow: 1 }}>
+                                                <TablePagination
+                                                    component="div"
+                                                    count={filteredUserApprovalData.length}
+                                                    page={paginationUserApproval.pageIndex}
+                                                    onPageChange={(_, newPage) =>
+                                                        setPaginationUserApproval((prev) => ({ ...prev, pageIndex: newPage }))
+                                                    }
+                                                    rowsPerPage={paginationUserApproval.pageSize}
+                                                    rowsPerPageOptions={[]}
+                                                    onRowsPerPageChange={undefined}
+                                                    showFirstButton
+                                                    showLastButton
+                                                />
+                                            </Box>
+                                        </Box>
+                                    )
+                                }}
+                                renderEmptyRowsFallback={() => (
+                                    <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                        <Typography className="no-data-table">No data available</Typography>
+                                    </Box>
+                                )}
+                            />
+
+                        }
                         <Typography sx={{ marginTop: '40px', marginBottom: '40px' }}><hr /></Typography>
                     </Box>
 
@@ -1597,49 +1883,176 @@ const Users = () => {
                         </Button>
                     </Box>
 
-                    <Box className="cus-tabel-data">
-                        <DataGrid
-                            autoHeight
-                            columns={formColumns}
-                            pageSizeOptions={[10, 25, 50, 100]}
-                            paginationModel={approvedUsersPaginationModel}
-                            slots={{
-                                toolbar: QuickSearchToolbar,
-                                footer: () => (
-                                    <CustomFooter totalRecords={filteredData.length || approvedUsers.length} />
+                    <Box className="cus-tabel-data cus-fus-table">
+                        {paginationUserApproved &&
+                            <MaterialReactTable
+                                columns={memoizedColumnsUserApproved}
+                                data={userApprovedPaginatedData}
+                                enableSorting
+                                enableMultiSort={false}
+                                initialState={memoizedApprovedUsersInitialState}
+                                state={{
+                                    pagination: paginationUserApproved,
+                                    sorting: userApprovedSorting,
+                                    globalFilter: userApprovedGlobalFilter,
+                                }}
+                                onSortingChange={(updater) => {
+                                    setUserApprovedSorting((prev) => {
+                                        const next = typeof updater === 'function' ? updater(prev) : updater
+                                        if (!next || next.length === 0) return []
+                                        return [next[next.length - 1]]
+                                    })
+                                }}
 
-                                ),
-                                noRowsOverlay: () => (
+
+                                onPaginationChange={setPaginationUserApproved}
+                                onGlobalFilterChange={setuserApprovedGlobalFilter}
+                                positionActionsColumn="last"
+                                enableSortingRemoval
+                                enablePagination={false}
+                                manualPagination
+                                enableGlobalFilter
+                                enableToolbarInternalActions
+                                enableColumnActions={false}
+                                enableDensityToggle={false}
+                                enableFullScreenToggle={false}
+                                enableColumnFilters={false}
+                                rowCount={filteredUserApprovedData.length}
+                                positionGlobalFilter="left"
+                                globalFilterFn="includesString"
+                                muiSearchTextFieldProps={{
+                                    size: 'small',
+                                    sx: { width: '400px', minWidth: '300px' },
+                                    value: userApprovedGlobalFilter,
+                                    onChange: (e) => {
+                                        setuserApprovedGlobalFilter(e.target.value)
+                                        setPaginationUserApproved((p) => ({ ...p, pageIndex: 0 }))
+                                    },
+                                    InputProps: {
+                                        endAdornment: (
+                                            <InputAdornment position="end">
+                                                {userApprovedGlobalFilter && (
+                                                    <IconButton
+                                                        onClick={() => {
+                                                            setuserApprovedGlobalFilter('')
+                                                            setPaginationUserApproved((p) => ({ ...p, pageIndex: 0 }))
+                                                        }}
+                                                        edge="end"
+                                                    >
+                                                        <Icon icon="mdi:close" fontSize={18} />
+                                                    </IconButton>
+                                                )}
+                                            </InputAdornment>
+                                        ),
+                                    },
+                                }}
+                                renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
+                                muiTablePaperProps={{
+                                    sx: { backgroundColor: 'transparent', boxShadow: 'none' },
+                                }}
+                                muiTableContainerProps={{
+                                    sx: { backgroundColor: 'transparent' },
+                                }}
+                                muiPaperProps={{
+                                    elevation: 0,
+                                    sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 },
+                                }}
+                                muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableHeadCellProps={{
+                                    sx: { backgroundColor: 'transparent', borderBottom: 'none' },
+                                }}
+                                muiTableBodyProps={{
+                                    sx: {
+                                        backgroundColor: 'transparent',
+                                        '& tr': { backgroundColor: 'transparent' },
+                                        '& tr:hover': { backgroundColor: 'transparent' },
+                                        '& td': {
+                                            textAlign: 'left',
+                                            backgroundColor: 'transparent',
+                                            borderBottom: 'none',
+                                        },
+                                    },
+                                }}
+                                muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableRowProps={{
+                                    sx: { backgroundColor: 'transparent' },
+                                }}
+                                muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                                muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                                renderTopToolbarCustomActions={() => (
                                     <Box
-                                        sx={{
-                                            display: 'flex',
-                                            justifyContent: 'center',
-                                            alignItems: 'center',
-                                            height: '100%',
-                                            color: 'text.secondary',
-                                            p: 2
-                                        }}
+                                        className="custom_row_page_wrrpr"
+                                        sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}
                                     >
-                                        <Typography className='no-data-table'>
-                                            {searchText ? 'No matching records found.' : 'No data available'}
-                                        </Typography>
+                                        <FormControl size="small" sx={{ minWidth: 120 }}>
+                                            <InputLabel>Show</InputLabel>
+                                            <Select
+                                                value={paginationUserApproved.pageSize}
+                                                onChange={(e) =>
+                                                    setPaginationUserApproved((prev) => ({
+                                                        ...prev,
+                                                        pageSize: Number(e.target.value),
+                                                        pageIndex: 0,
+                                                    }))
+                                                }
+                                            >
+                                                {[10, 25, 50, 100].map((pageSize) => (
+                                                    <MenuItem key={pageSize} value={pageSize}>
+                                                        {pageSize}
+                                                    </MenuItem>
+                                                ))}
+                                            </Select>
+                                        </FormControl>
                                     </Box>
-                                )
-                            }}
-                            onPaginationModelChange={setApprovedUsersPaginationModel}
-                            rows={searchText ? filteredData : approvedUsers}
-                            getRowId={(row) => row.userid_id}
-                            slotProps={{
-                                baseButton: {
-                                    variant: 'outlined'
-                                },
-                                toolbar: {
-                                    value: searchText,
-                                    clearSearch: () => handleSearch(''),
-                                    onChange: event => handleSearch(event.target.value)
-                                }
-                            }}
-                        />
+                                )}
+                                muiTablePaginationProps={{
+                                    rowsPerPageOptions: [],
+                                    showFirstButton: true,
+                                    showLastButton: true,
+                                }}
+                                renderBottomToolbarCustomActions={() => {
+                                    const totalRecords = filteredUserApprovedData.length
+                                    return (
+                                        <Box
+                                            className="custom_row_pagination_wrrpr"
+                                            sx={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'space-between',
+                                                p: 1,
+                                                width: '100%',
+                                            }}
+                                        >
+                                            <Typography variant="body2">
+                                                Total Records: {totalRecords}
+                                            </Typography>
+                                            <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexGrow: 1 }}>
+                                                <TablePagination
+                                                    component="div"
+                                                    count={filteredUserApprovedData.length}
+                                                    page={paginationUserApproved.pageIndex}
+                                                    onPageChange={(_, newPage) =>
+                                                        setPaginationUserApproved((prev) => ({ ...prev, pageIndex: newPage }))
+                                                    }
+                                                    rowsPerPage={paginationUserApproved.pageSize}
+                                                    rowsPerPageOptions={[]}
+                                                    onRowsPerPageChange={undefined}
+                                                    showFirstButton
+                                                    showLastButton
+                                                />
+                                            </Box>
+                                        </Box>
+                                    )
+                                }}
+                                renderEmptyRowsFallback={() => (
+                                    <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                        <Typography className="no-data-table">No data available</Typography>
+                                    </Box>
+                                )}
+                            />
+                        }
                     </Box>
                 </CardContent>
             </Card >
