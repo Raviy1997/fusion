@@ -88,7 +88,7 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
             lot_num: lot,
             note: '',
             total_price: total_price,
-            default_unit_price: defaultPrice || price,
+            default_unit_price: Number(defaultPrice).toFixed(2) || Number(price).toFixed(2),
             cart_type: 'invoice'
         });
 

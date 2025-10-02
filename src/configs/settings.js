@@ -124,6 +124,8 @@ export default {
 
     // CAP CODE URLs
     updateCapCodes: '/settings/update-cap-code-rules/',
+    getCapCodes: '/settings/cap-code-sheet/',
+
 
 
     // Distributors/LocationGroups URLs

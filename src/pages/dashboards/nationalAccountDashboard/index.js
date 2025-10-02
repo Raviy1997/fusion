@@ -626,7 +626,7 @@ const index = () => {
     ]);
 
     const defaultMyTopDoctorsOption = {
-        npi: "0",
+        npi: "-1",
         full_name: "All doctors",
         isDefault: true,
     };
@@ -1537,7 +1537,7 @@ const index = () => {
         const selectedDoctor = getValues('myDoctors') || defaultMyTopDoctorsOption
         let finalDoctor
 
-        if (selectedDoctor?.npi === '0') {
+        if (selectedDoctor?.full_name === 'All doctors') {
             finalDoctor = dashboardData?.all_physicians || []
         } else {
             finalDoctor = selectedDoctor?.npi
@@ -1737,7 +1737,7 @@ const index = () => {
 
         let finalDoctor
 
-        if (selectedDoctor?.npi === '0') {
+        if (selectedDoctor?.full_name === 'All doctors') {
             finalDoctor = dashboardData?.all_physicians || []
         } else {
             finalDoctor = selectedDoctor?.npi

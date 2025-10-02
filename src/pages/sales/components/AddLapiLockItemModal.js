@@ -135,7 +135,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
             image: selectedItem.image,
             qnt: selectedItem.qnt,
             lot_num: selectedItem.lot_num || '',
-            default_unit_price: selectedItem.unit_price || selectedItem.price || "0.00",
+            default_unit_price: Number(selectedItem?.unit_price).toFixed(2) || Number(selectedItem?.price).toFixed(2) || "0.00",
         };
 
 
@@ -411,7 +411,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
             let productData = res?.data?.products_details;
             productData = {
                 ...productData,
-                default_unit_price: productData.price
+                default_unit_price: Number(productData.price).toFixed(2)
             };
             setLlProductDetails(productData);
             setEditingItemId(null);
@@ -636,7 +636,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
             note: '',
             lot_num: llProductDetails?.lot_num || '',
             total_price: Number(llProductDetails?.price) * Number(llProductDetails?.qnt),
-            default_unit_price: llProductDetails?.default_unit_price || "0.00"
+            default_unit_price: Number(llProductDetails?.default_unit_price).toFixed(2) || "0.00"
         };
 
         setCartItems(prevCartItems => {
@@ -722,7 +722,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
             lot_num: "",
             note: "",
             total_price: price,
-            default_unit_price: product?.best_price
+            default_unit_price: Number(product?.best_price).toFixed(2)
         };
 
         const updatedCartItems = [...cartItems, productItem];

@@ -210,6 +210,7 @@ const LMRFeedback = () => {
     )
 
     const [globalFilter, setGlobalFilter] = useState('');
+    const [sorting, setSorting] = useState([])
 
     const filteredData = useMemo(() => {
         if (!Array.isArray(memoizedData)) return [];
@@ -253,31 +254,35 @@ const LMRFeedback = () => {
         }
     }, [memoizedData.length, pagination.pageIndex, pagination.pageSize]);
 
-    const [sorting, setSorting] = useState([])
 
 
     const sortedData = useMemo(() => {
         if (!Array.isArray(filteredData)) return [];
 
-        if (sorting.length === 0) return [...filteredData];
+        if (sorting.length === 0) {
+            return [...filteredData].sort((a, b) => {
+                const aVal = (a.rep_name ?? '').toString().trim().toLowerCase();
+                const bVal = (b.rep_name ?? '').toString().trim().toLowerCase();
+                return aVal.localeCompare(bVal, undefined, { sensitivity: 'base' });
+            });
+        }
 
         const { id, desc } = sorting[sorting.length - 1];
+        const col = columns.find(c => c.accessorKey === id);
 
         return [...filteredData].sort((a, b) => {
-            let aVal = a[id];
-            let bVal = b[id];
+            let aVal = col?.accessorFn ? col.accessorFn(a) : a[id];
+            let bVal = col?.accessorFn ? col.accessorFn(b) : b[id];
 
-            const col = columns.find(c => c.accessorKey === id);
-            if (col?.accessorFn) {
-                aVal = col.accessorFn(a);
-                bVal = col.accessorFn(b);
+            if (!aVal && !bVal) return 0;
+
+            if (id === 'received_date') {
+                const aDate = new Date(aVal);
+                const bDate = new Date(bVal);
+                return desc ? bDate - aDate : aDate - bDate;
             }
 
-            if (typeof aVal === 'number' && typeof bVal === 'number') {
-                return desc ? bVal - aVal : aVal - bVal;
-            }
-
-            if (aVal instanceof Date && bVal instanceof Date) {
+            if (!isNaN(aVal) && !isNaN(bVal)) {
                 return desc ? bVal - aVal : aVal - bVal;
             }
 

@@ -515,31 +515,21 @@ const submittedOrders = () => {
 
 
     const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+    const [globalFilter, setGlobalFilter] = useState('');
+    const [sorting, setSorting] = useState([]);
 
-    const memoizedColumns = useMemo(() => columns || [], [columns])
+    const memoizedColumns = useMemo(() => columns || [], [columns]);
 
     const memoizedData = useMemo(
         () => (Array.isArray(finalOrders) ? finalOrders : []),
         [finalOrders]
-    )
+    );
 
-    const [globalFilter, setGlobalFilter] = useState('');
-
-    // const filteredData = useMemo(() => {
-    //     if (!globalFilter) return memoizedData;
-    //     const lowercasedFilter = globalFilter.toLowerCase();
-
-    //     return memoizedData.filter((row) =>
-    //         Object.values(row).some(
-    //             (value) =>
-    //                 value &&
-    //                 value.toString().toLowerCase().includes(lowercasedFilter)
-    //         )
-    //     );
-    // }, [memoizedData, globalFilter]);
     const filteredData = useMemo(() => {
         if (!globalFilter) return memoizedData;
-        const lowercasedFilter = globalFilter.toLowerCase();
+
+        const filter = globalFilter.toLowerCase();
+        const filterNumeric = filter.replace(/[^0-9.-]+/g, "");
 
         return memoizedData.filter((row) =>
             Object.entries(row).some(([key, value]) => {
@@ -548,51 +538,79 @@ const submittedOrders = () => {
                 if (key === "createdDate") {
                     try {
                         const formatted = format(new Date(value), "MM/dd/yyyy").toLowerCase();
-                        return formatted.includes(lowercasedFilter);
+                        return formatted.includes(filter);
                     } catch {
                         return false;
                     }
                 }
 
-                return value.toString().toLowerCase().includes(lowercasedFilter);
+                const strVal = String(value).toLowerCase();
+                const numericVal = strVal.replace(/[^0-9.-]+/g, "");
+
+                return (
+                    strVal.includes(filter) ||
+                    (filterNumeric && numericVal.includes(filterNumeric))
+                );
             })
         );
     }, [memoizedData, globalFilter]);
 
+    const sortedData = useMemo(() => {
+        const data = [...filteredData];
+        if (data.length === 0) return [];
+
+        if (sorting.length === 0) {
+            return data.sort((a, b) => {
+                const aVal = (a.custom_toNum ?? '').toString().trim().toLowerCase();
+                const bVal = (b.custom_toNum ?? '').toString().trim().toLowerCase();
+                return aVal.localeCompare(bVal, undefined, { sensitivity: 'base' });
+            });
+        }
+
+        const { id, desc } = sorting[sorting.length - 1];
+        const col = memoizedColumns.find(c => c.id === id);
+        if (!col) return data;
+
+        return data.sort((a, b) => {
+            let aVal = col.accessorFn ? col.accessorFn(a) : a[col.id];
+            let bVal = col.accessorFn ? col.accessorFn(b) : b[col.id];
+
+            aVal = aVal ?? '';
+            bVal = bVal ?? '';
+
+            if (!isNaN(aVal) && !isNaN(bVal)) {
+                aVal = Number(aVal);
+                bVal = Number(bVal);
+            } else {
+                aVal = aVal.toString().trim().toLowerCase();
+                bVal = bVal.toString().trim().toLowerCase();
+            }
+
+            if (aVal > bVal) return desc ? -1 : 1;
+            if (aVal < bVal) return desc ? 1 : -1;
+            return 0;
+        });
+    }, [filteredData, sorting, memoizedColumns]);
 
     const paginatedData = useMemo(() => {
         const start = pagination.pageIndex * pagination.pageSize;
-        const end = start + pagination.pageSize;
-        return filteredData.slice(start, end);
-    }, [filteredData, pagination]);
-
-
-
-    const memoizedInitialState = useMemo(
-        () => ({
-            showGlobalFilter: true,
-        }),
-        []
-    )
-
-    useEffect(() => {
-        const maxPageIndex = Math.max(0, Math.ceil(memoizedData.length / pagination.pageSize) - 1);
-        if (pagination.pageIndex > maxPageIndex) {
-            setPagination((p) => ({ ...p, pageIndex: maxPageIndex }));
-        }
-    }, [memoizedData.length, pagination.pageSize]);
-
-
+        return sortedData.slice(start, start + pagination.pageSize);
+    }, [sortedData, pagination]);
 
     useEffect(() => {
         const maxPageIndex = Math.max(
             0,
-            Math.ceil(memoizedData.length / pagination.pageSize) - 1
+            Math.ceil(sortedData.length / pagination.pageSize) - 1
         );
         if (pagination.pageIndex > maxPageIndex) {
             setPagination((prev) => ({ ...prev, pageIndex: maxPageIndex }));
         }
-    }, [memoizedData.length, pagination.pageIndex, pagination.pageSize]);
+    }, [sortedData.length, pagination.pageIndex, pagination.pageSize]);
+
+    const memoizedInitialState = useMemo(
+        () => ({ showGlobalFilter: true }),
+        []
+    );
 
 
     return (
@@ -958,7 +976,11 @@ const submittedOrders = () => {
                             enableFullScreenToggle={false}
                             enableColumnFilters={false}
                             enableRowActions={true}
-                            state={{ pagination, globalFilter }}
+                            state={{
+                                pagination,
+                                globalFilter,
+                                sorting,
+                            }}
                             rowCount={filteredData.length}
                             onPaginationChange={setPagination}
                             onGlobalFilterChange={setGlobalFilter}
@@ -967,6 +989,14 @@ const submittedOrders = () => {
                                     header: '',
                                     size: 80,
                                 },
+                            }}
+                            onSortingChange={(updater) => {
+                                setSorting((prev) => {
+                                    const next = typeof updater === "function" ? updater(prev) : updater;
+                                    if (!next || next.length === 0) return [];
+                                    const last = next[next.length - 1];
+                                    return last ? [last] : [];
+                                });
                             }}
                             renderRowActions={({ row }) => {
                                 const [anchorEl, setAnchorEl] = React.useState(null);

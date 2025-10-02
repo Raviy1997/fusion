@@ -804,9 +804,11 @@ const index = () => {
   const [momTrendDownPaginationModel, setMomTrendDownPaginationModel] = useState({ page: 0, pageSize: 5 })
   const [momTrendUpPaginationModel, setMomTrendUpPaginationModel] = useState({ page: 0, pageSize: 5 })
   const [expenseReportPaginationModel, setExpenseReportPaginationModel] = useState({ page: 0, pageSize: 5 })
+  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 5 });
 
   const [doctorAlertsData, setDoctorAlertsData] = useState([]);
   const [doctorAlertsSorting, setDoctorAlertsSorting] = useState([]);
+  const [sorting, setSorting] = useState([])
 
   const [yoyDownData, setYoyDownData] = useState([]);
   const [yoyUpData, setYoyUpData] = useState([]);
@@ -861,7 +863,7 @@ const index = () => {
   // });
 
   const defaultMyTopDoctorsOption = {
-    npi: "0",
+    npi: "-1",
     full_name: "All doctors",
     isDefault: true,
   };
@@ -878,7 +880,7 @@ const index = () => {
   const allRegionalUsers = (filteredDashboard?.regional_users ?? dashboardData?.regional_users) || [];
   const updatedMyTopDoctorsOptions =
     allPhysicians?.length > 1
-      ? [{ npi: "0", full_name: "All doctors", isDefault: true }, ...allPhysicians]
+      ? [{ npi: "-1", full_name: "All doctors", isDefault: true }, ...allPhysicians]
       : [...allPhysicians];
 
   const defaultMyDoctorsValue =
@@ -1139,6 +1141,8 @@ const index = () => {
     setsearchTextExpenseReport(value);
   };
 
+
+  const [globalFilterExpenseReport, setGlobalFilterExpenseReport] = useState('');
   const [globalFilter, setGlobalFilter] = useState('');
 
   const filteredDoctorAlertsRows = useMemo(() => {
@@ -1275,29 +1279,6 @@ const index = () => {
     );
   }, [searchTextExpenseReport, expenseReportsData]);
 
-
-
-
-  // const doctorAlertsColumns = [
-  //   {
-  //     flex: 0.175,
-  //     field: 'doctor',
-  //     headerName: 'Doctor',
-  //     renderCell: params => {
-  //       const { row } = params
-  //       return (
-  //         <Box sx={{ display: 'flex', alignItems: 'center' }}>
-  //           {/* {renderClient(params)} */}
-  //           <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-  //             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-  //               {row.doctor_name} is trending down by $ {row.change} {row.cmp_label}
-  //             </Typography>
-  //           </Box>
-  //         </Box>
-  //       )
-  //     }
-  //   },
-  // ]
   const doctorAlertsColumns = useMemo(
     () => [
       {
@@ -1981,73 +1962,68 @@ const index = () => {
 
 
 
-  const expenseReportColumns = [
-    {
-      flex: 0.1,
-      field: 'date',
-      headerName: 'Date',
-      renderCell: params => {
-        const { row } = params
-        return (
+  const expenseReportColumns = useMemo(
+    () => [
+      {
+        accessorKey: 'date',
+        header: 'Date',
+        size: 120,
+        Cell: ({ row }) => (
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            {/* {renderClient(params)} */}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-              <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                {row.date}
+              <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                {row.original.date}
               </Typography>
             </Box>
           </Box>
-        )
-      }
-    },
+        ),
+      },
+      {
+        accessorKey: 'expense_name',
+        header: 'Expense Name',
+        size: 180,
+        Cell: ({ row }) => (
+          <Typography variant="body2" sx={{ color: 'text.primary' }}>
+            {row.original.expense_name}
+          </Typography>
+        ),
+      },
+      {
+        accessorKey: 'location',
+        header: 'Location',
+        size: 150,
+        Cell: ({ row }) => (
+          <Typography variant="body2" sx={{ color: 'text.primary' }}>
+            {row.original.location}
+          </Typography>
+        ),
+      },
+      {
+        accessorKey: 'amount',
+        header: 'Amount',
+        size: 120,
+        Cell: ({ row }) => (
+          <Typography variant="body2" sx={{ color: 'error.main' }}>
+            ${Number(row.original.amount ?? 0).toLocaleString()}
+          </Typography>
+        ),
+      },
+      {
+        accessorKey: 'reason',
+        header: 'Reason',
+        size: 80,
+        Cell: ({ row }) => (
+          <Tooltip title={row.original.reason} placement="top">
+            <span>
+              <Icon icon={row.original.categoty_icon} />
+            </span>
+          </Tooltip>
+        ),
+      },
+    ],
+    []
+  )
 
-    {
-      flex: 0.1,
-      headerName: 'Expense Name',
-      field: 'expenseName',
-      renderCell: params => (
-        <Typography variant='body2' sx={{ color: 'text.primary' }} >
-          {params.row.expense_name}
-        </Typography>
-      )
-    },
-
-    {
-      flex: 0.1,
-      headerName: 'Location',
-      field: 'location',
-      renderCell: params => (
-        <Typography variant='body2' sx={{ color: 'text.primary' }} >
-          {params.row.location}
-        </Typography>
-      )
-    },
-    {
-      flex: 0.1,
-      headerName: 'Amount',
-      field: 'amount',
-      renderCell: params => (
-        <Typography variant='body2' sx={{ color: 'error.main' }} >
-          {params.row.amount}
-        </Typography>
-      )
-    },
-    {
-      flex: 0.1,
-      headerName: 'Reason',
-      field: 'reason',
-      renderCell: params => (
-        //     <Typography variant='body2' sx={{ color: 'error.main' }} >
-        //       {params.row.amount}
-        //     </Typography>
-        <Tooltip title={params.row.reason} placement="top">
-          <span>
-            <Icon icon={params.row.categoty_icon} />
-          </span>
-        </Tooltip>
-      )
-    },
-  ]
 
 
   const handleApplyViewSalesBy = () => {
@@ -2058,7 +2034,7 @@ const index = () => {
 
     let finalDoctor
 
-    if (selectedDoctor?.npi === '0') {
+    if (selectedDoctor?.full_name === 'All doctors') {
       finalDoctor = dashboardData?.all_physicians || []
     } else {
       finalDoctor = selectedDoctor?.npi
@@ -2141,6 +2117,109 @@ const index = () => {
     productCategory.fetchFilteredDashboardShippingEvaluation(selectedDays)
   }
 
+  const memoizedColumns = useMemo(() => expenseReportColumns || [], [expenseReportColumns])
+  expenseReportColumns
+
+
+  const memoizedData = useMemo(
+    () => (Array.isArray(expenseReportsData) ? expenseReportsData : []),
+    [expenseReportsData]
+  )
+
+
+
+  const expenseReportFilteredData = useMemo(() => {
+    if (!Array.isArray(memoizedData)) return [];
+
+    if (!globalFilterExpenseReport) return memoizedData;
+
+    const filter = globalFilterExpenseReport.toLowerCase();
+    const filterNumeric = filter.replace(/[^0-9.-]+/g, '');
+
+    return memoizedData.filter((row) =>
+      expenseReportColumns.some((col) => {
+        // Skip certain columns from filtering
+        if (!col || ['category', 'reason'].includes(col.accessorKey)) {
+          return false;
+        }
+
+        const rawValue = col.accessorFn ? col.accessorFn(row) : row[col.accessorKey];
+        const strVal = String(rawValue ?? '').toLowerCase();
+        const numericVal = strVal.replace(/[^0-9.-]+/g, '');
+
+        return strVal.includes(filter) || (filterNumeric && numericVal.includes(filterNumeric));
+      })
+    );
+  }, [memoizedData, globalFilterExpenseReport, expenseReportColumns]);
+
+
+  const memoizedInitialState = useMemo(
+    () => ({
+      showGlobalFilter: true,
+    }),
+    []
+  )
+
+  useEffect(() => {
+    const maxPageIndex = Math.max(0, Math.ceil(memoizedData.length / pagination.pageSize) - 1);
+    if (pagination.pageIndex > maxPageIndex) {
+      setPagination((p) => ({ ...p, pageIndex: maxPageIndex }));
+    }
+  }, [memoizedData.length, pagination.pageSize]);
+
+  useEffect(() => {
+    const maxPageIndex = Math.max(
+      0,
+      Math.ceil(memoizedData.length / pagination.pageSize) - 1
+    );
+    if (pagination.pageIndex > maxPageIndex) {
+      setPagination((prev) => ({ ...prev, pageIndex: maxPageIndex }));
+    }
+  }, [memoizedData.length, pagination.pageIndex, pagination.pageSize]);
+
+
+
+  const sortedData = useMemo(() => {
+    if (!Array.isArray(expenseReportFilteredData)) return [];
+
+    if (sorting.length === 0) {
+      return [...expenseReportFilteredData].sort((a, b) => {
+        const aVal = (a.expense_name ?? '').toString().trim().toLowerCase();
+        const bVal = (b.expense_name ?? '').toString().trim().toLowerCase();
+        return aVal.localeCompare(bVal, undefined, { sensitivity: 'base' });
+      });
+    }
+
+    const { id, desc } = sorting[sorting.length - 1];
+    const col = expenseReportColumns.find(c => c.accessorKey === id);
+
+    return [...expenseReportFilteredData].sort((a, b) => {
+      let aVal = col?.accessorFn ? col.accessorFn(a) : a[id];
+      let bVal = col?.accessorFn ? col.accessorFn(b) : b[id];
+
+      if (!aVal && !bVal) return 0;
+
+      if (id === 'date') {
+        const aDate = new Date(aVal);
+        const bDate = new Date(bVal);
+        return desc ? bDate - aDate : aDate - bDate;
+      }
+
+      if (!isNaN(aVal) && !isNaN(bVal)) {
+        return desc ? bVal - aVal : aVal - bVal;
+      }
+
+      return desc
+        ? String(bVal ?? '').localeCompare(String(aVal ?? ''))
+        : String(aVal ?? '').localeCompare(String(bVal ?? ''));
+    });
+  }, [expenseReportFilteredData, sorting, expenseReportColumns]);
+
+
+  const paginatedData = useMemo(() => {
+    const start = pagination.pageIndex * pagination.pageSize;
+    return sortedData.slice(start, start + pagination.pageSize);
+  }, [sortedData, pagination]);
 
 
   if (!topDoctorsSales && !filteredViewSalesByData && !filteredDashboardData) return null
@@ -2319,75 +2398,6 @@ const index = () => {
     }
   }
 
-
-  // const handleChangeMyTopDoctors = (days) => {
-  //   const myDistriArray = dashboardData?.all_physicians || []
-  //   const selectedRegional = watch('regional');
-  //   const selectedDistributor = watch('distributors');
-  //   const selectedSalesPerson = watch('salesPerson');
-
-
-
-
-
-  //   if (isNational) {
-  //     const isRegionalArray = Array.isArray(selectedRegional);
-
-  //     const isDefaultRegionalSelected = isRegionalArray
-  //       ? selectedRegional.some(d => d.userid === '0')
-  //       : selectedRegional?.userid === '0';
-
-
-  //     const regionalUsersIds = isDefaultRegionalSelected
-  //       ? allRegionalUsers.map(s => s.userid).join(';')
-  //       : isRegionalArray
-  //         ? selectedRegional.map(s => s.userid).join(';')
-  //         : selectedRegional?.userid || '';
-
-
-
-  //     const isDistributorArray = Array.isArray(selectedDistributor);
-  //     const isSalesPersonArray = Array.isArray(selectedSalesPerson);
-
-
-  //     const availableSalesPersonData =
-  //       filteredSalesPersonData?.length > 0
-  //         ? filteredSalesPersonData
-  //         : salesPersonData;
-
-  //     const isDefaultDistributorSelected = isDistributorArray
-  //       ? selectedDistributor.some(d => d.lg_id === '0')
-  //       : selectedDistributor?.lg_id === '0';
-
-  //     const isDefaultSalespersonSelected = isSalesPersonArray
-  //       ? selectedSalesPerson.some(s => s.id === '0')
-  //       : selectedSalesPerson?.id === '0';
-
-  //     const distributorIds = isDefaultDistributorSelected
-  //       ? locationGroupsData.map(d => d.lg_id).join(';')
-  //       : isDistributorArray
-  //         ? selectedDistributor.map(d => d.lg_id).join(';')
-  //         : selectedDistributor?.lg_id || '';
-
-  //     const salesPersonIds = isDefaultSalespersonSelected
-  //       ? availableSalesPersonData.map(s => s.id).join(';')
-  //       : isSalesPersonArray
-  //         ? selectedSalesPerson.map(s => s.id).join(';')
-  //         : selectedSalesPerson?.id || '';
-
-
-  //     console.log(distributorIds, salesPersonIds, "distributorsdistributorsdistributors")
-  //   }
-
-  //   if (disabledRoles.includes(myRole)) {
-
-  //   }
-  //   // const res = productCategory.fetchMyTopDoctors(myDistriArray, days)
-  // }
-
-
-
-
   const handleChangeMyTopDoctors = (days) => {
     const myDistriArray = dashboardData?.all_physicians || []
     const selectedRegional = watch('regional');
@@ -2461,7 +2471,7 @@ const index = () => {
 
     let finalDoctor
 
-    if (selectedDoctor?.npi === '0') {
+    if (selectedDoctor?.full_name === 'All doctors') {
       finalDoctor = dashboardData?.all_physicians || []
     } else {
       finalDoctor = selectedDoctor?.npi
@@ -2790,68 +2800,6 @@ const index = () => {
                 </>
               )}
               <Grid item xs={12} sm={3} md={3} lg={3}>
-
-                {/* <Controller
-                  name="distributors"
-                  control={control}
-                  render={({ field }) => {
-                    const handleChange = (_, newValue) => {
-                      if (!newValue || newValue?.isDefault) {
-                        field.onChange(defaultOption);
-                        setDistributorChanged(true)
-                        return;
-                      }
-
-                      field.onChange(newValue);
-                      setDistributorChanged(true)
-                    };
-
-                    const matchedValue =
-                      updatedLocationGroupsData.find(
-                        opt => String(opt.lg_id) === String(field.value?.lg_id)
-                      ) || defaultOption
-
-                    return (
-                      <CustomAutocomplete
-                        options={updatedLocationGroupsData}
-                        filterSelectedOptions={false}
-                        sx={{ width: '100%', mb: 6 }}
-                        disabled={isSalesRep || isDistributor}
-                        getOptionLabel={(option) => {
-                          if (typeof option === 'string') return option;
-                          if (!option || typeof option !== 'object') return '';
-                          return option.lg_name || option.label || '';
-                        }}
-                        value={matchedValue}
-                        onChange={handleChange}
-                        isOptionEqualToValue={(option, value) => option?.lg_id === value?.lg_id}
-                        disableClearable
-                        openOnFocus={!isSalesRep || !isDistributor}
-                        readOnly={isSalesRep || isDistributor}
-                        onOpen={(event) => {
-                          if (isSalesRep || isDistributor) event.preventDefault();
-                        }}
-                        renderInput={(params) => (
-                          <CustomTextField
-                            {...params}
-                            label="Distributors"
-                            error={!!errors.distributors}
-                            helperText={errors.distributors?.message}
-                            InputProps={{
-                              ...params.InputProps,
-                              readOnly: isSalesRep || isDistributor,
-                              style: {
-                                backgroundColor: isSalesRep || isDistributor ? '#f5f5f5' : 'inherit',
-                                pointerEvents: isSalesRep || isDistributor ? 'none' : 'auto'
-                              }
-                            }}
-                          />
-                        )}
-                      />
-                    );
-                  }}
-                /> */}
-
                 <Controller
                   name="distributors"
                   control={control}
@@ -2995,57 +2943,6 @@ const index = () => {
               </Grid>
 
               <Grid item xs={12} sm={3} md={3} lg={3} className="">
-
-                {/* <Controller
-                  name="salesPerson"
-                  control={control}
-                  render={({ field }) => {
-                    const value = field.value?.[0] || null;
-
-                    const handleChange = (_, newValue) => {
-                      if (!newValue) return;
-
-                      const selectedOption = newValue?.isDefault
-                        ? dynamicSalesPersonOptions.find(opt => opt.isDefault)
-                        : newValue;
-
-                      field.onChange(selectedOption ? [selectedOption] : []);
-                    };
-
-                    return (
-                      <CustomAutocomplete
-                        options={dynamicSalesPersonOptions}
-                        filterSelectedOptions={false}
-                        value={value}
-                        onChange={handleChange}
-                        sx={{ width: '100%', mb: 6 }}
-                        disabled={isSalesRep}
-                        getOptionLabel={(option) => option?.name || option?.label || ''}
-                        isOptionEqualToValue={(option, val) => String(option?.id) === String(val?.id)}
-                        noOptionsText={
-                          dynamicSalesPersonOptions.length === 0 ? "No results found" : "Loading..."
-                        }
-                        renderInput={(params) => (
-                          <CustomTextField
-                            {...params}
-                            label="Salesperson"
-                            error={!!errors.salesPerson}
-                            helperText={errors.salesPerson?.message}
-                            InputProps={{
-                              ...params.InputProps,
-                              readOnly: isSalesRep,
-                              style: {
-                                backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
-                                pointerEvents: isSalesRep ? 'none' : 'auto'
-                              }
-                            }}
-                          />
-                        )}
-                      />
-                    );
-                  }}
-                /> */}
-
                 <Controller
                   name="salesPerson"
                   control={control}
@@ -3201,50 +3098,6 @@ const index = () => {
             </Box>
           </Box>
         </Grid>
-
-
-        {/* <Grid item xs={12} sm={6} sx={{ display: 'flex', justifyContent: 'flex-end;' }}>
-                    <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}><Typography variant='body' sx={{ fontSize: 14, fontWeight: 700 }}> % </Typography><Switch /><Typography variant='body' sx={{ fontSize: 14, fontWeight: 700 }}>$</Typography></Box>
-                </Grid> */}
-        {/* <Grid item xs={12} sm={6} sx={{ display: 'flex', justifyContent: 'flex-end;' }}>
-                    <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
-                        <Grid item xs={12} sm={5} md={5} lg={4}>
-                            <Controller
-                                name="productCategories"
-                                control={control}
-                                render={({ field }) => {
-                                    const handleChange = (_, newValue) => {
-                                        field.onChange(newValue);
-                                    };
-
-                                    return (
-                                        <CustomAutocomplete
-                                            options={productCategories}
-                                            value={field.value ?? null}
-                                            onChange={handleChange}
-                                            sx={{ mb: 2 }}
-                                            getOptionLabel={(option) => option || ''}
-                                            isOptionEqualToValue={(option, value) => option === value}
-                                            // disableCloseOnSelect={false}
-                                            renderInput={(params) => (
-                                                <CustomTextField
-                                                    {...params}
-                                                    label="Product Categories"
-                                                    error={!!errors.productCategories}
-                                                    helperText={errors.productCategories?.message}
-                                                />
-                                            )}
-                                        />
-                                    );
-                                }}
-                            />
-
-                        </Grid>
-                        <Grid item xs={12} sm={4} md={3} lg={2}>
-                            <Button sx={{ display: 'block', width: '100%', minWidth: '100%', mb: 2 }} className="left-btn" variant='contained' disabled={isDisabled} onClick={handleApplyProductCategory}>Apply</Button>
-                        </Grid>
-                    </Grid>
-                </Grid> */}
       </Grid >
 
       <Card sx={{ padding: 0, width: 'auto', mb: 7 }}>
@@ -3315,10 +3168,6 @@ const index = () => {
                     <Box sx={{ mb: 4, mt: 5, width: '100%' }}>
                       <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Monthly Sales Goal
                       </Typography>
-
-                      {/* <Typography variant='div' onClick={handleOpenSetGoalModal} sx={{ display: 'flex', gap: 2, color: '#FDB615', fontSize: 14, fontWeight: 500, lineHeight: 'normal', letterSpacing: 0.5, cursor: 'pointer' }}> <Icon icon='mdi:bullseye' color={'#FDB615'} width={20} height={20} />Set Goal
-                      </Typography> */}
-
                     </Box>
 
                     {(filteredDashboard?.completed_goal_percentage >= 0 || dashboardData?.completed_goal_percentage >= 0) && (
@@ -4182,16 +4031,16 @@ const index = () => {
                   <Controller
                     name="myTopProductDoctors"
                     control={control}
-                    defaultValue={defaultMyTopDoctorsOption}
+                    defaultValue={defaultMyDoctorsValue}
                     render={({ field }) => {
                       const handleChange = (_, newValue) => {
                         if (!newValue) {
-                          field.onChange(defaultMyTopDoctorsOption);
+                          field.onChange(defaultMyDoctorsValue);
                           return;
                         }
 
                         if (newValue?.isDefault) {
-                          field.onChange(defaultMyTopDoctorsOption);
+                          field.onChange(defaultMyDoctorsValue);
                           return;
                         }
 
@@ -4201,7 +4050,7 @@ const index = () => {
                       const matchedValue =
                         updatedMyTopDoctorsOptions.find(
                           opt => String(opt.npi) === String(field.value?.npi)
-                        ) || defaultMyTopDoctorsOption
+                        ) || defaultMyDoctorsValue
 
                       return (
                         <CustomAutocomplete
@@ -4759,82 +4608,184 @@ const index = () => {
                   <Grid item xs={12} md={12} >
                     <Grid container spacing={4}>
                       <Grid item xs={12} sm={12} md={6}>
-                        <Box className='cus-tabel-data '>
-                          <DataGrid
-                            autoHeight
-                            columns={expenseReportColumns}
-                            pageSizeOptions={[5, 10, 25, 50]}
-                            paginationModel={expenseReportPaginationModel}
-                            slots={{
-                              toolbar: QuickSearchToolbar,
-                              noRowsOverlay: () => (
+                        <Box className='cus-tabel-data cus-fus-table'>
+                          <MaterialReactTable
+                            columns={memoizedColumns}
+                            data={paginatedData}
+                            enableSorting
+                            enableMultiSort={false}
+                            initialState={memoizedInitialState}
+                            state={{
+                              pagination,
+                              globalFilter: globalFilterExpenseReport,
+                              sorting,
+                            }}
+                            onSortingChange={(updater) => {
+                              setSorting((prev) => {
+                                const next = typeof updater === "function" ? updater(prev) : updater;
+                                if (!next || next.length === 0) return [];
+                                const last = next[next.length - 1];
+                                return last ? [last] : [];
+                              });
+                            }}
+                            positionActionsColumn="last"
+                            enableSortingRemoval
+                            enablePagination={false}
+                            manualPagination
+                            enableGlobalFilter
+                            enableToolbarInternalActions
+                            enableColumnActions={false}
+                            enableDensityToggle={false}
+                            enableFullScreenToggle={false}
+                            enableColumnFilters={false}
+                            onPaginationChange={setPagination}
+                            onGlobalFilterChange={setGlobalFilterExpenseReport}
+                            rowCount={expenseReportFilteredData.length}
+                            positionGlobalFilter="left"
+                            globalFilterFn="includesString"
+                            muiSearchTextFieldProps={{
+                              size: 'small',
+                              sx: { width: '400px', minWidth: '300px' },
+                              value: globalFilterExpenseReport,
+                              onChange: (e) => {
+                                setGlobalFilterExpenseReport(e.target.value);
+                                setPagination((p) => ({ ...p, pageIndex: 0 }));
+                              },
+                              InputProps: {
+                                endAdornment: (
+                                  <InputAdornment position="end">
+                                    {globalFilterExpenseReport && (
+                                      <IconButton
+                                        onClick={() => {
+                                          setGlobalFilterExpenseReport('');
+                                          setPagination((p) => ({ ...p, pageIndex: 0 }));
+                                        }}
+                                        edge="end"
+                                      >
+                                        <Icon icon="mdi:close" fontSize={18} />
+                                      </IconButton>
+                                    )}
+                                  </InputAdornment>
+                                ),
+                              },
+
+                            }}
+                            renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
+                            muiTablePaperProps={{
+                              sx: { backgroundColor: 'transparent', boxShadow: 'none' },
+                            }}
+                            muiTableContainerProps={{
+                              sx: { backgroundColor: 'transparent' },
+                            }}
+                            muiPaperProps={{
+                              elevation: 0,
+                              sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 },
+                            }}
+                            muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableHeadCellProps={{
+                              sx: { backgroundColor: 'transparent', borderBottom: 'none' },
+                            }}
+                            muiTableBodyProps={{
+                              sx: {
+                                backgroundColor: 'transparent',
+                                '& tr': { backgroundColor: 'transparent' },
+                                '& tr:hover': { backgroundColor: 'transparent' },
+                                '& td': {
+                                  textAlign: 'left',
+                                  backgroundColor: 'transparent',
+                                  borderBottom: 'none',
+                                },
+                              },
+                            }}
+                            muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
+                            muiTableRowProps={{
+                              sx: { backgroundColor: 'transparent' },
+                            }}
+                            muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                            muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                            renderTopToolbarCustomActions={() => (
+                              <Box
+                                className="custom_row_page_wrrpr"
+                                sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}
+                              >
+                                <FormControl size="small" sx={{ minWidth: 120 }}>
+                                  <InputLabel>Show</InputLabel>
+                                  <Select
+                                    value={pagination.pageSize}
+                                    label=""
+                                    onChange={(e) =>
+                                      setPagination((prev) => ({
+                                        ...prev,
+                                        pageSize: Number(e.target.value),
+                                        pageIndex: 0,
+                                      }))
+                                    }
+                                  >
+                                    {[5, 25, 50, 100].map((pageSize) => (
+                                      <MenuItem key={pageSize} value={pageSize}>
+                                        {pageSize}
+                                      </MenuItem>
+                                    ))}
+                                  </Select>
+                                </FormControl>
+                              </Box>
+                            )}
+                            muiTablePaginationProps={{
+                              rowsPerPageOptions: [],
+                              showFirstButton: true,
+                              showLastButton: true,
+                            }}
+
+                            renderBottomToolbarCustomActions={() => {
+                              const totalRecords = expenseReportFilteredData.length;
+
+                              return (
                                 <Box
+                                  className="custom_row_pagination_wrrpr"
                                   sx={{
                                     display: 'flex',
-                                    justifyContent: 'center',
-                                    color: 'text.secondary',
-                                    padding: '5px'
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    p: 1,
+                                    width: '100%'
                                   }}
                                 >
-                                  <Typography className='no-data-table'>
-                                    {'No data available'}
+                                  <Typography variant="body2">
+                                    Total Records: {totalRecords}
                                   </Typography>
+
+                                  <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexGrow: 1 }}>
+                                    <TablePagination
+                                      component="div"
+                                      count={expenseReportFilteredData.length}
+                                      page={pagination.pageIndex}
+                                      onPageChange={(_, newPage) =>
+                                        setPagination((prev) => ({ ...prev, pageIndex: newPage }))
+                                      }
+                                      rowsPerPage={pagination.pageSize}
+                                      rowsPerPageOptions={[]}
+                                      onRowsPerPageChange={undefined}
+                                      showFirstButton
+                                      showLastButton
+                                    />
+                                  </Box>
                                 </Box>
-                              ),
-                              footer: () => <CustomFooter totalRecords={filteredExpenseReportsRows?.length} />,
-
-                            }}
-                            onPaginationModelChange={setExpenseReportPaginationModel}
-                            rows={filteredExpenseReportsRows}
-                            getRowId={(row) => `${row.date}_${row.expense_name}_${row.location}`}
-                            slotProps={{
-                              baseButton: {
-                                variant: 'outlined'
-                              },
-                              toolbar: {
-                                value: searchTextExpenseReport,
-                                clearSearch: () => handleSearchExpenseReport(''),
-                                onChange: event => handleSearchExpenseReport(event.target.value)
-                              }
+                              );
                             }}
 
+                            renderEmptyRowsFallback={() => (
+                              <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                <Typography className="no-data-table">No data available</Typography>
+                              </Box>
+                            )}
                           />
                         </Box>
                       </Grid>
                       <Grid item xs={12} sm={12} md={6} >
                         <Box className="trends-graph" sx={{ mt: 8 }}>
                           <Box className="fus-graph" sx={{ mb: 4 }}>
-                            {/* {dashboardData?.used_num_of_products?.length > 0 &&
-                                        dashboardData?.product_categories?.length > 0 && (
-                                            <ReactApexChart
-                                                options={topProductsChartOptions}
-                                                series={productCategory?.filteredDoctorTopProducts?.used_num_of_products || dashboardData?.used_num_of_products}
-                                                type="pie"
-                                                height={390}
-                                            />
-                                        )} */}
-
-                            {/* {(
-                        (
-                          productCategory?.filteredDoctorTopProducts?.used_num_of_products?.length > 0 &&
-                          productCategory?.filteredDoctorTopProducts?.product_categories?.length > 0
-                        ) ||
-                        (
-                          dashboardData?.used_num_of_products?.length > 0 &&
-                          dashboardData?.product_categories?.length > 0
-                        )
-                      ) && (
-                          <ReactApexChart
-                            options={topProductsChartOptions}
-                            series={
-                              productCategory?.filteredDoctorTopProducts?.used_num_of_products ||
-                              dashboardData?.used_num_of_products
-                            }
-                            type="pie"
-                            height={390}
-                          />
-                        )} */}
-
                             {series.length > 0 &&
                               <ReactApexChart
                                 options={expenseReportOptions}
@@ -4843,6 +4794,16 @@ const index = () => {
                                 height={390}
                               />
                             }
+                            <Typography variant='h1' sx={{ textAlign: 'end', paddingRight: '30px' }}>
+                              Total:
+                              <Typography variant='span' sx={{ fontWeight: 600 }}> ${Number(
+                                filteredDashboard?.total_expense ??
+                                filteredExpenseReportData?.total_expense ??
+                                dashboardData?.total_expense ??
+                                0
+                              ).toLocaleString()}
+                              </Typography>
+                            </Typography>
                           </Box>
                         </Box>
                       </Grid>

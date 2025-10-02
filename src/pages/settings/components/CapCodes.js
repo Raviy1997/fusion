@@ -37,11 +37,22 @@ const CapCodes = () => {
     const fileInputRef = useRef(null)
 
     const [selectedFile, setSelectedFile] = useState(null)
+    const [capCodesFile, setcapCodesFile] = useState(null)
+
+    useEffect(() => {
+        capCodes.fetchCapCodes()
+    }, [])
+
+    useEffect(() => {
+        setcapCodesFile(capCodes?.capCodeFile?.cap_code_latest_file)
+    }, [capCodes?.capCodeFile?.cap_code_latest_file])
+
 
     const onSubmitUploadPricingRule = async (data) => {
 
         const response = await capCodes.updateCapCodes(data)
-        if (response.messageCode === 200 && response.messageType === "success") {
+        if (response?.messageCode === 200 && response?.messageType === "success") {
+            setcapCodesFile(response?.data?.cap_code_latest_file)
             pricingReset()
             if (fileInputRef.current) {
                 fileInputRef.current.value = null
@@ -124,10 +135,12 @@ const CapCodes = () => {
                                             />
                                         )}
                                     />
-                                    <Box className="capCodes Download" sx={{ display: 'flex', gap: '2px', alignItem: 'center', mb: 5 }}>
-                                        <Icon icon='mdi:file-excel-outline' width={20} height={20} />
-                                        <Link href="https://dev-myaccount-api.fusionorthopedics.com/media/cap_code_rules/CAP%20Codes%2007312025.xlsx" target="_blank" download=""> Download Current Spreadsheet</Link>
-                                    </Box>
+                                    {capCodesFile &&
+                                        <Box className="capCodes Download" sx={{ display: 'flex', gap: '2px', alignItem: 'center', mb: 5 }}>
+                                            <Icon icon='mdi:file-excel-outline' width={20} height={20} />
+                                            <Link href={capCodesFile} target="_blank" download=""> Download Current Spreadsheet</Link>
+                                        </Box>
+                                    }
                                     <Button
                                         type="submit"
                                         variant="contained"

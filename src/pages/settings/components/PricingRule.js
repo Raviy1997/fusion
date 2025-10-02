@@ -133,7 +133,6 @@ const PricingRule = () => {
 
     const data = tableData.map(row => ({ ...row, id: row.groupID })) || [];
 
-    console.log(data, "datadatadata")
     // const handleSearch = value => {
     //     setSearchText(value)
     //     const filtered = data.filter(row =>
@@ -180,6 +179,12 @@ const PricingRule = () => {
     const [anchorEl, setAnchorEl] = useState(null)
     const [selectedRow, setSelectedRow] = useState(null)
     const [openDeleteGroup, setOpenDeleteGroup] = useState(false)
+    const [pricingRuleFile, setPricingRuleFile] = useState(null)
+
+
+    useEffect(() => {
+        setPricingRuleFile(groups?.hospitalGroups?.pricing_rule_latest_file)
+    }, [groups?.hospitalGroups?.pricing_rule_latest_file])
 
 
     const handleClick = (event, row) => {
@@ -216,7 +221,7 @@ const PricingRule = () => {
     const onSubmitAdd = async (data) => {
 
         const response = await groups.createHospitalGroup(data.groupName)
-        if (response.messageCode === 200) {
+        if (response?.messageCode === 200 && response?.messageType === 'success') {
             groups.fetchHospitalGroups()
             handleCloseAddRole()
         }
@@ -230,7 +235,7 @@ const PricingRule = () => {
 
 
         const response = await groups.updateHospitalGroup(payloadData)
-        if (response.messageCode === 200) {
+        if (response?.messageCode === 200 && response?.messageType === 'success') {
             groups.fetchHospitalGroups()
             handleClose()
         }
@@ -241,7 +246,8 @@ const PricingRule = () => {
     const onSubmitUploadPricingRule = async (data) => {
 
         const response = await groups.uploadPricingRule(data)
-        if (response.messageCode === 200) {
+        if (response?.messageCode === 200 && response?.messageType === 'success') {
+            setPricingRuleFile(response?.data?.pricing_rule_latest_file)
             pricingReset()
             if (fileInputRef.current) {
                 fileInputRef.current.value = null
@@ -277,8 +283,6 @@ const PricingRule = () => {
     const memoizedColumns = useMemo(() => columns || [], [columns])
 
     const memoizedData = useMemo(() => data, [data]);
-
-    console.log(memoizedData, "memoizedData")
 
     const [globalFilter, setGlobalFilter] = useState('');
 
@@ -400,10 +404,12 @@ const PricingRule = () => {
                                             />
                                         )}
                                     />
-                                    <Box className="capCodes Download" sx={{ display: 'flex', gap: '2px', alignItem: 'center', mb: 5 }}>
-                                        <Icon icon='mdi:file-excel-outline' width={20} height={20} />
-                                        <Link href="https://dev-myaccount-api.fusionorthopedics.com/media/price_list_master/Fusion%20Orthopedics%20Price%20List%20Master%20No%20Headers.xlsx" target="_blank" download=""> Download Current Spreadsheet</Link>
-                                    </Box>
+                                    {pricingRuleFile &&
+                                        <Box className="capCodes Download" sx={{ display: 'flex', gap: '2px', alignItem: 'center', mb: 5 }}>
+                                            <Icon icon='mdi:file-excel-outline' width={20} height={20} />
+                                            <Link href={pricingRuleFile} target="_blank" download=""> Download Current Spreadsheet</Link>
+                                        </Box>
+                                    }
                                     <Button
                                         type="submit"
                                         variant="contained"

@@ -40,7 +40,9 @@ const MyDistributorProvider = ({ children }) => {
                 method: 'GET',
                 token
             })
-            setMydistributors(response.data)
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setMydistributors(response?.data)
+            } else { }
             return response
         } catch (error) {
             console.error('Error fetching mydistributors:', error)
@@ -71,7 +73,7 @@ const MyDistributorProvider = ({ children }) => {
                 setFilteredMydistributors(response.data)
                 toast.success(response?.message)
                 return response
-            }
+            } else { }
         } catch (error) {
             console.error('Error fetching mydistributors:', error)
         } finally {

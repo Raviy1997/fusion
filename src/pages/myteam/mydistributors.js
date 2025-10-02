@@ -383,29 +383,29 @@ const Mydistributors = () => {
 
     const locationGroup = watch('locationGroup');
     const prevLocationGroupRef = useRef(null);
-    const prevSelectedGroup = useRef(null);
+    const didMountRef = useRef(false);
+
+    const allValue = locationGroupData.map((lg) => lg.LocationGroupID).join(',');
 
     useEffect(() => {
-        if (JSON.stringify(prevSelectedGroup.current) === JSON.stringify(selectedGroup)) return;
+        if (!locationGroupData || locationGroupData.length === 0) return;
 
-        prevSelectedGroup.current = selectedGroup;
-
-        const allValue = locationGroupData.map(lg => lg.LocationGroupID).join(',');
-        let selectedId = allValue;
-
-        if (selectedGroup?.length === 1) {
-            const found = updatedLocationGroupsData.find(
-                opt => opt.LocationGroupID === selectedGroup[0]
-            );
-            if (found) selectedId = found.LocationGroupID;
+        if (locationGroupData.length === 1) {
+            setValue('locationGroup', locationGroupData[0].LocationGroupID, {
+                shouldValidate: true,
+            });
+        } else {
+            setValue('locationGroup', allValue, { shouldValidate: true });
         }
-
-        setValue('locationGroup', selectedId, { shouldDirty: true, shouldValidate: true });
-
-    }, [selectedGroup, updatedLocationGroupsData, locationGroupData, setValue]);
+    }, [locationGroupData, setValue]);
 
     useEffect(() => {
         if (!locationGroup) return;
+
+        if (!didMountRef.current) {
+            didMountRef.current = true;
+            return;
+        }
 
         const curr = Array.isArray(locationGroup)
             ? locationGroup.map(lg => lg.LocationGroupID).join(',')
@@ -423,7 +423,6 @@ const Mydistributors = () => {
         if (formatted) distributors.fetchFilteredMyDistributors(formatted);
         else distributors.fetchMyDistributors();
 
-        console.log(curr, "locationGroup -> API formatted:", formatted);
     }, [locationGroup, locationGroupData, distributors]);
 
 
@@ -539,14 +538,22 @@ const Mydistributors = () => {
                                 const allValue = locationGroupData.map((lg) => lg.LocationGroupID).join(',');
 
                                 const sortedLocationGroups = useMemo(() => {
-                                    const others = locationGroupData
-                                        .filter((lg) => lg.LocationGroupID !== allValue)
-                                        .sort((a, b) =>
-                                            a.LocationGroupName.localeCompare(b.LocationGroupName)
-                                        );
-                                    return [{ LocationGroupID: allValue, LocationGroupName: 'All Distributorships, or select one from the list...' }, ...others];
-                                }, [locationGroupData, allValue]);
+                                    const sorted = [...locationGroupData].sort((a, b) =>
+                                        a.LocationGroupName.localeCompare(b.LocationGroupName)
+                                    );
 
+                                    if (sorted.length > 1) {
+                                        return [
+                                            {
+                                                LocationGroupID: allValue,
+                                                LocationGroupName: 'All Distributorships, or select one from the list...',
+                                            },
+                                            ...sorted,
+                                        ];
+                                    }
+
+                                    return sorted;
+                                }, [locationGroupData, allValue]);
                                 const [searchTerm, setSearchTerm] = useState('');
                                 const filteredLocationGroups = useMemo(
                                     () =>
@@ -605,7 +612,7 @@ const Mydistributors = () => {
                                     <CustomTextField
                                         select
                                         fullWidth
-                                        value={field.value || allValue}
+                                        value={field.value ?? allValue}
                                         onChange={(e) => {
                                             const val = e.target.value;
                                             const selectedLg =
