@@ -1146,7 +1146,7 @@ const savedOrders = () => {
 
         return memoizedData.filter((row) =>
             Object.entries(row).some(([key, value]) => {
-                if (["encrypted_so_num", "encrypted_order_id", "customer_email"].includes(key) || !value) {
+                if (["encrypted_so_num", "encrypted_order_id", "customer_email", "so_num", "order_id"].includes(key) || !value) {
                     return false;
                 }
 
@@ -1935,7 +1935,8 @@ const savedOrders = () => {
                                                         <p className='address'>{fusionAddress?.address_name} <br />
                                                             {fusionAddress?.address}<br />
                                                             {fusionAddress?.city}, {fusionAddress?.state} {fusionAddress?.zip_code}<br />
-                                                            Fax: {fusionAddress?.fax}</p>
+                                                            {/* Fax: {fusionAddress?.fax} */}
+                                                        </p>
                                                     </td>
                                                 </tr>
                                             </tbody>

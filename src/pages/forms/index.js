@@ -40,7 +40,6 @@ const index = () => {
     const userRole = userData?.role
     const userId = userData?.userid
 
-    // ✅ Step 1: Get valid categories (folders)
     const validCategories = useMemo(() => {
         const categories = []
 
@@ -48,14 +47,11 @@ const index = () => {
             const folderRoleMatch = folder.activeRoles?.some(role => role.roleName === userRole)
             const folderUserMatch = folder.activeIndividual?.some(ind => ind.userID === userId)
 
-            // ✅ CASE 1 & 2: Direct folder access
             if (folderRoleMatch || folderUserMatch) {
-                console.log('✅ Folder matched directly:', folder.formName)
                 categories.push(folder)
                 return
             }
 
-            // 🔁 CASE 3 & 4: Match via form
             const matchingForms = rawFormsArray.filter(form => {
                 if (form.form_category_name !== folder.formName) return false
 
@@ -65,19 +61,12 @@ const index = () => {
                 const shouldInclude = (formRoleMatch && formUserMatch) || formRoleMatch
 
                 if (shouldInclude) {
-                    console.log('📄 Matched by form:', {
-                        folder: folder.formName,
-                        form: form.type_form_name,
-                        formRoleMatch,
-                        formUserMatch
-                    })
                 }
 
                 return shouldInclude
             })
 
             if (matchingForms.length > 0) {
-                console.log('✅ Folder matched via form:', folder.formName)
                 categories.push(folder)
             }
         })
@@ -85,7 +74,6 @@ const index = () => {
         return categories
     }, [folders, rawFormsArray, userRole, userId])
 
-    // ✅ Step 2: Get valid forms
     const formsArray = useMemo(() => {
         return rawFormsArray.filter(form => {
             const roleMatch = form.activeRoles?.some(role => role.roleName === userRole)
@@ -94,7 +82,6 @@ const index = () => {
         })
     }, [rawFormsArray, userRole, userId])
 
-    // ✅ Step 3: Unique folder cards
     const uniqueCategories = useMemo(() => {
         const map = new Map()
         validCategories.forEach(f => {
@@ -105,52 +92,12 @@ const index = () => {
         return Array.from(map.values())
     }, [validCategories])
 
-    // ✅ Step 4: Get forms for selected folder
     const selectedForms = useMemo(() => {
         if (!selectedCategory) return []
         return formsArray.filter(f => f.form_category_name === selectedCategory)
     }, [formsArray, selectedCategory])
 
     const isCategoryView = selectedCategory === null
-
-
-
-
-    // const folders = formsData?.formsCategory?.data?.activeFolders || []
-    // const rawFormsArray = formsData?.forms?.data?.typeformList || []
-    // console.log(folders, "formsDataformsData")
-
-
-    // const userData = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('userData')) : null;
-    // const userRole = userData?.role;
-    // const userId = userData?.userid;
-
-    // const formsArray = useMemo(() => {
-    //     return rawFormsArray.filter(form => {
-    //         const individualMatch = form.activeIndividual?.some(ind => ind.userID === userId);
-    //         const roleMatch = form.activeRoles?.some(role => role.roleName === userRole);
-
-    //         return individualMatch && roleMatch;
-    //     });
-    // }, [rawFormsArray, userRole, userId]);
-
-
-    // const uniqueCategories = useMemo(() => {
-    //     const map = new Map()
-    //     formsArray.forEach(f => {
-    //         if (f.form_category_name && !map.has(f.form_category_name)) {
-    //             map.set(f.form_category_name, f)
-    //         }
-    //     })
-    //     return Array.from(map.values())
-    // }, [formsArray])
-
-    // const selectedForms = useMemo(() => {
-    //     if (!selectedCategory) return []
-    //     return formsArray.filter(f => f.form_category_name === selectedCategory)
-    // }, [formsArray, selectedCategory])
-
-    // const isCategoryView = selectedCategory === null
 
 
     useEffect(() => {

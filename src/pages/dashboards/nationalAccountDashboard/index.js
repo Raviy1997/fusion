@@ -1236,7 +1236,7 @@ const index = () => {
                         {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                ${row.last_year_sales}
+                                ${Number(row.last_year_sales).toLocaleString()}
                             </Typography>
                         </Box>
                     </Box>
@@ -1255,7 +1255,7 @@ const index = () => {
                         {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                ${row.current_year_sales}
+                                ${Number(row.current_year_sales).toLocaleString()}
                             </Typography>
                         </Box>
                     </Box>
@@ -1266,26 +1266,28 @@ const index = () => {
             flex: 0.1,
             headerName: 'Change',
             field: 'change',
-            renderCell: params => (
-                <>
-                    <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-                        {params.row.change > 0 && '-'}${params.row.change} <Icon icon="mdi:arrow-down"></Icon>
+            renderCell: params => {
+                const changeValue = Number(params.row.change) || 0
+                return (
+                    <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }}>
+                        {changeValue > 0 && '-'}${changeValue.toFixed(0)} <Icon icon="mdi:arrow-down" />
                     </Typography>
-                </>
-            )
+                )
+            }
         },
 
         {
             flex: 0.1,
             headerName: '',
             field: 'percentage',
-            renderCell: params => (
-                <>
-                    <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer', alignItems: 'center' }} >
-                        {params.row.percent}% <Icon icon="mdi:arrow-down"></Icon>
+            renderCell: params => {
+                const percentValue = Number(params.row.percent) || 0
+                return (
+                    <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer', alignItems: 'center' }}>
+                        {percentValue.toFixed(1)}% <Icon icon="mdi:arrow-down" />
                     </Typography>
-                </>
-            )
+                )
+            }
         },
 
     ]
@@ -1321,7 +1323,7 @@ const index = () => {
                         {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                ${row.last_year_sales}
+                                ${Number(params.row.last_year_sales).toLocaleString()}
                             </Typography>
                         </Box>
                     </Box>
@@ -1340,7 +1342,7 @@ const index = () => {
                         {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                ${row.current_year_sales}
+                                ${Number(params.row.current_year_sales).toLocaleString()}
                             </Typography>
                         </Box>
                     </Box>
@@ -1351,22 +1353,28 @@ const index = () => {
             flex: 0.1,
             headerName: 'Change',
             field: 'change',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-                    ${params.row.change} <Icon icon="mdi:arrow-up" ></Icon>
-                </Typography>
-            )
+            renderCell: params => {
+                const changeValue = Number(params.row.change) || 0
+                return (
+                    <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }}>
+                        ${changeValue.toFixed(0)} <Icon icon="mdi:arrow-up" />
+                    </Typography>
+                )
+            }
         },
 
         {
             flex: 0.1,
             headerName: '',
             field: 'percentage',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-                    {params.row.percent}% <Icon icon="mdi:arrow-up" ></Icon>
-                </Typography>
-            )
+            renderCell: params => {
+                const percentValue = Number(params.row.percent) || 0
+                return (
+                    <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }}>
+                        {percentValue.toFixed(1)}% <Icon icon="mdi:arrow-up" />
+                    </Typography>
+                )
+            }
         },
 
     ]
@@ -1401,7 +1409,7 @@ const index = () => {
                         {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                ${row.last_month_sales}
+                                ${Number(row.last_month_sales).toLocaleString()}
                             </Typography>
                         </Box>
                     </Box>
@@ -1420,7 +1428,7 @@ const index = () => {
                         {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                ${row.current_month_sales}
+                                ${Number(row.current_month_sales).toLocaleString()}
                             </Typography>
                         </Box>
                     </Box>
@@ -1431,22 +1439,28 @@ const index = () => {
             flex: 0.1,
             headerName: 'Change',
             field: 'change',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-                    {params.row.change > 0 && '-'}${params.row.change}  <Icon icon="mdi:arrow-down"></Icon>
-                </Typography>
-            )
+            renderCell: params => {
+                const changeValue = Number(params.row.change) || 0
+                return (
+                    <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }}>
+                        {changeValue > 0 && '-'}${changeValue.toFixed(0)} <Icon icon="mdi:arrow-down" />
+                    </Typography>
+                )
+            }
         },
 
         {
             flex: 0.1,
             headerName: '',
             field: 'percentage',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-                    {params.row.percent}%  <Icon icon="mdi:arrow-down"></Icon>
-                </Typography>
-            )
+            renderCell: params => {
+                const percentValue = Number(params.row.percent) || 0
+                return (
+                    <Typography variant='body2' sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }}>
+                        {percentValue.toFixed(1)}% <Icon icon="mdi:arrow-down" />
+                    </Typography>
+                )
+            }
         },
 
     ]
@@ -1460,7 +1474,6 @@ const index = () => {
                 const { row } = params
                 return (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
                                 {row.distributor}
@@ -1479,10 +1492,9 @@ const index = () => {
                 const { row } = params
                 return (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                ${row.lm_month_sales}
+                                ${Number(row.last_month_sales).toLocaleString()}
                             </Typography>
                         </Box>
                     </Box>
@@ -1498,10 +1510,9 @@ const index = () => {
                 const { row } = params
                 return (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                             <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                ${row.cm_month_sales}
+                                ${Number(row.current_month_sales).toFixed(0)}
                             </Typography>
                         </Box>
                     </Box>
@@ -1512,22 +1523,28 @@ const index = () => {
             flex: 0.1,
             headerName: 'Change',
             field: 'change',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-                    ${params.row.change} <Icon icon="mdi:arrow-up" ></Icon>
-                </Typography>
-            )
+            renderCell: params => {
+                const changeValue = Number(params.row.change) || 0
+                return (
+                    <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }}>
+                        ${changeValue.toFixed(0)} <Icon icon="mdi:arrow-up" />
+                    </Typography>
+                )
+            }
         },
 
         {
             flex: 0.1,
             headerName: '',
             field: 'percentage',
-            renderCell: params => (
-                <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }} >
-                    {params.row.percent}% <Icon icon="mdi:arrow-up" ></Icon>
-                </Typography>
-            )
+            renderCell: params => {
+                const percentValue = Number(params.row.percent) || 0
+                return (
+                    <Typography variant='body2' sx={{ color: 'success.main', display: 'flex', gap: 1, cursor: 'pointer' }}>
+                        {percentValue.toFixed(1)}% <Icon icon="mdi:arrow-up" />
+                    </Typography>
+                )
+            }
         },
 
     ]

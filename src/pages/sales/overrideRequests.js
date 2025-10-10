@@ -1269,12 +1269,13 @@ const overrideRequest = () => {
                                                         <div className="logo"><img src="/images/pages/fusion-orthopedics-logo.png" /></div>
                                                     </td>
                                                     <td>
-                                                        <h1 className='textCenter'>Case</h1></td>
+                                                        <h1 className='textCenter'>Case Form</h1></td>
                                                     <td >
                                                         <p className='address'>{fusionAddress?.address_name} <br />
                                                             {fusionAddress?.address}<br />
                                                             {fusionAddress?.city}, {fusionAddress?.state} {fusionAddress?.zip_code}<br />
-                                                            Fax: {fusionAddress?.fax}</p>
+                                                            {/* Fax: {fusionAddress?.fax} */}
+                                                        </p>
                                                     </td>
                                                 </tr>
                                             </tbody>

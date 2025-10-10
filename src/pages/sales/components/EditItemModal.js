@@ -33,28 +33,6 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
 const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, isPriceLocked, myRole, onItemUpdated }) => {
     const billFacility = useBillFacility()
 
-    // const handleEditCartItem = async () => {
-    //     const total_price = (Number(price) * Number(quantity)).toFixed(2)
-
-    //     const res = await billFacility.updateCartItem({
-    //         product_number: productDetails?.product_number,
-    //         qty: quantity,
-    //         unit_price: price,
-    //         lot_num: lot,
-    //         note: '',
-    //         total_price: total_price,
-    //         default_unit_price: productDetails?.default_unit_price || price,
-    //         cart_type: 'invoice'
-    //     })
-
-    //     // if (res?.messageCode === 200) {
-    //     handleClose()
-    //     // }
-
-    // }
-
-
-
     const [price, setPrice] = useState('0.00')
     const [defaultPrice, setDefaultPrice] = useState('0.00')
     const [quantity, setQuantity] = useState(1)
@@ -168,9 +146,15 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
             <Dialog
                 className="lg-modal-popup"
                 open={open}
-                onClose={handleClose}
+                // onClose={handleClose}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+                onClose={(event, reason) => {
+                    if (reason !== 'backdropClick') {
+                        handleClose()
+                    }
+                }}
+                disableEscapeKeyDown
             >
                 <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#1f9d57", }}>
                     <Typography variant='h6' component='span' color="white">

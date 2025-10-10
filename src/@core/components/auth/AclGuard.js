@@ -150,6 +150,25 @@ const AclGuard = props => {
     }
   }, [token])
 
+  useEffect(() => {
+    if (!auth.user) return;
+
+    const sourceMenu = auth.user?.custom_menu_accessibility ?? auth.user?.roleMenu ?? [];
+
+    const activeSections = sourceMenu.filter(section =>
+      section.isActive === 1 &&
+      section.menu.some(menuItem => menuItem.isActive === 1)
+    );
+
+    const onlyTrainingPortalActive =
+      activeSections.length === 1 &&
+      activeSections[0].menuSection === "Training Portal";
+
+    if (onlyTrainingPortalActive) {
+      auth.loginTrainingPortal(true)
+      return null
+    }
+  }, [auth.user]);
 
   const [redirecting, setRedirecting] = useState(false)
   // ** Vars

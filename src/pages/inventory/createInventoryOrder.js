@@ -29,7 +29,6 @@ const createInventoryOrder = () => {
         }
     }, [router.isReady, router.query.orderId])
 
-    console.log(encryptedOrderId, "encryptedOrderId")
 
     const searchProductList = responseData?.product_list || inventory?.requestInventoryData?.product_list || [];
     const allograftProduct = inventory?.requestInventoryData?.fb_allograft_products
@@ -48,61 +47,11 @@ const createInventoryOrder = () => {
         setLoading(inventory.loading);
     }, [inventory.loading]);
 
-    // useEffect(() => {
-
-    //     const latestParts = inventory?.requestInventoryData?.part || [];
-
-    //     setCartProducts(prev => {
-    //         const partsMap = new Map();
-
-    //         prev.forEach(p => partsMap.set(p.partId, p));
-
-    //         latestParts.forEach(p => partsMap.set(p.partId, p));
-
-    //         return Array.from(partsMap.values());
-    //     });
-    // }, [inventory]);
-    // useEffect(() => {
-    //     const latestParts = inventory?.requestInventoryData?.part || [];
-    //     if (latestParts.length > 0) {
-    //         setCartProducts(latestParts);
-    //     }
-    // }, [inventory?.requestInventoryData?.part]);
-
-
-    // useEffect(() => {
-    //     if (!encryptedOrderId) return;
-
-    //     const fetchInventory = async () => {
-    //         try {
-    //             const res = await inventory.fetchRequestInventory(encryptedOrderId);
-
-    //             if (res?.messageCode === 200) {
-    //                 console.log(res?.data, "API response data");
-    //                 sessionStorage.setItem("responseData", JSON.stringify(res?.data));
-    //                 setCartProducts(res?.data?.part)
-    //                 setOrderId(res?.data?.orderId)
-    //                 // sessionStorage.setItem("cartProducts", JSON.stringify(res.data.parts));
-    //             }
-    //         } catch (error) {
-    //             console.error("Error fetching inventory:", error);
-    //         }
-    //     };
-
-    //     fetchInventory();
-    // }, [encryptedOrderId]);
-
-
-
-
-    // refs to track initial load state for a specific order
     const initialLoadRef = useRef(false);
     const initialOrderRef = useRef(null);
 
-    // 1) Fetch initial API data for edit-mode (encryptedOrderId)
     useEffect(() => {
         if (!encryptedOrderId) {
-            // clearing refs when switching to create/new mode
             initialLoadRef.current = false;
             initialOrderRef.current = null;
             return;
@@ -116,14 +65,11 @@ const createInventoryOrder = () => {
 
                 if (res?.messageCode === 200) {
                     const apiParts = res?.data?.part || [];
-                    // set local cart to API response (initial snapshot)
                     setCartProducts(apiParts);
                     setOrderId(res?.data?.orderId || '');
 
-                    // mark that we loaded for this order
                     initialLoadRef.current = true;
                     initialOrderRef.current = encryptedOrderId;
-                    // (optionally keep a set of ids if you prefer)
                 }
             } catch (err) {
                 console.error("Error fetching inventory:", err);
@@ -136,22 +82,15 @@ const createInventoryOrder = () => {
         };
     }, [encryptedOrderId]);
 
-    // 2) Listen to store updates (inventory.requestInventoryData.part)
-    //    - CREATE mode: simply replace with latestParts
-    //    - EDIT mode: if initial API load happened => MERGE latestParts INTO existing cartProducts
-    //               if initial API load NOT happened (store already has parts), treat store as baseline
+
     useEffect(() => {
         const latestParts = inventory?.requestInventoryData?.part || [];
 
-        // CREATE mode (no encryptedOrderId): straightforward replace
         if (!encryptedOrderId) {
             setCartProducts(latestParts);
             return;
         }
 
-        // EDIT mode:
-        // If store already has parts and we haven't done the initial API load yet,
-        // use store as baseline (covers case where store was filled earlier).
         if (!initialLoadRef.current) {
             setCartProducts(latestParts);
             initialLoadRef.current = true;
@@ -159,24 +98,18 @@ const createInventoryOrder = () => {
             return;
         }
 
-        // If we reach here, we already loaded initial API data earlier.
-        // Merge latestParts into existing cartProducts (avoid duplicates).
+
         if (latestParts.length === 0) {
-            // nothing to append — keep current local cart
             return;
         }
 
         setCartProducts(prev => {
-            // create map from current local cart to preserve ordering of existing items
             const map = new Map(prev.map(p => [p.part_number, p]));
 
-            // Add/update from latestParts
             latestParts.forEach(p => {
                 if (!map.has(p.part_number)) {
-                    // new item — append (order: existing items first, then new ones)
                     map.set(p.part_number, p);
                 } else {
-                    // existing item: optionally merge fields so backend updates are reflected
                     const existing = map.get(p.part_number);
                     map.set(p.part_number, { ...existing, ...p });
                 }
@@ -185,31 +118,6 @@ const createInventoryOrder = () => {
             return Array.from(map.values());
         });
     }, [inventory?.requestInventoryData?.part, encryptedOrderId]);
-
-
-    // useEffect(() => {
-    //     const storedData = sessionStorage.getItem('responseData')
-
-    //     if (storedData) {
-    //         const parsed = JSON.parse(storedData)
-
-    //         if (
-    //             !parsed ||
-    //             Object.keys(parsed).length === 0 ||
-    //             !parsed.part ||
-    //             parsed.part.length === 0
-    //         )
-
-    //             setCartProducts(parsed.part || [])
-    //     }
-    // }, [router])
-
-
-    console.log(cartProducts, "cartproucts")
-    // const cartProducts = responseData?.part || inventory?.requestInventoryData?.data?.part || [];
-
-    // const searchProductList = inventory?.requestInventoryData?.data?.product_list || []
-    // const cartProducts = inventory?.requestInventoryData?.data?.part || []
 
     const [searchTerm, setSearchTerm] = useState('');
     const [filteredProducts, setFilteredProducts] = useState([])
@@ -305,7 +213,7 @@ const createInventoryOrder = () => {
                 </>
             );
             setSearchTerm('');
-            return; // stop further execution
+            return;
         }
 
         const updatedData = {

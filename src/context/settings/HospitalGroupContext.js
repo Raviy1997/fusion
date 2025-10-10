@@ -97,7 +97,6 @@ const HospitalGroupProvider = ({ children }) => {
     const uploadPricingRule = async (file) => {
         setLoading(true)
 
-        console.log(file.file, "file")
         try {
             const form = new FormData()
             form.append('price_list', file.file)

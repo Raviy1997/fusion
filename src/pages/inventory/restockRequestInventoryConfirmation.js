@@ -348,7 +348,7 @@ const restockRequestInventoryConfirmation = () => {
     const addressSource = orderData?.fusion_address || responseData?.fusion_address || {};
     const allograftProducts = orderData?.allograft_products || responseData?.allograft_products || []
     const facilities = orderData?.customers || responseData?.customers || []
-    const isAlloGraftProduct = orderData?.allograft_products || responseData?.allograft_products || 0
+    const isAlloGraftProduct = orderData?.allograft_products || responseData?.allograft_products || []
     const orderType = responseData?.order_type || 'saved'
 
     useEffect(() => {
@@ -767,8 +767,11 @@ const restockRequestInventoryConfirmation = () => {
         if (isAlloGraftProduct?.length > 0 && partsData?.length === 0) {
             setActiveAllograft(true);
             setSelectedAddress(null)
+        } else {
+            setActiveAllograft(false);
+            setSelectedAddress(null)
         }
-    }, [isAlloGraftProduct, isAlloGraftProduct]);
+    }, [isAlloGraftProduct, partsData]);
 
     return (
         <div>

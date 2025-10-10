@@ -105,7 +105,6 @@ const UserRoleProvider = ({ children }) => {
     }
 
     const getRoleMenuDetails = async (roleId) => {
-        console.log('getRoleMenuDetails', roleId)
         setLoading(true)
         try {
             const body = new URLSearchParams()
@@ -131,7 +130,6 @@ const UserRoleProvider = ({ children }) => {
     }
 
     const updateRole = async ({ roleID, roleName, description, accessibility }) => {
-        console.log('updateRole', roleID, roleName, description, accessibility)
         setLoading(true)
         try {
             const body = new URLSearchParams()

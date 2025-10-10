@@ -988,10 +988,8 @@ const index = () => {
       didMountRef.current = true;
       return;
     }
-
     const currentId = watchedDistributors?.lg_id;
     if (!currentId || locationGroupsData.length === 0) return;
-
     if (distributorChanged && prevIdsRef.current !== currentId) {
       prevIdsRef.current = currentId;
 
@@ -1011,7 +1009,6 @@ const index = () => {
   useEffect(() => {
     const isDefaultSelected = watchedDistributors?.lg_id;
     const hasDistributorSelected = Boolean(watchedDistributors?.lg_id);
-
     const sortedSalesData =
       hasDistributorSelected && hasFetchedFilteredData
         ? [...filteredSalesPersonData]
@@ -2545,7 +2542,6 @@ const index = () => {
 
   }
 
-
   const handleApplyFilteredExpenseReport = () => {
     const selectedRegionalUser = getValues('expenseReportRegionals') || defaultRegionalsOption
     const selectedDays = getValues('expensReportDaysFilter')
@@ -2876,6 +2872,7 @@ const index = () => {
                           field.onChange(selectedDist);
                           setDistributorSearchTerm('');
                           setMenuOpen(false);
+                          setDistributorChanged(true)
                         }}
                         disabled={isSalesRep || isDistributor}
                         InputProps={{
@@ -2961,7 +2958,7 @@ const index = () => {
                     const menuItemRefs = useRef([]);
                     const chooseItem = (sp) => {
                       if (!sp) return;
-                      field.onChange([sp]); // store as array
+                      field.onChange([sp]);
                       setSalesPersonSearchTerm('');
                       setMenuOpen(false);
                       setHighlightIndex(-1);
@@ -3016,13 +3013,13 @@ const index = () => {
                           setSalesPersonSearchTerm('');
                           setMenuOpen(false);
                         }}
-                        disabled={isSalesRep || isDistributor}
+                        disabled={isSalesRep}
                         InputProps={{
                           ...field.InputProps,
-                          readOnly: isSalesRep || isDistributor,
+                          readOnly: isSalesRep,
                           style: {
-                            backgroundColor: isSalesRep || isDistributor ? '#f5f5f5' : 'inherit',
-                            pointerEvents: isSalesRep || isDistributor ? 'none' : 'auto'
+                            backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
+                            pointerEvents: isSalesRep ? 'none' : 'auto'
                           }
                         }}
                         SelectProps={{
@@ -3048,7 +3045,7 @@ const index = () => {
                                     inputRef={(input) => {
                                       if (input) setTimeout(() => input.focus(), 0);
                                     }}
-                                    disabled={isSalesRep || isDistributor}
+                                    disabled={isSalesRep}
                                   />
                                 </ListSubheader>
                               ),

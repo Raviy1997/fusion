@@ -714,10 +714,24 @@ const RegisterPage = () => {
                             />
                         </Grid>
                         <Grid item xs={12} sm={6}>
-                            <CustomTextField
+                            {/* <CustomTextField
                                 fullWidth
                                 placeholder='Potential Opportunity to Expand (i.e. Southern California - Oceanside)'
                                 label='Secondary Distribution Service Area'
+                            /> */}
+                            <Controller
+                                name="secondaryServiceArea"
+                                control={control}
+                                render={({ field }) => (
+                                    <CustomTextField
+                                        {...field}
+                                        fullWidth
+                                        placeholder="Potential Opportunity to Expand (i.e. Southern California - Oceanside)"
+                                        label="Secondary Distribution Service Area"
+                                        error={!!errors.primaryServiceArea}
+                                        helperText={errors.primaryServiceArea?.message}
+                                    />
+                                )}
                             />
                         </Grid>
                         <Grid item xs={12} sm={6}>
@@ -1096,6 +1110,7 @@ const RegisterPage = () => {
         const updatedData = {
             ...data,
             roleID: role.roleID,
+            roleName: role.roleName,
             ship_primary_address: shippingAddress.address,
             ship_city: shippingAddress.city,
             ship_state: shippingAddress.state,
@@ -1103,7 +1118,7 @@ const RegisterPage = () => {
         }
 
         const res = await auth.registerUser(updatedData)
-        if (res.messageCode === 200 && res.messageType === "success") {
+        if (res?.messageCode === 200 && res?.messageType === "success") {
             router.push('/login')
         }
     }

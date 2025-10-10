@@ -97,9 +97,6 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
     const [selectedFile, setSelectedFile] = useState(null)
     const [selectedGroup, setSelectedGroup] = useState(null)
 
-    console.log(hospitalGroups, "hospitalGroups")
-
-
     const {
         control,
         handleSubmit,
@@ -126,16 +123,9 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
             addressName: 'Facility Address',
             billToAddressName: 'Bill To Address',
             shipToAddressName: 'Ship To Address',
+            alternative_email_ischecked: false
         }
     });
-
-
-    const showAlternateEmail = watch('alternative_email_ischecked');
-    useEffect(() => {
-        if (!showAlternateEmail) {
-            setValueForm('alternateEmail', '');
-        }
-    }, [showAlternateEmail, setValueForm]);
 
 
     useEffect(() => {
@@ -170,6 +160,8 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
                 phone: facilityInfo?.contacts?.Mobile || '',
                 fax: facilityInfo?.contacts?.Fax || '',
                 fname: facilityInfo?.customerInfo?.customer_name || '',
+                alternative_email_ischecked: facilityInfo?.alternative_email_ischecked === 1,
+                alternateEmail: facilityInfo?.alternative_email || '',
 
                 facilityRegion: matchedFacility,
                 // addressName: 'Facility Address',
@@ -210,6 +202,13 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
         }
     }, [facilityInfo])
 
+
+    const showAlternateEmail = watch('alternative_email_ischecked');
+    useEffect(() => {
+        if (!showAlternateEmail) {
+            setValueForm('alternateEmail', '');
+        }
+    }, [showAlternateEmail, setValueForm]);
 
     const sameAsFacilityAddress = watch('sameAsFacilityAddress');
     const sameAsFacilityAddressShipTo = watch('sameAsFacilityAddressShipTo');
@@ -543,14 +542,34 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
                             </Grid>
                             <Grid item xs={12} sm={6} mb={3} mt={3}>
                                 <FormGroup row>
-                                    <FormControlLabel
+                                    {/* <FormControlLabel
                                         label='Define an alternative email address for emailing the Sales Order Form to'
                                         control={
                                             <Checkbox
+                                                checked={Boolean(value)}
+                                                onChange={(e) => onChange(e.target.checked)}
                                                 {...register('alternative_email_ischecked')}
                                                 sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
                                             />
                                         }
+                                    /> */}
+                                    <Controller
+                                        name="alternative_email_ischecked"
+                                        control={control}
+                                        render={({ field: { value, onChange } }) => (
+                                            <FormControlLabel
+                                                label="Define an alternative email address for emailing the Sales Order Form to"
+                                                control={
+                                                    <Checkbox
+                                                        checked={Boolean(value)}
+                                                        onChange={(e) => onChange(e.target.checked)}
+                                                        sx={{
+                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
+                                                        }}
+                                                    />
+                                                }
+                                            />
+                                        )}
                                     />
 
                                 </FormGroup>

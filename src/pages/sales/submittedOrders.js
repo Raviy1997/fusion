@@ -174,160 +174,6 @@ const submittedOrders = () => {
     }, [billFacility.loading, pdfLoading, csvLoading, reports.loading]);
 
 
-    // const columns = [
-    //     {
-    //         flex: 0.15,
-    //         field: 'status',
-    //         headerName: 'Status',
-    //         renderCell: params => {
-    //             const { row } = params
-    //             const isPendingApproval = row.status_title === 'Pending Approval'
-    //             const isPending = row.order_status === 'Pending'
-
-    //             return (
-    //                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-    //                     <Box
-    //                         sx={{
-    //                             px: 5,
-    //                             py: 0.5,
-    //                             borderRadius: '8px',
-    //                             backgroundColor: isPendingApproval ? 'error.main' : 'primary.main',
-    //                             color: 'white',
-    //                             fontSize: 14,
-    //                             fontWeight: 500,
-    //                             display: 'flex',
-    //                             alignItems: 'center',
-    //                             minHeight: 25,
-    //                             borderRadius: '3px',
-    //                             minWidth: 20,
-    //                             justifyContent: 'center'
-    //                         }}
-    //                         title={row.status_title}
-    //                     >
-    //                         {row.status_code}
-    //                     </Box>
-    //                     {isPending && (
-    //                         <Box component="span" title="Override Request">
-    //                             <img src="/images/pages/hand-holding-dollar-solid.svg" width={18} height={18} />
-    //                         </Box>
-    //                     )}
-    //                 </Box>
-    //             )
-    //         }
-    //     },
-    //     {
-    //         flex: 0.10,
-    //         type: 'toLocationGroup',
-    //         minWidth: 120,
-    //         headerName: 'SO #',
-    //         field: 'start_date',
-    //         valueGetter: params => new Date(params.value),
-    //         renderCell: params => (
-    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
-    //                 {params.row.order_id}
-    //             </Typography>
-    //         )
-    //     },
-    //     {
-    //         flex: 0.37,
-    //         minWidth: 110,
-    //         field: 'salesPerson',
-    //         headerName: 'Facility',
-    //         renderCell: params => (
-    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
-    //                 {params.row.facility}
-    //             </Typography>
-    //         )
-    //     },
-    //     {
-    //         flex: 0.2,
-    //         minWidth: 110,
-    //         field: 'items',
-    //         headerName: 'Salesperson',
-    //         renderCell: params => (
-    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
-    //                 {params.row.salesman}
-    //             </Typography>
-    //         )
-    //     },
-
-    //     {
-    //         flex: 0.2,
-    //         minWidth: 110,
-    //         field: 'facilityPO',
-    //         headerName: 'Facility PO',
-    //         renderCell: params => (
-    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
-    //                 {params.row.po_num}
-    //             </Typography>
-    //         )
-    //     },
-
-    //     {
-    //         flex: 0.2,
-    //         minWidth: 110,
-    //         field: 'physician',
-    //         headerName: 'Physician',
-    //         renderCell: params => (
-    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
-    //                 {params.row.physician_name}
-    //             </Typography>
-    //         )
-    //     },
-
-    //     {
-    //         flex: 0.2,
-    //         minWidth: 110,
-    //         field: 'total',
-    //         headerName: 'Total',
-    //         renderCell: params => (
-    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
-    //                 ${params.row.total}
-    //             </Typography>
-    //         )
-    //     },
-
-    //     {
-    //         flex: 0.2,
-    //         minWidth: 110,
-    //         field: 'surgeryDate',
-    //         headerName: 'Surgery Date',
-    //         renderCell: params => (
-    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
-    //                 {params.row.surgery_date}
-    //             </Typography>
-    //         )
-    //     },
-    //     {
-    //         flex: 0.2,
-    //         minWidth: 110,
-    //         field: 'submitted',
-    //         headerName: 'Submitted',
-    //         renderCell: params => (
-    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
-    //                 {params?.row?.last_updated ? format(new Date(params.row.last_updated), 'MM/dd/yyyy') : ''}
-    //             </Typography>
-    //         )
-    //     },
-
-    //     {
-    //         flex: 0.125,
-    //         field: 'actions',
-    //         minWidth: 200,
-    //         headerName: '',
-    //         sortable: false,
-    //         renderCell: params => (
-    //             <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-    //                 <Button variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={(event) => handleClick(event, params.row)}>
-    //                     Actions
-    //                     <Icon icon='mdi:chevron-down' width={20} height={20} />
-    //                 </Button>
-    //             </Box>
-    //         )
-    //     },
-
-    // ]
-
     const columns = useMemo(() => [
         {
             accessorFn: row => row.status_title || '',
@@ -460,23 +306,6 @@ const submittedOrders = () => {
                 </Typography>
             ),
         },
-        // {
-        //     id: 'actions',
-        //     header: '',
-        //     size: 200,
-        //     enableSorting: false,
-        //     Cell: ({ row }) => (
-        //         <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-        //             <Button
-        //                 variant="contained"
-        //                 onClick={(event) => handleClick(event, row.original)}
-        //                 endIcon={<Icon icon="mdi:chevron-down" width={20} height={20} />}
-        //             >
-        //                 Actions
-        //             </Button>
-        //         </Box>
-        //     ),
-        // },
     ], []);
 
 
@@ -683,27 +512,6 @@ const submittedOrders = () => {
             backgroundColor: '#FFF'
         }
     }))
-
-    // const handleSearch = value => {
-    //     setSearchText(value)
-
-    //     if (!value) {
-    //         setFilteredData([])
-    //         return
-    //     }
-
-    //     const lowercasedValue = value.toLowerCase()
-
-    //     const filtered = displayOrders.filter(order =>
-    //         // order.so_num?.toString().toLowerCase().includes(lowercasedValue) ||
-    //         // order.custom_so?.toString().toLowerCase().includes(lowercasedValue) ||
-    //         order.facility?.toLowerCase().includes(lowercasedValue)
-    //         // order.salesman?.toLowerCase().includes(lowercasedValue) ||
-    //         // order.po_num?.toString().toLowerCase().includes(lowercasedValue)
-    //     )
-
-    //     setFilteredData(filtered)
-    // }
 
     const handleCreateDuplicateOrder = async () => {
         const res = await billFacility.createDuplicateOrderPo({
@@ -2098,100 +1906,6 @@ const submittedOrders = () => {
                                 </Box>
                             )}
                         />
-
-
-
-
-
-
-
-
-                        {/* <Menu id='simple-menu' anchorEl={anchorEl} onClose={handleClose} open={Boolean(anchorEl)}> */}
-                        {/* <Menu
-                            open={Boolean(anchorEl)}
-                            onClose={handleClose}
-                            anchorEl={anchorEl}
-                            disableEnforceFocus
-                            disableAutoFocus
-                            disableRestoreFocus
-                        >
-
-                            <MenuItem onClick={handleClickOpenPreviewOrder}>
-                                <ListItemIcon>
-                                    <Icon icon='mdi:eye-outline' fontSize={20} />
-                                </ListItemIcon>
-                                <ListItemText primary='Preview' />
-                            </MenuItem>
-
-                            <MenuItem onClick={handleClickOpenDuplicateOrder}>
-                                <ListItemIcon>
-                                    <Icon icon='mdi:content-copy' fontSize={20} />
-                                </ListItemIcon>
-                                <ListItemText primary=' Duplicate' />
-                            </MenuItem>
-                           
-
-                            <MenuItem onClick={handleClickOpenRequestEdit}>
-                                <ListItemIcon>
-                                    <Icon icon='mdi:file-edit-outline' fontSize={20} />
-                                </ListItemIcon>
-                                <ListItemText primary=' Request an Edit' />
-                            </MenuItem>
-                            <hr />
-                           
-                            {selectedRow?.submission_type === 'LapiLock_No' ? (
-                                <>
-                                    <MenuItem onClick={() => handleClickLapilockPdf('Condensed')}>
-                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                        <ListItemText primary='PDF - Condensed' />
-                                    </MenuItem>
-                                    <MenuItem onClick={() => handleClickLapilockPdf('Itemized')}>
-                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                        <ListItemText primary='PDF - Itemized' />
-                                    </MenuItem>
-                                </>
-                            ) : selectedRow?.is_this_mixed_metalogix_so === 'Yes' ? (
-                                <>
-                                    <MenuItem onClick={() => handleClickCreateMetalogixPdf('Metalogix')}>
-                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                        <ListItemText primary='PDF - Metalogix' />
-                                    </MenuItem>
-                                    <MenuItem onClick={() => handleClickCreateMetalogixPdf('Fusion')}>
-                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                        <ListItemText primary='PDF - Fusion' />
-                                    </MenuItem>
-                                </>
-                            ) : selectedRow?.submission_type === 'Lapilock-CodeOnly-ED' ? (
-                                <MenuItem onClick={() => handleClickLapilockPdf('Lapilock-CodeOnly-ED')}>
-                                    <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                    <ListItemText primary='PDF' />
-                                </MenuItem>
-                            ) : selectedRow?.submission_type === 'capcode' ? (
-                                <MenuItem onClick={() => handleClickLapilockPdf('capcode')}>
-                                    <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                    <ListItemText primary='PDF' />
-                                </MenuItem>
-                            ) : (
-                                <MenuItem onClick={handleClickCreatePdf}>
-                                    <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                    <ListItemText primary='PDF' />
-                                </MenuItem>
-                            )}
-
-                            <MenuItem onClick={handleClickOpenEmailModal}>
-                                <ListItemIcon>
-                                    <Icon icon='mdi:email-outline' fontSize={20} />
-                                </ListItemIcon>
-                                <ListItemText primary=' Email' />
-                            </MenuItem>
-
-                            <MenuItem onClick={handleClickExportCsv}>
-                                <ListItemIcon>
-                                    <Icon icon='mdi:file-excel' fontSize={20} />
-                                </ListItemIcon>
-                                <ListItemText primary='CSV' />
-                            </MenuItem>
-                        </Menu> */}
                     </Box>
                 </CardContent>
             </Card>
@@ -2260,7 +1974,8 @@ const submittedOrders = () => {
                                                         <p className='address'>{fusionAddress?.address_name} <br />
                                                             {fusionAddress?.address}<br />
                                                             {fusionAddress?.city}, {fusionAddress?.state} {fusionAddress?.zip_code}<br />
-                                                            Fax: {fusionAddress?.fax}</p>
+                                                            {/* Fax: {fusionAddress?.fax} */}
+                                                        </p>
                                                     </td>
                                                 </tr>
                                             </tbody>

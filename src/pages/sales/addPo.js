@@ -562,6 +562,7 @@ const addPo = () => {
             setFormData(prev => ({
                 ...prev,
                 is_so_items_has_LMR_implant: responseData?.is_so_items_has_LMR_implant || '0',
+                is_item_has_override_price_request: responseData?.is_item_has_override_price_request
             }));
         }
     }, [responseData])
@@ -673,7 +674,11 @@ const addPo = () => {
                     route.push('/inventory/restockRequestInventoryConfirmation/')
                 }
             } else {
-                route.push('/sales/orders-without-po/')
+                if (formData?.is_item_has_override_price_request === 'Yes' && !isSaveProgress) {
+                    route.push('/sales/orders-with-po/')
+                } else {
+                    route.push('/sales/orders-without-po/')
+                }
             }
 
         }

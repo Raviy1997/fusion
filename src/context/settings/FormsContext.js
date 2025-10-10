@@ -297,7 +297,6 @@ const FormsProvider = ({ children }) => {
     }
 
     const deleteForm = async (formID) => {
-        console.log(formID)
         setLoading(true)
         const formBody = new URLSearchParams();
         formBody.append('formID', formID);

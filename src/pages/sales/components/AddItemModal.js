@@ -179,7 +179,7 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
                 open={open}
                 onClose={(event, reason) => {
                     if (reason !== 'backdropClick') {
-                        handleClickClosePassword()
+                        handleClose()
                     }
                 }}
                 disableEscapeKeyDown

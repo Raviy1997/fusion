@@ -58,7 +58,6 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
 
     const handleNext = () => {
         if (activeStep < totalSteps) {
-            // const currentStep = Array.isArray(steps) && steps.length > activeStep ? steps[activeStep] : {};
             const currentStep = Array.isArray(steps) && steps.length >= activeStep
                 ? steps[activeStep - 1]
                 : {};
@@ -88,13 +87,6 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
         }
     };
 
-    // useEffect(() => {
-    //     const implantsInStep = cartItems.filter(
-    //         item => item?.item_type === 'Implant' && item?.step_number === activeStep - 1
-    //     );
-    //     setSelectedImplants(implantsInStep);
-    // }, [cartItems, activeStep]);
-
     const handleBack = () => {
         if (activeStep > 0) {
             setActiveStep(prev => prev - 1);
@@ -102,11 +94,15 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
     };
 
 
-    // const currentStep = Array.isArray(steps) && steps.length > activeStep ? steps[activeStep] : {};
     const currentStep = Array.isArray(steps) && steps.length >= activeStep
         ? steps[activeStep - 1]
         : {};
-    const implantsProducts = currentStep.implants || [];
+    // const implantsProducts = currentStep.implants || [];
+    const implantsProducts = [
+        { num: 'None', description: 'None' },
+        ...(currentStep.implants || [])
+    ];
+
     const quantityLimit = currentStep.quantity_limited || 1;
     const bestPrice = Number(product_info?.best_price || 0).toFixed(2);
 
@@ -279,8 +275,9 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
             return;
         }
 
+        const filteredCartItems = cartItems.filter(item => item.product_number !== 'None');
         const uniqueItemsMap = new Map();
-        cartItems.forEach(item => {
+        filteredCartItems.forEach(item => {
             const key = `${item.product_number}-${item.step_number}-${item.product_type}`;
             if (!uniqueItemsMap.has(key)) {
                 uniqueItemsMap.set(key, item);
@@ -303,7 +300,6 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
         setActiveStep(1);
         setSelectedImplants([]);
         setFilteredImplants([]);
-        // setStepWiseSelectedImplants({})
         setCartItems([]);
         setSearchTerm('');
         setPrice('0.00');
@@ -374,9 +370,16 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
             <Dialog
                 className="lg-modal-popup"
                 open={open}
-                onClose={handleCloseModal}
+                // onClose={handleCloseModal}
                 aria-labelledby='customized-dialog-title'
-                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+                onClose={(event, reason) => {
+                    if (reason !== 'backdropClick') {
+                        handleCloseModal()
+                    }
+                }}
+                disableEscapeKeyDown
+            >
                 <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#1f9d57", }}>
                     <Typography variant='h6' component='span' color="white">
                         Step {activeStep}/{totalSteps}
@@ -410,16 +413,15 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
                                                     : implantsProducts
                                         }
                                         value={selectedImplants}
-                                        // getOptionLabel={(option) =>
-                                        //     option?.num && option?.description
-                                        //         ? `${option.num} - ${option.description}`
-                                        //         : ''
-                                        // }
                                         isOptionEqualToValue={(option, value) =>
                                             option?.num === value?.num || option?.num === value?.product_number
                                         }
                                         getOptionLabel={(option) => {
                                             if (!option) return "";
+
+                                            if (option.num === "None" || option.product_number === "None") {
+                                                return "None";
+                                            }
 
                                             const num = option.num || option.product_number;
                                             const desc = option.description || option.product_name;
@@ -427,56 +429,63 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
                                             return num && desc ? `${num} - ${desc}` : num || desc || "";
                                         }}
 
-                                        // onChange={async (event, newValue) => {
-                                        //     if (newValue.length <= quantityLimit) {
-                                        //         const newlyAdded = newValue[newValue.length - 1];
 
-                                        //         if (newlyAdded?.num) {
-                                        //             const isAdded = await handleProductDetail(event, newlyAdded.num);
-
-                                        //             if (isAdded) {
-                                        //                 setSelectedImplants(newValue);
-                                        //                 setStepWiseSelectedImplants(prev => ({
-                                        //                     ...prev,
-                                        //                     [activeStep]: newValue
-                                        //                 }));
-                                        //             }
-                                        //         }
-
-                                        //         if (inputRef.current) {
-                                        //             inputRef.current.blur();
-                                        //         }
-                                        //         setIsInputFocused(false);
-                                        //     }
-                                        // }}
 
                                         onChange={async (event, newValue) => {
-                                            if (newValue.length <= quantityLimit) {
-                                                const newlyAdded = newValue[newValue.length - 1];
+                                            if (newValue.length > quantityLimit) return;
 
-                                                if (newlyAdded?.num) {
-                                                    const isAdded = await handleProductDetail(event, newlyAdded.num);
+                                            let updatedSelected = [...newValue];
 
-                                                    if (isAdded) {
-                                                        // Rebuild selectedImplants from cartItems for this step
-                                                        const stepImplants = cartItems.filter(
-                                                            (item) => item.item_type === "Implant" && item.step_number === activeStep
-                                                        );
+                                            const noneSelected = updatedSelected.find(item => item.num === 'None');
 
-                                                        setSelectedImplants(stepImplants);
-                                                        // setStepWiseSelectedImplants((prev) => ({
-                                                        //     ...prev,
-                                                        //     [activeStep]: stepImplants,
-                                                        // }));
+                                            if (noneSelected) {
+                                                updatedSelected = [noneSelected];
+
+                                                setCartItems(prev => [
+                                                    ...prev.filter(item => item.step_number !== activeStep || item.item_type !== 'Implant'),
+                                                    {
+                                                        product_type: 'capcode',
+                                                        item_type: 'Implant',
+                                                        partId: 'None',
+                                                        product_number: 'None',
+                                                        product_name: 'None',
+                                                        upc: '',
+                                                        qnt: 0,
+                                                        image: '',
+                                                        unit_price: 0,
+                                                        total_price: 0,
+                                                        step_number: activeStep
                                                     }
-                                                }
+                                                ]);
 
-                                                if (inputRef.current) {
-                                                    inputRef.current.blur();
-                                                }
-                                                setIsInputFocused(false);
+                                                setSelectedImplants(updatedSelected);
+                                                return;
                                             }
+
+                                            setCartItems(prev =>
+                                                prev.filter(item => !(item.product_number === 'None' && item.step_number === activeStep))
+                                            );
+
+                                            for (let implant of updatedSelected) {
+                                                if (!implant?.num || implant.num === 'None') continue;
+
+                                                if (!cartItems.some(item => item.product_number === implant.num && item.step_number === activeStep)) {
+                                                    await handleProductDetail(event, implant.num);
+                                                }
+                                            }
+
+                                            const stepImplants = cartItems
+                                                .filter(item => item.item_type === 'Implant' && item.step_number === activeStep)
+                                                .concat(updatedSelected.filter(item => !cartItems.some(ci => ci.product_number === item.num)));
+
+                                            setSelectedImplants(stepImplants);
+
+                                            if (inputRef.current) inputRef.current.blur();
+                                            setIsInputFocused(false);
                                         }}
+
+
+
 
                                         onInputChange={(event, newInputValue, reason) => {
                                             if (reason === 'input') {
@@ -510,28 +519,41 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
                                                 }}
                                             />
                                         )}
-                                        // renderTags={(value, getTagProps) =>
-                                        //     value.map((option, index) => (
-                                        //         <Chip
-                                        //             {...getTagProps({ index })}
-                                        //             label={`${option.num} - ${option.description}`}
-                                        //             sx={{
-                                        //                 backgroundColor: '#f9a825',
-                                        //                 color: '#fff',
-                                        //                 fontWeight: 500
-                                        //             }}
-                                        //             onDelete={() => {
-                                        //                 const updatedImplants = selectedImplants.filter(item => item.num !== option.num);
-                                        //                 setSelectedImplants(updatedImplants);
+                                        renderTags={(value, getTagProps) =>
+                                            value.map((option, index) => {
+                                                const label =
+                                                    option.num === "None" || option.product_number === "None"
+                                                        ? "None"
+                                                        : `${option.num || option.product_number || ""} - ${option.description || option.product_name || ""}`;
 
+                                                return (
+                                                    <Chip
+                                                        {...getTagProps({ index })}
+                                                        label={label}
+                                                        sx={{
+                                                            backgroundColor: '#f9a825',
+                                                            color: '#fff',
+                                                            fontWeight: 500
+                                                        }}
+                                                        onDelete={() => {
+                                                            const deletedNum = option.num || option.product_number;
 
-                                        //                 setCartItems(prev =>
-                                        //                     prev.filter(item => item.product_number !== option.num)
-                                        //                 );
-                                        //             }}
-                                        //         />
-                                        //     ))
-                                        // }
+                                                            const updatedImplants = selectedImplants.filter(item =>
+                                                                (item.num || item.product_number) !== deletedNum
+                                                            );
+                                                            setSelectedImplants(updatedImplants);
+
+                                                            setCartItems(prev =>
+                                                                prev.filter(
+                                                                    item => !(item.product_number === deletedNum && item.step_number === activeStep)
+                                                                )
+                                                            );
+                                                        }}
+
+                                                    />
+                                                );
+                                            })
+                                        }
                                         ListboxProps={{
                                             style: { maxHeight: 200, overflowY: 'auto' }
                                         }}
@@ -591,7 +613,13 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
                             {cartItems.length > 0 && (
                                 <Box className="step-product-list">
                                     {cartItems
-                                        .filter(item => item.product_type === 'capcode' && item.item_type === 'Implant')
+                                        .filter(
+                                            item =>
+                                                item.product_type === 'capcode' &&
+                                                item.item_type === 'Implant' &&
+                                                item.product_number !== 'None'
+                                        )
+                                        // .filter(item => item.product_type === 'capcode' && item.item_type === 'Implant')
                                         .map((item, index) => (
                                             <Card
                                                 key={index}

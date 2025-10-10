@@ -38,7 +38,6 @@ export const loginAndFetchProfile = async (username, token) => {
         })
 
         const accessToken = loginResponse?.data?.accessToken || token
-        console.log(accessToken)
 
         if (accessToken) {
             const profileResponse = await apiRequest({

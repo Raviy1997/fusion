@@ -148,7 +148,7 @@ const AuthProvider = ({ children }) => {
       form.append('primary_address', formData.primaryAddress);
       form.append('city', formData.city);
       form.append('zip', formData.zip);
-      form.append('dist_or_salesrep', formData.distributorName);
+      form.append('dist_or_salesrep', formData.roleName);
       form.append('ship_radio', formData.ship_radio);
       form.append('primary_area', formData.primaryServiceArea);
       form.append('primary_surgeons', formData.primarySurgeons);
@@ -170,8 +170,8 @@ const AuthProvider = ({ children }) => {
       form.append('check_terms_conditions', formData.termsAndConditions ? 'true' : 'false');
       form.append('confirm_password', formData.password);
       form.append('state', formData.state);
-      form.append('legal_name', formData.legalName || '');
-      form.append('secondary_area', formData.secondaryArea || '');
+      form.append('legal_name', formData.distributorName || '');
+      form.append('secondary_area', formData.secondaryServiceArea || '');
       form.append('facility_country', formData.facilityCountry || '');
       form.append('roleID', formData.roleID || '');
 
@@ -183,7 +183,11 @@ const AuthProvider = ({ children }) => {
           'Content-Type': 'application/x-www-form-urlencoded'
         }
       })
-      toast.success(response.message)
+      if (response?.messageCode === 200 && response?.messageType === 'success') {
+        toast.success(response?.message)
+      } else {
+        toast.error(response?.message)
+      }
       return response
     } catch (error) {
       toast.error(error.response?.data?.message)
@@ -191,7 +195,7 @@ const AuthProvider = ({ children }) => {
   }
 
 
-  const loginTrainingPortal = async () => {
+  const loginTrainingPortal = async (sameTab = false) => {
     // setLoading(true)
 
     try {
@@ -202,7 +206,11 @@ const AuthProvider = ({ children }) => {
       if (response?.messageCode === 200 && response?.messageType === 'success') {
         const loginUrl = response?.data?.lsm_login_url
         if (loginUrl) {
-          window.open(loginUrl, '_blank')
+          if (sameTab) {
+            window.location.href = loginUrl;
+          } else {
+            window.open(loginUrl, '_blank');
+          }
         }
         return response
       } else {

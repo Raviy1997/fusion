@@ -91,9 +91,15 @@ const LMRFeedbackModal = ({ open, handleClose, product, onSubmitFeedback }) => {
             <Dialog
                 className="lg-modal-popup"
                 open={open}
-                onClose={handleCloseAndReset}
+                // onClose={handleCloseAndReset}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+                onClose={(event, reason) => {
+                    if (reason !== 'backdropClick') {
+                        handleCloseAndReset()
+                    }
+                }}
+                disableEscapeKeyDown
             >
                 <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#1F9D57" }}>
                     <Typography variant='h6' component='span' color="white">
