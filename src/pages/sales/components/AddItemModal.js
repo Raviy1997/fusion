@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
     Box, Button, Card, CardContent, Divider, IconButton, InputAdornment,
     Dialog,
@@ -14,6 +14,7 @@ import { featuredProducts } from 'src/hooks/settings/featuredProducts'
 import { useCart } from 'src/context/CartContext'
 import { useBillFacility } from 'src/hooks/orders/salesOrders/salesOrder'
 import toast from 'react-hot-toast'
+import MetalogixModal from './MetalogixModal'
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
@@ -41,25 +42,79 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
     const [quantity, setQuantity] = useState(1)
     const [lot, setLot] = useState('')
     const [isOverrideRequested, setIsOverrideRequested] = useState(false);
+    const [openMetalogix, setOpenMetalogix] = useState(false);
+    const [pendingQuantity, setPendingQuantity] = useState(null);
+
+    const handleOpenMetalogixModal = (newQty) => {
+        setPendingQuantity(newQty);
+        setOpenMetalogix(true);
+    };
+
+    const handleCloseMetalogixModal = () => {
+        setOpenMetalogix(false);
+        setPendingQuantity(null);
+    };
+
 
     const isAllograft = Array.isArray(allograftProducts) &&
         allograftProducts.includes(productDetails?.product?.num);
 
     const maxAvailable = Number(productDetails?.total?.avl_for_sale) || 0;
 
+    // const handleIncrement = () => {
+    //     if (newQuantity % 2 !== 0) {
+    //         handleOpenMetalogixModal();
+    //     }
+    //     setQuantity(prev => {
+    //         if (isAllograft) {
+    //             return prev < maxAvailable ? prev + 1 : prev;
+    //         }
+    //         return prev + 1;
+    //     });
+    // };
+
+
+    useEffect(() => {
+        if (productDetails?.product?.num === '100540' && quantity === 1 && open) {
+            handleOpenMetalogixModal(quantity);
+        }
+    }, [quantity, productDetails?.product?.num, open]);
+
     const handleIncrement = () => {
-        setQuantity(prev => {
-            if (isAllograft) {
-                return prev < maxAvailable ? prev + 1 : prev;
-            }
-            return prev + 1;
-        });
+        const newQuantity = isAllograft
+            ? quantity < maxAvailable
+                ? quantity + 1
+                : quantity
+            : quantity + 1;
+
+
+        if (productDetails?.product?.num === '100540' && newQuantity % 2 !== 0) {
+            handleOpenMetalogixModal(newQuantity);
+        }
+        setQuantity(newQuantity);
+
+        // setQuantity(newQuantity);
     };
 
-
     const handleDecrement = () => {
-        if (quantity > 1) setQuantity(prev => prev - 1)
-    }
+        if (quantity > 1) {
+            const newQuantity = quantity - 1;
+
+            if (productDetails?.product?.num === '100540' && newQuantity % 2 !== 0) {
+                handleOpenMetalogixModal();
+            }
+
+            setQuantity(newQuantity);
+        }
+    };
+
+    const handleUpdateQuantity = () => {
+        if (pendingQuantity !== null) {
+            setQuantity(pendingQuantity + 1);
+        }
+        setPendingQuantity(null);
+        setOpenMetalogix(false);
+    };
 
     useEffect(() => {
         updateCartCounts(billFacility?.billFacilities?.carts)
@@ -170,6 +225,8 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
         setPrice('0.00')
         setIsOverrideRequested(false)
         handleClose()
+        setOpenMetalogix(false)
+        setPendingQuantity(null);
     }
 
     return (
@@ -386,6 +443,13 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
                     <Button variant='contained' color='warning' type='submit' onClick={handleAdd} disabled={isAddDisabled}> Add </Button>
                 </DialogActions >
             </Dialog >
+
+            <MetalogixModal openMetalogix={openMetalogix}
+                closeMetalogix={handleCloseMetalogixModal}
+                quantity={pendingQuantity || quantity}
+                onConfirm={handleUpdateQuantity}
+            />
+
         </div >
     )
 }

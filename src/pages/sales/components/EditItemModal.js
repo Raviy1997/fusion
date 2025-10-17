@@ -12,6 +12,7 @@ import CustomTextField from 'src/@core/components/mui/text-field'
 import { styled } from '@mui/material/styles'
 import { useBillFacility } from 'src/hooks/orders/salesOrders/salesOrder'
 import toast from 'react-hot-toast'
+import MetalogixModal from './MetalogixModal'
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
@@ -39,6 +40,24 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
     const [lot, setLot] = useState('')
     const [isOverrideRequested, setIsOverrideRequested] = useState(false);
     const [isEditingPrice, setIsEditingPrice] = useState(false);
+    const [openMetalogix, setOpenMetalogix] = useState(false);
+    const [pendingQuantity, setPendingQuantity] = useState(null);
+
+    const handleOpenMetalogixModal = (newQty) => {
+        setPendingQuantity(newQty);
+        setOpenMetalogix(true);
+    };
+
+    const handleCloseMetalogixModal = () => {
+        setPendingQuantity(null);
+        setOpenMetalogix(false);
+    };
+
+
+    const isAllograft = Array.isArray(allograftProducts) &&
+        allograftProducts.includes(productDetails?.product_number);
+
+    const maxAvailable = Number(productDetails?.total?.avl_for_sale) || 0;
 
     useEffect(() => {
         const parsed = Number(productDetails?.qnt);
@@ -49,12 +68,48 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
         }
     }, [productDetails?.qnt]);
 
-    const handleIncrement = () => setQuantity(prev => prev + 1)
+    const handleIncrement = () => {
+        const newQuantity = isAllograft
+            ? quantity < maxAvailable
+                ? quantity + 1
+                : quantity
+            : quantity + 1;
+
+
+        if (productDetails?.product_number === '100540' && newQuantity % 2 !== 0) {
+            handleOpenMetalogixModal(newQuantity);
+        }
+        setQuantity(newQuantity);
+
+        // setQuantity(newQuantity);
+    };
 
     const handleDecrement = () => {
-        if (quantity > 1) setQuantity(prev => prev - 1)
-    }
+        if (quantity > 1) {
+            const newQuantity = quantity - 1;
 
+            if (productDetails?.product_number === '100540' && newQuantity % 2 !== 0) {
+                handleOpenMetalogixModal();
+            }
+
+            setQuantity(newQuantity);
+        }
+    };
+
+    useEffect(() => {
+        if (productDetails?.product?.num === '100540' && quantity === 1 && open) {
+            handleOpenMetalogixModal(quantity);
+        }
+    }, [quantity, productDetails?.product?.num, open]);
+
+
+    const handleUpdateQuantity = () => {
+        if (pendingQuantity !== null) {
+            setQuantity(pendingQuantity + 1);
+        }
+        setPendingQuantity(null);
+        setOpenMetalogix(false);
+    };
 
     const handleEditCartItem = async () => {
         const total_price = (Number(price) * Number(quantity)).toFixed(2);
@@ -320,6 +375,13 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
                     <Button variant='contained' color='warning' type='submit' onClick={handleEditCartItem}> Save </Button>
                 </DialogActions >
             </Dialog >
+
+
+            <MetalogixModal openMetalogix={openMetalogix}
+                closeMetalogix={handleCloseMetalogixModal}
+                quantity={pendingQuantity || quantity}
+                onConfirm={handleUpdateQuantity}
+            />
         </div >
     )
 }

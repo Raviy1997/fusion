@@ -14,7 +14,10 @@ export default {
     getRoyaltyReport: '/reports/royalty-report/',
     getSalesOrderWithPricing: '/report/sales-orders-with-pricing/',
     getSalesOrderWithoutPricing: '/report/sales-orders-without-pricing/',
-    sendEmailReport: '/report/sales-commission-summary/email-report/'
+    sendEmailReport: '/report/sales-commission-summary/email-report/',
+
+
+    getTrainingReport: '/training-report/'
 
 
 }

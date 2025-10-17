@@ -27,6 +27,7 @@ import * as d3 from "d3";
 import { useNationalAccountDashboards } from 'src/hooks/dashboards/nationalAccountDashb';
 import { styled } from '@mui/material/styles'
 import { useRouter } from 'next/router';
+import { useDashboardAnalytics } from 'src/hooks/dashboards/DashboardAnalytics';
 
 const ReactApexChart = dynamic(() => import('react-apexcharts'), { ssr: false })
 
@@ -52,6 +53,7 @@ const index = () => {
     const productCategory = useNationalAccountDashboards()
     const { setLoading } = useSpinner()
     const route = useRouter()
+    const productDashboardAnalytics = useDashboardAnalytics()
 
     useEffect(() => {
         productCategory.fetchNationalAccountDashboard()
@@ -508,15 +510,52 @@ const index = () => {
     const topDoctorsSales = dashboardData?.my_top_doctors || null
 
 
-    const baseDoctorAlertsData = (filteredDoctorTrend?.doctor_trending_alerts ?? filteredDashboardData?.doctor_trending_alerts ?? dashboardData?.doctor_trending_alerts) || [];
+    // const baseDoctorAlertsData = (filteredDoctorTrend?.doctor_trending_alerts ?? filteredDashboardData?.doctor_trending_alerts ?? dashboardData?.doctor_trending_alerts) || [];
 
-    const baseYoySalesTrendDownData = (filteredDashboardData?.doctor_trending_down_data ?? dashboardData?.doctor_trending_down_data) || [];
+    // const baseYoySalesTrendDownData = (filteredDashboardData?.doctor_trending_down_data ?? dashboardData?.doctor_trending_down_data) || [];
 
-    const baseYoySalesTrendUpData = (filteredDashboardData?.doctor_trending_up_data ?? dashboardData?.doctor_trending_up_data) || [];
+    // const baseYoySalesTrendUpData = (filteredDashboardData?.doctor_trending_up_data ?? dashboardData?.doctor_trending_up_data) || [];
 
-    const baseMomSalesTrendDownData = (filteredDashboardData?.doctor_trending_down_data_MoM ?? dashboardData?.doctor_trending_down_data_MoM) || [];
+    // const baseMomSalesTrendDownData = (filteredDashboardData?.doctor_trending_down_data_MoM ?? dashboardData?.doctor_trending_down_data_MoM) || [];
 
-    const baseMomSalesTrendUpData = (filteredDashboardData?.doctor_trending_up_data_MoM ?? dashboardData?.doctor_trending_up_data_MoM) || [];
+    // const baseMomSalesTrendUpData = (filteredDashboardData?.doctor_trending_up_data_MoM ?? dashboardData?.doctor_trending_up_data_MoM) || [];
+
+
+    const baseDoctorAlertsData = useMemo(
+        () =>
+            (filteredDoctorTrend?.doctor_trending_alerts ??
+                filteredDashboardData?.doctor_trending_alerts ??
+                dashboardData?.doctor_trending_alerts) || [],
+        [filteredDoctorTrend, filteredDashboardData, dashboardData]
+    )
+
+    const baseYoySalesTrendDownData = useMemo(
+        () =>
+            (filteredDashboardData?.doctor_trending_down_data ??
+                dashboardData?.doctor_trending_down_data) || [],
+        [filteredDashboardData, dashboardData]
+    )
+
+    const baseYoySalesTrendUpData = useMemo(
+        () =>
+            (filteredDashboardData?.doctor_trending_up_data ??
+                dashboardData?.doctor_trending_up_data) || [],
+        [filteredDashboardData, dashboardData]
+    )
+
+    const baseMomSalesTrendDownData = useMemo(
+        () =>
+            (filteredDashboardData?.doctor_trending_down_data_MoM ??
+                dashboardData?.doctor_trending_down_data_MoM) || [],
+        [filteredDashboardData, dashboardData]
+    )
+
+    const baseMomSalesTrendUpData = useMemo(
+        () =>
+            (filteredDashboardData?.doctor_trending_up_data_MoM ??
+                dashboardData?.doctor_trending_up_data_MoM) || [],
+        [filteredDashboardData, dashboardData]
+    )
 
 
 
@@ -1565,6 +1604,20 @@ const index = () => {
 
 
 
+    const {
+        control: controlSetGoal,
+        handleSubmit: handleSubmitSetGoal,
+        setValue: setValueSetGoal,
+        reset: resetSetGoal,
+        getValues: getValuesSetGoal,
+        register: registerSetGoal,
+        formState: { errors: errorsSetGoal },
+    } = useForm({
+        defaultValues: {
+            target: ''
+        }
+    });
+
 
     if (!topDoctorsSales && !filteredViewSalesByData && !filteredDashboardData) return null
 
@@ -1771,6 +1824,18 @@ const index = () => {
     }
 
 
+
+    const onSubmitSetGoal = async (data) => {
+        const res = await productDashboardAnalytics.saveDashboardSetGoal(parseInt(data.target))
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
+            productCategory.fetchNationalAccountDashboard()
+            handleCloseSetGoalModal()
+            resetSetGoal()
+        }
+    }
+
+
+
     return (
         <>
             {!accessDashboard ? (
@@ -1863,7 +1928,7 @@ const index = () => {
                                         <Icon icon='mdi:trending-up' width={30} height={30} />
                                     </IconButton>
                                     <Box className="icon-content">
-                                        <Typography variant='div' sx={{ fontSize: 18, fontWeight: 700, letterSpacing: 0.5, display: 'block', lineHeight: 1.1, color: '#12648d' }}> {filteredDashboardData ? filteredDashboardData?.total_sales_order : dashboardData?.total_sales_order} </Typography>
+                                        <Typography variant='div' sx={{ fontSize: 18, fontWeight: 700, letterSpacing: 0.5, display: 'block', lineHeight: 1.1, color: '#12648d' }}> {dashboardData?.total_sales_order} </Typography>
                                         <Typography variant='body' sx={{ fontSize: 16 }}> Sales Order </Typography>
                                     </Box>
                                 </Grid>
@@ -1872,7 +1937,7 @@ const index = () => {
                                         <Icon icon='mdi:currency-usd' width={30} height={30} />
                                     </IconButton>
                                     <Box className="icon-content">
-                                        <Typography variant='div' sx={{ fontSize: 18, fontWeight: 700, letterSpacing: 0.5, display: 'block', lineHeight: 1.1, color: '#FDB615' }}>  ${filteredDashboardData ? filteredDashboardData?.total_sales : dashboardData?.total_sales} </Typography>
+                                        <Typography variant='div' sx={{ fontSize: 18, fontWeight: 700, letterSpacing: 0.5, display: 'block', lineHeight: 1.1, color: '#FDB615' }}>  ${dashboardData?.total_sales} </Typography>
                                         <Typography variant='body' sx={{ fontSize: 16 }}> Sales </Typography>
                                     </Box>
                                 </Grid>
@@ -1895,7 +1960,7 @@ const index = () => {
                                     <Box className='monthly-sales-data '>
 
                                         <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexDirection: 'column', gap: 4, mb: 4 }}>
-                                            {dashboardData?.completed_goal_percentage.length >= 0 &&
+                                            {dashboardData?.completed_goal_percentage >= 0 &&
                                                 <ReactApexChart
                                                     options={chartOptions}
                                                     series={[dashboardData?.completed_goal_percentage]}
@@ -2949,30 +3014,42 @@ const index = () => {
                                 <Icon icon='tabler:x' fontSize='1.25rem' />
                             </CustomCloseButton>
                         </DialogTitle>
-                        <DialogContent>
-                            <Box className='unitPrice'>
-                                <CustomTextField
-                                    id="unit-price"
-                                    fullWidth
-                                    label="Target"
-                                    className='national-dash'
-                                    InputProps={{
-                                        startAdornment: (
-                                            <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
-                                                <Icon icon="mdi:currency-usd" fontSize={20} color="#673ab7" />
-                                            </InputAdornment>
-                                        ),
-                                        inputMode: 'decimal',
+                        <form onSubmit={handleSubmitSetGoal(onSubmitSetGoal)}>
 
-                                        step: '0.01',
-                                        min: '0',
-                                    }}
-                                />
-                            </Box>
-                        </DialogContent>
-                        <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
-                            <Button onClick={handleOpenSetGoalModal} variant='contained'>Save</Button>
-                        </DialogActions>
+                            <DialogContent>
+                                <Box className='unitPrice'>
+                                    <Controller
+                                        name="target"
+                                        control={controlSetGoal}
+                                        rules={{ required: "Target is required" }}
+                                        render={({ field }) => (
+                                            <CustomTextField
+                                                {...field}
+                                                id="unit-price"
+                                                fullWidth
+                                                label="Target"
+                                                error={!!errorsSetGoal.target}
+                                                helperText={errorsSetGoal.target?.message}
+                                                className='national-dash'
+                                                InputProps={{
+                                                    startAdornment: (
+                                                        <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
+                                                            <Icon icon="mdi:currency-usd" fontSize={20} color="#673ab7" />
+                                                        </InputAdornment>
+                                                    ),
+                                                    inputMode: 'decimal',
+                                                    step: '0.01',
+                                                    min: '0',
+                                                }}
+                                            />
+                                        )}
+                                    />
+                                </Box>
+                            </DialogContent>
+                            <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
+                                <Button type='submit' variant='contained'>Save</Button>
+                            </DialogActions>
+                        </form>
                     </Dialog>
                 </>
             )}

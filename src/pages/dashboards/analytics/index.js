@@ -15,7 +15,8 @@ import {
   InputLabel,
   Select,
   ListSubheader,
-  TextField
+  TextField,
+  Skeleton
 } from '@mui/material';
 import CustomTextField from 'src/@core/components/mui/text-field';
 import { DataGrid } from '@mui/x-data-grid';
@@ -39,6 +40,9 @@ import { useSalesReports } from 'src/hooks/reports/sales/useSales';
 import { MaterialReactTable } from 'material-react-table';
 import Link from 'next/link';
 import Head from 'next/head';
+// import Script from 'next/script';
+// import ManualApexChart from '../ApexChart';
+// import MixedGroupedStackChart from '../ApexChart';
 
 const ReactApexChart = dynamic(() => import('react-apexcharts'), { ssr: false })
 
@@ -87,6 +91,11 @@ const index = () => {
     setLoading(productCategory.loading || reports.loading || nationalaccDash.loading);
   }, [productCategory.loading, reports.loading, nationalaccDash.loading]);
 
+  const loadingProductCategory = productCategory?.loading ?? false;
+  const loadingReports = reports?.loading ?? false;
+  const loadingNationalDash = nationalaccDash?.loading ?? false;
+
+  const loading = loadingProductCategory || loadingReports || loadingNationalDash;
 
   const strokeColor = '#b9c3cd'
   const primary = '#013047'
@@ -122,6 +131,13 @@ const index = () => {
     productCategory.setFilteredRegionalUsers(null)
   }, [route])
 
+  const [filteredSalesTrendGraph, setFilteredSalesTrendGraph] = useState(null)
+
+  useEffect(() => {
+    if (filteredSalesTrendGraphData && Object.keys(filteredSalesTrendGraphData).length > 0) {
+      setFilteredSalesTrendGraph(filteredSalesTrendGraphData)
+    }
+  }, [filteredSalesTrendGraphData])
 
   const [checked, setChecked] = useState(true)
   const [active, setActive] = useState(false)
@@ -131,6 +147,7 @@ const index = () => {
     options: {
       chart: {
         height: 390,
+        // stacked: true,
         type: 'area',
         toolbar: { show: false },
         zoom: { enabled: false }
@@ -220,7 +237,6 @@ const index = () => {
       }
     }
   });
-
 
   const [expenseReportOptions, setExpenseReportOptions] = useState({})
   const [series, setSeries] = useState([])
@@ -574,6 +590,46 @@ const index = () => {
 
 
   useEffect(() => {
+    // setBarChartState(prev => ({
+    //   ...prev,
+    //   series: [
+    //     {
+    //       name: `${filteredDashboard?.previous_year - 1 ?? filteredSalesTrendGraph?.previous_year - 1 ?? dashboardData?.previous_year - 1}`,
+    //       type: 'area',
+    //       data: filteredDashboard?.two_year_ago_monthly_sales ?? filteredSalesTrendGraph?.two_year_ago_monthly_sales ?? dashboardData?.two_year_ago_monthly_sales ?? []
+    //     },
+    //     {
+    //       name: `${filteredDashboard?.previous_year ?? filteredSalesTrendGraph?.previous_year ?? dashboardData?.previous_year}`,
+    //       type: 'area',
+    //       data: filteredDashboard?.sales_trends?.monthly_last_year_sales ?? filteredSalesTrendGraph?.sales_trends?.monthly_last_year_sales ?? dashboardData?.sales_trends?.monthly_last_year_sales ?? []
+    //     },
+    //     {
+    //       name: `${filteredDashboard?.current_year ?? filteredSalesTrendGraph?.current_year ?? dashboardData?.current_year}`,
+    //       type: 'area',
+    //       data: filteredDashboard?.monthly_current_year_sales_till_Previous_month ?? filteredSalesTrendGraph?.monthly_current_year_sales_till_Previous_month ?? dashboardData?.monthly_current_year_sales_till_Previous_month ?? []
+    //     },
+    //     {
+    //       name: `${filteredDashboard?.previous_year ?? filteredSalesTrendGraph?.previous_year ?? dashboardData?.previous_year} MTD`,
+    //       type: 'bar',
+    //       data: filteredDashboard?.last_year_sales_MTD ?? filteredSalesTrendGraph?.last_year_sales_MTD ?? dashboardData?.last_year_sales_MTD ?? []
+    //     },
+    //     {
+    //       name: `${filteredDashboard?.current_year ?? filteredSalesTrendGraph?.current_year ?? dashboardData?.current_year} MTD`,
+    //       type: 'bar',
+    //       group: 'stack',
+    //       data: filteredDashboard?.current_year_sales_MTD ?? filteredSalesTrendGraph?.current_year_sales_MTD ?? dashboardData?.current_year_sales_MTD ?? []
+    //     },
+    //     // {
+    //     //   name: `${filteredDashboard?.current_year || filteredSalesTrendGraph?.current_year || dashboardData?.current_year} Saved Orders`,
+    //     //   type: 'bar',
+    //     //   group: 'stack',
+    //     //   data:
+    //     //     filteredDashboard?.sales_trends?.cm_saved_order_sales ||
+    //     //     filteredSalesTrendGraph?.sales_trends?.cm_saved_order_sales ||
+    //     //     dashboardData?.sales_trends?.cm_saved_order_sales || []
+    //     // }
+    //   ]
+    // }));
     setBarChartState(prev => ({
       ...prev,
       series: [
@@ -612,7 +668,7 @@ const index = () => {
         // }
       ]
     }));
-  }, [dashboardData, filteredSalesTrendGraphData, filteredDashboard, route]);
+  }, [dashboardData, filteredSalesTrendGraph, filteredDashboard, route]);
 
   const formatCash = (n) => {
     if (n < 1e3) return n;
@@ -691,14 +747,14 @@ const index = () => {
   useEffect(() => {
     setPercentageSeries([
       {
-        name: `${filteredSalesTrendGraphData?.current_year || dashboardData?.current_year} YTD`,
+        name: `${filteredSalesTrendGraph?.current_year || dashboardData?.current_year} YTD`,
         type: "area",
-        data: Array.isArray(filteredSalesTrendGraphData?.monthly_sales_diff_in_percent || dashboardData?.monthly_sales_diff_in_percent)
-          ? filteredSalesTrendGraphData?.monthly_sales_diff_in_percent || dashboardData.monthly_sales_diff_in_percent
+        data: Array.isArray(filteredSalesTrendGraph?.monthly_sales_diff_in_percent || dashboardData?.monthly_sales_diff_in_percent)
+          ? filteredSalesTrendGraph?.monthly_sales_diff_in_percent || dashboardData.monthly_sales_diff_in_percent
           : []
       }
     ])
-  }, [dashboardData, filteredSalesTrendGraphData])
+  }, [dashboardData, filteredSalesTrendGraph])
 
 
   const rawCategories = dashboardData?.product_categories || []
@@ -2625,6 +2681,7 @@ const index = () => {
   const onSubmitSetGoal = async (data) => {
     const res = await productCategory.saveDashboardSetGoal(parseInt(data.target))
     if (res?.messageCode === 200 && res?.messageType === 'success') {
+      productCategory.fetchDashboardAnalytics()
       handleCloseSetGoalModal()
       resetSetGoal()
     }
@@ -2648,6 +2705,34 @@ const index = () => {
           content={`MyAccount - Fusion Orthopedics`}
         />
       </Head>
+      {/* {loading ? (
+        <Box sx={{ p: 5 }}>
+          <Skeleton variant="text" width="30%" height={40} sx={{ mb: 4 }} />
+
+          <Grid container spacing={2} sx={{ mb: 4 }}>
+            {[...Array(4)].map((_, i) => (
+              <Grid key={i} item xs={12} sm={6} md={3}>
+                <Card sx={{ p: 3 }}>
+                  <Skeleton variant="circular" width={50} height={50} sx={{ mb: 2 }} />
+                  <Skeleton variant="text" width="60%" height={30} />
+                  <Skeleton variant="text" width="40%" height={25} />
+                </Card>
+              </Grid>
+            ))}
+          </Grid>
+
+          <Grid container spacing={2} sx={{ mb: 6 }}>
+            {[...Array(4)].map((_, i) => (
+              <Grid key={i} item xs={12} sm={6} md={3}>
+                <Skeleton variant="rectangular" height={55} sx={{ borderRadius: 2 }} />
+              </Grid>
+            ))}
+          </Grid>
+
+          <Skeleton variant="rectangular" height={250} sx={{ borderRadius: 2 }} />
+        </Box>
+      ) : (
+        <> */}
       <Grid container spacing={1} sx={{ mb: 0, alignItems: 'flex-start', justifyContent: 'flex-end' }} className='general-header-title '>
         <Grid item xs={12} sm={12} md={5} lg={5}>
           <Box className="dashboard" sx={{ display: 'flex', alignItems: 'start', justifyContent: 'space-between', gap: 4, flexWrap: 'wrap' }}>
@@ -3912,19 +3997,27 @@ const index = () => {
               {!active ?
                 <Box className="trends-graph" sx={{ mt: 8 }}>
                   <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5, mb: 4 }}>
-                    <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{filteredDashboard?.previous_year ?? dashboardData?.previous_year} YTD</small> <span className='text-org'>${filteredDashboard?.total_sales_price_last_year_YTD ??
-                      (filteredSalesTrendGraphData
-                        ? filteredSalesTrendGraphData?.total_sales_price_last_year_YTD
-                        : dashboardData?.total_sales_price_last_year_YTD)}</span>
+                    <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{filteredDashboard?.previous_year ?? dashboardData?.previous_year} YTD</small> <span className='text-org'>${filteredDashboard?.total_sales_price_last_year_YTD
+                      ?? filteredSalesTrendGraph?.total_sales_price_last_year_YTD ??
+                      dashboardData?.total_sales_price_last_year_YTD}</span>
                     </Typography>
 
-                    <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{filteredDashboard?.current_year ?? dashboardData?.current_year} YTD</small>$ {filteredDashboard?.total_sales_price_this_year ??
+                    <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{filteredDashboard?.current_year ?? dashboardData?.current_year} YTD</small>
+                      ${' '}
+                      {
+                        filteredSalesTrendGraph?.total_sales_price_this_year ??
+                        filteredDashboard?.total_sales_price_this_year ??
+                        dashboardData?.total_sales_price_this_year
+                      }
+
+                      {/* {filteredDashboard?.total_sales_price_this_year ??
                       (filteredSalesTrendGraphData
                         ? filteredSalesTrendGraphData?.total_sales_price_this_year
-                        : dashboardData?.total_sales_price_this_year)}</Typography>
+                        : dashboardData?.total_sales_price_this_year)} */}
+                    </Typography>
                   </Box>
                   <Box className="fus-graph" sx={{ mb: 4 }}>
-
+                    {console.log(filteredSalesTrendGraphData, "filteredSalesTrendGraphData")}
                     {barChartState?.series?.length > 0 && barChartState.series.every(s => Array.isArray(s.data)) && (
                       <ReactApexChart
                         options={barChartState.options}
@@ -3933,17 +4026,16 @@ const index = () => {
                         height={430}
                       />
                     )}
+                    {/* // <MixedGroupedStackChart barChartState={barChartState} /> */}
 
                   </Box>
                   <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5 }}>
                     <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{Number(filteredDashboard?.previous_year ?? dashboardData?.previous_year) - 1} Total</small>${filteredDashboard?.two_year_ago_total_sales ??
-                      (filteredSalesTrendGraphData
-                        ? filteredSalesTrendGraphData?.two_year_ago_total_sales
-                        : dashboardData?.two_year_ago_total_sales)}</Typography>
+                      filteredSalesTrendGraph?.two_year_ago_total_sales ??
+                      dashboardData?.two_year_ago_total_sales}</Typography>
                     <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{filteredDashboard?.previous_year ?? dashboardData?.previous_year} Total</small>$ {filteredDashboard?.total_sales_price_last_year ??
-                      (filteredSalesTrendGraphData
-                        ? filteredSalesTrendGraphData?.total_sales_price_last_year
-                        : dashboardData?.total_sales_price_last_year)}</Typography>
+                      filteredSalesTrendGraph?.total_sales_price_last_year ??
+                      dashboardData?.total_sales_price_last_year}</Typography>
 
                   </Box>
 
@@ -3953,8 +4045,8 @@ const index = () => {
                 <Box className="trends-graph" sx={{ mt: 8 }}>
                   <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5, mb: 4 }}>
                     {(
-                      filteredSalesTrendGraphData?.quaterly_sales_diff_in_percent?.length
-                        ? filteredSalesTrendGraphData?.quaterly_sales_diff_in_percent
+                      filteredSalesTrendGraph?.quaterly_sales_diff_in_percent?.length
+                        ? filteredSalesTrendGraph?.quaterly_sales_diff_in_percent
                         : dashboardData?.quaterly_sales_diff_in_percent
                     )
                       ?.slice()
@@ -3994,10 +4086,10 @@ const index = () => {
                   </Box>
                   <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5 }}>
                     <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>YTD</small>
-                      {filteredSalesTrendGraphData ? filteredSalesTrendGraphData?.YTD_sales_diff_in_percent : dashboardData?.YTD_sales_diff_in_percent}
+                      {filteredSalesTrendGraph ? filteredSalesTrendGraph?.YTD_sales_diff_in_percent : dashboardData?.YTD_sales_diff_in_percent}
                       {(
-                        (filteredSalesTrendGraphData
-                          ? filteredSalesTrendGraphData?.YTD_sales_diff_in_percent
+                        (filteredSalesTrendGraph
+                          ? filteredSalesTrendGraph?.YTD_sales_diff_in_percent
                           : dashboardData?.YTD_sales_diff_in_percent) > 0
                       ) ? (
                         <FaAngleUp style={{ color: "green", marginLeft: 6 }} />
@@ -4864,7 +4956,9 @@ const index = () => {
           </DialogActions>
         </form>
       </Dialog>
-
+      {/* </>
+  )
+} */}
     </>
   );
 }

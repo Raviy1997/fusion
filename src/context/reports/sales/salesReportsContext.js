@@ -16,6 +16,7 @@ const defaultProvider = {
     filteredItemizedSales: [],
     filteredInventoryAvailableForSale: [],
     filteredMiscRoyaltyReport: [],
+    filteredTrainingInfo: [],
     fetchSalesCommissionSummaryReportsInformation: () => Promise.resolve(),
     fetchSalesPerson: () => Promise.resolve(),
     fetchFilteredSalesCommissionSummaryReportInfo: () => Promise.resolve(),
@@ -30,6 +31,8 @@ const defaultProvider = {
     fetchFilteredSalesOrderWithPricing: () => Promise.resolve(),
     fetchFilteredSalesOrderWithoutPricing: () => Promise.resolve(),
     sendEmailReport: () => Promise.resolve(),
+    fetchTrainingReportsInformation: () => Promise.resolve(),
+    fetchFilteredTrainingReportInfo: () => Promise.resolve(),
     setLoading: () => { }
 }
 
@@ -45,6 +48,7 @@ const SalesReportProvider = ({ children }) => {
     const [filteredItemizedSales, setFilteredItemizedSales] = useState([])
     const [filteredInventoryAvailableForSale, setFilterredInventoryAvailableForSale] = useState([])
     const [filteredMiscRoyaltyReport, setFilteredMiscRoyaltyReport] = useState([])
+    const [filteredTrainingInfo, setFilteredTrainingInfo] = useState([])
 
 
     const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
@@ -666,6 +670,72 @@ const SalesReportProvider = ({ children }) => {
     };
 
 
+    const fetchTrainingReportsInformation = async () => {
+        setLoading(true)
+
+        try {
+            const response = await apiRequest({
+                url: reportConfig.getTrainingReport,
+                method: 'GET',
+                token
+            })
+
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setFilteredTrainingInfo(response?.data || [])
+                return response
+            } else {
+                toast.error(response.message)
+            }
+        } catch (error) {
+            console.error('Error fetching reports information:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch reports information')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const fetchFilteredTrainingReportInfo = async ({
+        courses = [],
+        users = [],
+    }) => {
+        setLoading(true);
+        try {
+            const formData = new URLSearchParams();
+
+            const appendParam = (key, value) => {
+                if (Array.isArray(value)) {
+                    formData.append(key, JSON.stringify(value));
+                } else {
+                    formData.append(key, value);
+                }
+            };
+
+            appendParam('courses', courses);
+            appendParam('users', users);
+
+            const response = await apiRequest({
+                url: reportConfig.getTrainingReport,
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                token,
+                data: formData,
+            });
+
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                return response;
+            } else {
+                toast.error(response?.message);
+            }
+        } catch (error) {
+            console.error('Error fetching filtered report info:', error);
+            toast.error(error?.response?.data?.message || 'Failed to fetch filtered report info');
+        } finally {
+            setLoading(false);
+        }
+    };
+
 
     const values = {
         loading,
@@ -676,6 +746,7 @@ const SalesReportProvider = ({ children }) => {
         filteredItemizedSales,
         filteredInventoryAvailableForSale,
         filteredMiscRoyaltyReport,
+        filteredTrainingInfo,
         fetchSalesCommissionSummaryReportsInformation,
         fetchSalesOrderSummaryReportsInformation,
         fetchSalesPerson,
@@ -690,6 +761,8 @@ const SalesReportProvider = ({ children }) => {
         fetchFilteredSalesOrderWithPricing,
         fetchFilteredSalesOrderWithoutPricing,
         sendEmailReport,
+        fetchTrainingReportsInformation,
+        fetchFilteredTrainingReportInfo,
         setLoading
     }
 

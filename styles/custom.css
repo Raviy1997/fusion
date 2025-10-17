@@ -1235,7 +1235,7 @@ bodt .MuiFormGroup-root label.MuiFormControlLabel-root {
 .MuiFormControlLabel-root .MuiFormControlLabel-label {
   margin: 0;
   font-size: 14px;
-  padding: 3px 2px 0;
+  padding: 4px 2px 0;
   line-height: 1;
 }
 .forms-facility-tab .MuiButtonBase-root {
@@ -2403,7 +2403,9 @@ body .fo-box-shadow {
     background: #fdb615;
 }
 .MuiSwitch-root .MuiSwitch-switchBase.Mui-checked.Mui-checked .MuiSwitch-thumb {background: #fff;}
-
+.register_wrrppr.MuiBox-root.css-0 .MuiInputBase-root.Mui-disabled {
+  background-color: #d6dce1 !important;
+}
 
 /***************************************************************************media*****************************************************************************/
 

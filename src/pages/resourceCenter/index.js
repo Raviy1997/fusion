@@ -11,6 +11,8 @@ import { Icon } from '@iconify/react'
 import { useSpinner } from 'src/context/SpinnerContext';
 import { resourceCenter } from 'src/hooks/settings/resourceCenter';
 import Head from 'next/head';
+import { FaFileExcel, FaFileVideo, FaFileWord, FaRegFileExcel, FaRegFolder } from 'react-icons/fa';
+import { CiFileOn, CiVideoOn } from "react-icons/ci";
 
 
 const index = () => {
@@ -92,14 +94,19 @@ const index = () => {
     const isDocumentView = selectedFolder && !selectedDocument
     const isEmbedView = !!selectedDocument?.embed_code
 
+    // const iconMap = {
+    //     PDF: 'mdi:file-word-outline',
+    //     XLSX: 'mdi:file-excel-outline',
+    //     MP4: 'mdi:file-video-outline',
+    //     Folder: 'mdi:folder-outline',
+    //     Default: 'mdi:file-outline'
+    // };
+
     const iconMap = {
-        PDF: 'mdi:file-pdf-box',
-        Word: 'mdi:file-word-outline',
-        XLSX: 'mdi:file-excel-outline',
-        Image: 'mdi:file-image-outline',
-        Video: 'mdi:file-video-outline',
-        Folder: 'mdi:folder-outline',
-        Default: 'mdi:file-outline'
+        pdf: CiFileOn,
+        xlsx: FaRegFileExcel,
+        mp4: CiVideoOn,
+        default: CiFileOn
     };
 
 
@@ -143,7 +150,7 @@ const index = () => {
                                 <Grid item xs={6} sm={4} md={3} key={idx}>
                                     <Card sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', p: 2, boxShadow: 3 }}>
                                         <IconButton sx={{ color: '#f7a847', fontSize: 50 }}>
-                                            <Icon icon={iconMap['Folder']} />
+                                            <FaRegFolder />
                                         </IconButton>
                                         <CardContent sx={{ textAlign: 'center', width: '100%' }}>
                                             <Typography sx={{ fontSize: 15, textTransform: 'capitalize' }}>
@@ -170,41 +177,57 @@ const index = () => {
                     {/* DOCUMENT VIEW */}
                     {isDocumentView &&
                         (selectedDocuments.length > 0 ? (
-                            selectedDocuments.map((doc, idx) => (
-                                <Grid item xs={6} sm={4} md={3} key={idx}>
-                                    <Card sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', p: 2, boxShadow: 3 }}>
-                                        <IconButton sx={{ color: '#f7a847', fontSize: 50 }}>
-                                            <Icon icon={iconMap[doc.icon] || iconMap['Default']} />
-                                        </IconButton>
-                                        <CardContent sx={{ textAlign: 'center', width: '100%' }}>
-                                            <Typography sx={{ fontSize: 15, textTransform: 'capitalize' }}>
-                                                {doc.documentName || 'Untitled'}
-                                            </Typography>
-                                            <Divider sx={{ my: 7, width: '90%', mx: 'auto' }} />
-                                            {console.log(doc?.embed_code, "enbdedddddddd")}
-                                            {doc.embed_code ? (
-                                                <Button
-                                                    variant="contained"
-                                                    sx={{ backgroundColor: '#f7a847' }}
-                                                    onClick={() => setSelectedDocument(doc)}
-                                                >
-                                                    Open
-                                                </Button>
-                                            ) : (
-                                                <Button
-                                                    variant="contained"
-                                                    sx={{ backgroundColor: '#f7a847' }}
-                                                    href={doc.url || doc.downloadUrl}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                >
-                                                    Open
-                                                </Button>
-                                            )}
-                                        </CardContent>
-                                    </Card>
-                                </Grid>
-                            ))
+                            selectedDocuments.map((doc, idx) => {
+                                const IconComponent = iconMap[doc.icon?.toLowerCase()] || iconMap.default;
+
+                                return (
+                                    <Grid item xs={6} sm={4} md={3} key={idx}>
+                                        <Card sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', p: 2, boxShadow: 3 }}>
+                                            {/* <Icon icon={iconMap[doc.icon] || iconMap['Default']} /> */}
+                                            <IconButton
+                                                sx={{
+                                                    color: '#f7a847',
+                                                    fontSize: 50,
+                                                    '& svg': {
+                                                        fontSize: 50
+                                                    },
+                                                    '&:hover': {
+                                                        color: '#d68b25'
+                                                    }
+                                                }}
+                                            >
+                                                <IconComponent size={50} />
+                                            </IconButton>
+                                            <CardContent sx={{ textAlign: 'center', width: '100%' }}>
+                                                <Typography sx={{ fontSize: 15, textTransform: 'capitalize' }}>
+                                                    {doc.documentName || 'Untitled'}
+                                                </Typography>
+                                                <Divider sx={{ my: 7, width: '90%', mx: 'auto' }} />
+                                                {doc.embed_code ? (
+                                                    <Button
+                                                        variant="contained"
+                                                        sx={{ backgroundColor: '#f7a847' }}
+                                                        onClick={() => setSelectedDocument(doc)}
+                                                    >
+                                                        Open
+                                                    </Button>
+                                                ) : (
+                                                    <Button
+                                                        variant="contained"
+                                                        sx={{ backgroundColor: '#f7a847' }}
+                                                        href={doc.url || doc.downloadUrl}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                    >
+                                                        Open
+                                                    </Button>
+                                                )}
+                                            </CardContent>
+                                        </Card>
+                                    </Grid>
+                                )
+                            }
+                            )
                         ) : (
                             <Grid item xs={12}>
                                 <Typography>No documents available</Typography>

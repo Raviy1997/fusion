@@ -130,6 +130,10 @@ module.exports = {
         source: '/tray-minder',
         destination: '/trayMinder',
       },
+      {
+        source: '/reports/training-report',
+        destination: '/report/miscellaneous/trainingReport',
+      },
 
     ]
   }

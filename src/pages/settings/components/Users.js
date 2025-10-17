@@ -515,8 +515,8 @@ const Users = () => {
     const activityLogColumns = useMemo(
         () => [
             {
-                accessorKey: 'userName',
-                header: 'User ',
+                accessorKey: 'user',
+                header: 'User',
                 Cell: ({ row }) => (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
@@ -531,32 +531,41 @@ const Users = () => {
                 accessorKey: 'url_name',
                 header: 'URL Name',
                 Cell: ({ row }) => (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.original.url_name}
-                            </Typography>
-                        </Box>
-                    </Box>
+                    <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                        {row.original.url_name}
+                    </Typography>
                 ),
             },
             {
-                accessorKey: 'data_time',
+                accessorKey: 'username',
+                header: 'User Name',
+                Cell: ({ row }) => (
+                    <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                        {row.original.username}
+                    </Typography>
+                ),
+            },
+            {
+                accessorKey: 'ip_address',
+                header: 'User ip address',
+                Cell: ({ row }) => (
+                    <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                        {row.original.ip_address}
+                    </Typography>
+                ),
+            },
+            {
+                accessorKey: 'accessed_on',
                 header: 'Date and Time',
                 Cell: ({ row }) => (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.original.accessed_on}
-                            </Typography>
-                        </Box>
-                    </Box>
+                    <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                        {row.original.accessed_on}
+                    </Typography>
                 ),
             },
         ],
         []
     );
-
 
     const usersData = useUsers()
     const smsData = useSms()
@@ -2360,32 +2369,6 @@ const Users = () => {
                                 />
                             </Grid>
 
-                            {/* <Grid item xs={12} sm={6} md={4}>
-                                <Controller
-                                    name="ssn"
-                                    control={controlEdit}
-                                    render={({ field }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            label="SSN (#)"
-                                            {...field}
-                                            type={showSSN ? 'text' : 'password'}
-                                            error={Boolean(errorsEdit.ssn)}
-                                            helperText={errorsEdit.ssn?.message}
-                                            InputProps={{
-                                                endAdornment: (
-                                                    <InputAdornment position="end">
-                                                        <IconButton onClick={() => setShowSSN(prev => !prev)} edge="end">
-                                                            {showSSN ? <Icon icon="mdi:eye-outline" /> : <Icon icon="mdi:eye-off-outline" />}
-                                                        </IconButton>
-                                                    </InputAdornment>
-                                                )
-                                            }}
-                                        />
-                                    )}
-                                />
-
-                            </Grid> */}
 
                             <Grid item xs={12} sm={6} md={4}>
                                 <Controller
@@ -2789,49 +2772,6 @@ const Users = () => {
                                 </label>
                             </Grid>
 
-                            {/* {updatedUserRolesData.some(
-                                section =>
-                                    section.sectionID === 10 &&
-                                    section.menu.some(
-                                        menuItem => menuItem.main_menu_id === 16 && menuItem.isActive === 1
-                                    )
-                            ) &&
-                                <>
-                                    <Grid item xs={12} sm={12} md={12}>
-                                        <Controller
-                                            name="productCategories"
-                                            control={controlEdit}
-                                            rules={{ required: 'TalentLMS Password is required' }}
-                                            render={({ field }) => {
-                                                const handleChange = (_, newValue) => {
-                                                    field.onChange(newValue);
-                                                };
-
-                                                return (
-                                                    <CustomAutocomplete
-                                                        multiple
-                                                        options={productCategories}
-                                                        value={field.value ?? []}
-                                                        onChange={handleChange}
-                                                        getOptionLabel={(option) => option || ''}
-                                                        isOptionEqualToValue={(option, value) => option === value}
-                                                        disableCloseOnSelect
-                                                        renderInput={(params) => (
-                                                            <CustomTextField
-                                                                {...params}
-                                                                label="Product Categories"
-                                                                error={!!errorsEdit.productCategories}
-                                                                helperText={errorsEdit.productCategories?.message}
-                                                            />
-                                                        )}
-                                                    />
-                                                );
-                                            }}
-                                        />
-                                    </Grid>
-                                </>
-                            } */}
-
 
                             <Grid item xs={12} sm={6} md={6}>
                                 <Controller
@@ -2868,42 +2808,6 @@ const Users = () => {
                                         );
                                     }}
                                 />
-                                {/* <Controller
-                                    name="facilityVisibility"
-                                    control={controlEdit}
-                                    render={({ field }) => {
-                                        const handleChange = (_, newValue) => {
-                                            if (newValue && newValue.isDefault) {
-                                                field.onChange(null);
-                                            } else {
-                                                field.onChange(newValue);
-                                            }
-                                        };
-
-                                        const value = field.value || null;
-
-                                        return (
-                                            <CustomAutocomplete
-                                                multiple={true}
-                                                options={facilities}
-                                                filterSelectedOptions={false}
-                                                sx={{ width: '100%', mb: 4 }}
-                                                getOptionLabel={(option) => option?.name || ''}
-                                                value={value}
-                                                onChange={handleChange}
-                                                isOptionEqualToValue={(option, value) =>
-                                                    option?.name === value?.name
-                                                }
-                                                renderInput={(params) => (
-                                                    <CustomTextField
-                                                        {...params}
-                                                        label="Facility Visibility"
-                                                    />
-                                                )}
-                                            />
-                                        );
-                                    }}
-                                /> */}
 
                             </Grid>
 
@@ -2970,58 +2874,6 @@ const Users = () => {
 
                             </Grid>
                             <Grid item xs={12} sm={12} md={12}>
-                                {/* <Controller
-                                    name="additionalDoctorVisibility"
-                                    control={controlEdit}
-                                    render={({ field }) => {
-                                        const handleChange = (_, newValue = []) => {
-                                            field.onChange(newValue.length > 0 ? newValue : []);
-                                        };
-
-                                        const value = field.value || [];
-
-                                        return (
-                                            <CustomAutocomplete
-                                                multiple
-                                                options={doctors}
-                                                filterSelectedOptions={false}
-                                                sx={{ width: '100%', mb: 4 }}
-                                                getOptionLabel={(option) => option?.name || ''}
-                                                value={value}
-                                                onChange={handleChange}
-                                                isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                                                renderInput={(params) => (
-                                                    <CustomTextField
-                                                        {...params}
-                                                        label="Additional Doctor Visibility"
-                                                        error={!!errorsEdit.additionalDoctorVisibility}
-                                                        helperText={
-                                                            errorsEdit.additionalDoctorVisibility?.message ||
-                                                            errorsEdit.additionalDoctorVisibility?.name?.message
-                                                        }
-                                                    />
-                                                )}
-                                            />
-                                        );
-                                    }}
-                                /> */}
-
-
-
-                                {/* <Controller
-                                    name='additionalDoctorVisibility'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field, value }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            label='Additional Doctor Visibility'
-                                            value={value}
-                                        // placeholder='admin@vuexy.com'
-                                        // {...(errors.userName && { helperText: errors.userName.message })}
-                                        />
-                                    )}
-                                /> */}
                             </Grid>
 
                             <Grid item xs={12} sm={6} md={6}>
@@ -3029,120 +2881,6 @@ const Users = () => {
                                     Choose User Accessibility
                                 </Typography>
                                 <FormGroup>
-                                    {/* {updatedUserRolesData.sort((a, b) => a.sortID - b.sortID).map((section, sectionIndex) => (
-                                        <Box key={section.sectionID} sx={{ mb: 2 }}>
-                                            {(section.menuSection === 'Orders' || section.menuSection === 'Reports' || section.menuSection === 'Other' || section.menuSection === 'Training Portal') && (
-                                                <Typography color="orange" gutterBottom sx={{ marginBottom: 0 }}>
-                                                    {section.menuSection}
-                                                </Typography>
-                                            )}
-
-                                            <FormGroup>
-                                                {section.menu
-                                                    .filter(mainMenu => mainMenu.main_menu_name !== 'Submissions' && mainMenu.main_menu_name !== 'Documentation')
-                                                    .map((menu, menuIndex) => (
-                                                        <Box key={menu.main_menu_id}>
-                                                            <FormControlLabel
-                                                                label={menu.main_menu_name}
-                                                                control={
-                                                                    <Checkbox
-                                                                        checked={menu.isActive === 1}
-                                                                        onChange={() => handleChangeUserRoles(sectionIndex, menuIndex, null, "mainMenu")}
-                                                                        sx={{
-                                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                                            '& svg': { height: 20, width: 20 }
-                                                                        }}
-                                                                    />
-                                                                }
-                                                            />
-
-                                                            {menu.menu_items.length > 0 && (
-                                                                <Box sx={{ display: 'flex', flexDirection: 'column', pl: 6 }}>
-                                                                    {menu.menu_items.map((item, itemIndex) => (
-                                                                        <FormControlLabel
-                                                                            key={item.menu_item_id}
-                                                                            label={item.menu_item_name}
-                                                                            control={
-                                                                                <Checkbox
-                                                                                    checked={item.isActive === 1}
-                                                                                    onChange={() => handleChangeUserRoles(sectionIndex, menuIndex, itemIndex, "menuItem")}
-                                                                                    sx={{
-                                                                                        '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                                                        '& svg': { height: 20, width: 20 }
-                                                                                    }}
-                                                                                />
-                                                                            }
-                                                                        />
-                                                                    ))}
-                                                                </Box>
-                                                            )}
-                                                        </Box>
-                                                    ))}
-                                            </FormGroup>
-                                        </Box>
-                                    ))} */}
-                                    {/* {updatedUserRolesData
-                                        .sort((a, b) => a.sortID - b.sortID)
-                                        .map((section, sectionIndex) => (
-                                            <Box key={section.sectionID} sx={{ mb: 2 }}>
-                                                {(section.menuSection === 'Orders' || section.menuSection === 'Reports' || section.menuSection === 'Other' || section.menuSection === 'Training Portal') && (
-                                                    <Typography color="orange" gutterBottom sx={{ marginBottom: 0 }}>
-                                                        {section.menuSection}
-                                                    </Typography>
-                                                )}
-
-                                                <FormGroup>
-                                                    {section.menu
-                                                        // .filter(mainMenu => mainMenu.main_menu_name !== 'Submissions' && mainMenu.main_menu_name !== 'Documentation')
-                                                        .map((menu, menuIndex) => (
-                                                            <Box key={menu.main_menu_id}>
-                                                                <FormControlLabel
-                                                                    label={menu.main_menu_name}
-                                                                    control={
-                                                                        <Checkbox
-                                                                            checked={menu.isActive === 1}
-                                                                            onChange={() => handleChangeUserRoles(sectionIndex, menuIndex, null, "mainMenu")}
-                                                                            sx={{
-                                                                                '& .MuiSvgIcon-root': {
-                                                                                    color: menu.isActive === 1 ? 'black' : 'gray',
-                                                                                    borderColor: 'black'
-                                                                                },
-                                                                                '& svg': { height: 20, width: 20 }
-                                                                            }}
-                                                                        />
-                                                                    }
-                                                                />
-
-                                                                {menu.menu_items.length > 0 && (
-                                                                    <Box sx={{ display: 'flex', flexDirection: 'column', pl: 6 }}>
-                                                                        {menu.menu_items.map((item, itemIndex) => (
-                                                                            <FormControlLabel
-                                                                                key={item.menu_item_id}
-                                                                                label={item.menu_item_name}
-                                                                                control={
-                                                                                    <Checkbox
-                                                                                        checked={item.isActive === 1}
-                                                                                        onChange={() => handleChangeUserRoles(sectionIndex, menuIndex, itemIndex, "menuItem")}
-                                                                                        sx={{
-                                                                                            '& .MuiSvgIcon-root': {
-                                                                                                color: item.isActive === 1 ? 'black' : 'gray',
-                                                                                                borderColor: 'black'
-                                                                                            },
-                                                                                            '& svg': { height: 20, width: 20 }
-                                                                                        }}
-                                                                                    />
-                                                                                }
-                                                                            />
-                                                                        ))}
-                                                                    </Box>
-                                                                )}
-                                                            </Box>
-                                                        ))}
-                                                </FormGroup>
-                                            </Box>
-                                        ))
-                                    } */}
-
                                     {updatedUserRolesData
                                         .sort((a, b) => a.sortID - b.sortID)
                                         .map((section, sectionIndex) => (
@@ -3373,6 +3111,7 @@ const Users = () => {
                                     globalFilter,
                                     sorting,
                                 }}
+                                onSortingChange={setSorting}
                                 rowCount={filteredActivityData.length}
                                 positionGlobalFilter="left"
                                 globalFilterFn="includesString"

@@ -8,7 +8,7 @@ import { featuredProducts } from 'src/hooks/settings/featuredProducts';
 import { useCart } from 'src/context/CartContext';
 import { useRouter } from 'next/router';
 import toast from 'react-hot-toast'
-
+import MetalogixModal from './components/MetalogixModal';
 
 const createInventoryOrder = () => {
     const inventory = useinventory()
@@ -18,6 +18,80 @@ const createInventoryOrder = () => {
     const { handleAddToCartWithTracking, updateCartCounts, removeFromCart } = useCart();
     const [responseData, setResponseData] = useState(null);
     const [cartProducts, setCartProducts] = useState([])
+    const [openMetalogix, setOpenMetalogix] = useState(false);
+    const [pendingQuantity, setPendingQuantity] = useState(null);
+    const [proceedCheckoutAfterModal, setProceedCheckoutAfterModal] = useState(false);
+
+    const handleOpenMetalogixModal = (newQty) => {
+        setPendingQuantity(newQty);
+        setOpenMetalogix(true);
+    };
+
+    const handleCloseMetalogixModal = () => {
+        setOpenMetalogix(false);
+        setPendingQuantity(null);
+
+        if (proceedCheckoutAfterModal) {
+            proceedCheckout();
+            setProceedCheckoutAfterModal(false);
+        }
+    };
+
+
+    // const handleUpdateQuantity = () => {
+    //     if (pendingQuantity !== null) {
+    //         const updatedCart = cartProducts.map(product => {
+    //             if (product?.part_number === '100540') {
+    //                 return {
+    //                     ...product,
+    //                     qty: pendingQuantity + 1
+    //                 };
+    //             }
+    //             return product;
+    //         });
+
+    //         setCartProducts(updatedCart);
+    //     }
+
+    //     setPendingQuantity(null);
+    //     setOpenMetalogix(false);
+
+    //     if (proceedCheckoutAfterModal) {
+    //         proceedCheckout();
+    //         setProceedCheckoutAfterModal(false);
+    //     }
+    // };
+    const handleUpdateQuantity = () => {
+        if (pendingQuantity !== null) {
+            const updatedCart = cartProducts.map(product => {
+                if (product?.part_number === '100540') {
+                    return {
+                        ...product,
+                        qty: pendingQuantity + 1
+                    };
+                }
+                return product;
+            });
+
+            setCartProducts(updatedCart);
+
+            // ✅ Proceed using the updatedCart (not stale cartProducts)
+            if (proceedCheckoutAfterModal) {
+                proceedCheckout(updatedCart);
+                setProceedCheckoutAfterModal(false);
+            }
+
+        } else {
+            if (proceedCheckoutAfterModal) {
+                proceedCheckout(cartProducts);
+                setProceedCheckoutAfterModal(false);
+            }
+        }
+
+        setPendingQuantity(null);
+        setOpenMetalogix(false);
+    };
+
 
     const [orderId, setOrderId] = useState(null)
     const [encryptedOrderId, setEncryptedOrderId] = useState(null)
@@ -63,7 +137,7 @@ const createInventoryOrder = () => {
                 const res = await inventory.fetchRequestInventory(encryptedOrderId);
                 if (cancelled) return;
 
-                if (res?.messageCode === 200) {
+                if (res?.messageCode === 200 && res?.messageType === 'success') {
                     const apiParts = res?.data?.part || [];
                     setCartProducts(apiParts);
                     setOrderId(res?.data?.orderId || '');
@@ -85,39 +159,49 @@ const createInventoryOrder = () => {
 
     useEffect(() => {
         const latestParts = inventory?.requestInventoryData?.part || [];
-
-        if (!encryptedOrderId) {
-            setCartProducts(latestParts);
-            return;
-        }
-
-        if (!initialLoadRef.current) {
-            setCartProducts(latestParts);
-            initialLoadRef.current = true;
-            initialOrderRef.current = encryptedOrderId;
-            return;
-        }
-
-
         if (latestParts.length === 0) {
+            setCartProducts([]);
             return;
         }
 
         setCartProducts(prev => {
-            const map = new Map(prev.map(p => [p.part_number, p]));
+            const latestMap = new Map(latestParts.map(p => [p.part_number, p]));
 
-            latestParts.forEach(p => {
-                if (!map.has(p.part_number)) {
-                    map.set(p.part_number, p);
-                } else {
-                    const existing = map.get(p.part_number);
-                    map.set(p.part_number, { ...existing, ...p });
-                }
-            });
+            const updated = prev
+                .filter(p => latestMap.has(p.part_number))
+                .map(p => {
+                    const latest = latestMap.get(p.part_number);
+                    return {
+                        ...latest,
+                        qty: p.qty ?? latest.qty ?? 1
+                    };
+                });
 
-            return Array.from(map.values());
+            const existingPartNumbers = new Set(updated.map(p => p.part_number));
+            const newParts = latestParts
+                .filter(p => !existingPartNumbers.has(p.part_number))
+                .map(p => ({ ...p, qty: Number(p.qty) || 1 }));
+
+            return [...updated, ...newParts];
         });
-    }, [inventory?.requestInventoryData?.part, encryptedOrderId]);
+    }, [inventory]);
+
+
+    // useEffect(() => {
+    //     const latestParts = inventory?.requestInventoryData?.part || [];
+
+    //     if (latestParts.length === 0) return;
+
+    //     setCartProducts(prev => {
+    //         const existingPartNumbers = new Set(prev.map(p => p.part_number));
+
+    //         const newParts = latestParts
+    //             .filter(p => !existingPartNumbers.has(p.part_number))
+    //             .map(p => ({ ...p, qty: Number(p.qty) || 1 }));
+
+    //         return [...prev, ...newParts];
+    //     });
+    // }, [inventory?.requestInventoryData?.part]);
 
     const [searchTerm, setSearchTerm] = useState('');
     const [filteredProducts, setFilteredProducts] = useState([])
@@ -277,14 +361,45 @@ const createInventoryOrder = () => {
     };
 
 
-    const handleClickCheckout = async () => {
-        const res = await inventory.requestInventoryConfirmation(cartProducts, orderId ?? undefined)
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            sessionStorage.setItem('requestInventory', JSON.stringify(res?.data))
-            router.push('/inventory/requestInventoryConfirmation/')
-        }
+    // const handleClickCheckout = async () => {
 
-    }
+    //     cartProducts.forEach(product => {
+    //         if (product?.part_number === '100540' && product?.qty % 2 !== 0) {
+    //             handleOpenMetalogixModal(product?.qty);
+    //             return;
+    //         }
+    //     })
+
+    //     const res = await inventory.requestInventoryConfirmation(cartProducts, orderId ?? undefined)
+    //     if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //         sessionStorage.setItem('requestInventory', JSON.stringify(res?.data))
+    //         router.push('/inventory/requestInventoryConfirmation/')
+    //     }
+
+    // }
+
+    const handleClickCheckout = () => {
+        const oddMetalogixProduct = cartProducts.find(
+            product => product?.part_number === '100540' && product?.qty % 2 !== 0
+        );
+
+        if (oddMetalogixProduct) {
+            setPendingQuantity(oddMetalogixProduct.qty);
+            setOpenMetalogix(true);
+            setProceedCheckoutAfterModal(true);
+        } else {
+            proceedCheckout();
+        }
+    };
+
+
+    const proceedCheckout = async (cart = cartProducts) => {
+        const res = await inventory.requestInventoryConfirmation(cart, orderId ?? undefined);
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
+            sessionStorage.setItem('requestInventory', JSON.stringify(res?.data));
+            router.push('/inventory/requestInventoryConfirmation/');
+        }
+    };
 
     return (
         <div>
@@ -421,7 +536,6 @@ const createInventoryOrder = () => {
                                                 >
                                                     <Icon icon="mdi:minus-thick" />
                                                 </IconButton>
-                                                {console.log(product, "productproduct")}
                                                 <Typography className="inc-dec-valu" variant="body1" sx={{ mx: 1 }}>
                                                     {product?.qty}
                                                 </Typography>
@@ -457,6 +571,12 @@ const createInventoryOrder = () => {
                         </Card>
                     </Grid>
                 </Grid>
+
+                <MetalogixModal openMetalogix={openMetalogix}
+                    closeMetalogix={handleCloseMetalogixModal}
+                    quantity={pendingQuantity || quantity}
+                    onConfirm={handleUpdateQuantity}
+                />
             </Box>
         </div >
     )

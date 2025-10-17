@@ -399,30 +399,60 @@ const Mydistributors = () => {
         }
     }, [locationGroupData, setValue]);
 
+
+    // useEffect(() => {
+    //     if (!locationGroup) return;
+
+    //     if (!didMountRef.current) {
+    //         didMountRef.current = true;
+    //         return;
+    //     }
+
+    //     const curr = Array.isArray(locationGroup)
+    //         ? locationGroup.map(lg => lg.LocationGroupID).join(',')
+    //         : locationGroup;
+
+    //     if (prevLocationGroupRef.current === curr) return;
+    //     prevLocationGroupRef.current = curr;
+
+    //     const allValue = locationGroupData.map(lg => lg.LocationGroupID).join(',');
+    //     const idsToSend = curr === '0' || curr === 0 ? allValue : curr;
+    //     const idsToSendStr = String(idsToSend);
+    //     const formatted = idsToSendStr.includes(',') ? idsToSendStr.split(',').join('|') : idsToSendStr;
+    //     // const formatted = idsToSend.includes(',') ? idsToSend.split(',').join('|') : idsToSend;
+
+    //     setIsFiltered(!!formatted);
+
+    //     if (formatted) distributors.fetchFilteredMyDistributors(formatted);
+    //     else distributors.fetchMyDistributors();
+
+    // }, [locationGroup, locationGroupData, distributors]);
+
+
     useEffect(() => {
         if (!locationGroup) return;
-
-        if (!didMountRef.current) {
-            didMountRef.current = true;
-            return;
-        }
 
         const curr = Array.isArray(locationGroup)
             ? locationGroup.map(lg => lg.LocationGroupID).join(',')
             : locationGroup;
+
+        if (!didMountRef.current) {
+            didMountRef.current = true;
+            prevLocationGroupRef.current = curr;
+            return;
+        }
 
         if (prevLocationGroupRef.current === curr) return;
         prevLocationGroupRef.current = curr;
 
         const allValue = locationGroupData.map(lg => lg.LocationGroupID).join(',');
         const idsToSend = curr === '0' || curr === 0 ? allValue : curr;
-        const formatted = idsToSend.includes(',') ? idsToSend.split(',').join('|') : idsToSend;
+        const formatted = String(idsToSend).includes(',') ? String(idsToSend).split(',').join('|') : String(idsToSend);
 
         setIsFiltered(!!formatted);
 
         if (formatted) distributors.fetchFilteredMyDistributors(formatted);
         else distributors.fetchMyDistributors();
-
     }, [locationGroup, locationGroupData, distributors]);
 
 

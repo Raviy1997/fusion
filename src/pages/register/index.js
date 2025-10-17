@@ -577,16 +577,18 @@ const RegisterPage = () => {
                 return (
                     <Fragment key={step}>
                         <Grid item xs={12} sm={12}>
-                            <CustomTextField
-                                select
-                                fullWidth
-                                label="I am a"
-                                id='select-multiple-default'
-                                value={role.roleName}
-                                disabled
-                            >
-                                <MenuItem value={role.roleName}>{role.roleName}</MenuItem>
-                            </CustomTextField>
+                            <Box className='register_wrrppr'>
+                                <CustomTextField
+                                    select
+                                    fullWidth
+                                    label="I am a"
+                                    id='select-multiple-default'
+                                    value={role.roleName}
+                                    disabled
+                                >
+                                    <MenuItem value={role.roleName}>{role.roleName}</MenuItem>
+                                </CustomTextField>
+                            </Box>
                         </Grid>
                         <Grid item xs={12} sm={6}>
                             <Controller

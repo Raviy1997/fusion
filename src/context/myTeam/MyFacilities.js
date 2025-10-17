@@ -24,6 +24,8 @@ const defaultProvider = {
     editFacility: () => Promise.resolve(),
     lockUnlockFacilityPricing: () => Promise.resolve(),
     getFacilityAddress: () => Promise.resolve(),
+    fetchFilteredContractRegionalFacilities: () => Promise.resolve(),
+    fetchFilteredContractRegionalMyFacilities: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -33,7 +35,6 @@ const MyFacilitiesProvider = ({ children }) => {
     const [myFacilities, setmyFacilities] = useState(null)
     const [loading, setLoading] = useState(false)
     const [filteredMyFacilities, setFilteredMyFacilities] = useState(null)
-
     const router = useRouter()
     const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
 
@@ -109,7 +110,7 @@ const MyFacilitiesProvider = ({ children }) => {
 
             if (response?.messageCode === 200 && response?.messageType === 'success') {
                 toast.success(response?.message);
-                fetchMyFacilities()
+                // fetchMyFacilities()
                 return response
             } else {
                 toast.error(response?.message)
@@ -339,6 +340,52 @@ const MyFacilitiesProvider = ({ children }) => {
         }
     }
 
+    const fetchFilteredContractRegionalFacilities = async () => {
+        setLoading(true)
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.getContractRegionalFacilities,
+                method: 'GET',
+                token
+            })
+            setmyFacilities(response.data)
+
+        } catch (error) {
+            console.error('Error fetching myFacilities:', error)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const fetchFilteredContractRegionalMyFacilities = async (qbClassID = null) => {
+        setLoading(true)
+        try {
+            const formData = new URLSearchParams()
+            formData.append('state_name', qbClassID || '')
+
+            const config = {
+                url: settingsConfig.getContractRegionalFacilities,
+                method: 'POST',
+                token,
+                data: formData,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            }
+
+            const response = await apiRequest(config)
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setFilteredMyFacilities(response.data)
+                toast.success(response?.message)
+                return response
+
+            }
+        } catch (error) {
+            console.error('Error fetching myFacilities:', error)
+        } finally {
+            setLoading(false)
+        }
+    }
     const values = {
         myFacilities,
         loading,
@@ -351,6 +398,8 @@ const MyFacilitiesProvider = ({ children }) => {
         editFacility,
         lockUnlockFacilityPricing,
         getFacilityAddress,
+        fetchFilteredContractRegionalFacilities,
+        fetchFilteredContractRegionalMyFacilities,
         setLoading
     }
 

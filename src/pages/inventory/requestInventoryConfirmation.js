@@ -381,7 +381,8 @@ const requestInventoryConfirmation = () => {
     }
 
     const handleSaveProgressOrder = async (formValues) => {
-        const address = selectedAddress || selectedFacilityAddress || {};
+
+        const address = isAlloGraftProduct ? selectedFacilityAddress : selectedAddress;
         const formattedArriveByDate = formValues.arriveByDate
             ? new Date(formValues.arriveByDate).toLocaleDateString('en-US', {
                 month: '2-digit',
@@ -401,7 +402,7 @@ const requestInventoryConfirmation = () => {
             addressCode: address?.code || address?.Code,
             addressCountry: address?.country || address?.Country,
             carrier: selectedCarrier?.carrier_name,
-            carrierService: selectedCarrier?.carrierservice_name,
+            carrierService: formValues?.carrierService?.carrierservice_name,
             parts: partsData,
             salesRepId: responseData?.so_sales_rep_id || inventoryData?.salesmanId || '',
             salesRepUsername: responseData?.so_sales_rep_username || inventoryData?.salesman_fullName || '',
@@ -418,6 +419,7 @@ const requestInventoryConfirmation = () => {
         if (isAlloGraftProduct) {
             delete requestData.locationGroup;
         }
+
         const res = await inventory.saveProgressInventoryOrder(requestData)
         if (res?.messageCode === 200) {
             sessionStorage.removeItem('requestInventory');
@@ -448,7 +450,7 @@ const requestInventoryConfirmation = () => {
             locationGroup: formValues?.locationGroup?.locationGroupName,
 
             carrier: selectedCarrier?.carrier_name,
-            carrierService: selectedCarrier?.carrierservice_name,
+            carrierService: formValues?.carrierService?.carrierservice_name,
             parts: partsData,
             salesRepId: responseData?.so_sales_rep_id || inventoryData?.salesmanId || '',
             salesRepUsername: responseData?.so_sales_rep_username || inventoryData?.salesman_fullName || '',
@@ -479,7 +481,7 @@ const requestInventoryConfirmation = () => {
 
     const handleSubmitAllograftPlaceOrder = async (formValues) => {
 
-        const address = selectedAddress || selectedFacilityAddress || {};
+        const address = selectedFacilityAddress || {};
         const formattedArriveByDate = formValues.arriveByDate
             ? new Date(formValues.arriveByDate).toLocaleDateString('en-US', {
                 month: '2-digit',
@@ -496,7 +498,7 @@ const requestInventoryConfirmation = () => {
             // addressZip: selectedAddress?.zip,
             // addressCode: selectedAddress?.code,
             // addressCountry: selectedAddress?.country,
-            addressName: address?.addressName || address?.Name,
+            addressName: address?.addressName || address?.Attn,
             address: address?.address || address?.Street,
             addressId: address?.addressId || address?.AddressID,
             addressCity: address?.city || address?.City,
@@ -505,7 +507,7 @@ const requestInventoryConfirmation = () => {
             addressCode: address?.code || address?.Code,
             addressCountry: address?.country || address?.Country,
             carrier: selectedCarrier?.carrier_name,
-            carrierService: selectedCarrier?.carrierservice_name,
+            carrierService: formValues?.carrierService?.carrierservice_name,
             parts: partsData,
             salesRepId: responseData?.so_sales_rep_id || inventoryData?.salesmanId || '',
             salesRepUsername: responseData?.so_sales_rep_username || inventoryData?.salesman_fullName || '',
@@ -1095,8 +1097,8 @@ const requestInventoryConfirmation = () => {
                             rows={searchText ? filteredData : partsData}
                             getRowId={(row, index) =>
                                 row.partId ||
-                                row.part_number ||         // fallback to part_number
-                                `${index}-${row.uom || ''}` // final fallback unique per render
+                                row.part_number ||
+                                `${index}-${row.uom || ''}`
                             }
                             slotProps={{
                                 baseButton: {

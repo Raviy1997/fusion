@@ -176,9 +176,9 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields, setFacilityRef
     const fileInputRef = useRef(null)
 
 
-    useEffect(() => {
-        myFacilities.fetchMyFacilities()
-    }, [])
+    // useEffect(() => {
+    //     myFacilities.fetchMyFacilities()
+    // }, [])
 
 
 
@@ -189,6 +189,8 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields, setFacilityRef
     const facilitiesStateListRaw = myFacilities?.myFacilities?.state_list || []
     const facilitiesCountryList = myFacilities?.myFacilities?.country_list?.sort((a, b) => a.name.localeCompare(b.name)) || []
     const hospitalGroups = myFacilities?.myFacilities?.hospital_groups?.sort((a, b) => a.group_name.localeCompare(b.group_name)) || []
+    const userRole = myFacilities?.myFacilities?.my_role;
+    const hasAccess = ['Admin', 'National', 'Price Specialist'].includes(userRole);
 
     const facilitiesStateList = facilitiesStateListRaw.map((item) =>
         item.code === 'ZZ' ? { ...item, name: '--' } : item
@@ -1135,8 +1137,9 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields, setFacilityRef
 
 
                                 </Grid>
-                                <Box style={{}}>
-                                    {/* <FormControlLabel
+                                {hasAccess &&
+                                    <Box style={{}}>
+                                        {/* <FormControlLabel
                                     control={<Checkbox />}
                                     label="Lock pricing for this facility"
                                 />
@@ -1145,24 +1148,25 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields, setFacilityRef
                                         <Icon icon="mdi:information" />
                                     </IconButton>
                                 </Tooltip> */}
-                                    <Controller
-                                        name="is_price_locked"
-                                        control={control}
-                                        render={({ field }) => (
-                                            <Box display="flex" alignItems="center">
-                                                <FormControlLabel
-                                                    control={<Checkbox {...field} checked={field.value} />}
-                                                    label="Lock pricing for this facility"
-                                                />
-                                                <Tooltip title="This will prevent reps from being able to edit pricing. The pricing of all parts will be locked to the assignment above. This will only lock the pricing for this facility.">
-                                                    <IconButton size="small">
-                                                        <Icon icon="mdi:information" />
-                                                    </IconButton>
-                                                </Tooltip>
-                                            </Box>
-                                        )}
-                                    />
-                                </Box>
+                                        <Controller
+                                            name="is_price_locked"
+                                            control={control}
+                                            render={({ field }) => (
+                                                <Box display="flex" alignItems="center">
+                                                    <FormControlLabel
+                                                        control={<Checkbox {...field} checked={field.value} />}
+                                                        label="Lock pricing for this facility"
+                                                    />
+                                                    <Tooltip title="This will prevent reps from being able to edit pricing. The pricing of all parts will be locked to the assignment above. This will only lock the pricing for this facility.">
+                                                        <IconButton size="small">
+                                                            <Icon icon="mdi:information" />
+                                                        </IconButton>
+                                                    </Tooltip>
+                                                </Box>
+                                            )}
+                                        />
+                                    </Box>
+                                }
                             </Box>
                         </TabPanel>
                     </TabContext>

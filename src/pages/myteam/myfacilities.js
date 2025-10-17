@@ -25,14 +25,13 @@ const Myfacilities = () => {
 
     const facilitiesData = facilities?.myFacilities?.facilities || []
     const qbClassListData = facilities?.myFacilities?.qbclass_list || []
+    const stateListData = facilities?.myFacilities?.states || []
     const facilitiesFilteredData = facilities?.filteredMyFacilities?.facilities || []
     // const finalFacilitiesData = facilitiesFilteredData.length > 0 ? facilitiesFilteredData : facilitiesData
-    const finalFacilitiesData =
-        facilitiesFilteredData.length > 0
-            ? [...facilitiesFilteredData].sort((a, b) => a.name.localeCompare(b.name))
-            : [...facilitiesData].sort((a, b) => a.name.localeCompare(b.name));
 
 
+    const myRole = facilities?.myFacilities?.my_role
+    const [useFiltered, setUseFiltered] = useState(false);
     const [anchorEl, setAnchorEl] = useState(null)
     const [searchText, setSearchText] = useState('')
     // const [filteredData, setFilteredData] = useState([])
@@ -48,6 +47,16 @@ const Myfacilities = () => {
 
     const [facilityRefreshState, setFacilityRefreshState] = useState(false)
 
+    const finalFacilitiesData = useMemo(() => {
+        const dataToUse =
+            useFiltered && facilitiesFilteredData
+                ? facilitiesFilteredData
+                : facilitiesData;
+
+        return [...dataToUse].sort((a, b) => a.name.localeCompare(b.name));
+    }, [useFiltered, facilitiesFilteredData, facilitiesData]);
+
+
     const handleOpenReportModal = (row) => {
         setAnchorEl(null)
         setSelectedFacility(row)
@@ -59,6 +68,13 @@ const Myfacilities = () => {
         setOpenReportModal(false)
     }
 
+    useEffect(() => {
+        if (myRole === 'Contracts – Regional') {
+            facilities.fetchFilteredContractRegionalFacilities()
+        } else {
+            facilities.fetchMyFacilities()
+        }
+    }, [myRole, facilityRefreshState])
 
     const handleOpenEditFacilityModal = async (facility) => {
         setAnchorEl(null)
@@ -88,14 +104,33 @@ const Myfacilities = () => {
         setAnchorEl(null)
     }
 
+    // useEffect(() => {
+    //     if (qbClassListData.length > 1) {
+    //         const allIds = qbClassListData.map((qb) => qb.id).join(';')
+    //         setSelectedQbClassId(allIds)
+    //     } else if (qbClassListData.length === 1) {
+    //         setSelectedQbClassId(qbClassListData[0].id)
+    //     }
+    // }, [qbClassListData])
+
+
     useEffect(() => {
-        if (qbClassListData.length > 1) {
-            const allIds = qbClassListData.map((qb) => qb.id).join(';')
+        const myRole = facilities?.myFacilities?.my_role
+        const qbClassList = qbClassListData || []
+        const stateList = stateListData || []
+
+        const effectiveList = myRole === 'Contracts – Regional' ? stateList : qbClassList
+
+        if (effectiveList.length > 1) {
+            const allIds = effectiveList.map(item => item.id).join(';')
             setSelectedQbClassId(allIds)
-        } else if (qbClassListData.length === 1) {
-            setSelectedQbClassId(qbClassListData[0].id)
+        } else if (effectiveList.length === 1) {
+            setSelectedQbClassId(effectiveList[0].id)
+        } else {
+            setSelectedQbClassId('')
         }
-    }, [qbClassListData])
+    }, [qbClassListData, facilities])
+
 
     const columns = useMemo(
         () => [
@@ -209,10 +244,14 @@ const Myfacilities = () => {
     const selectedQbClassOption = watch("qbclassID");
 
     useEffect(() => {
-        if (selectedQbClassOption) {
-            facilities.fetchFilteredMyFacilities(selectedQbClassOption);
+        if (!selectedQbClassOption) return
+
+        if (myRole === 'Contracts – Regional') {
+            facilities.fetchFilteredContractRegionalMyFacilities(selectedQbClassOption)
+        } else {
+            facilities.fetchFilteredMyFacilities(selectedQbClassOption)
         }
-    }, [selectedQbClassOption]);
+    }, [selectedQbClassOption, myRole])
 
 
     const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
@@ -291,10 +330,9 @@ const Myfacilities = () => {
                 </Typography>
             </Box>
 
-
             <Card sx={{ padding: 5 }}>
                 <Box className="general-tabel-header" display="flex" alignItems="center" justifyContent="space-between" sx={{ mb: 7 }}>
-                    <Controller
+                    {/* <Controller
                         name="qbclassID"
                         control={control}
                         render={({ field }) => {
@@ -415,6 +453,157 @@ const Myfacilities = () => {
                                             sx={index === highlightIndex ? { backgroundColor: 'action.selected' } : {}}
                                         >
                                             {qb.name}
+                                        </MenuItem>
+                                    ))}
+                                </CustomTextField>
+                            );
+                        }}
+                    /> */}
+                    <Controller
+                        name="qbclassID"
+                        control={control}
+                        render={({ field }) => {
+                            const myRole = facilities?.myFacilities?.my_role;
+                            const isRegional = myRole === 'Contracts – Regional';
+
+                            const stateListData = facilities?.myFacilities?.states || [];
+                            const qbListData = qbClassListData || [];
+
+                            const activeList = isRegional
+                                ? stateListData.map((name, index) => ({ id: name, name }))
+                                : qbListData;
+
+                            const viewAllValue = activeList.map(item => item.id).join(';');
+
+                            const sortedList = useMemo(() => {
+                                const others = activeList
+                                    .filter(item => item.id !== viewAllValue)
+                                    .sort((a, b) => a.name.localeCompare(b.name));
+                                return [{ id: viewAllValue, name: 'View All' }, ...others];
+                            }, [activeList, viewAllValue]);
+
+                            const [searchTerm, setSearchTerm] = useState('');
+                            const filteredList = useMemo(
+                                () =>
+                                    sortedList.filter(item =>
+                                        item.name.toLowerCase().includes(searchTerm.toLowerCase())
+                                    ),
+                                [sortedList, searchTerm]
+                            );
+
+                            const [menuOpen, setMenuOpen] = useState(false);
+                            const [highlightIndex, setHighlightIndex] = useState(-1);
+                            const menuItemRefs = useRef([]);
+
+                            const chooseItem = item => {
+                                if (!item) return;
+                                field.onChange(item.id);
+                                setSearchTerm('');
+                                setMenuOpen(false);
+                                setHighlightIndex(-1);
+                                setUseFiltered(true);
+                            };
+
+                            const handleInputChange = e => {
+                                setSearchTerm(e.target.value);
+                                setMenuOpen(true);
+                            };
+
+                            const handleSearchKeyDown = e => {
+                                e.stopPropagation();
+                                const max = filteredList.length - 1;
+
+                                if (e.key === 'ArrowDown') {
+                                    e.preventDefault();
+                                    setMenuOpen(true);
+                                    setHighlightIndex(prev => (prev < max ? prev + 1 : max));
+                                } else if (e.key === 'ArrowUp') {
+                                    e.preventDefault();
+                                    setHighlightIndex(prev => (prev > 0 ? prev - 1 : 0));
+                                } else if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    if (highlightIndex >= 0 && filteredList[highlightIndex]) {
+                                        chooseItem(filteredList[highlightIndex]);
+                                    }
+                                } else if (e.key === 'Escape') {
+                                    e.preventDefault();
+                                    setMenuOpen(false);
+                                }
+                            };
+
+                            const handleSelectOpen = () => setMenuOpen(true);
+                            const handleSelectClose = () => {
+                                setMenuOpen(false);
+                                setHighlightIndex(-1);
+                                setSearchTerm('');
+                            };
+
+                            return (
+                                <CustomTextField
+                                    select
+                                    fullWidth
+                                    label=""
+                                    value={field.value || viewAllValue}
+                                    onChange={e => {
+                                        const val = e.target.value;
+                                        const selectedItem =
+                                            activeList.find(item => String(item.id) === String(val)) ||
+                                            { id: viewAllValue };
+                                        field.onChange(selectedItem.id);
+                                        setSearchTerm('');
+                                        setMenuOpen(false);
+                                        setUseFiltered(true);
+                                    }}
+                                    SelectProps={{
+                                        displayEmpty: true,
+                                        open: menuOpen,
+                                        onOpen: handleSelectOpen,
+                                        onClose: handleSelectClose,
+                                        MenuProps: {
+                                            PaperProps: { sx: { maxHeight: 300 } },
+                                            MenuListProps: {
+                                                onKeyDown: e => e.stopPropagation(),
+                                                subheader: (
+                                                    <ListSubheader disableSticky>
+                                                        <TextField
+                                                            placeholder={
+                                                                isRegional
+                                                                    ? 'Search State...'
+                                                                    : 'Search QB Class...'
+                                                            }
+                                                            size="small"
+                                                            fullWidth
+                                                            value={searchTerm}
+                                                            onChange={handleInputChange}
+                                                            onKeyDown={handleSearchKeyDown}
+                                                            inputProps={{ autoComplete: 'off' }}
+                                                            inputRef={input =>
+                                                                input && setTimeout(() => input.focus(), 0)
+                                                            }
+                                                        />
+                                                    </ListSubheader>
+                                                ),
+                                            },
+                                            disableAutoFocusItem: true,
+                                        },
+                                    }}
+                                    sx={{ maxWidth: 300 }}
+                                >
+                                    {filteredList.map((item, index) => (
+                                        <MenuItem
+                                            key={item.id}
+                                            value={item.id}
+                                            ref={el => (menuItemRefs.current[index] = el)}
+                                            selected={index === highlightIndex || field.value === item.id}
+                                            onMouseEnter={() => setHighlightIndex(index)}
+                                            onClick={() => chooseItem(item)}
+                                            sx={
+                                                index === highlightIndex
+                                                    ? { backgroundColor: 'action.selected' }
+                                                    : {}
+                                            }
+                                        >
+                                            {item.name}
                                         </MenuItem>
                                     ))}
                                 </CustomTextField>

@@ -145,6 +145,7 @@ export default {
     saveDoctorNotes: '/my-doctors/notes/',
     lockUnlockPricing: '/myteam/edit-facility/lock-unlock-pricing/',
     getFacilityAddress: '/request-inventory-confirmation/facility-shipTo-address/',
+    getContractRegionalFacilities: '/myteam/myfacilities/contracts-regional/',
 
 
 

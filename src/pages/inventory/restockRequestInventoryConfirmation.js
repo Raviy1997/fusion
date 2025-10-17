@@ -532,48 +532,24 @@ const restockRequestInventoryConfirmation = () => {
     const handleRestockRequestNotNeeded = async () => {
         const res = await inventory.restockRequestNotNeeded(responseData?.sales_order_id)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
-            if (allograftProducts.length === 0) {
-                sessionStorage.removeItem('restockRequestInventory');
-                removeFromCart();
-                if (orderType === 'saved') {
-                    route.push('/sales/orders-without-po')
-                } else {
-                    route.push('/sales/orders-with-po')
-                }
+            // if (allograftProducts.length === 0) {
+            sessionStorage.removeItem('restockRequestInventory');
+            removeFromCart();
+            if (orderType === 'saved') {
+                route.push('/sales/orders-without-po')
             } else {
-                setActiveAllograft(true)
-                setSelectedAddress(null)
-                setCurrentStep(2);
+                route.push('/sales/orders-with-po')
             }
-            //     sessionStorage.removeItem('restockRequestInventory');
-            //     removeFromCart();
+
+            // }
+            // else {
+            //     setActiveAllograft(true)
+            //     setSelectedAddress(null)
+            //     setCurrentStep(2);
+            // }
         }
     }
 
-    // const handleSaveProgressOrder = async () => {
-    //     const requestData = {
-    //         locationGroup: responseData?.fusion_address?.location_group,
-    //         addressName: selectedAddress?.addressName,
-    //         addressId: selectedAddress?.addressId,
-    //         addressCity: selectedAddress?.city,
-    //         addressState: selectedAddress?.state,
-    //         addressZip: selectedAddress?.zip,
-    //         addressCode: selectedAddress?.code,
-    //         addressCountry: selectedAddress?.country,
-    //         carrier: selectedCarrier?.carrier_name,
-    //         carrierService: selectedCarrier?.carrierservice_name,
-    //         parts: partsData,
-    //         orderId: orderData?.orderId || '',
-
-    //     }
-    //     const res = await inventory.restockRequestPlaceOrder(requestData)
-    //     if (res?.messageCode === 200) {
-    //         sessionStorage.removeItem('restockRequestInventory');
-    //         sessionStorage.removeItem('responseData');
-    //         removeFromCart();
-    //         route.push('/inventory/createInventoryOrder/')
-    //     }
-    // }
 
     const handleSubmitPlaceOrder = async (formValues) => {
         const address = selectedAddress || {};
@@ -615,9 +591,18 @@ const restockRequestInventoryConfirmation = () => {
                 sessionStorage.removeItem('restockRequestInventory');
                 removeFromCart();
             } else {
-                setActiveAllograft(true)
-                setSelectedAddress(null)
-                setCurrentStep(2);
+                if (!partsData.length === 0) {
+                    setActiveAllograft(true)
+                    setSelectedAddress(null)
+                    setCurrentStep(2);
+                }
+                if (orderType === 'saved') {
+                    route.push('/sales/orders-without-po')
+                } else {
+                    route.push('/sales/orders-with-po')
+                }
+                sessionStorage.removeItem('restockRequestInventory');
+                removeFromCart();
             }
         }
     }
@@ -627,15 +612,32 @@ const restockRequestInventoryConfirmation = () => {
     const handleRestockRequestNotNeededAllograft = async () => {
         const res = await inventory.restockRequestNotNeeded(responseData?.sales_order_id)
         if (res.messageCode === 200 && res.messageType === 'success') {
-            // if (allograftProducts.length === 0) {
-            sessionStorage.removeItem('restockRequestInventory');
-            removeFromCart();
-            setCurrentStep(1)
-            setActiveAllograft(false)
-            if (orderType === 'saved') {
-                route.push('/sales/orders-without-po')
-            } else {
-                route.push('/sales/orders-with-po')
+            // sessionStorage.removeItem('restockRequestInventory');
+            // removeFromCart();
+            // setCurrentStep(2)
+            // setActiveAllograft(false)
+            if (allograftProducts.length === 0) {
+                if (orderType === 'saved') {
+                    route.push('/sales/orders-without-po')
+                } else {
+                    route.push('/sales/orders-with-po')
+                }
+                sessionStorage.removeItem('restockRequestInventory');
+                removeFromCart();
+            }
+            else {
+                if (partsData.length) {
+                    setActiveAllograft(false)
+                    setCurrentStep(2);
+                } else {
+                    if (orderType === 'saved') {
+                        route.push('/sales/orders-without-po')
+                    } else {
+                        route.push('/sales/orders-with-po')
+                    }
+                }
+                sessionStorage.removeItem('restockRequestInventory');
+                removeFromCart();
             }
 
             // } else {
@@ -690,14 +692,28 @@ const restockRequestInventoryConfirmation = () => {
 
         const res = await inventory.restockRequestPlaceOrder(requestData)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
-            sessionStorage.removeItem('restockRequestInventory');
-            removeFromCart();
-            setCurrentStep(1)
-            setActiveAllograft(false)
-            if (orderType === 'saved') {
-                route.push('/sales/orders-without-po')
+            // sessionStorage.removeItem('restockRequestInventory');
+            // removeFromCart();
+
+            if (partsData.length === 0) {
+                if (orderType === 'saved') {
+                    route.push('/sales/orders-without-po')
+                } else {
+                    route.push('/sales/orders-with-po')
+                }
+                sessionStorage.removeItem('restockRequestInventory');
+                removeFromCart();
             } else {
-                route.push('/sales/orders-with-po')
+                setActiveAllograft(false)
+                setCurrentStep(2)
+                // else {
+                //     if (orderType === 'saved') {
+                //         route.push('/sales/orders-without-po')
+                //     } else {
+                //         route.push('/sales/orders-with-po')
+                //     }
+                // }
+
             }
         }
     }
@@ -767,10 +783,11 @@ const restockRequestInventoryConfirmation = () => {
         if (isAlloGraftProduct?.length > 0 && partsData?.length === 0) {
             setActiveAllograft(true);
             setSelectedAddress(null)
-        } else {
-            setActiveAllograft(false);
-            setSelectedAddress(null)
         }
+        // else {
+        //     setActiveAllograft(false);
+        //     setSelectedAddress(null)
+        // }
     }, [isAlloGraftProduct, partsData]);
 
     return (
@@ -785,7 +802,7 @@ const restockRequestInventoryConfirmation = () => {
             </Head>
             <Box className="general-header-title" >
                 <Typography className="content-header-title" variant='h2' sx={{ pt: 2 }}>
-                    Request Restock {partsData?.length > 0 && isAlloGraftProduct?.length > 0 && <span style={{ marginLeft: 4 }}>{currentStep} / {totalSteps}</span>}<small>Review and confirm your request</small>
+                    Request Restock {partsData?.length > 0 && isAlloGraftProduct?.length > 0 && <span style={{ marginLeft: 4 }}> - Step {currentStep} of {totalSteps}</span>}<small>Review and confirm your request</small>
                 </Typography>
             </Box>
             {
@@ -1325,6 +1342,12 @@ const restockRequestInventoryConfirmation = () => {
                             <Box className="requestInvenAction" display="flex" flexDirection="column" >
                                 <Grid container spacing={5} sx={{ alignItems: 'center', my: 3 }}>
                                     <Grid className="leftSide" item xs={12} sm={12} md={6} lg={6}>
+                                        {partsData?.length > 0 &&
+                                            (
+                                                <>
+                                                    <Typography variant='div' sx={{ fontSize: '16px' }}>If other items were on your Case, you can request them in the next step.</Typography><br />
+                                                </>
+                                            )}
                                         <Typography variant='div' sx={{ fontSize: '16px' }}>Requests submitted after 4pm EST are processed the following business day.</Typography>
                                     </Grid>
                                     <Grid className="rightSide" item xs={12} sm={12} md={6} lg={6} sx={{ display: 'flex', flexWrap: 'wrap', flexDirection: 'row', justifyContent: 'end', gap: 4 }}>

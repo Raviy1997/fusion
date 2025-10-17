@@ -369,7 +369,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
             })
             if (response?.messageCode === 200 && response?.messageType === 'success') {
                 toast.success(response?.data?.message)
-                fetchDashboardAnalytics()
+                // fetchDashboardAnalytics()
                 return response
             } else {
                 toast.error(response.message)
