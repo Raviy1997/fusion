@@ -51,6 +51,10 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
     const handleCloseMetalogixModal = () => {
         setPendingQuantity(null);
         setOpenMetalogix(false);
+
+        setTimeout(() => {
+            handleEditCartItem(quantity, true);
+        }, 100);
     };
 
 
@@ -76,9 +80,9 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
             : quantity + 1;
 
 
-        if (productDetails?.product_number === '100540' && newQuantity % 2 !== 0) {
-            handleOpenMetalogixModal(newQuantity);
-        }
+        // if (productDetails?.product_number === '100540' && newQuantity % 2 !== 0) {
+        //     handleOpenMetalogixModal(newQuantity);
+        // }
         setQuantity(newQuantity);
 
         // setQuantity(newQuantity);
@@ -88,9 +92,9 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
         if (quantity > 1) {
             const newQuantity = quantity - 1;
 
-            if (productDetails?.product_number === '100540' && newQuantity % 2 !== 0) {
-                handleOpenMetalogixModal();
-            }
+            // if (productDetails?.product_number === '100540' && newQuantity % 2 !== 0) {
+            //     handleOpenMetalogixModal();
+            // }
 
             setQuantity(newQuantity);
         }
@@ -105,18 +109,33 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
 
     const handleUpdateQuantity = () => {
         if (pendingQuantity !== null) {
-            setQuantity(pendingQuantity + 1);
+            const newQty = pendingQuantity + 1;
+            setQuantity(newQty);
+
+            setPendingQuantity(null);
+            setOpenMetalogix(false);
+
+            setTimeout(() => {
+                handleEditCartItem(newQty);
+            }, 0);
         }
-        setPendingQuantity(null);
-        setOpenMetalogix(false);
     };
 
-    const handleEditCartItem = async () => {
+    const handleEditCartItem = async (manualQty = null, skipCheck = false) => {
+        if (manualQty && manualQty.nativeEvent) {
+            manualQty = null;
+        }
         const total_price = (Number(price) * Number(quantity)).toFixed(2);
+        const currentQty = manualQty ?? quantity
+
+        if (!skipCheck && productDetails?.product_number === '100540' && currentQty % 2 !== 0) {
+            handleOpenMetalogixModal(currentQty);
+            return;
+        }
 
         const res = await billFacility.updateCartItem({
             product_number: productDetails?.product_number,
-            qty: quantity,
+            qty: currentQty,
             unit_price: price,
             lot_num: lot,
             note: '',

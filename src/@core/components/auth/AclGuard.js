@@ -307,8 +307,15 @@ const AclGuard = props => {
 
       if (!redirecting) {
         setRedirecting(true)
-        const firstAllowedPath = allowedPathsNormalized.length > 0 ? allowedPathsNormalized[0] : '/';
-        router.replace(firstAllowedPath);
+        const dashboardRoute = allowedPathsNormalized.find(path =>
+          path.toLowerCase().includes('dashboard')
+        );
+
+        const targetPath = dashboardRoute || (allowedPathsNormalized.length > 0 ? allowedPathsNormalized[0] : '/');
+        router.replace(targetPath);
+
+        // const firstAllowedPath = allowedPathsNormalized.length > 0 ? allowedPathsNormalized[0] : '/';
+        // router.replace(firstAllowedPath);
         // setTimeout(() => {
         //   router.replace('/')
         // }, 2000)

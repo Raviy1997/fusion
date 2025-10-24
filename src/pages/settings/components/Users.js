@@ -689,6 +689,10 @@ const Users = () => {
     const [selectedUser, setSelectedUser] = useState(null)
     const [openDeactivate, setOpenDeactivate] = useState(false)
     const [hideFacilityFields, setHideFacilityFields] = useState(false)
+    const [hideSalesRepFields, setHideSalesRepFields] = useState(false)
+    const [hideDistributorFields, setHideDistributorFields] = useState(false)
+    const [hideFusionEmpFields, setHideFusionEmpFields] = useState(false)
+    const [hideOfficeAdmFields, setHideOfficeAdmFields] = useState(false)
     const originalUserRolesData = useRef([]);
     const [userApprovalData, setUserApprovalData] = useState(null)
 
@@ -778,13 +782,48 @@ const Users = () => {
         if (!visibilityRoleData.length) return;
 
         const defaultRole = visibilityRoleData.find(role => role.roleName === rowData.iam);
+        const facilityData = rowData.user_facility_locations || {};
+
+        const mappedFacilityData = {
+            facilityName: facilityData.facility_name || '',
+            facilityPhone: facilityData.facility_phone || '',
+            facilityStreet: facilityData.facility_street || '',
+            facilityCity: facilityData.facility_city || '',
+            facilityState: facilityData.facility_state || '',
+            facilityZip: facilityData.facility_zip || '',
+            facilityCountry: facilityData.facility_country || '',
+        };
+
 
         const formData = {
             ...rowData,
+            ...mappedFacilityData,
             roles: defaultRole || null,
         };
 
+        console.log(defaultRole, "defaultRole")
+        console.log(formData, "formData")
+        setHideFacilityFields(false);
+        setHideSalesRepFields(false);
+        setHideDistributorFields(false);
+        setHideFusionEmpFields(false);
+        setHideOfficeAdmFields(false)
+
+        if (defaultRole?.roleName === 'Facility') {
+            setHideFacilityFields(true)
+        } else if (defaultRole?.roleName === 'Sales Rep') {
+            setHideSalesRepFields(true)
+        } else if (defaultRole?.roleName === 'Distributor') {
+            setHideDistributorFields(true)
+        } else if (defaultRole?.roleName === 'Fusion Employee') {
+            setHideFusionEmpFields(true)
+        } else if (defaultRole?.roleName === 'Office Admin') {
+            setHideOfficeAdmFields(true)
+        }
+
         reset(formData);
+        console.log('Mapped Form Data:', formData);
+
         setUserApprovalData(formData);
         setOpenAccountApproval(true);
     };
@@ -848,7 +887,6 @@ const Users = () => {
         zip: ''
     });
 
-
     const handleClickOpenEditUser = async (rowData) => {
         const response = await usersData.fetchUserDetails(selectedRow.userid_id)
         const userDetails = response?.data?.users[0] || null
@@ -889,9 +927,25 @@ const Users = () => {
             } else {
                 setDefaultMenuData([]);
             }
-            if (defaultRole === 'Facility ') {
+
+            setHideFacilityFields(false);
+            setHideSalesRepFields(false);
+            setHideDistributorFields(false);
+            setHideFusionEmpFields(false);
+            setHideOfficeAdmFields(false)
+
+            if (defaultRole?.roleName === 'Facility') {
                 setHideFacilityFields(true)
+            } else if (defaultRole?.roleName === 'Sales Rep') {
+                setHideSalesRepFields(true)
+            } else if (defaultRole?.roleName === 'Distributor') {
+                setHideDistributorFields(true)
+            } else if (defaultRole?.roleName === 'Fusion Employee') {
+                setHideFusionEmpFields(true)
+            } else if (defaultRole?.roleName === 'Office Admin') {
+                setHideOfficeAdmFields(true)
             }
+
 
             const selectedNationalAccounts = (userDetails?.user_national_accounts_regions || [])
                 .map(id => (userDetails?.national_accounts_regions || []).find(acc => acc.id === id))
@@ -916,13 +970,13 @@ const Users = () => {
                     return selectedIds.includes(parseInt(facility.id));
                 }) || [],
                 additionalDoctorVisibility: doctors?.filter(doctor => doctor.id === parseInt(userDetails?.custom_doctor)) || [],
-                facilityName: userDetails?.facility_locations.facility_name || '',
-                facilityPhone: userDetails?.facility_locations.facility_phone || '',
-                facilityState: userDetails?.facility_locations.facility_state || '',
-                facilityCity: userDetails?.facility_locations.facility_city || '',
-                facilityStreet: userDetails?.facility_locations.facility_street || '',
-                facilityZip: userDetails?.facility_locations.facility_zip || '',
-                facilityCountry: userDetails?.facility_locations.facility_country || '',
+                facilityName: userDetails?.facility_locations?.facility_name || '',
+                facilityPhone: userDetails?.facility_locations?.facility_phone || '',
+                facilityState: userDetails?.facility_locations?.facility_state || '',
+                facilityCity: userDetails?.facility_locations?.facility_city || '',
+                facilityStreet: userDetails?.facility_locations?.facility_street || '',
+                facilityZip: userDetails?.facility_locations?.facility_zip || '',
+                facilityCountry: userDetails?.facility_locations?.facility_country || '',
                 productCategories: userDetails?.user_product_categories || [],
                 nationalAccountRegions: selectedNationalAccounts || [],
             };
@@ -1112,11 +1166,18 @@ const Users = () => {
             is_approved: approvalStatus,
             roleID: data.roles?.roleID,
             my_region: data.inRegions?.regionID,
-            my_role: data.roles?.roleName
+            my_role: data.roles?.roleName,
+            facility_name: data.facilityName || "",
+            facility_phone: data.facilityPhone || "",
+            facility_street: data.facilityStreet || "",
+            facility_city: data.facilityCity || "",
+            facility_state: data.facilityState || "",
+            facility_zip: data.facilityZip || "",
+            facility_country: data.facilityCountry || "",
         }
 
         const res = await usersData.submitUserApproval(payload)
-        if (res?.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleClickCloseAccountApproval()
         }
     };
@@ -1273,6 +1334,7 @@ const Users = () => {
             userID: userId,
             productCategories: data.productCategories || [],
             nationalAccountsRegions: (data.nationalAccountRegions || []).map(acc => acc.id),
+            file: data.w9_file || null
         };
 
         const res = await usersData.updateUser(updatedData)
@@ -1360,10 +1422,9 @@ const Users = () => {
         }
     }
 
-
     useEffect(() => {
         if (visibilityRoleData.length > 0) {
-            const defaultRole = visibilityRoleData.find(role => role.roleID === 6);
+            const defaultRole = visibilityRoleData.find(role => role.roleID === 3);
             if (defaultRole) {
                 resetUserInvite({ email: '', roles: defaultRole });
             }
@@ -1585,28 +1646,121 @@ const Users = () => {
         [approvedUsers]
     )
 
+    // const filteredUserApprovedData = useMemo(() => {
+    //     if (!Array.isArray(memoizedUserApprovedData)) return [];
+    //     if (!userApprovedGlobalFilter) return memoizedUserApprovedData;
+
+    //     const filter = userApprovedGlobalFilter.toLowerCase();
+    //     const filterNumeric = filter.replace(/[^0-9.-]+/g, '');
+
+    //     return memoizedUserApprovedData.filter((row) =>
+    //         formColumns.some((col) => {
+    //             if (!col.accessorKey && !col.accessorFn) return false;
+
+    //             const rawValue = col.accessorFn ? col.accessorFn(row) : row[col.accessorKey];
+    //             if (rawValue === undefined || rawValue === null) return false;
+
+    //             const strVal = String(rawValue).toLowerCase();
+    //             const numericVal = strVal.replace(/[^0-9.-]+/g, '');
+    //             return strVal.includes(filter) || (filterNumeric && numericVal.includes(filterNumeric));
+    //         })
+    //     );
+    // }, [memoizedUserApprovedData, userApprovedGlobalFilter, formColumns]);
+
+
+    // const filteredUserApprovedData = useMemo(() => {
+    //     if (!Array.isArray(memoizedUserApprovedData)) return [];
+    //     const filterRaw = (userApprovedGlobalFilter || "").toString().trim();
+    //     if (!filterRaw) return memoizedUserApprovedData;
+
+    //     const normalize = (v) =>
+    //         String(v ?? "")
+    //             .toLowerCase()
+    //             .replace(/[^\p{L}\p{N}\s]+/gu, "")
+    //             .replace(/\s+/g, " ")
+    //             .trim();
+
+    //     const tokens = normalize(filterRaw).split(" ").filter(Boolean);
+
+    //     const tokenNumeric = tokens.map(t => t.replace(/[^0-9.-]+/g, "")).filter(Boolean);
+
+    //     const searchableAccessorKeys = formColumns
+    //         .filter(col => col.accessorKey || col.accessorFn)
+    //         .map(col => col.accessorKey || null);
+
+    //     const results = [];
+    //     for (let i = 0; i < memoizedUserApprovedData.length; i++) {
+    //         const row = memoizedUserApprovedData[i];
+
+    //         let parts = [];
+
+    //         for (const col of formColumns) {
+    //             if (!col.accessorKey && !col.accessorFn) continue;
+    //             try {
+    //                 const raw = col.accessorFn ? col.accessorFn(row) : row[col.accessorKey];
+    //                 if (raw !== undefined && raw !== null) parts.push(String(raw));
+    //             } catch (e) {
+    //             }
+    //         }
+
+    //         const searchable = normalize(parts.join(" "));
+    //         const tokensMatch = tokens.every(t => searchable.includes(t));
+    //         const numericMatch = tokenNumeric.length > 0
+    //             ? tokenNumeric.every(n => searchable.replace(/[^0-9.-]+/g, "").includes(n))
+    //             : true;
+
+    //         if (tokensMatch && numericMatch) {
+    //             results.push(row);
+    //         }
+    //     }
+
+    //     const seen = new Set();
+    //     const unique = [];
+    //     for (const r of results) {
+    //         const id = r.userid_id ?? JSON.stringify(r);
+    //         if (!seen.has(id)) {
+    //             seen.add(id);
+    //             unique.push(r);
+    //         }
+    //     }
+
+    //     return unique;
+    // }, [memoizedUserApprovedData, userApprovedGlobalFilter, formColumns]);
+
     const filteredUserApprovedData = useMemo(() => {
         if (!Array.isArray(memoizedUserApprovedData)) return [];
-        if (!userApprovedGlobalFilter) return memoizedUserApprovedData;
 
-        const filter = userApprovedGlobalFilter.toLowerCase();
-        const filterNumeric = filter.replace(/[^0-9.-]+/g, '');
+        const filterRaw = (userApprovedGlobalFilter || "").trim();
+        if (!filterRaw) return memoizedUserApprovedData;
 
-        return memoizedUserApprovedData.filter((row) =>
-            formColumns.some((col) => {
-                if (!col.accessorKey && !col.accessorFn) return false;
+        const normalize = v => String(v ?? "")
+            .toLowerCase()
+            .replace(/[^\p{L}\p{N}\s]+/gu, "")
+            .replace(/\s+/g, " ")
+            .trim();
 
-                const rawValue = col.accessorFn ? col.accessorFn(row) : row[col.accessorKey];
-                if (rawValue === undefined || rawValue === null) return false;
+        const tokens = normalize(filterRaw).split(" ").filter(Boolean);
+        const tokenNumeric = tokens.map(t => t.replace(/[^0-9.-]+/g, "")).filter(Boolean);
 
-                const strVal = String(rawValue).toLowerCase();
-                const numericVal = strVal.replace(/[^0-9.-]+/g, '');
-                return strVal.includes(filter) || (filterNumeric && numericVal.includes(filterNumeric));
-            })
-        );
+        const unique = new Map();
+
+        for (const row of memoizedUserApprovedData) {
+            const text = normalize(
+                formColumns
+                    .map(col => col.accessorFn ? col.accessorFn(row) : row[col.accessorKey])
+                    .filter(Boolean)
+                    .join(" ")
+            );
+
+            const numText = text.replace(/[^0-9.-]+/g, "");
+            const matches = tokens.every(t => text.includes(t)) &&
+                (tokenNumeric.length ? tokenNumeric.every(n => numText.includes(n)) : true);
+
+            if (matches) unique.set(row.userid_id ?? JSON.stringify(row), row);
+        }
+
+        return [...unique.values()];
     }, [memoizedUserApprovedData, userApprovedGlobalFilter, formColumns]);
-
-
 
 
     const memoizedApprovedUsersInitialState = useMemo(
@@ -2429,6 +2583,12 @@ const Users = () => {
                                             {...field}
                                             error={Boolean(errorsEdit.primary_zip)}
                                             helperText={errorsEdit.primary_zip?.message}
+                                            inputProps={{ inputMode: 'numeric', pattern: '[0-9]*' }}
+                                            onChange={(e) => {
+                                                const value = e.target.value;
+                                                const numericValue = value.replace(/\D/g, '');
+                                                field.onChange(numericValue);
+                                            }}
                                         />
                                     )}
                                 />
@@ -2441,6 +2601,24 @@ const Users = () => {
                                     render={({ field }) => {
                                         const handleChange = (_, newValue) => {
                                             field.onChange(newValue ?? null);
+                                            setHideFacilityFields(false);
+                                            setHideSalesRepFields(false);
+                                            setHideDistributorFields(false);
+                                            setHideFusionEmpFields(false);
+                                            setHideOfficeAdmFields(false)
+
+                                            if (newValue?.roleName === 'Facility') {
+                                                setHideFacilityFields(true);
+                                            } else if (newValue?.roleName === 'Sales Rep') {
+                                                setHideSalesRepFields(true);
+                                            } else if (newValue?.roleName === 'Distributor') {
+                                                setHideDistributorFields(true);
+                                            } else if (newValue?.roleName === 'Fusion Employee') {
+                                                setHideFusionEmpFields(true);
+                                            } else if (newValue?.roleName === 'Office Admin') {
+                                                setHideOfficeAdmFields(true)
+                                            }
+
                                         };
 
                                         const value = field.value || null;
@@ -2594,183 +2772,238 @@ const Users = () => {
                                 )
                             }
 
-                            <Grid item xs={12} sm={6} md={6}>
-                                <Controller
-                                    name='job_title'
-                                    control={controlEdit}
-                                    render={({ field }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            label="Job Title"
-                                            {...field}
-                                            error={Boolean(errorsEdit.job_title)}
-                                            helperText={errorsEdit.job_title?.message}
-                                        />
-                                    )}
-                                />
+                            {hideFusionEmpFields &&
+                                <Grid item xs={12} sm={6} md={6}>
+                                    <Controller
+                                        name='job_title'
+                                        control={controlEdit}
+                                        render={({ field }) => (
+                                            <CustomTextField
+                                                fullWidth
+                                                label="Job Title"
+                                                {...field}
+                                                error={Boolean(errorsEdit.job_title)}
+                                                helperText={errorsEdit.job_title?.message}
+                                            />
+                                        )}
+                                    />
 
-                            </Grid>
+                                </Grid>
+                            }
 
-
-                            <Grid item xs={12} sm={6} md={6}>
-                                <Controller
-                                    name='legal_name'
-                                    control={controlEdit}
-                                    render={({ field }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            label="Distributor (Legal Name or DBA)"
-                                            {...field}
-                                        />
-                                    )}
-                                />
-                            </Grid>
-                            <Grid item xs={12} sm={6} md={6}>
-                                <Typography variant='h6'>Ship Inventory to the same Address previous?</Typography>
-                                <Controller
-                                    name="ship_radio"
-                                    control={controlEdit}
-                                    render={({ field }) => (
-                                        <FormControl>
-                                            <RadioGroup
-                                                row
-                                                value={field.value}
-                                                onChange={field.onChange}
-                                            >
-                                                <Box className="cus-radiobtn" sx={{ display: 'flex', gap: 2 }}>
-                                                    <FormControlLabel
-                                                        onClick={handleSwitchToYes}
-                                                        value="Yes"
-                                                        control={<Radio />}
-                                                        label="Yes"
-                                                        sx={{
-                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                            '& svg': { height: 20, width: 20 }
-                                                        }}
-                                                    />
-                                                    <FormControlLabel
-                                                        onClick={handleClickOpenShippingAddress}
-                                                        value="No"
-                                                        control={<Radio />}
-                                                        label="No"
-                                                        sx={{
-                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                            '& svg': { height: 20, width: 20 }
-                                                        }}
-                                                    />
-
-                                                    {showEditButton && (
-                                                        <IconButton
-                                                            onClick={handleClickOpenShippingAddress}
-                                                            sx={{
-                                                                background: '#FDB615',
-                                                                color: '#fff',
-                                                                padding: '3px',
-                                                                width: '22px',
-                                                                height: '22px',
-                                                                margin: '4px'
-                                                            }}
-                                                        >
-                                                            <Icon icon="mdi:circle-edit-outline" />
-                                                        </IconButton>
-                                                    )}
-                                                </Box>
-                                            </RadioGroup>
-                                            {errorsEdit.ship_radio && (
-                                                <p style={{ color: 'red', fontSize: '0.75rem' }}>
-                                                    {errorsEdit.ship_radio.message}
-                                                </p>
+                            {(hideSalesRepFields || hideDistributorFields || hideOfficeAdmFields) && (
+                                <>
+                                    <Grid item xs={12} sm={6} md={6}>
+                                        <Controller
+                                            name='legal_name'
+                                            control={controlEdit}
+                                            render={({ field }) => (
+                                                <CustomTextField
+                                                    fullWidth
+                                                    label="Distributor (Legal Name or DBA)"
+                                                    {...field}
+                                                />
                                             )}
-                                        </FormControl>
-                                    )}
-                                />
-
-                            </Grid>
-                            <Grid item xs={12} sm={6} md={6}>
-                                <Controller
-                                    name='primary_area'
-                                    control={controlEdit}
-                                    render={({ field }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            label="Primary Distribution Service Area"
-                                            {...field}
                                         />
-                                    )}
-                                />
-                            </Grid>
+                                    </Grid>
 
-                            <Grid item xs={12} sm={6} md={6}>
-                                <Controller
-                                    name='secondary_area'
-                                    control={controlEdit}
-                                    render={({ field }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            label="Secondary Distribution Service Area"
-                                            {...field}
+                                    {(hideSalesRepFields || hideDistributorFields) && (
+                                        <>
+                                            <Grid item xs={12} sm={6} md={6}>
+                                                <Typography variant='h6'>
+                                                    Ship Inventory to the same Address previous?
+                                                </Typography>
+                                                <Controller
+                                                    name="ship_radio"
+                                                    control={controlEdit}
+                                                    render={({ field }) => (
+                                                        <FormControl>
+                                                            <RadioGroup
+                                                                row
+                                                                value={field.value}
+                                                                onChange={field.onChange}
+                                                            >
+                                                                <Box className="cus-radiobtn" sx={{ display: 'flex', gap: 2 }}>
+                                                                    <FormControlLabel
+                                                                        onClick={handleSwitchToYes}
+                                                                        value="Yes"
+                                                                        control={<Radio />}
+                                                                        label="Yes"
+                                                                        sx={{
+                                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
+                                                                            '& svg': { height: 20, width: 20 }
+                                                                        }}
+                                                                    />
+                                                                    <FormControlLabel
+                                                                        onClick={handleClickOpenShippingAddress}
+                                                                        value="No"
+                                                                        control={<Radio />}
+                                                                        label="No"
+                                                                        sx={{
+                                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
+                                                                            '& svg': { height: 20, width: 20 }
+                                                                        }}
+                                                                    />
+
+                                                                    {showEditButton && (
+                                                                        <IconButton
+                                                                            onClick={handleClickOpenShippingAddress}
+                                                                            sx={{
+                                                                                background: '#FDB615',
+                                                                                color: '#fff',
+                                                                                padding: '3px',
+                                                                                width: '22px',
+                                                                                height: '22px',
+                                                                                margin: '4px'
+                                                                            }}
+                                                                        >
+                                                                            <Icon icon="mdi:circle-edit-outline" />
+                                                                        </IconButton>
+                                                                    )}
+                                                                </Box>
+                                                            </RadioGroup>
+                                                            {errorsEdit.ship_radio && (
+                                                                <p style={{ color: 'red', fontSize: '0.75rem' }}>
+                                                                    {errorsEdit.ship_radio.message}
+                                                                </p>
+                                                            )}
+                                                        </FormControl>
+                                                    )}
+                                                />
+                                            </Grid>
+
+                                            <Grid item xs={12} sm={6} md={6}>
+                                                <Controller
+                                                    name='primary_area'
+                                                    control={controlEdit}
+                                                    render={({ field }) => (
+                                                        <CustomTextField
+                                                            fullWidth
+                                                            label="Primary Distribution Service Area"
+                                                            {...field}
+                                                        />
+                                                    )}
+                                                />
+                                            </Grid>
+
+                                            <Grid item xs={12} sm={6} md={6}>
+                                                <Controller
+                                                    name='secondary_area'
+                                                    control={controlEdit}
+                                                    render={({ field }) => (
+                                                        <CustomTextField
+                                                            fullWidth
+                                                            label="Secondary Distribution Service Area"
+                                                            {...field}
+                                                        />
+                                                    )}
+                                                />
+                                            </Grid>
+
+                                            <Grid item xs={12} sm={6} md={6}>
+                                                <Controller
+                                                    name='primary_surgeons'
+                                                    control={controlEdit}
+                                                    render={({ field }) => (
+                                                        <CustomTextField
+                                                            fullWidth
+                                                            label="Primary Surgeons You Currently Service"
+                                                            {...field}
+                                                        />
+                                                    )}
+                                                />
+                                            </Grid>
+
+                                            <Grid item xs={12} sm={6} md={6}>
+                                                <Controller
+                                                    name='prospective_surgeons'
+                                                    control={controlEdit}
+                                                    render={({ field }) => (
+                                                        <CustomTextField
+                                                            fullWidth
+                                                            label="Prospective Surgeons To Service"
+                                                            {...field}
+                                                        />
+                                                    )}
+                                                />
+                                            </Grid>
+                                        </>
+                                    )}
+                                </>
+                            )}
+
+
+                            {hideDistributorFields && (
+                                <>
+                                    <Grid item xs={12} sm={6} md={6}>
+                                        <Controller
+                                            name='ein'
+                                            control={controlEdit}
+                                            render={({ field }) => (
+                                                <CustomTextField
+                                                    fullWidth
+                                                    label="EIN (#) -or- SSN (#)"
+                                                    {...field}
+                                                />
+                                            )}
                                         />
-                                    )}
-                                />
-                            </Grid>
+                                    </Grid>
 
-                            <Grid item xs={12} sm={6} md={6}>
-                                <Controller
-                                    name='primary_surgeons'
-                                    control={controlEdit}
-                                    render={({ field }) => (
-                                        <CustomTextField
+                                    <Grid item xs={12} sm={6} md={6}>
+                                        {/* <label>Please Upload your W9 here</label>
+                                        <TextField
                                             fullWidth
-                                            label="Primary Surgeons You Currently Service"
-                                            {...field}
+                                            className="custom-file-label"
+                                            type="file"
+                                            InputLabelProps={{
+                                                shrink: true,
+                                            }}
+
                                         />
-                                    )}
-                                />
-                            </Grid>
 
-                            <Grid item xs={12} sm={6} md={6}>
-                                <Controller
-                                    name='prospective_surgeons'
-                                    control={controlEdit}
-                                    render={({ field }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            label="Prospective Surgeons To Service"
-                                            {...field}
+                                        <label>You may download a
+                                            <a className="text-orange" href={selectedUser?.w9_file} target="_blank"> W9 Form</a>
+                                        </label> */}
+                                        <Controller
+                                            name="w9_file"
+                                            control={controlEdit}
+                                            render={({ field: { onChange, value, ref }, fieldState: { error } }) => (
+                                                <>
+                                                    <label>Please Upload your W9 here</label>
+                                                    <TextField
+                                                        fullWidth
+                                                        type="file"
+                                                        className="custom-file-label"
+                                                        inputRef={ref}
+                                                        InputLabelProps={{ shrink: true }}
+                                                        inputProps={{ accept: '.pdf,.jpg,.jpeg,.png' }}
+                                                        onChange={(e) => {
+                                                            const file = e.target.files?.[0] || null;
+                                                            onChange(file);
+                                                        }}
+                                                        error={!!error}
+                                                        helperText={error ? error.message : ''}
+                                                    />
+
+                                                    {selectedUser?.w9_file && (
+                                                        <label>
+                                                            You may download a{' '}
+                                                            <a
+                                                                className="text-orange"
+                                                                href={selectedUser.w9_file}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                            >
+                                                                W9 Form
+                                                            </a>
+                                                        </label>
+                                                    )}
+                                                </>
+                                            )}
                                         />
-                                    )}
-                                />
-                            </Grid>
-
-                            <Grid item xs={12} sm={6} md={6}>
-                                <Controller
-                                    name='ein'
-                                    control={controlEdit}
-                                    render={({ field }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            label="EIN (#) -or- SSN (#)"
-                                            {...field}
-                                        />
-                                    )}
-                                />
-                            </Grid>
-
-                            <Grid item xs={12} sm={6} md={6}>
-                                <label>Please Upload your W9 here</label>
-                                <TextField
-                                    fullWidth
-                                    className="custom-file-label"
-                                    type="file"
-                                    InputLabelProps={{
-                                        shrink: true,
-                                    }}
-
-                                />
-                                <label>You may download a
-                                    <a className="text-orange" href="https://fusionorthopedics.com/wp-content/uploads/2018/12/Generic-W9-Form.pdf" target="_blank"> W9 Form</a>
-                                </label>
-                            </Grid>
+                                    </Grid>
+                                </>
+                            )}
 
 
                             <Grid item xs={12} sm={6} md={6}>
@@ -3390,7 +3623,7 @@ const Users = () => {
                             </Grid>
 
 
-                            <Grid item xs={12} sm={6} md={4}>
+                            {/* <Grid item xs={12} sm={6} md={4}>
                                 <Controller
                                     name='ssn'
                                     control={control}
@@ -3405,7 +3638,7 @@ const Users = () => {
                                         />
                                     )}
                                 />
-                            </Grid>
+                            </Grid> */}
 
                             <Grid item xs={12} sm={6} md={4}>
                                 <Controller
@@ -3470,6 +3703,12 @@ const Users = () => {
                                             {...field}
                                             error={Boolean(errors.primary_zip)}
                                             helperText={errors.primary_zip?.message}
+                                            inputProps={{ inputMode: 'numeric', pattern: '[0-9]*' }}
+                                            onChange={(e) => {
+                                                const value = e.target.value;
+                                                const numericValue = value.replace(/\D/g, '');
+                                                field.onChange(numericValue);
+                                            }}
                                         />
                                     )}
                                 />
@@ -3546,220 +3785,354 @@ const Users = () => {
 
                             </Grid>
 
-                            <Grid item xs={12} sm={6} md={4}>
-                                <Controller
-                                    name='distributor'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            label='Distributor (Legal Name or DBA)'
-                                            value={value}
-                                            onChange={onChange}
-                                            error={Boolean(errors.distributor)}
-                                            {...(errors.distributor && { helperText: errors.distributor.message })}
-                                        />
-                                    )}
-                                />
-                            </Grid>
+                            {hideFacilityFields &&
+                                (
+                                    <>
+                                        <Grid item xs={12} sm={6} md={6}>
+                                            <Controller
+                                                name='facilityName'
+                                                control={control}
+                                                render={({ field }) => (
+                                                    <CustomTextField
+                                                        fullWidth
+                                                        label="Facility Name"
+                                                        {...field}
+                                                        error={Boolean(errors.facilityName)}
+                                                        helperText={errors.facilityName?.message}
+                                                    />
+                                                )}
+                                            />
 
-                            <Grid item xs={12} sm={6} md={4}>
-                                <Controller
-                                    name='shipping_address'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            label='Shipping Address'
-                                            value={value}
-                                            onChange={onChange}
-                                            error={Boolean(errors.shipping_address)}
-                                            {...(errors.shipping_address && { helperText: errors.shipping_address.message })}
-                                        />
-                                    )}
-                                />
-                            </Grid>
+                                        </Grid>
 
-                            <Grid item xs={12} sm={6} md={4}>
-                                <Controller
-                                    name='shipping_city'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            label='Shipping City'
-                                            value={value}
-                                            onChange={onChange}
-                                            error={Boolean(errors.shipping_city)}
-                                            {...(errors.shipping_city && { helperText: errors.shipping_city.message })}
-                                        />
-                                    )}
-                                />
-                            </Grid>
+                                        <Grid item xs={12} sm={6} md={6}>
+                                            <Controller
+                                                name='facilityPhone'
+                                                control={control}
+                                                render={({ field }) => (
+                                                    <CustomTextField
+                                                        fullWidth
+                                                        label="Facility Phone #"
+                                                        {...field}
+                                                        error={Boolean(errors.facilityPhone)}
+                                                        helperText={errors.facilityPhone?.message}
+                                                    />
+                                                )}
+                                            />
 
-                            <Grid item xs={12} sm={6} md={4}>
-                                <Controller
-                                    name='shipping_state'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            label='Shipping State'
-                                            value={value}
-                                            onChange={onChange}
-                                            error={Boolean(errors.shipping_state)}
-                                            {...(errors.shipping_state && { helperText: errors.shipping_state.message })}
-                                        />
-                                    )}
-                                />
-                            </Grid>
+                                        </Grid>
 
-                            <Grid item xs={12} sm={6} md={4}>
-                                <Controller
-                                    name='shipping_zip'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            label='Shipping Zip'
-                                            value={value}
-                                            onChange={onChange}
-                                            error={Boolean(errors.shipping_zip)}
-                                            {...(errors.shipping_zip && { helperText: errors.shipping_zip.message })}
-                                        />
-                                    )}
-                                />
-                            </Grid>
+                                        <Grid item xs={12} sm={6} md={6}>
+                                            <Controller
+                                                name='facilityStreet'
+                                                control={control}
+                                                render={({ field }) => (
+                                                    <CustomTextField
+                                                        fullWidth
+                                                        label="Street"
+                                                        {...field}
+                                                        error={Boolean(errors.facilityStreet)}
+                                                        helperText={errors.facilityStreet?.message}
+                                                    />
+                                                )}
+                                            />
 
-                            <Grid item xs={12} sm={6} md={4}>
-                                <Controller
-                                    name='primary_distribution_service_area'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            label='Primary Distribution Service Area'
-                                            value={value}
-                                            onChange={onChange}
-                                            error={Boolean(errors.primary_distribution_service_area)}
-                                            {...(errors.primary_distribution_service_area && { helperText: errors.primary_distribution_service_area.message })}
-                                        />
-                                    )}
-                                />
-                            </Grid>
+                                        </Grid>
 
-                            <Grid item xs={12} sm={6} md={4}>
-                                <Controller
-                                    name='secondary_distribution_service_area'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            label='Secondary Distribution Service Area'
-                                            value={value}
-                                            onChange={onChange}
-                                            error={Boolean(errors.secondary_distribution_service_area)}
-                                            {...(errors.secondary_distribution_service_area && { helperText: errors.secondary_distribution_service_area.message })}
-                                        />
-                                    )}
-                                />
-                            </Grid>
+                                        <Grid item xs={12} sm={6} md={6}>
+                                            <Controller
+                                                name='facilityCity'
+                                                control={control}
+                                                render={({ field }) => (
+                                                    <CustomTextField
+                                                        fullWidth
+                                                        label="City"
+                                                        {...field}
+                                                        error={Boolean(errors.facilityCity)}
+                                                        helperText={errors.facilityCity?.message}
+                                                    />
+                                                )}
+                                            />
 
-                            <Grid item xs={12} sm={6} md={4}>
-                                <Controller
-                                    name='primary_surgeons'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            label='Primary Surgeons You Currently Service'
-                                            value={value}
-                                            onChange={onChange}
-                                            error={Boolean(errors.primary_surgeons)}
-                                            {...(errors.primary_surgeons && { helperText: errors.primary_surgeons.message })}
-                                        />
-                                    )}
-                                />
-                            </Grid>
+                                        </Grid>
 
-                            <Grid item xs={12} sm={6} md={4}>
-                                <Controller
-                                    name='prospective_surgeons'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            label='Prospective Surgeons To Service'
-                                            value={value}
-                                            onChange={onChange}
-                                            error={Boolean(errors.prospective_surgeons)}
-                                            {...(errors.prospective_surgeons && { helperText: errors.prospective_surgeons.message })}
-                                        />
-                                    )}
-                                />
-                            </Grid>
+                                        <Grid item xs={12} sm={6} md={4}>
+                                            <Controller
+                                                name='facilityState'
+                                                control={control}
+                                                render={({ field }) => (
+                                                    <CustomTextField
+                                                        fullWidth
+                                                        label="State"
+                                                        {...field}
+                                                        error={Boolean(errors.facilityState)}
+                                                        helperText={errors.facilityState?.message}
+                                                    />
+                                                )}
+                                            />
 
-                            <Grid item xs={12} sm={6} md={4}>
-                                <Controller
-                                    name='ein'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            autoFocus
-                                            label='EIN (#) -or- SSN (#)'
-                                            value={value}
-                                            onChange={onChange}
-                                            error={Boolean(errors.ein)}
-                                            helperText={errors.ein?.message}
-                                        />
-                                    )}
-                                />
-                            </Grid>
+                                        </Grid>
+                                        <Grid item xs={12} sm={6} md={4}>
+                                            <Controller
+                                                name='facilityZip'
+                                                control={control}
+                                                render={({ field }) => (
+                                                    <CustomTextField
+                                                        fullWidth
+                                                        label="Zip"
+                                                        {...field}
+                                                        error={Boolean(errors.facilityZip)}
+                                                        helperText={errors.facilityZip?.message}
+                                                    />
+                                                )}
+                                            />
 
-                            <Grid item xs={12} sm={6} md={4}>
-                                <Controller
-                                    name='jobTitle'
-                                    control={control}
-                                    rules={{ required: true }}
-                                    render={({ field: { value, onChange, onBlur } }) => (
-                                        <CustomTextField
-                                            fullWidth
-                                            autoFocus
-                                            label='Job Title'
-                                            value={value}
-                                            onChange={onChange}
-                                            error={Boolean(errors.jobTitle)}
-                                            helperText={errors.jobTitle?.message}
-                                        />
-                                    )}
-                                />
-                            </Grid>
+                                        </Grid>
+                                        <Grid item xs={12} sm={6} md={4}>
+                                            <Controller
+                                                name='facilityCountry'
+                                                control={control}
+                                                render={({ field }) => (
+                                                    <CustomTextField
+                                                        fullWidth
+                                                        label="Country"
+                                                        {...field}
+                                                        error={Boolean(errors.facilityZip)}
+                                                        helperText={errors.facilityZip?.message}
+                                                    />
+                                                )}
+                                            />
 
-                            <Grid item xs={12} sm={6} md={4}>
-                                <Box className="pdf-file" sx={{ display: 'flex', flexDirection: 'column' }}>
-                                    <label>W9</label>
-                                    <Box className="pdf-field">
-                                        {userApprovalData?.w9_pdf ? (
-                                            <Link href={userApprovalData?.w9_pdf} target="_blank" rel="noopener noreferrer" id="aprv_w9">
-                                                {userApprovalData?.w9_pdf.split('/').pop()}
-                                            </Link>
-                                        ) : (
-                                            <Typography variant="body2" color="text.secondary">No W9 uploaded</Typography>
-                                        )}
-                                    </Box>
-                                </Box>
-                            </Grid>
+                                        </Grid>
+                                    </>
+                                )
+                            }
+
+                            {(hideSalesRepFields || hideDistributorFields || hideOfficeAdmFields) && (
+                                <>
+                                    <Grid item xs={12} sm={6} md={4}>
+                                        <Controller
+                                            name='distributor'
+                                            control={control}
+                                            rules={{ required: true }}
+                                            render={({ field: { value, onChange, onBlur } }) => (
+                                                <CustomTextField
+                                                    fullWidth
+                                                    label='Distributor (Legal Name or DBA)'
+                                                    value={value}
+                                                    onChange={onChange}
+                                                    error={Boolean(errors.distributor)}
+                                                    {...(errors.distributor && { helperText: errors.distributor.message })}
+                                                />
+                                            )}
+                                        />
+                                    </Grid>
+
+                                    {(hideSalesRepFields || hideDistributorFields) && (
+                                        <>
+                                            <Grid item xs={12} sm={6} md={4}>
+                                                <Controller
+                                                    name='shipping_address'
+                                                    control={control}
+                                                    rules={{ required: true }}
+                                                    render={({ field: { value, onChange, onBlur } }) => (
+                                                        <CustomTextField
+                                                            fullWidth
+                                                            label='Shipping Address'
+                                                            value={value}
+                                                            onChange={onChange}
+                                                            error={Boolean(errors.shipping_address)}
+                                                            {...(errors.shipping_address && { helperText: errors.shipping_address.message })}
+                                                        />
+                                                    )}
+                                                />
+                                            </Grid>
+
+                                            <Grid item xs={12} sm={6} md={4}>
+                                                <Controller
+                                                    name='shipping_city'
+                                                    control={control}
+                                                    rules={{ required: true }}
+                                                    render={({ field: { value, onChange, onBlur } }) => (
+                                                        <CustomTextField
+                                                            fullWidth
+                                                            label='Shipping City'
+                                                            value={value}
+                                                            onChange={onChange}
+                                                            error={Boolean(errors.shipping_city)}
+                                                            {...(errors.shipping_city && { helperText: errors.shipping_city.message })}
+                                                        />
+                                                    )}
+                                                />
+                                            </Grid>
+
+                                            <Grid item xs={12} sm={6} md={4}>
+                                                <Controller
+                                                    name='shipping_state'
+                                                    control={control}
+                                                    rules={{ required: true }}
+                                                    render={({ field: { value, onChange, onBlur } }) => (
+                                                        <CustomTextField
+                                                            fullWidth
+                                                            label='Shipping State'
+                                                            value={value}
+                                                            onChange={onChange}
+                                                            error={Boolean(errors.shipping_state)}
+                                                            {...(errors.shipping_state && { helperText: errors.shipping_state.message })}
+                                                        />
+                                                    )}
+                                                />
+                                            </Grid>
+
+                                            <Grid item xs={12} sm={6} md={4}>
+                                                <Controller
+                                                    name='shipping_zip'
+                                                    control={control}
+                                                    rules={{ required: true }}
+                                                    render={({ field: { value, onChange, onBlur } }) => (
+                                                        <CustomTextField
+                                                            fullWidth
+                                                            label='Shipping Zip'
+                                                            value={value}
+                                                            onChange={onChange}
+                                                            error={Boolean(errors.shipping_zip)}
+                                                            {...(errors.shipping_zip && { helperText: errors.shipping_zip.message })}
+                                                        />
+                                                    )}
+                                                />
+                                            </Grid>
+
+                                            <Grid item xs={12} sm={6} md={4}>
+                                                <Controller
+                                                    name='primary_distribution_service_area'
+                                                    control={control}
+                                                    rules={{ required: true }}
+                                                    render={({ field: { value, onChange, onBlur } }) => (
+                                                        <CustomTextField
+                                                            fullWidth
+                                                            label='Primary Distribution Service Area'
+                                                            value={value}
+                                                            onChange={onChange}
+                                                            error={Boolean(errors.primary_distribution_service_area)}
+                                                            {...(errors.primary_distribution_service_area && { helperText: errors.primary_distribution_service_area.message })}
+                                                        />
+                                                    )}
+                                                />
+                                            </Grid>
+
+                                            <Grid item xs={12} sm={6} md={4}>
+                                                <Controller
+                                                    name='secondary_distribution_service_area'
+                                                    control={control}
+                                                    rules={{ required: true }}
+                                                    render={({ field: { value, onChange, onBlur } }) => (
+                                                        <CustomTextField
+                                                            fullWidth
+                                                            label='Secondary Distribution Service Area'
+                                                            value={value}
+                                                            onChange={onChange}
+                                                            error={Boolean(errors.secondary_distribution_service_area)}
+                                                            {...(errors.secondary_distribution_service_area && { helperText: errors.secondary_distribution_service_area.message })}
+                                                        />
+                                                    )}
+                                                />
+                                            </Grid>
+
+                                            <Grid item xs={12} sm={6} md={4}>
+                                                <Controller
+                                                    name='primary_surgeons'
+                                                    control={control}
+                                                    rules={{ required: true }}
+                                                    render={({ field: { value, onChange, onBlur } }) => (
+                                                        <CustomTextField
+                                                            fullWidth
+                                                            label='Primary Surgeons You Currently Service'
+                                                            value={value}
+                                                            onChange={onChange}
+                                                            error={Boolean(errors.primary_surgeons)}
+                                                            {...(errors.primary_surgeons && { helperText: errors.primary_surgeons.message })}
+                                                        />
+                                                    )}
+                                                />
+                                            </Grid>
+
+                                            <Grid item xs={12} sm={6} md={4}>
+                                                <Controller
+                                                    name='prospective_surgeons'
+                                                    control={control}
+                                                    rules={{ required: true }}
+                                                    render={({ field: { value, onChange, onBlur } }) => (
+                                                        <CustomTextField
+                                                            fullWidth
+                                                            label='Prospective Surgeons To Service'
+                                                            value={value}
+                                                            onChange={onChange}
+                                                            error={Boolean(errors.prospective_surgeons)}
+                                                            {...(errors.prospective_surgeons && { helperText: errors.prospective_surgeons.message })}
+                                                        />
+                                                    )}
+                                                />
+                                            </Grid>
+                                        </>
+                                    )}
+                                    {hideDistributorFields && (
+                                        <>
+                                            <Grid item xs={12} sm={6} md={4}>
+                                                <Controller
+                                                    name='ein'
+                                                    control={control}
+                                                    rules={{ required: true }}
+                                                    render={({ field: { value, onChange, onBlur } }) => (
+                                                        <CustomTextField
+                                                            fullWidth
+                                                            autoFocus
+                                                            label='EIN (#) -or- SSN (#)'
+                                                            value={value}
+                                                            onChange={onChange}
+                                                            error={Boolean(errors.ein)}
+                                                            helperText={errors.ein?.message}
+                                                        />
+                                                    )}
+                                                />
+                                            </Grid>
+
+                                            <Grid item xs={12} sm={6} md={4}>
+                                                <Controller
+                                                    name='jobTitle'
+                                                    control={control}
+                                                    rules={{ required: true }}
+                                                    render={({ field: { value, onChange, onBlur } }) => (
+                                                        <CustomTextField
+                                                            fullWidth
+                                                            autoFocus
+                                                            label='Job Title'
+                                                            value={value}
+                                                            onChange={onChange}
+                                                            error={Boolean(errors.jobTitle)}
+                                                            helperText={errors.jobTitle?.message}
+                                                        />
+                                                    )}
+                                                />
+                                            </Grid>
+
+                                            <Grid item xs={12} sm={6} md={4}>
+                                                <Box className="pdf-file" sx={{ display: 'flex', flexDirection: 'column' }}>
+                                                    <label>W9</label>
+                                                    <Box className="pdf-field">
+                                                        {userApprovalData?.w9_pdf ? (
+                                                            <Link href={userApprovalData?.w9_pdf} target="_blank" rel="noopener noreferrer" id="aprv_w9">
+                                                                {userApprovalData?.w9_pdf.split('/').pop()}
+                                                            </Link>
+                                                        ) : (
+                                                            <Typography variant="body2" color="text.secondary">No W9 uploaded</Typography>
+                                                        )}
+                                                    </Box>
+                                                </Box>
+                                            </Grid>
+                                        </>
+                                    )}
+                                </>
+                            )}
 
 
                             <Grid item xs={12} sm={6} md={4}>

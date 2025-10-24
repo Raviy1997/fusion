@@ -209,7 +209,25 @@ const salesOrderSummary = () => {
         const daterange = `${format(new Date(startDateRange), 'MM-dd-yyyy')} to ${format(new Date(endDateRange), 'MM-dd-yyyy')}`
         const includeCustomPo = data.includeCustomPo ? 'Yes' : 'No'
         const reportByDate = data.reportByDate
-        const res = await reports.fetchFilteredSalesOrderSummaryReportInfo({
+        // const res = await reports.fetchFilteredSalesOrderSummaryReportInfo({
+        //     locationGroup,
+        //     salesPerson,
+        //     myFacility,
+        //     physician,
+        //     daterange,
+        //     reportByDate,
+        //     includeCustomPo,
+        //     isAllLocationGroups,
+        //     isAllSalesPersons,
+        //     isAllFacilities,
+        //     isAllPhysicians,
+        // })
+
+        // if (res?.messageCode === 200 && res?.messageType === "success") {
+        //     localStorage.setItem('orderSummaryReportData', JSON.stringify(res.data));
+        //     window.open('/report/sales/orderSummary/', '_blank');
+        // }
+        const filters = {
             locationGroup,
             salesPerson,
             myFacility,
@@ -221,12 +239,10 @@ const salesOrderSummary = () => {
             isAllSalesPersons,
             isAllFacilities,
             isAllPhysicians,
-        })
-
-        if (res?.messageCode === 200 && res?.messageType === "success") {
-            localStorage.setItem('orderSummaryReportData', JSON.stringify(res.data));
-            window.open('/report/sales/orderSummary/', '_blank');
         }
+
+        localStorage.setItem('orderSummaryReportFilters', JSON.stringify(filters))
+        window.open('/report/sales/orderSummary/', '_blank')
 
     }
 

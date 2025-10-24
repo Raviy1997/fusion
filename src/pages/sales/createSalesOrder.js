@@ -390,6 +390,10 @@ const createSalesOrder = () => {
                 setValue('facility', '');
                 setSelectedFacility('');
             }
+        } else if (customers.length === 1) {
+            const onlyCustomer = customers[0];
+            setValue('facility', onlyCustomer.Number);
+            setSelectedFacility(onlyCustomer.Number);
         }
     }, [customers, selectedFacilityId, setValue, setSelectedFacility]);
 
@@ -552,7 +556,6 @@ const createSalesOrder = () => {
             billFacility.fetchBillFacilities()
         }
     }
-
 
     const handleReviewSalesOrder = async () => {
         if (!selectedFacility) {

@@ -271,17 +271,19 @@ const ResourceCenter = () => {
                 } else if (embed_code) {
                     return (
                         <Box
-                            sx={{
-                                width: 200,
-                                height: 120,
-                                overflow: 'hidden',
-                                '& iframe': {
-                                    width: '100% !important',
-                                    height: '100% !important',
-                                },
-                            }}
-                            dangerouslySetInnerHTML={{ __html: embed_code }}
-                        />
+                            // sx={{
+                            //     // width: 200,
+                            //     // height: 120,
+                            //     overflow: 'hidden',
+                            //     '& iframe': {
+                            //         width: '100% !important',
+                            //         height: '100% !important',
+                            //     },
+                            // }}
+                            sx={{ color: 'primary.main', }}
+                        >
+                            {`${embed_code.substring(0, 30)}...`}
+                        </Box>
                     );
                 } else {
                     return (

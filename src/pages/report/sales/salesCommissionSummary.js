@@ -197,7 +197,25 @@ const salesCommissionSummary = () => {
         const daterange = `${format(new Date(startDateRange), 'MM-dd-yyyy')} to ${format(new Date(endDateRange), 'MM-dd-yyyy')}`
         const hideLineItems = data.hideLineItems ? 'Yes' : 'No'
 
-        const res = await reports.fetchFilteredSalesCommissionSummaryReportInfo({
+        // const res = await reports.fetchFilteredSalesCommissionSummaryReportInfo({
+        //     locationGroup,
+        //     salesPerson,
+        //     myFacility,
+        //     physician,
+        //     daterange,
+        //     hideLineItems,
+        //     isAllLocationGroups,
+        //     isAllSalesPersons,
+        //     isAllFacilities,
+        //     isAllPhysicians,
+        // })
+
+        // if (res?.messageCode === 200 && res?.messageType === "success") {
+        //     localStorage.setItem('commissionSummaryReportData', JSON.stringify(res.data));
+        //     window.open('/report/sales/commissionSummary/', '_blank');
+        // }
+
+        const filters = {
             locationGroup,
             salesPerson,
             myFacility,
@@ -208,13 +226,11 @@ const salesCommissionSummary = () => {
             isAllSalesPersons,
             isAllFacilities,
             isAllPhysicians,
-        })
+        };
 
-        if (res?.messageCode === 200 && res?.messageType === "success") {
-            localStorage.setItem('commissionSummaryReportData', JSON.stringify(res.data));
-            window.open('/report/sales/commissionSummary/', '_blank');
-        }
+        localStorage.setItem('commissionSummaryReportFilters', JSON.stringify(filters));
 
+        window.open('/report/sales/commissionSummary/', '_blank');
     }
 
 

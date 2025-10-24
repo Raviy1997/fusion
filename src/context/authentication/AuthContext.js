@@ -138,8 +138,8 @@ const AuthProvider = ({ children }) => {
 
   const registerUser = async (formData, errorCallback) => {
     try {
-      const form = new URLSearchParams()
-      form.append('username', formData.firstName + formData.lastName);
+      const form = new FormData()
+      form.append('username', formData.username);
       form.append('email', formData.email);
       form.append('first_name', formData.firstName);
       form.append('last_name', formData.lastName);
@@ -150,9 +150,9 @@ const AuthProvider = ({ children }) => {
       form.append('zip', formData.zip);
       form.append('dist_or_salesrep', formData.roleName);
       form.append('ship_radio', formData.ship_radio);
-      form.append('primary_area', formData.primaryServiceArea);
-      form.append('primary_surgeons', formData.primarySurgeons);
-      form.append('prospective_surgeons', formData.prospectiveSurgeons);
+      form.append('primary_area', formData.primaryServiceArea || '');
+      form.append('primary_surgeons', formData.primarySurgeons || '');
+      form.append('prospective_surgeons', formData.prospectiveSurgeons || '');
       form.append('facility_name', formData.facilityName || '');
       form.append('facility_phone', formData.facilityPhone || '');
       form.append('facility_street', formData.facilityStreet || '');
@@ -161,10 +161,10 @@ const AuthProvider = ({ children }) => {
       form.append('facility_zip', formData.facilityZip || '');
       form.append('ein', formData.ein || '');
       form.append('file', formData.file || '');
-      form.append('ship_primary_address', formData.ship_primary_address);
-      form.append('ship_city', formData.ship_city);
-      form.append('ship_state', formData.ship_state);
-      form.append('ship_zip', formData.ship_zip);
+      form.append('ship_primary_address', formData.ship_primary_address || '');
+      form.append('ship_city', formData.ship_city || '');
+      form.append('ship_state', formData.ship_state || '');
+      form.append('ship_zip', formData.ship_zip || '');
       form.append('job_title', formData.job_title || '');
       form.append('check_privacy_policy', formData.privacyPolicy ? 'true' : 'false');
       form.append('check_terms_conditions', formData.termsAndConditions ? 'true' : 'false');
@@ -174,6 +174,8 @@ const AuthProvider = ({ children }) => {
       form.append('secondary_area', formData.secondaryServiceArea || '');
       form.append('facility_country', formData.facilityCountry || '');
       form.append('roleID', formData.roleID || '');
+      form.append('file', formData.w9_file || null)
+
 
       const response = await apiRequest({
         url: authConfig.registerEndpoint,

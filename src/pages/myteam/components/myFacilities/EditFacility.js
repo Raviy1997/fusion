@@ -534,9 +534,9 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
                                         fullWidth
                                         label="Fax"
                                         name="fax"
-                                        {...register('fax', { required: 'Fax is required' })}
-                                        error={!!errors.fax}
-                                        helperText={errors.fax?.message}
+                                        {...register('fax')}
+                                    // error={!!errors.fax}
+                                    // helperText={errors.fax?.message}
                                     />
                                 </Grid>
                             </Grid>
@@ -1229,7 +1229,7 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
                                                     }
                                                     label="Lock pricing for this facility"
                                                 />
-                                                <Tooltip title="This will prevent reps from being able to edit pricing. The pricing of all parts will be locked to the assignment above. This will only lock the pricing for this facility.">
+                                                <Tooltip title="This will prevent reps from being able to edit pricing. The pricing of all parts will be locked to the assignment above. This will only lock the pricing for this facility. Reps must request a pricing override if the locked pricing does not align with their case.">
                                                     <IconButton size="small">
                                                         <Icon icon="mdi:information" />
                                                     </IconButton>

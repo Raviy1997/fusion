@@ -360,9 +360,9 @@ const Mydistributors = () => {
 
 
     const handleDeleteDistributor = async () => {
-        if (!selectedUser) return
+        if (!selectedRow) return
 
-        const response = await distributors.deleteDistributor(selectedUser)
+        const response = await distributors.deleteDistributor(selectedRow)
         if (response?.messageCode === 200 && response.messageType === 'success') {
             distributors.fetchMyDistributors()
             handleCloseDeleteModal()
@@ -374,7 +374,7 @@ const Mydistributors = () => {
 
     useEffect(() => {
         if (visibilityRoleData.length > 0) {
-            const defaultRole = visibilityRoleData.find(role => role.roleID === 6);
+            const defaultRole = visibilityRoleData.find(role => role.roleID === 3);
             if (defaultRole) {
                 reset({ email: '', roles: defaultRole });
             }

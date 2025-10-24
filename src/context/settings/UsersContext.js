@@ -89,7 +89,7 @@ const UsersProvider = ({ children }) => {
 
     const submitUserApproval = async (formData) => {
         setLoading(true)
-        const payload = new URLSearchParams()
+        const payload = new FormData()
         for (const key in formData) {
             if (formData[key] !== undefined && formData[key] !== null) {
                 payload.append(key, formData[key])
@@ -106,10 +106,11 @@ const UsersProvider = ({ children }) => {
                 },
                 token
             })
-
-            toast.success(response?.message || 'User approval submitted successfully')
-            await fetchUsersForApproval();
-            await fetchApprovedUsers();
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response?.message || 'User approval submitted successfully')
+                await fetchUsersForApproval();
+                await fetchApprovedUsers();
+            } else { }
             return response
         } catch (error) {
             console.error('User approval submission error:', error)
@@ -130,7 +131,9 @@ const UsersProvider = ({ children }) => {
                 method: 'GET',
                 token
             })
-            setApprovedUsers(response?.data)
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setApprovedUsers(response?.data)
+            } else { }
             return response
         } catch (error) {
             console.error('Error fetching users data:', error)
@@ -161,8 +164,9 @@ const UsersProvider = ({ children }) => {
                 },
                 token
             })
-
-            toast.success(response?.message || 'User invited successfully')
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response?.message || 'User invited successfully')
+            } else { }
             return response
         } catch (error) {
             console.error('User invitation error:', error)
@@ -190,7 +194,9 @@ const UsersProvider = ({ children }) => {
                 token,
             })
 
-            toast.success(response?.message || 'Password reset successfully')
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response?.message || 'Password reset successfully')
+            } else { }
             return response
         } catch (error) {
             toast.error(error.response?.data?.message || 'Password reset failed')
@@ -216,9 +222,10 @@ const UsersProvider = ({ children }) => {
                 },
                 token,
             })
-
-            toast.success(response?.message || 'User status updated')
-            fetchApprovedUsers()
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response?.message || 'User status updated')
+                fetchApprovedUsers()
+            } else { }
             return response
         } catch (error) {
             toast.error(error.response?.data?.message || 'User action failed')
@@ -318,7 +325,10 @@ const UsersProvider = ({ children }) => {
 
     const logout = async () => {
         setLoading(true)
-
+        const style = document.createElement('style');
+        style.innerHTML = `* {cursor: wait !important;}`;
+        style.setAttribute('data-cursor-style', 'true');
+        document.head.appendChild(style);
         try {
             if (isImpersonating) {
                 await revertImpersonation()
@@ -341,13 +351,15 @@ const UsersProvider = ({ children }) => {
             console.error('Logout failed:', error)
         } finally {
             setLoading(false)
+            const existing = document.querySelector('style[data-cursor-style]');
+            if (existing) existing.remove();
         }
     }
 
     const updateUser = async (data) => {
         setLoading(true)
 
-        const payload = new URLSearchParams()
+        const payload = new FormData()
         payload.append('email', data.email || '')
         payload.append('first_name', data.first_name || '')
         payload.append('last_name', data.last_name || '')
@@ -398,6 +410,8 @@ const UsersProvider = ({ children }) => {
         payload.append('userID', data.userID || '')
         payload.append('product_categories', JSON.stringify(data.productCategories || []))
         payload.append('user_na_regions', data.nationalAccountsRegions || [])
+        payload.append('file', data.w9_file || null)
+
 
         try {
             const response = await apiRequest({

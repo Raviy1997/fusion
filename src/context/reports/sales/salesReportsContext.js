@@ -17,6 +17,7 @@ const defaultProvider = {
     filteredInventoryAvailableForSale: [],
     filteredMiscRoyaltyReport: [],
     filteredTrainingInfo: [],
+    salesPersonByDist: [],
     fetchSalesCommissionSummaryReportsInformation: () => Promise.resolve(),
     fetchSalesPerson: () => Promise.resolve(),
     fetchFilteredSalesCommissionSummaryReportInfo: () => Promise.resolve(),
@@ -33,6 +34,7 @@ const defaultProvider = {
     sendEmailReport: () => Promise.resolve(),
     fetchTrainingReportsInformation: () => Promise.resolve(),
     fetchFilteredTrainingReportInfo: () => Promise.resolve(),
+    fetchSalesPersonByDist: () => Promise.resolve(),
     setLoading: () => { }
 }
 
@@ -43,6 +45,7 @@ const SalesReportProvider = ({ children }) => {
     const [loading, setLoading] = useState(false)
     const [reportsInfo, setReportsInfo] = useState([])
     const [salesPerson, setSalesPerson] = useState([])
+    const [salesPersonByDist, setSalesPersonByDist] = useState([])
     const [filteredReportInfo, setFilteredReportInfo] = useState(null)
     const [orderSummaryInfo, setOrderSummaryInfo] = useState([])
     const [filteredItemizedSales, setFilteredItemizedSales] = useState([])
@@ -737,6 +740,35 @@ const SalesReportProvider = ({ children }) => {
     };
 
 
+    const fetchSalesPersonByDist = async (locationGroup = []) => {
+        setLoading(true)
+
+        try {
+            const formData = new URLSearchParams()
+            formData.append('location_group', JSON.stringify(locationGroup))
+
+            const response = await apiRequest({
+                url: reportConfig.getSalePersonByDist,
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                token,
+                data: formData
+            })
+
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setSalesPersonByDist(response.data)
+            } else { }
+            return response
+        } catch (error) {
+            console.error('Error fetching salesperson info:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch salesperson info')
+        } finally {
+            setLoading(false)
+        }
+    }
+
     const values = {
         loading,
         reportsInfo,
@@ -747,6 +779,7 @@ const SalesReportProvider = ({ children }) => {
         filteredInventoryAvailableForSale,
         filteredMiscRoyaltyReport,
         filteredTrainingInfo,
+        salesPersonByDist,
         fetchSalesCommissionSummaryReportsInformation,
         fetchSalesOrderSummaryReportsInformation,
         fetchSalesPerson,
@@ -763,6 +796,7 @@ const SalesReportProvider = ({ children }) => {
         sendEmailReport,
         fetchTrainingReportsInformation,
         fetchFilteredTrainingReportInfo,
+        fetchSalesPersonByDist,
         setLoading
     }
 

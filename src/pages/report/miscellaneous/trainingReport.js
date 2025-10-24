@@ -36,7 +36,7 @@ const trainingReport = () => {
 
 
     const locationGroupsData = reports?.filteredTrainingInfo?.location_groups || [];
-    const filteredSalesPersonData = reports?.salesPerson?.sales_persons || [];
+    const filteredSalesPersonData = reports?.salesPersonByDist?.sales_persons || [];
     const salesPersonData = reports?.filteredTrainingInfo?.sales_persons || [];
     const coursesData = reports?.filteredTrainingInfo?.courses || [];
 
@@ -196,102 +196,6 @@ const trainingReport = () => {
 
     }
 
-
-    // const legendRow = worksheet.addRow([
-    //     'Legend:',
-    //     '✓ Completed',
-    //     '⏳ In Progress',
-    //     'Not Passed',
-    //     'Not Enrolled',
-    //     'Not Started'
-    // ]);
-
-    // const legendColors = [
-    //     { bgColor: '4CBB17', fontColor: 'FFFFFFFF' },
-    //     { bgColor: 'FFCA2C', fontColor: 'FF000000' },
-    //     { bgColor: 'FFFF1835', fontColor: 'FFFFFFFF' },
-    //     { bgColor: 'FF598EFF', fontColor: 'FFFFFFFF' },
-    //     { bgColor: 'FFFFFFFF', fontColor: 'FF000000' }
-    // ];
-
-    // legendRow.eachCell((cell, colNumber) => {
-    //     const colors = legendColors[colNumber - 1];
-    //     cell.font = { bold: true, size: 12, color: { argb: colors?.fontColor || 'FF000000' } };
-    //     if (colors?.bgColor) {
-    //         cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: colors.bgColor } };
-    //     }
-    //     cell.alignment = { vertical: 'middle', horizontal: 'center' };
-    // });
-
-    // worksheet.addRow([]);
-
-
-    // const createPivotExcel = async (data) => {
-    //     const workbook = new ExcelJS.Workbook();
-    //     const worksheet = workbook.addWorksheet('Course Status');
-
-    //     const users = [...new Set(data?.courses_status.map(d => d.user_name))];
-    //     const courses = [...new Set(data?.courses_status.map(d => d.course_name))];
-
-
-    //     const headerRow = worksheet.addRow(['User Name', ...courses]);
-
-    //     const headerFontSize = 12;
-    //     headerRow.eachCell((cell, colNumber) => {
-    //         cell.font = { bold: true, color: { argb: 'FF000000' }, size: headerFontSize };
-    //         cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'F6F3F3' } };
-    //         cell.alignment = { vertical: 'bottom', horizontal: 'center', textRotation: colNumber === 1 ? 0 : 90 };
-    //     });
-
-    //     let maxLength = 0;
-    //     courses.forEach(course => {
-    //         if (course.length > maxLength) maxLength = course.length;
-    //     });
-
-    //     const scalingFactor = 1.3;
-    //     headerRow.height = maxLength * headerFontSize * scalingFactor / 2;
-
-    //     const getStatusStyle = (status) => {
-    //         switch (status) {
-    //             case 'completed': return { bgColor: '4CBB17', text: '✓', fontColor: 'FFFFFFFF' };
-    //             case 'in progress': return { bgColor: 'FFCA2C', text: '⏳', fontColor: 'FF000000' };
-    //             case 'not passed': return { bgColor: 'FFFF1835' };
-    //             case 'not enrolled': return { bgColor: 'FF598EFF' };
-    //             default: return { bgColor: 'FFFFFFFF' };
-    //         }
-    //     };
-
-    //     users.forEach(user => {
-    //         const rowData = [user];
-    //         courses.forEach(course => {
-    //             const courseStatus = data?.courses_status.find(d => d.user_name === user && d.course_name === course);
-    //             rowData.push(courseStatus ? courseStatus.status : 'Not started');
-    //         });
-
-    //         const row = worksheet.addRow(rowData);
-
-    //         row.eachCell((cell, colNumber) => {
-    //             if (colNumber === 1) return;
-    //             const status = cell.value;
-    //             const { bgColor, text, fontColor } = getStatusStyle(status);
-
-    //             cell.value = text;
-    //             cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bgColor } };
-    //             cell.alignment = { vertical: 'middle', horizontal: 'center' };
-    //             cell.font = { size: 14, bold: true, color: { argb: fontColor } };
-    //         });
-    //     });
-
-    //     worksheet.columns.forEach((col, index) => {
-    //         col.width = index === 0 ? 30 : 5;
-    //     });
-
-    //     const buffer = await workbook.xlsx.writeBuffer();
-    //     const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    //     saveAs(blob, 'Course_Status_Pivot_Rotated_AutoHeight.xlsx');
-    // };
-
-
     const createPivotExcel = async (data) => {
         const workbook = new ExcelJS.Workbook();
         const worksheet = workbook.addWorksheet('Course Status');
@@ -331,8 +235,9 @@ const trainingReport = () => {
                 case 'completed': return { bgColor: 'FF4CBB17', text: '✓', fontColor: 'FFFFFFFF' };
                 case 'in progress': return { bgColor: 'FFFFCA2C', text: '⏳', fontColor: 'FF000000' };
                 case 'not passed': return { bgColor: 'FFFF1835', text: '', fontColor: 'FF000000' };
-                case 'not enrolled': return { bgColor: 'FF598EFF', text: '', fontColor: 'FFFFFFFF' };
-                default: return { bgColor: 'FFFFFFFF', text: '', fontColor: 'FF000000' };
+                case 'not enrolled': return { bgColor: 'FFF6F3F3', text: '', fontColor: 'FF000000' };
+                // case 'incompleted': return { bgColor: 'FF598EFF', text: 'ENR', fontColor: 'FF000000' };
+                default: return { bgColor: 'FF598EFF', text: '', fontColor: 'FF000000' };
             }
         };
 
@@ -340,7 +245,7 @@ const trainingReport = () => {
             const rowData = [user];
             courses.forEach(course => {
                 const courseStatus = data?.courses_status.find(d => d.user_name === user && d.course_name === course);
-                rowData.push(courseStatus ? courseStatus.status : 'not started');
+                rowData.push(courseStatus ? courseStatus.status : 'incompleted');
             });
 
             const row = worksheet.addRow(rowData);
@@ -396,7 +301,7 @@ const trainingReport = () => {
 
             const isDefaultSelected = currentIds.includes("0");
             const idsToSend = isDefaultSelected ? [] : currentIds;
-            reports.fetchSalesPerson(idsToSend).then(() => {
+            reports.fetchSalesPersonByDist(idsToSend).then(() => {
                 setHasFetchedFilteredData(true);
             });
         }

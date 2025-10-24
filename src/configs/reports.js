@@ -17,7 +17,8 @@ export default {
     sendEmailReport: '/report/sales-commission-summary/email-report/',
 
 
-    getTrainingReport: '/training-report/'
+    getTrainingReport: '/training-report/',
+    getSalePersonByDist: '/training-report/salesperson-by-dist/'
 
 
 }

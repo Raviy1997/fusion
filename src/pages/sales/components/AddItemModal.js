@@ -53,6 +53,10 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
     const handleCloseMetalogixModal = () => {
         setOpenMetalogix(false);
         setPendingQuantity(null);
+
+        setTimeout(() => {
+            handleAdd(quantity, true);
+        }, 100);
     };
 
 
@@ -74,11 +78,11 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
     // };
 
 
-    useEffect(() => {
-        if (productDetails?.product?.num === '100540' && quantity === 1 && open) {
-            handleOpenMetalogixModal(quantity);
-        }
-    }, [quantity, productDetails?.product?.num, open]);
+    // useEffect(() => {
+    //     if (productDetails?.product?.num === '100540' && quantity === 1 && open) {
+    //         handleOpenMetalogixModal(quantity);
+    //     }
+    // }, [quantity, productDetails?.product?.num, open]);
 
     const handleIncrement = () => {
         const newQuantity = isAllograft
@@ -88,9 +92,9 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
             : quantity + 1;
 
 
-        if (productDetails?.product?.num === '100540' && newQuantity % 2 !== 0) {
-            handleOpenMetalogixModal(newQuantity);
-        }
+        // if (productDetails?.product?.num === '100540' && newQuantity % 2 !== 0) {
+        //     handleOpenMetalogixModal(newQuantity);
+        // }
         setQuantity(newQuantity);
 
         // setQuantity(newQuantity);
@@ -100,9 +104,9 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
         if (quantity > 1) {
             const newQuantity = quantity - 1;
 
-            if (productDetails?.product?.num === '100540' && newQuantity % 2 !== 0) {
-                handleOpenMetalogixModal();
-            }
+            // if (productDetails?.product?.num === '100540' && newQuantity % 2 !== 0) {
+            //     handleOpenMetalogixModal();
+            // }
 
             setQuantity(newQuantity);
         }
@@ -110,10 +114,16 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
 
     const handleUpdateQuantity = () => {
         if (pendingQuantity !== null) {
-            setQuantity(pendingQuantity + 1);
+            const newQty = pendingQuantity + 1;
+            setQuantity(newQty);
+
+            setPendingQuantity(null);
+            setOpenMetalogix(false);
+
+            setTimeout(() => {
+                handleAdd(newQty);
+            }, 0);
         }
-        setPendingQuantity(null);
-        setOpenMetalogix(false);
     };
 
     useEffect(() => {
@@ -128,9 +138,20 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
     }, [productDetails])
 
 
-    const handleAdd = async () => {
+    const handleAdd = async (manualQty = null, skipCheck = false) => {
+        if (manualQty && manualQty.nativeEvent) {
+            manualQty = null;
+        }
+
         const productData = productDetails?.product;
         const availability = productDetails?.total?.avl_for_sale
+        const currentQty = manualQty ?? quantity
+
+
+        if (!skipCheck && productData?.num === '100540' && currentQty % 2 !== 0) {
+            handleOpenMetalogixModal(currentQty);
+            return;
+        }
 
         const updatedData = {
             cart_type: 'invoice',
@@ -140,7 +161,7 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
             product_number: productData?.num,
             product_name: productData?.description,
             upc: productData?.upc,
-            qty: quantity || 1,
+            qty: currentQty || 1,
             unit_price: price,
             availability: availability || '',
             uom: productData?.uom || '',
@@ -149,14 +170,7 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
             total_price: price * quantity,
             default_unit_price: Number(productData?.best_price).toFixed(2),
             product_image: productData?.image || '',
-        };
-
-
-        // const canProceed = handleAddToCartWithTracking(updatedData);
-
-        // if (!canProceed) {
-        //     return;
-        // }
+        }
 
         const res = await product.addToCartProduct(updatedData)
         if (res.messageCode === 200) {
@@ -440,7 +454,7 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
                     </Grid>
                 </DialogContent>
                 <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }} >
-                    <Button variant='contained' color='warning' type='submit' onClick={handleAdd} disabled={isAddDisabled}> Add </Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={() => handleAdd()} disabled={isAddDisabled}> Add </Button>
                 </DialogActions >
             </Dialog >
 
