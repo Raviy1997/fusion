@@ -211,13 +211,13 @@ const InventoryOrdersProvider = ({ children }) => {
         }
     }
 
-    const saveProgress = async (data) => {
+    const saveProgress = async (data, orderId) => {
         setLoading(true)
 
         try {
             const formData = new URLSearchParams()
             formData.append('parts', JSON.stringify(data))
-            formData.append('orderId', '')
+            formData.append('orderId', orderId || '')
 
             const response = await apiRequest({
                 url: settingsConfig.saveProgress,

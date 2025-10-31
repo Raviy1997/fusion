@@ -949,7 +949,9 @@ const submittedOrders = () => {
                                         />
                                     </Grid>
                                     <Grid item xs={12} sm={4} md={4} lg={4} >
-                                        <Button sx={{ width: '100%', minWidth: '100%' }} className="left-btn" variant='contained' disabled={isSalesRep} onClick={handleApplyFunction}>
+                                        <Button sx={{ width: '100%', minWidth: '100%' }} className="left-btn" variant='contained'
+                                            // disabled={isSalesRep}
+                                            onClick={handleApplyFunction}>
                                             Apply
                                         </Button>
                                     </Grid>

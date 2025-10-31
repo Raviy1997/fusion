@@ -572,7 +572,7 @@ const restockRequestInventoryConfirmation = () => {
             addressCode: address?.code || address?.Code,
             addressCountry: address?.country || address?.Country,
             carrier: selectedCarrier?.carrier_name,
-            carrierService: selectedCarrier?.carrierservice_name,
+            carrierService: formValues?.carrierService?.carrierservice_name,
             parts: partsData,
             orderId: responseData?.sales_order_id || '',
             salesRepId: responseData?.so_sales_rep_username || '',

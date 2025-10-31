@@ -85,7 +85,7 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
     const userRole = myFacilities?.myFacilities?.my_role;
     const hasAccess = ['Admin', 'National', 'Price Specialist'].includes(userRole);
 
-    const facilityNumber = facility?.facilities?.customerInfo?.customer_number || null
+    const facilityName = facility?.facilities?.customerInfo?.customer_name || null
 
     const facilitiesStateList = facilitiesStateListRaw.map((item) =>
         item.code === 'ZZ' ? { ...item, name: '--' } : item
@@ -452,7 +452,7 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
 
 
     const handleLockUnlockPricingFacility = (isLocked) => {
-        myFacilities.lockUnlockFacilityPricing(isLocked ? 1 : 0, facilityNumber)
+        myFacilities.lockUnlockFacilityPricing(isLocked ? 1 : 0, facilityName)
     }
 
     return (

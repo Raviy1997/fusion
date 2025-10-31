@@ -285,12 +285,12 @@ const MyFacilitiesProvider = ({ children }) => {
         }
     };
 
-    const lockUnlockFacilityPricing = async (isPriceLocked, facilityNumber) => {
+    const lockUnlockFacilityPricing = async (isPriceLocked, facilityName) => {
         setLoading(true)
         try {
             const formData = new URLSearchParams()
             formData.append('is_price_locked', isPriceLocked)
-            formData.append('facility_name', facilityNumber)
+            formData.append('facility_name', facilityName)
 
             const response = await apiRequest({
                 url: settingsConfig.lockUnlockPricing,

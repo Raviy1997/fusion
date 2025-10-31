@@ -132,6 +132,7 @@ const index = () => {
   }, [route])
 
   const [filteredSalesTrendGraph, setFilteredSalesTrendGraph] = useState(null)
+  const [isFilteredGraph, setIsFilteredGraph] = useState(false);
 
   useEffect(() => {
     if (filteredSalesTrendGraphData && Object.keys(filteredSalesTrendGraphData).length > 0) {
@@ -142,101 +143,291 @@ const index = () => {
   const [checked, setChecked] = useState(true)
   const [active, setActive] = useState(false)
 
+  // const mtd2025 = filteredDashboard?.current_year_sales_MTD || filteredSalesTrendGraphData?.current_year_sales_MTD || dashboardData?.current_year_sales_MTD || [];
+  // // const mtd2025 = isFilteredGraph
+  // //   ? filteredSalesTrendGraphData?.current_year_sales_MTD
+  // //   : (filteredDashboard?.current_year_sales_MTD || dashboardData?.current_year_sales_MTD);
+
+  // const saved2025 = filteredDashboard?.sales_trends?.cm_saved_order_sales ||
+  //   filteredSalesTrendGraphData?.sales_trends?.cm_saved_order_sales ||
+  //   dashboardData?.sales_trends?.cm_saved_order_sales || [];
+
+  const source = isFilteredGraph
+    ? filteredSalesTrendGraphData
+    : (filteredDashboard || dashboardData);
+
+  const safeArray = arr => Array.isArray(arr) ? arr : Array(12).fill(0);
+
+  const saved2025 = safeArray(source?.sales_trends?.cm_saved_order_sales);
+  const mtd2025 = safeArray(source?.current_year_sales_MTD);
+
+  // const saved2025 = isFilteredGraph
+  //   ? filteredSalesTrendGraphData?.sales_trends?.cm_saved_order_sales
+  //   : (filteredDashboard?.sales_trends?.cm_saved_order_sales || dashboardData?.sales_trends?.cm_saved_order_sales);
+
+
+  // const mtd2025 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 5654666, 0, 0];
+  // const saved2025 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 565466, 0, 0]
+  const bubbleY = saved2025.map((val, i) => (val ? mtd2025[i] + val : null));
+
+  const categories = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const bubbleData = categories?.map((month, i) =>
+    bubbleY[i] !== null
+      ? { x: month, y: bubbleY[i], total: parseInt(mtd2025[i]) + parseInt(saved2025[i]), }
+      : { x: month, y: null }
+  );
+
+
   const [barChartState, setBarChartState] = useState({
     series: [],
     options: {
       chart: {
         height: 390,
-        // stacked: true,
-        type: 'area',
+        type: 'line',
         toolbar: { show: false },
-        zoom: { enabled: false }
+        zoom: { enabled: false },
       },
-      responsive: [
-        {
-          breakpoint: 567,
-          options: {
-            chart: {
-              width: 300,
-              height: 200
-            },
-            legend: {
-              position: 'bottom'
-            }
-          }
-        }
-      ],
       stroke: {
-        width: [5, 5, 5, 0, 0],
-        curve: 'smooth'
+        width: [5, 5, 5, 0, 0, 0],
+        curve: 'smooth',
       },
-      grid: {
-        borderColor: '#e7e7e7'
-      },
-      legend: {
-        show: true,
-        offsetY: 10
-      },
-      colors: ['#D3D3D3', primary, warning, "#026CA1", "#E6B800"],
-      // colors: ['#D3D3D3', primary, warning, "#026CA1", "#E6B800", "#FF6384"],
+      colors: ['#D3D3D3', primary, warning, "#026CA1", "#E6B800", "#ff0000"],
+      // dataLabels: {
+      //   enabled: true,
+      //   formatter: function (val, opts) {
+      //     const sIndex = opts.seriesIndex;
+      //     const dIndex = opts.dataPointIndex;
+      //     if (sIndex === 5) {
+      //       const dataPoint = bubbleData[dIndex];
+      //       if (dataPoint && dataPoint.total) {
+      //         return "$" + formatCash(dataPoint.total);
+      //       }
+      //       else {
+      //         return "";
+      //       }
+      //     }
+
+
+      //     if (val === null || val === undefined || val === 0) return "";
+      //     return "$" + formatCash(val);
+      //   },
+      //   offsetY: -8,
+      // },
       fill: {
         type: 'solid',
-        opacity: [0.3, 0.3, 0.3, 1, 1]
+        opacity: [0.3, 0.3, 0.3, 1, 1, 1]
+      },
+      markers: {
+        size: [0, 0, 0, 0, 0, 10],
+        colors: ['transparent'],
+        strokeWidth: 0,
+        hover: { size: 12 },
+        shape: "square",
+        offsetX: 13,
       },
       plotOptions: {
         bar: {
-          dataLabels: {
-            orientation: 'vertical',
-            position: 'center'
-          }
-        }
+          columnWidth: '40%',
+          borderRadius: 4,
+        },
       },
-      markers: {
-        size: 4,
-        strokeWidth: 2,
-        strokeColors: '#fff',
-        hover: { size: 6 }
+      xaxis: {
+        categories: categories,
+      },
+      yaxis: {
+        labels: {
+          formatter: (value) => "$" + formatCash(value),
+        },
+      },
+      // tooltip: {
+      //   shared: true,
+      //   intersect: false,
+      //   y: {
+      //     formatter: function (value, { seriesIndex, dataPointIndex, w }) {
+      //       const name = w.globals.seriesNames[seriesIndex];
+      //       const point = w.config.series[seriesIndex].data[dataPointIndex];
+      //       const total = Number(point?.total ?? value ?? 0);
+
+      //       if (name === '2025' || name === '2025 Saved') {
+      //         return `$${total.toLocaleString()}`;
+      //       }
+      //       return `$${(Number(value) || 0).toLocaleString()}`;
+      //     },
+      //   },
+      // },
+      // dataLabels: {
+      //   enabled: true,
+      //   formatter: function (val, { seriesIndex, dataPointIndex, w }) {
+      //     const name = w.globals.seriesNames[seriesIndex];
+      //     const point = w.config.series[seriesIndex]?.data?.[dataPointIndex];
+      //     const total = Number(point?.total ?? val ?? 0);
+
+      //     if (!total || isNaN(total)) return '';
+
+      //     const formattedValue =
+      //       total >= 1_000_000
+      //         ? `$${(total / 1_000_000).toFixed(2)}m`
+      //         : total >= 1_000
+      //           ? `$${(total / 1_000).toFixed(2)}k`
+      //           : `$${total}`;
+
+      //     if (name === '2025 Saved') return formattedValue;
+
+      //     return formattedValue;
+      //   },
+      //   offsetY: -8,
+      //   style: {
+      //     fontSize: '12px',
+      //     fontWeight: 600,
+      //   },
+      // },
+
+      tooltip: {
+        shared: true,
+        intersect: false,
+        y: {
+          formatter: function (value, { seriesIndex, dataPointIndex, w }) {
+            const series = w.config.series?.[seriesIndex];
+            const dataArr = Array.isArray(series?.data) ? series.data : [];
+            const point = dataArr?.[dataPointIndex] || {};
+            const name = w.globals.seriesNames?.[seriesIndex] || '';
+            const total = Number(point?.total ?? value ?? 0);
+
+            if (name === '2025' || name === '2025 Saved') {
+              return `$${(total || 0).toLocaleString()}`;
+            }
+            return `$${(Number(value) || 0).toLocaleString()}`;
+          },
+        },
       },
       dataLabels: {
         enabled: true,
-        formatter: val => (val && !isNaN(val) ? `$${formatCash(val)}` : '')
-      },
-      xaxis: {
-        categories: [
-          'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-          'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-        ],
-        labels: {
-          style: {
-            colors: primary
-          }
+        formatter: function (val, { seriesIndex, dataPointIndex, w }) {
+          const series = w.config.series?.[seriesIndex];
+          const dataArr = Array.isArray(series?.data) ? series.data : [];
+          const point = dataArr?.[dataPointIndex] || {};
+          const total = Number(point?.total ?? val ?? 0);
+          if (!total || isNaN(total)) return '';
+
+          const formattedValue =
+            total >= 1_000_000
+              ? `$${(total / 1_000_000).toFixed(2)}m`
+              : total >= 1_000
+                ? `$${(total / 1_000).toFixed(2)}k`
+                : `$${total}`;
+
+          const name = w.globals.seriesNames?.[seriesIndex] || '';
+          if (name === '2025 Saved') return formattedValue;
+
+          return formattedValue;
         },
-        axisTicks: { show: true },
-        axisBorder: { show: false },
-        tickPlacement: 'on'
+        offsetY: -8,
+        style: {
+          fontSize: '12px',
+          fontWeight: 600,
+        },
       },
-      yaxis: {
-        tickAmount: 10,
-        labels: {
-          style: {
-            colors: strokeColor
-          },
-          formatter: value =>
-            !isNaN(value) ? `$${formatCash(value)}` : '$0'
-        }
-      },
-      tooltip: {
-        shared: false,
-        x: { show: true },
-        y: {
-          formatter: value =>
-            value !== undefined && !isNaN(value)
-              ? d3.format('$,')(value)
-              : '$0'
-        }
-      }
+
+
+
     }
   });
+
+  // const [barChartState, setBarChartState] = useState({
+  //   series: [],
+  //   options: {
+  //     chart: {
+  //       height: 390,
+  //       // stacked: true,
+  //       type: 'area',
+  //       toolbar: { show: false },
+  //       zoom: { enabled: false }
+  //     },
+  //     responsive: [
+  //       {
+  //         breakpoint: 567,
+  //         options: {
+  //           chart: {
+  //             width: 300,
+  //             height: 200
+  //           },
+  //           legend: {
+  //             position: 'bottom'
+  //           }
+  //         }
+  //       }
+  //     ],
+  //     stroke: {
+  //       width: [5, 5, 5, 0, 0],
+  //       curve: 'smooth'
+  //     },
+  //     grid: {
+  //       borderColor: '#e7e7e7'
+  //     },
+  //     legend: {
+  //       show: true,
+  //       offsetY: 10
+  //     },
+  //     colors: ['#D3D3D3', primary, warning, "#026CA1", "#E6B800"],
+  //     // colors: ['#D3D3D3', primary, warning, "#026CA1", "#E6B800", "#FF6384"],
+  //     fill: {
+  //       type: 'solid',
+  //       opacity: [0.3, 0.3, 0.3, 1, 1]
+  //     },
+  //     plotOptions: {
+  //       bar: {
+  //         dataLabels: {
+  //           orientation: 'vertical',
+  //           position: 'center'
+  //         }
+  //       }
+  //     },
+  //     markers: {
+  //       size: 4,
+  //       strokeWidth: 2,
+  //       strokeColors: '#fff',
+  //       hover: { size: 6 }
+  //     },
+  //     dataLabels: {
+  //       enabled: true,
+  //       formatter: val => (val && !isNaN(val) ? `$${formatCash(val)}` : '')
+  //     },
+  //     xaxis: {
+  //       categories: [
+  //         'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  //         'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+  //       ],
+  //       labels: {
+  //         style: {
+  //           colors: primary
+  //         }
+  //       },
+  //       axisTicks: { show: true },
+  //       axisBorder: { show: false },
+  //       tickPlacement: 'on'
+  //     },
+  //     yaxis: {
+  //       tickAmount: 10,
+  //       labels: {
+  //         style: {
+  //           colors: strokeColor
+  //         },
+  //         formatter: value =>
+  //           !isNaN(value) ? `$${formatCash(value)}` : '$0'
+  //       }
+  //     },
+  //     tooltip: {
+  //       shared: false,
+  //       x: { show: true },
+  //       y: {
+  //         formatter: value =>
+  //           value !== undefined && !isNaN(value)
+  //             ? d3.format('$,')(value)
+  //             : '$0'
+  //       }
+  //     }
+  //   }
+  // });
 
   const [expenseReportOptions, setExpenseReportOptions] = useState({})
   const [series, setSeries] = useState([])
@@ -589,86 +780,284 @@ const index = () => {
   }, [doctorSource])
 
 
+  // useEffect(() => {
+  //   // setBarChartState(prev => ({
+  //   //   ...prev,
+  //   //   series: [
+  //   //     {
+  //   //       name: `${filteredDashboard?.previous_year - 1 ?? filteredSalesTrendGraph?.previous_year - 1 ?? dashboardData?.previous_year - 1}`,
+  //   //       type: 'area',
+  //   //       data: filteredDashboard?.two_year_ago_monthly_sales ?? filteredSalesTrendGraph?.two_year_ago_monthly_sales ?? dashboardData?.two_year_ago_monthly_sales ?? []
+  //   //     },
+  //   //     {
+  //   //       name: `${filteredDashboard?.previous_year ?? filteredSalesTrendGraph?.previous_year ?? dashboardData?.previous_year}`,
+  //   //       type: 'area',
+  //   //       data: filteredDashboard?.sales_trends?.monthly_last_year_sales ?? filteredSalesTrendGraph?.sales_trends?.monthly_last_year_sales ?? dashboardData?.sales_trends?.monthly_last_year_sales ?? []
+  //   //     },
+  //   //     {
+  //   //       name: `${filteredDashboard?.current_year ?? filteredSalesTrendGraph?.current_year ?? dashboardData?.current_year}`,
+  //   //       type: 'area',
+  //   //       data: filteredDashboard?.monthly_current_year_sales_till_Previous_month ?? filteredSalesTrendGraph?.monthly_current_year_sales_till_Previous_month ?? dashboardData?.monthly_current_year_sales_till_Previous_month ?? []
+  //   //     },
+  //   //     {
+  //   //       name: `${filteredDashboard?.previous_year ?? filteredSalesTrendGraph?.previous_year ?? dashboardData?.previous_year} MTD`,
+  //   //       type: 'bar',
+  //   //       data: filteredDashboard?.last_year_sales_MTD ?? filteredSalesTrendGraph?.last_year_sales_MTD ?? dashboardData?.last_year_sales_MTD ?? []
+  //   //     },
+  //   //     {
+  //   //       name: `${filteredDashboard?.current_year ?? filteredSalesTrendGraph?.current_year ?? dashboardData?.current_year} MTD`,
+  //   //       type: 'bar',
+  //   //       group: 'stack',
+  //   //       data: filteredDashboard?.current_year_sales_MTD ?? filteredSalesTrendGraph?.current_year_sales_MTD ?? dashboardData?.current_year_sales_MTD ?? []
+  //   //     },
+  //   //     // {
+  //   //     //   name: `${filteredDashboard?.current_year || filteredSalesTrendGraph?.current_year || dashboardData?.current_year} Saved Orders`,
+  //   //     //   type: 'bar',
+  //   //     //   group: 'stack',
+  //   //     //   data:
+  //   //     //     filteredDashboard?.sales_trends?.cm_saved_order_sales ||
+  //   //     //     filteredSalesTrendGraph?.sales_trends?.cm_saved_order_sales ||
+  //   //     //     dashboardData?.sales_trends?.cm_saved_order_sales || []
+  //   //     // }
+  //   //   ]
+  //   // }));
+  //   setBarChartState(prev => ({
+  //     ...prev,
+  //     series: [
+  //       {
+  //         name: `${filteredDashboard?.previous_year - 1 || filteredSalesTrendGraphData?.previous_year - 1 || dashboardData?.previous_year - 1}`,
+  //         type: 'area',
+  //         data: filteredDashboard?.two_year_ago_monthly_sales || filteredSalesTrendGraphData?.two_year_ago_monthly_sales || dashboardData?.two_year_ago_monthly_sales || []
+  //       },
+  //       {
+  //         name: `${filteredDashboard?.previous_year || filteredSalesTrendGraphData?.previous_year || dashboardData?.previous_year}`,
+  //         type: 'area',
+  //         data: filteredDashboard?.sales_trends?.monthly_last_year_sales || filteredSalesTrendGraphData?.sales_trends?.monthly_last_year_sales || dashboardData?.sales_trends?.monthly_last_year_sales || []
+  //       },
+  //       {
+  //         name: `${filteredDashboard?.current_year || filteredSalesTrendGraphData?.current_year || dashboardData?.current_year}`,
+  //         type: 'area',
+  //         data: filteredDashboard?.monthly_current_year_sales_till_Previous_month || filteredSalesTrendGraphData?.monthly_current_year_sales_till_Previous_month || dashboardData?.monthly_current_year_sales_till_Previous_month || []
+  //       },
+  //       {
+  //         name: `${filteredDashboard?.previous_year || filteredSalesTrendGraphData?.previous_year || dashboardData?.previous_year} MTD`,
+  //         type: 'bar',
+  //         data: filteredDashboard?.last_year_sales_MTD || filteredSalesTrendGraphData?.last_year_sales_MTD || dashboardData?.last_year_sales_MTD || []
+  //       },
+  //       {
+  //         name: `${filteredDashboard?.current_year || filteredSalesTrendGraphData?.current_year || dashboardData?.current_year} MTD`,
+  //         type: 'bar',
+  //         data: filteredDashboard?.current_year_sales_MTD || filteredSalesTrendGraphData?.current_year_sales_MTD || dashboardData?.current_year_sales_MTD || []
+  //       },
+  //       // {
+  //       //   name: `${filteredDashboard?.current_year || filteredSalesTrendGraphData?.current_year || dashboardData?.current_year} Saved Orders`,
+  //       //   type: 'bar',
+  //       //   data:
+  //       //     filteredDashboard?.sales_trends?.cm_saved_order_sales ||
+  //       //     filteredSalesTrendGraphData?.sales_trends?.cm_saved_order_sales ||
+  //       //     dashboardData?.sales_trends?.cm_saved_order_sales || []
+  //       // }
+  //     ]
+  //   }));
+  // }, [dashboardData, filteredSalesTrendGraph, filteredDashboard, route]);
+
+
+
+  // useEffect(() => {
+  //   const source = isFilteredGraph
+  //     ? filteredSalesTrendGraphData
+  //     : (filteredDashboard || dashboardData);
+
+  //   // if (!source) return;
+  //   setBarChartState(prev => ({
+  //     ...prev,
+  //     series: [
+  //       {
+  //         name: `${source?.previous_year - 1}`,
+  //         type: 'area',
+  //         data: source?.two_year_ago_monthly_sales || []
+  //       },
+  //       {
+  //         name: `${source?.previous_year || ''}`,
+  //         type: 'area',
+  //         data: source?.sales_trends?.monthly_last_year_sales || []
+  //       },
+  //       {
+  //         name: `${source?.current_year || ''}`,
+  //         type: 'area',
+  //         data: source?.monthly_current_year_sales_till_Previous_month || []
+  //       },
+  //       {
+  //         name: `${source?.previous_year || ''} MTD`,
+  //         type: 'bar',
+  //         data: source?.last_year_sales_MTD || []
+  //       },
+  //       {
+  //         name: "2025 MTD",
+  //         type: "bar",
+  //         group: "group2025",
+  //         data: mtd2025,
+  //       },
+
+  //       // --- BUBBLE SERIES (REPLACING BAR) ---
+  //       {
+  //         name: "2025 Saved",
+  //         type: "scatter",        // show as bubble
+  //         data: bubbleData
+  //       },
+  //       // {
+  //       //   name: `${source?.current_year || ''} MTD`,
+  //       //   type: 'bar',
+  //       //   data: source?.current_year_sales_MTD || []
+  //       // }
+  //     ],
+  //     options: {
+  //       chart: {
+  //         ...prev.options.chart,
+  //       },
+  //       ...prev.options,
+  //     }
+  //   }));
+  // }, [
+  //   isFilteredGraph,
+  //   JSON.stringify(filteredSalesTrendGraphData),
+  //   JSON.stringify(filteredDashboard),
+  //   JSON.stringify(dashboardData),
+  //   route
+  // ]);
+
+
+
+
   useEffect(() => {
+    const source = isFilteredGraph
+      ? filteredSalesTrendGraphData
+      : (filteredDashboard || dashboardData);
+
+    // const safeArray = (arr) => Array.isArray(arr) ? arr : Array(12).fill(0);
+
+    const mtd = safeArray(source?.current_year_sales_MTD);
+    const saved = safeArray(source?.sales_trends?.cm_saved_order_sales);
+
+    console.log(saved, "saevddd")
+    // const mtd = source?.current_year_sales_MTD || [];
+    // const saved = source?.sales_trends?.cm_saved_order_sales || [];
+
+    const categories = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const bubbleY = saved.map((val, i) => (val ? (mtd[i] || 0) + val : null));
+    // const bubbleData = categories.map((month, i) =>
+    //   bubbleY[i] !== null
+    //     ? { x: month, y: bubbleY[i], total: (mtd[i] || 0) + (saved[i] || 0) }
+    //     : { x: month, y: null }
+    // );
+    const bubbleData = categories.map((month, i) => ({
+      x: month,
+      y: saved[i] ? (mtd[i] || 0) + saved[i] : 0, // use 0 instead of null
+      total: (mtd[i] || 0) + (saved[i] || 0),
+    }));
+
+    const normalizeData = (arr) =>
+      categories.map((month, i) => ({
+        x: month,
+        y: Number(arr?.[i] || 0),
+      }));
+
     // setBarChartState(prev => ({
     //   ...prev,
     //   series: [
     //     {
-    //       name: `${filteredDashboard?.previous_year - 1 ?? filteredSalesTrendGraph?.previous_year - 1 ?? dashboardData?.previous_year - 1}`,
+    //       name: `${source?.previous_year - 1}`,
     //       type: 'area',
-    //       data: filteredDashboard?.two_year_ago_monthly_sales ?? filteredSalesTrendGraph?.two_year_ago_monthly_sales ?? dashboardData?.two_year_ago_monthly_sales ?? []
+    //       data: source?.two_year_ago_monthly_sales || []
     //     },
     //     {
-    //       name: `${filteredDashboard?.previous_year ?? filteredSalesTrendGraph?.previous_year ?? dashboardData?.previous_year}`,
+    //       name: `${source?.previous_year || ''}`,
     //       type: 'area',
-    //       data: filteredDashboard?.sales_trends?.monthly_last_year_sales ?? filteredSalesTrendGraph?.sales_trends?.monthly_last_year_sales ?? dashboardData?.sales_trends?.monthly_last_year_sales ?? []
+    //       data: source?.sales_trends?.monthly_last_year_sales || []
     //     },
     //     {
-    //       name: `${filteredDashboard?.current_year ?? filteredSalesTrendGraph?.current_year ?? dashboardData?.current_year}`,
+    //       name: `${source?.current_year || ''}`,
     //       type: 'area',
-    //       data: filteredDashboard?.monthly_current_year_sales_till_Previous_month ?? filteredSalesTrendGraph?.monthly_current_year_sales_till_Previous_month ?? dashboardData?.monthly_current_year_sales_till_Previous_month ?? []
+    //       data: source?.monthly_current_year_sales_till_Previous_month || []
     //     },
     //     {
-    //       name: `${filteredDashboard?.previous_year ?? filteredSalesTrendGraph?.previous_year ?? dashboardData?.previous_year} MTD`,
+    //       name: `${source?.previous_year || ''} MTD`,
     //       type: 'bar',
-    //       data: filteredDashboard?.last_year_sales_MTD ?? filteredSalesTrendGraph?.last_year_sales_MTD ?? dashboardData?.last_year_sales_MTD ?? []
+    //       data: source?.last_year_sales_MTD || []
     //     },
     //     {
-    //       name: `${filteredDashboard?.current_year ?? filteredSalesTrendGraph?.current_year ?? dashboardData?.current_year} MTD`,
-    //       type: 'bar',
-    //       group: 'stack',
-    //       data: filteredDashboard?.current_year_sales_MTD ?? filteredSalesTrendGraph?.current_year_sales_MTD ?? dashboardData?.current_year_sales_MTD ?? []
+    //       name: "2025 MTD",
+    //       type: "bar",
+    //       group: "group2025",
+    //       data: mtd,
     //     },
-    //     // {
-    //     //   name: `${filteredDashboard?.current_year || filteredSalesTrendGraph?.current_year || dashboardData?.current_year} Saved Orders`,
-    //     //   type: 'bar',
-    //     //   group: 'stack',
-    //     //   data:
-    //     //     filteredDashboard?.sales_trends?.cm_saved_order_sales ||
-    //     //     filteredSalesTrendGraph?.sales_trends?.cm_saved_order_sales ||
-    //     //     dashboardData?.sales_trends?.cm_saved_order_sales || []
-    //     // }
+    //     {
+    //       name: "2025 Saved",
+    //       type: "scatter",
+    //       data: bubbleData,
+    //     },
     //   ]
     // }));
+
     setBarChartState(prev => ({
       ...prev,
       series: [
-        {
-          name: `${filteredDashboard?.previous_year - 1 || filteredSalesTrendGraphData?.previous_year - 1 || dashboardData?.previous_year - 1}`,
-          type: 'area',
-          data: filteredDashboard?.two_year_ago_monthly_sales || filteredSalesTrendGraphData?.two_year_ago_monthly_sales || dashboardData?.two_year_ago_monthly_sales || []
-        },
-        {
-          name: `${filteredDashboard?.previous_year || filteredSalesTrendGraphData?.previous_year || dashboardData?.previous_year}`,
-          type: 'area',
-          data: filteredDashboard?.sales_trends?.monthly_last_year_sales || filteredSalesTrendGraphData?.sales_trends?.monthly_last_year_sales || dashboardData?.sales_trends?.monthly_last_year_sales || []
-        },
-        {
-          name: `${filteredDashboard?.current_year || filteredSalesTrendGraphData?.current_year || dashboardData?.current_year}`,
-          type: 'area',
-          data: filteredDashboard?.monthly_current_year_sales_till_Previous_month || filteredSalesTrendGraphData?.monthly_current_year_sales_till_Previous_month || dashboardData?.monthly_current_year_sales_till_Previous_month || []
-        },
-        {
-          name: `${filteredDashboard?.previous_year || filteredSalesTrendGraphData?.previous_year || dashboardData?.previous_year} MTD`,
-          type: 'bar',
-          data: filteredDashboard?.last_year_sales_MTD || filteredSalesTrendGraphData?.last_year_sales_MTD || dashboardData?.last_year_sales_MTD || []
-        },
-        {
-          name: `${filteredDashboard?.current_year || filteredSalesTrendGraphData?.current_year || dashboardData?.current_year} MTD`,
-          type: 'bar',
-          data: filteredDashboard?.current_year_sales_MTD || filteredSalesTrendGraphData?.current_year_sales_MTD || dashboardData?.current_year_sales_MTD || []
-        },
-        // {
-        //   name: `${filteredDashboard?.current_year || filteredSalesTrendGraphData?.current_year || dashboardData?.current_year} Saved Orders`,
-        //   type: 'bar',
-        //   data:
-        //     filteredDashboard?.sales_trends?.cm_saved_order_sales ||
-        //     filteredSalesTrendGraphData?.sales_trends?.cm_saved_order_sales ||
-        //     dashboardData?.sales_trends?.cm_saved_order_sales || []
-        // }
-      ]
+        { name: `${source?.previous_year - 1}`, type: 'area', data: normalizeData(source?.two_year_ago_monthly_sales) },
+        { name: `${source?.previous_year}`, type: 'area', data: normalizeData(source?.sales_trends?.monthly_last_year_sales) },
+        { name: `${source?.current_year}`, type: 'area', data: normalizeData(source?.monthly_current_year_sales_till_Previous_month) },
+        { name: `${source?.previous_year} MTD`, type: 'bar', data: normalizeData(source?.last_year_sales_MTD) },
+        { name: '2025 MTD', type: 'bar', data: normalizeData(mtd) },
+        { name: '2025 Saved', type: 'scatter', data: bubbleData },
+      ],
     }));
-  }, [dashboardData, filteredSalesTrendGraph, filteredDashboard, route]);
+
+  }, [
+    isFilteredGraph,
+    JSON.stringify(filteredSalesTrendGraphData),
+    JSON.stringify(filteredDashboard),
+    JSON.stringify(dashboardData),
+    route
+  ]);
+
+  const chartRef = useRef(null);
+  const apexChartInstance = useRef(null);
+
+  useEffect(() => {
+    // Only run in browser
+    if (typeof window === 'undefined') return;
+
+    // Dynamically import ApexCharts
+    import('apexcharts').then(({ default: ApexCharts }) => {
+      // Clean up previous chart instance
+      if (apexChartInstance.current) {
+        apexChartInstance.current.destroy();
+        apexChartInstance.current = null;
+      }
+
+      // Only render if data is valid
+      if (
+        chartRef.current &&
+        barChartState?.series?.length > 0 &&
+        barChartState.series.every(s => Array.isArray(s.data))
+      ) {
+        const options = {
+          ...barChartState.options,
+          series: barChartState.series
+        };
+        apexChartInstance.current = new ApexCharts(chartRef.current, options);
+        apexChartInstance.current.render();
+      }
+    });
+
+    // Cleanup on unmount
+    return () => {
+      if (apexChartInstance.current) {
+        apexChartInstance.current.destroy();
+        apexChartInstance.current = null;
+      }
+    };
+  }, [barChartState]);
+
 
   const formatCash = (n) => {
     if (n < 1e3) return n;
@@ -2151,6 +2540,7 @@ const index = () => {
     } else {
       productCategory.fetchFilteredMyDoctor(finalDoctor, { distributorIds, salesPersonIds });
     }
+    setIsFilteredGraph(true);
   }
 
 
@@ -2674,6 +3064,7 @@ const index = () => {
     } else {
       productCategory.fetchedUpdatedFilteredDashboard(regionalUsersIds, distributorIds, salesPersonIds);
     }
+    setIsFilteredGraph(false);
   };
 
 
@@ -3997,36 +4388,36 @@ const index = () => {
               {!active ?
                 <Box className="trends-graph" sx={{ mt: 8 }}>
                   <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5, mb: 4 }}>
-                    <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{filteredDashboard?.previous_year ?? dashboardData?.previous_year} YTD</small> <span className='text-org'>${filteredDashboard?.total_sales_price_last_year_YTD
+                    <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{filteredDashboard?.previous_year ?? dashboardData?.previous_year} YTD</small> ${filteredDashboard?.total_sales_price_last_year_YTD
                       ?? filteredSalesTrendGraph?.total_sales_price_last_year_YTD ??
-                      dashboardData?.total_sales_price_last_year_YTD}</span>
+                      dashboardData?.total_sales_price_last_year_YTD}
                     </Typography>
 
                     <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{filteredDashboard?.current_year ?? dashboardData?.current_year} YTD</small>
-                      ${' '}
-                      {
-                        filteredSalesTrendGraph?.total_sales_price_this_year ??
-                        filteredDashboard?.total_sales_price_this_year ??
-                        dashboardData?.total_sales_price_this_year
-                      }
-
-                      {/* {filteredDashboard?.total_sales_price_this_year ??
-                      (filteredSalesTrendGraphData
-                        ? filteredSalesTrendGraphData?.total_sales_price_this_year
-                        : dashboardData?.total_sales_price_this_year)} */}
+                      <span className='text-org'>  ${' '}
+                        {
+                          filteredSalesTrendGraph?.total_sales_price_this_year ??
+                          filteredDashboard?.total_sales_price_this_year ??
+                          dashboardData?.total_sales_price_this_year
+                        }</span>
                     </Typography>
                   </Box>
                   <Box className="fus-graph" sx={{ mb: 4 }}>
-                    {console.log(filteredSalesTrendGraphData, "filteredSalesTrendGraphData")}
-                    {barChartState?.series?.length > 0 && barChartState.series.every(s => Array.isArray(s.data)) && (
+                    {/* {barChartState?.series?.length > 0 && barChartState.series.every(s => Array.isArray(s.data)) && (
                       <ReactApexChart
                         options={barChartState.options}
                         series={barChartState.series}
                         type="line"
                         height={430}
                       />
-                    )}
-                    {/* // <MixedGroupedStackChart barChartState={barChartState} /> */}
+                    )} */}
+                    <Box
+                      id="fo-sales-trend-graph"
+                      className="fus-graph"
+                      sx={{ mb: 4 }}
+                      ref={chartRef}
+                      style={{ minHeight: 430 }}
+                    />
 
                   </Box>
                   <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5 }}>

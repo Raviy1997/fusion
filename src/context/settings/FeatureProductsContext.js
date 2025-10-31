@@ -434,12 +434,13 @@ const FeaturedProductsProvider = ({ children }) => {
     }
 
 
-    const addToCartLapiLockProduct = async (cartItems, submissionType) => {
+    const addToCartLapiLockProduct = async (cartItems, submissionType, soNum) => {
         setLoading(true);
 
         const formData = new URLSearchParams();
         formData.append('cart_items', JSON.stringify(cartItems));
         formData.append('submission_type', submissionType);
+        formData.append('so_num', soNum || '');
 
         try {
             const response = await apiRequest({

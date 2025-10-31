@@ -18,7 +18,7 @@ export default {
 
 
     getTrainingReport: '/training-report/',
-    getSalePersonByDist: '/training-report/salesperson-by-dist/'
-
+    getSalePersonByDist: '/training-report/salesperson-by-dist/',
+    getCoursesByCatId: '/training-report/filter-courses-by-category/'
 
 }

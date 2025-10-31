@@ -30,7 +30,6 @@ const EditItemsModal = ({ open, handleOpen, handleClose, selectedOrder }) => {
     const handleClickFetchOrderDetials = async () => {
         const res = await inventory.fetchRequestInventory(selectedOrder?.encrypted_id)
         if (res.messageCode === 200) {
-            console.log(res.data, "JSON.stringify(res.data.product_list")
             sessionStorage.setItem('responseData', JSON.stringify(res.data));
             // sessionStorage.setItem('cartProducts', JSON.stringify(res.data.parts));
 

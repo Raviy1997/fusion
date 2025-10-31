@@ -18,6 +18,7 @@ const defaultProvider = {
     filteredMiscRoyaltyReport: [],
     filteredTrainingInfo: [],
     salesPersonByDist: [],
+    coursesByCatId: [],
     fetchSalesCommissionSummaryReportsInformation: () => Promise.resolve(),
     fetchSalesPerson: () => Promise.resolve(),
     fetchFilteredSalesCommissionSummaryReportInfo: () => Promise.resolve(),
@@ -35,6 +36,7 @@ const defaultProvider = {
     fetchTrainingReportsInformation: () => Promise.resolve(),
     fetchFilteredTrainingReportInfo: () => Promise.resolve(),
     fetchSalesPersonByDist: () => Promise.resolve(),
+    fetchCoursesByCatId: () => Promise.resolve(),
     setLoading: () => { }
 }
 
@@ -52,6 +54,7 @@ const SalesReportProvider = ({ children }) => {
     const [filteredInventoryAvailableForSale, setFilterredInventoryAvailableForSale] = useState([])
     const [filteredMiscRoyaltyReport, setFilteredMiscRoyaltyReport] = useState([])
     const [filteredTrainingInfo, setFilteredTrainingInfo] = useState([])
+    const [coursesByCatId, setCoursesByCatId] = useState([])
 
 
     const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
@@ -769,6 +772,38 @@ const SalesReportProvider = ({ children }) => {
         }
     }
 
+
+    const fetchCoursesByCatId = async (courseCategories = []) => {
+        setLoading(true)
+
+        try {
+            const categoryIdsStr = courseCategories.join(';');
+
+            const formData = new URLSearchParams();
+            formData.append('course_category_ids', categoryIdsStr);
+
+            const response = await apiRequest({
+                url: reportConfig.getCoursesByCatId,
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                token,
+                data: formData
+            })
+
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setCoursesByCatId(response.data)
+            } else { }
+            return response
+        } catch (error) {
+            console.error('Error fetching salesperson info:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch salesperson info')
+        } finally {
+            setLoading(false)
+        }
+    }
+
     const values = {
         loading,
         reportsInfo,
@@ -780,6 +815,7 @@ const SalesReportProvider = ({ children }) => {
         filteredMiscRoyaltyReport,
         filteredTrainingInfo,
         salesPersonByDist,
+        coursesByCatId,
         fetchSalesCommissionSummaryReportsInformation,
         fetchSalesOrderSummaryReportsInformation,
         fetchSalesPerson,
@@ -797,6 +833,7 @@ const SalesReportProvider = ({ children }) => {
         fetchTrainingReportsInformation,
         fetchFilteredTrainingReportInfo,
         fetchSalesPersonByDist,
+        fetchCoursesByCatId,
         setLoading
     }
 

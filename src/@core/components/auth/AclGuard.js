@@ -50,7 +50,7 @@ const menuPath = {
     { name: "8", path: "/report/sales-orders-with-pricing/" },
     { name: "9", path: "/report/sales-orders-without-pricing/" },
     { name: "15", path: "/reports/royalty-report/" },
-    // { name: "18", path: "/reports/training-report/" },
+    { name: "18", path: "/reports/training-report/" },
   ],
   "15": [{ name: "15", path: "/report/doctor/" }],
   "10": [

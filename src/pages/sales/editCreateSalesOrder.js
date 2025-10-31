@@ -155,67 +155,200 @@ const editCreateSalesOrder = () => {
 
     const detailsMapRef = useRef({});
 
-    const updatedCartProducts = useMemo(() => {
-        // const detailsMapRef = useRef({});
+    // const updatedCartProducts = useMemo(() => {
+    //     // const detailsMapRef = useRef({});
 
-        if (productDetails) {
-            if (Array.isArray(productDetails)) {
-                productDetails.forEach((pd) => {
-                    if (pd?.product_number) {
-                        detailsMapRef.current[pd.product_number] = {
-                            ...(detailsMapRef.current[pd.product_number] || {}),
-                            ...pd,
-                        };
-                    }
-                });
-            } else if (productDetails.product_number) {
-                detailsMapRef.current[productDetails.product_number] = {
-                    ...(detailsMapRef.current[productDetails.product_number] || {}),
-                    ...productDetails,
-                };
-            }
-        }
+    //     if (productDetails) {
+    //         if (Array.isArray(productDetails)) {
+    //             productDetails.forEach((pd) => {
+    //                 if (pd?.product_number) {
+    //                     detailsMapRef.current[pd.product_number] = {
+    //                         ...(detailsMapRef.current[pd.product_number] || {}),
+    //                         ...pd,
+    //                     };
+    //                 }
+    //             });
+    //         } else if (productDetails.product_number) {
+    //             detailsMapRef.current[productDetails.product_number] = {
+    //                 ...(detailsMapRef.current[productDetails.product_number] || {}),
+    //                 ...productDetails,
+    //             };
+    //         }
+    //     }
 
-        return [...cartProducts, ...newlyCartProducts]
-            .map((cartProduct) => {
-                const matched = detailsMapRef.current[cartProduct.product_number];
+    //     return [...cartProducts, ...newlyCartProducts]
+    //         .map((cartProduct) => {
+    //             const matched = detailsMapRef.current[cartProduct.product_number];
 
-                const quantity = Number(matched?.qnt ?? cartProduct?.qnt ?? 1);
+    //             const quantity = Number(matched?.qnt ?? cartProduct?.qnt ?? 1);
 
-                if (matched) {
-                    const baseUnitPrice = Number(matched.unit_price) || 0;
-                    const calculatedTotalPrice = baseUnitPrice * quantity;
+    //             if (matched) {
+    //                 const baseUnitPrice = Number(matched.unit_price) || 0;
+    //                 const calculatedTotalPrice = baseUnitPrice * quantity;
 
-                    return {
-                        ...cartProduct,
-                        ...matched,
-                        qnt: quantity,
-                        unit_price: baseUnitPrice.toFixed(2),
-                        total_price: calculatedTotalPrice.toFixed(2),
-                    };
-                }
+    //                 return {
+    //                     ...cartProduct,
+    //                     ...matched,
+    //                     qnt: quantity,
+    //                     unit_price: baseUnitPrice.toFixed(2),
+    //                     total_price: calculatedTotalPrice.toFixed(2),
+    //                 };
+    //             }
 
+    //             const matchedBestPrice = productBestPrice?.find(
+    //                 (p) => String(p.product_number) === String(cartProduct.product_number)
+    //             );
+
+    //             if (matchedBestPrice) {
+    //                 const baseUnitPrice = parseFloat(matchedBestPrice.price) || 0;
+    //                 const calculatedTotalPrice = baseUnitPrice * quantity;
+
+    //                 return {
+    //                     ...cartProduct,
+    //                     qnt: quantity,
+    //                     unit_price: baseUnitPrice.toFixed(2),
+    //                     total_price: calculatedTotalPrice.toFixed(2),
+    //                 };
+    //             }
+
+    //             return { ...cartProduct, qnt: quantity };
+    //         })
+    //         .filter((item) => !removedPartIds.includes(parseInt(item.partId, 10)));
+    // }, [cartProducts, newlyCartProducts, productBestPrice, removedPartIds, productDetails]);
+
+    // const updatedCartProducts = cartProducts
+    //     .map((cartProduct, index) => {
+    //         const matchedBestPrice = productBestPrice?.find(
+    //             (priceItem) => priceItem.product_number === cartProduct.product_number
+    //         );
+
+    //         if (
+    //             matchedBestPrice &&
+    //             parseFloat(cartProduct.unit_price) !== parseFloat(matchedBestPrice.price)
+    //         ) {
+    //             const updatedUnitPrice = parseFloat(matchedBestPrice.price);
+    //             const quantity = parseInt(cartProduct.qnt);
+    //             const updatedTotalPrice = updatedUnitPrice * quantity;
+
+    //             return {
+    //                 ...cartProduct,
+    //                 unit_price: updatedUnitPrice.toFixed(2),
+    //                 total_price: updatedTotalPrice.toFixed(2),
+    //                 _originalIndex: index,
+    //             };
+    //         }
+
+    //         return { ...cartProduct, _originalIndex: index };
+    //     })
+    //     .sort((a, b) => {
+    //         if (a.product_type === 'Normal' && a.item_type === 'Normal' &&
+    //             !(b.product_type === 'Normal' && b.item_type === 'Normal')) {
+    //             return -1;
+    //         }
+    //         if (b.product_type === 'Normal' && b.item_type === 'Normal' &&
+    //             !(a.product_type === 'Normal' && a.item_type === 'Normal')) {
+    //             return 1;
+    //         }
+    //         return b._originalIndex - a._originalIndex;
+    //     })
+    //     .map(({ _originalIndex, ...rest }) => rest);
+
+    // const updatedCartProducts = [
+    //     ...cartProducts
+    //         .map((cartProduct, index) => {
+    //             const matchedBestPrice = productBestPrice?.find(
+    //                 (priceItem) => priceItem.product_number === cartProduct.product_number
+    //             );
+
+    //             if (
+    //                 matchedBestPrice &&
+    //                 parseFloat(cartProduct.unit_price) !== parseFloat(matchedBestPrice.price)
+    //             ) {
+    //                 const updatedUnitPrice = parseFloat(matchedBestPrice.price);
+    //                 const quantity = parseInt(cartProduct.qnt);
+    //                 const updatedTotalPrice = updatedUnitPrice * quantity;
+
+    //                 return {
+    //                     ...cartProduct,
+    //                     unit_price: updatedUnitPrice.toFixed(2),
+    //                     total_price: updatedTotalPrice.toFixed(2),
+    //                     _originalIndex: index,
+    //                 };
+    //             }
+
+    //             return { ...cartProduct, _originalIndex: index };
+    //         })
+    //         .sort((a, b) => {
+    //             if (
+    //                 a.product_type === "Normal" &&
+    //                 a.item_type === "Normal" &&
+    //                 !(b.product_type === "Normal" && b.item_type === "Normal")
+    //             ) {
+    //                 return -1;
+    //             }
+    //             if (
+    //                 b.product_type === "Normal" &&
+    //                 b.item_type === "Normal" &&
+    //                 !(a.product_type === "Normal" && a.item_type === "Normal")
+    //             ) {
+    //                 return 1;
+    //             }
+    //             return b._originalIndex - a._originalIndex;
+    //         })
+    //         .map(({ _originalIndex, ...rest }) => rest),
+
+    //     // ✅ Add newly added products at the end
+    //     ...(Array.isArray(newlyCartProducts) ? newlyCartProducts : []),
+    // ];
+
+    const updatedCartProducts = [
+        // ✅ Put newly added products at the top
+        ...(Array.isArray(newlyCartProducts) ? newlyCartProducts : []),
+
+        // ✅ Existing (updated & sorted) cart products
+        ...cartProducts
+            .map((cartProduct, index) => {
                 const matchedBestPrice = productBestPrice?.find(
-                    (p) => String(p.product_number) === String(cartProduct.product_number)
+                    (priceItem) => priceItem.product_number === cartProduct.product_number
                 );
 
-                if (matchedBestPrice) {
-                    const baseUnitPrice = parseFloat(matchedBestPrice.price) || 0;
-                    const calculatedTotalPrice = baseUnitPrice * quantity;
+                if (
+                    matchedBestPrice &&
+                    parseFloat(cartProduct.unit_price) !== parseFloat(matchedBestPrice.price)
+                ) {
+                    const updatedUnitPrice = parseFloat(matchedBestPrice.price);
+                    const quantity = parseInt(cartProduct.qnt);
+                    const updatedTotalPrice = updatedUnitPrice * quantity;
 
                     return {
                         ...cartProduct,
-                        qnt: quantity,
-                        unit_price: baseUnitPrice.toFixed(2),
-                        total_price: calculatedTotalPrice.toFixed(2),
+                        unit_price: updatedUnitPrice.toFixed(2),
+                        total_price: updatedTotalPrice.toFixed(2),
+                        _originalIndex: index,
                     };
                 }
 
-                return { ...cartProduct, qnt: quantity };
+                return { ...cartProduct, _originalIndex: index };
             })
-            .filter((item) => !removedPartIds.includes(parseInt(item.partId, 10)));
-    }, [cartProducts, newlyCartProducts, productBestPrice, removedPartIds, productDetails]);
-
+            .sort((a, b) => {
+                if (
+                    a.product_type === "Normal" &&
+                    a.item_type === "Normal" &&
+                    !(b.product_type === "Normal" && b.item_type === "Normal")
+                ) {
+                    return -1;
+                }
+                if (
+                    b.product_type === "Normal" &&
+                    b.item_type === "Normal" &&
+                    !(a.product_type === "Normal" && a.item_type === "Normal")
+                ) {
+                    return 1;
+                }
+                return b._originalIndex - a._originalIndex;
+            })
+            .map(({ _originalIndex, ...rest }) => rest),
+    ];
 
     useEffect(() => {
         if (cartProducts?.length > 0) {
@@ -598,8 +731,12 @@ const editCreateSalesOrder = () => {
 
 
     const handleRemoveCartItem = async (productNumber, partId, numOfItem) => {
-        await removeItem(partId)
-
+        if (numOfItem === 'all') {
+            const allPartIds = cartProducts.map(item => item.partId);
+            await removeItem(allPartIds); // remove all locally
+        } else {
+            await removeItem(partId); // remove a single item locally
+        }
         const res = await productsArray.removeCartItem(productNumber, partId, numOfItem, 'invoice')
         if (res.messageCode === 200) {
             billFacility.fetchBillFacilities()
@@ -1732,8 +1869,7 @@ const editCreateSalesOrder = () => {
 
             <AddLapiLockItemModal open={openAddLapiLockItem} handleClose={handleClickCloseAddLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={getIsPriceLocked || isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} />
 
-
-            <EditLapiLockItemModal open={openEditLapiLockItem} handleClose={handleClickCloseEditLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={getIsPriceLocked || isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} submission={submissionType} cartProducts={cartProducts} onItemUpdated={handleUpdateProduct} notHitApi={false} />
+            <EditLapiLockItemModal open={openEditLapiLockItem} handleClose={handleClickCloseEditLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={getIsPriceLocked || isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} submission={submissionType} cartProducts={cartProducts} onItemUpdated={handleUpdateProduct} notHitApi={false} soNum={soNum} />
 
 
             <AddCapCodesModal open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} />

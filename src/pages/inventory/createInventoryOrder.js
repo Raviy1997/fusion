@@ -156,36 +156,142 @@ const createInventoryOrder = () => {
         };
     }, [encryptedOrderId]);
 
+    console.log(inventory?.requestInventoryData?.part, "latestParts")
+    // useEffect(() => {
+    //     const latestParts = inventory?.requestInventoryData?.part || [];
+    //     if (latestParts.length === 0) {
+    //         setCartProducts([]);
+    //         return;
+    //     }
+
+    //     setCartProducts(prev => {
+    //         const latestMap = new Map(latestParts.map(p => [p.part_number, p]));
+
+    //         const updated = prev
+    //             .filter(p => latestMap.has(p.part_number))
+    //             .map(p => {
+    //                 const latest = latestMap.get(p.part_number);
+    //                 return {
+    //                     ...latest,
+    //                     qty: p.qty ?? latest.qty ?? 1
+    //                 };
+    //             });
+
+    //         const existingPartNumbers = new Set(updated.map(p => p.part_number));
+    //         const newParts = latestParts
+    //             .filter(p => !existingPartNumbers.has(p.part_number))
+    //             .map(p => ({ ...p, qty: Number(p.qty) || 1 }));
+
+    //         return [...updated, ...newParts];
+    //     });
+    // }, [inventory]);
+
+    // useEffect(() => {
+    //     const latestParts = inventory?.requestInventoryData?.part || [];
+
+    //     if (latestParts.length === 0) {
+    //         setCartProducts([]);
+    //         return;
+    //     }
+
+    //     setCartProducts(prev => {
+    //         const prevMap = new Map(prev.map(p => [p.part_number, p]));
+
+    //         latestParts.forEach(p => {
+    //             if (!prevMap.has(p.part_number)) {
+    //                 prevMap.set(p.part_number, { ...p, qty: Number(p.qty) || 1 });
+    //             }
+    //         });
+
+    //         return Array.from(prevMap.values());
+    //     });
+    // }, [inventory]);
+
+
+    // useEffect(() => {
+    //     const latestParts = inventory?.requestInventoryData?.part || [];
+
+    //     // If inventory is empty, clear cart
+    //     if (latestParts.length === 0) {
+    //         setCartProducts([]);
+    //         return;
+    //     }
+
+    //     setCartProducts(prev => {
+    //         const latestMap = new Map(latestParts.map(p => [p.part_number, p]));
+
+    //         // 1️⃣ Keep only those still existing in inventory
+    //         const updated = prev
+    //             .filter(p => latestMap.has(p.part_number))
+    //             .map(p => {
+    //                 const latest = latestMap.get(p.part_number);
+    //                 return {
+    //                     ...latest, // update data from inventory
+    //                     qty: p.qty ?? latest.qty ?? 1 // keep previous quantity
+    //                 };
+    //             });
+
+    //         // 2️⃣ Add any new ones not already in cart
+    //         const existingPartNumbers = new Set(updated.map(p => p.part_number));
+    //         const newParts = latestParts
+    //             .filter(p => !existingPartNumbers.has(p.part_number))
+    //             .map(p => ({ ...p, qty: Number(p.qty) || 1 }));
+
+    //         return [...updated, ...newParts];
+    //     });
+    // }, [inventory]);
+
+    // useEffect(() => {
+    //     const latestParts = inventory?.requestInventoryData?.part || [];
+
+    //     if (latestParts.length === 0) return;
+
+    //     setCartProducts(prev => {
+    //         const prevMap = new Map(prev.map(p => [p.part_number, p]));
+
+    //         latestParts.forEach(p => {
+    //             const existing = prevMap.get(p.part_number);
+    //             if (existing) {
+    //                 prevMap.set(p.part_number, {
+    //                     ...p,
+    //                     qty: existing.qty ?? p.qty ?? 1
+    //                 });
+    //             } else {
+    //                 prevMap.set(p.part_number, { ...p, qty: Number(p.qty) || 1 });
+    //             }
+    //         });
+
+    //         return Array.from(prevMap.values());
+    //     });
+    // }, [inventory]);
+
+
 
     useEffect(() => {
         const latestParts = inventory?.requestInventoryData?.part || [];
-        if (latestParts.length === 0) {
-            setCartProducts([]);
-            return;
-        }
 
         setCartProducts(prev => {
-            const latestMap = new Map(latestParts.map(p => [p.part_number, p]));
+            if (latestParts.length === 0) {
+                return [];
+            }
 
-            const updated = prev
-                .filter(p => latestMap.has(p.part_number))
-                .map(p => {
-                    const latest = latestMap.get(p.part_number);
-                    return {
-                        ...latest,
-                        qty: p.qty ?? latest.qty ?? 1
-                    };
-                });
+            const prevMap = new Map(prev.map(p => [p.part_number, p]));
 
-            const existingPartNumbers = new Set(updated.map(p => p.part_number));
-            const newParts = latestParts
-                .filter(p => !existingPartNumbers.has(p.part_number))
-                .map(p => ({ ...p, qty: Number(p.qty) || 1 }));
+            latestParts.forEach(p => {
+                const existing = prevMap.get(p.part_number);
+                if (existing) {
+                    prevMap.set(p.part_number, {
+                        ...p,
+                        qty: existing.qty ?? p.qty ?? 1
+                    });
+                } else {
+                    prevMap.set(p.part_number, { ...p, qty: Number(p.qty) || 1 });
+                }
+            });
 
-            return [...updated, ...newParts];
+            return Array.from(prevMap.values());
         });
-    }, [inventory]);
-
+    }, [inventory, router.query.orderId]);
 
     // useEffect(() => {
     //     const latestParts = inventory?.requestInventoryData?.part || [];
@@ -233,7 +339,7 @@ const createInventoryOrder = () => {
     };
 
     const handleClickSaveProgress = async () => {
-        const res = await inventory.saveProgress(cartProducts)
+        const res = await inventory.saveProgress(cartProducts, orderId ?? undefined)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             router.push('/inventory/saved-orders/')
         }
@@ -322,24 +428,16 @@ const createInventoryOrder = () => {
     const handleRemoveCartItem = async (productNumber, partId, numOfItem) => {
         const res = await productsArray.removeCartItem(productNumber, partId, numOfItem, 'cart')
         if (res?.messageCode === 200 && res?.messageType === 'success') {
-            inventory.fetchRequestInventory()
-            const res = await inventory.fetchRequestInventory(encryptedOrderId);
-            // removeFromCart(partId, numOfItem)
-            // const latestParts = inventory?.requestInventoryData?.part || [];
-
-            // setCartProducts(prev => prev.filter(p => p.partId !== partId));
-            // if (numOfItem === 'all') {
-            //     setCartProducts([])
-            // }
+            if (encryptedOrderId) {
+                const res = await inventory.fetchRequestInventory(encryptedOrderId);
+            } else {
+                await inventory.fetchRequestInventory()
+            }
+            setCartProducts(prev => prev.filter(p => p.part_number !== productNumber));
         }
 
     }
 
-    // const handleIncrement = () => setQuantity(prev => prev + 1)
-
-    // const handleDecrement = () => {
-    //     if (quantity > 1) setQuantity(prev => prev - 1)
-    // }
     const handleIncrement = (partId) => {
         setCartProducts(prev =>
             prev.map(product =>
@@ -360,23 +458,6 @@ const createInventoryOrder = () => {
         );
     };
 
-
-    // const handleClickCheckout = async () => {
-
-    //     cartProducts.forEach(product => {
-    //         if (product?.part_number === '100540' && product?.qty % 2 !== 0) {
-    //             handleOpenMetalogixModal(product?.qty);
-    //             return;
-    //         }
-    //     })
-
-    //     const res = await inventory.requestInventoryConfirmation(cartProducts, orderId ?? undefined)
-    //     if (res?.messageCode === 200 && res?.messageType === 'success') {
-    //         sessionStorage.setItem('requestInventory', JSON.stringify(res?.data))
-    //         router.push('/inventory/requestInventoryConfirmation/')
-    //     }
-
-    // }
 
     const handleClickCheckout = () => {
         const oddMetalogixProduct = cartProducts.find(

@@ -296,7 +296,7 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
 
 
 
-        const res = await productsArray.addToCartLapiLockProduct(uniqueCartItems, submissionType)
+        const res = await productsArray.addToCartLapiLockProduct(uniqueCartItems, submissionType, '')
         if (res?.messageCode === 200 && res?.message === 'success') {
             billFacility.fetchBillFacilities()
             handleCloseModal()

@@ -39,6 +39,9 @@ const trainingReport = () => {
     const filteredSalesPersonData = reports?.salesPersonByDist?.sales_persons || [];
     const salesPersonData = reports?.filteredTrainingInfo?.sales_persons || [];
     const coursesData = reports?.filteredTrainingInfo?.courses || [];
+    const courseCategoriesData = reports?.filteredTrainingInfo?.course_categories || [];
+    const filteredCourseCategoriesData = reports?.coursesByCatId?.courses || [];
+
 
     const defaultOption = {
         lg_id: "0",
@@ -58,9 +61,16 @@ const trainingReport = () => {
         isDefault: true,
     }
 
+    const defaultCourseCategoriesOption = {
+        id: "0",
+        name: "All Course Categories, or select one from the list...",
+        isDefault: true,
+    }
+
+
 
     const updatedLocationGroupsData = [defaultOption, ...locationGroupsData];
-    // const updatedSalesPersonData = [defaultSalesPersonOption, ...finalSalesPersonData];
+    const updatedCourseCategoriesData = [defaultCourseCategoriesOption, ...courseCategoriesData];
     const updatedCoursesData = [defaultCourseOption, ...coursesData]
     const isSalesRep = reports?.reportsInfo?.my_role === 'Sales Rep';
     const selectedLgId = reports?.reportsInfo?.selected_lg_id
@@ -87,6 +97,7 @@ const trainingReport = () => {
                     ? [selectedLocation]
                     : [defaultOption],
             salesPerson: [],
+            courseCategories: [defaultCourseCategoriesOption],
             courses: [defaultCourseOption],
         }
     })
@@ -99,6 +110,9 @@ const trainingReport = () => {
 
     const [dynamicSalesPersonOptions, setDynamicSalesPersonOptions] = useState([]);
     const [hasFetchedFilteredData, setHasFetchedFilteredData] = useState(false);
+    const [dynamicCoursesOptions, setDynamicCoursesOptions] = useState([]);
+    const [hasFetchedCourses, setHasFetchedCourses] = useState(false);
+
 
     const [startDate, setStartDate] = useState(startOfMonth(new Date()));
     const [endDate, setEndDate] = useState(endOfMonth(new Date()));
@@ -164,7 +178,7 @@ const trainingReport = () => {
         }
 
         if (isAllCoursesSelected) {
-            courses = coursesData
+            courses = dynamicCoursesOptions
                 .filter(c => c.course_id && c.course_id !== "0")
                 .map(c => ({
                     course_id: String(c.course_id),
@@ -367,6 +381,87 @@ const trainingReport = () => {
         selectedSalesPersonId,
         isSalesRep,
         watchedDistributors.map(d => d.lg_id).join(','),
+    ]);
+
+    const watchedCourseCategories = useWatch({ control, name: 'courseCategories' }) || [];
+    const watchedCourses = useWatch({ control, name: 'courses' }) || [];
+
+    const prevCourseCatIdsRef = useRef([]);
+    const didMountCourseCatRef = useRef(false);
+
+    useEffect(() => {
+        if (!didMountCourseCatRef.current) {
+            didMountCourseCatRef.current = true;
+            return;
+        }
+
+        const currentIds = watchedCourseCategories.map(c => c.id).sort();
+        const prevIds = prevCourseCatIdsRef.current;
+        const areSame =
+            currentIds.length === prevIds.length &&
+            currentIds.every((id, idx) => id === prevIds[idx]);
+        if (!areSame) {
+            prevCourseCatIdsRef.current = currentIds;
+
+            const isDefaultSelected = currentIds.includes("0");
+            const idsToSend = isDefaultSelected
+                ? courseCategoriesData.map(cat => cat.id)
+                : currentIds;
+
+            reports.fetchCoursesByCatId(idsToSend).then(() => {
+                setHasFetchedCourses(true);
+            });
+        }
+    }, [watchedCourseCategories]);
+
+
+
+    useEffect(() => {
+        const isDefaultSelected = watchedCourseCategories.some(c => c.id === "0");
+
+        const sortedCourses =
+            isDefaultSelected || !hasFetchedCourses
+                ? [...coursesData]
+                : [...filteredCourseCategoriesData];
+
+        const sorted = sortedCourses.sort((a, b) => a.course_name.localeCompare(b.course_name));
+
+        const shouldAddDefault = sorted.length > 0;
+        const finalOptions = shouldAddDefault
+            ? [defaultCourseOption, ...sorted]
+            : [];
+
+        setDynamicCoursesOptions(prev => {
+            const optionsEqual =
+                prev.length === finalOptions.length &&
+                prev.every((opt, i) => String(opt.course_id) === String(finalOptions[i].course_id));
+            return optionsEqual ? prev : finalOptions;
+        });
+
+        const allSelectedValid = watchedCourses.every(sel =>
+            finalOptions.some(opt => String(opt.course_id) === String(sel.course_id))
+        );
+
+        let intended = [];
+
+        if (allSelectedValid && watchedCourses.length > 0) {
+            intended = watchedCourses;
+        } else {
+            const fallback = finalOptions.find(opt => opt.isDefault);
+            if (fallback) intended = [fallback];
+        }
+
+        if (!arraysAreEqual(watchedCourses, intended)) {
+            setValue('courses', intended, {
+                shouldValidate: false,
+                shouldDirty: false,
+            });
+        }
+    }, [
+        filteredCourseCategoriesData,
+        coursesData,
+        hasFetchedCourses,
+        watchedCourseCategories.map(c => c.id).join(','),
     ]);
 
 
@@ -594,6 +689,92 @@ const trainingReport = () => {
                                 />
 
                                 <Controller
+                                    name="courseCategories"
+                                    control={control}
+                                    render={({ field }) => {
+                                        const handleChange = (_, newValue = []) => {
+                                            const justSelected = newValue.at(-1);
+
+                                            if (newValue.length === 0) {
+                                                field.onChange([defaultCourseCategoriesOption]);
+                                                return;
+                                            }
+
+                                            if (justSelected?.isDefault) {
+                                                field.onChange([defaultCourseCategoriesOption]);
+                                                return;
+                                            }
+
+                                            const filtered = newValue.filter(opt => !opt?.isDefault);
+                                            field.onChange(filtered);
+                                        };
+
+                                        const value = field.value
+
+                                        const sortedOptions = useMemo(() => {
+                                            const defaultOption = updatedCourseCategoriesData.find(opt => opt.isDefault);
+                                            const others = updatedCourseCategoriesData
+                                                .filter(opt => !opt.isDefault)
+                                                .sort((a, b) => a.name.localeCompare(b.name));
+
+                                            return defaultOption ? [defaultOption, ...others] : others;
+                                        }, [updatedCourseCategoriesData]);
+
+                                        return (
+                                            <>
+                                                <CustomAutocomplete
+                                                    multiple
+                                                    options={sortedOptions}
+                                                    filterSelectedOptions={false}
+                                                    sx={{ width: '100%', mb: 6 }}
+                                                    getOptionLabel={(option) => option?.name || option.label || ''}
+                                                    value={value}
+                                                    onChange={handleChange}
+                                                    isOptionEqualToValue={(option, value) => option.id === value.id}
+                                                    disableClearable
+                                                    onOpen={(event) => {
+                                                        if (isSalesRep) event.preventDefault();
+                                                    }}
+                                                    renderInput={(params) => (
+                                                        <CustomTextField
+                                                            {...params}
+                                                            label="Course Categories"
+                                                            error={!!errors.courseCategories}
+                                                            helperText={errors.courseCategories?.message}
+                                                            InputProps={{
+                                                                ...params.InputProps,
+                                                            }}
+                                                        />
+                                                    )}
+                                                    renderTags={(value, getTagProps) =>
+                                                        value.map((option, index) => {
+                                                            const isDefault = option?.isDefault;
+
+                                                            return (
+                                                                <Chip
+                                                                    label={option.name}
+                                                                    {...getTagProps({ index })}
+                                                                    onDelete={isDefault || isSalesRep ? undefined : getTagProps({ index }).onDelete}
+                                                                    sx={{
+                                                                        backgroundColor: '#fdb615',
+                                                                        color: 'white',
+                                                                        fontWeight: 'bold',
+                                                                        '& .MuiChip-deleteIcon': {
+                                                                            display: isDefault || isSalesRep ? 'none' : 'inline'
+                                                                        }
+                                                                    }}
+                                                                />
+                                                            );
+                                                        })
+                                                    }
+                                                />
+                                            </>
+                                        );
+                                    }}
+                                />
+
+
+                                <Controller
                                     name="courses"
                                     control={control}
                                     render={({ field }) => {
@@ -615,20 +796,15 @@ const trainingReport = () => {
                                         };
 
                                         const value = field.value
-                                        // field.value?.length > 0
-                                        //     ? field.value
-                                        //     : isSalesRep && selectedLocation
-                                        //         ? [selectedLocation]
-                                        //         : [defaultCourseOption];
 
                                         const sortedOptions = useMemo(() => {
-                                            const defaultOption = updatedCoursesData.find(opt => opt.isDefault);
-                                            const others = updatedCoursesData
+                                            const defaultOption = dynamicCoursesOptions.find(opt => opt.isDefault);
+                                            const others = dynamicCoursesOptions
                                                 .filter(opt => !opt.isDefault)
                                                 .sort((a, b) => a.course_name.localeCompare(b.course_name));
 
                                             return defaultOption ? [defaultOption, ...others] : others;
-                                        }, [updatedCoursesData]);
+                                        }, [dynamicCoursesOptions]);
 
                                         return (
                                             <>
@@ -637,16 +813,12 @@ const trainingReport = () => {
                                                     options={sortedOptions}
                                                     filterSelectedOptions={false}
                                                     sx={{ width: '100%', mb: 6 }}
-                                                    // disabled={isSalesRep}
                                                     getOptionLabel={(option) => option?.course_name || option.label || ''}
                                                     value={value}
                                                     onChange={handleChange}
                                                     isOptionEqualToValue={(option, value) => option.course_id === value.course_id}
                                                     disableClearable
-                                                    // openOnFocus={!isSalesRep}
-                                                    // readOnly={isSalesRep}
                                                     onOpen={(event) => {
-                                                        // Prevent dropdown from opening if disabled
                                                         if (isSalesRep) event.preventDefault();
                                                     }}
                                                     renderInput={(params) => (
@@ -657,11 +829,6 @@ const trainingReport = () => {
                                                             helperText={errors.courses?.message}
                                                             InputProps={{
                                                                 ...params.InputProps,
-                                                                // readOnly: isSalesRep,
-                                                                // style: {
-                                                                //     backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
-                                                                //     pointerEvents: isSalesRep ? 'none' : 'auto'
-                                                                // }
                                                             }}
                                                         />
                                                     )}
