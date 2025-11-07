@@ -445,7 +445,9 @@ const DashboardAnalyticsProvider = ({ children }) => {
 
     const fetchedUpdatedFilteredDashboard = async (regionalUsersArray,
         locationGroupArray,
-        salespersonArray
+        salespersonArray,
+        lengthOfDistributorIds,
+        lengthOfSalesPersonIds
     ) => {
         setLoading(true)
 
@@ -459,6 +461,9 @@ const DashboardAnalyticsProvider = ({ children }) => {
         if (salespersonArray) {
             formData.append('salesperson', salespersonArray)
         }
+
+        formData.append('dist_arr_len', lengthOfDistributorIds)
+        formData.append('sp_arr_len', lengthOfSalesPersonIds)
 
         formData.append('fo_sysuser_id', user?.fishbowl_sys_id)
 

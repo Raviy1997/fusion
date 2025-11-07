@@ -526,7 +526,7 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
         const reports = responseData?.reports || [];
         const csvRows = [];
 
-        const showDist = responseData?.total_dist_status === 'Yes' && responseData?.my_role !== 'Sales Rep';
+        const showDist = responseData?.total_dist_status === 'Yes' && responseData?.my_role_id !== 3;
         const showRep = responseData?.total_rep_status === 'Yes';
 
         const csvSafe = (text) => {

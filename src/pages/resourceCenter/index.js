@@ -37,14 +37,15 @@ const index = () => {
     const allDocuments = resources?.documents?.data?.documentList || [];
 
     const userData = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('userData')) : null;
-    const userRole = userData?.role;
+
+    const userRole = userData?.my_role_id;
     const userId = userData?.userid;
 
     const validFolders = useMemo(() => {
         const folders = [];
 
         allFolders.forEach(folder => {
-            const folderRoleMatch = folder.activeRoles?.some(role => role.roleName === userRole);
+            const folderRoleMatch = folder.activeRoles?.some(role => role.roleID === userRole);
             const folderUserMatch = folder.activeIndividual?.some(ind => ind.userID === userId);
 
             if (folderRoleMatch || folderUserMatch) {
@@ -55,7 +56,7 @@ const index = () => {
             const matchingDocs = allDocuments.filter(doc => {
                 if (doc.folderName !== folder.folderName) return false;
 
-                const docRoleMatch = doc.activeRoles?.some(role => role.roleName === userRole);
+                const docRoleMatch = doc.activeRoles?.some(role => role.roleID === userRole);
                 const docUserMatch = doc.activeIndividual?.some(ind => ind.userID === userId);
 
                 const shouldInclude =
@@ -82,7 +83,7 @@ const index = () => {
         return allDocuments.filter(doc => {
             if (doc.folderName !== selectedFolder) return false;
 
-            const roleMatch = doc.activeRoles?.some(role => role.roleName === userRole);
+            const roleMatch = doc.activeRoles?.some(role => role.roleID === userRole);
             const userMatch = doc.activeIndividual?.some(ind => ind.userID === userId);
 
             return roleMatch || userMatch;

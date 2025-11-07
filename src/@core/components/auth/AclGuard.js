@@ -1,24 +1,17 @@
-// ** React Imports
 import { useEffect, useState } from 'react'
 
-// ** Next Import
 import { useRouter } from 'next/router'
 
-// ** Context Imports
 import { AbilityContext } from 'src/layouts/components/acl/Can'
 
-// ** Config Import
 import { buildAbilityFor } from 'src/configs/acl'
 
-// ** Component Import
 import NotAuthorized from 'src/pages/401'
 import Spinner from 'src/@core/components/spinner'
 import BlankLayout from 'src/@core/layouts/BlankLayout'
 
-// ** Hooks
 import { useAuth } from 'src/hooks/authentication/useAuth'
 
-// ** Util Import
 import getHomeRoute from 'src/layouts/components/acl/getHomeRoute'
 import { useSpinner } from 'src/context/SpinnerContext'
 import { userRoles } from 'src/hooks/settings/userRole'
@@ -75,10 +68,8 @@ const getAllowedPaths = (sourceMenu) => {
 
       const subItems = menu?.menu_items || [];
 
-      // Case 1: parent inactive + no submenu → restrict
       if (menu.isActive !== 1 && subItems.length === 0) return;
 
-      // Case 2: parent inactive + submenu → allow only active children
       if (menu.isActive !== 1 && subItems.length > 0) {
         subItems.forEach(item => {
           if (item?.isActive === 1) {
@@ -89,25 +80,21 @@ const getAllowedPaths = (sourceMenu) => {
         return;
       }
 
-      // Case 3: parent active + no submenu → allow parent
       if (menu.isActive === 1 && subItems.length === 0) {
         const matched = staticMenus.find(m => String(m.name) === String(menu.main_menu_id));
         if (matched?.path) pathsSet.add(normalize(matched.path));
         return;
       }
 
-      // Case 4: parent active + has submenu
       if (menu.isActive === 1 && subItems.length > 0) {
         const activeChildren = subItems.filter(item => item?.isActive === 1);
 
         if (activeChildren.length > 0) {
-          // allow children
           activeChildren.forEach(item => {
             const matched = staticMenus.find(m => String(m.name) === String(item.menu_item_id));
             if (matched?.path) pathsSet.add(normalize(matched.path));
           });
         } else {
-          // all children inactive → still allow parent
           const parentMatched = staticMenus.find(m => String(m.name) === String(menu.main_menu_id));
           if (parentMatched?.path) pathsSet.add(normalize(parentMatched.path));
         }
@@ -120,10 +107,8 @@ const getAllowedPaths = (sourceMenu) => {
 
 
 const AclGuard = props => {
-  // ** Props
   const { aclAbilities, children, guestGuard = false, authGuard = true } = props
 
-  // ** Hooks
   const auth = useAuth()
   const router = useRouter()
 
@@ -152,9 +137,9 @@ const AclGuard = props => {
   }, [token])
 
   useEffect(() => {
-    if (!auth.user) return;
+    if (!auth?.user) return;
 
-    const sourceMenu = auth.user?.custom_menu_accessibility ?? auth.user?.roleMenu ?? [];
+    const sourceMenu = auth?.user?.custom_menu_accessibility ?? auth?.user?.roleMenu ?? [];
 
     const activeSections = sourceMenu.filter(section =>
       section.isActive === 1 &&
@@ -169,39 +154,39 @@ const AclGuard = props => {
       auth.loginTrainingPortal(true)
       return null
     }
-  }, [auth.user]);
+  }, [auth?.user]);
 
   const [redirecting, setRedirecting] = useState(false)
-  // ** Vars
+
   let ability
   useEffect(() => {
-    if (auth.user && auth.user.role && !guestGuard && router.route === '/') {
-      const homeRoute = getHomeRoute(auth.user.role)
+    if (auth?.user && auth?.user?.my_role_id && !guestGuard && router.route === '/') {
+      const homeRoute = getHomeRoute(auth?.user?.my_role_id)
       router.replace(homeRoute)
     }
-  }, [auth.user, guestGuard, router])
+  }, [auth?.user, guestGuard, router])
 
-  if (auth.user && !ability) {
-    ability = buildAbilityFor(auth.user.role, aclAbilities.subject, rolesData)
+  if (auth?.user && !ability) {
+    ability = buildAbilityFor(auth?.user?.my_role_id, aclAbilities.subject, rolesData)
     if (router.route === '/') {
       return <Spinner />
     }
   }
 
   if (guestGuard || router.route === '/404' || router.route === '/500' || !authGuard) {
-    if (auth.user && ability) {
+    if (auth?.user && ability) {
       return <AbilityContext.Provider value={ability}>{children}</AbilityContext.Provider>
     } else {
       return <>{children}</>
     }
   }
 
-  if (ability && auth.user && ability.can(aclAbilities.action, aclAbilities.subject)) {
+  if (ability && auth?.user && ability.can(aclAbilities.action, aclAbilities.subject)) {
 
     const rawMenuAccess =
-      auth.user?.custom_menu_accessibility && auth.user.custom_menu_accessibility.length > 0
-        ? auth.user.custom_menu_accessibility
-        : auth.user?.roleMenu || []
+      auth?.user?.custom_menu_accessibility && auth?.user.custom_menu_accessibility.length > 0
+        ? auth?.user.custom_menu_accessibility
+        : auth?.user?.roleMenu || []
 
     const allowedPaths = getAllowedPaths(rawMenuAccess)
     const restrictedPaths = Object.values(menuPath).flat().map(item => item.path.replace(/\/$/, ''))
@@ -209,13 +194,11 @@ const AclGuard = props => {
     const allowedPathsNormalized = allowedPaths.flatMap(p => {
       const cleanPath = p.replace(/\/$/, "")
       switch (cleanPath) {
-        // dashboards
         case "/national-account-dashboard":
           return [cleanPath, "/dashboards/nationalAccountDashboard"]
         case "/product-category-dashboard":
           return [cleanPath, "/dashboards/productCategoryDashboard"]
 
-        // sales
         case "/sales/orders-without-po":
           return [cleanPath, "/sales/savedOrders"]
         case "/sales/orders-with-po":
@@ -231,7 +214,6 @@ const AclGuard = props => {
         case "/sales/edit-bill-facility/:path*":
           return [cleanPath, "/sales/editCreateSalesOrder/:path*"]
 
-        // inventory orders (corrected)
         case "/inventory/savedOrders":
           return [cleanPath, "/inventory/savedOrders"]
         case "/inventory/submittedOrders":
@@ -239,13 +221,11 @@ const AclGuard = props => {
         case "/inventory/createInventoryOrder":
           return [cleanPath, "/inventory/createInventoryOrder"]
 
-        // doctors
         case "/my-doctors":
           return [cleanPath, "/mydoctor"]
         case "/my-doctor/:id":
           return [cleanPath, "/mydoctor/doctorDetail"]
 
-        // reports (sales)
         case "/report/sales/sales-order-summary":
           return [cleanPath, "/report/sales/salesOrderSummary"]
         case "/report/sales/sales-commission-summary":
@@ -253,11 +233,9 @@ const AclGuard = props => {
         case "/report/sales/itemizedSales":
           return [cleanPath, "/report/sales/itemizedSales"]
 
-        // reports (inventory)
         case "/report/inventory/availableForSale":
           return [cleanPath, "/report/inventory/availableForSale"]
 
-        // reports (miscellaneous)
         case "/report/miscellaneous/salesOrderWithPricing":
           return [cleanPath, "/report/miscellaneous/salesOrderWithPricing"]
         case "/report/miscellaneous/salesOrderWithoutPricing":
@@ -268,7 +246,6 @@ const AclGuard = props => {
         case "/report/training-report":
           return [cleanPath, "/report/trainingReport"]
 
-        // resource center
         case "/resourceCenter":
           return [cleanPath, "/resourceCenter"]
 

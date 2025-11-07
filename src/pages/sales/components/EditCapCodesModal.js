@@ -190,6 +190,19 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
         };
     }, []);
 
+    const implantsForActiveStep = useMemo(() => {
+        if (!steps?.length) return [];
+        const stepImplants = steps[activeStep - 1]?.implants || [];
+        return [{ num: 'None', description: 'None' }, ...stepImplants];
+    }, [steps, activeStep]);
+
+
+    const filteredForActiveStep = useMemo(() => {
+        if (!searchTerm?.trim()) return implantsForActiveStep;
+        return implantsForActiveStep.filter(imp =>
+            `${imp.num} ${imp.description}`.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+    }, [implantsForActiveStep, searchTerm]);
 
     const handleProductDetail = async (e, productNum) => {
         e.preventDefault();
@@ -415,13 +428,14 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
                                     <Autocomplete
                                         multiple
                                         disableCloseOnSelect
-                                        options={
-                                            selectedImplants?.length >= quantityLimit
-                                                ? []
-                                                : filteredImplants.length
-                                                    ? filteredImplants
-                                                    : implantsProducts
-                                        }
+                                        // options={
+                                        //     selectedImplants?.length >= quantityLimit
+                                        //         ? []
+                                        //         : filteredImplants.length
+                                        //             ? filteredImplants
+                                        //             : implantsProducts
+                                        // }
+                                        options={selectedImplants?.length >= quantityLimit ? [] : filteredForActiveStep}
                                         value={selectedImplants}
                                         getOptionLabel={(option) => {
                                             if (!option) return "";

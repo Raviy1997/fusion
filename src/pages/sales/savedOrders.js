@@ -172,8 +172,8 @@ const savedOrders = () => {
     const locationGroupsData = billFacility?.salesWithoutPo?.data?.location_groups || [];
     const allLocationGroupIds = billFacility?.salesWithoutPo?.data?.all_location_group_ids
 
-    const isSalesRep = billFacility?.salesWithoutPo?.data?.my_role === 'Sales Rep'
-    const myRole = billFacility?.salesWithoutPo?.data?.my_role
+    const isSalesRep = billFacility?.salesWithoutPo?.data?.my_role_id === 3
+    const myRole = billFacility?.salesWithoutPo?.data?.my_role_id
     const selectedLgId = billFacility?.salesWithoutPo?.data?.selected_lg_id || ''
     const selectedSalesPersonRaw = billFacility?.salesWithoutPo?.data?.selected_sales_person;
     const filteredSalesPersonData = reports?.salesPerson?.sales_persons || [];
@@ -246,11 +246,13 @@ const savedOrders = () => {
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                         <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
                             {row.original.facility}
-                            <Icon
-                                className="edit-pencil"
-                                icon="mdi:pencil-outline"
-                                onClick={() => handleOpenEditModal(row.original.encrypted_so_num)}
-                            />
+                            {row.original.order_status === 'Pending' ? '' :
+                                <Icon
+                                    className="edit-pencil"
+                                    icon="mdi:pencil-outline"
+                                    onClick={() => handleOpenEditModal(row.original.encrypted_so_num)}
+                                />
+                            }
                             {row.original.order_status === 'override-request' && (
                                 <Box component="span" title="Override Request">
                                     <img src="/images/pages/hand-holding-dollar-solid.svg" width={18} height={18} />
@@ -309,11 +311,14 @@ const savedOrders = () => {
                     >
                         <Icon icon="mdi:currency-usd" fontSize={17} />
                         {row.original.total}
-                        <Icon
-                            className="edit-pencil"
-                            icon="mdi:pencil-outline"
-                            onClick={() => handleOpenEditModal(row.original.encrypted_so_num)}
-                        />
+                        {row.original.order_status === 'Pending' ? '' :
+
+                            <Icon
+                                className="edit-pencil"
+                                icon="mdi:pencil-outline"
+                                onClick={() => handleOpenEditModal(row.original.encrypted_so_num)}
+                            />
+                        }
                     </Typography>
                 ),
             },
@@ -412,7 +417,7 @@ const savedOrders = () => {
     }, [selectedRow, billFacility?.salesWithoutPo]);
 
     useEffect(() => {
-        if (myRole && myRole !== 'Admin') {
+        if (myRole && myRole !== 1) {
             setRoleReady(true);
         }
     }, [myRole]);
@@ -1249,7 +1254,7 @@ const savedOrders = () => {
                         </Grid>
 
                         <Grid item xs={12} sm={12} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} >
-                            {roleReady && myRole !== 'Admin' && (
+                            {roleReady && myRole !== 1 && (
                                 <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'anchor-center' }}>
                                     <Grid item xs={12} sm={4} md={4} lg={4}>
                                         <Controller
@@ -1605,7 +1610,7 @@ const savedOrders = () => {
                                                     className="left-btn"
                                                     variant="contained"
                                                     onClick={() => handleClickOpenSalesReview(row.original)}
-
+                                                    disabled={row.original.order_status === 'Pending'}
                                                 >
                                                     <Icon icon="mdi:plus-circle-outline" width={20} height={20} />
                                                     Review
@@ -1627,94 +1632,100 @@ const savedOrders = () => {
                                                 <ListItemText primary='Preview' />
                                             </MenuItem>
 
-                                            {row?.original?.submission_type === 'LapiLock_No' ? (
+                                            {row?.original?.order_status === 'Pending' ? '' :
+                                                <>
+                                                    {row?.original?.submission_type === 'LapiLock_No' ? (
+                                                        <>
+                                                            <MenuItem
+                                                                onClick={() => {
+                                                                    handleClickLapilockPdf('Condensed', row.original);
+                                                                    handleClose();
+                                                                }}
+                                                            >
+                                                                <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                                                <ListItemText primary='PDF - Condensed' />
+                                                            </MenuItem>
+                                                            <MenuItem
+                                                                onClick={() => {
+                                                                    handleClickLapilockPdf('Itemized', row.original);
+                                                                    handleClose();
+                                                                }}
+                                                            >
+                                                                <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                                                <ListItemText primary='PDF - Itemized' />
+                                                            </MenuItem>
+                                                        </>
+                                                    ) : row?.original?.is_this_mixed_metalogix_so === 'Yes' ? (
+                                                        <>
+                                                            <MenuItem
+                                                                onClick={() => {
+                                                                    handleClickCreateMetalogixPdf('Metalogix', row.original);
+                                                                    handleClose();
+                                                                }}
+                                                            >
+                                                                <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                                                <ListItemText primary='PDF - Metalogix' />
+                                                            </MenuItem>
+                                                            <MenuItem
+                                                                onClick={() => {
+                                                                    handleClickCreateMetalogixPdf('Fusion', row.original);
+                                                                    handleClose();
+                                                                }}
+                                                            >
+                                                                <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                                                <ListItemText primary='PDF - Fusion' />
+                                                            </MenuItem>
+                                                        </>
+                                                    ) : row?.original?.submission_type === 'Lapilock-CodeOnly-ED' ? (
+                                                        <MenuItem onClick={() => {
+                                                            handleClickLapilockPdf('Lapilock-CodeOnly-ED', row.original);
+                                                            handleClose();
+                                                        }}>
+                                                            <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                                            <ListItemText primary='PDF' />
+                                                        </MenuItem>
+                                                    ) : row?.original?.submission_type === 'capcode' ? (
+                                                        <MenuItem onClick={() => {
+                                                            handleClickLapilockPdf('capcode', row.original);
+                                                            handleClose();
+                                                        }}>
+                                                            <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                                            <ListItemText primary='PDF' />
+                                                        </MenuItem>
+                                                    ) : (
+                                                        <MenuItem
+                                                            onClick={() => {
+                                                                handleClickCreatePdf(row?.original);
+                                                                handleClose();
+                                                            }}
+                                                        >
+                                                            <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                                            <ListItemText primary='PDF' />
+                                                        </MenuItem>
+                                                    )}
+                                                </>}
+                                            {row?.original?.order_status === 'Pending' ? '' :
                                                 <>
                                                     <MenuItem
                                                         onClick={() => {
-                                                            handleClickLapilockPdf('Condensed', row.original);
+                                                            handleClickOpenEmailModal(row.original);
                                                             handleClose();
                                                         }}
                                                     >
-                                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                                        <ListItemText primary='PDF - Condensed' />
+                                                        <ListItemIcon><Icon icon='mdi:email-outline' fontSize={20} /></ListItemIcon>
+                                                        <ListItemText primary=' Email' />
                                                     </MenuItem>
                                                     <MenuItem
                                                         onClick={() => {
-                                                            handleClickLapilockPdf('Itemized', row.original);
+                                                            handleClickOpenDuplicateOrder(row.original);
                                                             handleClose();
                                                         }}
                                                     >
-                                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                                        <ListItemText primary='PDF - Itemized' />
+                                                        <ListItemIcon><Icon icon='mdi:content-copy' fontSize={20} /></ListItemIcon>
+                                                        <ListItemText primary='Duplicate' />
                                                     </MenuItem>
                                                 </>
-                                            ) : row?.original?.is_this_mixed_metalogix_so === 'Yes' ? (
-                                                <>
-                                                    <MenuItem
-                                                        onClick={() => {
-                                                            handleClickCreateMetalogixPdf('Metalogix', row.original);
-                                                            handleClose();
-                                                        }}
-                                                    >
-                                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                                        <ListItemText primary='PDF - Metalogix' />
-                                                    </MenuItem>
-                                                    <MenuItem
-                                                        onClick={() => {
-                                                            handleClickCreateMetalogixPdf('Fusion', row.original);
-                                                            handleClose();
-                                                        }}
-                                                    >
-                                                        <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                                        <ListItemText primary='PDF - Fusion' />
-                                                    </MenuItem>
-                                                </>
-                                            ) : row?.original?.submission_type === 'Lapilock-CodeOnly-ED' ? (
-                                                <MenuItem onClick={() => {
-                                                    handleClickLapilockPdf('Lapilock-CodeOnly-ED', row.original);
-                                                    handleClose();
-                                                }}>
-                                                    <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                                    <ListItemText primary='PDF' />
-                                                </MenuItem>
-                                            ) : row?.original?.submission_type === 'capcode' ? (
-                                                <MenuItem onClick={() => {
-                                                    handleClickLapilockPdf('capcode', row.original);
-                                                    handleClose();
-                                                }}>
-                                                    <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                                    <ListItemText primary='PDF' />
-                                                </MenuItem>
-                                            ) : (
-                                                <MenuItem
-                                                    onClick={() => {
-                                                        handleClickCreatePdf(row?.original);
-                                                        handleClose();
-                                                    }}
-                                                >
-                                                    <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
-                                                    <ListItemText primary='PDF' />
-                                                </MenuItem>
-                                            )}
-
-                                            <MenuItem
-                                                onClick={() => {
-                                                    handleClickOpenEmailModal(row.original);
-                                                    handleClose();
-                                                }}
-                                            >
-                                                <ListItemIcon><Icon icon='mdi:email-outline' fontSize={20} /></ListItemIcon>
-                                                <ListItemText primary=' Email' />
-                                            </MenuItem>
-                                            <MenuItem
-                                                onClick={() => {
-                                                    handleClickOpenDuplicateOrder(row.original);
-                                                    handleClose();
-                                                }}
-                                            >
-                                                <ListItemIcon><Icon icon='mdi:content-copy' fontSize={20} /></ListItemIcon>
-                                                <ListItemText primary='Duplicate' />
-                                            </MenuItem>
+                                            }
                                             <MenuItem
                                                 onClick={() => {
                                                     handleClickOpenDeleteOrder(row.original);

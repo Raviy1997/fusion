@@ -122,7 +122,7 @@ const Mydistributors = () => {
     useEffect(() => {
         distributors.fetchMyDistributors()
         // smsData.fetchSMSData()
-        roles.fetchRoles()
+        // roles.fetchRoles()
     }, [])
 
     useEffect(() => {
@@ -133,7 +133,7 @@ const Mydistributors = () => {
     const locationGroupData = distributors?.myDistributors?.location_groups || []
     const defaultLgId = distributors?.myDistributors?.default_lg_id || ''
     const filteredDistributorsData = distributors?.filteredMyDistributors?.distributors || []
-    const visibilityRoleData = roles?.roleMenu?.data || []
+    const visibilityRoleData = distributors?.myDistributors?.user_roles || []
 
     const sortedRoleData = useMemo(
         () =>
@@ -148,7 +148,7 @@ const Mydistributors = () => {
 
     const finalDistributorsData = isFiltered ? filteredDistributorsData : distributorData
 
-    const myRole = distributors?.myDistributors?.my_role || ''
+    const myRole = distributors?.myDistributors?.my_role_id || ''
 
     const [columns, setColumns] = useState([])
 
@@ -280,7 +280,7 @@ const Mydistributors = () => {
         let finalColumns = [...dataColumns];
 
         // Add distributor if role allows
-        if (myRole === 'Regional' || myRole === 'Admin') {
+        if (myRole === 12 || myRole === 1) {
             finalColumns.push(distributorColumn);
         }
 
@@ -374,6 +374,10 @@ const Mydistributors = () => {
 
     useEffect(() => {
         if (visibilityRoleData.length > 0) {
+            if (visibilityRoleData.length === 1) {
+                reset({ email: '', roles: visibilityRoleData[0] });
+                return;
+            }
             const defaultRole = visibilityRoleData.find(role => role.roleID === 3);
             if (defaultRole) {
                 reset({ email: '', roles: defaultRole });
@@ -652,13 +656,13 @@ const Mydistributors = () => {
                                             setSearchTerm('');
                                             setMenuOpen(false);
                                         }}
-                                        disabled={myRole === 'Sales Rep'}
+                                        disabled={myRole === 3}
                                         InputProps={{
                                             ...field.InputProps,
-                                            readOnly: myRole === 'Sales Rep',
+                                            readOnly: myRole === 3,
                                             style: {
-                                                backgroundColor: myRole === 'Sales Rep' ? '#f5f5f5' : 'inherit',
-                                                pointerEvents: myRole === 'Sales Rep' ? 'none' : 'auto'
+                                                backgroundColor: myRole === 3 ? '#f5f5f5' : 'inherit',
+                                                pointerEvents: myRole === 3 ? 'none' : 'auto'
                                             }
                                         }}
                                         SelectProps={{
@@ -683,7 +687,7 @@ const Mydistributors = () => {
                                                                 inputRef={(input) => {
                                                                     if (input) setTimeout(() => input.focus(), 0);
                                                                 }}
-                                                                disabled={myRole === 'Sales Rep'}
+                                                                disabled={myRole === 3}
                                                             />
                                                         </ListSubheader>
                                                     ),
@@ -711,10 +715,11 @@ const Mydistributors = () => {
                                 );
                             }}
                         />
-
-                        <Button variant="outlined" sx={{ height: 40, ml: 2 }} onClick={handleOpenInviteNewMemberModal}>
-                            <Icon icon='mdi:plus'></Icon> Invite New Member
-                        </Button>
+                        {visibilityRoleData.length > 0 && (
+                            <Button variant="outlined" sx={{ height: 40, ml: 2 }} onClick={handleOpenInviteNewMemberModal}>
+                                <Icon icon='mdi:plus'></Icon> Invite New Member
+                            </Button>
+                        )}
                     </Box>
                     <Box className="cus-tabel-data cus-fus-table">
                         {paginatedData &&

@@ -809,15 +809,15 @@ const Users = () => {
         setHideFusionEmpFields(false);
         setHideOfficeAdmFields(false)
 
-        if (defaultRole?.roleName === 'Facility') {
+        if (defaultRole?.roleID === 11) {
             setHideFacilityFields(true)
-        } else if (defaultRole?.roleName === 'Sales Rep') {
+        } else if (defaultRole?.roleID === 3) {
             setHideSalesRepFields(true)
-        } else if (defaultRole?.roleName === 'Distributor') {
+        } else if (defaultRole?.roleID === 2) {
             setHideDistributorFields(true)
-        } else if (defaultRole?.roleName === 'Fusion Employee') {
+        } else if (defaultRole?.roleID === 6) {
             setHideFusionEmpFields(true)
-        } else if (defaultRole?.roleName === 'Office Admin') {
+        } else if (defaultRole?.roleID === 10) {
             setHideOfficeAdmFields(true)
         }
 
@@ -934,15 +934,15 @@ const Users = () => {
             setHideFusionEmpFields(false);
             setHideOfficeAdmFields(false)
 
-            if (defaultRole?.roleName === 'Facility') {
+            if (defaultRole?.roleID === 11) {
                 setHideFacilityFields(true)
-            } else if (defaultRole?.roleName === 'Sales Rep') {
+            } else if (defaultRole?.roleID === 3) {
                 setHideSalesRepFields(true)
-            } else if (defaultRole?.roleName === 'Distributor') {
+            } else if (defaultRole?.roleID === 2) {
                 setHideDistributorFields(true)
-            } else if (defaultRole?.roleName === 'Fusion Employee') {
+            } else if (defaultRole?.roleID === 6) {
                 setHideFusionEmpFields(true)
-            } else if (defaultRole?.roleName === 'Office Admin') {
+            } else if (defaultRole?.roleID === 10) {
                 setHideOfficeAdmFields(true)
             }
 
@@ -2607,15 +2607,15 @@ const Users = () => {
                                             setHideFusionEmpFields(false);
                                             setHideOfficeAdmFields(false)
 
-                                            if (newValue?.roleName === 'Facility') {
+                                            if (newValue?.roleID === 11) {
                                                 setHideFacilityFields(true);
-                                            } else if (newValue?.roleName === 'Sales Rep') {
+                                            } else if (newValue?.roleID === 3) {
                                                 setHideSalesRepFields(true);
-                                            } else if (newValue?.roleName === 'Distributor') {
+                                            } else if (newValue?.roleID === 2) {
                                                 setHideDistributorFields(true);
-                                            } else if (newValue?.roleName === 'Fusion Employee') {
+                                            } else if (newValue?.roleID === 6) {
                                                 setHideFusionEmpFields(true);
-                                            } else if (newValue?.roleName === 'Office Admin') {
+                                            } else if (newValue?.roleID === 10) {
                                                 setHideOfficeAdmFields(true)
                                             }
 

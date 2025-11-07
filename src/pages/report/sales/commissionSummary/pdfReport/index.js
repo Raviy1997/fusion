@@ -139,7 +139,7 @@ const CommissionSummaryPdfContent = ((responseData) => {
                                             <th style={th}>DATE COMPLETED</th>
                                             <th style={th}>QUANTITY</th>
                                             <th style={th}>TOTAL PRICE</th>
-                                            {responseData?.responseData?.total_dist_status === 'Yes' && responseData?.responseData?.my_role !== 'Sales Rep' && (
+                                            {responseData?.responseData?.total_dist_status === 'Yes' && responseData?.responseData?.my_role_id !== 3 && (
                                                 <th style={th}>DIST % 1</th>
                                             )}
                                             {responseData?.responseData?.total_rep_status === 'Yes' && (
@@ -181,7 +181,7 @@ const CommissionSummaryPdfContent = ((responseData) => {
                                                 <td style={td}>
                                                     <p style={textOrg}><b>${grandTotal}</b></p>
                                                 </td>
-                                                {responseData?.responseData?.total_dist_status === 'Yes' && responseData?.responseData?.my_role !== 'Sales Rep' && (
+                                                {responseData?.responseData?.total_dist_status === 'Yes' && responseData?.responseData?.my_role_id !== 3 && (
                                                     <td style={td}>
                                                         <p style={textOrg}><b>${responseData?.responseData?.grand_total_dist}</b></p>
                                                     </td>)}
@@ -194,7 +194,7 @@ const CommissionSummaryPdfContent = ((responseData) => {
                                             <tr>
                                                 <td colSpan={9} style={td}>
                                                     <p style={textOrg}><b>Commission Total:</b></p>
-                                                    {responseData?.responseData?.total_dist_status === 'Yes' && responseData?.responseData?.my_role !== 'Sales Rep' && (
+                                                    {responseData?.responseData?.total_dist_status === 'Yes' && responseData?.responseData?.my_role_id !== 3 && (
                                                         <td style={td}>
                                                             <p style={textOrg}><b>${responseData?.responseData?.grand_total_dist}</b></p>
                                                         </td>)}

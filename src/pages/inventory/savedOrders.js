@@ -61,8 +61,8 @@ const savedOrders = () => {
     const locationGroupsData = inventory?.savedOrders?.data?.location_groups || [];
     const allLocationGroupIds = inventory?.savedOrders?.data?.all_location_group_ids
 
-    const isSalesRep = inventory?.savedOrders?.data?.my_role === 'Sales Rep'
-    const myRole = inventory?.savedOrders?.data?.my_role
+    const isSalesRep = inventory?.savedOrders?.data?.my_role_id === 3
+    const myRole = inventory?.savedOrders?.data?.my_role_id
     const selectedLgId = inventory?.savedOrders?.data?.selected_lg_id
     const selectedSalesPersonRaw = inventory?.savedOrders?.data?.selected_sales_person;
     const filteredSalesPersonData = reports?.salesPerson?.sales_persons || [];
@@ -342,7 +342,7 @@ const savedOrders = () => {
     const [salesPersonSearchTerm, setSalesPersonSearchTerm] = useState('');
 
     useEffect(() => {
-        if (myRole && myRole !== 'Admin') {
+        if (myRole && myRole !== 1) {
             setRoleReady(true);
         }
     }, [myRole]);
@@ -654,7 +654,7 @@ const savedOrders = () => {
                         </Grid>
 
                         <Grid item xs={12} sm={12} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
-                            {roleReady && myRole !== 'Admin' && (
+                            {roleReady && myRole !== 1 && (
                                 <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'anchor-center' }}>
                                     <Grid item xs={12} sm={4} md={4} lg={4}>
                                         {/* <Controller

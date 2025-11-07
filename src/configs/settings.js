@@ -3,6 +3,7 @@ export default {
     // Announcement URLs
     getAnnouncement: '/settings/announcement/',
     updateAnnouncement: '/settings/announcement/',
+    getGeneralInfo: '/general-info/',
 
 
     // Fusion Address URLs

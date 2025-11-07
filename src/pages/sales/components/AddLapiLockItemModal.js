@@ -467,20 +467,58 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
     };
 
 
+    // useEffect(() => {
+    //     if (skipInvoiceEffect.current) {
+    //         skipInvoiceEffect.current = false;
+    //         return;
+    //     }
+
+    //     if (cartItems.length > 0) {
+    //         if (invoiceFormat === 'No') {
+    //             if (openLlWithExpanded) {
+    //                 setOpenLlWithExpanded(false);
+    //                 setHiddenModal('LlWithExpanded');
+    //             }
+    //             handleClickOpenLlCodeOnly();
+    //         } else if (invoiceFormat === 'Lapilock-CodeOnly-ED') {
+    //             if (openLlOnly) {
+    //                 setOpenLlOnly(false);
+    //                 setHiddenModal('LlCodeOnly');
+    //             }
+    //             handleClickOpenLlWithExpanded();
+    //         }
+    //     }
+    // }, [invoiceFormat]);
+
+
+    const prevInvoiceRef = useRef(invoiceFormat);
+
     useEffect(() => {
         if (skipInvoiceEffect.current) {
             skipInvoiceEffect.current = false;
+            prevInvoiceRef.current = invoiceFormat;
             return;
         }
 
-        if (cartItems.length > 0) {
-            if (invoiceFormat === 'No') {
+        if (!Array.isArray(cartItems) || cartItems.length === 0) {
+            prevInvoiceRef.current = invoiceFormat;
+            return;
+        }
+
+        const prev = prevInvoiceRef.current;
+        const curr = invoiceFormat;
+
+        const was3rdOr4th = prev === 'Yes' || prev === 'ImplantAddOn-Only';
+        const is1stOr2nd = curr === 'No' || curr === 'Lapilock-CodeOnly-ED';
+
+        if (was3rdOr4th && is1stOr2nd) {
+            if (curr === 'No') {
                 if (openLlWithExpanded) {
                     setOpenLlWithExpanded(false);
                     setHiddenModal('LlWithExpanded');
                 }
                 handleClickOpenLlCodeOnly();
-            } else if (invoiceFormat === 'Lapilock-CodeOnly-ED') {
+            } else if (curr === 'Lapilock-CodeOnly-ED') {
                 if (openLlOnly) {
                     setOpenLlOnly(false);
                     setHiddenModal('LlCodeOnly');
@@ -488,6 +526,8 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                 handleClickOpenLlWithExpanded();
             }
         }
+
+        prevInvoiceRef.current = invoiceFormat;
     }, [invoiceFormat]);
 
 
@@ -911,7 +951,6 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
             currentSelectionRef.current = curr;
         }
     }, [invoiceFormat]);
-
 
     const updateSelectionRefs = (newFormat) => {
         const prev = currentSelectionRef.current;
@@ -1626,7 +1665,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
 
                                 {invoiceFormat !== 'ImplantAddOn-Only' &&
                                     isPriceLocked === 1 &&
-                                    !(myRole === 'Admin' || myRole === 'Price Specialist') && (
+                                    !(myRole === 1 || myRole === 16) && (
                                         <Typography
                                             variant="body2"
                                             sx={{ cursor: 'pointer', display: 'flex', gap: 3 }}
@@ -1662,7 +1701,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                                 return true;
                                             }
                                             if (isPriceLocked === 1) {
-                                                if (myRole === 'Admin' || myRole === 'Price Specialist') return false;
+                                                if (myRole === 1 || myRole === 16) return false;
                                                 return !isOverrideRequested;
                                             } else {
                                                 return false;
@@ -1829,7 +1868,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                 {invoiceFormat !== 'No' && invoiceFormat !== 'Lapilock-CodeOnly-ED' ? (
                                     <>
                                         {isPriceLocked === 1 &&
-                                            !(myRole === 'Admin' || myRole === 'Price Specialist') && (
+                                            !(myRole === 1 || myRole === 16) && (
                                                 <Typography
                                                     variant="body2"
                                                     sx={{ cursor: 'pointer', display: 'flex', gap: 3 }}
@@ -1869,7 +1908,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                             }
 
                                             if (isPriceLocked === 1) {
-                                                if (myRole === 'Admin' || myRole === 'Price Specialist') return false;
+                                                if (myRole === 1 || myRole === 16) return false;
                                                 return !isOverrideRequested;
                                             }
                                             return false;

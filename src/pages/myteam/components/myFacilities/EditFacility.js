@@ -82,8 +82,9 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
     const facilitiesStateListRaw = myFacilities?.myFacilities?.state_list || []
     const facilitiesCountryList = myFacilities?.myFacilities?.country_list?.sort((a, b) => a.name.localeCompare(b.name)) || []
     const hospitalGroups = myFacilities?.myFacilities?.hospital_groups?.sort((a, b) => a.group_name.localeCompare(b.group_name)) || []
-    const userRole = myFacilities?.myFacilities?.my_role;
-    const hasAccess = ['Admin', 'National', 'Price Specialist'].includes(userRole);
+    const userRole = myFacilities?.myFacilities?.my_role_id;
+    const permissionUserRoles = myFacilities?.myFacilities?.permission_user_roles || []
+    const hasAccess = permissionUserRoles.includes(userRole);
 
     const facilityName = facility?.facilities?.customerInfo?.customer_name || null
 

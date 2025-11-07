@@ -144,13 +144,12 @@ const AppBarContent = props => {
   }
 
   useEffect(() => {
-    announcement.fetchAnnouncement()
-    billFacility.fetchBillFacilities()
+    announcement.fetchGeneralInfo()
+    // billFacility.fetchBillFacilities()
   }, [])
 
-  const announcementData = announcement?.announcement
-
-  const totalCartItems = billFacility?.billFacilities?.carts
+  const announcementData = announcement?.generalInfo?.announcement
+  const totalCartItems = announcement?.generalInfo?.carts
   localStorage.setItem('totalCartItems', JSON.stringify(totalCartItems))
 
   return (

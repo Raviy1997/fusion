@@ -15,8 +15,10 @@ import toast from 'react-hot-toast';
 const defaultProvider = {
     announcement: null,
     loading: true,
+    generalInfo: null,
     fetchAnnouncement: () => { },
     updateAnnouncement: () => Promise.resolve(),
+    fetchGeneralInfo: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -24,6 +26,7 @@ const AnnouncementContext = createContext(defaultProvider)
 
 const AnnouncementProvider = ({ children }) => {
     const [announcement, setAnnouncement] = useState(null)
+    const [generalInfo, setGeneralInfo] = useState(null)
     const [loading, setLoading] = useState(false)
 
     const router = useRouter()
@@ -37,11 +40,16 @@ const AnnouncementProvider = ({ children }) => {
                 method: 'GET',
                 token
             })
-            setAnnouncement(response.data)
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setAnnouncement(response.data)
+            } else { }
+            return response
+
         } catch (error) {
             console.error('Error fetching announcement:', error)
+        } finally {
+            setLoading(false)
         }
-        setLoading(false)
     }
 
     const updateAnnouncement = async data => {
@@ -60,8 +68,10 @@ const AnnouncementProvider = ({ children }) => {
                     'Content-Type': 'application/x-www-form-urlencoded'
                 }
             })
-            setAnnouncement(response.data)
-            toast.success(response.message)
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setAnnouncement(response.data)
+                toast.success(response.message)
+            } else { }
             return response
         } catch (error) {
             console.error('Error updating announcement:', error)
@@ -71,12 +81,32 @@ const AnnouncementProvider = ({ children }) => {
         }
     }
 
+    const fetchGeneralInfo = async () => {
+        setLoading(true)
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.getGeneralInfo,
+                method: 'GET',
+                token
+            })
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setGeneralInfo(response.data)
+            } else { }
+            return response
+        } catch (error) {
+            console.error('Error fetching announcement:', error)
+        } finally {
+            setLoading(false)
+        }
+    }
 
     const values = {
         announcement,
         loading,
+        generalInfo,
         fetchAnnouncement,
         updateAnnouncement,
+        fetchGeneralInfo,
         setLoading
     }
 

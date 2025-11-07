@@ -82,9 +82,9 @@ const stepTwoSchema = yup.object().shape({
 
 // })
 
-const getStepThreeSchema = (roleName) => {
-    switch (roleName) {
-        case 'Facility':
+const getStepThreeSchema = (roleID) => {
+    switch (roleID) {
+        case 11:
             return yup.object().shape({
                 facilityName: yup.string().required('Facility Name is required'),
                 facilityPhone: yup.string().required('Facility Phone is required'),
@@ -95,7 +95,7 @@ const getStepThreeSchema = (roleName) => {
                 facilityCountry: yup.string().required('Country is required')
             });
 
-        case 'Sales Rep':
+        case 3:
             return yup.object().shape({
                 distributorName: yup.string().required('Distributor Name is required'),
                 primaryServiceArea: yup.string().required('Primary Service Area is required'),
@@ -103,7 +103,7 @@ const getStepThreeSchema = (roleName) => {
                 prospectiveSurgeons: yup.string().required('Prospective Surgeons are required')
             });
 
-        case 'Distributor':
+        case 2:
             return yup.object().shape({
                 distributorName: yup.string().required('Distributor Name is required'),
                 primaryServiceArea: yup.string().required('Primary Service Area is required'),
@@ -303,7 +303,7 @@ const RegisterPage = () => {
             case 1:
                 return stepTwoSchema
             case 2:
-                return getStepThreeSchema(role?.roleName)
+                return getStepThreeSchema(role?.roleID)
             case 3:
                 return stepFourSchema
             default:
@@ -336,31 +336,31 @@ const RegisterPage = () => {
 
 
     useEffect(() => {
-        if (role?.roleName === 'Facility') {
+        if (role?.roleID === 11) {
             setHideFacilityFields(true)
             setHideSalesRepFields(false)
             setHideDistributorFields(false)
             setHideFusionEmpFields(false)
             setHideOfficeAdmFields(false)
-        } else if (role?.roleName === 'Sales Rep') {
+        } else if (role?.roleID === 3) {
             setHideFacilityFields(false)
             setHideSalesRepFields(true)
             setHideDistributorFields(false)
             setHideFusionEmpFields(false)
             setHideOfficeAdmFields(false)
-        } else if (role?.roleName === 'Distributor') {
+        } else if (role?.roleID === 2) {
             setHideFacilityFields(false)
             setHideSalesRepFields(false)
             setHideDistributorFields(true)
             setHideFusionEmpFields(false)
             setHideOfficeAdmFields(false)
-        } else if (role?.roleName === 'Fusion Employee') {
+        } else if (role?.roleID === 6) {
             setHideFacilityFields(false)
             setHideSalesRepFields(false)
             setHideDistributorFields(false)
             setHideFusionEmpFields(true)
             setHideOfficeAdmFields(false)
-        } else if (role?.roleName === 'Office Admin') {
+        } else if (role?.roleID === 10) {
             setHideFacilityFields(false)
             setHideSalesRepFields(false)
             setHideDistributorFields(false)

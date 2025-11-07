@@ -773,7 +773,7 @@ const addPo = () => {
 
     const isFormValid = () => {
         const po = formData?.facilityPoNumber || '';
-        if (responseData?.my_role === 'Facility') {
+        if (responseData?.my_role_id === 11) {
             return isValidPoNumber(po);
         }
 
@@ -1160,7 +1160,7 @@ const addPo = () => {
                             />
 
                         </Box>
-                        {responseData?.my_role !== 'Facility' &&
+                        {responseData?.my_role_id !== 11 &&
                             <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
                                 <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 2 }}>Tray Number</Typography>
                                 <label className='tooltip'>Tag ALL base tray and caddy numbers present in the case : <span className='astrick-sign'>*</span>
@@ -1213,12 +1213,12 @@ const addPo = () => {
                                 />
                             </Box>
                         }
-                        <Box display="flex" flexDirection="column" sx={{ mt: responseData?.my_role !== 'Facility' ? 10 : 0 }} >
-                            {responseData?.my_role !== 'Facility' &&
+                        <Box display="flex" flexDirection="column" sx={{ mt: responseData?.my_role_id !== 11 ? 10 : 0 }} >
+                            {responseData?.my_role_id !== 11 &&
                                 <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 2 }}>Case Details</Typography>
                             }
                             <Grid container spacing={5}>
-                                {responseData?.my_role !== 'Facility' &&
+                                {responseData?.my_role_id !== 11 &&
                                     (
                                         <>
                                             <Grid item xs={12} sm={6}>
@@ -1801,7 +1801,7 @@ const addPo = () => {
                                     </Box>
                                 </Grid>
 
-                                {responseData?.my_role !== 'Facility' &&
+                                {responseData?.my_role_id !== 11 &&
                                     <Grid item xs={12} sm={12}>
                                         <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
                                             <label htmlFor="noteToFacility">Note (For Facility's Reference)</label>
@@ -2352,7 +2352,7 @@ const addPo = () => {
                                     </SaveProgressButton>
                                     {/* <Button variant="outlined" disabled={!isFormValid()}
                                         onClick={handleClickSubmit}>Submit Order</Button> */}
-                                    {responseData?.is_item_has_override_price_request === 'Yes' && responseData?.my_role !== 'Admin' && responseData?.my_role != 'Price Specialist' ?
+                                    {responseData?.is_item_has_override_price_request === 'Yes' && responseData?.my_role_id !== 1 && responseData?.my_role_id != 16 ?
                                         (
                                             // <Button variant="contained" disabled={!isFormValid()} onClick={handleClickOpenOverriderRequest}>Submit Override Request</Button>
                                             <SubmitOrderButton

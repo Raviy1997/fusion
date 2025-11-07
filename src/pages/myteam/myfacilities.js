@@ -30,7 +30,7 @@ const Myfacilities = () => {
     // const finalFacilitiesData = facilitiesFilteredData.length > 0 ? facilitiesFilteredData : facilitiesData
 
 
-    const myRole = facilities?.myFacilities?.my_role
+    const myRole = facilities?.myFacilities?.my_role_id
     const [useFiltered, setUseFiltered] = useState(false);
     const [anchorEl, setAnchorEl] = useState(null)
     const [searchText, setSearchText] = useState('')
@@ -69,7 +69,7 @@ const Myfacilities = () => {
     }
 
     useEffect(() => {
-        if (myRole === 'Contracts – Regional') {
+        if (myRole === 17) {
             facilities.fetchFilteredContractRegionalFacilities()
         } else {
             facilities.fetchMyFacilities()
@@ -115,11 +115,11 @@ const Myfacilities = () => {
 
 
     useEffect(() => {
-        const myRole = facilities?.myFacilities?.my_role
+        const myRole = facilities?.myFacilities?.my_role_id
         const qbClassList = qbClassListData || []
         const stateList = stateListData || []
 
-        const effectiveList = myRole === 'Contracts – Regional' ? stateList : qbClassList
+        const effectiveList = myRole === 17 ? stateList : qbClassList
 
         if (effectiveList.length > 1) {
             const allIds = effectiveList.map(item => item.id).join(';')
@@ -246,7 +246,7 @@ const Myfacilities = () => {
     useEffect(() => {
         if (!selectedQbClassOption) return
 
-        if (myRole === 'Contracts – Regional') {
+        if (myRole === 17) {
             facilities.fetchFilteredContractRegionalMyFacilities(selectedQbClassOption)
         } else {
             facilities.fetchFilteredMyFacilities(selectedQbClassOption)
@@ -463,8 +463,8 @@ const Myfacilities = () => {
                         name="qbclassID"
                         control={control}
                         render={({ field }) => {
-                            const myRole = facilities?.myFacilities?.my_role;
-                            const isRegional = myRole === 'Contracts – Regional';
+                            const myRole = facilities?.myFacilities?.my_role_id;
+                            const isRegional = myRole === 17;
 
                             const stateListData = facilities?.myFacilities?.states || [];
                             const qbListData = qbClassListData || [];

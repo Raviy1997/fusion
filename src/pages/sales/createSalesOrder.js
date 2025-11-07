@@ -115,7 +115,7 @@ const createSalesOrder = () => {
 
     const loggedInUserId = billFacility?.billFacilities?.logged_in_sysuser_id || null
 
-    const myRole = billFacility?.billFacilities?.my_role || null
+    const myRole = billFacility?.billFacilities?.my_role_id || null
 
     const [openAddFacilityModal, setopenAddFacilityModal] = useState(false)
     const [filteredProducts, setFilteredProducts] = useState([])

@@ -112,7 +112,7 @@ const editCreateSalesOrder = () => {
     const submissionType = billFacility?.editBillFacilities?.submission_type || ''
     const getIsPriceLocked = billFacility?.editBillFacilities?.is_price_locked || 0
     const isPriceLocked = billFacility?.facilityPricingStatus?.is_price_locked || 0
-    const myRole = billFacility?.editBillFacilities?.my_role || null
+    const myRole = billFacility?.editBillFacilities?.my_role_id || null
 
     let isSelectedFacilityPriceLocked = parseInt(isPriceLocked || getIsPriceLocked) || 0
     const selectedSalesRepId = billFacility?.editBillFacilities?.so_sales_rep_id || ""

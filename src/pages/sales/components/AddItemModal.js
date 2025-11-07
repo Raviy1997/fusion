@@ -44,6 +44,10 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
     const [isOverrideRequested, setIsOverrideRequested] = useState(false);
     const [openMetalogix, setOpenMetalogix] = useState(false);
     const [pendingQuantity, setPendingQuantity] = useState(null);
+    const [showValidation, setShowValidation] = useState(false);
+
+    const allograftRequriedFieldProducts = billFacility?.billFacilities?.fb_specific_allograft_subbranches_products || []
+    const isLotRequired = allograftRequriedFieldProducts.includes(productDetails?.product?.num);
 
     const handleOpenMetalogixModal = (newQty) => {
         setPendingQuantity(newQty);
@@ -147,6 +151,16 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
         const availability = productDetails?.total?.avl_for_sale
         const currentQty = manualQty ?? quantity
 
+        const isLotRequired =
+            allograftRequriedFieldProducts.includes(productData?.num) &&
+            Number(availability) > 0;
+
+        setShowValidation(true);
+
+        if (isLotRequired && !lot.trim()) {
+            return;
+        }
+
 
         if (!skipCheck && productData?.num === '100540' && currentQty % 2 !== 0) {
             handleOpenMetalogixModal(currentQty);
@@ -173,9 +187,10 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
         }
 
         const res = await product.addToCartProduct(updatedData)
-        if (res.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleCloseModal()
             setLot('')
+            setShowValidation(false)
             setPrice('0.00')
             setQuantity(1)
             // handleAddToCartWithTracking(updatedData);
@@ -241,6 +256,7 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
         handleClose()
         setOpenMetalogix(false)
         setPendingQuantity(null);
+        setShowValidation(false)
     }
 
     return (
@@ -349,7 +365,7 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
                                         </Typography>
                                     )} */}
                                 {isPriceLocked === 1 &&
-                                    !(myRole === 'Admin' || myRole === 'Price Specialist') && (
+                                    !(myRole === 1 || myRole === 16) && (
                                         <Typography
                                             variant="body2"
                                             sx={{ cursor: 'pointer', display: 'flex', gap: 3 }}
@@ -381,7 +397,7 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
                                         inputMode: 'decimal',
                                         readOnly: (() => {
                                             if (isPriceLocked === 1) {
-                                                if (myRole === 'Admin' || myRole === 'Price Specialist') return false;
+                                                if (myRole === 1 || myRole === 16) return false;
                                                 return !isOverrideRequested;
                                             } else {
                                                 return false;
@@ -435,6 +451,13 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
                                             </InputAdornment>
                                         ),
                                     }}
+                                    required={isLotRequired}
+                                    error={showValidation && isLotRequired && !lot.trim()}
+                                    helperText={
+                                        showValidation && isLotRequired && !lot.trim()
+                                            ? 'Lot number is required'
+                                            : ''
+                                    }
                                     inputProps={{
                                         min: '0',
                                         style: { paddingLeft: '20px' }

@@ -42,6 +42,10 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
     const [isEditingPrice, setIsEditingPrice] = useState(false);
     const [openMetalogix, setOpenMetalogix] = useState(false);
     const [pendingQuantity, setPendingQuantity] = useState(null);
+    const [showValidation, setShowValidation] = useState(false);
+
+    const allograftRequriedFieldProducts = billFacility?.billFacilities?.fb_specific_allograft_subbranches_products || []
+    const isLotRequired = allograftRequriedFieldProducts.includes(productDetails?.product_number);
 
     const handleOpenMetalogixModal = (newQty) => {
         setPendingQuantity(newQty);
@@ -61,7 +65,7 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
     const isAllograft = Array.isArray(allograftProducts) &&
         allograftProducts.includes(productDetails?.product_number);
 
-    const maxAvailable = Number(productDetails?.total?.avl_for_sale) || 0;
+    const maxAvailable = Number(productDetails?.availability) || 0;
 
     useEffect(() => {
         const parsed = Number(productDetails?.qnt);
@@ -71,6 +75,10 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
             setQuantity(1);
         }
     }, [productDetails?.qnt]);
+
+    useEffect(() => {
+        setLot(productDetails?.lot_num)
+    }, [productDetails?.lot_num]);
 
     const handleIncrement = () => {
         const newQuantity = isAllograft
@@ -125,8 +133,21 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
         if (manualQty && manualQty.nativeEvent) {
             manualQty = null;
         }
+
+        const productData = productDetails?.product_number;
+        const availability = productDetails?.availability
+
         const total_price = (Number(price) * Number(quantity)).toFixed(2);
         const currentQty = manualQty ?? quantity
+        const isLotRequired =
+            allograftRequriedFieldProducts.includes(productData) &&
+            Number(availability) > 0;
+
+        setShowValidation(true);
+
+        if (isLotRequired && !lot.trim()) {
+            return;
+        }
 
         if (!skipCheck && productDetails?.product_number === '100540' && currentQty % 2 !== 0) {
             handleOpenMetalogixModal(currentQty);
@@ -144,6 +165,11 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
             cart_type: 'invoice'
         });
 
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
+            setShowValidation(false)
+            handleCloseModal()
+        }
+
         const updatedProduct = {
             ...productDetails,
             unit_price: Number(price).toFixed(2),
@@ -154,7 +180,7 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
 
         onItemUpdated?.(updatedProduct);
 
-        handleClose();
+        // handleClose();
     };
 
     useEffect(() => {
@@ -214,6 +240,18 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
             return isNowUnlocked;
         });
     };
+
+
+    const handleCloseModal = () => {
+        // setQuantity(1)
+        // setPrice('0.00')
+        // setIsOverrideRequested(false)
+        handleClose()
+        // setOpenMetalogix(false)
+        // setPendingQuantity(null);
+        // setShowValidation(false)
+    }
+
     return (
         <div>
 
@@ -225,7 +263,7 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
                 onClose={(event, reason) => {
                     if (reason !== 'backdropClick') {
-                        handleClose()
+                        handleCloseModal()
                     }
                 }}
                 disableEscapeKeyDown
@@ -234,7 +272,7 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
                     <Typography variant='h6' component='span' color="white">
                         Edit Item
                     </Typography>
-                    <CustomCloseButton className="cus-secondary-greenclose" aria-label='close' onClick={handleClose}>
+                    <CustomCloseButton className="cus-secondary-greenclose" aria-label='close' onClick={handleCloseModal}>
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
@@ -276,7 +314,7 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
                                 Unit Price
 
                                 {/* {isPriceLocked === 1 &&
-                                                               !(myRole === 'Admin' || myRole === 'Price Specialist') && (
+                                                               !(myRole === 1 || myRole === 16) && (
                                                                    <Typography
                                                                        component="span"
                                                                        sx={{ cursor: 'pointer' }}
@@ -286,7 +324,7 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
                                                                    </Typography>
                                                                )} */}
                                 {isPriceLocked === 1 &&
-                                    !(myRole === 'Admin' || myRole === 'Price Specialist') && (
+                                    !(myRole === 1 || myRole === 16) && (
                                         <Typography
                                             variant="body2"
                                             sx={{ cursor: 'pointer', display: 'flex', gap: 3 }}
@@ -318,7 +356,7 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
                                         inputMode: 'decimal',
                                         readOnly: (() => {
                                             if (isPriceLocked === 1) {
-                                                if (myRole === 'Admin' || myRole === 'Price Specialist') return false;
+                                                if (myRole === 1 || myRole === 16) return false;
                                                 return !isOverrideRequested;
                                             } else {
                                                 return false;
@@ -370,6 +408,13 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
                                     value={lot}
                                     onChange={(e) => setLot(e.target.value)}
                                     fullWidth
+                                    required={isLotRequired}
+                                    error={showValidation && isLotRequired && !lot.trim()}
+                                    helperText={
+                                        showValidation && isLotRequired && !lot.trim()
+                                            ? 'Lot number is required'
+                                            : ''
+                                    }
                                     InputProps={{
                                         startAdornment: (
                                             <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>

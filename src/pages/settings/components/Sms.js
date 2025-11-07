@@ -67,7 +67,7 @@ const schema = yup.object().shape({
             'Please select at least one individual',
             function (value) {
                 const { toRoles } = this.parent; // get the parent form values
-                const isIndividualOnlySelected = toRoles?.some(role => role.roleName === 'Individuals Only');
+                const isIndividualOnlySelected = toRoles?.some(role => role.roleID === -2);
                 if (isIndividualOnlySelected) {
                     return Array.isArray(value) && value.length > 0;
                 }
@@ -208,11 +208,11 @@ const Sms = () => {
     const scheduleOption = watch('scheduleOption')
 
     const toRolesValue = watch('toRoles') || [];
-    const isIndividualOnlySelected = toRolesValue.some(role => role.roleName === 'Individuals Only');
+    const isIndividualOnlySelected = toRolesValue.some(role => role.roleID === -2);
 
 
     useEffect(() => {
-        const isIndividualOnlySelected = toRolesValue?.some(role => role.roleName === 'Individuals Only');
+        const isIndividualOnlySelected = toRolesValue?.some(role => role.roleID === -2);
 
         if (!isIndividualOnlySelected) {
             setValue('includeIndividuals', []);
@@ -251,89 +251,18 @@ const Sms = () => {
                             <form onSubmit={handleSubmit(onSubmit, (error) => {
                             })} noValidate>
                                 <Box>
-                                    {/* <Controller
-                                        name="toRoles"
-                                        control={control}
-                                        render={({ field }) => {
-                                            const defaultOption = updatedVisibilityRole.find(opt => opt?.isDefault);
-
-                                            const handleChange = (_, newValue = []) => {
-                                                const justSelected = newValue.at(-1);
-
-                                                if (justSelected?.isDefault) {
-                                                    field.onChange([defaultOption]);
-                                                    return;
-                                                }
-
-                                                const filtered = newValue.filter(opt => !opt?.isDefault);
-                                                field.onChange(filtered);
-                                            };
-
-                                            const value = field.value || [];
-
-                                            return (
-                                                <CustomAutocomplete
-                                                    multiple
-                                                    options={updatedVisibilityRole}
-                                                    filterSelectedOptions={false}
-                                                    sx={{ width: '100%', mb: 4 }}
-                                                    getOptionLabel={(option) => option?.roleName || option.label || ''}
-                                                    value={value}
-                                                    onChange={handleChange}
-                                                    isOptionEqualToValue={(option, value) => option.roleID === value.roleID}
-                                                    renderInput={(params) => (
-                                                        <CustomTextField
-                                                            {...params}
-                                                            label="To Role(s)"
-                                                            error={!!errors.toRoles}
-                                                            helperText={errors.toRoles?.message}
-                                                        />
-                                                    )}
-                                                />
-                                            );
-                                        }}
-                                    /> */}
                                     <Controller
                                         name="toRoles"
                                         control={control}
                                         render={({ field }) => {
                                             const defaultOption = updatedVisibilityRole.find(opt => opt?.isDefault);
-                                            const individualOnlyOption = updatedVisibilityRole.find(opt => opt.roleName === 'Individuals Only');
-
-                                            // const handleChange = (_, newValue = []) => {
-                                            //     const justSelected = newValue.at(-1);
-                                            //     const currentValue = field.value || [];
-
-                                            //     if (justSelected?.isDefault) {
-                                            //         field.onChange([defaultOption]);
-                                            //         return;
-                                            //     }
-
-                                            //     if (currentValue.some(v => v.roleName === 'Individuals Only')) {
-                                            //         if (justSelected?.isDefault) {
-                                            //             field.onChange([defaultOption]);
-                                            //         }
-                                            //         else {
-                                            //             field.onChange([individualOnlyOption]);
-                                            //         }
-                                            //         return;
-                                            //     }
-
-                                            //     if (justSelected?.roleName === 'Individuals Only') {
-                                            //         field.onChange([individualOnlyOption]);
-                                            //         return;
-                                            //     }
-
-                                            //     const filtered = newValue.filter(opt => !opt?.isDefault);
-                                            //     field.onChange(filtered);
-                                            // };
-
+                                            const individualOnlyOption = updatedVisibilityRole.find(opt => opt.roleID === -2);
                                             const handleChange = (_, newValue = []) => {
                                                 const justSelected = newValue.at(-1);
                                                 const currentValue = field.value || [];
 
-                                                const removedIndividuals = currentValue.some(v => v.roleName === 'Individuals Only') &&
-                                                    !newValue.some(v => v.roleName === 'Individuals Only');
+                                                const removedIndividuals = currentValue.some(v => v.roleID === -2) &&
+                                                    !newValue.some(v => v.roleID === -2);
 
                                                 if (removedIndividuals) {
                                                     if (defaultOption) {
@@ -349,7 +278,7 @@ const Sms = () => {
                                                     return;
                                                 }
 
-                                                if (justSelected?.roleName === 'Individuals Only') {
+                                                if (justSelected?.roleID === -2) {
                                                     field.onChange([individualOnlyOption]);
                                                     return;
                                                 }
@@ -614,149 +543,6 @@ const Sms = () => {
                                     Send Message
                                 </Button>
                             </form>
-
-
-                            {/* <Box>
-
-                                <Controller
-                                    name="toRoles"
-                                    control={control}
-                                    render={({ field }) => {
-                                        const defaultOption = updatedVisibilityRole.find(opt => opt?.isDefault);
-
-                                        const handleChange = (_, newValue = []) => {
-                                            const justSelected = newValue.at(-1);
-
-                                            if (justSelected?.isDefault) {
-                                                field.onChange([defaultOption]);
-                                                return;
-                                            }
-
-                                            const filtered = newValue.filter(opt => !opt?.isDefault);
-                                            field.onChange(filtered);
-                                        };
-
-                                        const value = field.value || [];
-
-                                        return (
-                                            <CustomAutocomplete
-                                                multiple
-                                                options={updatedVisibilityRole}
-                                                filterSelectedOptions={false}
-                                                sx={{ width: '100%', mb: 4 }}
-                                                getOptionLabel={(option) => option?.roleName || option.label || ''}
-                                                value={value}
-                                                onChange={handleChange}
-                                                isOptionEqualToValue={(option, value) => option.roleID === value.roleID}
-                                                renderInput={(params) => (
-                                                    <CustomTextField
-                                                        {...params}
-                                                        label="To Role(s)"
-                                                        error={!!documentErrors.toRoles}
-                                                        helperText={documentErrors.toRoles?.message}
-                                                    />
-                                                )}
-                                            />
-                                        );
-                                    }}
-                                />
-
-
-
-
-                                <FormLabel component='legend'>In Region(s)
-                                </FormLabel>
-                                <CustomAutocomplete
-                                    multiple
-                                    sx={{ width: '100%', mb: 4 }}
-                                    options={top100Films}
-                                    filterSelectedOptions
-                                    defaultValue={[top100Films[13]]}
-                                    id='autocomplete-multiple-outlined'
-                                    getOptionLabel={option => option.title || ''}
-                                    renderInput={params => <CustomTextField {...params} placeholder='Select from the list...' />}
-                                />
-
-
-                                <Controller
-                                    name="includeIndividuals"
-                                    control={control}
-                                    render={({ field }) => {
-
-                                        const handleChange = (_, newValue = []) => {
-                                            const filtered = newValue.filter(opt => !opt?.isDefault);
-                                            field.onChange(filtered);
-                                        };
-
-                                        const value = field.value || [];
-
-                                        return (
-                                            <CustomAutocomplete
-                                                multiple
-                                                options={includeIndividuals}
-                                                filterSelectedOptions={false}
-                                                sx={{ width: '100%', mb: 4 }}
-                                                getOptionLabel={(option) => option?.salesPeopleName || option.label || ''}
-                                                value={value}
-                                                onChange={handleChange}
-                                                isOptionEqualToValue={(option, value) => option.salesPeopleID === value.salesPeopleID}
-                                                renderInput={(params) => (
-                                                    <CustomTextField
-                                                        {...params}
-                                                        label="Include Individual(s)"
-                                                        error={!!documentErrors.includeIndividuals}
-                                                        helperText={documentErrors.includeIndividuals?.message}
-                                                    />
-                                                )}
-                                            />
-                                        );
-                                    }}
-                                />
-                                <FormLabel component='legend'>Message Body
-                                </FormLabel>
-                                <CustomTextField
-                                    fullWidth
-                                    multiline
-                                    rows={4}
-                                    sx={{ mb: 4 }}
-                                />
-
-                                <FormLabel component='legend'>Upload Media Here
-                                </FormLabel>
-                                <TextField
-                                    className="custom-file-label"
-                                    fullWidth
-                                    type="file"
-                                    helperText=""
-                                    InputLabelProps={{
-                                        shrink: true,
-                                    }}
-                                    variant="outlined"
-                                    sx={{ mb: 2 }}
-                                />
-                                <FormControl>
-                                    <FormLabel component='legend'>Schedule
-                                    </FormLabel>
-                                    <RadioGroup row defaultValue='female' aria-label='gender' name='customized-radios'>
-                                        <Box className="cus-radiobtn" sx={{ display: 'flex', flexDirection: 'column', }}>
-                                            <FormControlLabel value='sendNow' control={<Radio />}
-                                                sx={{
-                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                    '& svg': { height: 20, width: 20 }
-                                                }}
-                                                label='Send Now' />
-                                            <FormControlLabel value='scheduleForLater' control={<Radio />}
-                                                sx={{
-                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                    '& svg': { height: 20, width: 20 }
-                                                }} label='Schedule For Later' />
-                                        </Box>
-                                    </RadioGroup>
-                                </FormControl>
-                            </Box>
-                            <Button variant="contained" color="warning" sx={{ mt: 4 }}>
-                                Send Message
-                            </Button> */}
                         </Grid>
                     </Grid>
                 </CardContent>

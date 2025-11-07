@@ -37,14 +37,14 @@ const index = () => {
     const rawFormsArray = formsData?.forms?.data?.typeformList || []
 
     const userData = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('userData')) : null
-    const userRole = userData?.role
+    const userRole = userData?.my_role_id
     const userId = userData?.userid
 
     const validCategories = useMemo(() => {
         const categories = []
 
         folders.forEach(folder => {
-            const folderRoleMatch = folder.activeRoles?.some(role => role.roleName === userRole)
+            const folderRoleMatch = folder.activeRoles?.some(role => role.roleID === userRole)
             const folderUserMatch = folder.activeIndividual?.some(ind => ind.userID === userId)
 
             if (folderRoleMatch || folderUserMatch) {
@@ -55,7 +55,7 @@ const index = () => {
             const matchingForms = rawFormsArray.filter(form => {
                 if (form.form_category_name !== folder.formName) return false
 
-                const formRoleMatch = form.activeRoles?.some(role => role.roleName === userRole)
+                const formRoleMatch = form.activeRoles?.some(role => role.roleID === userRole)
                 const formUserMatch = form.activeIndividual?.some(ind => ind.userID === userId)
 
                 const shouldInclude = (formRoleMatch && formUserMatch) || formRoleMatch
@@ -76,7 +76,7 @@ const index = () => {
 
     const formsArray = useMemo(() => {
         return rawFormsArray.filter(form => {
-            const roleMatch = form.activeRoles?.some(role => role.roleName === userRole)
+            const roleMatch = form.activeRoles?.some(role => role.roleID === userRole)
             const userMatch = form.activeIndividual?.some(ind => ind.userID === userId)
             return roleMatch || userMatch
         })

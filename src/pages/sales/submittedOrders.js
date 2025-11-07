@@ -83,8 +83,8 @@ const submittedOrders = () => {
     const locationGroupsData = billFacility?.salesWithPo?.data?.location_groups || [];
     const allLocationGroupIds = billFacility?.salesWithPo?.data?.all_location_group_ids
 
-    const isSalesRep = billFacility?.salesWithPo?.data?.my_role === 'Sales Rep'
-    const myRole = billFacility?.salesWithPo?.data?.my_role
+    const isSalesRep = billFacility?.salesWithPo?.data?.my_role_id === 3
+    const myRole = billFacility?.salesWithPo?.data?.my_role_id
     const selectedLgId = billFacility?.salesWithPo?.data?.selected_lg_id
     const selectedSalesPersonRaw = billFacility?.salesWithPo?.data?.selected_sales_person;
     const filteredSalesPersonData = reports?.salesPerson?.sales_persons || [];
@@ -352,7 +352,7 @@ const submittedOrders = () => {
     }, [selectedRow, billFacility?.salesWithoutPo]);
 
     useEffect(() => {
-        if (myRole && myRole !== 'Admin') {
+        if (myRole && myRole !== 1) {
             setRoleReady(true);
         }
     }, [myRole]);
@@ -1248,7 +1248,7 @@ const submittedOrders = () => {
                                         setStartDateRange(start)
                                         setEndDateRange(end)
 
-                                        if (roleReady && myRole !== 'Admin') return;
+                                        if (roleReady && myRole !== 1) return;
                                         if (start && end) {
                                             const formattedRange = `${format(start, 'MM-dd-yyyy')} to ${format(end, 'MM-dd-yyyy')}`
                                             billFacility.fetchFilteredOrderWithPoDate(formattedRange)
@@ -1258,7 +1258,7 @@ const submittedOrders = () => {
                                     container={getContainer}
                                 />
                             </Box>
-                            {roleReady && myRole !== 'Admin' && (
+                            {roleReady && myRole !== 1 && (
                                 <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'anchor-center' }}>
                                     <Grid item xs={12} sm={4} md={4} lg={4}>
                                         <Controller

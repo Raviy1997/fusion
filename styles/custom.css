@@ -2277,7 +2277,7 @@ body .fo-box-shadow {
 .step-product-list .step-product-item  .productInfo {
     border-right: 1px solid #babfc7;padding:15px 10px;
 }
-.productInfoSec .fus-search-sec.cus-step-search .MuiInputBase-formControl .MuiInputBase-input,
+/* .productInfoSec .fus-search-sec.cus-step-search .MuiInputBase-formControl .MuiInputBase-input, */
 .productInfoSec .fus-search-sec.cus-step-search .MuiInputAdornment-root button.MuiButtonBase-root  {
     display: none;
 }

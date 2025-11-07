@@ -9,7 +9,7 @@ export const AppAbility = Ability
  */
 const defineRulesFor = (role, subject, roles) => {
   const { can, rules } = new AbilityBuilder(AppAbility)
-  const allowedRoles = roles?.map(r => r?.roleName)
+  const allowedRoles = roles?.map(r => r?.roleID)
 
   // if (role === 'Admin' || role === 'Sales Rep' || role === 'testing role' || role === 'Distributor' || role === 'National' || role === 'Regional') {
   if (allowedRoles?.includes(role)) {

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
     Box, Button, Card, CardContent, Divider, IconButton, InputAdornment,
     Dialog,
@@ -84,6 +84,7 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
             }
 
             setActiveStep(prev => prev + 1);
+            setSearchTerm('')
         }
     };
 
@@ -182,6 +183,21 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
 
         setSelectedImplants(stepImplants);
     }, [cartItems, activeStep]);
+
+    const implantsForActiveStep = useMemo(() => {
+        if (!steps?.length) return [];
+        const stepImplants = steps[activeStep - 1]?.implants || [];
+        return [{ num: 'None', description: 'None' }, ...stepImplants];
+    }, [steps, activeStep]);
+
+
+    const filteredForActiveStep = useMemo(() => {
+        if (!searchTerm?.trim()) return implantsForActiveStep;
+        return implantsForActiveStep.filter(imp =>
+            `${imp.num} ${imp.description}`.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+    }, [implantsForActiveStep, searchTerm]);
+
 
     const handleProductDetail = async (e, productNum) => {
         e.preventDefault();
@@ -405,13 +421,15 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
                                     <Autocomplete
                                         multiple
                                         disableCloseOnSelect={false}
-                                        options={
-                                            selectedImplants?.length >= quantityLimit
-                                                ? []
-                                                : filteredImplants.length
-                                                    ? filteredImplants
-                                                    : implantsProducts
-                                        }
+                                        // options={
+                                        //     selectedImplants?.length >= quantityLimit
+                                        //         ? []
+                                        //         : filteredImplants.length
+                                        //             ? filteredImplants
+                                        //             : implantsProducts
+                                        // }
+                                        options={selectedImplants?.length >= quantityLimit ? [] : filteredForActiveStep}
+
                                         value={selectedImplants}
                                         isOptionEqualToValue={(option, value) =>
                                             option?.num === value?.num || option?.num === value?.product_number
@@ -610,7 +628,7 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
                             <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
                                 Selected Items
                             </Typography>
-                            {cartItems.length > 0 && (
+                            {/* {cartItems.length > 0 && (
                                 <Box className="step-product-list">
                                     {cartItems
                                         .filter(
@@ -620,6 +638,17 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
                                                 item.product_number !== 'None'
                                         )
                                         // .filter(item => item.product_type === 'capcode' && item.item_type === 'Implant')
+                                        .map((item, index) => ( */}
+                            {cartItems.length > 0 && (
+                                <Box className="step-product-list">
+                                    {[...cartItems]
+                                        .filter(
+                                            item =>
+                                                item.product_type === 'capcode' &&
+                                                item.item_type === 'Implant' &&
+                                                item.product_number !== 'None'
+                                        )
+                                        .reverse()
                                         .map((item, index) => (
                                             <Card
                                                 key={index}

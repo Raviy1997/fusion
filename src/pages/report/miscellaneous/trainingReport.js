@@ -601,6 +601,8 @@ const trainingReport = () => {
                                     render={({ field }) => {
                                         const value = field.value || [];
 
+                                        const [inputValue, setInputValue] = React.useState('');
+
                                         const handleChange = (_, newValue = []) => {
                                             const defaultOption = dynamicSalesPersonOptions.find(opt => opt.isDefault);
 
@@ -637,10 +639,22 @@ const trainingReport = () => {
                                                     filterSelectedOptions={false}
                                                     value={value}
                                                     onChange={handleChange}
+                                                    inputValue={inputValue}
+                                                    onInputChange={(event, newInput, reason) => {
+                                                        setInputValue(newInput);
+                                                    }}
                                                     sx={{ width: '100%', mb: 6 }}
                                                     getOptionLabel={(option) => option?.name || option.label || ''}
+                                                    filterOptions={(options, state) => {
+                                                        const search = (state.inputValue || '').trim().toLowerCase();
+                                                        if (!search) return options;
+                                                        return options.filter(opt =>
+                                                            (opt?.name || '').toLowerCase().includes(search) ||
+                                                            (opt?.type || '').toLowerCase().includes(search)
+                                                        );
+                                                    }}
                                                     isOptionEqualToValue={(option, value) =>
-                                                        parseInt(option.id) === parseInt(value.id)
+                                                        parseInt(option?.id || -1) === parseInt(value?.id || -2)
                                                     }
                                                     noOptionsText={
                                                         sortedOptions.length === 0 ? "No results found" : "Loading..."
@@ -664,10 +678,9 @@ const trainingReport = () => {
                                                     renderTags={(value, getTagProps) =>
                                                         value.map((option, index) => {
                                                             const isDefault = option?.isDefault;
-
                                                             return (
                                                                 <Chip
-                                                                    label={option?.name?.charAt(0).toUpperCase() + option?.name?.slice(1)}
+                                                                    label={option.name.charAt(0).toUpperCase() + option.name.slice(1)}
                                                                     {...getTagProps({ index })}
                                                                     onDelete={isDefault || isSalesRep ? undefined : getTagProps({ index }).onDelete}
                                                                     sx={{

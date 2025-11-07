@@ -242,14 +242,13 @@ const CommissionSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
     const grandTotalDist = `$${responseData?.grand_total_dist}`;
     const grandTotalRep = `$${responseData?.grand_total_rep}`;
 
-
     const handleExport = (e) => {
         e.preventDefault();
 
         const reports = responseData?.reports || [];
         const csvRows = [];
 
-        const showDist = responseData?.total_dist_status === 'Yes' && responseData?.my_role !== 'Sales Rep';
+        const showDist = responseData?.total_dist_status === 'Yes' && responseData?.my_role_id !== 3;
         const showRep = responseData?.total_rep_status === 'Yes';
 
         const csvSafe = (text) => {
@@ -349,7 +348,7 @@ const CommissionSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
             const headerColor = '#000000';
             const textColor = '#fcb63a';
 
-            const isDist = responseData?.total_dist_status === 'Yes' && responseData?.my_role !== 'Sales Rep';
+            const isDist = responseData?.total_dist_status === 'Yes' && responseData?.my_role_id !== 3;
             const isTotalRepStatus = responseData?.total_rep_status === 'Yes';
 
             const headers = [
@@ -719,7 +718,7 @@ const CommissionSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                         <th style={th}>DATE COMPLETED</th>
                                         <th style={th}>QUANTITY</th>
                                         <th style={th}>TOTAL PRICE</th>
-                                        {responseData?.total_dist_status === 'Yes' && responseData?.my_role !== 'Sales Rep' && (
+                                        {responseData?.total_dist_status === 'Yes' && responseData?.my_role_id !== 3 && (
                                             <th style={th}>DIST % 1</th>
                                         )}
                                         {responseData?.total_rep_status === 'Yes' && (
@@ -762,7 +761,7 @@ const CommissionSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                                 ))}
                                             </td>
 
-                                            {responseData?.total_dist_status === 'Yes' && responseData?.my_role !== 'Sales Rep' && (
+                                            {responseData?.total_dist_status === 'Yes' && responseData?.my_role_id !== 3 && (
                                                 <td style={border}><p>{row.distPercent}</p></td>
                                             )}
 
@@ -777,7 +776,7 @@ const CommissionSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                     <tr>
                                         <td colSpan={8} style={border}><p style={textOrg}><b>Grand Total:</b></p></td>
                                         <td style={border}><p style={textOrg}><b>{grandTotal}</b></p></td>
-                                        {responseData?.total_dist_status === 'Yes' && responseData?.my_role !== 'Sales Rep' && (
+                                        {responseData?.total_dist_status === 'Yes' && responseData?.my_role_id !== 3 && (
                                             <td style={border}><p style={textOrg}><b>{grandTotalDist}</b></p></td>
                                         )}
                                         {responseData?.total_rep_status === 'Yes' && (
@@ -787,7 +786,7 @@ const CommissionSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                     </tr>
                                     <tr>
                                         <td colSpan={9} style={border}><p style={textOrg}><b>Commission Total:</b></p></td>
-                                        {responseData?.total_dist_status === 'Yes' && responseData?.my_role !== 'Sales Rep' && (
+                                        {responseData?.total_dist_status === 'Yes' && responseData?.my_role_id !== 3 && (
                                             <td style={border}><p style={textOrg}><b>{grandTotalDist}</b></p></td>
                                         )}
                                         {responseData?.total_rep_status === 'Yes' && (
