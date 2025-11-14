@@ -73,6 +73,7 @@ const overrideRequest = () => {
     const [selectedOrderId, setSelectedOrderId] = useState(null)
     const [selectedEncryptedOrderId, setSelectedEncryptedOrderId] = useState(null)
     const [selectedSoNumber, setSelectedSoNumber] = useState(null)
+    const [denyError, setDenyError] = useState(false);
 
     useEffect(() => {
         setLoading(billFacility.loading || pdfLoading);
@@ -129,16 +130,16 @@ const overrideRequest = () => {
                     </Box>
                 ),
             },
-            {
-                accessorKey: 'po_num',
-                header: 'Facility PO',
-                size: 120,
-                Cell: ({ row }) => (
-                    <Typography variant="body2" sx={{ color: 'text.primary' }}>
-                        {row.original.po_num}
-                    </Typography>
-                ),
-            },
+            // {
+            //     accessorKey: 'po_num',
+            //     header: 'Facility PO',
+            //     size: 120,
+            //     Cell: ({ row }) => (
+            //         <Typography variant="body2" sx={{ color: 'text.primary' }}>
+            //             {row.original.po_num}
+            //         </Typography>
+            //     ),
+            // },
             {
                 accessorKey: 'salesman',
                 header: 'SalesPerson',
@@ -209,6 +210,11 @@ const overrideRequest = () => {
         attachedFile: null,
     });
 
+
+    const [denyReasonData, setDenyReasonData] = useState({
+        denialReason: ''
+    });
+
     useEffect(() => {
         if (selectedRow) {
             setFormData((prevData) => ({
@@ -238,6 +244,13 @@ const overrideRequest = () => {
         }));
     };
 
+    const handleDenyChange = (e) => {
+        const { name, value } = e.target;
+        setDenyReasonData((prevData) => ({
+            ...prevData,
+            [name]: value,
+        }));
+    };
 
     const handleClickCreatePdf = async (row) => {
         setSelectedRow(row)
@@ -714,8 +727,11 @@ const overrideRequest = () => {
 
     const handleDenied = async () => {
         // handleClickOpenDeniedOverrideRequest()
-
-        const res = await billFacility.deniedOverrideRequestOrder(selectedRow?.so_num)
+        if (!denyReasonData.denialReason?.trim()) {
+            setDenyError(true);
+            return;
+        }
+        const res = await billFacility.deniedOverrideRequestOrder(selectedRow?.so_num, denyReasonData?.denialReason)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleClickCloseDeniedOverrideRequest()
             billFacility.fetchOverrideRequestOrders()
@@ -1234,7 +1250,7 @@ const overrideRequest = () => {
 
                 <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5, display: 'flex', justifyContent: 'center' }}>
                     <Button variant='contained' type='submit' onClick={handleApprove}>Approve</Button>
-                    <Button variant='outlined' className='custom-danger-btn' onClick={handleClickOpenDeniedOverrideRequest}>Denied</Button>
+                    <Button variant='outlined' className='custom-danger-btn' onClick={handleClickOpenDeniedOverrideRequest}>Deny</Button>
                 </DialogActions >
             </Dialog >
 
@@ -1511,22 +1527,47 @@ const overrideRequest = () => {
             >
                 <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#EA5455" }}>
                     <Typography variant='h6' component='span' color="white">
-                        Denied Pricing Override Request
+                        Confirm Pricing Override Request Denial
                     </Typography>
                     <CustomCloseButton className="cus-secondary-redclose" aria-label='close' onClick={handleClickCloseDeniedOverrideRequest}>
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
                 <DialogContent >
-                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>Are you sure to denide this override request ?</Typography>
+                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>Are you sure you want to deny this pricing override request ?</Typography>
+
+                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>Before proceeding, please complete the field below. Your response will be included in the denial email sent to the sales rep who submitted the request. A denial cannot be submmitted without this information.</Typography>
+
+                    <CustomTextField
+                        fullWidth
+                        label={
+                            <Box component="span" sx={{ fontWeight: 600 }}>
+                                Reason For Denial <span style={{ color: 'red' }}>*</span>
+                            </Box>
+                        }
+
+                        multiline
+                        rows={4}
+                        sx={{ mb: 6 }}
+                        name="denialReason"
+                        value={denyReasonData.denialReason}
+                        onChange={(e) => {
+                            handleDenyChange(e);
+                            if (denyError) setDenyError(false);
+                        }}
+                        InputLabelProps={{
+                            shrink: true,
+                        }}
+                        error={denyError}
+                        helperText={denyError ? "This field is required." : ""}
+                    />
                 </DialogContent>
 
                 <DialogActions className="cus-secondary-redbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
-                    <Button onClick={handleClickCloseDeniedOverrideRequest} variant='outlined'>No</Button>
-                    <Button variant='contained' color='warning' type='submit' onClick={handleDenied}>Yes</Button>
+                    <Button onClick={handleClickCloseDeniedOverrideRequest} variant='outlined'>Cancel</Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={handleDenied}>Deny Request</Button>
                 </DialogActions>
             </Dialog>
-
 
             {rawResponse && (
                 <Box

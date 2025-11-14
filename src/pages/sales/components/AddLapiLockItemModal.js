@@ -57,9 +57,10 @@ const MenuProps = {
     }
 }
 
-const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProducts, implantsProducts, allAddOns, isPriceLocked, myRole, selectedFacility, customers }) => {
+const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProducts, implantsProducts, allAddOns, isPriceLocked, myRole, selectedFacility, customers, soNum }) => {
     const productsArray = featuredProducts()
     const billFacility = useBillFacility()
+    const router = useRouter()
 
     const [searchImplantTerm, setSearchImplantTerm] = useState('');
     const [filteredImplants, setFilteredImplants] = useState([]);
@@ -825,8 +826,11 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
 
         const updatedCartItems = [...cartItems, productItem];
 
-        const res = await productsArray.addToCartLapiLockProduct(updatedCartItems, submissionType, '')
+        const res = await productsArray.addToCartLapiLockProduct(updatedCartItems, submissionType, soNum)
         if (res.messageCode === 200 && res.message === 'success') {
+            if (router?.query?.so_num) {
+                billFacility.fetchEditItem(router?.query?.so_num)
+            }
             billFacility.fetchBillFacilities()
             handleCloseWithReset()
         }
@@ -1213,7 +1217,6 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
     //         }
     //     };
     //     if (!is3rdOr4th || cartItems.length === 0) return;
-    //     alert()
     //     fetchData();
     // }, [invoiceFormat, selectedFacilityName, cartItems, productsArray]);
 

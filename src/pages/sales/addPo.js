@@ -145,6 +145,7 @@ const addPo = () => {
     const isBillingChecked = responseData?.sales_order?.is_bill_processing
     const isShippingChecked = responseData?.sales_order?.is_bill_shipping_handling
     const resSignature = responseData?.sales_order?.signature || ''
+    const isOverride = responseData?.is_item_has_override_price_request === 'Yes';
 
     const mappedSurgeryTypes = (selectSurgeryType || []).map(item => ({
         id: item?.surgery_type_id,
@@ -675,7 +676,7 @@ const addPo = () => {
                 }
             } else {
                 if (formData?.is_item_has_override_price_request === 'Yes' && !isSaveProgress) {
-                    route.push('/sales/orders-with-po/')
+                    route.push('/sales/orders-without-po/')
                 } else {
                     route.push('/sales/orders-without-po/')
                 }
@@ -749,6 +750,10 @@ const addPo = () => {
                 }
             } else {
                 route.push('/sales/orders-with-po')
+                // if (formData?.is_item_has_override_price_request === 'No') {
+                //     route.push('/sales/orders-without-po')
+                // } else {
+                // }
             }
         }
     }
@@ -773,12 +778,16 @@ const addPo = () => {
 
     const isFormValid = () => {
         const po = formData?.facilityPoNumber || '';
+        const skipPoValidation = responseData?.is_item_has_override_price_request === 'Yes';
+
         if (responseData?.my_role_id === 11) {
-            return isValidPoNumber(po);
+            // return isValidPoNumber(po);
+            return skipPoValidation ? true : isValidPoNumber(po);
         }
 
         return (
-            isValidPoNumber(po) &&
+            // isValidPoNumber(po) &&
+            (skipPoValidation ? true : isValidPoNumber(po)) &&
             formData?.trayNumber.length > 0 &&
             formData?.dateOfSurgery !== null &&
             formData?.doctor !== null &&
@@ -814,11 +823,14 @@ const addPo = () => {
                 <Typography className="content-header-title" variant='h2' sx={{ pt: 2 }}>
                     Case  <small>Review and confirm case details</small>
                 </Typography>
-                <Box>
-                    <Button variant="outlined" onClick={handleBackRoute}> <Icon icon="mdi:arrow-left"></Icon> Back</Button>
+                <Box sx={{
+                    cursor: (responseData?.sales_order?.order_status === 'Approved') ? 'not-allowed' : 'pointer',
+                    display: 'inline-flex'
+                }}>
+                    {/* <Button variant="outlined" onClick={handleBackRoute} disabled={responseData?.sales_order?.order_status === 'Approved' || responseData?.sales_order?.order_status === 'override-request'}> <Icon icon="mdi:arrow-left"></Icon> Back</Button> */}
+                    <Button variant="outlined" onClick={handleBackRoute} disabled={responseData?.sales_order?.order_status === 'Approved'}> <Icon icon="mdi:arrow-left"></Icon> Back</Button>
                 </Box>
             </Box>
-
             <Grid container spacing={5}>
                 <Grid item xs={12} sm={6} md={5} lg={5}>
                     <Card sx={{ padding: 5 }}>
@@ -877,189 +889,6 @@ const addPo = () => {
 
                             <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
                                 <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 2 }}>What company should the invoice be sent from?</Typography>
-                                {/* <Controller
-                                name="scheduleOption"
-                                control={control}
-                                defaultValue="facilityFusion"
-                                render={({ field }) => (
-                                    <FormControl>
-                                        <RadioGroup row {...field}>
-                                            <Box className="cus-radiobtn" sx={{ display: 'flex', flexDirection: 'column' }}>
-                                                <FormControlLabel
-                                                    value="facilityFusion"
-                                                    control={<Radio />}
-                                                    label="Invoice facility from Fusion Orthopedics"
-                                                    sx={{
-                                                        '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                        '& svg': { height: 20, width: 20 }
-                                                    }}
-                                                />
-                                                <FormControlLabel
-                                                    value="scheduleForLater"
-                                                    control={<Radio />}
-                                                    label="facilityMetalogix"
-                                                    sx={{
-                                                        '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                        '& svg': { height: 20, width: 20 }
-                                                    }}
-                                                />
-                                            </Box>
-                                        </RadioGroup>
-                                    </FormControl>
-                                )}
-                            /> */}
-                                {/* <Controller
-                                    name="scheduleOption"
-                                    control={control}
-                                    defaultValue="facilityFusion"
-                                    render={({ field }) => (
-                                        <FormControl>
-                                            <RadioGroup
-                                                row
-                                                {...field}
-                                                onChange={(e) => {
-                                                    const value = e.target.value;
-                                                    field.onChange(value);
-
-                                                    setFormData((prev) => ({
-                                                        ...prev,
-                                                        is_this_metalogix_sales_order: value === 'facilityMetalogix' ? 'Yes' : 'No'
-                                                    }));
-                                                }}
-                                            >
-                                                <Box className="cus-radiobtn" sx={{ display: 'flex', flexDirection: 'column' }}>
-                                                    <FormControlLabel
-                                                        value="facilityFusion"
-                                                        control={<Radio />}
-                                                        label="Invoice facility from Fusion Orthopedics"
-                                                        sx={{
-                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                            '& svg': { height: 20, width: 20 }
-                                                        }}
-                                                    />
-                                                    <FormControlLabel
-                                                        value="facilityMetalogix"
-                                                        control={<Radio />}
-                                                        label="Invoice facility from Metalogix"
-                                                        sx={{
-                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                            '& svg': { height: 20, width: 20 }
-                                                        }}
-                                                    />
-                                                </Box>
-                                            </RadioGroup>
-                                        </FormControl>
-                                    )}
-                                /> */}
-                                {/* <Controller
-                                    name="scheduleOption"
-                                    control={control}
-                                    defaultValue="facilityFusion"
-                                    render={({ field }) => (
-                                        <FormControl>
-                                            <RadioGroup
-                                                row
-                                                {...field}
-                                                onChange={(e) => {
-                                                    const value = e.target.value;
-                                                    field.onChange(value);
-
-                                                    setFormData((prev) => ({
-                                                        ...prev,
-                                                        is_this_metalogix_sales_order: value === 'facilityMetalogix' ? 'Yes' : 'No',
-                                                    }));
-
-                                                    if (value === 'facilityMetalogix') {
-                                                        const isMixed = responseData?.items?.some(item => !responseData?.metalogix_items?.includes(item?.product_number));
-                                                        if (isMixed) {
-                                                            setOpenMetalogixWarningModal(true);
-                                                        }
-                                                    }
-                                                }}
-                                            >
-                                                <Box className="cus-radiobtn" sx={{ display: 'flex', flexDirection: 'column' }}>
-                                                    <FormControlLabel
-                                                        value="facilityFusion"
-                                                        control={<Radio />}
-                                                        label="Invoice facility from Fusion Orthopedics"
-                                                        sx={{
-                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                            '& svg': { height: 20, width: 20 }
-                                                        }}
-                                                    />
-                                                    <FormControlLabel
-                                                        value="facilityMetalogix"
-                                                        control={<Radio />}
-                                                        label="Invoice facility from Metalogix"
-                                                        sx={{
-                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                            '& svg': { height: 20, width: 20 }
-                                                        }}
-                                                    />
-                                                </Box>
-                                            </RadioGroup>
-                                        </FormControl>
-                                    )}
-                                /> */}
-                                {/* <Controller
-                                    name="scheduleOption"
-                                    control={control}
-                                    defaultValue="facilityFusion"
-                                    render={({ field }) => (
-                                        <FormControl>
-                                            <RadioGroup
-                                                row
-                                                {...field}
-                                                onChange={(e) => {
-                                                    const value = e.target.value;
-                                                    field.onChange(value);
-
-                                                    setFormData((prev) => ({
-                                                        ...prev,
-                                                        is_this_metalogix_sales_order: value === 'facilityMetalogix' ? 'Yes' : 'No',
-                                                    }));
-
-                                                    if (value === 'facilityMetalogix') {
-                                                        const metalogixItems = responseData?.metalogix_items || [];
-                                                        const soItems = responseData?.items || [];
-
-                                                        const isMixed = soItems.some(
-                                                            (item) => !metalogixItems.includes(item?.product_number)
-                                                        );
-                                                        { console.log(isMixed, "formdata", formData) }
-                                                        if (isMixed) {
-                                                            setOpenMetalogixWarningModal(true);
-                                                        }
-                                                    }
-                                                }}
-                                            >
-                                                <Box
-                                                    className="cus-radiobtn"
-                                                    sx={{ display: 'flex', flexDirection: 'column' }}
-                                                >
-                                                    <FormControlLabel
-                                                        value="facilityFusion"
-                                                        control={<Radio />}
-                                                        label="Invoice facility from Fusion Orthopedics"
-                                                        sx={{
-                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                            '& svg': { height: 20, width: 20 },
-                                                        }}
-                                                    />
-                                                    <FormControlLabel
-                                                        value="facilityMetalogix"
-                                                        control={<Radio />}
-                                                        label="Invoice facility from Metalogix"
-                                                        sx={{
-                                                            '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                            '& svg': { height: 20, width: 20 },
-                                                        }}
-                                                    />
-                                                </Box>
-                                            </RadioGroup>
-                                        </FormControl>
-                                    )}
-                                /> */}
                                 <Controller
                                     name="scheduleOption"
                                     control={control}
@@ -1134,7 +963,8 @@ const addPo = () => {
                         }
                         <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
                             <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 2 }}>Facility PO</Typography>
-                            <label className='tooltip'>Add Facility PO Number <span className='astrick-sign'>*</span>
+                            <label className='tooltip'>Add Facility PO Number
+                                {isOverride ? '' : <span className='astrick-sign'>*</span>}
                                 <Tooltip title="If you do not have the PO # yet, do not worry. Complete the other fields and Save Progress for now. You can add the PO # when you receive it."><Icon icon="mdi:information" fontSize={18}></Icon></Tooltip> </label>
                             {/* <CustomTextField
                                 fullWidth
@@ -1144,8 +974,18 @@ const addPo = () => {
                             /> */}
                             <CustomTextField
                                 fullWidth
-                                sx={{ mb: 3 }}
-                                value={formData?.facilityPoNumber}
+                                sx={{
+                                    mb: 3,
+                                    '& .MuiInputBase-root.Mui-disabled': {
+                                        backgroundColor: '#f8f7fa !important',
+                                    }
+                                }}
+                                // value={formData?.facilityPoNumber}
+                                value={
+                                    isOverride
+                                        ? "PO cannot be provided until pricing is approved. Approval may take upto 48 hours."
+                                        : formData?.facilityPoNumber
+                                }
                                 onChange={(e) => handleChange('facilityPoNumber', e.target.value)}
                                 error={
                                     formData?.facilityPoNumber &&
@@ -1157,6 +997,7 @@ const addPo = () => {
                                         ? "Only letters, numbers, and '-' are allowed"
                                         : ''
                                 }
+                                disabled={isOverride}
                             />
 
                         </Box>
@@ -1246,282 +1087,6 @@ const addPo = () => {
                                             <Grid item xs={12} sm={6}>
                                                 <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
                                                     <label>Doctor Name<span className='astrick-sign'>*</span> </label>
-                                                    {/* <CustomTextField
-                                            fullWidth
-                                        /> */}
-                                                    {/* <Controller
-                                            name="doctor"
-                                            control={control}
-                                            render={({ field }) => {
-                                                const handleChange = (_, newValue = []) => {
-                                                    field.onChange(newValue);
-                                                    setFormData(prev => ({ ...prev, doctor: newValue }));
-                                                };
-
-                                                const value = field.value || [];
-
-                                                return (
-                                                    // <CustomAutocomplete
-                                                    //     multiple
-                                                    //     options={physicians.flatMap(group => group.options.map(option => ({
-                                                    //         ...option,
-                                                    //         group: group.group
-                                                    //     })))}
-                                                    //     groupBy={(option) => option.group}
-                                                    //     getOptionLabel={(option) => option.full_name}
-                                                    //     filterSelectedOptions={false}
-                                                    //     sx={{ width: '100%', mb: 4 }}
-                                                    //     value={value}
-                                                    //     onChange={handleChange}
-                                                    //     isOptionEqualToValue={(option, value) => option.npi === value.npi}
-                                                    //     renderInput={(params) => (
-                                                    //         <CustomTextField
-                                                    //             {...params}
-                                                    //             label=""
-                                                    //             error={!!errors.doctor}
-                                                    //             helperText={errors.doctor?.message}
-                                                    //         />
-                                                    //     )}
-                                                    //     renderOption={(props, option) => (
-                                                    //         <li {...props}>
-                                                    //             <Box>
-                                                    //                 <Typography variant="subtitle2" fontWeight="bold">{option.full_name}</Typography>
-                                                    //                 <Typography color="orange">{option.primary_soc_name}</Typography>
-                                                    //                 <Typography variant="body2">{option.location}</Typography>
-                                                    //             </Box>
-                                                    //         </li>
-                                                    //     )}
-                                                    // />
-                                                    <CustomAutocomplete
-                                                        multiple
-                                                        options={physicians.flatMap(group => group.options.map(option => ({
-                                                            ...option,
-                                                            group: group.group
-                                                        })))}
-                                                        groupBy={(option) => option.group}
-                                                        getOptionLabel={(option) => option.full_name}
-                                                        filterSelectedOptions={false}
-                                                        sx={{ width: '100%', mb: 4 }}
-                                                        value={value}
-                                                        onChange={handleChange}
-                                                        onInputChange={(event, inputValue, reason) => {
-                                                            if (reason === 'input') {
-                                                                billFacility.fetchSearchAcuityDoctor(responseData?.so_sales_rep_id, inputValue);
-                                                            }
-                                                        }}
-                                                        isOptionEqualToValue={(option, value) => option.id === value.id}
-                                                        renderInput={(params) => (
-                                                            <CustomTextField
-                                                                {...params}
-                                                                label=""
-                                                                error={!!errors.doctor}
-                                                                helperText={errors.doctor?.message}
-                                                            />
-                                                        )}
-                                                        renderOption={(props, option) => (
-                                                            <li {...props}>
-                                                                <Box>
-                                                                    <Typography variant="subtitle2" fontWeight="bold">{option.full_name}</Typography>
-                                                                    <Typography color="orange">{option.primary_soc_name}</Typography>
-                                                                    <Typography variant="body2">{option.id}</Typography>
-                                                                    <Typography variant="body2">{option.location}</Typography>
-                                                                </Box>
-                                                            </li>
-                                                        )}
-                                                    />
-
-                                                );
-                                            }}
-                                        /> */}
-                                                    {/* <Controller
-                                            name="doctor"
-                                            control={control}
-                                            render={({ field }) => {
-                                                const handleChange = (_, newValue = []) => {
-                                                    field.onChange(newValue);
-                                                    setFormData(prev => ({ ...prev, doctor: newValue }));
-                                                };
-
-                                                const value = field.value || [];
-
-                                                return (
-                                                    <CustomAutocomplete
-                                                        multiple={false}
-                                                        options={(physicians || []).flatMap(group =>
-                                                            (group.options || []).map(option => ({
-                                                                ...option,
-                                                                group: group.group
-                                                            }))
-                                                        )}
-                                                        groupBy={(option) => option.group}
-                                                        getOptionLabel={(option) => option.full_name}
-                                                        filterSelectedOptions={false}
-                                                        sx={{ width: '100%', mb: 4 }}
-                                                        value={value}
-                                                        onChange={handleChange}
-                                                        inputValue={searchInput}
-                                                        onInputChange={handleSearchInputChange}
-                                                        noOptionsText={searchInput.length > 0 ? 'Loading Doctors' : 'No options'}
-                                                        isOptionEqualToValue={(option, value) => option.id === value.id}
-                                                        renderInput={(params) => (
-                                                            <CustomTextField
-                                                                {...params}
-                                                                label=""
-                                                                error={!!errors.doctor}
-                                                                helperText={errors.doctor?.message}
-                                                            />
-                                                        )}
-                                                        renderOption={(props, option) => (
-                                                            <li {...props} key={option.id}>
-                                                                <Box>
-                                                                    <Typography variant="subtitle2" fontWeight="bold">{option.full_name}</Typography>
-                                                                    <Typography color="orange">{option.primary_soc_name}</Typography>
-                                                                    <Typography variant="body2">NPI:{option.id}</Typography>
-                                                                    <Typography variant="body2">{option.location}</Typography>
-                                                                </Box>
-                                                            </li>
-                                                        )}
-                                                    />
-                                                );
-                                            }}
-                                        /> */}
-                                                    {/* <Controller
-                                            name="doctor"
-                                            control={control}
-                                            render={({ field }) => {
-                                                const handleChange = (_, newValue = null) => {
-                                                    field.onChange(newValue);
-                                                    setFormData(prev => ({ ...prev, doctor: newValue }));
-                                                };
-
-                                                const value = field.value || null;
-
-                                                return (
-                                                    <CustomAutocomplete
-                                                        multiple={false} // Ensure only one selection
-                                                        options={(physicians || []).flatMap(group =>
-                                                            (group.options || []).map(option => ({
-                                                                ...option,
-                                                                group: group.group
-                                                            }))
-                                                        )}
-                                                        groupBy={(option) => option.group}
-                                                        getOptionLabel={(option) => option.full_name}
-                                                        filterSelectedOptions={false}
-                                                        sx={{ width: '100%', mb: 4 }}
-                                                        value={value}
-                                                        onChange={handleChange}
-                                                        // inputValue={searchInput} // Controlled input value
-                                                        onInputChange={(event, newInputValue, reason) => {
-                                                            // Allow input to change only if the reason is "input"
-                                                            if (reason === 'input') {
-                                                                setSearchInput(newInputValue); // Update the input value
-                                                                if (debounceRef.current) {
-                                                                    clearTimeout(debounceRef.current);
-                                                                }
-                                                                debounceRef.current = setTimeout(async () => {
-                                                                    const data = await billFacility.fetchSearchAcuityDoctor(responseData?.so_sales_rep_id, newInputValue);
-                                                                    if (data?.data?.searched_doctors) {
-                                                                        const grouped = groupPhysiciansData(data.data.searched_doctors);
-                                                                        setPhysicians(grouped);
-                                                                    }
-                                                                }, 500);
-                                                            }
-                                                        }}
-                                                        noOptionsText={searchInput.length > 0 ? 'Loading Doctors' : 'No options'}
-                                                        isOptionEqualToValue={(option, value) => option.id === value.id}
-                                                        renderInput={(params) => (
-                                                            <CustomTextField
-                                                                {...params}
-                                                                label=""
-                                                                error={!!errors.doctor}
-                                                                helperText={errors.doctor?.message}
-                                                            />
-                                                        )}
-                                                        renderOption={(props, option) => (
-                                                            <li {...props} key={option.id}>
-                                                                <Box>
-                                                                    <Typography variant="subtitle2" fontWeight="bold">{option.full_name}</Typography>
-                                                                    <Typography color="orange">{option.primary_soc_name}</Typography>
-                                                                    <Typography variant="body2">NPI: {option.id}</Typography>
-                                                                    <Typography variant="body2">{option.location}</Typography>
-                                                                </Box>
-                                                            </li>
-                                                        )}
-                                                    />
-                                                );
-                                            }}
-                                        /> */}
-                                                    {/* <Controller
-                                            name="doctor"
-                                            control={control}
-                                            render={({ field }) => {
-                                                const handleChange = (_, newValue = null) => {
-                                                    field.onChange(newValue); // Update the selected doctor value
-                                                    setFormData(prev => ({ ...prev, doctor: newValue })); // Update formData state
-                                                    // Update search input when an option is selected
-                                                    setSearchInput(newValue ? newValue.full_name : '');
-                                                };
-
-                                                const value = field.value || null; // The selected doctor value (ID or full name)
-
-                                                return (
-                                                    <CustomAutocomplete
-                                                        multiple={false} // Ensure only one selection
-                                                        options={(physicians || []).flatMap(group =>
-                                                            (group.options || []).map(option => ({
-                                                                ...option,
-                                                                group: group.group
-                                                            }))
-                                                        )}
-                                                        groupBy={(option) => option.group}
-                                                        getOptionLabel={(option) => option.full_name}
-                                                        filterSelectedOptions={false}
-                                                        sx={{ width: '100%', mb: 4 }}
-                                                        value={value} // Use the selected doctor value
-                                                        inputValue={searchInput} // Use searchInput to track what's typed in the input
-                                                        onChange={handleChange}
-                                                        onInputChange={(event, newInputValue, reason) => {
-                                                            if (reason === 'input') {
-                                                                setSearchInput(newInputValue); // Update search input value
-                                                                if (debounceRef.current) {
-                                                                    clearTimeout(debounceRef.current);
-                                                                }
-
-                                                                debounceRef.current = setTimeout(async () => {
-                                                                    const data = await billFacility.fetchSearchAcuityDoctor(responseData?.so_sales_rep_id, newInputValue);
-                                                                    if (data?.data?.searched_doctors) {
-                                                                        const grouped = groupPhysiciansData(data.data.searched_doctors);
-                                                                        setPhysicians(grouped);
-                                                                    }
-                                                                }, 500);
-                                                            }
-                                                        }}
-                                                        noOptionsText={searchInput.length > 0 ? 'Loading Doctors' : 'No options'}
-                                                        isOptionEqualToValue={(option, value) => option.id === value.id}
-                                                        renderInput={(params) => (
-                                                            <CustomTextField
-                                                                {...params}
-                                                                label=""
-                                                                error={!!errors.doctor}
-                                                                helperText={errors.doctor?.message}
-                                                            />
-                                                        )}
-                                                        renderOption={(props, option) => (
-                                                            <li {...props} key={option.id}>
-                                                                <Box>
-                                                                    <Typography variant="subtitle2" fontWeight="bold">{option.full_name}</Typography>
-                                                                    <Typography color="orange">{option.primary_soc_name}</Typography>
-                                                                    <Typography variant="body2">NPI: {option.id}</Typography>
-                                                                    <Typography variant="body2">{option.location}</Typography>
-                                                                </Box>
-                                                            </li>
-                                                        )}
-                                                    />
-                                                );
-                                            }}
-                                        /> */}
-
                                                     <Controller
                                                         name="doctor"
                                                         control={control}

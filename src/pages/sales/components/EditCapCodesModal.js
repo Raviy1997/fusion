@@ -38,13 +38,14 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     }
 }))
 
-const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allograftProducts, isPriceLocked, myRole, cartProducts }) => {
+const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allograftProducts, isPriceLocked, myRole, cartProducts, soNum }) => {
 
     const wrapperRef = useRef(null);
     const inputRef = useRef(null);
     const { steps, product_info } = productDetails || {};
     const productsArray = featuredProducts()
     const billFacility = useBillFacility()
+    const router = useRouter()
 
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedImplants, setSelectedImplants] = useState([]);
@@ -307,10 +308,11 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
 
         const uniqueCartItems = Array.from(uniqueItemsMap.values());
 
-
-
-        const res = await productsArray.addToCartLapiLockProduct(uniqueCartItems, submissionType, '')
+        const res = await productsArray.addToCartLapiLockProduct(uniqueCartItems, submissionType, soNum)
         if (res?.messageCode === 200 && res?.message === 'success') {
+            if (router?.query?.so_num) {
+                billFacility.fetchEditItem(router?.query?.so_num)
+            }
             billFacility.fetchBillFacilities()
             handleCloseModal()
             setSelectedImplants([]);

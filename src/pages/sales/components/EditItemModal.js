@@ -13,6 +13,7 @@ import { styled } from '@mui/material/styles'
 import { useBillFacility } from 'src/hooks/orders/salesOrders/salesOrder'
 import toast from 'react-hot-toast'
 import MetalogixModal from './MetalogixModal'
+import { useRouter } from 'next/router'
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
@@ -33,6 +34,7 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
 
 const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, isPriceLocked, myRole, onItemUpdated }) => {
     const billFacility = useBillFacility()
+    const router = useRouter()
 
     const [price, setPrice] = useState('0.00')
     const [defaultPrice, setDefaultPrice] = useState('0.00')
@@ -46,6 +48,7 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
 
     const allograftRequriedFieldProducts = billFacility?.billFacilities?.fb_specific_allograft_subbranches_products || []
     const isLotRequired = allograftRequriedFieldProducts.includes(productDetails?.product_number);
+    const soNum = router?.query?.so_num
 
     const handleOpenMetalogixModal = (newQty) => {
         setPendingQuantity(newQty);
@@ -162,23 +165,29 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
             note: '',
             total_price: total_price,
             default_unit_price: Number(defaultPrice).toFixed(2) || Number(price).toFixed(2),
-            cart_type: 'invoice'
+            cart_type: 'invoice',
+            so_num: soNum
         });
 
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             setShowValidation(false)
+
+            const updatedProduct = {
+                ...productDetails,
+                unit_price: Number(price).toFixed(2),
+                total_price,
+                qnt: quantity,
+                lot_num: lot
+            };
+
+            onItemUpdated?.(updatedProduct);
             handleCloseModal()
+            if (soNum) {
+                billFacility.fetchEditItem(soNum)
+            } else {
+                billFacility.fetchBillFacilities()
+            }
         }
-
-        const updatedProduct = {
-            ...productDetails,
-            unit_price: Number(price).toFixed(2),
-            total_price,
-            qnt: quantity,
-            lot_num: lot
-        };
-
-        onItemUpdated?.(updatedProduct);
 
         // handleClose();
     };

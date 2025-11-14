@@ -698,7 +698,8 @@ const SalesOrdersProvider = ({ children }) => {
         note = '',
         total_price,
         default_unit_price,
-        cart_type = 'invoice'
+        cart_type = 'invoice',
+        so_num
     }) => {
 
         setLoading(true)
@@ -713,6 +714,7 @@ const SalesOrdersProvider = ({ children }) => {
             formData.append('total_price', total_price)
             formData.append('default_unit_price', default_unit_price)
             formData.append('cart_type', cart_type)
+            formData.append('order_id', so_num || '')
 
             const response = await apiRequest({
                 url: settingsConfig.updateCartItem,
@@ -727,10 +729,10 @@ const SalesOrdersProvider = ({ children }) => {
             if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setBillFacilities(response?.data || [])
                 toast.success(response.message || 'Cart item updated successfully')
-                fetchBillFacilities()
+                // fetchBillFacilities()
                 return response
             } else {
-                // toast.error(response?.message || 'Failed to fetch bill facilities')
+                toast.error(response?.message)
             }
         } catch (error) {
             console.error('Error updating cart item:', error)
@@ -751,7 +753,7 @@ const SalesOrdersProvider = ({ children }) => {
                 token,
             })
             if (response?.messageCode === 200 && response?.messageType === 'success') {
-                await fetchBillFacilities()
+                // await fetchBillFacilities()
                 setEditBillFacilities(response?.data)
                 return response
             } else { }
@@ -962,13 +964,14 @@ const SalesOrdersProvider = ({ children }) => {
     }
 
 
-    const deniedOverrideRequestOrder = async (soNum) => {
+    const deniedOverrideRequestOrder = async (soNum, reason) => {
         setLoading(true)
 
         try {
 
             const formData = new URLSearchParams()
             formData.append('so_num', soNum)
+            formData.append('denial_reason', reason)
 
             const response = await apiRequest({
                 url: settingsConfig.deniedOverrideRequest,

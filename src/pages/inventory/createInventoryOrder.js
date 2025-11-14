@@ -410,6 +410,7 @@ const createInventoryOrder = () => {
             cart_type: 'cart',
             product_number: partNumber,
             partId: partID,
+            order_id: router?.query?.orderId || ''
         }
 
         // const canProceedCartTracking = handleAddToCartWithTracking(updatedData);
@@ -418,7 +419,11 @@ const createInventoryOrder = () => {
 
         const res = await productsArray.addToCartProduct(updatedData)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
-            inventory.fetchRequestInventory()
+            if (encryptedOrderId) {
+                inventory.fetchRequestInventory(encryptedOrderId)
+            } else {
+                inventory.fetchRequestInventory()
+            }
             setSearchTerm('');
         }
     }
@@ -426,7 +431,7 @@ const createInventoryOrder = () => {
     const disableButtons = cartProducts?.length < 1
 
     const handleRemoveCartItem = async (productNumber, partId, numOfItem) => {
-        const res = await productsArray.removeCartItem(productNumber, partId, numOfItem, 'cart')
+        const res = await productsArray.removeCartItem(productNumber, partId, numOfItem, 'cart', encryptedOrderId)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             if (encryptedOrderId) {
                 const res = await inventory.fetchRequestInventory(encryptedOrderId);

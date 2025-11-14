@@ -15,6 +15,7 @@ import { useCart } from 'src/context/CartContext'
 import { useBillFacility } from 'src/hooks/orders/salesOrders/salesOrder'
 import toast from 'react-hot-toast'
 import MetalogixModal from './MetalogixModal'
+import { useRouter } from 'next/router'
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
@@ -35,6 +36,8 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
 const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograftProducts, isPriceLocked, myRole, flag, setFlag }) => {
     const product = featuredProducts()
     const billFacility = useBillFacility()
+    const router = useRouter()
+
     const { handleAddToCartWithTracking, updateCartCounts } = useCart();
 
 
@@ -48,6 +51,7 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
 
     const allograftRequriedFieldProducts = billFacility?.billFacilities?.fb_specific_allograft_subbranches_products || []
     const isLotRequired = allograftRequriedFieldProducts.includes(productDetails?.product?.num);
+    const soNum = router?.query?.so_num
 
     const handleOpenMetalogixModal = (newQty) => {
         setPendingQuantity(newQty);
@@ -184,6 +188,7 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
             total_price: price * quantity,
             default_unit_price: Number(productData?.best_price).toFixed(2),
             product_image: productData?.image || '',
+            so_num: soNum
         }
 
         const res = await product.addToCartProduct(updatedData)
@@ -195,8 +200,9 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
             setQuantity(1)
             // handleAddToCartWithTracking(updatedData);
             if (setFlag) setFlag(true);
-
-            if (typeof onItemAdded === 'function') {
+            if (soNum) {
+                billFacility.fetchEditItem(soNum)
+            } else if (typeof onItemAdded === 'function') {
                 onItemAdded();
                 billFacility.fetchBillFacilities()
             }

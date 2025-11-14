@@ -1007,9 +1007,9 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
         const updatedCartItems = [...cartItems];
 
         const res = await productsArray.addToCartLapiLockProduct(updatedCartItems, submissionType, soNum)
-        if (res.messageCode === 200 && res.message === 'success') {
-            if (router.query.so_num) {
-                billFacility.fetchEditItem(router.query.so_num)
+        if (res?.messageCode === 200 && res?.message === 'success') {
+            if (router?.query?.so_num) {
+                billFacility.fetchEditItem(router?.query?.so_num)
             }
             billFacility.fetchBillFacilities()
             handleCloseWithReset()

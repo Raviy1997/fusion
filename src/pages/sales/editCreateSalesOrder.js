@@ -70,7 +70,7 @@ const editCreateSalesOrder = () => {
     const { so_num } = router.query
 
     useEffect(() => {
-        billFacility.fetchBillFacilities()
+        // billFacility.fetchBillFacilities()
         // billFacility.fetchSalesWithoutPo()
     }, [])
 
@@ -142,13 +142,35 @@ const editCreateSalesOrder = () => {
         setCartProducts(cartProductsArray)
     }, [cartProductsArray])
 
+    // const handleUpdateProduct = (updatedProduct) => {
+    //     setProductDetails(updatedProduct);
+    // };
+
     const handleUpdateProduct = (updatedProduct) => {
-        setProductDetails(updatedProduct);
+        setProductDetails(prev => ({ ...prev, ...updatedProduct }));
+        setCartProducts(prevProducts => {
+            const index = prevProducts.findIndex(
+                p => p.product_number === updatedProduct.product_number
+            );
+
+            if (index === -1) {
+                return [...prevProducts, updatedProduct];
+            }
+
+            return prevProducts.map(product =>
+                product.product_number === updatedProduct.product_number
+                    ? { ...product, ...updatedProduct }
+                    : product
+            );
+        });
+
     };
 
-    useEffect(() => {
-        billFacility.fetchBillFacilities()
-    }, [facilityRefreshState])
+    // useEffect(() => {
+    //     if (facilityRefreshState) {
+    //         billFacility.fetchBillFacilities();
+    //     }
+    // }, [facilityRefreshState]);
 
     const [removedPartIds, setRemovedPartIds] = useState([]);
 
@@ -302,10 +324,8 @@ const editCreateSalesOrder = () => {
     // ];
 
     const updatedCartProducts = [
-        // ✅ Put newly added products at the top
         ...(Array.isArray(newlyCartProducts) ? newlyCartProducts : []),
 
-        // ✅ Existing (updated & sorted) cart products
         ...cartProducts
             .map((cartProduct, index) => {
                 const matchedBestPrice = productBestPrice?.find(
@@ -731,15 +751,15 @@ const editCreateSalesOrder = () => {
 
 
     const handleRemoveCartItem = async (productNumber, partId, numOfItem) => {
-        if (numOfItem === 'all') {
-            const allPartIds = cartProducts.map(item => item.partId);
-            await removeItem(allPartIds); // remove all locally
-        } else {
-            await removeItem(partId); // remove a single item locally
-        }
-        const res = await productsArray.removeCartItem(productNumber, partId, numOfItem, 'invoice')
-        if (res.messageCode === 200) {
-            billFacility.fetchBillFacilities()
+        // if (numOfItem === 'all') {
+        //     const allPartIds = cartProducts.map(item => item.partId);
+        //     await removeItem(allPartIds);
+        // } else {
+        //     await removeItem(partId);
+        // }
+        const res = await productsArray.removeCartItem(productNumber, partId, numOfItem, 'invoice', so_num)
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
+            billFacility.fetchEditItem(so_num)
             removeFromCart(partId, numOfItem)
         }
     }
@@ -751,14 +771,15 @@ const editCreateSalesOrder = () => {
             .filter(item => numbersToRemove.includes(item.product_number))
             .map(item => parseInt(item.partId));
 
-        removeItem(partIdsToRemove);
+        // removeItem(partIdsToRemove);
 
         const res = await productsArray.removeLapiLockCartItem({
             productNumbers: productNumbers,
-            submissionType: 'Normal'
+            submissionType: 'Normal',
+            soNum: so_num
         });
-        if (res.messageCode === 200 && res.message === 'success') {
-            billFacility.fetchBillFacilities()
+        if (res?.messageCode === 200 && res?.message === 'success') {
+            billFacility.fetchEditItem(so_num)
         }
     }
 
@@ -1587,8 +1608,23 @@ const editCreateSalesOrder = () => {
                                                                                 background: '#E42728'
                                                                             }
                                                                         }} onClick={() => {
+                                                                            const isLapiLockProduct = lapiLockProducts.includes(product.product_number);
+
+                                                                            let productNumbersToRemove = [];
+
+                                                                            if (isLapiLockProduct) {
+                                                                                productNumbersToRemove.push(product.product_number);
+
+                                                                                const relatedImplants = updatedCartProducts
+                                                                                    .filter(p => p.item_type === 'Implant' || p.item_type === 'Add-ons')
+                                                                                    .map(p => p.product_number);
+
+                                                                                productNumbersToRemove = [...productNumbersToRemove, ...relatedImplants];
+                                                                            } else {
+                                                                                productNumbersToRemove.push(product.product_number);
+                                                                            }
                                                                             const allProductNumbers = updatedCartProducts.map(p => p.product_number);
-                                                                            handleRemoveLapiLockCartItem(allProductNumbers);
+                                                                            handleRemoveLapiLockCartItem(productNumbersToRemove);
                                                                         }}>
                                                                             <Icon icon="mdi:delete-outline"></Icon>
                                                                         </IconButton>
@@ -1867,13 +1903,13 @@ const editCreateSalesOrder = () => {
 
             <EditItemModal open={openEditItem} handleOpen={handleClickOpenEditItem} handleClose={handleClickCloseEditItem} productDetails={productDetails} onItemUpdated={handleUpdateProduct} isPriceLocked={getIsPriceLocked || isPriceLocked} />
 
-            <AddLapiLockItemModal open={openAddLapiLockItem} handleClose={handleClickCloseAddLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={getIsPriceLocked || isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} />
+            <AddLapiLockItemModal open={openAddLapiLockItem} handleClose={handleClickCloseAddLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={getIsPriceLocked || isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} soNum={soNum} />
 
             <EditLapiLockItemModal open={openEditLapiLockItem} handleClose={handleClickCloseEditLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={getIsPriceLocked || isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} submission={submissionType} cartProducts={cartProducts} onItemUpdated={handleUpdateProduct} notHitApi={false} soNum={soNum} />
 
 
             <AddCapCodesModal open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} />
-            <EditCapCodesModal open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={cartProducts} />
+            <EditCapCodesModal open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={cartProducts} soNum={soNum} />
 
         </div >
     )

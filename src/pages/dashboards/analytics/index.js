@@ -922,6 +922,63 @@ const index = () => {
       //   },
       //   ...prev.options,
       // }
+      options: {
+        ...prev.options,
+        legend: {
+          show: true,
+          position: 'bottom',
+          horizontalAlign: 'center',
+          fontSize: '13px',
+          fontWeight: 500,
+
+          markers: {
+            size: 0,
+            customHTML: function (seriesIndex, opts) {
+              return '';
+            }
+          },
+
+          formatter: function (seriesName, opts) {
+            const color = opts.w.config.colors[opts.seriesIndex];
+            const type = opts.w.config.series[opts.seriesIndex].type;
+
+            let marker = '';
+
+            if (type === 'area') {
+              marker = `
+        <span style="
+          display:inline-block;
+          width:18px;
+          height:3px;
+          background:${color};
+          border-radius:3px;
+          margin-right:6px;
+          vertical-align:middle;
+        "></span>
+      `;
+            } else if (type === 'bar') {
+              marker = `
+        <span style="
+          display:inline-block;
+          width:10px;
+          height:15px;
+          background:${color};
+          border-radius:2px;
+          margin-right:6px;
+          vertical-align:middle;
+        "></span>
+      `;
+            }
+
+            return marker + seriesName;
+          },
+
+          itemMargin: {
+            horizontal: 12,
+            vertical: 6
+          }
+        }
+      }
     }));
   }, [
     isFilteredGraph,
@@ -4413,7 +4470,7 @@ const index = () => {
                         }</span>
                     </Typography>
                   </Box>
-                  <Box className="fus-graph" sx={{ mb: 4 }}>
+                  <Box className="fus-graph custom_wrrpr_mark" sx={{ mb: 4 }}>
                     {barChartState?.series?.length > 0 && barChartState.series.every(s => Array.isArray(s.data)) && (
                       <ReactApexChart
                         options={barChartState.options}

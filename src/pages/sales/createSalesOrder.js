@@ -72,7 +72,7 @@ const createSalesOrder = () => {
 
             await Promise.allSettled([
                 billFacility.fetchBillFacilities(),
-                billFacility.fetchSalesWithoutPo()
+                // billFacility.fetchSalesWithoutPo()
             ]);
 
             setLoading(false);
@@ -133,8 +133,10 @@ const createSalesOrder = () => {
 
 
     useEffect(() => {
-        billFacility.fetchBillFacilities()
-    }, [facilityRefreshState])
+        if (facilityRefreshState) {
+            billFacility.fetchBillFacilities();
+        }
+    }, [facilityRefreshState]);
 
 
     const {
@@ -540,7 +542,7 @@ const createSalesOrder = () => {
 
 
     const handleRemoveCartItem = async (productNumber, partId, numOfItem) => {
-        const res = await productsArray.removeCartItem(productNumber, null, numOfItem, 'invoice')
+        const res = await productsArray.removeCartItem(productNumber, null, numOfItem, 'invoice', '')
         if (res.messageCode === 200) {
             billFacility.fetchBillFacilities()
             removeFromCart(partId, numOfItem)
@@ -550,7 +552,7 @@ const createSalesOrder = () => {
     const handleRemoveLapiLockCartItem = async (productNumber) => {
         const res = await productsArray.removeLapiLockCartItem({
             productNumbers: productNumber,
-            submissionType: 'Normal'
+            submissionType: 'Normal',
         });
         if (res.messageCode === 200 && res.message === 'success') {
             billFacility.fetchBillFacilities()
@@ -1380,8 +1382,23 @@ const createSalesOrder = () => {
                                                                                 background: '#E42728'
                                                                             }
                                                                         }} onClick={() => {
+                                                                            const isLapiLockProduct = lapiLockProducts.includes(product.product_number);
+
+                                                                            let productNumbersToRemove = [];
+
+                                                                            if (isLapiLockProduct) {
+                                                                                productNumbersToRemove.push(product.product_number);
+
+                                                                                const relatedImplants = updatedCartProducts
+                                                                                    .filter(p => p.item_type === 'Implant' || p.item_type === 'Add-ons')
+                                                                                    .map(p => p.product_number);
+
+                                                                                productNumbersToRemove = [...productNumbersToRemove, ...relatedImplants];
+                                                                            } else {
+                                                                                productNumbersToRemove.push(product.product_number);
+                                                                            }
                                                                             const allProductNumbers = updatedCartProducts.map(p => p.product_number);
-                                                                            handleRemoveLapiLockCartItem(allProductNumbers);
+                                                                            handleRemoveLapiLockCartItem(productNumbersToRemove);
                                                                         }}>
                                                                             <Icon icon="mdi:delete-outline"></Icon>
                                                                         </IconButton>
@@ -1660,10 +1677,10 @@ const createSalesOrder = () => {
 
             <EditItemModal open={openEditItem} handleOpen={handleClickOpenEditItem} handleClose={handleClickCloseEditItem} productDetails={productDetails} onItemAdded={handleItemAdded} allograftProducts={allograftProducts} isPriceLocked={isPriceLocked} myRole={myRole} />
 
-            <AddLapiLockItemModal open={openAddLapiLockItem} handleClose={handleClickCloseAddLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} />
+            <AddLapiLockItemModal open={openAddLapiLockItem} handleClose={handleClickCloseAddLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} soNum='' />
 
 
-            <EditLapiLockItemModal open={openEditLapiLockItem} handleClose={handleClickCloseEditLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} submission={submissionType} cartProducts={cartProducts} onItemUpdated={handleUpdateProduct} notHitApi={false} />
+            <EditLapiLockItemModal open={openEditLapiLockItem} handleClose={handleClickCloseEditLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} submission={submissionType} cartProducts={cartProducts} onItemUpdated={handleUpdateProduct} notHitApi={false} soNum='' />
 
 
             <AddCapCodesModal open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} />

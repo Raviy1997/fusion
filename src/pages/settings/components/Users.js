@@ -372,13 +372,13 @@ const Users = () => {
                 ),
             },
             {
-                accessorKey: 'iam',
+                accessorKey: 'my_role_name',
                 header: 'Role',
                 size: 120,
-                accessorFn: (row) => row.iam || '',
+                accessorFn: (row) => row.my_role_name || '',
                 Cell: ({ row }) => (
                     <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
-                        {row.original.iam}
+                        {row.original.my_role_name}
                     </Typography>
                 ),
             },
@@ -516,7 +516,7 @@ const Users = () => {
         () => [
             {
                 accessorKey: 'user',
-                header: 'User',
+                header: 'Account',
                 Cell: ({ row }) => (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
@@ -538,7 +538,7 @@ const Users = () => {
             },
             {
                 accessorKey: 'username',
-                header: 'User Name',
+                header: 'Username',
                 Cell: ({ row }) => (
                     <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
                         {row.original.username}
@@ -781,7 +781,7 @@ const Users = () => {
     const handleClickOpenAccountApproval = (rowData) => {
         if (!visibilityRoleData.length) return;
 
-        const defaultRole = visibilityRoleData.find(role => role.roleName === rowData.iam);
+        const defaultRole = visibilityRoleData.find(role => role.roleID === rowData.my_role_id);
         const facilityData = rowData.user_facility_locations || {};
 
         const mappedFacilityData = {
@@ -801,8 +801,6 @@ const Users = () => {
             roles: defaultRole || null,
         };
 
-        console.log(defaultRole, "defaultRole")
-        console.log(formData, "formData")
         setHideFacilityFields(false);
         setHideSalesRepFields(false);
         setHideDistributorFields(false);
@@ -822,7 +820,6 @@ const Users = () => {
         }
 
         reset(formData);
-        console.log('Mapped Form Data:', formData);
 
         setUserApprovalData(formData);
         setOpenAccountApproval(true);
@@ -901,12 +898,11 @@ const Users = () => {
         setLastLoginActivity(userDetails?.last_activity)
         setUserId(userDetails?.userID)
 
-
-        const roleData = visibilityRoleData.find(role => role.roleName === userDetails?.iam);
+        const roleData = visibilityRoleData.find(role => role.roleID === userDetails?.my_role_id);
         const res = await roles.getRoleMenuDetails(roleData?.roleID);
 
         if (res?.messageCode === 200 && res?.messageType === 'success') {
-            const defaultRole = visibilityRoleData.find(role => role.roleName === userDetails?.iam);
+            const defaultRole = visibilityRoleData.find(role => role.roleID === userDetails?.my_role_id);
             const regionDataObj = regionData.find(region => region.region_name === userDetails?.regionName[0]);
             const storedCustomMenu = typeof userDetails?.custom_menu_accessibility === 'string'
                 ? JSON.parse(userDetails?.custom_menu_accessibility)
@@ -945,7 +941,6 @@ const Users = () => {
             } else if (defaultRole?.roleID === 10) {
                 setHideOfficeAdmFields(true)
             }
-
 
             const selectedNationalAccounts = (userDetails?.user_national_accounts_regions || [])
                 .map(id => (userDetails?.national_accounts_regions || []).find(acc => acc.id === id))
@@ -1380,6 +1375,15 @@ const Users = () => {
         if (!selectedUser?.email) return
 
         const isAlreadyImpersonating = localStorage.getItem('isImpersonating') === 'true'
+
+        const storedUser = localStorage.getItem('userData');
+        const parsedUser = storedUser ? JSON.parse(storedUser) : null;
+        const isUserAlreadyLoggedIn = parsedUser?.useremail || parsedUser?.email || null;
+
+        if (isUserAlreadyLoggedIn === selectedUser?.email) {
+            toast.error('User Already Logged In')
+            return
+        }
 
         if (isAlreadyImpersonating) {
             toast.error(

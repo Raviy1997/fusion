@@ -411,7 +411,7 @@ const UsersProvider = ({ children }) => {
         payload.append('product_categories', JSON.stringify(data.productCategories || []))
         payload.append('user_na_regions', data.nationalAccountsRegions || [])
         payload.append('file', data.w9_file || null)
-
+        payload.append('my_role_id', data.my_role_id || null)
 
         try {
             const response = await apiRequest({

@@ -2262,6 +2262,9 @@ body #__next .apexcharts-legend {
 .apexcharts-text tspan, .apexcharts-canvas .apexcharts-legend-text{
     fill: #000;
 }
+.apexcharts-legend-marker { 
+  display: none !important;
+}
 .doctor-trends .cus-tabel-data .MuiPaper-root.MuiPaper-elevation {
     box-shadow: 0 0 0;
     border: 1px solid rgba(47, 43, 61, 0.12);

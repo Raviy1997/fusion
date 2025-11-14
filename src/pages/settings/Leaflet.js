@@ -1746,7 +1746,6 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
                 }
                 setIsSaved(!isSaved)
             } else {
-                alert()
                 setLoading(false)
                 removeActiveButton('save')
             }

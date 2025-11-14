@@ -18,7 +18,8 @@ import {
     Select,
     InputAdornment,
     TablePagination,
-    ListSubheader
+    ListSubheader,
+    Tooltip
 } from '@mui/material'
 import { format } from 'date-fns'
 import { useForm, Controller, useWatch } from 'react-hook-form'
@@ -244,20 +245,55 @@ const savedOrders = () => {
                 size: 290,
                 Cell: ({ row }) => (
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                        <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600, display: 'flex', alignItems: 'center' }}>
                             {row.original.facility}
-                            {row.original.order_status === 'Pending' ? '' :
-                                <Icon
-                                    className="edit-pencil"
-                                    icon="mdi:pencil-outline"
-                                    onClick={() => handleOpenEditModal(row.original.encrypted_so_num)}
-                                />
+                            {(row.original.order_status === 'Pending' || row.original.order_status === 'Approved') ? '' :
+                                (
+                                    <Icon
+                                        className="edit-pencil"
+                                        icon="mdi:pencil-outline"
+                                        onClick={() => handleOpenEditModal(row.original.encrypted_so_num)}
+                                    />
+                                )
                             }
-                            {row.original.order_status === 'override-request' && (
+                            {(row.original.order_status === 'Pending' || row.original.order_status === 'override-request') && (
                                 <Box component="span" title="Override Request">
                                     <img src="/images/pages/hand-holding-dollar-solid.svg" width={18} height={18} />
                                 </Box>
                             )}
+                            {(row.original.order_status === 'Approved') && (
+                                <Box component="span" title="Override Request">
+                                    <img src="/images/pages/hand-holding-dollar-green.svg" width={18} height={18} />
+                                </Box>
+                            )}
+                            {(row.original.order_status === 'denied') && (
+                                <Box component="span" title="Override Request">
+                                    <img src="/images/pages/hand-holding-red.svg" width={18} height={18} />
+                                </Box>
+                            )}
+                            {row.original.order_status === 'Approved' && (
+                                <Tooltip title="Pricing Override Request Approved" placement="top" arrow>
+                                    <Icon
+                                        icon="mdi:check-circle"
+                                        color="#1f9d57"
+                                        style={{ alignItems: 'center', marginLeft: 6, cursor: 'default' }}
+                                        width={18}
+                                        height={18}
+                                    />
+                                </Tooltip>
+                            )}
+                            {row.original.order_status === 'denied' && (
+                                // <Tooltip title="Pricing Override Request Approved" placement="top" arrow>
+                                <Icon
+                                    icon="mdi:cancel"
+                                    color="#ff0000ff"
+                                    style={{ alignItems: 'center', marginLeft: 6, cursor: 'default' }}
+                                    width={18}
+                                    height={18}
+                                />
+                                // </Tooltip>
+                            )}
+
                         </Typography>
                     </Box>
                 ),
@@ -269,26 +305,49 @@ const savedOrders = () => {
                 size: 120,
                 Cell: ({ row }) => {
                     const hasPO = !!row.original.po_num;
+                    const isPending = row.original.order_status === 'Pending';
 
-                    return (
+                    const handleClick = () => {
+                        if (!hasPO && !isPending) {
+                            handleClickOpenSalesReview(row.original);
+                        }
+                    };
+
+                    const content = (
                         <Typography
                             variant="body2"
                             sx={{
-                                color: 'text.primary',
+                                color: isPending ? 'text.disabled' : 'text.primary',
                                 display: 'flex',
+                                alignItems: 'center',
                                 gap: 1,
-                                cursor: hasPO ? 'default' : 'pointer',
+                                cursor: hasPO || isPending ? 'default' : 'pointer',
+                                opacity: isPending ? 0.9 : 1,
+                                // pointerEvents: isPending ? 'none' : 'auto',
                             }}
-                            onClick={!hasPO ? () => handleClickOpenSalesReview(row.original) : undefined}
+                            onClick={handleClick}
                         >
                             {hasPO ? (
                                 row.original.po_num
                             ) : (
                                 <>
-                                    <Icon icon="mdi:plus-circle-outline" width={18} height={18} /> Add PO
+                                    <Icon
+                                        icon={isPending ? "mdi:lock" : "mdi:plus-circle-outline"}
+                                        width={18}
+                                        height={18}
+                                    />
+                                    Add PO
                                 </>
                             )}
                         </Typography>
+                    );
+
+                    return isPending ? (
+                        <Tooltip title="PO cannot be provided until pricing is approved." placement="top" arrow>
+                            <span>{content}</span>
+                        </Tooltip>
+                    ) : (
+                        content
                     );
                 },
             },
@@ -311,13 +370,14 @@ const savedOrders = () => {
                     >
                         <Icon icon="mdi:currency-usd" fontSize={17} />
                         {row.original.total}
-                        {row.original.order_status === 'Pending' ? '' :
-
-                            <Icon
-                                className="edit-pencil"
-                                icon="mdi:pencil-outline"
-                                onClick={() => handleOpenEditModal(row.original.encrypted_so_num)}
-                            />
+                        {(row.original.order_status === 'Pending' || row.original.order_status === 'Approved') ? '' :
+                            (
+                                <Icon
+                                    className="edit-pencil"
+                                    icon="mdi:pencil-outline"
+                                    onClick={() => handleOpenEditModal(row.original.encrypted_so_num)}
+                                />
+                            )
                         }
                     </Typography>
                 ),
@@ -1610,7 +1670,7 @@ const savedOrders = () => {
                                                     className="left-btn"
                                                     variant="contained"
                                                     onClick={() => handleClickOpenSalesReview(row.original)}
-                                                    disabled={row.original.order_status === 'Pending'}
+                                                    disabled={['Pending'].includes(row.original.order_status)}
                                                 >
                                                     <Icon icon="mdi:plus-circle-outline" width={20} height={20} />
                                                     Review
@@ -1632,7 +1692,7 @@ const savedOrders = () => {
                                                 <ListItemText primary='Preview' />
                                             </MenuItem>
 
-                                            {row?.original?.order_status === 'Pending' ? '' :
+                                            {(row?.original?.order_status === 'Pending' || row?.original?.order_status === 'denied') ? '' :
                                                 <>
                                                     {row?.original?.submission_type === 'LapiLock_No' ? (
                                                         <>
@@ -1704,7 +1764,7 @@ const savedOrders = () => {
                                                         </MenuItem>
                                                     )}
                                                 </>}
-                                            {row?.original?.order_status === 'Pending' ? '' :
+                                            {(row?.original?.order_status === 'Pending' || row?.original?.order_status === 'denied') ? '' :
                                                 <>
                                                     <MenuItem
                                                         onClick={() => {
