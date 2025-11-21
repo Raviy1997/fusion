@@ -63,6 +63,7 @@ const NationalAccountDashboardProvider = ({ children }) => {
             })
             if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setNationalAccData(response.data)
+                setFilteredMySalesTrendGraph(null)
                 return response
             } else {
                 toast.error(response.message)

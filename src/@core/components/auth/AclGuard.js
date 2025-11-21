@@ -15,6 +15,7 @@ import { useAuth } from 'src/hooks/authentication/useAuth'
 import getHomeRoute from 'src/layouts/components/acl/getHomeRoute'
 import { useSpinner } from 'src/context/SpinnerContext'
 import { userRoles } from 'src/hooks/settings/userRole'
+import { DashboardSkeleton } from 'src/@core/layouts/DashboardSkeleton'
 
 
 
@@ -323,15 +324,24 @@ const AclGuard = props => {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center'
-        }}>
+        }}
+        //  className='global_spinner_loader'
+        >
           <Spinner />
         </div>
       ) : null
     }
+    const path = router.asPath.toLowerCase();
 
+    const isDashboardRoute =
+      path.startsWith('/dashboards/') ||
+      path.startsWith('/dashboard/') ||
+      path.endsWith('-dashboard/') ||
+      path.endsWith('dashboard/');
 
+    console.log('isDashboardRoute', isDashboardRoute, router.asPath);
     return <AbilityContext.Provider value={ability}>
-      <GlobalSpinner />
+      {isDashboardRoute ? <DashboardSkeleton /> : <GlobalSpinner />}
       {children}
     </AbilityContext.Provider>
   }

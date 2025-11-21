@@ -9,6 +9,7 @@ import { apiRequest } from 'src/store/apiHelper'
 
 import dashboardsConfig from 'src/configs/dashboards'
 import toast from 'react-hot-toast';
+import { useDashboardLoading } from '../DashboardLoadingContext';
 
 
 // ** Defaults
@@ -58,6 +59,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
     const [filteredDashboard, setFilteredDashboard] = useState(null)
     const [filteredRegionalUser, setFilteredRegionalUsers] = useState(null)
 
+    const { setDashboardLoading } = useDashboardLoading();
 
     const [loading, setLoading] = useState(false)
 
@@ -73,6 +75,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
     }
     const fetchDashboardAnalytics = async () => {
         setLoading(true)
+        setDashboardLoading(true);
 
         try {
             const response = await apiRequest({
@@ -90,6 +93,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
             console.error('Error fetching mydistributors:', error)
         } finally {
             setLoading(false)
+            setDashboardLoading(false);
         }
     }
 

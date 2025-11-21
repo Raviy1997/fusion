@@ -19,6 +19,7 @@ import { CustomFooter } from 'src/@core/layouts/utils';
 
 import dynamic from 'next/dynamic'
 import * as d3 from "d3";
+import { useDashboardLoading } from 'src/context/DashboardLoadingContext';
 
 const ReactApexChart = dynamic(() => import('react-apexcharts'), { ssr: false })
 
@@ -27,15 +28,22 @@ const ReactApexChart = dynamic(() => import('react-apexcharts'), { ssr: false })
 const index = () => {
     const productCategory = useProductCategoryDashboards()
     const { setLoading } = useSpinner()
+    const { dashboardLoading, setDashboardLoading } = useDashboardLoading();
 
     useEffect(() => {
         productCategory.fetchProductCategoryDashboard()
     }, [])
 
-
     useEffect(() => {
-        setLoading(productCategory.loading);
+        const isLoading =
+            productCategory.loading
+
+        setDashboardLoading(isLoading);
     }, [productCategory.loading]);
+
+    // useEffect(() => {
+    //     setLoading(productCategory.loading);
+    // }, [productCategory.loading]);
 
 
     const dashboardData = productCategory?.productCategoryDashboards || null

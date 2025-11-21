@@ -147,6 +147,7 @@ export default {
     lockUnlockPricing: '/myteam/edit-facility/lock-unlock-pricing/',
     getFacilityAddress: '/request-inventory-confirmation/facility-shipTo-address/',
     getContractRegionalFacilities: '/myteam/myfacilities/contracts-regional/',
+    getContractNationalFacilities: '/myteam/myfacilities/contracts-national/',
 
 
 

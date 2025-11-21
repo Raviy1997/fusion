@@ -570,10 +570,10 @@ const Mydistributors = () => {
                             control={control}
                             render={({ field }) => {
                                 const allValue = locationGroupData.map((lg) => lg.LocationGroupID).join(',');
-
+                                { console.log(locationGroupData, "locationGroupData") }
                                 const sortedLocationGroups = useMemo(() => {
-                                    const sorted = [...locationGroupData].sort((a, b) =>
-                                        a.LocationGroupName.localeCompare(b.LocationGroupName)
+                                    const sorted = [...locationGroupData]?.sort((a, b) =>
+                                        a?.LocationGroupName?.localeCompare(b?.LocationGroupName)
                                     );
 
                                     if (sorted.length > 1) {
@@ -592,7 +592,7 @@ const Mydistributors = () => {
                                 const filteredLocationGroups = useMemo(
                                     () =>
                                         sortedLocationGroups.filter((lg) =>
-                                            lg.LocationGroupName.toLowerCase().includes(searchTerm.toLowerCase())
+                                            lg?.LocationGroupName?.toLowerCase().includes(searchTerm?.toLowerCase())
                                         ),
                                     [sortedLocationGroups, searchTerm]
                                 );

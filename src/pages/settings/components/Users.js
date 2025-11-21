@@ -1295,6 +1295,8 @@ const Users = () => {
         //     items = updatedUserRolesData;
         // }
 
+        const myRoleId = data.roles?.roleID || null;
+
         const updatedData = {
             ...data,
             phone_number: data.phone,
@@ -1317,6 +1319,8 @@ const Users = () => {
             regionID: updatedRegion.regionID ?? data.regionID,
             regionName: updatedRegion.region_name ?? data.region_name,
             dist_or_salesrep: updatedRole,
+            my_role_id: myRoleId,
+            iam: updatedRole,
             facility_class_id: data.facilityVisibility,
             custom_doctor: data.additionalDoctorVisibility[0]?.id,
             facility_name: data.facilityName || "",

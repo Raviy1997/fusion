@@ -16,7 +16,14 @@ import {
     FormControl,
     FormLabel,
     createFilterOptions,
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    styled,
+    IconButton,
+    DialogActions,
 } from '@mui/material'
+import { Icon } from '@iconify/react'
 
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 import { top100Films } from 'src/@fake-db/autocomplete'
@@ -32,7 +39,21 @@ import DatePicker from 'react-datepicker'
 import "react-datepicker/dist/react-datepicker.css";
 import { format, isToday } from 'date-fns';
 
-
+const CustomCloseButton = styled(IconButton)(({ theme }) => ({
+    top: 0,
+    right: 0,
+    color: 'grey.500',
+    position: 'absolute',
+    boxShadow: theme.shadows[2],
+    transform: 'translate(10px, -10px)',
+    borderRadius: theme.shape.borderRadius,
+    backgroundColor: '#FFF',
+    transition: 'transform 0.25s ease-in-out, box-shadow 0.25s ease-in-out',
+    '&:hover': {
+        transform: 'translate(7px, -5px)',
+        backgroundColor: '#FFF'
+    }
+}))
 
 const schema = yup.object().shape({
     toRoles: yup.array().of(
@@ -115,6 +136,16 @@ const Sms = () => {
     }, [smsData.loading, setLoading]);
 
 
+    const [openWarningModal, setOpenWarningModal] = useState(false)
+    const handleClickOpenWarningModal = () => {
+        setOpenWarningModal(true)
+    }
+
+    const handleClickCloseWarningModal = () => {
+        setOpenWarningModal(false)
+    }
+
+
     const defaultOption = {
         roleID: "0",
         roleName: "All Roles, select one from the list",
@@ -193,7 +224,6 @@ const Sms = () => {
 
         };
 
-
         const res = await smsData.sendSMS(updatedData);
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             reset()
@@ -201,6 +231,7 @@ const Sms = () => {
             if (fileInputRef.current) {
                 fileInputRef.current.value = '';
             }
+            handleClickCloseWarningModal()
         }
     };
 
@@ -539,14 +570,45 @@ const Sms = () => {
 
                                     )}
                                 </Box>
-                                <Button variant="contained" color="warning" sx={{ mt: 4 }} type="submit">
-                                    Send Message
+                                <Button variant="contained" color="warning" sx={{ mt: 4 }} type="button" onClick={() => {
+                                    if (scheduleOption === 'sendNow') {
+                                        handleClickOpenWarningModal();   // 🔥 open modal
+                                    } else {
+                                        handleSubmit(onSubmit)();        // submit normally
+                                    }
+                                }}
+                                    onKeyDown={(e) => e.preventDefault()}>
+                                    {scheduleOption === 'sendNow' ? 'Send Message' : 'Schedule Message'}
                                 </Button>
                             </form>
                         </Grid>
                     </Grid>
                 </CardContent>
             </Card>
+
+            <Dialog
+                open={openWarningModal}
+                onClose={handleClickCloseWarningModal}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#EA5455" }}>
+                    <Typography variant='h6' component='span' color="white">
+                        Warning
+                    </Typography>
+                    <CustomCloseButton className="cus-secondary-redclose" aria-label='close' onClick={handleClickCloseWarningModal}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+                <DialogContent>
+                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>Are you sure you are ready to send the message?</Typography>
+                </DialogContent>
+
+                <DialogActions className="cus-secondary-redbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
+                    <Button onClick={handleClickCloseWarningModal} variant='outlined'>Return</Button>
+                    <Button variant='contained' color='warning' type='button' onClick={handleSubmit(onSubmit)}>Send Now</Button>
+                </DialogActions>
+            </Dialog>
         </Box>
     )
 }

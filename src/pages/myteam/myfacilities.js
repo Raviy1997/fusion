@@ -29,6 +29,7 @@ const Myfacilities = () => {
     const facilitiesFilteredData = facilities?.filteredMyFacilities?.facilities || []
     // const finalFacilitiesData = facilitiesFilteredData.length > 0 ? facilitiesFilteredData : facilitiesData
 
+    const myRoleId = localStorage.getItem('userData') ? JSON.parse(localStorage.getItem('userData'))?.my_role_id : null
 
     const myRole = facilities?.myFacilities?.my_role_id
     const [useFiltered, setUseFiltered] = useState(false);
@@ -69,12 +70,14 @@ const Myfacilities = () => {
     }
 
     useEffect(() => {
-        if (myRole === 17) {
+        if (myRoleId === 17) {
             facilities.fetchFilteredContractRegionalFacilities()
+        } else if (myRoleId === 22) {
+            facilities.fetchContractNationalFacilities()
         } else {
             facilities.fetchMyFacilities()
         }
-    }, [myRole, facilityRefreshState])
+    }, [myRoleId, facilityRefreshState])
 
     const handleOpenEditFacilityModal = async (facility) => {
         setAnchorEl(null)
@@ -119,7 +122,7 @@ const Myfacilities = () => {
         const qbClassList = qbClassListData || []
         const stateList = stateListData || []
 
-        const effectiveList = myRole === 17 ? stateList : qbClassList
+        const effectiveList = myRoleId === 17 || myRoleId === 22 ? stateList : qbClassList
 
         if (effectiveList.length > 1) {
             const allIds = effectiveList.map(item => item.id).join(';')
@@ -246,12 +249,15 @@ const Myfacilities = () => {
     useEffect(() => {
         if (!selectedQbClassOption) return
 
-        if (myRole === 17) {
+        if (myRoleId === 17) {
             facilities.fetchFilteredContractRegionalMyFacilities(selectedQbClassOption)
-        } else {
+        } else if (myRoleId === 22) {
+            facilities.fetchFilteredContractNationalMyFacilities(selectedQbClassOption)
+        }
+        else {
             facilities.fetchFilteredMyFacilities(selectedQbClassOption)
         }
-    }, [selectedQbClassOption, myRole])
+    }, [selectedQbClassOption, myRoleId])
 
 
     const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
@@ -332,147 +338,19 @@ const Myfacilities = () => {
 
             <Card sx={{ padding: 5 }}>
                 <Box className="general-tabel-header" display="flex" alignItems="center" justifyContent="space-between" sx={{ mb: 7 }}>
-                    {/* <Controller
-                        name="qbclassID"
-                        control={control}
-                        render={({ field }) => {
-                            const viewAllValue = qbClassListData.map((qb) => qb.id).join(';');
-
-                            const sortedQbClasses = useMemo(() => {
-                                const others = qbClassListData
-                                    .filter((qb) => qb.id !== viewAllValue)
-                                    .sort((a, b) => a.name.localeCompare(b.name));
-                                return [{ id: viewAllValue, name: 'View All' }, ...others];
-                            }, [qbClassListData, viewAllValue]);
-
-                            const [searchTerm, setSearchTerm] = useState('');
-                            const filteredQbClasses = useMemo(
-                                () =>
-                                    sortedQbClasses.filter((qb) =>
-                                        qb.name.toLowerCase().includes(searchTerm.toLowerCase())
-                                    ),
-                                [sortedQbClasses, searchTerm]
-                            );
-
-                            const [menuOpen, setMenuOpen] = useState(false);
-                            const [highlightIndex, setHighlightIndex] = useState(-1);
-                            const menuItemRefs = useRef([]);
-
-                            const chooseItem = (qb) => {
-                                if (!qb) return;
-                                field.onChange(qb.id);
-                                setSearchTerm('');
-                                setMenuOpen(false);
-                                setHighlightIndex(-1);
-                            };
-
-                            const handleInputChange = (e) => {
-                                setSearchTerm(e.target.value);
-                                setMenuOpen(true);
-                            };
-
-                            const handleSearchKeyDown = (e) => {
-                                e.stopPropagation();
-                                const max = filteredQbClasses.length - 1;
-
-                                if (e.key === 'ArrowDown') {
-                                    e.preventDefault();
-                                    setMenuOpen(true);
-                                    setHighlightIndex((prev) => (prev < max ? prev + 1 : max));
-                                } else if (e.key === 'ArrowUp') {
-                                    e.preventDefault();
-                                    setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
-                                } else if (e.key === 'Enter') {
-                                    e.preventDefault();
-                                    if (highlightIndex >= 0 && filteredQbClasses[highlightIndex]) {
-                                        chooseItem(filteredQbClasses[highlightIndex]);
-                                    }
-                                } else if (e.key === 'Escape') {
-                                    e.preventDefault();
-                                    setMenuOpen(false);
-                                }
-                            };
-
-                            const handleSelectOpen = () => setMenuOpen(true);
-                            const handleSelectClose = () => {
-                                setMenuOpen(false);
-                                setHighlightIndex(-1);
-                                setSearchTerm('');
-                            };
-
-                            return (
-                                <CustomTextField
-                                    select
-                                    fullWidth
-                                    label=""
-                                    value={field.value || viewAllValue}
-                                    onChange={(e) => {
-                                        const val = e.target.value;
-                                        const selectedQb = qbClassListData.find((qb) => String(qb.id) === String(val)) || { id: viewAllValue };
-                                        field.onChange(selectedQb.id);
-                                        setSearchTerm('');
-                                        setMenuOpen(false);
-                                    }}
-                                    SelectProps={{
-                                        displayEmpty: true,
-                                        open: menuOpen,
-                                        onOpen: handleSelectOpen,
-                                        onClose: handleSelectClose,
-                                        MenuProps: {
-                                            PaperProps: { sx: { maxHeight: 300 } },
-                                            MenuListProps: {
-                                                onKeyDown: (e) => e.stopPropagation(),
-                                                subheader: (
-                                                    <ListSubheader disableSticky>
-                                                        <TextField
-                                                            placeholder="Search QB Class..."
-                                                            size="small"
-                                                            fullWidth
-                                                            value={searchTerm}
-                                                            onChange={handleInputChange}
-                                                            onKeyDown={handleSearchKeyDown}
-                                                            inputProps={{ autoComplete: 'off' }}
-                                                            inputRef={(input) => input && setTimeout(() => input.focus(), 0)}
-                                                        />
-                                                    </ListSubheader>
-                                                ),
-                                            },
-                                            disableAutoFocusItem: true,
-                                        },
-                                    }}
-                                    sx={{ maxWidth: 300 }}
-                                >
-                                    {filteredQbClasses.map((qb, index) => (
-                                        <MenuItem
-                                            key={qb.id}
-                                            value={qb.id}
-                                            ref={(el) => (menuItemRefs.current[index] = el)}
-                                            selected={index === highlightIndex || field.value === qb.id}
-                                            onMouseEnter={() => setHighlightIndex(index)}
-                                            onClick={() => chooseItem(qb)}
-                                            sx={index === highlightIndex ? { backgroundColor: 'action.selected' } : {}}
-                                        >
-                                            {qb.name}
-                                        </MenuItem>
-                                    ))}
-                                </CustomTextField>
-                            );
-                        }}
-                    /> */}
                     <Controller
                         name="qbclassID"
                         control={control}
                         render={({ field }) => {
-                            const myRole = facilities?.myFacilities?.my_role_id;
-                            const isRegional = myRole === 17;
+                            // const myRole = facilities?.myFacilities?.my_role_id;
+                            const isRegionalOrNational = myRoleId === 17 || myRoleId === 22;
 
                             const stateListData = facilities?.myFacilities?.states || [];
                             const qbListData = qbClassListData || [];
 
-                            const activeList = isRegional
+                            const activeList = isRegionalOrNational
                                 ? stateListData.map((name, index) => ({ id: name, name }))
                                 : qbListData;
-
                             const viewAllValue = activeList.map(item => item.id).join(';');
 
                             const sortedList = useMemo(() => {
@@ -567,7 +445,7 @@ const Myfacilities = () => {
                                                     <ListSubheader disableSticky>
                                                         <TextField
                                                             placeholder={
-                                                                isRegional
+                                                                isRegionalOrNational
                                                                     ? 'Search State...'
                                                                     : 'Search QB Class...'
                                                             }

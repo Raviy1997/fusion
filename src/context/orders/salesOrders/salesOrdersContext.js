@@ -25,6 +25,7 @@ const defaultProvider = {
     facilityPricingStatus: null,
     filteredSalesWithoutPo: [],
     filteredSalesWithPo: [],
+    filteredOverrideRequest: [],
     fetchBillFacilities: () => Promise.resolve(),
     fetchSalesWithoutPo: () => Promise.resolve(),
     deleteSalesOrderWithoutPo: () => Promise.resolve(),
@@ -53,6 +54,7 @@ const defaultProvider = {
     fetchFilteredSalesWithoutPo: () => Promise.resolve(),
     fetchFilteredSalesWithPo: () => Promise.resolve(),
     getFacilityAlternateEmail: () => Promise.resolve(),
+    fetchFilteredOverrideRequest: () => Promise.resolve(),
     setLoading: () => { }
 }
 
@@ -77,6 +79,7 @@ const SalesOrdersProvider = ({ children }) => {
     const [facilityPricingStatus, setFacilityPricingStatus] = useState(null)
     const [filteredSalesWithoutPo, setFilteredSalesWithoutPo] = useState([])
     const [filteredSalesWithPo, setFilteredSalesWithPo] = useState([])
+    const [filteredOverrideRequest, setFilteredOverrideRequest] = useState([])
 
 
 
@@ -134,14 +137,14 @@ const SalesOrdersProvider = ({ children }) => {
         }
     }
 
-
-    const fetchFilteredSalesWithoutPo = async (salesPersonIds, locationGroupIds) => {
+    const fetchFilteredSalesWithoutPo = async (salesPersonIds, locationGroupIds, stateIds) => {
         setLoading(true)
 
         try {
             const formData = new URLSearchParams()
             formData.append('salesperson', salesPersonIds)
             formData.append('location_group', locationGroupIds)
+            formData.append('states', stateIds)
 
             const response = await apiRequest({
                 url: settingsConfig.getSalesWithoutPo,
@@ -168,7 +171,7 @@ const SalesOrdersProvider = ({ children }) => {
     }
 
 
-    const fetchFilteredSalesWithPo = async (formattedRange, salesPersonIds, locationGroupIds) => {
+    const fetchFilteredSalesWithPo = async (formattedRange, salesPersonIds, locationGroupIds, stateIds) => {
         setLoading(true)
 
         try {
@@ -176,6 +179,7 @@ const SalesOrdersProvider = ({ children }) => {
             formData.append('daterange', formattedRange)
             formData.append('salesperson', salesPersonIds)
             formData.append('location_group', locationGroupIds)
+            formData.append('states', stateIds)
 
             const response = await apiRequest({
                 url: settingsConfig.getSalesWithPo,
@@ -1103,6 +1107,37 @@ const SalesOrdersProvider = ({ children }) => {
         }
     }
 
+    const fetchFilteredOverrideRequest = async (stateIds) => {
+        setLoading(true)
+
+        try {
+            const formData = new URLSearchParams()
+            formData.append('states', stateIds)
+
+            const response = await apiRequest({
+                url: settingsConfig.getOverrideRequest,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setFilteredOverrideRequest(response?.data || [])
+                toast.success(response?.message)
+                return response
+            } else {
+                toast.error(response.message)
+            }
+        } catch (error) {
+            console.error('Error fetching bill facilities:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch bill facilities')
+        } finally {
+            setLoading(false)
+        }
+    }
+
     const values = {
         loading,
         billFacilities,
@@ -1121,6 +1156,7 @@ const SalesOrdersProvider = ({ children }) => {
         facilityPricingStatus,
         filteredSalesWithoutPo,
         filteredSalesWithPo,
+        filteredOverrideRequest,
         fetchBillFacilities,
         fetchSalesWithoutPo,
         deleteSalesOrderWithoutPo,
@@ -1149,6 +1185,7 @@ const SalesOrdersProvider = ({ children }) => {
         fetchFilteredSalesWithoutPo,
         fetchFilteredSalesWithPo,
         getFacilityAlternateEmail,
+        fetchFilteredOverrideRequest,
         setLoading
     }
 

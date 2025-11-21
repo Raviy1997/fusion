@@ -26,6 +26,8 @@ const defaultProvider = {
     getFacilityAddress: () => Promise.resolve(),
     fetchFilteredContractRegionalFacilities: () => Promise.resolve(),
     fetchFilteredContractRegionalMyFacilities: () => Promise.resolve(),
+    fetchContractNationalFacilities: () => Promise.resolve(),
+    fetchFilteredContractNationalMyFacilities: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -386,6 +388,58 @@ const MyFacilitiesProvider = ({ children }) => {
             setLoading(false)
         }
     }
+
+    const fetchContractNationalFacilities = async () => {
+        setLoading(true)
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.getContractNationalFacilities,
+                method: 'GET',
+                token
+            })
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setmyFacilities(response.data)
+            } else {
+                toast.error(response?.message)
+            }
+            return response
+        } catch (error) {
+            console.error('Error fetching myFacilities:', error)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const fetchFilteredContractNationalMyFacilities = async (qbClassID = null) => {
+        setLoading(true)
+        try {
+            const formData = new URLSearchParams()
+            formData.append('states', qbClassID || '')
+
+            const config = {
+                url: settingsConfig.getContractNationalFacilities,
+                method: 'POST',
+                token,
+                data: formData,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            }
+
+            const response = await apiRequest(config)
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setFilteredMyFacilities(response.data)
+                toast.success(response?.message)
+                return response
+
+            }
+        } catch (error) {
+            console.error('Error fetching myFacilities:', error)
+        } finally {
+            setLoading(false)
+        }
+    }
+
     const values = {
         myFacilities,
         loading,
@@ -400,6 +454,8 @@ const MyFacilitiesProvider = ({ children }) => {
         getFacilityAddress,
         fetchFilteredContractRegionalFacilities,
         fetchFilteredContractRegionalMyFacilities,
+        fetchContractNationalFacilities,
+        fetchFilteredContractNationalMyFacilities,
         setLoading
     }
 

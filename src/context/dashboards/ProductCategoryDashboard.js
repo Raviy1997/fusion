@@ -9,6 +9,7 @@ import { apiRequest } from 'src/store/apiHelper'
 
 import dashboardsConfig from 'src/configs/dashboards'
 import toast from 'react-hot-toast';
+import { useDashboardLoading } from '../DashboardLoadingContext';
 
 
 // ** Defaults
@@ -33,12 +34,15 @@ const ProductCategoryDashboardProvider = ({ children }) => {
     const [viewSalesBy, setviewSalesBy] = useState(null)
     const [filteredDoctorTrend, setFilteredDoctorTrend] = useState(null)
     const [loading, setLoading] = useState(false)
+    const { setDashboardLoading } = useDashboardLoading();
 
     const router = useRouter()
     const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
 
     const fetchProductCategoryDashboard = async () => {
         setLoading(true)
+        setDashboardLoading(true);
+
         try {
             const response = await apiRequest({
                 url: dashboardsConfig.productCategoryDashboard,
@@ -55,6 +59,7 @@ const ProductCategoryDashboardProvider = ({ children }) => {
             console.error('Error fetching mydistributors:', error)
         } finally {
             setLoading(false)
+            setDashboardLoading(false);
         }
     }
 

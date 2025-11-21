@@ -28,6 +28,7 @@ import { useNationalAccountDashboards } from 'src/hooks/dashboards/nationalAccou
 import { styled } from '@mui/material/styles'
 import { useRouter } from 'next/router';
 import { useDashboardAnalytics } from 'src/hooks/dashboards/DashboardAnalytics';
+import { useDashboardLoading } from 'src/context/DashboardLoadingContext';
 
 const ReactApexChart = dynamic(() => import('react-apexcharts'), { ssr: false })
 
@@ -54,16 +55,23 @@ const index = () => {
     const { setLoading } = useSpinner()
     const route = useRouter()
     const productDashboardAnalytics = useDashboardAnalytics()
+    const { dashboardLoading, setDashboardLoading } = useDashboardLoading();
 
     useEffect(() => {
         productCategory.fetchNationalAccountDashboard()
     }, [])
 
 
-    useEffect(() => {
-        setLoading(productCategory.loading);
-    }, [productCategory.loading]);
+    // useEffect(() => {
+    //     setLoading(productCategory.loading);
+    // }, [productCategory.loading]);
 
+    useEffect(() => {
+        const isLoading =
+            productCategory.loading
+
+        setDashboardLoading(isLoading);
+    }, [productCategory.loading]);
 
     const strokeColor = '#b9c3cd'
     const primary = '#013047'

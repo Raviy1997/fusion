@@ -176,9 +176,9 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields, setFacilityRef
     const fileInputRef = useRef(null)
 
 
-    useEffect(() => {
-        myFacilities.fetchMyFacilities()
-    }, [])
+    // useEffect(() => {
+    //     myFacilities.fetchMyFacilities()
+    // }, [])
 
 
 
@@ -196,12 +196,20 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields, setFacilityRef
     const facilitiesStateList = facilitiesStateListRaw.map((item) =>
         item.code === 'ZZ' ? { ...item, name: '--' } : item
     ).sort((a, b) => a.name.localeCompare(b.name));
+    const myRoleId = localStorage.getItem('userData') ? JSON.parse(localStorage.getItem('userData')).my_role_id : null
 
     const [selectedFile, setSelectedFile] = useState(null)
     const [selectedGroup, setSelectedGroup] = useState(null)
 
-
-
+    useEffect(() => {
+        if (myRoleId === 17) {
+            myFacilities.fetchFilteredContractRegionalFacilities()
+        } else if (myRoleId === 22) {
+            myFacilities.fetchContractNationalFacilities()
+        } else {
+            myFacilities.fetchMyFacilities()
+        }
+    }, [myRoleId])
 
     const [value, setValue] = useState('1')
 
@@ -427,12 +435,15 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields, setFacilityRef
             shipto_state: data.shipToState?.code || '',
             shipto_zip: data.shipToZip || '',
             shipto_country: data.shipToCountry?.abbreviation || '',
-            group: data.pricing_group_name || 'List',
+            group:
+                data?.pricing_group_name?.toLowerCase() === "none" ||
+                    !data?.pricing_group_name
+                    ? "List"
+                    : data.pricing_group_name,
             is_price_locked: data.is_price_locked ? 1 : 0 || 0,
             facility_pricing_group: selectedGroup?.group_name,
             price_list: selectedFile
         };
-
 
         const res = await myFacilities.saveFacility(payload)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
@@ -1002,6 +1013,7 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields, setFacilityRef
                                             <Controller
                                                 name="pricing_group_name"
                                                 control={control}
+                                                defaultValue="none"
                                                 render={({ field }) => (
                                                     <Grid item xs={12}>
                                                         <FormControl component="fieldset">
@@ -1033,20 +1045,6 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields, setFacilityRef
                                                                 />
                                                             </RadioGroup>
                                                         </FormControl>
-
-                                                        {/* If custom1 logic is needed (i.e., value not matching above) */}
-                                                        {/* {facility?.pricing_group_name &&
-                                                    !["List", "Consignment", "Contracted", "New-Price-File"].includes(
-                                                        facility.pricing_group_name
-                                                    ) && (
-                                                        <TextField
-                                                            label="Enter Custom Pricing Group"
-                                                            defaultValue={facility.pricing_group_name}
-                                                            name="custom_pricing_group"
-                                                            fullWidth
-                                                            sx={{ mt: 2 }}
-                                                        />
-                                                    )} */}
                                                     </Grid>
                                                 )}
                                             />
