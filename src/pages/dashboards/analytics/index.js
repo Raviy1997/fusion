@@ -136,6 +136,7 @@ const index = () => {
   const filteredExpenseReportData = productCategory?.filteredExpenseReport || null
   const filteredDistributorData = nationalaccDash?.filteredSalesDistributor || null
   const disabledRoles = (filteredDashboard?.disabled_roles ?? dashboardData?.disabled_roles) || []
+  const allPhysicians = (filteredDashboard?.physicians ?? dashboardData?.physicians) || [];
 
   const updatedDistriSalesPersonOptions = useMemo(() => {
     if (productCategory?.filteredRegionalUser) {
@@ -648,79 +649,128 @@ const index = () => {
     () => filteredDoctors || filteredMyTopDoctors || dashboardData?.my_top_doctors || {},
     [filteredDoctors, filteredMyTopDoctors, dashboardData]
   )
+  const physicianNamesRef = useRef([]);
+  const doctorMapRef = useRef({});
 
+  const handleDoctorClick = (index) => {
+    const names = physicianNamesRef.current;
+    const doctorMap = doctorMapRef.current;
+
+    const clickedName = (names[index] || "").trim();
+    const key = clickedName.toLowerCase();
+
+    let doctor = doctorMap[key];
+
+    if (!doctor && allPhysicians?.length) {
+      doctor = allPhysicians.find((p) => {
+        const pname = (p?.name || p?.full_name || "").toLowerCase();
+        return (
+          pname === key ||
+          pname.includes(key) ||
+          key.includes(pname)
+        );
+      });
+    }
+
+    if (doctor) {
+      doctorRedirect(doctor.encrypted_npi, doctor.npi);
+    }
+  };
 
   useEffect(() => {
     try {
-      const array_physician_sales = Array.isArray(doctorSource?.doctor_sales) ? doctorSource.doctor_sales : []
-      const array_physician_name = Array.isArray(doctorSource?.doctor_names) ? doctorSource.doctor_names : []
+      const array_physician_sales = Array.isArray(doctorSource?.doctor_sales)
+        ? doctorSource.doctor_sales
+        : [];
+
+      const array_physician_name = Array.isArray(doctorSource?.doctor_names)
+        ? doctorSource.doctor_names
+        : [];
+
+      physicianNamesRef.current = array_physician_name;
+
+      const map = {};
+      (allPhysicians || []).forEach((p) => {
+        const key = (p?.name || p?.full_name || "")
+          .trim()
+          .toLowerCase();
+        if (key) map[key] = p;
+      });
+      doctorMapRef.current = map;
+
       setTopDoctorsSeries([
-        { name: 'Year-to-date', data: array_physician_sales }
-      ])
+        { name: "Year-to-date", data: array_physician_sales },
+      ]);
 
       settopDoctorsOptions({
         chart: {
           height: 400,
           toolbar: { show: false },
-          type: 'bar'
+          type: "bar",
+          events: {
+            dataPointSelection: (e, ctx, config) => {
+              if (config?.dataPointIndex >= 0) {
+                handleDoctorClick(config.dataPointIndex);
+              }
+            },
+            click: (e, ctx, config) => {
+              if (config?.dataPointIndex >= 0) {
+                handleDoctorClick(config.dataPointIndex);
+              }
+            },
+          },
         },
-        colors: ['#FFB020'],
+        colors: ["#FFB020"],
         plotOptions: {
           bar: {
             horizontal: true,
-            dataLabels: { position: 'top' }
-          }
+            dataLabels: { position: "top" },
+          },
         },
         dataLabels: {
           enabled: true,
-          formatter: (val) => d3.format('$,')(val),
+          formatter: (val) => d3.format("$,")(val),
           offsetX: 40,
           style: {
-            fontSize: '12px',
-            colors: [primary]
-          }
+            fontSize: "12px",
+            colors: [primary],
+          },
         },
         xaxis: {
           categories: array_physician_name,
           labels: {
             style: { colors: strokeColor },
-            formatter: (value) => d3.format('$,')(value)
+            formatter: (value) => d3.format("$,")(value),
           },
           title: {
-            text: 'Sales ($)',
+            text: "Sales ($)",
             style: {
               color: primary,
-              fontSize: '15px',
-              fontWeight: 600
-            }
-          }
+              fontSize: "15px",
+              fontWeight: 600,
+            },
+          },
         },
-        grid: {
-          xaxis: { lines: { show: true } }
-        },
+        grid: { xaxis: { lines: { show: true } } },
         yaxis: {
           axisTicks: { show: true },
           title: {
-            text: 'Doctor Name',
+            text: "Doctor Name",
             style: {
-              color: '#1976d2',
-              fontSize: '15px',
-              fontWeight: 600
-            }
-          }
+              color: "#1976d2",
+              fontSize: "15px",
+              fontWeight: 600,
+            },
+          },
         },
         tooltip: {
           shared: false,
           x: { show: true },
-          y: {
-            formatter: (value) => d3.format('$,')(value)
-          }
-        }
-      })
-    } catch (error) {
-      // console.error('Error loading doctor data:', error)
-    }
-  }, [doctorSource])
+          y: { formatter: (value) => d3.format("$,")(value) },
+        },
+      });
+    } catch (error) { }
+  }, [doctorSource, allPhysicians]);
 
 
   // useEffect(() => {
@@ -1330,7 +1380,6 @@ const index = () => {
   };
 
 
-  const allPhysicians = (filteredDashboard?.physicians ?? dashboardData?.physicians) || [];
   const allRegionalUsers = (filteredDashboard?.regional_users ?? dashboardData?.regional_users) || [];
   const updatedMyTopDoctorsOptions =
     allPhysicians?.length > 1
@@ -1730,13 +1779,20 @@ const index = () => {
     );
   }, [searchTextExpenseReport, expenseReportsData]);
 
+
+  const doctorRedirect = async (encrypted_npi, npi) => {
+    localStorage.setItem('myDoctorNpi', npi)
+    window.open(`/my-doctor/${encrypted_npi}/`, "_blank");
+  };
+
   const doctorAlertsColumns = useMemo(
     () => [
       {
         accessorKey: 'doctor_name',
         header: 'Doctor',
         Cell: ({ row }) => {
-          const { doctor_name, change, cmp_label } = row.original;
+          const { doctor_name, change, cmp_label, encrypted_npi, npi } = row.original;
+
           return (
             <Box sx={{ display: 'flex', alignItems: 'center' }}>
               <Box sx={{ display: 'flex', flexDirection: 'column' }}>
@@ -1745,7 +1801,14 @@ const index = () => {
                   variant='body2'
                   sx={{ color: 'text.primary', fontWeight: 600 }}
                 >
-                  {doctor_name} is trending down by ${change} {cmp_label}
+                  <Box
+                    component="span"
+                    sx={{ cursor: 'pointer' }}
+                    onClick={() => doctorRedirect(encrypted_npi, npi)}
+                  >
+                    {doctor_name}
+                  </Box>
+                  {` is trending down by $${change} ${cmp_label}`}
                 </Typography>
               </Box>
             </Box>
@@ -1834,7 +1897,7 @@ const index = () => {
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             {/* {renderClient(params)} */}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-              <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+              <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }} onClick={() => doctorRedirect(row.encrypted_npi, row.npi)} style={{ cursor: 'pointer' }}>
                 {row.doctor_name}
               </Typography>
             </Box>
@@ -1918,7 +1981,7 @@ const index = () => {
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             {/* {renderClient(params)} */}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-              <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+              <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }} onClick={() => doctorRedirect(row.encrypted_npi, row.npi)} style={{ cursor: 'pointer' }}>
                 {row.doctor_name}
               </Typography>
             </Box>
@@ -1999,7 +2062,7 @@ const index = () => {
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             {/* {renderClient(params)} */}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-              <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+              <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }} onClick={() => doctorRedirect(row.encrypted_npi, row.npi)} style={{ cursor: 'pointer' }}>
                 {row.doctor_name}
               </Typography>
             </Box>
@@ -2079,7 +2142,7 @@ const index = () => {
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             {/* {renderClient(params)} */}
             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-              <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+              <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }} onClick={() => doctorRedirect(row.encrypted_npi, row.npi)} style={{ cursor: 'pointer' }}>
                 {row.doctor_name}
               </Typography>
             </Box>

@@ -164,12 +164,12 @@ const LMRFeedback = () => {
 
     const handleClickDeleteClose = () => setOpenDeleteRegion(false)
 
-    const handleDeleteRegionSubmit = async (e) => {
+    const handleDeleteFeedbackSubmit = async (e) => {
         e.preventDefault()
 
         if (selectedRow?.id) {
             const res = await lmrFeedback.deleteLMRFeedback(selectedRow.id)
-            if (res.messageCode === 200) {
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
                 setSelectedRow(null)
                 handleClickDeleteClose()
             }
@@ -297,6 +297,23 @@ const LMRFeedback = () => {
         return sortedData.slice(start, start + pagination.pageSize);
     }, [sortedData, pagination]);
 
+    const handleExportLMRFeedbackCsv = async (e) => {
+        e.preventDefault()
+        const res = await lmrFeedback.exportLMRFeedbackCsv()
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
+            const fileUrl = res?.data?.csv_url;
+
+            if (!fileUrl) return;
+
+            const link = document.createElement("a");
+            link.href = fileUrl;
+            link.setAttribute("download", "LMR-Feedback.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    }
+
     return (
         <>
             <Card sx={{ pEditing: 0, width: 'auto' }}>
@@ -310,7 +327,11 @@ const LMRFeedback = () => {
                         <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#fdb615', }}>
                             LMR Feedback
                         </Typography>
-
+                        <Button variant='contained'
+                            onClick={handleExportLMRFeedbackCsv}
+                        >
+                            Export CSV
+                        </Button>
                     </Box>
 
                     <Box className="cus-tabel-data cus-fus-table">
@@ -597,7 +618,7 @@ const LMRFeedback = () => {
                     </CustomCloseButton>
                 </DialogTitle>
 
-                <form onSubmit={handleDeleteRegionSubmit} noValidate>
+                <form onSubmit={handleDeleteFeedbackSubmit} noValidate>
                     <DialogContent >
                         <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>Are you sure to delete this feedback ?</Typography>
                     </DialogContent>

@@ -37,6 +37,7 @@ const defaultProvider = {
     fetchFilteredTrainingReportInfo: () => Promise.resolve(),
     fetchSalesPersonByDist: () => Promise.resolve(),
     fetchCoursesByCatId: () => Promise.resolve(),
+    fetchFilteredItemizedSalesDocuments: () => Promise.resolve(),
     setLoading: () => { }
 }
 
@@ -390,6 +391,7 @@ const SalesReportProvider = ({ children }) => {
         myFacility = [],
         myProductItemNumbers = [],
         daterange = '',
+        page = 1
     }) => {
         setLoading(true)
         try {
@@ -420,8 +422,12 @@ const SalesReportProvider = ({ children }) => {
                 formData.append('daterange', daterange)
             }
 
+            if (page) {
+                formData.append('page', page)
+            }
+
             const response = await apiRequest({
-                url: reportConfig.getItemizedSalesReport,
+                url: reportConfig.getPaginationItemizedSalesReport,
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded'
@@ -804,6 +810,71 @@ const SalesReportProvider = ({ children }) => {
         }
     }
 
+    const fetchFilteredItemizedSalesDocuments = async ({
+        myState = [],
+        myZips = [],
+        myFacility = [],
+        myProductItemNumbers = [],
+        daterange = '',
+        docType = 'excel',
+    }) => {
+        setLoading(true)
+        try {
+            const formData = new URLSearchParams()
+
+
+            if (myState.length > 0) {
+                const stateStr = myState.join(';')
+                formData.append('states', stateStr)
+            }
+
+            if (myZips.length > 0) {
+                const stateStr = myZips.join(';')
+                formData.append('zipcodes', stateStr)
+            }
+
+            if (myFacility.length > 0) {
+                const facilityStr = myFacility.join(';')
+                formData.append('facilities', facilityStr)
+            }
+
+            if (myProductItemNumbers.length > 0) {
+                const productItemNumbersStr = myProductItemNumbers.join(';')
+                formData.append('item_numbers', productItemNumbersStr)
+            }
+
+            if (daterange) {
+                formData.append('daterange', daterange)
+            }
+
+            if (docType) {
+                formData.append('doc_type', docType)
+            }
+
+            const response = await apiRequest({
+                url: reportConfig.getItemizedSalesReport,
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                token,
+                data: formData
+            })
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+            } else {
+                toast.error(response?.message)
+            }
+            return response
+
+        } catch (error) {
+            console.error('Error fetching filtered report info:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch filtered report info')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+
     const values = {
         loading,
         reportsInfo,
@@ -834,6 +905,7 @@ const SalesReportProvider = ({ children }) => {
         fetchFilteredTrainingReportInfo,
         fetchSalesPersonByDist,
         fetchCoursesByCatId,
+        fetchFilteredItemizedSalesDocuments,
         setLoading
     }
 

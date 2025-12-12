@@ -1011,6 +1011,7 @@ body .productInfo .data-table {
 }
 .fus-search-sec .MuiFormControl-root {
   min-width: 100%;
+  margin-bottom: -1px;
 }
 .fus-search-sec .MuiInputBase-formControl .MuiInputBase-input {
   padding: 10px 13px;
@@ -1843,9 +1844,10 @@ body .pdfSec h1 {
   }
 }
 .Moduleloader {
-  position: absolute;
+  position: fixed;
   top: 0px;
-  left: 0px;
+  /* left: 0px; */
+  right: 0;
   width: 100%;
   height: 100%;
   text-align: center;
@@ -2409,7 +2411,9 @@ body .fo-box-shadow {
 .register_wrrppr.MuiBox-root.css-0 .MuiInputBase-root.Mui-disabled {
   background-color: #d6dce1 !important;
 }
-
+.division_selection_box .MuiInputBase-root.MuiFilledInput-root.MuiFilledInput-underline.MuiInputBase-colorPrimary.Mui-disabled{
+  background-color: #f5f5f5 !important;
+}
 /***************************************************************************media*****************************************************************************/
 
 @media (min-width: 0px) and (max-width: 567px) {
@@ -2779,8 +2783,16 @@ body .NationalMapSidebar  .rs-tabs .rs-tab-panel {
     margin-left: 262px;
 }
 
-.global_spinner_loader .Moduleloader {
+.global_spinner_loader .Moduleloader{
     width: calc(100% - 260px);
+        margin-right: 0;
+}
+.dashboard_skelton {
+    position: fixed;
+    z-index: 9;
+    background: #fff;
+    right: 0;
+    width: calc(100% - 260px);bottom: 0px;top:0;height: 100vh;
 }
 }
 
@@ -2793,7 +2805,8 @@ body .NationalMapSidebar  .rs-tabs .rs-tab-panel {
 }
 
 .global_spinner_loader .Moduleloader {
-    width: calc(100% - 260px);
+    width: calc(100% - 260px); 
+        margin-right: 0;
 }
 }
 

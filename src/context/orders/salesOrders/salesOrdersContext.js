@@ -26,6 +26,7 @@ const defaultProvider = {
     filteredSalesWithoutPo: [],
     filteredSalesWithPo: [],
     filteredOverrideRequest: [],
+    filteredProductsByDivision: [],
     fetchBillFacilities: () => Promise.resolve(),
     fetchSalesWithoutPo: () => Promise.resolve(),
     deleteSalesOrderWithoutPo: () => Promise.resolve(),
@@ -55,6 +56,8 @@ const defaultProvider = {
     fetchFilteredSalesWithPo: () => Promise.resolve(),
     getFacilityAlternateEmail: () => Promise.resolve(),
     fetchFilteredOverrideRequest: () => Promise.resolve(),
+    fetchProductsByDivision: () => Promise.resolve(),
+    fetchRequestRestockCase: () => Promise.resolve(),
     setLoading: () => { }
 }
 
@@ -80,6 +83,7 @@ const SalesOrdersProvider = ({ children }) => {
     const [filteredSalesWithoutPo, setFilteredSalesWithoutPo] = useState([])
     const [filteredSalesWithPo, setFilteredSalesWithPo] = useState([])
     const [filteredOverrideRequest, setFilteredOverrideRequest] = useState([])
+    const [filteredProductsByDivision, setFilteredProductsByDivision] = useState([])
 
 
 
@@ -242,7 +246,8 @@ const SalesOrdersProvider = ({ children }) => {
         salesRepFieldVisibleStatus,
         soSalesRepId,
         soSalesRepUsername,
-        items
+        items,
+        divisionID
     }) => {
         setLoading(true)
 
@@ -255,6 +260,7 @@ const SalesOrdersProvider = ({ children }) => {
             formData.append('so-sales-rep-id', soSalesRepId)
             formData.append('so-sales-rep-username', soSalesRepUsername)
             formData.append('items', JSON.stringify(items))
+            formData.append('division-id', divisionID)
 
             const response = await apiRequest({
                 url: settingsConfig.billFacilityConfirm,
@@ -266,12 +272,14 @@ const SalesOrdersProvider = ({ children }) => {
                 data: formData.toString()
             })
             if (response?.messageCode === 200 && response?.messageType === 'success') {
-                toast.success(response.message)
-                return response
-            } else { }
+                toast.success(response?.message)
+            } else {
+                toast.error(response?.message)
+            }
+            return response
         } catch (error) {
             console.error('Error confirming bill facility:', error)
-            toast.error(error.response?.data?.message || 'Failed to confirm bill facility')
+            toast.error(error?.response?.data?.message || 'Failed to confirm bill facility')
             throw error
         } finally {
             setLoading(false)
@@ -351,6 +359,7 @@ const SalesOrdersProvider = ({ children }) => {
             formDataValues.surgeryTypes?.forEach(item => {
                 formData.append('surgery-type', item.id)
             })
+            formData.append('division_id', formDataValues.division_id || '')
 
             const response = await apiRequest({
                 url: settingsConfig.saveOrderInBillFacilityConfirm,
@@ -478,6 +487,7 @@ const SalesOrdersProvider = ({ children }) => {
             formDataValues.surgeryTypes?.forEach(item => {
                 if (item?.id) formData.append('surgery-type', item.id)
             })
+            formData.append('division_id', formDataValues.division_id || '')
 
             const response = await apiRequest({
                 url: settingsConfig.createOrderInBillFacilityConfirm,
@@ -1138,6 +1148,67 @@ const SalesOrdersProvider = ({ children }) => {
         }
     }
 
+
+    const fetchProductsByDivision = async (divisionID, changeDivisionId) => {
+        setLoading(true)
+
+        try {
+            const formData = new URLSearchParams()
+            formData.append('division_id', divisionID)
+            formData.append('is_division_changed', changeDivisionId)
+
+            const response = await apiRequest({
+                url: settingsConfig.getProductsByDivision,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setFilteredProductsByDivision(response?.data || [])
+            } else {
+                toast.error(response.message)
+            }
+            return response
+        } catch (error) {
+            console.error('Error fetching bill facilities:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch bill facilities')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const fetchRequestRestockCase = async (orderID) => {
+        setLoading(true)
+
+        try {
+            const formData = new URLSearchParams()
+            formData.append('sales_order_id', orderID)
+
+            const response = await apiRequest({
+                url: settingsConfig.getRequestRestockSalesOrder,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+            } else {
+                toast.error(response.message)
+            }
+            return response
+        } catch (error) {
+            console.error('Error fetching bill facilities:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch bill facilities')
+        } finally {
+            setLoading(false)
+        }
+    }
+
     const values = {
         loading,
         billFacilities,
@@ -1157,6 +1228,7 @@ const SalesOrdersProvider = ({ children }) => {
         filteredSalesWithoutPo,
         filteredSalesWithPo,
         filteredOverrideRequest,
+        filteredProductsByDivision,
         fetchBillFacilities,
         fetchSalesWithoutPo,
         deleteSalesOrderWithoutPo,
@@ -1186,6 +1258,8 @@ const SalesOrdersProvider = ({ children }) => {
         fetchFilteredSalesWithPo,
         getFacilityAlternateEmail,
         fetchFilteredOverrideRequest,
+        fetchProductsByDivision,
+        fetchRequestRestockCase,
         setLoading
     }
 

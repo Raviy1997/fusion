@@ -670,7 +670,7 @@ const savedOrders = () => {
 
     const handleDeleteSalesOrder = async () => {
         const res = await billFacility.deleteSalesOrderWithoutPo(selectedSoNumber)
-        if (res.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleClickCloseDeleteOrder()
             setSelectedSoNumber(null)
             billFacility.fetchSalesWithoutPo()
@@ -684,7 +684,7 @@ const savedOrders = () => {
             pageName: 'saved-order',
             soNum: selectedOrderId
         })
-        if (res.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleClickCloseDuplicateOrder()
             setSelectedSoNumber(null)
             billFacility.fetchSalesWithoutPo()
@@ -987,25 +987,14 @@ const savedOrders = () => {
         };
     }
 
-    const handleSearch = (value) => {
-        setSearchText(value);
 
-        if (!value) {
-            setFilteredData([]); // reset
-            return;
+    const handleRequestRestockSalesOrder = async (row) => {
+        const res = await billFacility.fetchRequestRestockCase(row?.original?.so_num)
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
+            sessionStorage.setItem('restockRequestInventory', JSON.stringify(res))
+            router.push('/inventory/restockRequestInventoryConfirmation/')
         }
-
-        const lowercasedValue = value.toLowerCase();
-
-        const filtered = finalOrders.filter((row) =>
-            Object.values(row).some((field) =>
-                String(field).toLowerCase().includes(lowercasedValue)
-            )
-        );
-
-        setFilteredData(filtered);
-    };
-
+    }
 
 
     const handleSend = async (e) => {
@@ -1936,7 +1925,24 @@ const savedOrders = () => {
                                                             <ListItemText primary='PDF' />
                                                         </MenuItem>
                                                     )}
-                                                </>}
+                                                </>
+                                            }
+
+                                            <MenuItem
+                                                disabled={row?.original?.is_restock_needed === 0}
+                                                onClick={async () => {
+                                                    if (row?.original?.is_restock_needed === 1) {
+                                                        await handleRequestRestockSalesOrder(row)
+                                                        handleClose();
+                                                    }
+                                                }}
+                                            >
+                                                <ListItemIcon>
+                                                    <Icon icon="mdi:truck-cargo-container" width={20} />
+                                                </ListItemIcon>
+                                                <ListItemText primary="Request Restock" />
+                                            </MenuItem>
+
                                             {(row?.original?.order_status === 'Pending' || row?.original?.order_status === 'denied') ? '' :
                                                 <>
                                                     <MenuItem

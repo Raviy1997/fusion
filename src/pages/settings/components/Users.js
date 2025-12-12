@@ -156,6 +156,17 @@ const userSchema = yup.object().shape({
     }),
 
     nationalAccountDashboardActive: yup.boolean().default(false),
+    divisions: yup
+        .array()
+        .of(
+            yup.object({
+                id: yup.number().required('Division is required'),
+                name: yup.string().required('Division name is required')
+            })
+        )
+        .min(1, 'Select at least one division')
+        .required('Select at least one division'),
+
 
 });
 
@@ -679,6 +690,7 @@ const Users = () => {
     const [inputValue, setInputValue] = useState('');
     const [productCategories, setProductCategories] = useState([]);
     const [nationalAccounts, setNationalAccounts] = useState([]);
+    const [divisions, setDivisions] = useState([]);
     const [userActivity, setUserActivity] = useState([]);
     const [pagination, setPagination] = useState({
         pageIndex: 0,
@@ -890,6 +902,7 @@ const Users = () => {
         setSelectedUser(userDetails)
         setProductCategories(userDetails?.product_categories)
         setNationalAccounts(userDetails?.national_accounts_regions)
+        setDivisions(response?.data?.divisions)
         setUserActivity(response?.data?.user_activity_logs)
         if (!rowData) return;
         setAnchorEl(null);
@@ -904,6 +917,16 @@ const Users = () => {
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             const defaultRole = visibilityRoleData.find(role => role.roleID === userDetails?.my_role_id);
             const regionDataObj = regionData.find(region => region.region_name === userDetails?.regionName[0]);
+            const userDivisionIds = userDetails?.user_divisions?.map(d => d.division_id) || [];
+
+            const divisionObjs = response?.data?.divisions
+                ?.map((division) =>
+                    userDivisionIds.includes(division.id)
+                        ? { id: division.id, name: division.name }
+                        : null
+                )
+                .filter(Boolean);
+
             const storedCustomMenu = typeof userDetails?.custom_menu_accessibility === 'string'
                 ? JSON.parse(userDetails?.custom_menu_accessibility)
                 : userDetails?.custom_menu_accessibility || [];
@@ -974,6 +997,7 @@ const Users = () => {
                 facilityCountry: userDetails?.facility_locations?.facility_country || '',
                 productCategories: userDetails?.user_product_categories || [],
                 nationalAccountRegions: selectedNationalAccounts || [],
+                divisions: divisionObjs || [],
             };
 
             resetEdit(formData)
@@ -1043,6 +1067,7 @@ const Users = () => {
             productCategoryDashboardActive: false,
             nationalAccountRegions: [],
             nationalAccountDashboardActive: false,
+            divisions: [],
         }
     });
 
@@ -1245,6 +1270,7 @@ const Users = () => {
     const checkboxOptions = [
         'Announcement',
         'CAP Codes',
+        'Divisions',
         'Distributors',
         'Featured Products',
         'Forms',
@@ -2602,7 +2628,7 @@ const Users = () => {
                                 />
                             </Grid>
 
-                            <Grid item xs={12} sm={12} md={12}>
+                            <Grid item xs={12} sm={6} md={6}>
                                 <Controller
                                     name="roles"
                                     control={controlEdit}
@@ -2655,6 +2681,47 @@ const Users = () => {
                                     }}
                                 />
 
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={6}>
+                                <Controller
+                                    name="divisions"
+                                    control={controlEdit}
+                                    render={({ field }) => {
+                                        const handleChange = (_, newValue = []) => {
+                                            const filtered = newValue.filter(opt => !opt?.isDefault);
+                                            field.onChange(filtered.length > 0 ? filtered : []);
+                                        };
+
+
+                                        const value = field.value || [];
+
+                                        return (
+                                            <CustomAutocomplete
+                                                multiple
+                                                options={divisions}
+                                                filterSelectedOptions={false}
+                                                sx={{ width: '100%', mb: 4 }}
+                                                getOptionLabel={(option) => option?.name || ''}
+                                                value={value}
+                                                onChange={handleChange}
+                                                isOptionEqualToValue={(option, value) =>
+                                                    option?.id === value?.id
+                                                }
+                                                renderInput={(params) => (
+                                                    <CustomTextField
+                                                        {...params}
+                                                        label="Division"
+                                                        error={!!errorsEdit.divisions}
+                                                        helperText={
+                                                            errorsEdit.divisions?.message
+                                                        }
+                                                    />
+                                                )}
+                                            />
+                                        );
+                                    }}
+                                />
                             </Grid>
 
                             {hideFacilityFields &&

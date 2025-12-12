@@ -382,6 +382,13 @@ const submittedOrders = () => {
 
     const displayOrders = searchText ? filteredData : finalOrders;
 
+    const handleRequestRestockSalesOrder = async (row) => {
+        const res = await billFacility.fetchRequestRestockCase(row?.original?.so_num)
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
+            sessionStorage.setItem('restockRequestInventory', JSON.stringify(res))
+            route.push('/inventory/restockRequestInventoryConfirmation/')
+        }
+    }
 
     const handleSend = async (e) => {
         e.preventDefault();
@@ -520,7 +527,7 @@ const submittedOrders = () => {
             pageName: 'submitted-order',
             soNum: selectedOrderId
         })
-        if (res.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleClickCloseDuplicateOrder()
             setSelectedSoNumber(null)
             // billFacility.fetchSalesWithoutPo()
@@ -1024,17 +1031,14 @@ const submittedOrders = () => {
                 ? [...filteredSalesPersonData]
                 : [...salesPersonData];
 
-        // Alphabetically sort
         const sorted = sortedSalesData.sort((a, b) => a.name.localeCompare(b.name));
 
         const shouldAddDefault = sorted.length > 0 || isSalesRep;
 
-        // Add default option to the beginning
         const finalOptions = shouldAddDefault
             ? [defaultSalesPersonOption, ...sorted]
             : [];
 
-        // Set updated options to state only if changed
         setDynamicSalesPersonOptions(prev => {
             const optionsEqual =
                 prev.length === finalOptions.length &&
@@ -1042,7 +1046,6 @@ const submittedOrders = () => {
             return optionsEqual ? prev : finalOptions;
         });
 
-        // Check if all currently selected salesPersons still exist in finalOptions
         const allSelectedValid = watchedSalesPerson.every(sel =>
             finalOptions.some(opt => String(opt.id) === String(sel.id))
         );
@@ -1050,10 +1053,8 @@ const submittedOrders = () => {
         let intended = [];
 
         if (allSelectedValid && watchedSalesPerson.length > 0) {
-            // Keep current selection
             intended = watchedSalesPerson;
         } else {
-            // Fallback to assigned sales rep or default
             const fallback =
                 isSalesRep && selectedSalesPersonId
                     ? finalOptions.find(opt => String(opt.id) === String(selectedSalesPersonId))
@@ -1064,7 +1065,6 @@ const submittedOrders = () => {
             }
         }
 
-        // Only update if changed
         if (!arraysAreEqual(watchedSalesPerson, intended)) {
             setValue('salesPerson', intended, {
                 shouldValidate: false,
@@ -1804,6 +1804,21 @@ const submittedOrders = () => {
                                                     <Icon icon="mdi:file-edit-outline" width={20} />
                                                 </ListItemIcon>
                                                 <ListItemText primary="Request an Edit" />
+                                            </MenuItem>
+
+                                            <MenuItem
+                                                disabled={row?.original?.is_restock_needed === 0}
+                                                onClick={() => {
+                                                    if (row?.original?.is_restock_needed === 1) {
+                                                        handleRequestRestockSalesOrder(row)
+                                                        handleClose();
+                                                    }
+                                                }}
+                                            >
+                                                <ListItemIcon>
+                                                    <Icon icon="mdi:truck-cargo-container" width={20} />
+                                                </ListItemIcon>
+                                                <ListItemText primary="Request Restock" />
                                             </MenuItem>
 
                                             <Divider />

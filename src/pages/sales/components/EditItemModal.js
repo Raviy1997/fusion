@@ -297,7 +297,7 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
                             <Box className="product-image" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around', gap: 4, pt: 5, pb: 5 }}>
                                 <img src={
                                     productDetails?.image
-                                        ? `data:image/jpeg;base64,${productDetails?.image}`
+                                        ? productDetails?.image
                                         : '/images/products/image-placeholder-icon.png'
                                 } alt="Product" width="100%" />
                             </Box>

@@ -4,6 +4,7 @@ export default {
     getSalePerson: '/report/salespersons/',
     getOrderSummaryReport: '/report/sales-order-summary/',
     getItemizedSalesReport: '/report/itemized-sales/',
+    getPaginationItemizedSalesReport: '/report/itemized-sales/infinite-scroll/',
 
 
     // INVENTORY REPORT URLS

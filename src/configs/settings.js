@@ -29,8 +29,7 @@ export default {
 
     addToCartProduct: '/add-to-cart/',
     addToCartLapiLockProduct: '/bill-facility/update-lapilock-items/',
-
-
+    addToCartCapCodeProduct: '/bill-facility/update-capcode-items/',
 
 
     // Pricing Rule URLs
@@ -62,6 +61,10 @@ export default {
     validateRegionLocationGroup: '/settings/region/validate-region-location-group/',
 
 
+    // Division URLS
+    getDivision: '/divisions/',
+
+
     // ResourceCenter URLs
     getRoleAndIndividual: '/settings/roles-individual-list/',
     getResourceCenterFolders: '/settings/add-dcumentation-folder/',
@@ -79,7 +82,6 @@ export default {
     sendSms: '/settings/sms/',
 
 
-
     // Forms URLs
     getFormCategoryRolesAndIndividuals: '/settings/roles-individual-forms-list/',
     getFormCategory: '/settings/add-form-category/',
@@ -95,12 +97,13 @@ export default {
     // LMR Feedback URLs
     getLmrFeedback: '/settings/lmr-feedback/',
     deleteLMRFeedback: '/settings/lmr-feedback/',
+    exportLMRFeedback: '/settings/export-lmr-feedback/',
+
 
     // User Role URLs
     getRoles: '/settings/add-role/',
     getRoleMenu: '/settings/role-menu/',
     saveAndUpdateRole: '/settings/add-role/',
-
 
 
     // User URLs
@@ -122,11 +125,9 @@ export default {
     saveMapRegions: '/settings/national-account-region/',
 
 
-
     // CAP CODE URLs
     updateCapCodes: '/settings/update-cap-code-rules/',
     getCapCodes: '/settings/cap-code-sheet/',
-
 
 
     // Distributors/LocationGroups URLs
@@ -148,7 +149,6 @@ export default {
     getFacilityAddress: '/request-inventory-confirmation/facility-shipTo-address/',
     getContractRegionalFacilities: '/myteam/myfacilities/contracts-regional/',
     getContractNationalFacilities: '/myteam/myfacilities/contracts-national/',
-
 
 
     // BILL FACILITY URLs
@@ -177,6 +177,8 @@ export default {
     getLapiLockProductDetails: '/lapilock-products-details/',
     getFacilityPricingStatus: 'bill-facility/facility-pricing-status/',
     getFacilityAlternateEmail: '/orders-without-po/alternate-email/',
+    getProductsByDivision: '/filter-products-by-division/',
+    getRequestRestockSalesOrder: '/request-restock-sales-order/',
 
 
     // Inventory Orders URLs

@@ -412,6 +412,11 @@ const UsersProvider = ({ children }) => {
         payload.append('user_na_regions', data.nationalAccountsRegions || [])
         payload.append('file', data.w9_file || null)
         payload.append('my_role_id', data.my_role_id || null)
+        const divisionIds = Array.isArray(data.divisions)
+            ? data.divisions.map(item => (typeof item === 'object' ? item.id : item))
+            : [];
+
+        payload.append('user_divisions', JSON.stringify(divisionIds));
 
         try {
             const response = await apiRequest({

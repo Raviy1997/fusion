@@ -95,9 +95,9 @@ const editCreateSalesOrder = () => {
 
 
     // const productsList = billFacility?.editBillFacilities?.product_list || []
-    const searchProductList = billFacility?.editBillFacilities?.product_list || []
+    // const searchProductList = billFacility?.editBillFacilities?.product_list || []
     const customers = billFacility?.editBillFacilities?.customers || []
-    const salesRep = billFacility?.editBillFacilities?.sales_reps || []
+    // const salesRep = billFacility?.editBillFacilities?.sales_reps || []
     const cartProductsArray = billFacility?.editBillFacilities?.products || []
     const productBestPrice = billFacility?.productBestPrice?.data?.best_prices || []
     const updatedCartItem = billFacility?.updatedCartItem || null
@@ -106,7 +106,13 @@ const editCreateSalesOrder = () => {
     const allograftProducts = billFacility?.editBillFacilities?.fb_allograft_products || []
     // const isPriceLocked = productBestPrice?.is_price_locked || 0
     const lapiLockProducts = billFacility?.editBillFacilities?.ll_products || []
-    const implantsProducts = billFacility?.editBillFacilities?.implants || []
+    const implantsProducts = useMemo(() => {
+        const list = billFacility?.editBillFacilities?.implants || [];
+
+        return [...list].sort((a, b) =>
+            a.product_num.localeCompare(b.product_num)
+        );
+    }, [billFacility?.editBillFacilities?.implants]);
     const capCodeProducts = billFacility?.editBillFacilities?.cap_codes || []
     const allAddOns = billFacility?.editBillFacilities?.all_add_ons || []
     const submissionType = billFacility?.editBillFacilities?.submission_type || ''
@@ -118,8 +124,10 @@ const editCreateSalesOrder = () => {
     const selectedSalesRepId = billFacility?.editBillFacilities?.so_sales_rep_id || ""
     const selectedFacilityId = billFacility?.editBillFacilities?.facility || ""
     const soNum = billFacility?.editBillFacilities?.soNum || ''
+    const divisions = billFacility?.editBillFacilities?.user_divisions || []
 
     const loggedInUserId = billFacility?.editBillFacilities?.logged_in_sysuser_id || null
+    const selectedDivisionId = billFacility?.editBillFacilities?.division_id || ''
 
     const [openAddFacilityModal, setopenAddFacilityModal] = useState(false)
     const [filteredProducts, setFilteredProducts] = useState([])
@@ -131,12 +139,63 @@ const editCreateSalesOrder = () => {
     const [salesRepSearchTerm, setSalesRepSearchTerm] = useState('');
     const [cartProducts, setCartProducts] = useState([])
     const [facilityRefreshState, setFacilityRefreshState] = useState(false)
+    const [divisionSearchTerm, setDivisionSearchTerm] = useState('');
+    const [selectedCapCodeProducts, setSelectedCapCodeProducts] = useState([])
 
     const [selectedFacility, setSelectedFacility] = useState("")
     const [selectedSalesRep, setSelectedSalesRep] = useState(null)
     const [initialFacility, setInitialFacility] = useState(() => {
         return localStorage.getItem('selectedFacility') || ''
     })
+    const [selectedDivisionID, setSelectedDivisionID] = useState(null)
+    const [changeDivisionId, setChangeDivisionId] = useState(false)
+
+    const {
+        control: control,
+        handleSubmit: onSubmit,
+        setValue: setValue,
+        reset: reset,
+        getValues: getValues,
+        formState: { errors },
+        watch
+    } = useForm({
+        // resolver: yupResolver(userInviteSchema),
+        // defaultValues: {
+        //     facility: selectedFacilityId,
+        //     salesRep: selectedSalesRepId
+        // }
+    });
+
+    const selectedDivision = watch("division");
+    const isDivisionLocked =
+        divisions?.length > 1 && !selectedDivision;
+
+    const isDivisionSelected =
+        !!selectedDivision || !!selectedDivisionId;
+
+    const searchProductList = useMemo(() => {
+        const list = isDivisionSelected
+            ? billFacility?.filteredProductsByDivision?.product_list
+            : billFacility?.editBillFacilities?.product_list;
+
+        const data = Array.isArray(list) ? [...list] : [];
+
+        data.sort((a, b) => a.localeCompare(b));
+
+        return data;
+    }, [
+        isDivisionSelected,
+        billFacility?.filteredProductsByDivision,
+        billFacility?.editBillFacilities
+    ]);
+
+    const salesRep = useMemo(() => {
+        if (isDivisionSelected) {
+            return billFacility?.filteredProductsByDivision?.sales_reps || [];
+        }
+        return billFacility?.billFacilities?.sales_reps || [];
+    }, [isDivisionSelected, billFacility?.filteredProductsByDivision, billFacility?.billFacilities]);
+
 
     useEffect(() => {
         setCartProducts(cartProductsArray)
@@ -176,152 +235,6 @@ const editCreateSalesOrder = () => {
 
 
     const detailsMapRef = useRef({});
-
-    // const updatedCartProducts = useMemo(() => {
-    //     // const detailsMapRef = useRef({});
-
-    //     if (productDetails) {
-    //         if (Array.isArray(productDetails)) {
-    //             productDetails.forEach((pd) => {
-    //                 if (pd?.product_number) {
-    //                     detailsMapRef.current[pd.product_number] = {
-    //                         ...(detailsMapRef.current[pd.product_number] || {}),
-    //                         ...pd,
-    //                     };
-    //                 }
-    //             });
-    //         } else if (productDetails.product_number) {
-    //             detailsMapRef.current[productDetails.product_number] = {
-    //                 ...(detailsMapRef.current[productDetails.product_number] || {}),
-    //                 ...productDetails,
-    //             };
-    //         }
-    //     }
-
-    //     return [...cartProducts, ...newlyCartProducts]
-    //         .map((cartProduct) => {
-    //             const matched = detailsMapRef.current[cartProduct.product_number];
-
-    //             const quantity = Number(matched?.qnt ?? cartProduct?.qnt ?? 1);
-
-    //             if (matched) {
-    //                 const baseUnitPrice = Number(matched.unit_price) || 0;
-    //                 const calculatedTotalPrice = baseUnitPrice * quantity;
-
-    //                 return {
-    //                     ...cartProduct,
-    //                     ...matched,
-    //                     qnt: quantity,
-    //                     unit_price: baseUnitPrice.toFixed(2),
-    //                     total_price: calculatedTotalPrice.toFixed(2),
-    //                 };
-    //             }
-
-    //             const matchedBestPrice = productBestPrice?.find(
-    //                 (p) => String(p.product_number) === String(cartProduct.product_number)
-    //             );
-
-    //             if (matchedBestPrice) {
-    //                 const baseUnitPrice = parseFloat(matchedBestPrice.price) || 0;
-    //                 const calculatedTotalPrice = baseUnitPrice * quantity;
-
-    //                 return {
-    //                     ...cartProduct,
-    //                     qnt: quantity,
-    //                     unit_price: baseUnitPrice.toFixed(2),
-    //                     total_price: calculatedTotalPrice.toFixed(2),
-    //                 };
-    //             }
-
-    //             return { ...cartProduct, qnt: quantity };
-    //         })
-    //         .filter((item) => !removedPartIds.includes(parseInt(item.partId, 10)));
-    // }, [cartProducts, newlyCartProducts, productBestPrice, removedPartIds, productDetails]);
-
-    // const updatedCartProducts = cartProducts
-    //     .map((cartProduct, index) => {
-    //         const matchedBestPrice = productBestPrice?.find(
-    //             (priceItem) => priceItem.product_number === cartProduct.product_number
-    //         );
-
-    //         if (
-    //             matchedBestPrice &&
-    //             parseFloat(cartProduct.unit_price) !== parseFloat(matchedBestPrice.price)
-    //         ) {
-    //             const updatedUnitPrice = parseFloat(matchedBestPrice.price);
-    //             const quantity = parseInt(cartProduct.qnt);
-    //             const updatedTotalPrice = updatedUnitPrice * quantity;
-
-    //             return {
-    //                 ...cartProduct,
-    //                 unit_price: updatedUnitPrice.toFixed(2),
-    //                 total_price: updatedTotalPrice.toFixed(2),
-    //                 _originalIndex: index,
-    //             };
-    //         }
-
-    //         return { ...cartProduct, _originalIndex: index };
-    //     })
-    //     .sort((a, b) => {
-    //         if (a.product_type === 'Normal' && a.item_type === 'Normal' &&
-    //             !(b.product_type === 'Normal' && b.item_type === 'Normal')) {
-    //             return -1;
-    //         }
-    //         if (b.product_type === 'Normal' && b.item_type === 'Normal' &&
-    //             !(a.product_type === 'Normal' && a.item_type === 'Normal')) {
-    //             return 1;
-    //         }
-    //         return b._originalIndex - a._originalIndex;
-    //     })
-    //     .map(({ _originalIndex, ...rest }) => rest);
-
-    // const updatedCartProducts = [
-    //     ...cartProducts
-    //         .map((cartProduct, index) => {
-    //             const matchedBestPrice = productBestPrice?.find(
-    //                 (priceItem) => priceItem.product_number === cartProduct.product_number
-    //             );
-
-    //             if (
-    //                 matchedBestPrice &&
-    //                 parseFloat(cartProduct.unit_price) !== parseFloat(matchedBestPrice.price)
-    //             ) {
-    //                 const updatedUnitPrice = parseFloat(matchedBestPrice.price);
-    //                 const quantity = parseInt(cartProduct.qnt);
-    //                 const updatedTotalPrice = updatedUnitPrice * quantity;
-
-    //                 return {
-    //                     ...cartProduct,
-    //                     unit_price: updatedUnitPrice.toFixed(2),
-    //                     total_price: updatedTotalPrice.toFixed(2),
-    //                     _originalIndex: index,
-    //                 };
-    //             }
-
-    //             return { ...cartProduct, _originalIndex: index };
-    //         })
-    //         .sort((a, b) => {
-    //             if (
-    //                 a.product_type === "Normal" &&
-    //                 a.item_type === "Normal" &&
-    //                 !(b.product_type === "Normal" && b.item_type === "Normal")
-    //             ) {
-    //                 return -1;
-    //             }
-    //             if (
-    //                 b.product_type === "Normal" &&
-    //                 b.item_type === "Normal" &&
-    //                 !(a.product_type === "Normal" && a.item_type === "Normal")
-    //             ) {
-    //                 return 1;
-    //             }
-    //             return b._originalIndex - a._originalIndex;
-    //         })
-    //         .map(({ _originalIndex, ...rest }) => rest),
-
-    //     // ✅ Add newly added products at the end
-    //     ...(Array.isArray(newlyCartProducts) ? newlyCartProducts : []),
-    // ];
 
     const updatedCartProducts = [
         ...(Array.isArray(newlyCartProducts) ? newlyCartProducts : []),
@@ -429,44 +342,9 @@ const editCreateSalesOrder = () => {
 
 
 
-    const {
-        control: control,
-        handleSubmit: onSubmit,
-        setValue: setValue,
-        reset: reset,
-        getValues: getValues,
-        formState: { errors },
-        watch
-    } = useForm({
-        // resolver: yupResolver(userInviteSchema),
-        // defaultValues: {
-        //     facility: selectedFacilityId,
-        //     salesRep: selectedSalesRepId
-        // }
-    });
-
-
-
-    // useEffect(() => {
-    //     if (!selectedFacility) return;
-    //     const selectedCustomer = customers.find(
-    //         (customer) => parseInt(customer.Number) === parseInt(selectedFacility?.Number)
-    //     );
-
-    //     const productNumbers = cartProducts.map(product => product.product_number);
-
-    //     const payload = {
-    //         customerName: selectedCustomer?.Name,
-    //         productNumbers
-    //     };
-
-    //     billFacility.fetchProductBestPrice(payload);
-    // }, [selectedFacility]);
-
 
     const isInitialRender = useRef(true)
 
-    // Called only on user change
     const handleFacilityChange = (event) => {
         const selectedNumber = event.target.value
         const selectedCustomer = customers.find(
@@ -492,7 +370,7 @@ const editCreateSalesOrder = () => {
 
         billFacility.fetchProductBestPrice(payload)
 
-        hasUserChanged.current = false // reset for next user change
+        hasUserChanged.current = false
     }, [watch('facility')])
 
 
@@ -517,7 +395,11 @@ const editCreateSalesOrder = () => {
         const selectedCustomer = customers.find(
             (customer) => customer.Number === selectedFacility || initialFacility === customer.Number
         );
+        let divisionIdToSend = selectedDivision;
 
+        if (divisions?.length === 1) {
+            divisionIdToSend = divisions[0]?.division_id;
+        }
         if (isLapiLock) {
             // const res = await productsArray.fetchProductInformation(product?.product_number, selectedCustomer?.Name);
             // if (res?.messageCode === 200 && res?.messageType === 'success') {
@@ -525,11 +407,32 @@ const editCreateSalesOrder = () => {
             setProductDetails(updatedCartProducts)
             // }
         } else if (isCapCode) {
-            const res = await productsArray.fetchCapCodeProductInformation(prodNumber, selectedCustomer?.Name)
+            const res = await productsArray.fetchCapCodeProductInformation(prodNumber, selectedCustomer?.Name, divisionIdToSend)
             if (res?.messageCode === 200 && res?.messageType === 'success') {
                 setProductDetails(res?.data);
                 handleClickEditOpenCapCode()
             }
+
+            const parentItem = updatedCartProducts.find(
+                (p) =>
+                    p.product_number === prodNumber &&
+                    p.product_type === "Normal" &&
+                    p.item_type === "Normal"
+            );
+
+            if (!parentItem) {
+                setSelectedCapCodeProducts([]);
+                return;
+            }
+
+            const childItems = updatedCartProducts.filter(
+                (p) =>
+                    p.product_type === "capcode" &&
+                    p.item_type === "Implant" &&
+                    p.parent_item_number === parentItem.product_number
+            );
+
+            setSelectedCapCodeProducts([parentItem, ...childItems]);
         }
         else {
             setOpenEditItem(true);
@@ -561,7 +464,10 @@ const editCreateSalesOrder = () => {
 
     const [openCapCode, setOpenCapCode] = useState(false)
     const handleClickEditOpenCapCode = () => setOpenCapCode(true)
-    const handleClickEditCloseCapCode = () => setOpenCapCode(false)
+    const handleClickEditCloseCapCode = () => {
+        setProductDetails(null)
+        setOpenCapCode(false)
+    }
 
 
     const handleSearchChange = (e) => {
@@ -599,7 +505,6 @@ const editCreateSalesOrder = () => {
             return;
         }
 
-        // Step 1: Only use selectedSalesRepId if user hasn't manually changed selection
         if (!userChangedSalesRep.current && selectedSalesRepId) {
             const selectedRepObj = salesRep.find(rep => rep.id === selectedSalesRepId);
             if (selectedRepObj) {
@@ -609,7 +514,6 @@ const editCreateSalesOrder = () => {
             }
         }
 
-        // Step 2: Fallback to loggedInUserId if nothing selected yet
         if (!selectedSalesRepId || !userChangedSalesRep.current) {
             const defaultRep = salesRep.find(rep => rep.id === loggedInUserId);
             if (defaultRep) {
@@ -622,6 +526,19 @@ const editCreateSalesOrder = () => {
         }
     }, [billFacility, salesRep, loggedInUserId, setValue, selectedSalesRepId]);
 
+
+    useEffect(() => {
+        if (selectedDivisionId) {
+            try {
+                billFacility.fetchProductsByDivision(selectedDivisionId, changeDivisionId);
+            } catch (err) {
+                console.error("Failed to fetch products:", err);
+            }
+            setValue('division', selectedDivisionId);
+        } else {
+            setValue('division', '');
+        }
+    }, [selectedDivisionId])
 
 
     const hasInitializedFacility = useRef(false);
@@ -646,7 +563,6 @@ const editCreateSalesOrder = () => {
         }
     }, [customers, setValue, initialFacility, selectedFacility]);
 
-    // Sync with backend *only if user hasn't changed manually*
     useEffect(() => {
         if (!hasUserChangeFacility.current) {
             if (selectedFacilityId) {
@@ -704,24 +620,28 @@ const editCreateSalesOrder = () => {
             return;
         }
 
-        if (isCapCode && cartHasItems && cartHasOnlyCapCode) {
-            toast.custom((t) => (
-                <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
-                    <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
-                    <Box className="warning-content">
-                        <strong>Conflicting Items Detected</strong>
-                        <br />
-                        You cannot add CapCode item to your Case because it currently contains non-CapCode items. Please clear your cart, add the CapCode item first, and then proceed to add other parts as needed. This sequence ensures capatibility and accuracy in processing your order.
-                    </Box>
-                </Box>
-            ), { duration: 3000 });
-            return;
-        }
+        // if (isCapCode && cartHasItems && cartHasOnlyCapCode) {
+        //     toast.custom((t) => (
+        //         <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
+        //             <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
+        //             <Box className="warning-content">
+        //                 <strong>Conflicting Items Detected</strong>
+        //                 <br />
+        //                 You cannot add CapCode item to your Case because it currently contains non-CapCode items. Please clear your cart, add the CapCode item first, and then proceed to add other parts as needed. This sequence ensures capatibility and accuracy in processing your order.
+        //             </Box>
+        //         </Box>
+        //     ), { duration: 3000 });
+        //     return;
+        // }
 
         let res = null;
+        let divisionIdToSend = selectedDivision;
 
+        if (divisions?.length === 1) {
+            divisionIdToSend = divisions[0]?.division_id;
+        }
         if (capCodeProducts.includes(partNumber)) {
-            res = await productsArray.fetchCapCodeProductInformation(partNumber, selectedCustomer?.Name)
+            res = await productsArray.fetchCapCodeProductInformation(partNumber, selectedCustomer?.Name, divisionIdToSend)
         } else {
             res = await productsArray.fetchProductInformation(partNumber, selectedCustomer?.Name);
         }
@@ -783,6 +703,26 @@ const editCreateSalesOrder = () => {
         }
     }
 
+    const handleRemoveCapCodeCartItem = async (productNumbers) => {
+        const numbersToRemove = Array.isArray(productNumbers) ? productNumbers : [productNumbers];
+
+        const partIdsToRemove = cartProducts
+            .filter(item => numbersToRemove.includes(item.product_number))
+            .map(item => parseInt(item.partId));
+
+        // removeItem(partIdsToRemove);
+
+        const res = await productsArray.removeCapCodeCartItem({
+            productNumbers: productNumbers,
+            submissionType: 'Normal',
+            soNum: so_num
+        });
+        if (res?.messageCode === 200 && res?.message === 'success') {
+            billFacility.fetchEditItem(so_num)
+        }
+    }
+
+
     // const removeItem = (partId) => {
     //     setRemovedPartIds(prev => [...prev, parseInt(partId)]);
     // };
@@ -798,44 +738,54 @@ const editCreateSalesOrder = () => {
 
 
     const handleReviewSalesOrder = async () => {
-        if (!selectedFacility) {
-            toast.error(<>
-                No Facility Selected! <br />
-                Please select the facility.
-            </>)
-        }
-        else {
-            // const selectedCustomer = customers.find(
-            //     (customer) => customer.Name === selectedFacility?.Name || customer.Number === selectedFacility?.Number
-            // );
-
-            const selectedCustomer = customers.find(
-                (customer) => customer.Name === selectedFacility || customer.Number === selectedFacility
+        if (billFacility?.billFacilities?.sales_rep_field_visible_status === 1 && !selectedSalesRep) {
+            toast.error(
+                <>
+                    No Sales Rep Selected! <br />
+                    Please select a sales representative.
+                </>
             );
+            return;
+        }
 
-            const res = await billFacility.billFacilityConfirm({
-                submissionType: submissionType,
-                customerNumber: selectedCustomer?.Number || '',
-                soNum: soNum,
-                salesRepFieldVisibleStatus: billFacility?.editBillFacilities?.sales_rep_field_visible_status,
-                soSalesRepId: selectedSalesRep?.id || '',
-                soSalesRepUsername: selectedSalesRep?.username || '',
-                items: updatedCartProducts
+        if (!selectedFacility) {
+            toast.error(
+                <>
+                    No Facility Selected! <br />
+                    Please select a facility.
+                </>
+            );
+            return;
+        }
+        // const selectedCustomer = customers.find(
+        //     (customer) => customer.Name === selectedFacility?.Name || customer.Number === selectedFacility?.Number
+        // );
+
+        const selectedCustomer = customers.find(
+            (customer) => customer.Name === selectedFacility || customer.Number === selectedFacility
+        );
+
+        const res = await billFacility.billFacilityConfirm({
+            submissionType: submissionType,
+            customerNumber: selectedCustomer?.Number || '',
+            soNum: soNum,
+            salesRepFieldVisibleStatus: billFacility?.editBillFacilities?.sales_rep_field_visible_status,
+            soSalesRepId: selectedSalesRep?.id || '',
+            soSalesRepUsername: selectedSalesRep?.username || '',
+            items: updatedCartProducts,
+            divisionID: selectedDivision || 1,
+        })
+
+
+
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
+            // toast.success('Sales order reviewed successfully')
+            sessionStorage.setItem('billFacilityData', JSON.stringify(res.data))
+            setDisabled(true)
+            router.push({
+                pathname: '/sales/billFacilityConfirm/',
+                query: { from: `/sales/edit-bill-facility/?so_num=${so_num}` }
             })
-
-
-
-            if (res?.messageCode === 200 && res?.messageType === 'success') {
-                // toast.success('Sales order reviewed successfully')
-                sessionStorage.setItem('billFacilityData', JSON.stringify(res.data))
-                setDisabled(true)
-                router.push({
-                    pathname: '/sales/billFacilityConfirm/',
-                    query: { from: `/sales/edit-bill-facility/?so_num=${so_num}` }
-                })
-
-
-            }
         }
     }
 
@@ -857,75 +807,100 @@ const editCreateSalesOrder = () => {
                         <Card sx={{ flex: 1, padding: 2, overflow: 'visible' }}>
                             <CardContent>
                                 <Box
+                                    className="division_selection_box"
                                     sx={{
                                         display:
-                                            billFacility?.editBillFacilities?.sales_rep_field_visible_status === 1
+                                            divisions?.length > 1
                                                 ? 'block'
                                                 : 'none'
-                                    }}
-                                >
-                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                                    }}>
+                                    <Box
+                                        sx={{
+                                            display: 'flex',
+                                            justifyContent: 'space-between',
+                                            alignItems: 'flex-start',
+                                            flexWrap: 'wrap'
+                                        }}
+                                    >
                                         <Typography variant='h4' sx={{ pb: 1 }}>
-                                            Select Sales Rep
+                                            Select Division
                                         </Typography>
                                     </Box>
+
                                     <Controller
-                                        name="salesRep"
+                                        name="division"
                                         control={control}
                                         render={({ field }) => {
-                                            const sortedReps = React.useMemo(
-                                                () => [...salesRep].sort((a, b) => a.name.localeCompare(b.name)),
-                                                [salesRep]
-                                            );
-
-                                            const filteredReps = React.useMemo(
+                                            const sortedDivisions = React.useMemo(
                                                 () =>
-                                                    sortedReps.filter((rep) =>
-                                                        rep.name.toLowerCase().includes(salesRepSearchTerm.toLowerCase())
+                                                    [...divisions].sort((a, b) =>
+                                                        a.division_name.localeCompare(b.division_name)
                                                     ),
-                                                [sortedReps, salesRepSearchTerm]
+                                                [divisions]
                                             );
 
-                                            // keyboard navigation state
+                                            const filteredDivisions = React.useMemo(
+                                                () =>
+                                                    sortedDivisions.filter((d) =>
+                                                        d.division_name
+                                                            .toLowerCase()
+                                                            .includes(divisionSearchTerm.toLowerCase())
+                                                    ),
+                                                [sortedDivisions, divisionSearchTerm]
+                                            );
+
                                             const menuItemRefs = React.useRef([]);
                                             const [highlightIndex, setHighlightIndex] = React.useState(-1);
                                             const [menuOpen, setMenuOpen] = React.useState(false);
 
-                                            const chooseItem = (rep) => {
-                                                if (!rep) return;
-                                                field.onChange(rep.id); // form expects id
-                                                userChangedSalesRep.current = true;
-                                                setSelectedSalesRep(rep); // keep full object
-                                                setSalesRepSearchTerm("");
+                                            const chooseItem = (division) => {
+                                                if (!division) return;
+                                                field.onChange(division.division_id);
+                                                setSelectedDivisionID(division);
+                                                setDivisionSearchTerm("");
                                                 setMenuOpen(false);
                                                 setHighlightIndex(-1);
                                             };
 
                                             React.useEffect(() => {
-                                                if (highlightIndex >= 0 && menuItemRefs.current[highlightIndex]) {
-                                                    menuItemRefs.current[highlightIndex].scrollIntoView({ block: "nearest" });
+                                                if (
+                                                    highlightIndex >= 0 &&
+                                                    menuItemRefs.current[highlightIndex]
+                                                ) {
+                                                    menuItemRefs.current[highlightIndex].scrollIntoView({
+                                                        block: "nearest",
+                                                    });
                                                 }
-                                            }, [highlightIndex, filteredReps]);
+                                            }, [highlightIndex, filteredDivisions]);
 
                                             React.useEffect(() => {
-                                                setHighlightIndex(filteredReps.length > 0 ? 0 : -1);
-                                            }, [filteredReps.length]);
+                                                setHighlightIndex(
+                                                    filteredDivisions.length > 0 ? 0 : -1
+                                                );
+                                            }, [filteredDivisions.length]);
 
                                             const handleSearchKeyDown = (e) => {
-                                                e.stopPropagation(); // prevent Select/Menu capturing keys
+                                                e.stopPropagation();
+                                                const max = filteredDivisions.length - 1;
 
-                                                const max = filteredReps.length - 1;
                                                 if (e.key === "ArrowDown") {
                                                     e.preventDefault();
                                                     setMenuOpen(true);
-                                                    setHighlightIndex((prev) => (prev < max ? prev + 1 : max));
+                                                    setHighlightIndex((prev) =>
+                                                        prev < max ? prev + 1 : max
+                                                    );
                                                 } else if (e.key === "ArrowUp") {
                                                     e.preventDefault();
-                                                    setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
+                                                    setHighlightIndex((prev) =>
+                                                        prev > 0 ? prev - 1 : 0
+                                                    );
                                                 } else if (e.key === "Enter") {
                                                     e.preventDefault();
-                                                    if (highlightIndex >= 0 && filteredReps[highlightIndex]) {
-                                                        chooseItem(filteredReps[highlightIndex]);
+                                                    if (
+                                                        highlightIndex >= 0 &&
+                                                        filteredDivisions[highlightIndex]
+                                                    ) {
+                                                        chooseItem(filteredDivisions[highlightIndex]);
                                                     }
                                                 } else if (e.key === "Escape") {
                                                     e.preventDefault();
@@ -935,17 +910,20 @@ const editCreateSalesOrder = () => {
 
                                             const handleInputChange = (e) => {
                                                 e.stopPropagation();
-                                                setSalesRepSearchTerm(e.target.value);
+                                                setDivisionSearchTerm(e.target.value);
                                                 setMenuOpen(true);
                                             };
 
                                             const handleSelectOpen = () => {
                                                 setMenuOpen(true);
                                                 setTimeout(() => {
-                                                    const input = document.querySelector("#salesrep-search-input");
+                                                    const input = document.querySelector(
+                                                        "#division-search-input"
+                                                    );
                                                     if (input) input.focus();
                                                 }, 0);
                                             };
+
                                             const handleSelectClose = () => {
                                                 setMenuOpen(false);
                                                 setHighlightIndex(-1);
@@ -959,19 +937,18 @@ const editCreateSalesOrder = () => {
                                                         subheader: (
                                                             <ListSubheader disableSticky>
                                                                 <TextField
-                                                                    id="salesrep-search-input"
-                                                                    placeholder="Search sales rep..."
+                                                                    id="division-search-input"
+                                                                    placeholder="Search division..."
                                                                     size="small"
                                                                     fullWidth
-                                                                    value={salesRepSearchTerm}
+                                                                    value={divisionSearchTerm}
                                                                     onChange={handleInputChange}
                                                                     onClick={(e) => e.stopPropagation()}
                                                                     onKeyDown={handleSearchKeyDown}
-                                                                    onKeyUp={(e) => e.stopPropagation()}
-                                                                    onKeyPress={(e) => e.stopPropagation()}
                                                                     inputProps={{ autoComplete: "off" }}
                                                                     inputRef={(input) => {
-                                                                        if (input) setTimeout(() => input.focus(), 0);
+                                                                        if (input)
+                                                                            setTimeout(() => input.focus(), 0);
                                                                     }}
                                                                 />
                                                             </ListSubheader>
@@ -980,7 +957,7 @@ const editCreateSalesOrder = () => {
                                                     disableAutoFocusItem: true,
                                                     onClose: handleSelectClose,
                                                 }),
-                                                [salesRepSearchTerm, filteredReps.length, highlightIndex]
+                                                [divisionSearchTerm, filteredDivisions.length]
                                             );
 
                                             return (
@@ -991,38 +968,65 @@ const editCreateSalesOrder = () => {
                                                     SelectProps={{
                                                         displayEmpty: true,
                                                         renderValue: (selected) => {
-                                                            if (!selected) return "-- Select Sales Rep --";
-                                                            const match = salesRep.find((r) => r.id === selected);
-                                                            return match?.name || "-- Select Sales Rep --";
+                                                            if (!selected) return "-- Select Division --";
+                                                            const match = divisions.find(
+                                                                (d) => d.division_id === selected
+                                                            );
+                                                            return (
+                                                                match?.division_name ||
+                                                                "-- Select Division --"
+                                                            );
                                                         },
                                                         MenuProps: menuProps,
                                                         open: menuOpen,
                                                         onOpen: handleSelectOpen,
                                                         onClose: handleSelectClose,
-                                                        onKeyDown: (e) => e.stopPropagation(),
                                                     }}
-                                                    sx={{ mb: 6 }}
+                                                    sx={{
+                                                        mb: 6,
+                                                        pointerEvents: selectedDivisionId ? 'none' : 'auto',
+                                                    }}
+                                                    disabled={selectedDivisionId}
+
                                                     value={field.value || ""}
-                                                    onChange={(e) => {
+                                                    onChange={async (e) => {
                                                         const val = e.target.value;
-                                                        const selectedRepObj = salesRep.find((rep) => rep.id === val);
+                                                        const selectedObj = divisions.find(
+                                                            (d) => d.division_id === val
+                                                        );
                                                         field.onChange(val);
-                                                        setSelectedSalesRep(selectedRepObj);
-                                                        setSalesRepSearchTerm("");
+                                                        setSelectedDivisionID(selectedObj);
+                                                        setDivisionSearchTerm("");
                                                         setMenuOpen(false);
+                                                        setChangeDivisionId(true)
+
+                                                        try {
+                                                            const res = await billFacility.fetchProductsByDivision(val, true);
+                                                            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                                                                billFacility.fetchBillFacilities()
+                                                            }
+                                                        } catch (err) {
+                                                            console.error("Failed to fetch products:", err);
+                                                        }
                                                     }}
                                                 >
-                                                    {filteredReps.map((rep, index) => (
+                                                    {filteredDivisions.map((rep, index) => (
                                                         <MenuItem
-                                                            key={rep.id}
-                                                            value={rep.id}
+                                                            key={rep.division_id}
+                                                            value={rep.division_id}
                                                             ref={(el) => (menuItemRefs.current[index] = el)}
                                                             selected={index === highlightIndex}
-                                                            onMouseEnter={() => setHighlightIndex(index)}
+                                                            onMouseEnter={() =>
+                                                                setHighlightIndex(index)
+                                                            }
                                                             onClick={() => chooseItem(rep)}
-                                                            sx={index === highlightIndex ? { backgroundColor: "action.selected" } : {}}
+                                                            sx={
+                                                                index === highlightIndex
+                                                                    ? { backgroundColor: "action.selected" }
+                                                                    : {}
+                                                            }
                                                         >
-                                                            {rep.name}
+                                                            {rep.division_name}
                                                         </MenuItem>
                                                     ))}
                                                 </CustomTextField>
@@ -1031,279 +1035,456 @@ const editCreateSalesOrder = () => {
                                     />
                                 </Box>
 
+                                <Box component='div' aria-disabled={isDivisionLocked} sx={{ pointerEvents: isDivisionLocked ? 'none' : 'auto', opacity: isDivisionLocked ? 0.4 : 1 }}>
+                                    <Box
+                                        sx={{
+                                            display:
+                                                billFacility?.editBillFacilities?.sales_rep_field_visible_status === 1
+                                                    ? 'block'
+                                                    : 'none'
+                                        }}
+                                    >
+                                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                                            <Typography variant='h4' sx={{ pb: 1 }}>
+                                                Select Sales Rep
+                                            </Typography>
+                                        </Box>
+                                        <Controller
+                                            name="salesRep"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const sortedReps = React.useMemo(
+                                                    () => [...salesRep].sort((a, b) => a.name.localeCompare(b.name)),
+                                                    [salesRep]
+                                                );
 
-                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap' }}>
-                                    <Typography variant='h4' sx={{ pb: 1 }}>
-                                        Select Facility
-                                    </Typography>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }} onClick={() => handleOpenAddFacilityModal(true)}>
-                                        <IconButton sx={{ padding: 0, marginRight: 1 }}>
-                                            <Icon icon="mdi:plus-circle-outline"></Icon>
-                                        </IconButton>
-                                        <Typography variant='div' sx={{ mb: 0 }} >Add Facility</Typography>
-                                    </Box>
-                                </Box>
+                                                const filteredReps = React.useMemo(
+                                                    () =>
+                                                        sortedReps.filter((rep) =>
+                                                            rep.name.toLowerCase().includes(salesRepSearchTerm.toLowerCase())
+                                                        ),
+                                                    [sortedReps, salesRepSearchTerm]
+                                                );
 
-                                <Controller
-                                    name="facility"
-                                    control={control}
-                                    render={({ field }) => {
-                                        const isSingleCustomer = customers.length === 1;
-                                        const showNormalSelect = billFacility?.billFacilities?.isFacilityUser === "No";
+                                                // keyboard navigation state
+                                                const menuItemRefs = React.useRef([]);
+                                                const [highlightIndex, setHighlightIndex] = React.useState(-1);
+                                                const [menuOpen, setMenuOpen] = React.useState(false);
 
-                                        const sortedCustomers = React.useMemo(
-                                            () => [...customers].sort((a, b) => a.Name.localeCompare(b.Name)),
-                                            [customers]
-                                        );
-
-                                        const filteredCustomers = React.useMemo(
-                                            () =>
-                                                sortedCustomers.filter((customer) =>
-                                                    customer.Name.toLowerCase().includes(facilitySearchTerm.toLowerCase())
-                                                ),
-                                            [sortedCustomers, facilitySearchTerm]
-                                        );
-
-                                        const menuItemRefs = React.useRef([]);
-                                        const [highlightIndex, setHighlightIndex] = React.useState(-1);
-                                        const [menuOpen, setMenuOpen] = React.useState(false);
-                                        const menuJustOpened = React.useRef(false);
-
-                                        const chooseItem = (item) => {
-                                            if (!item) return;
-                                            hasUserChangedFacility.current = true;
-                                            field.onChange(item.Number);
-                                            setSelectedFacility(item.Number);
-                                            setFacilitySearchTerm("");
-                                            setMenuOpen(false);
-                                            setHighlightIndex(-1);
-                                        };
-
-                                        React.useEffect(() => {
-                                            if (menuJustOpened.current) return;
-                                            if (highlightIndex >= 0 && menuItemRefs.current[highlightIndex]) {
-                                                menuItemRefs.current[highlightIndex].scrollIntoView({ block: "nearest" });
-                                            }
-                                        }, [highlightIndex, filteredCustomers]);
-
-                                        React.useEffect(() => {
-                                            if (menuOpen && !menuJustOpened.current) {
-                                                if (!field.value) {
-                                                    setHighlightIndex(-1);
-                                                } else {
-                                                    const selectedIndex = filteredCustomers.findIndex(c => c.Number === field.value);
-                                                    setHighlightIndex(selectedIndex >= 0 ? selectedIndex : -1);
-                                                }
-                                                menuJustOpened.current = true;
-                                            }
-                                            if (!menuOpen) {
-                                                menuJustOpened.current = false;
-                                                setHighlightIndex(-1);
-                                            }
-                                        }, [menuOpen, filteredCustomers, field.value]);
-                                        const menuInputRef = React.useRef(null);
-
-                                        const handleSearchKeyDown = (e) => {
-                                            e.stopPropagation();
-                                            const max = filteredCustomers.length - 1;
-
-                                            if (e.key === "ArrowDown") {
-                                                e.preventDefault();
-                                                setMenuOpen(true);
-                                                setHighlightIndex((prev) => (prev < max ? prev + 1 : max));
-                                            } else if (e.key === "ArrowUp") {
-                                                e.preventDefault();
-                                                setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
-                                            } else if (e.key === "Enter") {
-                                                e.preventDefault();
-                                                if (highlightIndex >= 0 && filteredCustomers[highlightIndex]) {
-                                                    chooseItem(filteredCustomers[highlightIndex]);
-                                                }
-                                            } else if (e.key === "Escape") {
-                                                e.preventDefault();
-                                                setMenuOpen(false);
-                                            }
-                                        };
-
-                                        const handleInputChange = (e) => {
-                                            e.stopPropagation();
-                                            setFacilitySearchTerm(e.target.value);
-                                            setMenuOpen(true);
-                                        };
-
-                                        const handleSelectOpen = () => {
-                                            setMenuOpen(true);
-                                            setTimeout(() => {
-                                                const input = document.querySelector("#facility-search-input");
-                                                if (input) input.focus();
-                                            }, 0);
-                                        };
-
-                                        const handleSelectClose = () => {
-                                            setMenuOpen(false);
-                                        };
-
-                                        const menuProps = React.useMemo(
-                                            () => ({
-                                                PaperProps: { sx: { maxHeight: 300 } },
-                                                MenuListProps: {
-                                                    onKeyDown: (e) => e.stopPropagation(),
-                                                    subheader: (
-                                                        <ListSubheader disableSticky>
-                                                            <TextField
-                                                                id="facility-search-input"
-                                                                placeholder="Search facility..."
-                                                                size="small"
-                                                                fullWidth
-                                                                value={facilitySearchTerm}
-                                                                onChange={handleInputChange}
-                                                                onClick={(e) => e.stopPropagation()}
-                                                                onKeyDown={handleSearchKeyDown}
-                                                                onKeyUp={(e) => e.stopPropagation()}
-                                                                onKeyPress={(e) => e.stopPropagation()}
-                                                                inputProps={{ autoComplete: "off" }}
-                                                                inputRef={(input) => (menuInputRef.current = input)}
-
-                                                            />
-                                                        </ListSubheader>
-                                                    ),
-                                                },
-                                                disableAutoFocusItem: true,
-                                                onClose: handleSelectClose,
-                                                onEntering: () => {
-                                                    setTimeout(() => {
-                                                        menuInputRef.current?.focus();
-                                                    }, 0);
-                                                },
-                                            }),
-                                            [facilitySearchTerm, filteredCustomers.length, highlightIndex]
-                                        );
-
-                                        return (
-                                            <CustomTextField
-                                                select
-                                                fullWidth
-                                                label=""
-                                                SelectProps={{
-                                                    displayEmpty: true,
-                                                    renderValue: (selected) => {
-                                                        if (!selected) return "-- Select Facility --";
-                                                        const match = customers.find((c) => c.Number === selected);
-                                                        return match?.Name || "-- Select Facility --";
-                                                    },
-                                                    MenuProps: menuProps,
-                                                    open: menuOpen,
-                                                    onOpen: handleSelectOpen,
-                                                    onClose: handleSelectClose,
-                                                    onKeyDown: (e) => e.stopPropagation(),
-                                                }}
-                                                sx={{ mb: 6 }}
-                                                value={
-                                                    showNormalSelect
-                                                        ? field.value || ""
-                                                        : isSingleCustomer
-                                                            ? customers[0].Number
-                                                            : field.value || ""
-                                                }
-                                                onChange={(e) => {
-                                                    const val = e.target.value;
-                                                    hasUserChangedFacility.current = true;
-                                                    field.onChange(val);
-                                                    setSelectedFacility(val);
-                                                    setFacilitySearchTerm("");
+                                                const chooseItem = (rep) => {
+                                                    if (!rep) return;
+                                                    field.onChange(rep.id);
+                                                    userChangedSalesRep.current = true;
+                                                    setSelectedSalesRep(rep);
+                                                    setSalesRepSearchTerm("");
                                                     setMenuOpen(false);
-                                                }}
-                                                disabled={!showNormalSelect && isSingleCustomer}
-                                            >
-                                                {(!isSingleCustomer || showNormalSelect) && !facilitySearchTerm && (
-                                                    <MenuItem value="">-- Select Facility --</MenuItem>
-                                                )}
+                                                    setHighlightIndex(-1);
+                                                };
 
-                                                {filteredCustomers.map((customer, index) => (
-                                                    <MenuItem
-                                                        key={customer.Number}
-                                                        value={customer.Number}
-                                                        ref={(el) => (menuItemRefs.current[index] = el)}
-                                                        onMouseEnter={() => setHighlightIndex(index)}
-                                                        onClick={() => chooseItem(customer)}
-                                                        sx={{
-                                                            ...(index === highlightIndex && customer.Number !== field.value
-                                                                ? { backgroundColor: "action.selected" }
-                                                                : {}),
+                                                React.useEffect(() => {
+                                                    if (highlightIndex >= 0 && menuItemRefs.current[highlightIndex]) {
+                                                        menuItemRefs.current[highlightIndex].scrollIntoView({ block: "nearest" });
+                                                    }
+                                                }, [highlightIndex, filteredReps]);
+
+                                                React.useEffect(() => {
+                                                    setHighlightIndex(filteredReps.length > 0 ? 0 : -1);
+                                                }, [filteredReps.length]);
+
+                                                const handleSearchKeyDown = (e) => {
+                                                    e.stopPropagation();
+
+                                                    const max = filteredReps.length - 1;
+                                                    if (e.key === "ArrowDown") {
+                                                        e.preventDefault();
+                                                        setMenuOpen(true);
+                                                        setHighlightIndex((prev) => (prev < max ? prev + 1 : max));
+                                                    } else if (e.key === "ArrowUp") {
+                                                        e.preventDefault();
+                                                        setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
+                                                    } else if (e.key === "Enter") {
+                                                        e.preventDefault();
+                                                        if (highlightIndex >= 0 && filteredReps[highlightIndex]) {
+                                                            chooseItem(filteredReps[highlightIndex]);
+                                                        }
+                                                    } else if (e.key === "Escape") {
+                                                        e.preventDefault();
+                                                        setMenuOpen(false);
+                                                    }
+                                                };
+
+                                                const handleInputChange = (e) => {
+                                                    e.stopPropagation();
+                                                    setSalesRepSearchTerm(e.target.value);
+                                                    setMenuOpen(true);
+                                                };
+
+                                                const handleSelectOpen = () => {
+                                                    setMenuOpen(true);
+                                                    setTimeout(() => {
+                                                        const input = document.querySelector("#salesrep-search-input");
+                                                        if (input) input.focus();
+                                                    }, 0);
+                                                };
+                                                const handleSelectClose = () => {
+                                                    setMenuOpen(false);
+                                                    setHighlightIndex(-1);
+                                                };
+
+                                                const menuProps = React.useMemo(
+                                                    () => ({
+                                                        PaperProps: { sx: { maxHeight: 300 } },
+                                                        MenuListProps: {
+                                                            onKeyDown: (e) => e.stopPropagation(),
+                                                            subheader: (
+                                                                <ListSubheader disableSticky>
+                                                                    <TextField
+                                                                        id="salesrep-search-input"
+                                                                        placeholder="Search sales rep..."
+                                                                        size="small"
+                                                                        fullWidth
+                                                                        value={salesRepSearchTerm}
+                                                                        onChange={handleInputChange}
+                                                                        onClick={(e) => e.stopPropagation()}
+                                                                        onKeyDown={handleSearchKeyDown}
+                                                                        onKeyUp={(e) => e.stopPropagation()}
+                                                                        onKeyPress={(e) => e.stopPropagation()}
+                                                                        inputProps={{ autoComplete: "off" }}
+                                                                        inputRef={(input) => {
+                                                                            if (input) setTimeout(() => input.focus(), 0);
+                                                                        }}
+                                                                    />
+                                                                </ListSubheader>
+                                                            ),
+                                                        },
+                                                        disableAutoFocusItem: true,
+                                                        onClose: handleSelectClose,
+                                                    }),
+                                                    [salesRepSearchTerm, filteredReps.length, highlightIndex]
+                                                );
+
+                                                return (
+                                                    <CustomTextField
+                                                        select
+                                                        fullWidth
+                                                        label=""
+                                                        SelectProps={{
+                                                            displayEmpty: true,
+                                                            renderValue: (selected) => {
+                                                                if (!selected) return "-- Select Sales Rep --";
+                                                                const match = salesRep.find((r) => r.id === selected);
+                                                                return match?.name || "-- Select Sales Rep --";
+                                                            },
+                                                            MenuProps: menuProps,
+                                                            open: menuOpen,
+                                                            onOpen: handleSelectOpen,
+                                                            onClose: handleSelectClose,
+                                                            onKeyDown: (e) => e.stopPropagation(),
+                                                        }}
+                                                        sx={{ mb: 6 }}
+                                                        value={field.value || ""}
+                                                        onChange={(e) => {
+                                                            const val = e.target.value;
+                                                            const selectedRepObj = salesRep.find((rep) => rep.id === val);
+                                                            field.onChange(val);
+                                                            setSelectedSalesRep(selectedRepObj);
+                                                            setSalesRepSearchTerm("");
+                                                            setMenuOpen(false);
                                                         }}
                                                     >
-                                                        {customer.Name}
-                                                    </MenuItem>
-                                                ))}
-                                            </CustomTextField>
-                                        );
-                                    }}
-                                />
+                                                        {filteredReps.map((rep, index) => (
+                                                            <MenuItem
+                                                                key={rep.id}
+                                                                value={rep.id}
+                                                                ref={(el) => (menuItemRefs.current[index] = el)}
+                                                                selected={index === highlightIndex}
+                                                                onMouseEnter={() => setHighlightIndex(index)}
+                                                                onClick={() => chooseItem(rep)}
+                                                                sx={index === highlightIndex ? { backgroundColor: "action.selected" } : {}}
+                                                            >
+                                                                {rep.name}
+                                                            </MenuItem>
+                                                        ))}
+                                                    </CustomTextField>
+                                                );
+                                            }}
+                                        />
+                                    </Box>
 
 
-                                <Typography variant='h4' sx={{ pb: 1 }}>
-                                    Search & Add Items
-                                </Typography>
-                                <Box className="fus-search-sec" sx={{ position: 'relative' }}>
-                                    <TextField
-                                        fullWidth
-                                        className="fus-search-field"
-                                        placeholder="Search by Part # or Description"
-                                        variant="outlined"
-                                        value={searchTerm}
-                                        onChange={handleSearchChange}
-                                        InputProps={{
-                                            endAdornment: (
-                                                <InputAdornment position="end">
-                                                    <IconButton color="inherit">
-                                                        <Icon icon="mdi:search" />
-                                                    </IconButton>
-                                                </InputAdornment>
-                                            ),
+                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                                        <Typography variant='h4' sx={{ pb: 1 }}>
+                                            Select Facility
+                                        </Typography>
+                                        <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }} onClick={() => handleOpenAddFacilityModal(true)}>
+                                            <IconButton sx={{ padding: 0, marginRight: 1 }}>
+                                                <Icon icon="mdi:plus-circle-outline"></Icon>
+                                            </IconButton>
+                                            <Typography variant='div' sx={{ mb: 0 }} >Add Facility</Typography>
+                                        </Box>
+                                    </Box>
+
+                                    <Controller
+                                        name="facility"
+                                        control={control}
+                                        render={({ field }) => {
+                                            const isSingleCustomer = customers.length === 1;
+                                            const showNormalSelect = billFacility?.billFacilities?.isFacilityUser === "No";
+
+                                            const sortedCustomers = React.useMemo(
+                                                () => [...customers].sort((a, b) => a.Name.localeCompare(b.Name)),
+                                                [customers]
+                                            );
+
+                                            const filteredCustomers = React.useMemo(
+                                                () =>
+                                                    sortedCustomers.filter((customer) =>
+                                                        customer.Name.toLowerCase().includes(facilitySearchTerm.toLowerCase())
+                                                    ),
+                                                [sortedCustomers, facilitySearchTerm]
+                                            );
+
+                                            const menuItemRefs = React.useRef([]);
+                                            const [highlightIndex, setHighlightIndex] = React.useState(-1);
+                                            const [menuOpen, setMenuOpen] = React.useState(false);
+                                            const menuJustOpened = React.useRef(false);
+
+                                            const chooseItem = (item) => {
+                                                if (!item) return;
+                                                hasUserChangedFacility.current = true;
+                                                field.onChange(item.Number);
+                                                setSelectedFacility(item.Number);
+                                                setFacilitySearchTerm("");
+                                                setMenuOpen(false);
+                                                setHighlightIndex(-1);
+                                            };
+
+                                            React.useEffect(() => {
+                                                if (menuJustOpened.current) return;
+                                                if (highlightIndex >= 0 && menuItemRefs.current[highlightIndex]) {
+                                                    menuItemRefs.current[highlightIndex].scrollIntoView({ block: "nearest" });
+                                                }
+                                            }, [highlightIndex, filteredCustomers]);
+
+                                            React.useEffect(() => {
+                                                if (menuOpen && !menuJustOpened.current) {
+                                                    if (!field.value) {
+                                                        setHighlightIndex(-1);
+                                                    } else {
+                                                        const selectedIndex = filteredCustomers.findIndex(c => c.Number === field.value);
+                                                        setHighlightIndex(selectedIndex >= 0 ? selectedIndex : -1);
+                                                    }
+                                                    menuJustOpened.current = true;
+                                                }
+                                                if (!menuOpen) {
+                                                    menuJustOpened.current = false;
+                                                    setHighlightIndex(-1);
+                                                }
+                                            }, [menuOpen, filteredCustomers, field.value]);
+                                            const menuInputRef = React.useRef(null);
+
+                                            const handleSearchKeyDown = (e) => {
+                                                e.stopPropagation();
+                                                const max = filteredCustomers.length - 1;
+
+                                                if (e.key === "ArrowDown") {
+                                                    e.preventDefault();
+                                                    setMenuOpen(true);
+                                                    setHighlightIndex((prev) => (prev < max ? prev + 1 : max));
+                                                } else if (e.key === "ArrowUp") {
+                                                    e.preventDefault();
+                                                    setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
+                                                } else if (e.key === "Enter") {
+                                                    e.preventDefault();
+                                                    if (highlightIndex >= 0 && filteredCustomers[highlightIndex]) {
+                                                        chooseItem(filteredCustomers[highlightIndex]);
+                                                    }
+                                                } else if (e.key === "Escape") {
+                                                    e.preventDefault();
+                                                    setMenuOpen(false);
+                                                }
+                                            };
+
+                                            const handleInputChange = (e) => {
+                                                e.stopPropagation();
+                                                setFacilitySearchTerm(e.target.value);
+                                                setMenuOpen(true);
+                                            };
+
+                                            const handleSelectOpen = () => {
+                                                setMenuOpen(true);
+                                                setTimeout(() => {
+                                                    const input = document.querySelector("#facility-search-input");
+                                                    if (input) input.focus();
+                                                }, 0);
+                                            };
+
+                                            const handleSelectClose = () => {
+                                                setMenuOpen(false);
+                                            };
+
+                                            const menuProps = React.useMemo(
+                                                () => ({
+                                                    PaperProps: { sx: { maxHeight: 300 } },
+                                                    MenuListProps: {
+                                                        onKeyDown: (e) => e.stopPropagation(),
+                                                        subheader: (
+                                                            <ListSubheader disableSticky>
+                                                                <TextField
+                                                                    id="facility-search-input"
+                                                                    placeholder="Search facility..."
+                                                                    size="small"
+                                                                    fullWidth
+                                                                    value={facilitySearchTerm}
+                                                                    onChange={handleInputChange}
+                                                                    onClick={(e) => e.stopPropagation()}
+                                                                    onKeyDown={handleSearchKeyDown}
+                                                                    onKeyUp={(e) => e.stopPropagation()}
+                                                                    onKeyPress={(e) => e.stopPropagation()}
+                                                                    inputProps={{ autoComplete: "off" }}
+                                                                    inputRef={(input) => (menuInputRef.current = input)}
+
+                                                                />
+                                                            </ListSubheader>
+                                                        ),
+                                                    },
+                                                    disableAutoFocusItem: true,
+                                                    onClose: handleSelectClose,
+                                                    onEntering: () => {
+                                                        setTimeout(() => {
+                                                            menuInputRef.current?.focus();
+                                                        }, 0);
+                                                    },
+                                                }),
+                                                [facilitySearchTerm, filteredCustomers.length, highlightIndex]
+                                            );
+
+                                            return (
+                                                <CustomTextField
+                                                    select
+                                                    fullWidth
+                                                    label=""
+                                                    SelectProps={{
+                                                        displayEmpty: true,
+                                                        renderValue: (selected) => {
+                                                            if (!selected) return "-- Select Facility --";
+                                                            const match = customers.find((c) => c.Number === selected);
+                                                            return match?.Name || "-- Select Facility --";
+                                                        },
+                                                        MenuProps: menuProps,
+                                                        open: menuOpen,
+                                                        onOpen: handleSelectOpen,
+                                                        onClose: handleSelectClose,
+                                                        onKeyDown: (e) => e.stopPropagation(),
+                                                    }}
+                                                    sx={{ mb: 6 }}
+                                                    value={
+                                                        showNormalSelect
+                                                            ? field.value || ""
+                                                            : isSingleCustomer
+                                                                ? customers[0].Number
+                                                                : field.value || ""
+                                                    }
+                                                    onChange={(e) => {
+                                                        const val = e.target.value;
+                                                        hasUserChangedFacility.current = true;
+                                                        field.onChange(val);
+                                                        setSelectedFacility(val);
+                                                        setFacilitySearchTerm("");
+                                                        setMenuOpen(false);
+                                                    }}
+                                                    disabled={!showNormalSelect && isSingleCustomer}
+                                                >
+                                                    {(!isSingleCustomer || showNormalSelect) && !facilitySearchTerm && (
+                                                        <MenuItem value="">-- Select Facility --</MenuItem>
+                                                    )}
+
+                                                    {filteredCustomers.map((customer, index) => (
+                                                        <MenuItem
+                                                            key={customer.Number}
+                                                            value={customer.Number}
+                                                            ref={(el) => (menuItemRefs.current[index] = el)}
+                                                            onMouseEnter={() => setHighlightIndex(index)}
+                                                            onClick={() => chooseItem(customer)}
+                                                            sx={{
+                                                                ...(index === highlightIndex && customer.Number !== field.value
+                                                                    ? { backgroundColor: "action.selected" }
+                                                                    : {}),
+                                                            }}
+                                                        >
+                                                            {customer.Name}
+                                                        </MenuItem>
+                                                    ))}
+                                                </CustomTextField>
+                                            );
                                         }}
                                     />
 
-                                    {filteredProducts.length > 0 && (
-                                        <Box
-                                            sx={{
-                                                position: 'absolute',
-                                                top: '100%',
-                                                left: 0,
-                                                width: '100%',
-                                                maxHeight: 120,
-                                                overflowY: 'auto',
-                                                backgroundColor: '#fff',
-                                                border: '1px solid #d4d4d4',
-                                                boxShadow: 3,
-                                                zIndex: 99,
+
+                                    <Typography variant='h4' sx={{ pb: 1 }}>
+                                        Search & Add Items
+                                    </Typography>
+                                    <Box className="fus-search-sec" sx={{ position: 'relative' }}>
+                                        <TextField
+                                            fullWidth
+                                            className="fus-search-field"
+                                            placeholder="Search by Part # or Description"
+                                            variant="outlined"
+                                            value={searchTerm}
+                                            onChange={handleSearchChange}
+                                            InputProps={{
+                                                endAdornment: (
+                                                    <InputAdornment position="end">
+                                                        <IconButton color="inherit">
+                                                            <Icon icon="mdi:search" />
+                                                        </IconButton>
+                                                    </InputAdornment>
+                                                ),
                                             }}
-                                        >
-                                            {filteredProducts.map((item, index) => (
+                                        />
 
-                                                <Box
-                                                    key={index}
-                                                    sx={{
-                                                        px: 3,
-                                                        py: 3,
-                                                        borderBottom: '1px solid #d4d4d4',
-                                                        cursor: 'pointer',
-                                                        '&:hover': {
-                                                            backgroundColor: '#e9e9e9',
-                                                        },
-                                                    }}
-                                                    onClick={() => {
-                                                        setSearchTerm(item);
-                                                        setFilteredProducts([]);
+                                        {filteredProducts.length > 0 && (
+                                            <Box
+                                                sx={{
+                                                    position: 'absolute',
+                                                    top: '100%',
+                                                    left: 0,
+                                                    width: '100%',
+                                                    maxHeight: 120,
+                                                    overflowY: 'auto',
+                                                    backgroundColor: '#fff',
+                                                    border: '1px solid #d4d4d4',
+                                                    boxShadow: 3,
+                                                    zIndex: 99,
+                                                }}
+                                            >
+                                                {filteredProducts.map((item, index) => (
 
-                                                        const partNumber = item.split(' - ')[0]?.trim();
+                                                    <Box
+                                                        key={index}
+                                                        sx={{
+                                                            px: 3,
+                                                            py: 3,
+                                                            borderBottom: '1px solid #d4d4d4',
+                                                            cursor: 'pointer',
+                                                            '&:hover': {
+                                                                backgroundColor: '#e9e9e9',
+                                                            },
+                                                        }}
+                                                        onClick={() => {
+                                                            setSearchTerm(item);
+                                                            setFilteredProducts([]);
 
-                                                        handleProductDetail(partNumber)
-                                                    }}
-                                                >
-                                                    {item}
-                                                </Box>))}
-                                        </Box>
-                                    )}
+                                                            const partNumber = item.split(' - ')[0]?.trim();
+
+                                                            handleProductDetail(partNumber)
+                                                        }}
+                                                    >
+                                                        {item}
+                                                    </Box>))}
+                                            </Box>
+                                        )}
+                                    </Box>
                                 </Box>
                             </CardContent>
                         </Card>
@@ -1329,7 +1510,6 @@ const editCreateSalesOrder = () => {
                                 >
 
                                     {/* product info */}
-
                                     {updatedCartProducts.length > 0 ? updatedCartProducts
                                         // .filter(product => product.product_type === 'Normal')
                                         .filter(product => {
@@ -1367,102 +1547,197 @@ const editCreateSalesOrder = () => {
                                                 .map(p => p.product_number);
 
 
-                                            if (
+                                            const isParent =
                                                 product.product_type === 'Normal' &&
                                                 product.item_type === 'Normal' &&
-                                                capCodeProducts.includes(product.product_number)
-                                            ) {
+                                                capCodeProducts.includes(product.product_number);
+
+                                            const children =
+                                                isParent
+                                                    ? updatedCartProducts.filter(
+                                                        child =>
+                                                            child.product_type === 'capcode' &&
+                                                            child.item_type === 'Implant' &&
+                                                            child.parent_item_number === product.product_number
+                                                    )
+                                                    : [];
+
+
+                                            if (isParent) {
                                                 return (
-                                                    <Box key={index} className='product-info' sx={{ width: '100%', overflow: 'auto', p: 4 }}>
-                                                        <Box className='product-item-block' sx={{ width: '100%', overflow: 'auto', mb: 5, borderRadius: 2 }}>
-                                                            <Box className="product-Item" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4, p: 4, width: '100%' }}>
-                                                                <Box className='product-icon-block eye-off' sx={{ width: "15%", display: 'flex' }}>
-                                                                    <IconButton sx={{ marginRight: 1 }}>
-                                                                        <Icon icon="mdi:eye-outline" fontSize={25} />
-                                                                    </IconButton>
-                                                                </Box>
-                                                                <Box className="product-image-block" sx={{ width: "22%", display: 'flex', justifyContent: 'center' }}>
-                                                                    <Box className="product-image" sx={{ width: "100px", height: "100px", borderRadius: 1, overflow: 'hidden' }}>
-                                                                        <img src={
-                                                                            product?.image
-                                                                                ? `data:image/jpeg;base64,${product?.image}`
-                                                                                : '/images/products/image-placeholder-icon.png'
-                                                                        } alt="Product" width="100%" />
+                                                    <React.Fragment key={product.product_number}>
+                                                        <Box className='product-info' sx={{ width: '100%', overflow: 'auto', p: 4 }}>
+                                                            <Box className='product-item-block' sx={{ width: '100%', overflow: 'auto', mb: 5, borderRadius: 2 }}>
+                                                                <Box className="product-Item"
+                                                                    sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4, p: 4, width: '100%' }}
+                                                                >
+                                                                    <Box className='product-icon-block eye-off' sx={{ width: "15%", display: 'flex' }}>
+                                                                        <IconButton sx={{ marginRight: 1 }}>
+                                                                            <Icon icon="mdi:eye-outline" fontSize={25} />
+                                                                        </IconButton>
                                                                     </Box>
-                                                                </Box>
 
-                                                                <Box className="product-content" sx={{ width: "35%", wordBreak: 'break-all' }}>
-                                                                    <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>{product?.product_name}  </Typography>
-                                                                    <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>{product?.product_number}</Typography>
-                                                                    <Box className="priceQuantity" sx={{ display: 'flex', alignItems: 'center', gap: 5, mt: 3, opacity: 0.5 }}>
+                                                                    <Box className="product-image-block" sx={{ width: "22%", display: 'flex', justifyContent: 'center' }}>
+                                                                        <Box className="product-image" sx={{ width: "100px", height: "100px", borderRadius: 1, overflow: 'hidden' }}>
+                                                                            <img src={
+                                                                                product?.image
+                                                                                    ? product?.image
+                                                                                    : '/images/products/image-placeholder-icon.png'
+                                                                            } alt="Product" width="100%" />
+                                                                        </Box>
+                                                                    </Box>
 
-                                                                        <Typography variant='div'>QTY : <b>{product?.qnt}</b></Typography>
-                                                                        <Typography variant='div'>
-
-                                                                            Price: {
-
-                                                                                <>
-                                                                                    <b>${Number(product.total_price).toFixed(2)}</b>
-                                                                                </>
-                                                                            }
-
+                                                                    <Box className="product-content" sx={{ width: "35%", wordBreak: 'break-all' }}>
+                                                                        <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>
+                                                                            {product?.product_name}
                                                                         </Typography>
-                                                                    </Box>
-                                                                </Box>
-                                                                <Box className="action" sx={{ width: "20%", display: 'flex', justifyContent: 'flex-end', gap: 2 }}>
-                                                                    <IconButton onClick={() => handleClickOpenEditItem(product)} sx={{
-                                                                        background: '#FF8510', color: '#fff', '&:hover': {
-                                                                            boxShadow: '0px 4px 18px 0px rgb(255 133 16)',
-                                                                            background: '#FF8510'
-                                                                        },
-                                                                    }}>
-                                                                        <Icon icon="mdi:square-edit-outline"></Icon>
-                                                                    </IconButton>
 
-                                                                    {submissionType === 'capcode' ? (
-                                                                        <IconButton sx={{
-                                                                            background: '#E42728', color: '#fff',
-                                                                            '&:hover': {
-                                                                                boxShadow: '0px 4px 18px 0px rgb(228 39 40)',
-                                                                                background: '#E42728'
-                                                                            }
-                                                                        }}
-                                                                            // onClick={() => {
-                                                                            //     const allProductNumbers = updatedCartProducts.map(p => p.product_number);
-                                                                            //     handleRemoveLapiLockCartItem(allProductNumbers);
-                                                                            onClick={() => {
-                                                                                const productNumbersToRemove = [];
+                                                                        <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>
+                                                                            {product?.product_number}
+                                                                        </Typography>
 
-                                                                                updatedCartProducts.forEach(product => {
-                                                                                    if (
-                                                                                        product.product_type === 'Normal' &&
-                                                                                        product.item_type === 'Normal' &&
-                                                                                        capCodeProducts.includes(product.product_number)
-                                                                                    ) {
-                                                                                        productNumbersToRemove.push(product.product_number);
-                                                                                    } else if (
-                                                                                        product.product_type === 'capcode' &&
-                                                                                        product.item_type === 'Implant'
-                                                                                    ) {
-                                                                                        productNumbersToRemove.push(product.product_number);
-                                                                                    }
-                                                                                });
-
-                                                                                handleRemoveLapiLockCartItem(productNumbersToRemove);
-                                                                            }}
+                                                                        <Box className="priceQuantity"
+                                                                            sx={{ display: 'flex', alignItems: 'center', gap: 5, mt: 3, opacity: 0.5 }}
                                                                         >
-                                                                            <Icon icon="mdi:delete-outline"></Icon>
+                                                                            <Typography variant='div'>
+                                                                                QTY : <b>{product?.qnt}</b>
+                                                                            </Typography>
+
+                                                                            <Typography variant='div'>
+                                                                                Price:
+                                                                                <b>${Number(product.total_price).toFixed(2)}</b>
+                                                                            </Typography>
+                                                                        </Box>
+                                                                    </Box>
+
+                                                                    <Box className="action"
+                                                                        sx={{ width: "20%", display: 'flex', justifyContent: 'flex-end', gap: 2 }}
+                                                                    >
+                                                                        <IconButton
+                                                                            onClick={() => handleClickOpenEditItem(product)}
+                                                                            sx={{
+                                                                                background: '#FF8510',
+                                                                                color: '#fff',
+                                                                                '&:hover': {
+                                                                                    boxShadow: '0px 4px 18px 0px rgb(255 133 16)',
+                                                                                    background: '#FF8510'
+                                                                                },
+                                                                            }}>
+                                                                            <Icon icon="mdi:square-edit-outline"></Icon>
                                                                         </IconButton>
-                                                                    ) :
-                                                                        <IconButton sx={{ background: '#E42728', color: '#fff' }} onClick={() => handleRemoveCartItem(product?.product_number, product?.partId, 'one')}>
-                                                                            <Icon icon="mdi:delete-outline"></Icon>
-                                                                        </IconButton>
-                                                                    }
+
+                                                                        {submissionType === 'capcode' ? (
+                                                                            <IconButton sx={{
+                                                                                background: '#E42728', color: '#fff',
+                                                                                '&:hover': {
+                                                                                    boxShadow: '0px 4px 18px 0px rgb(228 39 40)',
+                                                                                    background: '#E42728'
+                                                                                }
+                                                                            }}
+                                                                                onClick={() => {
+                                                                                    const parentNumber = product.product_number;
+
+                                                                                    const parentItem = updatedCartProducts.find(
+                                                                                        (p) =>
+                                                                                            p.product_type === 'Normal' &&
+                                                                                            p.item_type === 'Normal' &&
+                                                                                            p.product_number === parentNumber
+                                                                                    );
+
+                                                                                    if (!parentItem) return;
+
+                                                                                    const productNumbersToRemove = [];
+
+                                                                                    productNumbersToRemove.push(parentItem.product_number);
+                                                                                    updatedCartProducts.forEach((p) => {
+                                                                                        if (
+                                                                                            p.product_type === "capcode" &&
+                                                                                            p.item_type === "Implant" &&
+                                                                                            p.parent_item_number === parentItem.product_number
+                                                                                        ) {
+                                                                                            productNumbersToRemove.push(p.product_number);
+                                                                                        }
+                                                                                    });
+                                                                                    handleRemoveCapCodeCartItem(productNumbersToRemove);
+                                                                                }}
+                                                                            >
+                                                                                <Icon icon="mdi:delete-outline"></Icon>
+                                                                            </IconButton>
+                                                                        ) :
+                                                                            <IconButton sx={{
+                                                                                background: '#E42728', color: '#fff',
+                                                                                '&:hover': {
+                                                                                    boxShadow: '0px 4px 18px 0px rgb(228 39 40)',
+                                                                                    background: '#E42728'
+                                                                                }
+                                                                            }} onClick={() => handleRemoveCartItem(product?.product_number, product?.partId, 'one')}>
+                                                                                <Icon icon="mdi:delete-outline"></Icon>
+                                                                            </IconButton>
+                                                                        }
+                                                                    </Box>
                                                                 </Box>
                                                             </Box>
                                                         </Box>
-                                                    </Box>
-                                                )
+
+                                                        {/* ---------- CHILDREN RENDER ---------- */}
+                                                        {children.length > 0 &&
+                                                            children.map(child => (
+                                                                <Box
+                                                                    key={child.product_number}
+                                                                    className="product-item-block product-disable"
+                                                                    sx={{ width: '100%', overflow: 'auto', mb: 5, borderRadius: 2 }}
+                                                                >
+                                                                    <Box className="product-Item"
+                                                                        sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4, p: 4 }}
+                                                                    >
+                                                                        <Box className="product-image-icon eye-off"
+                                                                            sx={{ width: "15%", display: 'flex', justifyContent: 'flex-end' }}
+                                                                        >
+                                                                            <IconButton sx={{ marginRight: 1 }}>
+                                                                                <Icon className='eye-off' icon="mdi:eye-off-outline" fontSize={25} />
+                                                                            </IconButton>
+                                                                        </Box>
+
+                                                                        <Box className="product-image-block"
+                                                                            sx={{ width: "22%", display: 'flex', justifyContent: 'center' }}
+                                                                        >
+                                                                            <Box className="product-image"
+                                                                                sx={{ width: "70px", height: "70px", borderRadius: 1, overflow: 'hidden' }}
+                                                                            >
+                                                                                <img
+                                                                                    src={
+                                                                                        child?.image
+                                                                                            ? child?.image
+                                                                                            : '/images/products/image-placeholder-icon.png'
+                                                                                    }
+                                                                                    alt="Product"
+                                                                                    width="100%"
+                                                                                />
+                                                                            </Box>
+                                                                        </Box>
+
+                                                                        <Box className="product-content"
+                                                                            sx={{ width: "35%", wordBreak: 'break-all' }}
+                                                                        >
+                                                                            <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>
+                                                                                {child?.product_name}
+                                                                            </Typography>
+
+                                                                            <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>
+                                                                                {child?.product_number}
+                                                                            </Typography>
+
+                                                                            <Typography variant='div' component="p" sx={{ opacity: 0.5 }}>
+                                                                                {submissionType === 'capcode' &&
+                                                                                    'Only description/QTY will appear on invoice to facility'}
+                                                                            </Typography>
+                                                                        </Box>
+                                                                    </Box>
+                                                                </Box>
+                                                            ))
+                                                        }
+                                                    </React.Fragment>
+                                                );
                                             } else if (
                                                 product.product_type === 'capcode' &&
                                                 product.item_type === 'Implant'
@@ -1470,38 +1745,39 @@ const editCreateSalesOrder = () => {
                                                 const subText =
                                                     submissionType === 'capcode' && 'Only description/QTY will appear on invoice to facility'
 
-                                                return (
-                                                    <Box key={product.product_number} className="product-item-block product-disable" sx={{ width: '100%', overflow: 'auto', mb: 5, borderRadius: 2 }}>
-                                                        <Box className="product-Item" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4, p: 4 }}>
-                                                            <Box className="product-image-icon eye-off" sx={{ width: "15%", display: 'flex', justifyContent: 'flex-end' }}>
-                                                                <IconButton sx={{ marginRight: 1 }}>
-                                                                    <Icon className='eye-off' icon="mdi:eye-off-outline" fontSize={25} />
-                                                                </IconButton>
-                                                            </Box>
-                                                            <Box className="product-image-block" sx={{ width: "22%", display: 'flex', justifyContent: 'center' }}>
-                                                                <Box className="product-image" sx={{ width: "70px", height: "70px", borderRadius: 1, overflow: 'hidden' }}>
-                                                                    <img
-                                                                        src={
-                                                                            product?.image
-                                                                                ? product.image.startsWith('data:;base64')
-                                                                                    ? product.image
-                                                                                    : `data:image/jpeg;base64,${product.image}`
-                                                                                : '/images/products/image-placeholder-icon.png'
-                                                                        }
-                                                                        alt="Product"
-                                                                        width="100%"
-                                                                    />
+                                                return null
+                                                // return (
+                                                //     <Box key={product.product_number} className="product-item-block product-disable" sx={{ width: '100%', overflow: 'auto', mb: 5, borderRadius: 2 }}>
+                                                //         <Box className="product-Item" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4, p: 4 }}>
+                                                //             <Box className="product-image-icon eye-off" sx={{ width: "15%", display: 'flex', justifyContent: 'flex-end' }}>
+                                                //                 <IconButton sx={{ marginRight: 1 }}>
+                                                //                     <Icon className='eye-off' icon="mdi:eye-off-outline" fontSize={25} />
+                                                //                 </IconButton>
+                                                //             </Box>
+                                                //             <Box className="product-image-block" sx={{ width: "22%", display: 'flex', justifyContent: 'center' }}>
+                                                //                 <Box className="product-image" sx={{ width: "70px", height: "70px", borderRadius: 1, overflow: 'hidden' }}>
+                                                //                     <img
+                                                //                         src={
+                                                //                             product?.image
+                                                //                                 ? product.image
+                                                //                                     ? product.image
+                                                //                                     : product.image
+                                                //                                 : '/images/products/image-placeholder-icon.png'
+                                                //                         }
+                                                //                         alt="Product"
+                                                //                         width="100%"
+                                                //                     />
 
-                                                                </Box>
-                                                            </Box>
-                                                            <Box className="product-content" sx={{ width: "35%", wordBreak: 'break-all' }}>
-                                                                <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>{product?.product_name}</Typography>
-                                                                <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>{product?.product_number}</Typography>
-                                                                <Typography variant='div' component="p" sx={{ opacity: 0.5 }}>{subText}</Typography>
-                                                            </Box>
-                                                        </Box>
-                                                    </Box>
-                                                );
+                                                //                 </Box>
+                                                //             </Box>
+                                                //             <Box className="product-content" sx={{ width: "35%", wordBreak: 'break-all' }}>
+                                                //                 <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>{product?.product_name}</Typography>
+                                                //                 <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>{product?.product_number}</Typography>
+                                                //                 <Typography variant='div' component="p" sx={{ opacity: 0.5 }}>{subText}</Typography>
+                                                //             </Box>
+                                                //         </Box>
+                                                //     </Box>
+                                                // );
                                             } else if (product.product_type === 'Normal' && lapiLockProducts.includes(product.product_number)) {
                                                 return (
                                                     <Box key={index} className='product-info' sx={{ width: '100%', overflow: 'auto', p: 4 }}>
@@ -1539,7 +1815,7 @@ const editCreateSalesOrder = () => {
                                                                     <Box className="product-image" sx={{ width: "100px", height: "100px", borderRadius: 1, overflow: 'hidden' }}>
                                                                         <img src={
                                                                             product?.image
-                                                                                ? `data:image/jpeg;base64,${product?.image}`
+                                                                                ? product?.image
                                                                                 : '/images/products/image-placeholder-icon.png'
                                                                         } alt="Product" width="100%" />
                                                                     </Box>
@@ -1669,9 +1945,9 @@ const editCreateSalesOrder = () => {
                                                                                     <img
                                                                                         src={
                                                                                             sub?.image
-                                                                                                ? sub.image.startsWith('data:;base64')
+                                                                                                ? sub.image
                                                                                                     ? sub.image
-                                                                                                    : `data:image/jpeg;base64,${sub.image}`
+                                                                                                    : sub.image
                                                                                                 : '/images/products/image-placeholder-icon.png'
                                                                                         }
                                                                                         alt="Product"
@@ -1710,7 +1986,7 @@ const editCreateSalesOrder = () => {
                                                                             <Box className="product-image-block" sx={{ width: "30%", display: 'flex', justifyContent: 'center' }}>
                                                                                 <Box className="product-image" sx={{ width: "100px", height: "100px" }}>
                                                                                     <img
-                                                                                        src={sub?.image ? `data:image/jpeg;base64,${sub.image}` : '/images/products/image-placeholder-icon.png'}
+                                                                                        src={sub?.image ? sub.image : '/images/products/image-placeholder-icon.png'}
                                                                                         alt="Product"
                                                                                         width="100%"
                                                                                     />
@@ -1769,7 +2045,7 @@ const editCreateSalesOrder = () => {
                                                                     <Box className="product-image" sx={{ width: "100px", height: "100px", borderRadius: 1, overflow: 'hidden' }}>
                                                                         <img src={
                                                                             product?.image
-                                                                                ? `data:image/jpeg;base64,${product?.image}`
+                                                                                ? product?.image
                                                                                 : '/images/products/image-placeholder-icon.png'
                                                                         } alt="Product" width="100%" />
                                                                     </Box>
@@ -1907,9 +2183,10 @@ const editCreateSalesOrder = () => {
 
             <EditLapiLockItemModal open={openEditLapiLockItem} handleClose={handleClickCloseEditLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={getIsPriceLocked || isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} submission={submissionType} cartProducts={cartProducts} onItemUpdated={handleUpdateProduct} notHitApi={false} soNum={soNum} />
 
-
-            <AddCapCodesModal open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} />
-            <EditCapCodesModal open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={cartProducts} soNum={soNum} />
+            {openStepAdd &&
+                <AddCapCodesModal open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} soNum={soNum} />
+            }
+            <EditCapCodesModal open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} soNum={soNum} />
 
         </div >
     )

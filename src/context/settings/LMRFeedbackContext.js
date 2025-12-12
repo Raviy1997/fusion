@@ -17,6 +17,7 @@ const defaultProvider = {
     loading: true,
     fetchFeedback: () => { },
     deleteLMRFeedback: () => Promise.resolve(),
+    exportLMRFeedbackCsv: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -71,13 +72,36 @@ const LMRFeedbackProvider = ({ children }) => {
         }
     }
 
+    const exportLMRFeedbackCsv = async () => {
+        setLoading(true)
 
+
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.exportLMRFeedback,
+                method: 'GET',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            })
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+            }
+            return response
+        } catch (error) {
+            console.error('Error deleting region:', error)
+            toast.error(error?.response?.data?.message)
+        } finally {
+            setLoading(false)
+        }
+    }
 
     const values = {
         feedback,
         loading,
         fetchFeedback,
         deleteLMRFeedback,
+        exportLMRFeedbackCsv,
         setLoading
     }
 

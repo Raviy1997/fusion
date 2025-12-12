@@ -326,7 +326,7 @@ const billFacilityConfirm = () => {
 
     const handleClickCloseCustomerSignature = () => {
         if (sigCanvas.current) {
-            sigCanvas.current.clear(); // make sure it's blank when closing
+            sigCanvas.current.clear();
         }
         setOpenCustomerSignature(false);
     };
@@ -493,18 +493,18 @@ const billFacilityConfirm = () => {
 
     const handleBackRoute = () => {
         if (from) {
-            route.push(from) // go back to where it came from
+            route.push(from)
         } else {
-            route.push('/sales/bill-facility/') // fallback
+            route.push('/sales/bill-facility/')
         }
     }
 
 
     const handleClearSignature = () => {
         if (sigCanvas.current) {
-            sigCanvas.current.clear(); // clear the canvas
+            sigCanvas.current.clear();
         }
-        setSignatureData(null); // reset state
+        setSignatureData(null);
     };
 
     const handleAcceptSignature = () => {
@@ -661,8 +661,8 @@ const billFacilityConfirm = () => {
             lmr_comments: feedback?.comments || '',
             invoice_facility: formData?.is_this_metalogix_sales_order === 'Yes' ? 'Invoice facility from Metalogix' : 'Invoice facility from Fusion Orthopedics',
             btn_type: isSaveProgress ? 'Save-Progress' : 'Submit-Override-Request',
-            surgeryTypes: formData?.surgeryTypes
-
+            surgeryTypes: formData?.surgeryTypes,
+            division_id: responseData?.division_id || ''
         })
 
         if (res?.messageCode === 200 && res?.messageType === 'success') {
@@ -691,7 +691,7 @@ const billFacilityConfirm = () => {
     const handleSubmitOrder = async (feedback = {}) => {
         const res = await billFacility.createOrderInBillFacilityConfirm({
             customer_number: responseData?.customer_number,
-            submission_type: 'Normal',
+            submission_type: responseData?.submission_type,
             so_sales_rep_id: responseData?.so_sales_rep_id,
             so_sales_rep_username: responseData.so_sales_rep_username,
             is_this_metalogix_sales_order: formData?.is_this_metalogix_sales_order,
@@ -732,7 +732,8 @@ const billFacilityConfirm = () => {
             doctor_satisfaction: feedback?.satisfaction || '',
             lmr_comments: feedback?.comments || '',
             invoice_facility: formData?.is_this_metalogix_sales_order === 'Yes' ? 'Invoice facility from Metalogix' : 'Invoice facility from Fusion Orthopedics',
-            surgeryTypes: formData?.surgeryTypes
+            surgeryTypes: formData?.surgeryTypes,
+            division_id: responseData?.division_id || ''
 
             // btn_type: 'Save-Progress'
         })
@@ -777,31 +778,59 @@ const billFacilityConfirm = () => {
 
 
 
+    // const isFormValid = () => {
+    //     const po = formData.facilityPoNumber || '';
+    //     const skipPoValidation = responseData?.is_item_has_override_price_request === 'Yes';
+
+    //     if (responseData?.my_role_id === 11) {
+    //         // return isValidPoNumber(po);
+    //         return skipPoValidation ? true : isValidPoNumber(po);
+    //     }
+
+    //     return (
+    //         // isValidPoNumber(po) &&
+    //         (skipPoValidation ? true : isValidPoNumber(po)) &&
+    //         formData.trayNumber.length > 0 &&
+    //         formData.dateOfSurgery !== null &&
+    //         formData.doctor !== null &&
+    //         formData.patientDetails.trim() !== '' &&
+    //         formData.surgeryTypes.length > 0
+    //         // signatureData
+    //     );
+    // };
+
     const isFormValid = () => {
         const po = formData.facilityPoNumber || '';
-        const skipPoValidation = responseData?.is_item_has_override_price_request === 'Yes';
+        const skipAllValidation =
+            responseData?.is_item_has_override_price_request === 'Yes';
 
-        if (responseData?.my_role_id === 11) {
-            // return isValidPoNumber(po);
-            return skipPoValidation ? true : isValidPoNumber(po);
+        const isRole11 = responseData?.my_role_id === 11;
+
+        if (skipAllValidation) {
+            if (isRole11) {
+                return true;
+            }
+            return true;
+        }
+
+        if (isRole11) {
+            return isValidPoNumber(po);
         }
 
         return (
-            // isValidPoNumber(po) &&
-            (skipPoValidation ? true : isValidPoNumber(po)) &&
+            isValidPoNumber(po) &&
             formData.trayNumber.length > 0 &&
             formData.dateOfSurgery !== null &&
             formData.doctor !== null &&
             formData.patientDetails.trim() !== '' &&
             formData.surgeryTypes.length > 0
-            // signatureData
         );
     };
 
     useEffect(() => {
         if (responseData) {
             const isMetalogix = responseData?.is_this_metalogix_sales_order === "Yes";
-            setSelectedScheduleOption(isMetalogix ? "facilityMetalogix" : "facilityFusion");
+            setSelectedScheduleOption(isMetalogix && responseData?.sales_order?.invoice_facility === 'Invoice facility from Metalogix' ? "facilityMetalogix" : "facilityFusion");
 
             setFormData(prev => ({
                 ...prev,
@@ -889,11 +918,7 @@ const billFacilityConfirm = () => {
                                 <Controller
                                     name="scheduleOption"
                                     control={control}
-                                    defaultValue={
-                                        responseData?.is_this_metalogix_sales_order === "Yes"
-                                            ? "facilityMetalogix"
-                                            : "facilityFusion"
-                                    }
+                                    defaultValue={'facilityFusion'}
                                     render={({ field }) => (
                                         <FormControl>
                                             <RadioGroup
@@ -910,11 +935,11 @@ const billFacilityConfirm = () => {
                                                         const soItems = responseData?.items || [];
 
                                                         const soProductNumbers = soItems.map(item => item.product_number?.trim());
-                                                        const allAreMetalogix = soProductNumbers.every(productNumber =>
+                                                        const allAreMetalogix = soProductNumbers.some(productNumber =>
                                                             metalogixItems.includes(productNumber)
                                                         );
 
-                                                        if (!allAreMetalogix) {
+                                                        if (allAreMetalogix) {
                                                             setPendingMetalogixSelect(true);
                                                             setOpenMetalogixWarningModal(true);
                                                             return;
@@ -999,7 +1024,7 @@ const billFacilityConfirm = () => {
                         {responseData?.my_role_id !== 11 &&
                             <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
                                 <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 2 }}>Tray Number</Typography>
-                                <label className='tooltip'>Tag ALL base tray and caddy numbers present in the case : <span className='astrick-sign'>*</span>
+                                <label className='tooltip'>Tag ALL base tray and caddy numbers present in the case : {isOverride ? '' : <span className='astrick-sign'>*</span>}
                                     <Tooltip title={
                                         <>
                                             Tag all the serial numbers that were in the case, whether you utilized them or not.
@@ -1060,7 +1085,7 @@ const billFacilityConfirm = () => {
                                         <>
                                             <Grid item xs={12} sm={6}>
                                                 <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
-                                                    <label>Date Of Surgery <span className='astrick-sign'>*</span> </label>
+                                                    <label>Date Of Surgery {isOverride ? '' : <span className='astrick-sign'>*</span>}</label>
                                                     {/* <CustomTextField
                                             fullWidth
                                             type="date"
@@ -1082,7 +1107,7 @@ const billFacilityConfirm = () => {
                                             </Grid>
                                             <Grid item xs={12} sm={6}>
                                                 <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
-                                                    <label>Doctor Name<span className='astrick-sign'>*</span> </label>
+                                                    <label>Doctor Name {isOverride ? '' : <span className='astrick-sign'>*</span>} </label>
                                                     <Controller
                                                         name="doctor"
                                                         control={control}
@@ -1298,7 +1323,7 @@ const billFacilityConfirm = () => {
                                             </Grid>
                                             <Grid item xs={12} sm={6}>
                                                 <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
-                                                    <label>Patient Initials and Patient Number <span className='astrick-sign'>*</span> </label>
+                                                    <label>Patient Initials and Patient Number {isOverride ? '' : <span className='astrick-sign'>*</span>}</label>
                                                     <CustomTextField
                                                         fullWidth
                                                         value={formData.patientDetails}
@@ -1310,7 +1335,7 @@ const billFacilityConfirm = () => {
 
                                             <Grid item xs={12} sm={6}>
                                                 <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
-                                                    <label>Surgery Type <span className='astrick-sign'>*</span> </label>
+                                                    <label>Surgery Type {isOverride ? '' : <span className='astrick-sign'>*</span>} </label>
                                                     <Controller
                                                         name="surgeryType"
                                                         control={control}
@@ -1459,276 +1484,6 @@ const billFacilityConfirm = () => {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {/* {cartItems?.map((item, index) => (
-                                        <tr key={index}>
-                                            <td>
-                                                <p>{item.product_name}</p>
-                                                <span className="text-muted">{item.product_number}</span>
-                                            </td>
-                                            {!isSwitchOn && (
-                                                <td>
-                                                    <strong>${parseFloat(item.unit_price).toLocaleString()}</strong>
-                                                </td>
-                                            )}
-                                            <td>
-                                                <strong>{item.qnt}</strong>
-                                            </td>
-                                            {!isSwitchOn && (
-                                                <td>
-                                                    <strong>${parseFloat(item.total_price).toLocaleString()}</strong>
-                                                </td>
-                                            )}
-                                        </tr>
-                                    ))} */}
-                                    {/* {submissionType !== "LapiLock_No" && submissionType !== "Lapilock-CodeOnly-ED" ? (
-                                        cartItems?.map((item, index) => {
-                                            const showStrike =
-                                                item.default_unit_price !== undefined &&
-                                                item.unit_price !== undefined &&
-                                                item.is_override_price === true &&
-                                                Number(item.unit_price) !== Number(item.default_unit_price);
-
-                                            if (submissionType === "Normal" || submissionType === "LapiLock_Yes") {
-                                                return (
-                                                    <tr key={index}>
-                                                        <td scope="row" className="product-name">
-                                                            <p>{item.product_name}</p>
-                                                            <span className="text-muted">{item.product_number}</span>
-                                                        </td>
-                                                        <td className="price-data">
-                                                            <div className="series-info">
-                                                                <strong>
-                                                                    {showStrike && (
-                                                                        <>
-                                                                            <s>${Number(item.default_unit_price).toFixed(2)}</s>{" "}
-                                                                        </>
-                                                                    )}
-                                                                    ${Number(item.unit_price || 0).toFixed(2)}
-                                                                </strong>
-                                                            </div>
-                                                        </td>
-                                                        <td>
-                                                            <div className="series-info">
-                                                                <strong>{item.qnt}</strong>
-                                                            </div>
-                                                        </td>
-                                                        <td className="price-data">
-                                                            <div className="series-info">
-                                                                <strong>${Number(item.total_price || 0).toFixed(2)}</strong>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                );
-                                            } else {
-                                                if (!lapiLockProducts.includes(item.product_number)) {
-                                                    return (
-                                                        <tr key={index}>
-                                                            <td scope="row" className="product-name">
-                                                                <p>{item.product_name}</p>
-                                                                <span className="text-muted">{item.product_number}</span>
-                                                            </td>
-                                                            <td className="price-data">
-                                                                <div className="series-info">
-                                                                    <strong>
-                                                                        {showStrike && (
-                                                                            <>
-                                                                                <s>${Number(item.default_unit_price).toFixed(2)}</s>{" "}
-                                                                            </>
-                                                                        )}
-                                                                        ${Number(item.unit_price || 0).toFixed(2)}
-                                                                    </strong>
-                                                                </div>
-                                                            </td>
-                                                            <td>
-                                                                <div className="series-info">
-                                                                    <strong>{item.qnt}</strong>
-                                                                </div>
-                                                            </td>
-                                                            <td className="price-data">
-                                                                <div className="series-info">
-                                                                    <strong>${Number(item.total_price || 0).toFixed(2)}</strong>
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                    );
-                                                } else {
-                                                    return null;
-                                                }
-                                            }
-                                        })
-                                    ) : (
-                                        cartItems
-                                            ?.filter((item) => item.product_type === "Normal")
-                                            .map((item, index) => {
-                                                const showStrike =
-                                                    item.default_unit_price !== undefined &&
-                                                    item.unit_price !== undefined &&
-                                                    item.is_override_price === true &&
-                                                    Number(item.unit_price) !== Number(item.default_unit_price);
-
-                                                const isLapiCodeOnlyED =
-                                                    submissionType === "Lapilock-CodeOnly-ED" &&
-                                                    lapiLockProducts.includes(item.product_number);
-
-                                                return (
-                                                    <tr key={index}>
-                                                        <td scope="row" className="product-name">
-                                                            {console.log(item, "items")}
-                                                            <p>
-                                                                {item.product_name}
-                                                                <br />
-                                                                {/* {isLapiCodeOnlyED && llImplantsAddOnsDescriptionWithQty && (
-                                                                    <span
-                                                                        dangerouslySetInnerHTML={{
-                                                                            __html: llImplantsAddOnsDescriptionWithQty,
-                                                                        }}
-                                                                    />
-                                                                )} */}
-                                    {/* </p>
-                                                            <span className="text-muted">{item.product_number}</span>
-                                                        </td>
-                                                        <td className="price-data">
-                                                            <div className="series-info">
-                                                                <strong>
-                                                                    {showStrike && (
-                                                                        <>
-                                                                            <s>${Number(item.default_unit_price).toFixed(2)}</s>{" "}
-                                                                        </>
-                                                                    )}
-                                                                    ${Number(item.unit_price || 0).toFixed(2)}
-                                                                </strong>
-                                                            </div>
-                                                        </td>
-                                                        <td>
-                                                            <div className="series-info">
-                                                                <strong>{item.qnt}</strong>
-                                                            </div>
-                                                        </td>
-                                                        <td className="price-data">
-                                                            <div className="series-info">
-                                                                <strong>${Number(item.total_price || 0).toFixed(2)}</strong>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                );
-                                            })
-                                    )} */}
-
-
-                                    {/* {(submissionType !== "LapiLock_No" && submissionType !== "Lapilock-CodeOnly-ED" && submissionType !== 'capcode') ? (
-                                        cartItems?.map((item, index) => {
-                                            if (submissionType === "LapiLock_Yes" || submissionType === "Normal") {
-                                                return (
-                                                    <tr key={index}>
-                                                        <td>
-                                                            <p>{item.product_name}</p>
-                                                            <span className="text-muted">{item.product_number}</span>
-                                                        </td>
-                                                        {!isSwitchOn && (
-                                                            <td>
-                                                                <strong> */}
-                                    {/* Override price logic */}
-                                    {/* {isItemHasOverridePriceRequest === 'Yes' && item.unit_price !== item.default_unit_price && (
-                                                                        <>
-                                                                            <s>${parseFloat(item.default_unit_price).toFixed(2)}</s>{' '}
-                                                                        </>
-                                                                    )}
-                                                                    ${parseFloat(item.unit_price).toFixed(2)}
-                                                                </strong>
-                                                            </td>
-                                                        )}
-                                                        <td>
-                                                            <strong>{item.qnt}</strong>
-                                                        </td>
-                                                        {!isSwitchOn && (
-                                                            <td>
-                                                                <strong>${parseFloat(item.total_price).toFixed(2)}</strong>
-                                                            </td>
-                                                        )}
-                                                    </tr>
-                                                );
-                                            } else if (!lapiLockProducts.includes(item.product_number)) {
-                                                return (
-                                                    <tr key={index}>
-                                                        <td>
-                                                            <p>{item.product_name}</p>
-                                                            <span className="text-muted">{item.product_number}</span>
-                                                        </td>
-
-                                                        {!isSwitchOn && (
-                                                            <td>
-                                                                <strong> */}
-                                    {/* {isItemHasOverridePriceRequest === 'Yes' && item.unit_price !== item.default_unit_price && (
-                                                                        <>
-                                                                            <s>${parseFloat(item.default_unit_price).toFixed(2)}</s>{' '}
-                                                                        </>
-                                                                    )} */}
-                                    {/* ${parseFloat(item.unit_price).toFixed(2)}
-                                                                </strong>
-                                                            </td>
-                                                        )}
-                                                        <td>
-                                                            <strong>{item.qnt}</strong>
-                                                        </td>
-                                                        {!isSwitchOn && (
-                                                            <td>
-                                                                <strong>${parseFloat(item.total_price).toFixed(2)}</strong>
-                                                            </td>
-                                                        )}
-                                                    </tr>
-                                                );
-                                            } else if (!lapiLockProducts.includes(item.product_number)) {
-
-                                            }
-                                            else {
-                                                return null;
-                                            }
-                                        })
-                                    ) : (
-                                        cartItems?.map((item, index) => {
-                                            if (item.product_type === "Normal") {
-
-                                                return (
-                                                    <tr key={index}>
-                                                        <td>
-                                                            <p>
-                                                                {item.product_name}
-                                                                <br />
-                                                                {submissionType === "Lapilock-CodeOnly-ED" && lapiLockProducts.includes(item.product_number) || submissionType === 'capcode' && (
-                                                                    <span dangerouslySetInnerHTML={{ __html: llImplantsAddOnsDescriptionWithQty }} />
-                                                                )}
-                                                            </p>
-                                                            <span className="text-muted">{item.product_number}</span>
-                                                        </td>
-                                                        {!isSwitchOn && (
-                                                            <td>
-                                                                <strong>
-                                                                    {isItemHasOverridePriceRequest === 'Yes' && item.unit_price !== item.default_unit_price && (
-                                                                        <>
-                                                                            <s>${parseFloat(item.default_unit_price).toFixed(2)}</s>{' '}
-                                                                        </>
-                                                                    )}
-                                                                    ${parseFloat(item.unit_price).toFixed(2)}
-                                                                </strong>
-                                                            </td>
-                                                        )}
-                                                        <td>
-                                                            <strong>{item.qnt}</strong>
-                                                        </td>
-                                                        {!isSwitchOn && (
-                                                            <td>
-                                                                <strong>${parseFloat(item.total_price).toFixed(2)}</strong>
-                                                            </td>
-                                                        )}
-                                                    </tr>
-                                                );
-                                            } else {
-                                                return null;
-                                            }
-                                        })
-                                    )} */}
-
-
                                     {(submissionType !== "LapiLock_No" &&
                                         submissionType !== "Lapilock-CodeOnly-ED" &&
                                         submissionType !== "capcode") ? (

@@ -46,7 +46,6 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
     const productsArray = featuredProducts()
     const billFacility = useBillFacility()
     const router = useRouter()
-
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedImplants, setSelectedImplants] = useState([]);
     const [filteredImplants, setFilteredImplants] = useState([]);
@@ -82,7 +81,7 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
 
             const categoryName = currentStep.category_name;
 
-            const hasSelectedItem = cartItems.some(
+            const hasSelectedItem = cartItems?.some(
                 item => item.step_number === activeStep
             );
 
@@ -128,7 +127,7 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
     }, [cartProductsVersion])
 
     useEffect(() => {
-        const implantsInStep = cartItems.filter(
+        const implantsInStep = cartItems?.filter(
             item => item?.item_type === 'Implant' && item?.step_number === activeStep
         );
         setSelectedImplants(implantsInStep);
@@ -141,13 +140,6 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
     };
 
 
-
-
-    useEffect(() => {
-        if (product_info) {
-            setPrice(Number(normalProduct?.unit_price).toFixed(2));
-        }
-    }, [productDetails]);
 
 
     useEffect(() => {
@@ -164,18 +156,59 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
 
 
 
+    // useEffect(() => {
+    //     if (cartProducts?.length > 0) {
+    //         const normalProducts = cartProducts.filter(
+    //             (p) => p.product_type === 'Normal' && p.item_type === 'Normal'
+    //         );
+
+    //         if (normalProducts.length > 0) {
+    //             setCartItems((prev) => [...prev, ...normalProducts]);
+    //             setNormalProduct(normalProducts[0])
+    //         }
+    //     }
+    // }, [cartProducts]);
     useEffect(() => {
-        if (cartProducts?.length > 0) {
-            const normalProducts = cartProducts.filter(
-                (p) => p.product_type === 'Normal' && p.item_type === 'Normal'
+        if (!cartProducts?.length || !product_info?.num) return;
+
+        const parentNumber = product_info.num;
+
+        const matchedProduct = cartProducts.find(
+            (p) =>
+                p.product_type === 'Normal' &&
+                p.item_type === 'Normal' &&
+                p.product_number === parentNumber
+        );
+
+        if (!matchedProduct) return;
+
+        setNormalProduct(matchedProduct);
+
+        const childItems = cartProducts.filter(
+            (p) =>
+                p.product_type === 'capcode' &&
+                p.item_type === 'Implant' &&
+                p.parentItemId === parentNumber
+        );
+
+        const allItemsToAdd = [matchedProduct, ...childItems];
+
+        setCartItems((prev) => {
+            const existingNumbers = new Set(prev.map((item) => item.product_number));
+
+            const newItems = allItemsToAdd.filter(
+                (item) => !existingNumbers.has(item.product_number)
             );
 
-            if (normalProducts.length > 0) {
-                setCartItems((prev) => [...prev, ...normalProducts]);
-                setNormalProduct(normalProducts[0])
-            }
+            return [...prev, ...newItems];
+        });
+    }, [cartProducts, product_info]);
+
+    useEffect(() => {
+        if (product_info) {
+            setPrice(Number(normalProduct?.unit_price).toFixed(2));
         }
-    }, [cartProducts]);
+    }, [normalProduct, productDetails]);
 
 
     useEffect(() => {
@@ -208,7 +241,7 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
     const handleProductDetail = async (e, productNum) => {
         e.preventDefault();
 
-        const existingCapcodeItems = cartItems.filter(
+        const existingCapcodeItems = cartItems?.filter(
             item => item.step_number === activeStep && item.product_type === 'capcode'
         );
 
@@ -233,11 +266,11 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
             const product_info = res?.data?.product_info;
             const product_image = product_info.image === "" || product_info.image === undefined
                 ? '/images/products/image-placeholder-icon.png'
-                : `data:;base64,${product_info.image}`;
+                : product_info?.image;
 
             const partId = product_info.partId;
 
-            const isAlreadyAdded = cartItems.some(item =>
+            const isAlreadyAdded = cartItems?.some(item =>
                 item.partId === partId && item.product_type === 'Normal'
             );
             if (isAlreadyAdded) return false;
@@ -277,7 +310,7 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
 
         const categoryName = currentStep.category_name;
 
-        const hasSelectedItem = cartItems.some(
+        const hasSelectedItem = cartItems?.some(
             item => item.step_number === activeStep
         );
 
@@ -297,7 +330,7 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
             return;
         }
 
-        const filteredCartItems = cartItems.filter(item => item.product_number !== 'None');
+        const filteredCartItems = cartItems?.filter(item => item.product_number !== 'None');
         const uniqueItemsMap = new Map();
         filteredCartItems.forEach(item => {
             const key = `${item.product_number}-${item.step_number}-${item.product_type}`;
@@ -306,9 +339,26 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
             }
         });
 
-        const uniqueCartItems = Array.from(uniqueItemsMap.values());
+        let uniqueCartItems = Array.from(uniqueItemsMap.values());
+        const normalParent = uniqueCartItems.find(
+            x =>
+                x.product_type === "Normal" &&
+                x.item_type === "Normal"
+        );
 
-        const res = await productsArray.addToCartLapiLockProduct(uniqueCartItems, submissionType, soNum)
+        if (normalParent) {
+            uniqueCartItems = uniqueCartItems.map(item => {
+                if (item.product_type === "capcode" && item.item_type === "Implant") {
+                    return {
+                        ...item,
+                        parentItemId: normalParent.product_number
+                    };
+                }
+                return item;
+            });
+        }
+
+        const res = await productsArray.addToCartCapCodeProduct(uniqueCartItems, submissionType, soNum)
         if (res?.messageCode === 200 && res?.message === 'success') {
             if (router?.query?.so_num) {
                 billFacility.fetchEditItem(router?.query?.so_num)
@@ -322,23 +372,12 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
 
     };
 
-    const handleCloseModal = () => {
-        handleClose()
-        setActiveStep(1);
-        // setSelectedImplants([]);
-        // setFilteredImplants([]);
-        // setCartItems([]);
-        setSearchTerm('');
-        setPrice('0.00');
-    }
-
-
     const handleUpdateCartItemQty = (
         product_number,
         newQty,
         quantityLimit,
     ) => {
-        const stepItems = cartItems.filter(
+        const stepItems = cartItems?.filter(
             item => item.step_number === activeStep && item.product_type === 'capcode'
         );
 
@@ -363,7 +402,7 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
 
             const originalQty = stepItems.find(item => item.product_number === product_number)?.qnt || 1;
 
-            const rollbackItems = cartItems.map(item => {
+            const rollbackItems = cartItems?.map(item => {
                 if (item.product_number === product_number && item.step_number === activeStep) {
                     return {
                         ...item,
@@ -377,7 +416,7 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
             return;
         }
 
-        const updatedItems = cartItems.map(item => {
+        const updatedItems = cartItems?.map(item => {
             if (item.product_number === product_number && item.step_number === activeStep) {
                 return {
                     ...item,
@@ -389,6 +428,17 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
 
         setCartItems(updatedItems);
     };
+
+    const handleCloseModal = () => {
+        handleClose()
+        setActiveStep(1);
+        // setSelectedImplants([]);
+        // setFilteredImplants([]);
+        setCartItems([]);
+        setSearchTerm('');
+        setPrice('0.00');
+    }
+
 
     return (
         <div>
@@ -490,14 +540,14 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
                                             for (let implant of updatedSelected) {
                                                 if (!implant?.num || implant.num === 'None') continue;
 
-                                                if (!cartItems.some(item => item.product_number === implant.num && item.step_number === activeStep)) {
+                                                if (!cartItems?.some(item => item.product_number === implant.num && item.step_number === activeStep)) {
                                                     await handleProductDetail(event, implant.num);
                                                 }
                                             }
 
                                             const stepImplants = cartItems
                                                 .filter(item => item.item_type === 'Implant' && item.step_number === activeStep)
-                                                .concat(updatedSelected.filter(item => !cartItems.some(ci => ci.product_number === item.num)));
+                                                .concat(updatedSelected.filter(item => !cartItems?.some(ci => ci.product_number === item.num)));
 
                                             setSelectedImplants(stepImplants);
 
@@ -555,7 +605,7 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
                                                         onDelete={() => {
                                                             const deletedNum = option.num || option.product_number;
 
-                                                            const updatedImplants = selectedImplants.filter(item =>
+                                                            const updatedImplants = selectedImplants?.filter(item =>
                                                                 (item.num || item.product_number) !== deletedNum
                                                             );
                                                             setSelectedImplants(updatedImplants);
@@ -575,7 +625,7 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
                                             style: { maxHeight: 200, overflowY: 'auto' }
                                         }}
                                         noOptionsText={
-                                            selectedImplants.length >= quantityLimit
+                                            selectedImplants?.length >= quantityLimit
                                                 ? `You can only select ${quantityLimit} item${quantityLimit > 1 ? 's' : ''}`
                                                 : 'No results found'
                                         }
@@ -639,15 +689,14 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
                                 Selected Items
                             </Typography>
 
-                            {cartItems.length > 0 && (
+                            {cartItems?.length > 0 && (
                                 <Box className="step-product-list">
-                                    {cartItems
-                                        .filter(
-                                            item =>
-                                                item.product_type === 'capcode' &&
-                                                item.item_type === 'Implant' &&
-                                                item.product_number !== 'None'
-                                        )
+                                    {cartItems?.filter(
+                                        item =>
+                                            item.product_type === 'capcode' &&
+                                            item.item_type === 'Implant' &&
+                                            item.product_number !== 'None'
+                                    )
                                         // .filter(item => item.product_type === 'capcode' && item.item_type === 'Implant')
                                         .map((item, index) => (
                                             <Card
@@ -738,12 +787,12 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
                                                         size="medium"
                                                         sx={{ border: '1px solid', width: '60px', borderRadius: 1, color: '#E42728' }}
                                                         onClick={() => {
-                                                            const updatedCartItems = cartItems.filter(cartItem => cartItem.product_number !== item.product_number);
+                                                            const updatedCartItems = cartItems?.filter(cartItem => cartItem.product_number !== item.product_number);
                                                             setCartItems(updatedCartItems);
                                                             setSearchTerm('');
-                                                            setSelectedImplants(selectedImplants.filter(selected => selected.num !== item.product_number));
+                                                            setSelectedImplants(selectedImplants?.filter(selected => selected.num !== item.product_number));
                                                             setFilteredImplants([]);
-                                                            // setSelectedImplants(selectedImplants.filter(selected => selected.num !== item.product_number));
+                                                            // setSelectedImplants(selectedImplants?.filter(selected => selected.num !== item.product_number));
                                                         }}
                                                     >
                                                         <Icon icon="mdi:delete-outline" />

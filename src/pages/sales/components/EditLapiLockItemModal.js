@@ -1859,7 +1859,7 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
                             <Box className="product-image" sx={{ width: '100%', display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around', gap: 4, pt: 5, pb: 5 }}>
                                 <img src={
                                     product?.image
-                                        ? `data:image/jpeg;base64,${product?.image}`
+                                        ? product?.image
                                         :
                                         '/images/products/image-placeholder-icon.png'
                                 } alt="Product" width="100%" />
@@ -2288,8 +2288,8 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
                                     (() => {
                                         const image = llProductDetails?.image
                                         if (!image) return '/images/products/image-placeholder-icon.png'
-                                        if (image.startsWith('data:image')) return image
-                                        return `data:image/jpeg;base64,${image}`
+                                        if (image) return image
+                                        return image
                                     })()
                                 } alt="Product" width="100%" />
                             </Box>

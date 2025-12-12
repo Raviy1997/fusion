@@ -471,7 +471,7 @@ const index = () => {
                                                         <img
                                                             src={
                                                                 product?.imageThumbnail
-                                                                    ? `data:image/jpeg;base64,${product?.imageThumbnail}`
+                                                                    ? product?.imageThumbnail
                                                                     : '/images/products/image-placeholder-icon.png'
                                                             }
                                                             alt={product?.name}

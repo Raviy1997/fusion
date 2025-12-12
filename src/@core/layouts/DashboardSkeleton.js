@@ -16,7 +16,7 @@ export const DashboardSkeleton = () => {
     if (!skeletonLoader || !dashboardLoading) return null;
 
     return (
-        <Box sx={{ p: 5 }} >
+        <Box className="dashboard_skelton" sx={{ p: 5 }} >
             <Skeleton variant="text" width="30%" height={40} sx={{ mb: 4 }} />
 
             <Grid container spacing={2} sx={{ mb: 4 }}>

@@ -41,6 +41,7 @@ import { useAuth } from 'src/hooks/authentication/useAuth'
 import CapCodes from './components/CapCodes'
 import Distributors from './components/Distributors'
 import NationalAccountsMap from './components/NationalAccountsMap'
+import Divisions from './components/divisions'
 
 
 
@@ -90,6 +91,7 @@ const SettingPage = () => {
   const menuItems = [
     { id: 'announcement', label: 'Announcement', icon: 'mdi:volume-high' },
     { id: 'capCodes', label: 'CAP Codes', icon: 'mdi:school' },
+    { id: 'divisions', label: 'Divisions', icon: 'mdi:school' },
     // { id: 'distributors', label: 'Distributors', icon: 'mdi:school' },
     { id: 'featuredProducts', label: 'Featured Products', icon: 'mdi:view-grid-outline' },
     { id: 'forms', label: 'Forms', icon: 'mdi:cloud-arrow-up-outline' },
@@ -130,6 +132,7 @@ const SettingPage = () => {
   const tabContentMap = {
     announcement: (<Announcement />),
     capCodes: (<CapCodes />),
+    divisions: (<Divisions />),
     // distributors: (<Distributors />),
     nationalAccountsMap: (<NationalAccountsMap />),
     featuredProducts: (<FeatureProducts />),

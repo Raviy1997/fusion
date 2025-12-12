@@ -38,13 +38,14 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     }
 }))
 
-const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allograftProducts, isPriceLocked, myRole }) => {
+const AddCapCodesModal = ({ open, handleClose, productDetails, soNum }) => {
 
     const wrapperRef = useRef(null);
     const inputRef = useRef(null);
     const { steps, product_info } = productDetails || {};
     const productsArray = featuredProducts()
     const billFacility = useBillFacility()
+    const router = useRouter()
 
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedImplants, setSelectedImplants] = useState([]);
@@ -141,7 +142,6 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
 
     }, [product_info])
 
-
     useEffect(() => {
         if (!product_info) return;
 
@@ -227,7 +227,7 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
             const product_info = res?.data?.product_info;
             const product_image = product_info.image === "" || product_info.image === undefined
                 ? '/images/products/image-placeholder-icon.png'
-                : `data:;base64,${product_info.image}`;
+                : product_info.image
 
             const partId = product_info.partId;
 
@@ -261,7 +261,6 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
 
         return false;
     };
-
 
     const handleAdd = async () => {
         const currentStep =
@@ -300,28 +299,35 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
             }
         });
 
-        const uniqueCartItems = Array.from(uniqueItemsMap.values());
+        let uniqueCartItems = Array.from(uniqueItemsMap.values());
+        const normalParent = uniqueCartItems.find(
+            x =>
+                x.product_type === "Normal" &&
+                x.item_type === "Normal"
+        );
 
-
-        const res = await productsArray.addToCartLapiLockProduct(uniqueCartItems, submissionType)
-        if (res.messageCode === 200 && res.message === 'success') {
-            billFacility.fetchBillFacilities()
+        if (normalParent) {
+            uniqueCartItems = uniqueCartItems.map(item => {
+                if (item.product_type === "capcode" && item.item_type === "Implant") {
+                    return {
+                        ...item,
+                        parentItemId: normalParent.product_number
+                    };
+                }
+                return item;
+            });
+        }
+        const res = await productsArray.addToCartCapCodeProduct(uniqueCartItems, submissionType, soNum)
+        if (res?.messageCode === 200 && res?.message === 'success') {
+            if (router?.query?.so_num) {
+                billFacility.fetchEditItem(router?.query?.so_num)
+            } else {
+                billFacility.fetchBillFacilities()
+            }
             handleCloseModal()
         }
 
     };
-
-    const handleCloseModal = () => {
-        handleClose()
-        setActiveStep(1);
-        setSelectedImplants([]);
-        setFilteredImplants([]);
-        setCartItems([]);
-        setSearchTerm('');
-        setPrice('0.00');
-    }
-
-
 
     const handleUpdateCartItemQty = (
         product_number,
@@ -380,6 +386,15 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, allo
         setCartItems(updatedItems);
     };
 
+    const handleCloseModal = () => {
+        handleClose()
+        setActiveStep(1);
+        setSelectedImplants([]);
+        setFilteredImplants([]);
+        setCartItems([]);
+        setSearchTerm('');
+        setPrice('0.00');
+    }
 
     return (
         <div>

@@ -325,7 +325,7 @@ const AclGuard = props => {
           alignItems: 'center',
           justifyContent: 'center'
         }}
-        //  className='global_spinner_loader'
+          className='global_spinner_loader'
         >
           <Spinner />
         </div>
@@ -339,7 +339,6 @@ const AclGuard = props => {
       path.endsWith('-dashboard/') ||
       path.endsWith('dashboard/');
 
-    console.log('isDashboardRoute', isDashboardRoute, router.asPath);
     return <AbilityContext.Provider value={ability}>
       {isDashboardRoute ? <DashboardSkeleton /> : <GlobalSpinner />}
       {children}

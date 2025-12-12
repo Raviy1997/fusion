@@ -112,7 +112,6 @@ const salesOrderSummary = () => {
     })
 
 
-
     const [personName, setPersonName] = useState([])
     const [personNameNative, setPersonNameNative] = useState([])
     const [startDate, setStartDate] = useState(startOfMonth(new Date()));
@@ -197,14 +196,12 @@ const salesOrderSummary = () => {
         }
 
         if (isAllZipSelected) {
-            myZips = zipData.filter(Boolean);
+            myZips = zipData.filter(z => z !== null && z !== undefined);
         } else {
             myZips = data.zip
                 .map(f => (typeof f === "string" ? f : f.num))
                 .filter(Boolean);
         }
-
-        console.log(myZips, data.zip, "myZips myZips")
 
         if (isAllFacilitiesSelected) {
             myFacility = facilitiesData.map(f => f.name).filter(Boolean)
@@ -219,20 +216,30 @@ const salesOrderSummary = () => {
         }
 
         const daterange = `${format(new Date(startDateRange), 'MM-dd-yyyy')} to ${format(new Date(endDateRange), 'MM-dd-yyyy')}`
-        const res = await reports.fetchFilteredItemizedSales({
+        // const res = await reports.fetchFilteredItemizedSales({
+        //     myState,
+        //     myZips,
+        //     myFacility,
+        //     myProductItemNumbers,
+        //     daterange,
+        // })
+
+        // if (res?.messageCode === 200 && res?.messageType === "success") {
+        //     localStorage.setItem('itemizesSalesReportData', JSON.stringify(res.data));
+
+        //     window.open('/report/sales/itemizedReport/', '_blank');
+        // }
+
+        const filters = {
             myState,
             myZips,
             myFacility,
             myProductItemNumbers,
             daterange,
-        })
-
-        if (res?.messageCode === 200 && res?.messageType === "success") {
-            localStorage.setItem('itemizesSalesReportData', JSON.stringify(res.data));
-
-            window.open('/report/sales/itemizedReport/', '_blank');
         }
 
+        localStorage.setItem('itemizesSalesReportData', JSON.stringify(filters))
+        window.open('/report/sales/itemizedReport/', '_blank');
     }
 
 
@@ -329,370 +336,6 @@ const salesOrderSummary = () => {
                                     }}
                                 />
 
-                                {/* <Controller
-                                    name="zip"
-                                    control={control}
-                                    render={({ field }) => {
-                                        const handleChange = (_, newValue = []) => {
-                                            const defaultOption = updatedZipData.find(
-                                                (opt) => typeof opt === "object" && opt.isDefault
-                                            );
-
-                                            if (newValue.length === 0) {
-                                                field.onChange([defaultOption]);
-                                                return;
-                                            }
-
-                                            const justSelected = newValue.at(-1);
-
-                                            if (typeof justSelected === "object" && justSelected?.isDefault) {
-                                                field.onChange([defaultOption]);
-                                                return;
-                                            }
-
-                                            const filtered = newValue.filter(
-                                                (opt) => !(typeof opt === "object" && opt.isDefault)
-                                            );
-                                            field.onChange(filtered);
-                                        };
-
-                                        const value = field.value || [defaultZipOption];
-
-                                        return (
-                                            <CustomAutocomplete
-                                                multiple
-                                                options={updatedZipData}
-                                                filterSelectedOptions={false}
-                                                // ✅ only filter what matches input, limit to 200 max results
-                                                filterOptions={(options, state) => {
-                                                    const input = state.inputValue.toLowerCase();
-                                                    const filtered = options.filter((opt) => {
-                                                        const label =
-                                                            typeof opt === "string" ? opt : opt?.num || "";
-                                                        return label.toLowerCase().includes(input);
-                                                    });
-                                                    return filtered.slice(0, 200); // show only first 200 matches
-                                                }}
-                                                sx={{ width: "100%", mb: 6 }}
-                                                getOptionLabel={(option) =>
-                                                    typeof option === "string" ? option : option?.num || ""
-                                                }
-                                                value={value}
-                                                onChange={handleChange}
-                                                isOptionEqualToValue={(option, value) =>
-                                                    typeof option === "string"
-                                                        ? option === value
-                                                        : option.num === value.num
-                                                }
-                                                renderInput={(params) => (
-                                                    <CustomTextField
-                                                        {...params}
-                                                        label="Select Zip"
-                                                        error={!!errors.zip}
-                                                        helperText={errors.zip?.message}
-                                                    />
-                                                )}
-                                                renderTags={(value, getTagProps) =>
-                                                    value.map((option, index) => {
-                                                        const isDefault =
-                                                            typeof option === "object" && option?.isDefault;
-                                                        const label =
-                                                            typeof option === "string" ? option : option.num;
-
-                                                        return (
-                                                            <Chip
-                                                                label={label}
-                                                                {...getTagProps({ index })}
-                                                                onDelete={
-                                                                    isDefault
-                                                                        ? undefined
-                                                                        : getTagProps({ index }).onDelete
-                                                                }
-                                                                sx={{
-                                                                    backgroundColor: "#fdb615",
-                                                                    color: "white",
-                                                                    fontWeight: "bold",
-                                                                    "& .MuiChip-deleteIcon": {
-                                                                        display: isDefault ? "none" : "inline",
-                                                                    },
-                                                                }}
-                                                            />
-                                                        );
-                                                    })
-                                                }
-                                            />
-                                        );
-                                    }}
-                                /> */}
-
-
-                                {/* <Controller
-                                    name="zip"
-                                    control={control}
-                                    render={({ field }) => {
-                                        const handleChange = (_, newValue = []) => {
-                                            const defaultOption = updatedZipData.find(
-                                                (opt) => typeof opt === "object" && opt.isDefault
-                                            );
-
-                                            if (newValue.length === 0) {
-                                                field.onChange([defaultOption]);
-                                                return;
-                                            }
-
-                                            const justSelected = newValue.at(-1);
-
-                                            if (typeof justSelected === "object" && justSelected?.isDefault) {
-                                                field.onChange([defaultOption]);
-                                                return;
-                                            }
-
-                                            const filtered = newValue.filter(
-                                                (opt) => !(typeof opt === "object" && opt.isDefault)
-                                            );
-                                            field.onChange(filtered);
-                                        };
-
-                                        const value = field.value || [defaultZipOption];
-
-                                        const [visibleCount, setVisibleCount] = React.useState(200);
-                                        const listboxRef = React.useRef(null);
-                                        const scrollPosRef = React.useRef(0);
-
-                                        // Slice visible options
-                                        const filteredOptions = React.useMemo(() => {
-                                            return updatedZipData.slice(0, visibleCount);
-                                        }, [updatedZipData, visibleCount]);
-
-                                        // Restore scroll after re-render
-                                        React.useEffect(() => {
-                                            if (listboxRef.current) {
-                                                listboxRef.current.scrollTop = scrollPosRef.current;
-                                            }
-                                        }, [visibleCount]);
-
-                                        return (
-                                            <CustomAutocomplete
-                                                multiple
-                                                options={filteredOptions}
-                                                filterSelectedOptions={false}
-                                                sx={{ width: "100%", mb: 6 }}
-                                                getOptionLabel={(option) =>
-                                                    typeof option === "string" ? option : option?.num || ""
-                                                }
-                                                value={value}
-                                                onChange={handleChange}
-                                                isOptionEqualToValue={(option, value) =>
-                                                    typeof option === "string"
-                                                        ? option === value
-                                                        : option.num === value.num
-                                                }
-                                                renderInput={(params) => (
-                                                    <CustomTextField
-                                                        {...params}
-                                                        label="Select Zip"
-                                                        error={!!errors.zip}
-                                                        helperText={errors.zip?.message}
-                                                    />
-                                                )}
-                                                renderTags={(value, getTagProps) =>
-                                                    value.map((option, index) => {
-                                                        const isDefault =
-                                                            typeof option === "object" && option?.isDefault;
-                                                        const label =
-                                                            typeof option === "string" ? option : option.num;
-
-                                                        return (
-                                                            <Chip
-                                                                label={label}
-                                                                {...getTagProps({ index })}
-                                                                onDelete={
-                                                                    isDefault
-                                                                        ? undefined
-                                                                        : getTagProps({ index }).onDelete
-                                                                }
-                                                                sx={{
-                                                                    backgroundColor: "#fdb615",
-                                                                    color: "white",
-                                                                    fontWeight: "bold",
-                                                                    "& .MuiChip-deleteIcon": {
-                                                                        display: isDefault ? "none" : "inline",
-                                                                    },
-                                                                }}
-                                                            />
-                                                        );
-                                                    })
-                                                }
-                                                ListboxProps={{
-                                                    ref: listboxRef,
-                                                    onScroll: (event) => {
-                                                        const listboxNode = event.currentTarget;
-                                                        // Save scroll before state update
-                                                        scrollPosRef.current = listboxNode.scrollTop;
-
-                                                        if (
-                                                            listboxNode.scrollTop + listboxNode.clientHeight >=
-                                                            listboxNode.scrollHeight - 50
-                                                        ) {
-                                                            setVisibleCount((prev) =>
-                                                                Math.min(prev + 200, updatedZipData.length)
-                                                            );
-                                                        }
-                                                    },
-                                                    style: { maxHeight: 300, overflow: "auto" },
-                                                }}
-                                            />
-                                        );
-                                    }}
-                                /> */}
-
-
-                                {/* <Controller
-                                    name="zip"
-                                    control={control}
-                                    render={({ field }) => {
-                                        const handleChange = (_, newValue = []) => {
-                                            const defaultOption = updatedZipData.find(
-                                                (opt) => typeof opt === "object" && opt.isDefault
-                                            );
-
-                                            if (newValue.length === 0) {
-                                                field.onChange([defaultOption]);
-                                                return;
-                                            }
-
-                                            const justSelected = newValue.at(-1);
-
-                                            if (typeof justSelected === "object" && justSelected?.isDefault) {
-                                                field.onChange([defaultOption]);
-                                                return;
-                                            }
-
-                                            const filtered = newValue.filter(
-                                                (opt) => !(typeof opt === "object" && opt.isDefault)
-                                            );
-                                            field.onChange(filtered);
-                                        };
-
-                                        const value = field.value || [defaultZipOption];
-
-                                        const [visibleCount, setVisibleCount] = React.useState(200);
-                                        const [searchTerm, setSearchTerm] = React.useState("");
-                                        const [inputValue, setInputValue] = React.useState("");
-                                        const listboxRef = React.useRef(null);
-                                        const scrollPosRef = React.useRef(0);
-
-                                        // Filter by search term (on full dataset)
-                                        const searchedData = React.useMemo(() => {
-                                            if (!searchTerm) return updatedZipData;
-                                            return updatedZipData.filter((opt) =>
-                                                String(opt?.num || "")
-                                                    .toLowerCase()
-                                                    .includes(searchTerm.toLowerCase())
-                                            );
-                                        }, [updatedZipData, searchTerm]);
-
-                                        // Slice for infinite scroll
-                                        const filteredOptions = React.useMemo(() => {
-                                            if (searchTerm) {
-                                                // Show all matching results when searching
-                                                return searchedData;
-                                            }
-                                            // Otherwise, infinite scroll slice
-                                            return searchedData.slice(0, visibleCount);
-                                        }, [searchedData, visibleCount, searchTerm]);
-
-                                        // Restore scroll after re-render
-                                        React.useEffect(() => {
-                                            if (listboxRef.current) {
-                                                listboxRef.current.scrollTop = scrollPosRef.current;
-                                            }
-                                        }, [visibleCount]);
-
-                                        return (
-                                            <CustomAutocomplete
-                                                multiple
-                                                inputValue={inputValue}
-                                                options={filteredOptions}
-                                                onInputChange={(event, newInput) => {
-                                                    setInputValue(newInput);      // update state
-                                                    setSearchTerm(newInput);      // for your filteredOptions logic
-                                                    setVisibleCount(200);         // reset pagination
-                                                }}
-                                                filterSelectedOptions={false}
-                                                sx={{ width: "100%", mb: 6 }}
-                                                getOptionLabel={(option) =>
-                                                    typeof option === "string" ? option : option?.num || ""
-                                                }
-                                                value={value}
-                                                onChange={handleChange}
-                                                isOptionEqualToValue={(option, value) =>
-                                                    typeof option === "string"
-                                                        ? option === value
-                                                        : option.num === value.num
-                                                }
-                                                renderInput={(params) => (
-                                                    <CustomTextField
-                                                        {...params}
-                                                        label="Select Zip"
-                                                        error={!!errors.zip}
-                                                        helperText={errors.zip?.message}
-                                                        onChange={(e) => {
-                                                            setSearchTerm(e.target.value); // track search term
-                                                            setVisibleCount(200); // reset pagination on new search
-                                                        }}
-                                                    />
-                                                )}
-                                                renderTags={(value, getTagProps) =>
-                                                    value.map((option, index) => {
-                                                        const isDefault =
-                                                            typeof option === "object" && option?.isDefault;
-                                                        const label =
-                                                            typeof option === "string" ? option : option.num;
-
-                                                        return (
-                                                            <Chip
-                                                                label={label}
-                                                                {...getTagProps({ index })}
-                                                                onDelete={
-                                                                    isDefault
-                                                                        ? undefined
-                                                                        : getTagProps({ index }).onDelete
-                                                                }
-                                                                sx={{
-                                                                    backgroundColor: "#fdb615",
-                                                                    color: "white",
-                                                                    fontWeight: "bold",
-                                                                    "& .MuiChip-deleteIcon": {
-                                                                        display: isDefault ? "none" : "inline",
-                                                                    },
-                                                                }}
-                                                            />
-                                                        );
-                                                    })
-                                                }
-                                                ListboxProps={{
-                                                    ref: listboxRef,
-                                                    onScroll: (event) => {
-                                                        const listboxNode = event.currentTarget;
-                                                        scrollPosRef.current = listboxNode.scrollTop;
-
-                                                        if (
-                                                            listboxNode.scrollTop + listboxNode.clientHeight >=
-                                                            listboxNode.scrollHeight - 50
-                                                        ) {
-                                                            setVisibleCount((prev) =>
-                                                                Math.min(prev + 200, searchedData.length)
-                                                            );
-                                                        }
-                                                    },
-                                                    style: { maxHeight: 300, overflow: "auto" },
-                                                }}
-                                            />
-                                        );
-                                    }}
-                                /> */}
-
                                 {zipControllerShow && (
                                     <Controller
                                         name="zip"
@@ -729,7 +372,6 @@ const salesOrderSummary = () => {
                                             const listboxRef = React.useRef(null);
                                             const scrollPosRef = React.useRef(0);
 
-                                            // Debounce search input to avoid filtering on every keystroke
                                             const debouncedSearchTerm = React.useMemo(() => searchTerm, [searchTerm]);
 
                                             const searchedData = React.useMemo(() => {
@@ -737,9 +379,9 @@ const salesOrderSummary = () => {
                                                 const term = debouncedSearchTerm.toLowerCase();
                                                 return updatedZipData.filter((opt) => {
                                                     if (typeof opt === "string") {
-                                                        return opt.toLowerCase().includes(term); // string zip
+                                                        return opt.toLowerCase().includes(term);
                                                     } else if (typeof opt === "object" && opt.num) {
-                                                        return opt.num.toLowerCase().includes(term); // default object
+                                                        return opt.num.toLowerCase().includes(term);
                                                     }
                                                     return false;
                                                 });
@@ -747,8 +389,8 @@ const salesOrderSummary = () => {
 
 
                                             const filteredOptions = React.useMemo(() => {
-                                                if (searchTerm) return searchedData; // show all matching results when searching
-                                                return searchedData.slice(0, visibleCount); // infinite scroll otherwise
+                                                if (searchTerm) return searchedData;
+                                                return searchedData.slice(0, visibleCount);
                                             }, [searchedData, visibleCount, searchTerm]);
 
                                             React.useEffect(() => {
@@ -832,10 +474,6 @@ const salesOrderSummary = () => {
                                     />
                                 )}
 
-
-
-
-
                                 <Controller
                                     name="facilities"
                                     control={control}
@@ -907,75 +545,6 @@ const salesOrderSummary = () => {
                                 />
 
 
-                                {/* <Controller
-                                name="productItemNumbers"
-                                control={control}
-                                render={({ field }) => {
-
-                                    const handleChange = (_, newValue = []) => {
-                                        const defaultOption = productItemNumbersData.find(opt => opt.isDefault);
-
-                                        if (newValue.length === 0) {
-                                            field.onChange([defaultOption]);
-                                            return;
-                                        }
-
-                                        const justSelected = newValue.at(-1);
-                                        if (justSelected?.isDefault) {
-                                            field.onChange([defaultOption]);
-                                            return;
-                                        }
-
-                                        const filtered = newValue.filter(opt => !opt?.isDefault);
-                                        field.onChange(filtered);
-                                    };
-
-                                    const value = field.value || [];
-
-                                    return (
-                                        <CustomAutocomplete
-                                            multiple
-                                            options={productItemNumbersData}
-                                            filterSelectedOptions={false}
-                                            sx={{ width: '100%', mb: 6 }}
-                                            getOptionLabel={(option) => option?.num || option.label || ''}
-                                            value={value}
-                                            onChange={handleChange}
-                                            isOptionEqualToValue={(option, value) => option.num === value.num}
-                                            renderInput={(params) => (
-                                                <CustomTextField
-                                                    {...params}
-                                                    label="Item Number"
-                                                    error={!!errors.facilities}
-                                                    helperText={errors.facilities?.message}
-                                                />
-                                            )}
-                                            renderTags={(value, getTagProps) =>
-                                                value.map((option, index) => {
-                                                    const isDefault = option?.isDefault;
-
-                                                    return (
-                                                        <Chip
-                                                            label={option.name}
-                                                            {...getTagProps({ index })}
-                                                            onDelete={isDefault ? undefined : getTagProps({ index }).onDelete}
-                                                            sx={{
-                                                                backgroundColor: '#fdb615',
-                                                                color: 'white',
-                                                                fontWeight: 'bold',
-                                                                '& .MuiChip-deleteIcon': {
-                                                                    display: isDefault ? 'none' : 'inline',
-                                                                },
-                                                            }}
-                                                        />
-                                                    );
-                                                })
-                                            }
-                                        />
-
-                                    );
-                                }}
-                            /> */}
                                 <Controller
                                     name="productItemNumbers"
                                     control={control}

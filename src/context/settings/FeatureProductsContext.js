@@ -33,6 +33,8 @@ const defaultProvider = {
     syncProductTree: () => Promise.resolve(),
     fetchCapCodeProductInformation: () => Promise.resolve(),
     fetchCapCodeImplantInfo: () => Promise.resolve(),
+    addToCartCapCodeProduct: () => Promise.resolve(),
+    removeCapCodeCartItem: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -562,13 +564,14 @@ const FeaturedProductsProvider = ({ children }) => {
         }
     }
 
-    const fetchCapCodeProductInformation = async (partNumber, selectedCustomer) => {
+    const fetchCapCodeProductInformation = async (partNumber, selectedCustomer, selectedDivision) => {
         setLoading(true)
 
         try {
             const queryParams = new URLSearchParams({
                 sku: partNumber,
-                customer_name: selectedCustomer || null
+                customer_name: selectedCustomer || null,
+                division_id: selectedDivision
             });
 
             const response = await apiRequest({
@@ -626,7 +629,79 @@ const FeaturedProductsProvider = ({ children }) => {
         }
     };
 
+    const addToCartCapCodeProduct = async (cartItems, submissionType, soNum) => {
+        setLoading(true);
 
+        const formData = new URLSearchParams();
+        formData.append('cart_items', JSON.stringify(cartItems));
+        formData.append('submission_type', submissionType);
+        formData.append('so_num', soNum || '');
+
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.addToCartCapCodeProduct,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            });
+
+            if (response?.messageCode === 200 && response?.message === 'success') {
+                setProductInfo(response);
+                toast.success(response?.messageType || 'Product added to cart successfully');
+                return response;
+            } else {
+                toast.error(response?.message || 'Failed to add product to cart');
+            }
+        } catch (error) {
+            console.error('Error adding product to cart:', error);
+            toast.error(error.response?.data?.message || 'Something went wrong');
+            throw error;
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const removeCapCodeCartItem = async ({
+        productNumbers = [],
+        submissionType = '',
+        soNum = ''
+    }) => {
+        setLoading(true);
+
+        try {
+            const formData = new FormData();
+            formData.append('submission_type', submissionType);
+            formData.append('so_num', soNum);
+
+            formData.append('product_numbers', JSON.stringify(productNumbers));
+
+            const response = await apiRequest({
+                url: settingsConfig.addToCartCapCodeProduct,
+                method: 'DELETE',
+                data: formData,
+                token,
+                headers: {
+                    'Content-Type': 'multipart/form-data'
+                }
+            });
+
+            if (response?.messageCode === 200 && response?.message === 'success') {
+                toast.success(response?.message);
+            } else {
+                toast.error(response?.message)
+            }
+            return response;
+        } catch (error) {
+            console.error('Error updating LapiLock items:', error);
+            toast.error(error.response?.data?.message || 'Failed to update items');
+            throw error;
+        } finally {
+            setLoading(false);
+        }
+    };
 
     const values = {
         featuredProducts,
@@ -648,6 +723,8 @@ const FeaturedProductsProvider = ({ children }) => {
         syncProductTree,
         fetchCapCodeProductInformation,
         fetchCapCodeImplantInfo,
+        addToCartCapCodeProduct,
+        removeCapCodeCartItem,
         setLoading
     }
 

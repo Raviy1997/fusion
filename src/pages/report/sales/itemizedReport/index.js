@@ -49,9 +49,13 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
 
 const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) => {
     const pdfRef = useRef();
+    const scrollLock = useRef(false);
     const [pdfLoading, setPdfLoading] = useState(false)
     const [responseData, setResponseData] = useState(null)
     const [reportLoading, setReportLoading] = useState(true)
+    const [page, setPage] = useState(1);
+    const [isFetchingMore, setIsFetchingMore] = useState(false);
+    const [hasNext, setHasNext] = useState(true);
 
     const [pdfFile, setPdfFile] = useState(null);
     const report = useSalesReports()
@@ -79,20 +83,84 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
     }, [report.loading])
 
 
-    useEffect(() => {
-        if (!responseData) {
-            const jsondata = localStorage.getItem('itemizesSalesReportData');
-            if (jsondata) {
-                try {
-                    const parsedData = JSON.parse(jsondata);
-                    setResponseData(parsedData);
-                } catch (err) {
-                    console.error('Invalid JSON in localStorage:', err);
-                }
+    const fetchReport = async (pageNo = 1) => {
+        try {
+            if (pageNo === 1) {
+                setReportLoading(true);
             }
-        }
-    }, []);
+            else {
+                setReportLoading(true);
+                setIsFetchingMore(true);
+            }
 
+            const jsonFilters = localStorage.getItem('itemizesSalesReportData');
+            if (!jsonFilters) return;
+
+            const filters = JSON.parse(jsonFilters);
+            const updatedFilters = { ...filters, page: pageNo };
+
+            const res = await report.fetchFilteredItemizedSales(updatedFilters);
+
+            if (res?.messageCode === 200 && res?.messageType === "success") {
+                setResponseData(prev => ({
+                    ...res.data,
+                    reports: [
+                        ...(prev?.reports || []),
+                        ...(res.data?.reports || [])
+                    ]
+                }));
+
+                setHasNext(res.data?.has_next);
+            }
+
+        } catch (err) {
+            console.error("Error loading report:", err);
+        } finally {
+            setReportLoading(false);
+            setIsFetchingMore(false);
+            scrollLock.current = false;
+        }
+    };
+
+    useEffect(() => {
+        if (!responseData) fetchReport(1);
+    }, [responseData]);
+
+    const handleScroll = () => {
+        if (scrollLock.current || isFetchingMore || reportLoading || !hasNext) return;
+
+        const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
+
+        if (scrollTop + clientHeight >= scrollHeight - 10) {
+            scrollLock.current = true;
+            setIsFetchingMore(true);
+
+            setPage(prev => prev + 1);
+
+            setTimeout(() => {
+                scrollLock.current = false;
+            }, 400);
+        }
+    };
+
+    useEffect(() => {
+        const onScroll = () => handleScroll();
+        window.addEventListener("scroll", onScroll);
+        return () => window.removeEventListener("scroll", onScroll);
+    }, [isFetchingMore, reportLoading, hasNext]);
+
+
+    useEffect(() => {
+        if (page > 1) {
+            fetchReport(page);
+        }
+    }, [page]);
+
+    useEffect(() => {
+        if (!isFetchingMore) {
+            scrollLock.current = false;
+        }
+    }, [isFetchingMore]);
 
 
     const border = {
@@ -185,19 +253,25 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
 
     const isDisabled = reports.length === 0;
 
-    useEffect(() => {
-        const timeout = setTimeout(() => {
-            setReportLoading(false)
-        }, 100)
+    // useEffect(() => {
+    //     const timeout = setTimeout(() => {
+    //         setReportLoading(false)
+    //     }, 100)
 
-        return () => clearTimeout(timeout)
-    }, [reports])
+    //     return () => clearTimeout(timeout)
+    // }, [reports])
 
-    const handlePdfExport = (isTriggeredFromEmail = false) => {
+    const handlePdfExport = async (isTriggeredFromEmail = false) => {
         setPdfLoading(true);
 
+        const jsonFilters = localStorage.getItem('itemizesSalesReportData');
+        if (!jsonFilters) return;
+
+        const filters = JSON.parse(jsonFilters);
+        const updatedFilters = { ...filters, docType: 'pdf' };
+        const res = await report.fetchFilteredItemizedSalesDocuments(updatedFilters);
         try {
-            const { daterange = '', reports = [] } = responseData || {};
+            const { daterange = '', reports = [] } = res?.data || {};
 
             const tableBody = [];
 
@@ -373,72 +447,95 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
         }
     };
 
-    const handleExport = (e) => {
+    const handleExport = async (e) => {
         e.preventDefault();
+        setPdfLoading(true);
+        const jsonFilters = localStorage.getItem('itemizesSalesReportData');
+        if (!jsonFilters) return;
 
-        const csvRows = [];
+        const filters = JSON.parse(jsonFilters);
+        const updatedFilters = { ...filters, docType: 'excel' };
+        const res = await report.fetchFilteredItemizedSalesDocuments(updatedFilters);
 
-        const csvSafe = (text) => {
-            if (text == null) return '';
-            const str = text.toString();
-            if (str.includes(',') || str.includes('"') || str.includes('\n')) {
-                return `"${str.replace(/"/g, '""')}"`;
-            }
-            return str;
-        };
+        const fileUrl = res?.data?.file_url;
 
-        const headerRow = [
-            'State',
-            ...(showZip ? ['Zip'] : []),
-            'Facility',
-            'Facility PO #',
-            'Type',
-            'SO #',
-            'Item Number',
-            'Description',
-            'Date',
-            'Qty',
-            'Unit Price',
-            'Total',
-            'Sales Rep',
-            'Physician',
-        ];
-        csvRows.push(headerRow);
+        if (!fileUrl) {
+            console.error("No file URL found");
+            return;
+        }
 
-        csvRows.push([]);
-
-        reports.forEach((item) => {
-            const row = [
-                csvSafe(item?.state),
-                ...(showZip ? [csvSafe(item?.zipcode)] : []),
-                csvSafe(item?.facility),
-                csvSafe(item?.facility_po),
-                csvSafe(item?.type),
-                csvSafe(item?.so_num),
-                csvSafe(item?.part_number),
-                csvSafe(item?.part_description),
-                csvSafe(item?.invoice_date),
-                csvSafe(item?.qty),
-                csvSafe(item?.unit_price),
-                csvSafe(item?.total),
-                csvSafe(item?.sales_rep),
-                csvSafe(item?.physician),
-            ];
-            csvRows.push(row);
-            csvRows.push([]);
-
-        });
-
-        const csvContent = csvRows.map(row => row.join(',')).join('\n');
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-
-        const link = document.createElement('a');
-        link.href = url;
-        link.setAttribute('download', 'ItemizedSalesReport.csv');
+        const link = document.createElement("a");
+        link.href = fileUrl;
+        link.setAttribute("download", "itemized_sales_report.xlsx");
+        link.setAttribute("target", "_blank");
         document.body.appendChild(link);
+
         link.click();
-        document.body.removeChild(link);
+        link.remove();
+        setPdfLoading(false);
+        // const csvRows = [];
+
+        // const csvSafe = (text) => {
+        //     if (text == null) return '';
+        //     const str = text.toString();
+        //     if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+        //         return `"${str.replace(/"/g, '""')}"`;
+        //     }
+        //     return str;
+        // };
+
+        // const headerRow = [
+        //     'State',
+        //     ...(showZip ? ['Zip'] : []),
+        //     'Facility',
+        //     'Facility PO #',
+        //     'Type',
+        //     'SO #',
+        //     'Item Number',
+        //     'Description',
+        //     'Date',
+        //     'Qty',
+        //     'Unit Price',
+        //     'Total',
+        //     'Sales Rep',
+        //     'Physician',
+        // ];
+        // csvRows.push(headerRow);
+
+        // csvRows.push([]);
+
+        // reports.forEach((item) => {
+        //     const row = [
+        //         csvSafe(item?.state),
+        //         ...(showZip ? [csvSafe(item?.zipcode)] : []),
+        //         csvSafe(item?.facility),
+        //         csvSafe(item?.facility_po),
+        //         csvSafe(item?.type),
+        //         csvSafe(item?.so_num),
+        //         csvSafe(item?.part_number),
+        //         csvSafe(item?.part_description),
+        //         csvSafe(item?.invoice_date),
+        //         csvSafe(item?.qty),
+        //         csvSafe(item?.unit_price),
+        //         csvSafe(item?.total),
+        //         csvSafe(item?.sales_rep),
+        //         csvSafe(item?.physician),
+        //     ];
+        //     csvRows.push(row);
+        //     csvRows.push([]);
+
+        // });
+
+        // const csvContent = csvRows.map(row => row.join(',')).join('\n');
+        // const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        // const url = URL.createObjectURL(blob);
+
+        // const link = document.createElement('a');
+        // link.href = url;
+        // link.setAttribute('download', 'ItemizedSalesReport.csv');
+        // document.body.appendChild(link);
+        // link.click();
+        // document.body.removeChild(link);
     };
 
 

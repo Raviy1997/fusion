@@ -64,7 +64,7 @@ const DetailItemModal = ({ open, handleClose, productDetails }) => {
                             <Box className="product-image" sx={{ border: '1px solid #FDB615', borderRadius: 1, mt: 3, display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around', gap: 4, px: 3, pb: 3 }}>
                                 <img src={
                                     productDetails?.product?.image
-                                        ? `data:image/jpeg;base64,${productDetails?.product?.image}`
+                                        ? productDetails?.product?.image
                                         : '/images/products/image-placeholder-icon.png'
                                 } alt="Product" width="50%" />
                             </Box>

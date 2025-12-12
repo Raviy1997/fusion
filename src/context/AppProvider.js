@@ -31,6 +31,7 @@ import { NationalAccountsMapProvider } from './settings/NationalAccountsMapConte
 import { NationalAccountDashboardProvider } from './dashboards/NationalAccountDashboardContext'
 import { DashboardAnalyticsProvider } from './dashboards/dashboardAnalyticsContext'
 import { DashboardLoadingProvider } from './DashboardLoadingContext'
+import { DivisionProvider } from './settings/DivisionContext'
 
 const AppProvider = ({ children }) => {
     return (
@@ -64,7 +65,9 @@ const AppProvider = ({ children }) => {
                                                                                                                     <NationalAccountsMapProvider>
                                                                                                                         <NationalAccountDashboardProvider>
                                                                                                                             <DashboardAnalyticsProvider>
-                                                                                                                                {children}
+                                                                                                                                <DivisionProvider>
+                                                                                                                                    {children}
+                                                                                                                                </DivisionProvider>
                                                                                                                             </DashboardAnalyticsProvider>
                                                                                                                         </NationalAccountDashboardProvider>
                                                                                                                     </NationalAccountsMapProvider>
@@ -94,7 +97,7 @@ const AppProvider = ({ children }) => {
                     </AnnouncementProvider>
                 </AuthProvider >
             </SpinnerProvider >
-        </DashboardLoadingProvider>
+        </DashboardLoadingProvider >
     )
 }
 

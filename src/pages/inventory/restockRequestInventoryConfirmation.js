@@ -530,24 +530,24 @@ const restockRequestInventoryConfirmation = () => {
 
 
     const handleRestockRequestNotNeeded = async () => {
-        const res = await inventory.restockRequestNotNeeded(responseData?.sales_order_id)
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            // if (allograftProducts.length === 0) {
-            sessionStorage.removeItem('restockRequestInventory');
-            removeFromCart();
-            if (orderType === 'saved') {
-                route.push('/sales/orders-without-po')
-            } else {
-                route.push('/sales/orders-with-po')
-            }
-
-            // }
-            // else {
-            //     setActiveAllograft(true)
-            //     setSelectedAddress(null)
-            //     setCurrentStep(2);
-            // }
+        // const res = await inventory.restockRequestNotNeeded(responseData?.sales_order_id)
+        // if (res?.messageCode === 200 && res?.messageType === 'success') {
+        // if (allograftProducts.length === 0) {
+        sessionStorage.removeItem('restockRequestInventory');
+        removeFromCart();
+        if (orderType === 'saved') {
+            route.push('/sales/orders-without-po')
+        } else {
+            route.push('/sales/orders-with-po')
         }
+
+        // }
+        // else {
+        //     setActiveAllograft(true)
+        //     setSelectedAddress(null)
+        //     setCurrentStep(2);
+        // }
+        // }
     }
 
 
@@ -610,43 +610,43 @@ const restockRequestInventoryConfirmation = () => {
 
 
     const handleRestockRequestNotNeededAllograft = async () => {
-        const res = await inventory.restockRequestNotNeeded(responseData?.sales_order_id)
-        if (res.messageCode === 200 && res.messageType === 'success') {
-            // sessionStorage.removeItem('restockRequestInventory');
-            // removeFromCart();
-            // setCurrentStep(2)
-            // setActiveAllograft(false)
-            if (allograftProducts.length === 0) {
+        // const res = await inventory.restockRequestNotNeeded(responseData?.sales_order_id)
+        // if (res.messageCode === 200 && res.messageType === 'success') {
+        // sessionStorage.removeItem('restockRequestInventory');
+        // removeFromCart();
+        // setCurrentStep(2)
+        // setActiveAllograft(false)
+        if (allograftProducts.length === 0) {
+            if (orderType === 'saved') {
+                route.push('/sales/orders-without-po')
+            } else {
+                route.push('/sales/orders-with-po')
+            }
+            sessionStorage.removeItem('restockRequestInventory');
+            removeFromCart();
+        }
+        else {
+            if (partsData.length) {
+                setActiveAllograft(false)
+                setCurrentStep(2);
+            } else {
                 if (orderType === 'saved') {
                     route.push('/sales/orders-without-po')
                 } else {
                     route.push('/sales/orders-with-po')
                 }
-                sessionStorage.removeItem('restockRequestInventory');
-                removeFromCart();
             }
-            else {
-                if (partsData.length) {
-                    setActiveAllograft(false)
-                    setCurrentStep(2);
-                } else {
-                    if (orderType === 'saved') {
-                        route.push('/sales/orders-without-po')
-                    } else {
-                        route.push('/sales/orders-with-po')
-                    }
-                }
-                sessionStorage.removeItem('restockRequestInventory');
-                removeFromCart();
-            }
-
-            // } else {
-            //     setActiveAllograft(true)
-            //     setCurrentStep(2);
-            // }
-            //     sessionStorage.removeItem('restockRequestInventory');
-            //     removeFromCart();
+            sessionStorage.removeItem('restockRequestInventory');
+            removeFromCart();
         }
+
+        // } else {
+        //     setActiveAllograft(true)
+        //     setCurrentStep(2);
+        // }
+        //     sessionStorage.removeItem('restockRequestInventory');
+        //     removeFromCart();
+        // }
     }
 
     const handleSubmitAllograftPlaceOrder = async (formValues) => {

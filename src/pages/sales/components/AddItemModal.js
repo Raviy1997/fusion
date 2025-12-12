@@ -304,9 +304,13 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
                             <Box className="product-image" sx={{ width: '80%', display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around', gap: 4, pt: 5, pb: 5 }}>
                                 <img src={
                                     productDetails?.product?.image
-                                        ? `data:image/jpeg;base64,${productDetails?.product?.image}`
+                                        ? productDetails?.product?.image
                                         : '/images/products/image-placeholder-icon.png'
-                                } alt="Product" width="100%" />
+                                }
+                                    alt="Product"
+                                    width="100%"
+                                    loading="lazy"
+                                />
                             </Box>
                         </Grid>
                         <Grid item className='productInfo'>
