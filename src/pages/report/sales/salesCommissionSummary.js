@@ -39,7 +39,7 @@ const salesCommissionSummary = () => {
     const facilitiesData = reports?.reportsInfo?.my_facilities || [];
     const physiciansData = reports?.reportsInfo?.my_physicians || [];
     const allPhysiciansData = reports?.reportsInfo?.all_physicians || []
-
+    const divisionsData = reports?.reportsInfo?.user_divisions || [];
 
     const defaultOption = {
         lg_id: "0",
@@ -65,10 +65,17 @@ const salesCommissionSummary = () => {
         isDefault: true,
     }
 
+    const defaultDivisionOption = {
+        division_id: 0,
+        division_name: "All Divisions, or select one from the list...",
+        isDefault: true,
+    }
+
     const updatedLocationGroupsData = [defaultOption, ...locationGroupsData];
     // const updatedSalesPersonData = [defaultSalesPersonOption, ...finalSalesPersonData];
     const updatedFacilitiesData = [defaultFacilityOption, ...facilitiesData]
     const updatedPhysiciansData = [defaultPhysicianOption, ...physiciansData]
+    const updatedDivisionsData = [defaultDivisionOption, ...divisionsData]
 
     const isSalesRep = reports?.reportsInfo?.my_role_id === 3;
     const selectedLgId = reports?.reportsInfo?.selected_lg_id
@@ -98,7 +105,8 @@ const salesCommissionSummary = () => {
             salesPerson: [],
             facilities: [defaultFacilityOption],
             physicians: [defaultPhysicianOption],
-            hideLineItems: false
+            hideLineItems: false,
+            divisions: [defaultDivisionOption]
         }
     })
 
@@ -147,19 +155,43 @@ const salesCommissionSummary = () => {
 
 
     const onSubmit = async (data) => {
+        let division = []
         let locationGroup = []
         let salesPerson = []
         let myFacility = []
         let physician = []
+        let isAllDivisions = true
         let isAllLocationGroups = true
         let isAllSalesPersons = true
         let isAllFacilities = true
         let isAllPhysicians = true
 
+        const isAllDivisionsSelected = data.divisions.some(d => d.division_id === "0")
         const isAllDistributorsSelected = data.distributors.some(d => d.lg_id === "0")
         const isAllSalesPersonSelected = data.salesPerson.some(sp => sp.id === "0")
         const isAllFacilitiesSelected = data.facilities.some(f => f.id === "0")
         const isAllPhysiciansSelected = data.physicians.some(p => p.full_name === 'All Physicians, or select one from the list...')
+
+        if (divisionsData.length === 1) {
+            division = divisionsData[0].division_id;
+            isAllDivisions = true;
+        }
+        else {
+            const isAllDivisionsSelected = data.divisions?.some(
+                d => String(d.division_id) === "0"
+            );
+
+            if (isAllDivisionsSelected) {
+                division = divisionsData.map(d => d.division_id).filter(Boolean).join(';');
+                isAllDivisions = true;
+            } else {
+                division = data.divisions
+                    .map(d => d.division_id)
+                    .filter(Boolean)
+                    .join(';');
+                isAllDivisions = false;
+            }
+        }
 
         if (isAllDistributorsSelected) {
             locationGroup = locationGroupsData.map(d => d.lg_id).filter(Boolean)
@@ -197,37 +229,20 @@ const salesCommissionSummary = () => {
         const daterange = `${format(new Date(startDateRange), 'MM-dd-yyyy')} to ${format(new Date(endDateRange), 'MM-dd-yyyy')}`
         const hideLineItems = data.hideLineItems ? 'Yes' : 'No'
 
-        // const res = await reports.fetchFilteredSalesCommissionSummaryReportInfo({
-        //     locationGroup,
-        //     salesPerson,
-        //     myFacility,
-        //     physician,
-        //     daterange,
-        //     hideLineItems,
-        //     isAllLocationGroups,
-        //     isAllSalesPersons,
-        //     isAllFacilities,
-        //     isAllPhysicians,
-        // })
-
-        // if (res?.messageCode === 200 && res?.messageType === "success") {
-        //     localStorage.setItem('commissionSummaryReportData', JSON.stringify(res.data));
-        //     window.open('/report/sales/commissionSummary/', '_blank');
-        // }
-
         const filters = {
+            division,
             locationGroup,
             salesPerson,
             myFacility,
             physician,
             daterange,
             hideLineItems,
+            isAllDivisions,
             isAllLocationGroups,
             isAllSalesPersons,
             isAllFacilities,
             isAllPhysicians,
         };
-
         localStorage.setItem('commissionSummaryReportFilters', JSON.stringify(filters));
 
         window.open('/report/sales/commissionSummary/', '_blank');
@@ -266,84 +281,23 @@ const salesCommissionSummary = () => {
     const arraysAreEqual = (arr1 = [], arr2 = []) =>
         arr1.length === arr2.length && arr1.every((item, idx) => String(item.id) === String(arr2[idx].id));
 
-    // useEffect(() => {
-    //     const isDefaultSelected = watchedDistributors.some(d => d.id === "0");
-
-    //     const sortedSalesData =
-    //         isDefaultSelected || !hasFetchedFilteredData
-    //             ? [...salesPersonData]
-    //             : [...filteredSalesPersonData];
-
-    //     const sorted = sortedSalesData.sort((a, b) => a.name.localeCompare(b.name));
-
-    //     const shouldAddDefault = sorted.length > 0 || isSalesRep;
-
-    //     const finalOptions = shouldAddDefault
-    //         ? [defaultSalesPersonOption, ...sorted]
-    //         : [];
-
-    //     setDynamicSalesPersonOptions(prev => {
-    //         const optionsEqual =
-    //             prev.length === finalOptions.length &&
-    //             prev.every((opt, i) => String(opt.id) === String(finalOptions[i].id));
-    //         return optionsEqual ? prev : finalOptions;
-    //     });
-
-    //     let matched;
-
-    //     if (watchedSalesPerson.length > 0) {
-    //         matched = finalOptions.find(opt =>
-    //             watchedSalesPerson.some(sel => String(sel.id) === String(opt.id))
-    //         );
-    //     }
-
-    //     if (!matched) {
-    //         if (isSalesRep && selectedSalesPersonId) {
-    //             matched = finalOptions.find(opt => String(opt.id) === String(selectedSalesPersonId));
-    //         } else {
-    //             matched = finalOptions.find(opt => opt.isDefault);
-    //         }
-    //     }
-
-    //     const intended = matched ? [matched] : [];
-
-    //     // Set only if nothing is selected
-    //     if (watchedSalesPerson.length === 0 && intended.length > 0) {
-    //         setValue('salesPerson', intended, {
-    //             shouldValidate: false,
-    //             shouldDirty: false,
-    //         });
-    //     }
-
-    // }, [
-    //     filteredSalesPersonData,
-    //     salesPersonData,
-    //     hasFetchedFilteredData,
-    //     selectedSalesPersonId,
-    //     isSalesRep,
-    //     watchedDistributors.map(d => d.id).join(','),
-    // ]);
 
     useEffect(() => {
         const isDefaultSelected = watchedDistributors.some(d => d.lg_id === "0");
 
-        // Determine data source: full or filtered
         const sortedSalesData =
             isDefaultSelected || !hasFetchedFilteredData
                 ? [...salesPersonData]
                 : [...filteredSalesPersonData];
 
-        // Alphabetically sort
         const sorted = sortedSalesData.sort((a, b) => a.name.localeCompare(b.name));
 
         const shouldAddDefault = sorted.length > 0 || isSalesRep;
 
-        // Add default option to the beginning
         const finalOptions = shouldAddDefault
             ? [defaultSalesPersonOption, ...sorted]
             : [];
 
-        // Set updated options to state only if changed
         setDynamicSalesPersonOptions(prev => {
             const optionsEqual =
                 prev.length === finalOptions.length &&
@@ -351,7 +305,6 @@ const salesCommissionSummary = () => {
             return optionsEqual ? prev : finalOptions;
         });
 
-        // Check if all currently selected salesPersons still exist in finalOptions
         const allSelectedValid = watchedSalesPerson.every(sel =>
             finalOptions.some(opt => String(opt.id) === String(sel.id))
         );
@@ -359,10 +312,8 @@ const salesCommissionSummary = () => {
         let intended = [];
 
         if (allSelectedValid && watchedSalesPerson.length > 0) {
-            // Keep current selection
             intended = watchedSalesPerson;
         } else {
-            // Fallback to assigned sales rep or default
             const fallback =
                 isSalesRep && selectedSalesPersonId
                     ? finalOptions.find(opt => String(opt.id) === String(selectedSalesPersonId))
@@ -373,7 +324,6 @@ const salesCommissionSummary = () => {
             }
         }
 
-        // Only update if changed
         if (!arraysAreEqual(watchedSalesPerson, intended)) {
             setValue('salesPerson', intended, {
                 shouldValidate: false,
@@ -461,77 +411,92 @@ const salesCommissionSummary = () => {
                         <form onSubmit={handleSubmit(onSubmit)}>
 
                             <Box display="flex" flexDirection="column" >
-                                {/* <Controller
-                                    name="distributors"
-                                    control={control}
-                                    render={({ field }) => {
+                                {divisionsData?.length > 1 &&
+                                    <Controller
+                                        name="divisions"
+                                        control={control}
+                                        render={({ field }) => {
+                                            const handleChange = (_, newValue = []) => {
+                                                const justSelected = newValue.at(-1);
 
-                                        const handleChange = (_, newValue = []) => {
-                                            const defaultOption = updatedLocationGroupsData.find(opt => opt.isDefault);
+                                                if (newValue.length === 0) {
+                                                    field.onChange([defaultDivisionOption]);
+                                                    return;
+                                                }
 
-                                            if (newValue.length === 0) {
-                                                field.onChange([defaultOption]);
-                                                return;
-                                            }
+                                                if (justSelected?.isDefault) {
+                                                    field.onChange([defaultDivisionOption]);
+                                                    return;
+                                                }
 
-                                            const justSelected = newValue.at(-1);
-                                            if (justSelected?.isDefault) {
-                                                field.onChange([defaultOption]);
-                                                return;
-                                            }
+                                                const filtered = newValue.filter(opt => !opt?.isDefault);
+                                                field.onChange(filtered);
+                                            };
 
-                                            const filtered = newValue.filter(opt => !opt?.isDefault);
-                                            field.onChange(filtered);
-                                        };
+                                            const value =
+                                                field.value?.length > 0
+                                                    ? field.value
+                                                    : [defaultDivisionOption];
 
+                                            const sortedOptions = useMemo(() => {
+                                                const defaultOption = updatedDivisionsData.find(opt => opt.isDefault);
+                                                const others = updatedDivisionsData
+                                                    .filter(opt => !opt.isDefault)
+                                                    .sort((a, b) => a.division_name.localeCompare(b.division_name));
 
-                                        const value = field.value || [];
+                                                return defaultOption ? [defaultOption, ...others] : others;
+                                            }, [updatedDivisionsData]);
 
-                                        return (
-                                            <CustomAutocomplete
-                                                multiple
-                                                options={updatedLocationGroupsData}
-                                                filterSelectedOptions={false}
-                                                sx={{ width: '100%', mb: 6 }}
-                                                getOptionLabel={(option) => option?.LocationGroupName || option.label || ''}
-                                                value={value}
-                                                onChange={handleChange}
-                                                isOptionEqualToValue={(option, value) => option.id === value.id}
-                                                renderInput={(params) => (
-                                                    <CustomTextField
-                                                        {...params}
-                                                        label="Distributors"
-                                                        error={!!errors.distributors}
-                                                        helperText={errors.distributors?.message}
-                                                    />
-                                                )}
-                                                renderTags={(value, getTagProps) =>
-                                                    value.map((option, index) => {
-                                                        const isDefault = option?.isDefault;
-
-                                                        return (
-                                                            <Chip
-                                                                label={option.LocationGroupName}
-                                                                {...getTagProps({ index })}
-                                                                onDelete={isDefault ? undefined : getTagProps({ index }).onDelete}
-                                                                sx={{
-                                                                    backgroundColor: '#fdb615',
-                                                                    color: 'white',
-                                                                    fontWeight: 'bold',
-                                                                    '& .MuiChip-deleteIcon': {
-                                                                        display: isDefault ? 'none' : 'inline',
-                                                                    },
+                                            return (
+                                                <>
+                                                    <CustomAutocomplete
+                                                        multiple
+                                                        options={sortedOptions}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 6 }}
+                                                        getOptionLabel={(option) => option?.division_name || option.label || ''}
+                                                        value={value}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) => option.division_id === value.division_id}
+                                                        disableClearable
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label="Divisions"
+                                                                error={!!errors.divisions}
+                                                                helperText={errors.divisions?.message}
+                                                                InputProps={{
+                                                                    ...params.InputProps,
                                                                 }}
                                                             />
-                                                        );
-                                                    })
-                                                }
-                                            />
+                                                        )}
+                                                        renderTags={(value, getTagProps) =>
+                                                            value.map((option, index) => {
+                                                                const isDefault = option?.isDefault;
 
-                                        );
-                                    }}
-                                /> */}
-
+                                                                return (
+                                                                    <Chip
+                                                                        label={option.division_name}
+                                                                        {...getTagProps({ index })}
+                                                                        onDelete={isDefault ? undefined : getTagProps({ index }).onDelete}
+                                                                        sx={{
+                                                                            backgroundColor: '#fdb615',
+                                                                            color: 'white',
+                                                                            fontWeight: 'bold',
+                                                                            '& .MuiChip-deleteIcon': {
+                                                                                display: isDefault ? 'none' : 'inline'
+                                                                            }
+                                                                        }}
+                                                                    />
+                                                                );
+                                                            })
+                                                        }
+                                                    />
+                                                </>
+                                            );
+                                        }}
+                                    />
+                                }
                                 <Controller
                                     name="distributors"
                                     control={control}
@@ -904,16 +869,6 @@ const salesCommissionSummary = () => {
                                     />
                                 </Box>
                                 <FormGroup sx={{ mt: 3 }}>
-                                    {/* <FormControlLabel
-                                        label='Hide line items'
-                                        control={
-                                            <Checkbox
-                                                {...register('hideLineItems')}
-                                                name='Hide line items'
-                                                sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
-                                            />
-                                        }
-                                    /> */}
                                     <Controller
                                         name="hideLineItems"
                                         control={control}

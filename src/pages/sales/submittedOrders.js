@@ -1675,19 +1675,49 @@ const submittedOrders = () => {
                                                                     }}
                                                                     sx={{ mb: 6 }}
                                                                 >
-                                                                    {filteredSalesPersons.map((sp, index) => (
-                                                                        <MenuItem
-                                                                            key={sp.id}
-                                                                            value={sp.id}
-                                                                            ref={(el) => (menuItemRefs.current[index] = el)}
-                                                                            selected={index === highlightIndex}
-                                                                            onMouseEnter={() => setHighlightIndex(index)}
-                                                                            onClick={() => chooseItem(sp)}
-                                                                            sx={index === highlightIndex ? { backgroundColor: 'action.selected' } : {}}
-                                                                        >
-                                                                            {sp.name}
-                                                                        </MenuItem>
-                                                                    ))}
+                                                                    {filteredSalesPersons.map((sp, index) => {
+                                                                        const isInactive = sp.name?.includes('- Inactive');
+                                                                        const isHighlighted = index === highlightIndex;
+
+                                                                        const displayName = isInactive
+                                                                            ? sp.name.replace(' - Inactive', '')
+                                                                            : sp.name;
+
+                                                                        return (
+                                                                            <MenuItem
+                                                                                key={sp.id}
+                                                                                value={sp.id}
+                                                                                ref={(el) => (menuItemRefs.current[index] = el)}
+                                                                                selected={isHighlighted}
+                                                                                onMouseEnter={() => setHighlightIndex(index)}
+                                                                                onClick={() => !isInactive && chooseItem(sp)}
+                                                                                sx={{
+                                                                                    display: 'flex',
+                                                                                    justifyContent: 'space-between',
+                                                                                    alignItems: 'center',
+
+                                                                                    ...(isInactive && {
+                                                                                        opacity: 0.85,
+                                                                                    }),
+                                                                                }}
+                                                                            >
+                                                                                <span>{displayName}</span>
+
+                                                                                {isInactive && (
+                                                                                    <Chip
+                                                                                        label="Inactive"
+                                                                                        size="small"
+                                                                                        color="error"
+                                                                                        sx={{
+                                                                                            height: 20,
+                                                                                            fontSize: '0.7rem',
+                                                                                            fontWeight: 600,
+                                                                                        }}
+                                                                                    />
+                                                                                )}
+                                                                            </MenuItem>
+                                                                        );
+                                                                    })}
                                                                 </CustomTextField>
                                                             );
                                                         }}

@@ -203,39 +203,6 @@ const submittedOrders = () => {
                 </Typography>
             ),
         },
-        // {
-        //     id: 'actions',
-        //     header: '',
-        //     size: 200,
-        //     enableSorting: false,
-        //     Cell: ({ row }) => (
-        //         <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-        //             <Button
-        //                 variant='contained'
-        //                 onClick={e => {
-        //                     handleClick(e, row.original);
-        //                     setSelectedRow(row.original);
-        //                 }}
-        //                 endIcon={<Icon icon='mdi:chevron-down' width={20} height={20} />}
-        //             >
-        //                 Actions
-        //             </Button>
-        //             <Menu
-        //                 id='simple-menu'
-        //                 anchorEl={anchorEl}
-        //                 onClose={handleClose}
-        //                 open={Boolean(anchorEl)}
-        //             >
-        //                 <MenuItem onClick={handleOpenViewDetailsModal}>
-        //                     <ListItemIcon>
-        //                         <Icon icon='mdi:truck-outline' fontSize={20} />
-        //                     </ListItemIcon>
-        //                     <ListItemText primary='View Details' />
-        //                 </MenuItem>
-        //             </Menu>
-        //         </Box>
-        //     ),
-        // },
     ], [anchorEl]);
 
     const [roleReady, setRoleReady] = useState(false);
@@ -273,9 +240,6 @@ const submittedOrders = () => {
     }, [myRole]);
 
 
-    // const finalOrders = isFilteringApplied
-    //     ? [...filteredOrders].sort((a, b) => Number(b.so_num) - Number(a.so_num))
-    //     : submittedOrders;
 
     const finalOrders = isFilteringApplied
         ? [...filteredOrders].sort((a, b) => Number(b.toNum) - Number(a.toNum))
@@ -283,24 +247,6 @@ const submittedOrders = () => {
 
     const displayOrders = searchText ? filteredData : finalOrders;
 
-    // const handleSearch = (value) => {
-    //     setSearchText(value);
-
-    //     if (value === '') {
-    //         setFilteredData(submittedOrders)
-    //         return;
-    //     }
-
-    //     const lowercasedValue = value.toLowerCase();
-
-    //     const filtered = submittedOrders.filter(order => {
-    //         return Object.values(order).some(val =>
-    //             val?.toString().toLowerCase().includes(lowercasedValue)
-    //         );
-    //     });
-
-    //     setFilteredData(filtered);
-    // };
 
     const predefinedRanges = [
 
@@ -930,19 +876,49 @@ const submittedOrders = () => {
                                                         }}
                                                         sx={{ mb: 6 }}
                                                     >
-                                                        {filteredSalesPersons.map((sp, index) => (
-                                                            <MenuItem
-                                                                key={sp.id}
-                                                                value={sp.id}
-                                                                ref={(el) => (menuItemRefs.current[index] = el)}
-                                                                selected={index === highlightIndex}
-                                                                onMouseEnter={() => setHighlightIndex(index)}
-                                                                onClick={() => chooseItem(sp)}
-                                                                sx={index === highlightIndex ? { backgroundColor: 'action.selected' } : {}}
-                                                            >
-                                                                {sp.name}
-                                                            </MenuItem>
-                                                        ))}
+                                                        {filteredSalesPersons.map((sp, index) => {
+                                                            const isInactive = sp.name?.includes('- Inactive');
+                                                            const isHighlighted = index === highlightIndex;
+
+                                                            const displayName = isInactive
+                                                                ? sp.name.replace(' - Inactive', '')
+                                                                : sp.name;
+
+                                                            return (
+                                                                <MenuItem
+                                                                    key={sp.id}
+                                                                    value={sp.id}
+                                                                    ref={(el) => (menuItemRefs.current[index] = el)}
+                                                                    selected={isHighlighted}
+                                                                    onMouseEnter={() => setHighlightIndex(index)}
+                                                                    onClick={() => !isInactive && chooseItem(sp)}
+                                                                    sx={{
+                                                                        display: 'flex',
+                                                                        justifyContent: 'space-between',
+                                                                        alignItems: 'center',
+
+                                                                        ...(isInactive && {
+                                                                            opacity: 0.85,
+                                                                        }),
+                                                                    }}
+                                                                >
+                                                                    <span>{displayName}</span>
+
+                                                                    {isInactive && (
+                                                                        <Chip
+                                                                            label="Inactive"
+                                                                            size="small"
+                                                                            color="error"
+                                                                            sx={{
+                                                                                height: 20,
+                                                                                fontSize: '0.7rem',
+                                                                                fontWeight: 600,
+                                                                            }}
+                                                                        />
+                                                                    )}
+                                                                </MenuItem>
+                                                            );
+                                                        })}
                                                     </CustomTextField>
                                                 );
                                             }}

@@ -1,4 +1,4 @@
-import React, { useState, forwardRef, useEffect } from 'react'
+import React, { useState, forwardRef, useEffect, useMemo } from 'react'
 import { Box, Button, Card, Grid, Checkbox, FormControlLabel, FormGroup, MenuItem, Typography, Chip } from '@mui/material'
 import Head from 'next/head'
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -9,6 +9,7 @@ import { Controller, useForm } from 'react-hook-form'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 import { DateRangePicker } from 'rsuite'
 import { format, startOfMonth, startOfWeek, endOfMonth, endOfWeek, subDays, addMonths } from 'date-fns'
+import { useBillFacility } from 'src/hooks/orders/salesOrders/salesOrder'
 
 
 const ITEM_HEIGHT = 48
@@ -24,36 +25,21 @@ const MenuProps = {
 }
 
 
-const names = [
-    'Oliver Hansen',
-    'Van Henry',
-    'April Tucker',
-    'Ralph Hubbard',
-    'Omar Alexander',
-    'Carlos Abbott',
-    'Miriam Wagner',
-    'Bradley Wilkerson',
-    'Virginia Andrews',
-    'Kelly Snyder'
-]
-
-
-
-
 const salesOrderSummary = () => {
 
 
     const reports = useSalesReports()
     const { setLoading } = useSpinner()
     const router = useRouter()
+    const billFacility = useBillFacility()
 
     useEffect(() => {
         reports.fetchItemizedSales()
     }, [])
 
     useEffect(() => {
-        setLoading(reports.loading)
-    }, [reports.loading])
+        setLoading(reports.loading || billFacility.loading)
+    }, [reports.loading, billFacility.loading])
 
     const facilitiesData = reports?.filteredItemizedSales?.customers || [];
     const productNumbersData = reports?.filteredItemizedSales?.products_list || [];
@@ -62,6 +48,7 @@ const salesOrderSummary = () => {
         a.name.localeCompare(b.name)
     );
     const zipControllerShow = reports?.filteredItemizedSales?.is_zip_field_visible
+    const divisionsData = reports?.filteredItemizedSales?.user_divisions || [];
 
     const defaultStateOption = {
         number: "0",
@@ -87,11 +74,18 @@ const salesOrderSummary = () => {
         isDefault: true,
     }
 
+    const defaultDivisionOption = {
+        division_id: 0,
+        division_name: "All Divisions, or select one from the list...",
+        isDefault: true,
+    }
+
     const updatedStateData = [defaultStateOption, ...stateData]
     const updatedFacilitiesData = [defaultFacilityOption, ...facilitiesData]
-    const productItemNumbersData = [defaultProductNumber, ...productNumbersData]
+    // const productItemNumbersData = [defaultProductNumber, ...productNumbersData]
     const updatedZipData = [defaultZipOption, ...zipData]
     // const productItemNumbersData = [defaultProductNumber, ...productNumbersData]
+    const updatedDivisionsData = [defaultDivisionOption, ...divisionsData]
 
 
     const {
@@ -108,6 +102,7 @@ const salesOrderSummary = () => {
             zip: [defaultZipOption],
             facilities: [defaultFacilityOption],
             productItemNumbers: [defaultProductNumber],
+            divisions: [defaultDivisionOption]
         }
     })
 
@@ -118,8 +113,19 @@ const salesOrderSummary = () => {
     const [endDate, setEndDate] = useState(endOfMonth(new Date()));
     const [startDateRange, setStartDateRange] = useState(startOfMonth(new Date()));
     const [endDateRange, setEndDateRange] = useState(endOfMonth(new Date()));
+    const [resProductNumbersData, setResProductNumbersData] = useState([]);
+
+    const productItemNumbersData = useMemo(() => {
+        const source =
+            resProductNumbersData?.length > 0
+                ? resProductNumbersData
+                : productNumbersData;
+
+        return [defaultProductNumber, ...source];
+    }, [resProductNumbersData, productNumbersData, defaultProductNumber]);
 
 
+    console.log(resProductNumbersData, "resProductNumbersDataresProductNumbersData")
     const handleChange = event => {
         setPersonName(event.target.value)
     }
@@ -180,14 +186,35 @@ const salesOrderSummary = () => {
     ];
 
     const onSubmit = async (data) => {
+        let myDivision = []
         let myState = []
         let myZips = []
         let myFacility = []
         let myProductItemNumbers = []
+
+        const isAllDivisionsSelected = data.divisions.some(d => d.division_id === "0")
         const isAllStateSelected = data.state.some(f => f.number === "0")
         const isAllZipSelected = data.zip.some(f => typeof f === "object" && f.num === "All zips, select one from the list");
         const isAllFacilitiesSelected = data.facilities.some(f => f.number === "0")
         const isAllProductItemNumbersSelected = data.productItemNumbers.some(f => f.num === "All items, select one from the list")
+
+        if (divisionsData.length === 1) {
+            myDivision = divisionsData[0].division_id;
+        }
+        else {
+            const isAllDivisionsSelected = data.divisions?.some(
+                d => String(d.division_id) === "0"
+            );
+
+            if (isAllDivisionsSelected) {
+                myDivision = divisionsData.map(d => d.division_id).filter(Boolean).join(';');
+            } else {
+                myDivision = data.divisions
+                    .map(d => d.division_id)
+                    .filter(Boolean)
+                    .join(';');
+            }
+        }
 
         if (isAllStateSelected) {
             myState = stateData.map(f => f.name).filter(Boolean)
@@ -216,21 +243,9 @@ const salesOrderSummary = () => {
         }
 
         const daterange = `${format(new Date(startDateRange), 'MM-dd-yyyy')} to ${format(new Date(endDateRange), 'MM-dd-yyyy')}`
-        // const res = await reports.fetchFilteredItemizedSales({
-        //     myState,
-        //     myZips,
-        //     myFacility,
-        //     myProductItemNumbers,
-        //     daterange,
-        // })
-
-        // if (res?.messageCode === 200 && res?.messageType === "success") {
-        //     localStorage.setItem('itemizesSalesReportData', JSON.stringify(res.data));
-
-        //     window.open('/report/sales/itemizedReport/', '_blank');
-        // }
 
         const filters = {
+            myDivision,
             myState,
             myZips,
             myFacility,
@@ -266,6 +281,123 @@ const salesOrderSummary = () => {
                     <Card sx={{ padding: 5 }}>
                         <form onSubmit={handleSubmit(onSubmit)}>
                             <Box display="flex" flexDirection="column" sx={{ mb: 3 }}>
+                                {divisionsData?.length > 1 &&
+                                    <Controller
+                                        name="divisions"
+                                        control={control}
+                                        render={({ field }) => {
+                                            const handleChange = async (_, newValue = []) => {
+                                                const justSelected = newValue.at(-1);
+
+                                                if (!newValue.length) {
+                                                    field.onChange([defaultDivisionOption]);
+
+                                                    const allDivisionIds = divisionsData
+                                                        .map(d => d.division_id)
+                                                        .filter(Boolean)
+                                                        .join(';');
+
+                                                    await billFacility.fetchProductsByDivision(allDivisionIds, true);
+                                                    return;
+                                                }
+
+                                                if (justSelected?.isDefault) {
+                                                    field.onChange([defaultDivisionOption]);
+
+                                                    const allDivisionIds = divisionsData
+                                                        .map(d => d.division_id)
+                                                        .filter(Boolean)
+                                                        .join(';');
+
+                                                    const res = await billFacility.fetchProductsByDivision(allDivisionIds, true);
+                                                    if (res?.messageCode === 200 && res?.messageType === 'success') {
+                                                        setResProductNumbersData(res?.data?.products || []);
+                                                    }
+                                                    return;
+                                                }
+
+                                                const filtered = newValue.filter(opt => !opt?.isDefault);
+                                                field.onChange(filtered);
+
+                                                const divisionIds = filtered
+                                                    .map(d => d.division_id)
+                                                    .filter(Boolean)
+                                                    .join(';');
+
+                                                try {
+                                                    const res = await billFacility.fetchProductsByDivision(divisionIds, true);
+                                                    if (res?.messageCode === 200 && res?.messageType === 'success') {
+                                                        setResProductNumbersData(res?.data?.products || []);
+                                                    }
+                                                } catch (err) {
+                                                    console.error('Failed to fetch products:', err);
+                                                }
+                                            };
+
+                                            const value =
+                                                field.value?.length > 0
+                                                    ? field.value
+                                                    : [defaultDivisionOption];
+
+                                            const sortedOptions = useMemo(() => {
+                                                const defaultOption = updatedDivisionsData.find(opt => opt.isDefault);
+                                                const others = updatedDivisionsData
+                                                    .filter(opt => !opt.isDefault)
+                                                    .sort((a, b) => a.division_name.localeCompare(b.division_name));
+
+                                                return defaultOption ? [defaultOption, ...others] : others;
+                                            }, [updatedDivisionsData]);
+
+                                            return (
+                                                <>
+                                                    <CustomAutocomplete
+                                                        multiple
+                                                        options={sortedOptions}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 6 }}
+                                                        getOptionLabel={(option) => option?.division_name || option.label || ''}
+                                                        value={value}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) => option.division_id === value.division_id}
+                                                        disableClearable
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label="Divisions"
+                                                                error={!!errors.divisions}
+                                                                helperText={errors.divisions?.message}
+                                                                InputProps={{
+                                                                    ...params.InputProps,
+                                                                }}
+                                                            />
+                                                        )}
+                                                        renderTags={(value, getTagProps) =>
+                                                            value.map((option, index) => {
+                                                                const isDefault = option?.isDefault;
+
+                                                                return (
+                                                                    <Chip
+                                                                        label={option.division_name}
+                                                                        {...getTagProps({ index })}
+                                                                        onDelete={isDefault ? undefined : getTagProps({ index }).onDelete}
+                                                                        sx={{
+                                                                            backgroundColor: '#fdb615',
+                                                                            color: 'white',
+                                                                            fontWeight: 'bold',
+                                                                            '& .MuiChip-deleteIcon': {
+                                                                                display: isDefault ? 'none' : 'inline'
+                                                                            }
+                                                                        }}
+                                                                    />
+                                                                );
+                                                            })
+                                                        }
+                                                    />
+                                                </>
+                                            );
+                                        }}
+                                    />
+                                }
                                 <Controller
                                     name="state"
                                     control={control}
@@ -543,7 +675,6 @@ const salesOrderSummary = () => {
                                         );
                                     }}
                                 />
-
 
                                 <Controller
                                     name="productItemNumbers"

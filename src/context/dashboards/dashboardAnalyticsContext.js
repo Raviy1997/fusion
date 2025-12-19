@@ -451,7 +451,8 @@ const DashboardAnalyticsProvider = ({ children }) => {
         locationGroupArray,
         salespersonArray,
         lengthOfDistributorIds,
-        lengthOfSalesPersonIds
+        lengthOfSalesPersonIds,
+        divisionIds
     ) => {
         setLoading(true)
 
@@ -464,6 +465,10 @@ const DashboardAnalyticsProvider = ({ children }) => {
         }
         if (salespersonArray) {
             formData.append('salesperson', salespersonArray)
+        }
+
+        if (divisionIds) {
+            formData.append('division_id', divisionIds)
         }
 
         formData.append('dist_arr_len', lengthOfDistributorIds)

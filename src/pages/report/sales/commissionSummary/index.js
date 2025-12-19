@@ -78,21 +78,6 @@ const CommissionSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
     };
 
 
-    // useEffect(() => {
-    //     if (!responseData) {
-    //         const jsondata = localStorage.getItem('commissionSummaryReportData');
-
-    //         if (jsondata) {
-    //             try {
-    //                 const parsedData = JSON.parse(jsondata);
-    //                 setResponseData(parsedData);
-    //             } catch (err) {
-    //                 console.error('Invalid JSON in localStorage:', err);
-    //             }
-    //         }
-    //     }
-    // }, [responseData]);
-
     useEffect(() => {
         const fetchReport = async () => {
             try {
@@ -204,14 +189,6 @@ const CommissionSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
 
     const reports = responseData?.reports || [];
 
-    // useEffect(() => {
-    //     const timeout = setTimeout(() => {
-    //         setReportLoading(false)
-    //     }, 100)
-
-    //     return () => clearTimeout(timeout)
-    // }, [reports])
-
     const isDisabled = reports.length === 0;
 
 
@@ -241,6 +218,12 @@ const CommissionSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
     const grandTotal = `$${responseData?.grand_total_subtotal}`;
     const grandTotalDist = `$${responseData?.grand_total_dist}`;
     const grandTotalRep = `$${responseData?.grand_total_rep}`;
+
+
+    const parseAmount = (value) => {
+        if (!value) return 0;
+        return parseFloat(value.toString().replace(/,/g, ''));
+    };
 
     const handleExport = (e) => {
         e.preventDefault();
@@ -328,6 +311,41 @@ const CommissionSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                 csvRows.push([]);
             });
         });
+        csvRows.push([]);
+
+        const grandTotalRow = [
+            'Grand Total:', '', '', '', '', '', '', '',
+            `$${parseAmount(responseData?.grand_total_subtotal).toFixed(2)}`
+        ];
+
+        if (showDist) {
+            grandTotalRow.push(
+                `$${parseAmount(responseData?.grand_total_dist).toFixed(2)}`
+            );
+        }
+
+        if (showRep) {
+            grandTotalRow.push(
+                `$${parseAmount(responseData?.grand_total_rep).toFixed(2)}`
+            );
+        }
+
+        csvRows.push(grandTotalRow);
+
+        const commissionTotalRow = [
+            'Commission Total:', '', '', '', '', '', '', '',
+            showDist
+                ? `$${parseAmount(responseData?.grand_total_dist).toFixed(2)}`
+                : showRep
+                    ? `$${parseAmount(responseData?.grand_total_rep).toFixed(2)}`
+                    : ''
+        ];
+
+        if (showDist) commissionTotalRow.push('');
+        if (showRep) commissionTotalRow.push('');
+
+        csvRows.push(commissionTotalRow);
+
 
         const csvContent = csvRows.map(row => row.join(',')).join('\n');
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });

@@ -137,6 +137,7 @@ const index = () => {
   const filteredDistributorData = nationalaccDash?.filteredSalesDistributor || null
   const disabledRoles = (filteredDashboard?.disabled_roles ?? dashboardData?.disabled_roles) || []
   const allPhysicians = (filteredDashboard?.physicians ?? dashboardData?.physicians) || [];
+  const divisionsData = (filteredDashboard?.user_divisions ?? dashboardData?.user_divisions) || [];
 
   const updatedDistriSalesPersonOptions = useMemo(() => {
     if (productCategory?.filteredRegionalUser) {
@@ -772,217 +773,6 @@ const index = () => {
     } catch (error) { }
   }, [doctorSource, allPhysicians]);
 
-
-  // useEffect(() => {
-  //   // setBarChartState(prev => ({
-  //   //   ...prev,
-  //   //   series: [
-  //   //     {
-  //   //       name: `${filteredDashboard?.previous_year - 1 ?? filteredSalesTrendGraph?.previous_year - 1 ?? dashboardData?.previous_year - 1}`,
-  //   //       type: 'area',
-  //   //       data: filteredDashboard?.two_year_ago_monthly_sales ?? filteredSalesTrendGraph?.two_year_ago_monthly_sales ?? dashboardData?.two_year_ago_monthly_sales ?? []
-  //   //     },
-  //   //     {
-  //   //       name: `${filteredDashboard?.previous_year ?? filteredSalesTrendGraph?.previous_year ?? dashboardData?.previous_year}`,
-  //   //       type: 'area',
-  //   //       data: filteredDashboard?.sales_trends?.monthly_last_year_sales ?? filteredSalesTrendGraph?.sales_trends?.monthly_last_year_sales ?? dashboardData?.sales_trends?.monthly_last_year_sales ?? []
-  //   //     },
-  //   //     {
-  //   //       name: `${filteredDashboard?.current_year ?? filteredSalesTrendGraph?.current_year ?? dashboardData?.current_year}`,
-  //   //       type: 'area',
-  //   //       data: filteredDashboard?.monthly_current_year_sales_till_Previous_month ?? filteredSalesTrendGraph?.monthly_current_year_sales_till_Previous_month ?? dashboardData?.monthly_current_year_sales_till_Previous_month ?? []
-  //   //     },
-  //   //     {
-  //   //       name: `${filteredDashboard?.previous_year ?? filteredSalesTrendGraph?.previous_year ?? dashboardData?.previous_year} MTD`,
-  //   //       type: 'bar',
-  //   //       data: filteredDashboard?.last_year_sales_MTD ?? filteredSalesTrendGraph?.last_year_sales_MTD ?? dashboardData?.last_year_sales_MTD ?? []
-  //   //     },
-  //   //     {
-  //   //       name: `${filteredDashboard?.current_year ?? filteredSalesTrendGraph?.current_year ?? dashboardData?.current_year} MTD`,
-  //   //       type: 'bar',
-  //   //       group: 'stack',
-  //   //       data: filteredDashboard?.current_year_sales_MTD ?? filteredSalesTrendGraph?.current_year_sales_MTD ?? dashboardData?.current_year_sales_MTD ?? []
-  //   //     },
-  //   //     // {
-  //   //     //   name: `${filteredDashboard?.current_year || filteredSalesTrendGraph?.current_year || dashboardData?.current_year} Saved Orders`,
-  //   //     //   type: 'bar',
-  //   //     //   group: 'stack',
-  //   //     //   data:
-  //   //     //     filteredDashboard?.sales_trends?.cm_saved_order_sales ||
-  //   //     //     filteredSalesTrendGraph?.sales_trends?.cm_saved_order_sales ||
-  //   //     //     dashboardData?.sales_trends?.cm_saved_order_sales || []
-  //   //     // }
-  //   //   ]
-  //   // }));
-  //   setBarChartState(prev => ({
-  //     ...prev,
-  //     series: [
-  //       {
-  //         name: `${filteredDashboard?.previous_year - 1 || filteredSalesTrendGraphData?.previous_year - 1 || dashboardData?.previous_year - 1}`,
-  //         type: 'area',
-  //         data: filteredDashboard?.two_year_ago_monthly_sales || filteredSalesTrendGraphData?.two_year_ago_monthly_sales || dashboardData?.two_year_ago_monthly_sales || []
-  //       },
-  //       {
-  //         name: `${filteredDashboard?.previous_year || filteredSalesTrendGraphData?.previous_year || dashboardData?.previous_year}`,
-  //         type: 'area',
-  //         data: filteredDashboard?.sales_trends?.monthly_last_year_sales || filteredSalesTrendGraphData?.sales_trends?.monthly_last_year_sales || dashboardData?.sales_trends?.monthly_last_year_sales || []
-  //       },
-  //       {
-  //         name: `${filteredDashboard?.current_year || filteredSalesTrendGraphData?.current_year || dashboardData?.current_year}`,
-  //         type: 'area',
-  //         data: filteredDashboard?.monthly_current_year_sales_till_Previous_month || filteredSalesTrendGraphData?.monthly_current_year_sales_till_Previous_month || dashboardData?.monthly_current_year_sales_till_Previous_month || []
-  //       },
-  //       {
-  //         name: `${filteredDashboard?.previous_year || filteredSalesTrendGraphData?.previous_year || dashboardData?.previous_year} MTD`,
-  //         type: 'bar',
-  //         data: filteredDashboard?.last_year_sales_MTD || filteredSalesTrendGraphData?.last_year_sales_MTD || dashboardData?.last_year_sales_MTD || []
-  //       },
-  //       {
-  //         name: `${filteredDashboard?.current_year || filteredSalesTrendGraphData?.current_year || dashboardData?.current_year} MTD`,
-  //         type: 'bar',
-  //         data: filteredDashboard?.current_year_sales_MTD || filteredSalesTrendGraphData?.current_year_sales_MTD || dashboardData?.current_year_sales_MTD || []
-  //       },
-  //       // {
-  //       //   name: `${filteredDashboard?.current_year || filteredSalesTrendGraphData?.current_year || dashboardData?.current_year} Saved Orders`,
-  //       //   type: 'bar',
-  //       //   data:
-  //       //     filteredDashboard?.sales_trends?.cm_saved_order_sales ||
-  //       //     filteredSalesTrendGraphData?.sales_trends?.cm_saved_order_sales ||
-  //       //     dashboardData?.sales_trends?.cm_saved_order_sales || []
-  //       // }
-  //     ]
-  //   }));
-  // }, [dashboardData, filteredSalesTrendGraph, filteredDashboard, route]);
-
-
-
-  // useEffect(() => {
-  //   const source = isFilteredGraph
-  //     ? filteredSalesTrendGraphData
-  //     : (filteredDashboard || dashboardData);
-
-  //   // if (!source) return;
-  //   setBarChartState(prev => ({
-  //     ...prev,
-  //     series: [
-  //       {
-  //         name: `${source?.previous_year - 1}`,
-  //         type: 'area',
-  //         data: source?.two_year_ago_monthly_sales || []
-  //       },
-  //       {
-  //         name: `${source?.previous_year || ''}`,
-  //         type: 'area',
-  //         data: source?.sales_trends?.monthly_last_year_sales || []
-  //       },
-  //       {
-  //         name: `${source?.current_year || ''}`,
-  //         type: 'area',
-  //         data: source?.monthly_current_year_sales_till_Previous_month || []
-  //       },
-  //       {
-  //         name: `${source?.previous_year || ''} MTD`,
-  //         type: 'bar',
-  //         data: source?.last_year_sales_MTD || []
-  //       },
-  //       {
-  //         name: `${source?.current_year} MTD`,
-  //         type: 'bar',
-  //         data: source?.current_year_sales_MTD || []
-  //       }
-  //       // {
-  //       //   name: "2025 MTD",
-  //       //   type: "bar",
-  //       //   group: "group2025",
-  //       //   data: mtd2025,
-  //       // },
-
-  //       // // --- BUBBLE SERIES (REPLACING BAR) ---
-  //       // {
-  //       //   name: "2025 Saved",
-  //       //   type: "scatter",        // show as bubble
-  //       //   data: bubbleData
-  //       // },
-  //       // {
-  //       //   name: `${source?.current_year || ''} MTD`,
-  //       //   type: 'bar',
-  //       //   data: source?.current_year_sales_MTD || []
-  //       // }
-  //     ],
-  //     // options: {
-  //     //   chart: {
-  //     //     ...prev.options.chart,
-  //     //   },
-  //     //   ...prev.options,
-  //     // }
-  //     options: {
-  //       ...prev.options,
-  //       legend: {
-  //         show: true,
-  //         position: 'bottom',
-  //         horizontalAlign: 'center',
-  //         fontSize: '13px',
-  //         fontWeight: 500,
-
-  //         markers: {
-  //           size: 0,
-  //           customHTML: function (seriesIndex, opts) {
-  //             return '';
-  //           }
-  //         },
-
-  //         formatter: function (seriesName, opts) {
-  //           const color = opts.w.config.colors[opts.seriesIndex];
-  //           const type = opts.w.config.series[opts.seriesIndex].type;
-
-  //           let marker = '';
-
-  //           if (type === 'area') {
-  //             marker = `
-  //       <span style="
-  //         display:inline-block;
-  //         width:18px;
-  //         height:3px;
-  //         background:${color};
-  //         border-radius:3px;
-  //         margin-right:6px;
-  //         vertical-align:middle;
-  //       "></span>
-  //     `;
-  //           } else if (type === 'bar') {
-  //             marker = `
-  //       <span style="
-  //         display:inline-block;
-  //         width:10px;
-  //         height:15px;
-  //         background:${color};
-  //         border-radius:2px;
-  //         margin-right:6px;
-  //         vertical-align:middle;
-  //       "></span>
-  //     `;
-  //           }
-
-  //           return marker + seriesName;
-  //         },
-
-  //         itemMargin: {
-  //           horizontal: 12,
-  //           vertical: 6
-  //         }
-  //       }
-  //     }
-  //   }));
-  // }, [
-  //   isFilteredGraph,
-  //   JSON.stringify(filteredSalesTrendGraphData),
-  //   JSON.stringify(filteredDashboard),
-  //   JSON.stringify(dashboardData),
-  //   route
-  // ]);
-
-
-
   useEffect(() => {
     const source = isFilteredGraph
       ? filteredSalesTrendGraphData
@@ -1215,17 +1005,6 @@ const index = () => {
   const topDoctorsSales = dashboardData?.my_top_doctors || null
 
 
-  // const baseDoctorAlertsData = (filteredDashboard?.doctor_trending_alerts ?? filteredDoctorTrend?.doctor_trending_alerts ?? filteredDashboardData?.doctor_trending_alerts ?? dashboardData?.doctor_trending_alerts) || [];
-
-  // const baseYoySalesTrendDownData = (filteredDashboard?.doctor_trending_down_data ?? filteredDashboardData?.doctor_trending_down_data ?? dashboardData?.doctor_trending_down_data) || [];
-
-  // const baseYoySalesTrendUpData = (filteredDashboard?.doctor_trending_down_data ?? filteredDashboardData?.doctor_trending_up_data ?? dashboardData?.doctor_trending_up_data) || [];
-
-  // const baseMomSalesTrendDownData = (filteredDashboard?.doctor_trending_down_data ?? filteredDashboardData?.doctor_trending_down_data_MoM ?? dashboardData?.doctor_trending_down_data_MoM) || [];
-
-  // const baseMomSalesTrendUpData = (filteredDashboard?.doctor_trending_down_data ?? filteredDashboardData?.doctor_trending_up_data_MoM ?? dashboardData?.doctor_trending_up_data_MoM) || [];
-
-
   const baseDoctorAlertsData = useMemo(() =>
     (filteredDashboard?.doctor_trending_alerts ??
       filteredDoctorTrend?.doctor_trending_alerts ??
@@ -1350,7 +1129,6 @@ const index = () => {
     setExpenseReportsData(baseExpenseReportData)
   }, [baseExpenseReportData])
 
-  // / Maximum update depth exceeded/
 
   useEffect(() => {
     setYoyDownDistData(baseYoyDistTrendDownData);
@@ -1429,9 +1207,40 @@ const index = () => {
     isDefault: true,
   };
 
+  const defaultDivisionOption = {
+    division_id: 0,
+    division_name: "All Divisions, or select one from the list...",
+    isDefault: true,
+  }
+
   useEffect(() => {
     setUpdatedLocationGroupsData([defaultOption, ...locationGroupsData]);
   }, [locationGroupsData]);
+
+  const updatedDivisionsData = [defaultDivisionOption, ...divisionsData]
+
+  const hasDivisionFilter = divisionsData?.length > 1;
+
+  const gridConfig = useMemo(() => {
+    if (!hasDivisionFilter) {
+      return {
+        division: null,
+        regional: { xs: 12, sm: 4, md: 3, lg: 3 },
+        distributor: { xs: 12, sm: 4, md: 3, lg: 3 },
+        salesperson: { xs: 12, sm: 4, md: 3, lg: 3 },
+        apply: { xs: 12, sm: 4, md: 3, lg: 2 },
+      };
+    }
+
+    return {
+      division: { xs: 12, sm: 4, md: 2, lg: 2 },
+      regional: { xs: 12, sm: 4, md: 2, lg: 2 },
+      distributor: { xs: 12, sm: 4, md: 2, lg: 2 },
+      salesperson: { xs: 12, sm: 4, md: 2, lg: 2 },
+      apply: { xs: 12, sm: 4, md: 2, lg: 2 },
+    };
+  }, [hasDivisionFilter]);
+
 
 
   const {
@@ -1450,6 +1259,7 @@ const index = () => {
       distributors: [],
       salesPerson: [],
       regional: defaultRegionalsOption,
+      divisions: defaultDivisionOption
     }
   });
 
@@ -3085,21 +2895,95 @@ const index = () => {
 
 
 
+  // const handleApplyFunction = () => {
+  //   setIsFilteringApplied(true)
+  //   setIsFilteredGraph(false);
+
+  //   const selectedDivision = watch('divisions');
+  //   const selectedRegional = watch('regional');
+  //   const selectedDistributor = watch('distributors');
+  //   const selectedSalesPerson = watch('salesPerson');
+
+  //   const isDivisionArray = Array.isArray(selectedDivision);
+  //   const isRegionalArray = Array.isArray(selectedRegional);
+  //   const isDistributorArray = Array.isArray(selectedDistributor);
+  //   const isSalesPersonArray = Array.isArray(selectedSalesPerson);
+
+  //   const isDefaultDivisionSelected = isDivisionArray
+  //     ? selectedDivision.some(d => d.division_id === '0')
+  //     : selectedDivision?.division_id === '0';
+
+  //   const isDefaultRegionalSelected = isRegionalArray
+  //     ? selectedRegional.some(d => d.userid === '0')
+  //     : selectedRegional?.userid === '0';
+
+
+  //   const availableSalesPersonData =
+  //     filteredSalesPersonData?.length > 0
+  //       ? filteredSalesPersonData
+  //       : salesPersonData;
+
+  //   const isDefaultDistributorSelected = isDistributorArray
+  //     ? selectedDistributor.some(d => d.lg_id === '0')
+  //     : selectedDistributor?.lg_id === '0';
+
+  //   const isDefaultSalespersonSelected = isSalesPersonArray
+  //     ? selectedSalesPerson.some(s => s.id === '0')
+  //     : selectedSalesPerson?.id === '0';
+
+  //   const divisionIds = isDefaultDivisionSelected
+  //     ? divisionsData.map(d => d.division_id).join(';')
+  //     : isDivisionArray
+  //       ? selectedDivision.map(d => d.division_id).join(';')
+  //       : selectedDivision?.division_id || '';
+
+  //   const distributorIds = isDefaultDistributorSelected
+  //     ? locationGroupsData.map(d => d.lg_id).join(';')
+  //     : isDistributorArray
+  //       ? selectedDistributor.map(d => d.lg_id).join(';')
+  //       : selectedDistributor?.lg_id || '';
+
+  //   const salesPersonIds = isDefaultSalespersonSelected
+  //     ? availableSalesPersonData.map(s => s.id).join(';')
+  //     : isSalesPersonArray
+  //       ? selectedSalesPerson.map(s => s.id).join(';')
+  //       : selectedSalesPerson?.id || '';
+
+  //   const regionalUsersIds = isDefaultRegionalSelected
+  //     ? allRegionalUsers.map(s => s.userid).join(';')
+  //     : isRegionalArray
+  //       ? selectedRegional.map(s => s.userid).join(';')
+  //       : selectedRegional?.userid || '';
+
+  //   if (disabledRoles.includes(myRole)) {
+  //     productCategory.fetchedUpdatedFilteredDashboard(null, distributorIds, salesPersonIds, locationGroupsData.length, availableSalesPersonData.length, divisionIds);
+  //   } else {
+  //     productCategory.fetchedUpdatedFilteredDashboard(regionalUsersIds, distributorIds, salesPersonIds, locationGroupsData.length, availableSalesPersonData.length, divisionIds);
+  //   }
+  // };
+
+
   const handleApplyFunction = () => {
-    setIsFilteringApplied(true)
+    setIsFilteringApplied(true);
     setIsFilteredGraph(false);
 
+    const selectedDivision = watch('divisions');
     const selectedRegional = watch('regional');
     const selectedDistributor = watch('distributors');
     const selectedSalesPerson = watch('salesPerson');
 
+    const isDivisionArray = Array.isArray(selectedDivision);
     const isRegionalArray = Array.isArray(selectedRegional);
     const isDistributorArray = Array.isArray(selectedDistributor);
     const isSalesPersonArray = Array.isArray(selectedSalesPerson);
+
+    const isDefaultDivisionSelected = isDivisionArray
+      ? selectedDivision.some(d => d.division_id === 0)
+      : selectedDivision?.division_id === 0;
+
     const isDefaultRegionalSelected = isRegionalArray
       ? selectedRegional.some(d => d.userid === '0')
       : selectedRegional?.userid === '0';
-
 
     const availableSalesPersonData =
       filteredSalesPersonData?.length > 0
@@ -3113,6 +2997,12 @@ const index = () => {
     const isDefaultSalespersonSelected = isSalesPersonArray
       ? selectedSalesPerson.some(s => s.id === '0')
       : selectedSalesPerson?.id === '0';
+
+    const divisionIds = isDefaultDivisionSelected
+      ? divisionsData.map(d => d.division_id).join(';')
+      : isDivisionArray
+        ? selectedDivision.map(d => d.division_id).join(';')
+        : selectedDivision?.division_id || '';
 
     const distributorIds = isDefaultDistributorSelected
       ? locationGroupsData.map(d => d.lg_id).join(';')
@@ -3132,16 +3022,24 @@ const index = () => {
         ? selectedRegional.map(s => s.userid).join(';')
         : selectedRegional?.userid || '';
 
-    // const lengthOfDistributorIds = distributorIds
-    //   ? distributorIds.split(';').filter(Boolean).length
-    //   : 0;
-    // const lengthOfSalesPersonIds = salesPersonIds
-    //   ? salesPersonIds.split(';').filter(Boolean).length
-    //   : 0;
     if (disabledRoles.includes(myRole)) {
-      productCategory.fetchedUpdatedFilteredDashboard(null, distributorIds, salesPersonIds, locationGroupsData.length, availableSalesPersonData.length);
+      productCategory.fetchedUpdatedFilteredDashboard(
+        null,
+        distributorIds,
+        salesPersonIds,
+        locationGroupsData.length,
+        availableSalesPersonData.length,
+        divisionIds
+      );
     } else {
-      productCategory.fetchedUpdatedFilteredDashboard(regionalUsersIds, distributorIds, salesPersonIds, locationGroupsData.length, availableSalesPersonData.length);
+      productCategory.fetchedUpdatedFilteredDashboard(
+        regionalUsersIds,
+        distributorIds,
+        salesPersonIds,
+        locationGroupsData.length,
+        availableSalesPersonData.length,
+        divisionIds
+      );
     }
   };
 
@@ -3175,71 +3073,87 @@ const index = () => {
         />
       </Head>
 
-      {/* {skeletonLoader ? (
-        <Box sx={{ p: 5 }}>
-          <Skeleton variant="text" width="30%" height={40} sx={{ mb: 4 }} />
-          <Grid container spacing={2} sx={{ mb: 4 }}>
-            {[...Array(4)].map((_, i) => (
-              <Grid key={i} item xs={12} sm={6} md={3}>
-                <Card sx={{ p: 3 }}>
-                  <Skeleton variant="circular" width={50} height={50} sx={{ mb: 2 }} />
-                  <Skeleton variant="text" width="60%" height={30} />
-                  <Skeleton variant="text" width="40%" height={25} />
-                </Card>
-              </Grid>
-            ))}
-          </Grid>
-
-          <Grid container spacing={2} sx={{ mb: 6 }}>
-            {[...Array(4)].map((_, i) => (
-              <Grid key={i} item xs={12} sm={6} md={3}>
-                <Skeleton variant="rectangular" height={55} sx={{ borderRadius: 2 }} />
-              </Grid>
-            ))}
-          </Grid>
-
-          <Skeleton variant="rectangular" height={250} sx={{ borderRadius: 2 }} />
-          <Skeleton variant="text" width="30%" height={40} sx={{ mb: 4 }} />
-          <Grid container spacing={2} sx={{ mb: 4 }}>
-            {[...Array(4)].map((_, i) => (
-              <Grid key={i} item xs={12} sm={6} md={3}>
-                <Card sx={{ p: 3 }}>
-                  <Skeleton variant="circular" width={50} height={50} sx={{ mb: 2 }} />
-                  <Skeleton variant="text" width="60%" height={30} />
-                  <Skeleton variant="text" width="40%" height={25} />
-                </Card>
-              </Grid>
-            ))}
-          </Grid>
-
-          <Grid container spacing={2} sx={{ mb: 6 }}>
-            {[...Array(4)].map((_, i) => (
-              <Grid key={i} item xs={12} sm={6} md={3}>
-                <Skeleton variant="rectangular" height={55} sx={{ borderRadius: 2 }} />
-              </Grid>
-            ))}
-          </Grid>
-
-          <Skeleton variant="rectangular" height={250} sx={{ borderRadius: 2 }} />
-        </Box>
-      ) : (
-        <> */}
       <Grid container spacing={1} sx={{ mb: 0, alignItems: 'flex-start', justifyContent: 'flex-end' }} className='general-header-title '>
         <Grid item xs={12} sm={12} md={5} lg={5}>
           <Box className="dashboard" sx={{ display: 'flex', alignItems: 'start', justifyContent: 'space-between', gap: 4, flexWrap: 'wrap' }}>
             <Typography className="content-header-title" variant='h2' sx={{ mt: 2 }}>
               Dashboard
-              {/* <small> Last updated 08/21/2025 at 12:57AM </small> <Icon icon='mdi:replay' width={20} height={20} /> */}
             </Typography>
 
           </Box>
         </Grid>
         {roleReady && myRole !== 1 && (
           <Grid item xs={12} sm={12} md={7} lg={7}>
-            <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'anchor-center' }}>
+            <Grid
+              container
+              spacing={2}
+              alignItems="center"
+              justifyContent="flex-end"
+            >
+              {hasDivisionFilter && (
+                <Grid item {...gridConfig.division}>
+                  <Controller
+                    name="divisions"
+                    control={control}
+                    render={({ field }) => {
+                      const handleChange = (_, newValue) => {
+                        if (!newValue) {
+                          field.onChange(defaultDivisionOption);
+                          return;
+                        }
+
+                        if (newValue.isDefault) {
+                          field.onChange(defaultDivisionOption);
+                          return;
+                        }
+
+                        field.onChange(newValue);
+                      };
+
+                      const value = field.value || defaultDivisionOption;
+
+                      const sortedOptions = useMemo(() => {
+                        const defaultOption = updatedDivisionsData.find(opt => opt.isDefault);
+                        const others = updatedDivisionsData
+                          .filter(opt => !opt.isDefault)
+                          .sort((a, b) => a.division_name.localeCompare(b.division_name));
+
+                        return defaultOption ? [defaultOption, ...others] : others;
+                      }, [updatedDivisionsData]);
+
+                      return (
+                        <CustomAutocomplete
+                          options={sortedOptions}
+                          sx={{ width: '100%', mb: 6 }}
+                          getOptionLabel={(option) =>
+                            option?.division_name || option.label || ''
+                          }
+                          value={value}
+                          onChange={handleChange}
+                          isOptionEqualToValue={(option, value) =>
+                            option.division_id === value.division_id
+                          }
+                          disableClearable
+                          renderInput={(params) => (
+                            <CustomTextField
+                              {...params}
+                              label="Divisions"
+                              error={!!errors.divisions}
+                              helperText={errors.divisions?.message}
+                              InputProps={{
+                                ...params.InputProps,
+                              }}
+                            />
+                          )}
+                        />
+                      );
+                    }}
+                  />
+                </Grid>
+              )}
               {isNational && (
                 <>
-                  <Grid item xs={12} sm={3} md={3} lg={3}>
+                  <Grid item {...gridConfig.regional}>
                     <Controller
                       name="regional"
                       control={control}
@@ -3371,7 +3285,7 @@ const index = () => {
                   </Grid>
                 </>
               )}
-              <Grid item xs={12} sm={3} md={3} lg={3}>
+              <Grid item {...gridConfig.distributor}>
                 <Controller
                   name="distributors"
                   control={control}
@@ -3391,13 +3305,45 @@ const index = () => {
                       [sortedDistributors, distributorSearchTerm]
                     );
 
+                    const sortedFilteredDistributors = useMemo(() => {
+                      if (!Array.isArray(filteredDistributors)) return [];
+
+                      const defaultItem = filteredDistributors.find(d => d.isDefault);
+                      const rest = filteredDistributors.filter(d => !d.isDefault);
+
+                      const active = [];
+                      const inactive = [];
+
+                      rest.forEach(d => {
+                        if (d.lg_name?.includes('- Inactive')) {
+                          inactive.push(d);
+                        } else {
+                          active.push(d);
+                        }
+                      });
+
+                      const sortByName = (a, b) =>
+                        a.lg_name
+                          .replace(' - Inactive', '')
+                          .localeCompare(b.lg_name.replace(' - Inactive', ''), undefined, {
+                            sensitivity: 'base',
+                          });
+
+                      active.sort(sortByName);
+                      inactive.sort(sortByName);
+
+                      return defaultItem
+                        ? [defaultItem, ...active, ...inactive]
+                        : [...active, ...inactive];
+                    }, [filteredDistributors]);
+
                     const [menuOpen, setMenuOpen] = useState(false);
                     const [highlightIndex, setHighlightIndex] = useState(-1);
                     const menuItemRefs = useRef([]);
 
                     const chooseItem = (dist) => {
                       if (!dist) return;
-                      field.onChange(dist); // update form
+                      field.onChange(dist);
                       setDistributorSearchTerm('');
                       setMenuOpen(false);
                       setHighlightIndex(-1);
@@ -3410,7 +3356,7 @@ const index = () => {
 
                     const handleSearchKeyDown = (e) => {
                       e.stopPropagation();
-                      const max = filteredDistributors.length - 1;
+                      const max = sortedFilteredDistributors.length - 1;
                       if (e.key === 'ArrowDown') {
                         e.preventDefault();
                         setMenuOpen(true);
@@ -3420,8 +3366,8 @@ const index = () => {
                         setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
                       } else if (e.key === 'Enter') {
                         e.preventDefault();
-                        if (highlightIndex >= 0 && filteredDistributors[highlightIndex]) {
-                          chooseItem(filteredDistributors[highlightIndex]);
+                        if (highlightIndex >= 0 && sortedFilteredDistributors[highlightIndex]) {
+                          chooseItem(sortedFilteredDistributors[highlightIndex]);
                         }
                       } else if (e.key === 'Escape') {
                         e.preventDefault();
@@ -3496,39 +3442,111 @@ const index = () => {
                         }}
                         sx={{ mb: 6 }}
                       >
-                        {filteredDistributors.map((dist, index) => (
-                          <MenuItem
-                            key={dist.lg_id}
-                            value={dist.lg_id}
-                            ref={(el) => (menuItemRefs.current[index] = el)}
-                            selected={index === highlightIndex}
-                            onMouseEnter={() => setHighlightIndex(index)}
-                            onClick={() => chooseItem(dist)}
-                            sx={index === highlightIndex ? { backgroundColor: 'action.selected' } : {}}
-                          >
-                            {dist.lg_name}
-                          </MenuItem>
-                        ))}
+                        {sortedFilteredDistributors.map((dist, index) => {
+                          const isInactive = dist.lg_name?.includes('- Inactive');
+                          const isHighlighted = index === highlightIndex;
+
+                          const displayName = isInactive
+                            ? dist.lg_name.replace(' - Inactive', '')
+                            : dist.lg_name;
+
+                          return (
+                            <MenuItem
+                              key={dist.lg_id}
+                              value={dist.lg_id}
+                              ref={(el) => (menuItemRefs.current[index] = el)}
+                              selected={isHighlighted}
+                              onMouseEnter={() => setHighlightIndex(index)}
+                              onClick={() => !isInactive && chooseItem(dist)}
+                              sx={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+
+                                ...(isInactive && {
+                                  opacity: 0.85,
+                                }),
+                              }}
+                            >
+                              <span>{displayName}</span>
+
+                              {isInactive && (
+                                <Chip
+                                  label="Inactive"
+                                  size="small"
+                                  color="error"
+                                  sx={{
+                                    height: 20,
+                                    fontSize: '0.7rem',
+                                    fontWeight: 600,
+                                  }}
+                                />
+                              )}
+                            </MenuItem>
+                          );
+                        })}
                       </CustomTextField>
                     );
                   }}
                 />
               </Grid>
 
-              <Grid item xs={12} sm={3} md={3} lg={3} className="">
+              <Grid item {...gridConfig.salesperson}>
                 <Controller
                   name="salesPerson"
                   control={control}
                   render={({ field }) => {
                     const value = field.value?.[0] || null;
-
-                    const filteredSalesPersons = useMemo(
-                      () =>
-                        dynamicSalesPersonOptions.filter((sp) =>
-                          sp.name.toLowerCase().includes(salesPersonSearchTerm.toLowerCase())
-                        ),
-                      [dynamicSalesPersonOptions, salesPersonSearchTerm]
+                    const allSalesPersonOptions = useMemo(
+                      () => [defaultSalesPersonOption, ...dynamicSalesPersonOptions],
+                      [dynamicSalesPersonOptions]
                     );
+
+                    const filteredSalesPersons = useMemo(() => {
+                      return allSalesPersonOptions.filter((sp) => {
+                        if (sp.isDefault) return true;
+                        return sp.name
+                          .toLowerCase()
+                          .includes(salesPersonSearchTerm.toLowerCase());
+                      });
+                    }, [allSalesPersonOptions, salesPersonSearchTerm]);
+
+
+                    const sortedFilteredSalesPersons = useMemo(() => {
+                      if (!Array.isArray(filteredSalesPersons)) return [];
+
+                      const defaultOption = filteredSalesPersons.find(sp => sp.isDefault);
+                      const active = [];
+                      const inactive = [];
+
+                      filteredSalesPersons.forEach(sp => {
+                        if (sp.isDefault) return;
+
+                        if (sp.name?.includes('- Inactive')) {
+                          inactive.push(sp);
+                        } else {
+                          active.push(sp);
+                        }
+                      });
+
+                      const sortByName = (a, b) =>
+                        a.name
+                          .replace(' - Inactive', '')
+                          .localeCompare(
+                            b.name.replace(' - Inactive', ''),
+                            undefined,
+                            { sensitivity: 'base' }
+                          );
+
+                      active.sort(sortByName);
+                      inactive.sort(sortByName);
+
+                      return defaultOption
+                        ? [defaultOption, ...active, ...inactive]
+                        : [...active, ...inactive];
+                    }, [filteredSalesPersons]);
+
+
                     const [menuOpen, setMenuOpen] = useState(false);
                     const [highlightIndex, setHighlightIndex] = useState(-1);
                     const menuItemRefs = useRef([]);
@@ -3547,7 +3565,7 @@ const index = () => {
 
                     const handleSearchKeyDown = (e) => {
                       e.stopPropagation();
-                      const max = filteredSalesPersons.length - 1;
+                      const max = sortedFilteredSalesPersons.length - 1;
                       if (e.key === 'ArrowDown') {
                         e.preventDefault();
                         setMenuOpen(true);
@@ -3557,8 +3575,8 @@ const index = () => {
                         setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
                       } else if (e.key === 'Enter') {
                         e.preventDefault();
-                        if (highlightIndex >= 0 && filteredSalesPersons[highlightIndex]) {
-                          chooseItem(filteredSalesPersons[highlightIndex]);
+                        if (highlightIndex >= 0 && sortedFilteredSalesPersons[highlightIndex]) {
+                          chooseItem(sortedFilteredSalesPersons[highlightIndex]);
                         }
                       } else if (e.key === 'Escape') {
                         e.preventDefault();
@@ -3573,7 +3591,6 @@ const index = () => {
                       setSalesPersonSearchTerm('');
                     };
 
-                    // Always show default option on top
                     const displayOptions = dynamicSalesPersonOptions;
 
                     return (
@@ -3635,27 +3652,57 @@ const index = () => {
                         }}
                         sx={{ mb: 6 }}
                       >
-                        {filteredSalesPersons.map((sp, index) => (
-                          <MenuItem
-                            key={sp.id}
-                            value={sp.id}
-                            ref={(el) => (menuItemRefs.current[index] = el)}
-                            selected={index === highlightIndex}
-                            onMouseEnter={() => setHighlightIndex(index)}
-                            onClick={() => chooseItem(sp)}
-                            sx={index === highlightIndex ? { backgroundColor: 'action.selected' } : {}}
-                          >
-                            {sp.name}
-                          </MenuItem>
-                        ))}
+                        {sortedFilteredSalesPersons.map((sp, index) => {
+                          const isInactive = sp.name?.includes('- Inactive');
+                          const isHighlighted = index === highlightIndex;
+
+                          const displayName = isInactive
+                            ? sp.name.replace(' - Inactive', '')
+                            : sp.name;
+
+                          return (
+                            <MenuItem
+                              key={sp.id}
+                              value={sp.id}
+                              ref={(el) => (menuItemRefs.current[index] = el)}
+                              selected={isHighlighted}
+                              onMouseEnter={() => setHighlightIndex(index)}
+                              onClick={() => !isInactive && chooseItem(sp)}
+                              sx={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+
+                                ...(isInactive && {
+                                  opacity: 0.85,
+                                }),
+                              }}
+                            >
+                              <span>{displayName}</span>
+
+                              {isInactive && (
+                                <Chip
+                                  label="Inactive"
+                                  size="small"
+                                  color="error"
+                                  sx={{
+                                    height: 20,
+                                    fontSize: '0.7rem',
+                                    fontWeight: 600,
+                                  }}
+                                />
+                              )}
+                            </MenuItem>
+                          );
+                        })}
                       </CustomTextField>
                     );
                   }}
                 />
-
               </Grid>
-              <Grid item xs={12} sm={3} md={3} lg={3} >
-                <Button sx={{ width: '100%', minWidth: '100%' }} className="left-btn" variant='contained' disabled={isSalesRep} onClick={handleApplyFunction}>
+
+              <Grid item {...gridConfig.apply}>
+                <Button sx={{ width: '100%', minWidth: '100%' }} className="left-btn" variant='contained' disabled={isSalesRep && divisionsData?.length <= 1} onClick={handleApplyFunction}>
                   Apply
                 </Button>
               </Grid>
@@ -4098,16 +4145,12 @@ const index = () => {
                   />
 
                 </Grid>
-                {/* <Grid item xs={12} sm={3} md={3} lg={3}>
-                                    <Button sx={{ display: 'block', width: '100%', minWidth: '100%', mb: 2 }} className="left-btn" variant='contained' onClick={handleApplyViewSalesBy}> Apply</Button>
-                                </Grid> */}
               </Grid>
             </Grid>
             <Grid item xs={12} md={12} >
               <Box className='doctorTrendsGraph' sx={{ px: 2, py: 2 }}>
                 {topDoctorsSeries.length > 0 &&
                   <ReactApexChart options={topDoctorsOptions} series={topDoctorsSeries} type="bar" height={400} />}
-                {/* <Typography variant='div' sx={{ fontSize: 16 }}>Doctor Sales Trends Graph Bar</Typography> */}
               </Box>
 
             </Grid>
@@ -4483,23 +4526,24 @@ const index = () => {
                 </Grid>
               </Grid>
             </Grid>
-
+            {console.log(isFilteredGraph, filteredSalesTrendGraph?.total_sales_price_last_year_YTD, filteredSalesTrendGraph?.total_sales_price_this_year, "isFilteredGraph")}
             <Grid item xs={12} md={12} >
               {!active ?
                 <Box className="trends-graph" sx={{ mt: 8 }}>
                   <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5, mb: 4 }}>
-                    <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{filteredDashboard?.previous_year ?? dashboardData?.previous_year} YTD</small> ${filteredDashboard?.total_sales_price_last_year_YTD
-                      ?? filteredSalesTrendGraph?.total_sales_price_last_year_YTD ??
+                    <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{filteredDashboard?.previous_year ?? dashboardData?.previous_year} YTD</small>  ${isFilteredGraph
+                      ? filteredSalesTrendGraph?.total_sales_price_last_year_YTD
+                      : filteredDashboard?.total_sales_price_last_year_YTD ??
                       dashboardData?.total_sales_price_last_year_YTD}
                     </Typography>
 
                     <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{filteredDashboard?.current_year ?? dashboardData?.current_year} YTD</small>
                       <span className='text-org'>  ${' '}
-                        {
-                          filteredDashboard?.total_sales_price_this_year ??
-                          filteredSalesTrendGraph?.total_sales_price_this_year ??
-                          dashboardData?.total_sales_price_this_year
-                        }</span>
+                        {isFilteredGraph
+                          ? filteredSalesTrendGraph?.total_sales_price_this_year
+                          : filteredDashboard?.total_sales_price_this_year ??
+                          dashboardData?.total_sales_price_this_year}
+                      </span>
                     </Typography>
                   </Box>
                   <Box className="fus-graph custom_wrrpr_mark" sx={{ mb: 4 }}>
@@ -4521,12 +4565,12 @@ const index = () => {
 
                   </Box>
                   <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5 }}>
-                    <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{Number(filteredDashboard?.previous_year ?? dashboardData?.previous_year) - 1} Total</small>${filteredDashboard?.two_year_ago_total_sales ??
-                      filteredSalesTrendGraph?.two_year_ago_total_sales ??
-                      dashboardData?.two_year_ago_total_sales}</Typography>
-                    <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{filteredDashboard?.previous_year ?? dashboardData?.previous_year} Total</small>$ {filteredDashboard?.total_sales_price_last_year ??
-                      filteredSalesTrendGraph?.total_sales_price_last_year ??
-                      dashboardData?.total_sales_price_last_year}</Typography>
+                    <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{Number(filteredDashboard?.previous_year ?? dashboardData?.previous_year) - 1} Total</small>${isFilteredGraph
+                      ? filteredSalesTrendGraph?.two_year_ago_total_sales
+                      : filteredDashboard?.two_year_ago_total_sales ?? dashboardData?.two_year_ago_total_sales}</Typography>
+                    <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{filteredDashboard?.previous_year ?? dashboardData?.previous_year} Total</small>$ {isFilteredGraph
+                      ? filteredSalesTrendGraph?.total_sales_price_last_year
+                      : filteredDashboard?.total_sales_price_last_year ?? dashboardData?.total_sales_price_last_year}</Typography>
 
                   </Box>
 
@@ -4692,16 +4736,6 @@ const index = () => {
             <Grid item xs={12} md={12} >
               <Box className="trends-graph" sx={{ mt: 8 }}>
                 <Box className="fus-graph" sx={{ mb: 4 }}>
-                  {/* {dashboardData?.used_num_of_products?.length > 0 &&
-                                        dashboardData?.product_categories?.length > 0 && (
-                                            <ReactApexChart
-                                                options={topProductsChartOptions}
-                                                series={productCategory?.filteredDoctorTopProducts?.used_num_of_products || dashboardData?.used_num_of_products}
-                                                type="pie"
-                                                height={390}
-                                            />
-                                        )} */}
-
                   {(
                     (
                       filteredDashboard?.used_num_of_products?.length > 0 &&
@@ -5447,9 +5481,6 @@ const index = () => {
           </DialogActions>
         </form>
       </Dialog>
-      {/* </>
-      )
-      } */}
     </>
   );
 }

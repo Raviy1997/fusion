@@ -73,135 +73,9 @@ const savedOrders = () => {
         loc => String(loc?.lg_id) === String(selectedLgId)
     );
 
-    // const selectedSalesPersonId = selectedSalesPersonRaw?.replace(/[\[\]']+/g, '') || '';
     const selectedSalesPersonIds = selectedSalesPersonRaw
         ? selectedSalesPersonRaw.split(';').map(id => id.trim()).filter(Boolean)
         : [];
-
-
-    // const columns = [
-    //     {
-    //         flex: 0.275,
-    //         minWidth: 290,
-    //         field: 'fromLocationGroup',
-    //         headerName: 'From LocationGroup',
-    //         renderCell: params => {
-    //             const { row } = params
-
-    //             return (
-    //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-    //                     {/* {renderClient(params)} */}
-    //                     <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-    //                         <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-    //                             {row.fromLocationGroup}
-    //                         </Typography>
-
-    //                     </Box>
-    //                 </Box>
-    //             )
-    //         }
-    //     },
-    //     {
-    //         flex: 0.2,
-    //         type: 'toLocationGroup',
-    //         minWidth: 120,
-    //         headerName: 'To LocationGroup',
-    //         field: 'start_date',
-    //         valueGetter: params => new Date(params.value),
-    //         renderCell: params => (
-    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
-    //                 {params.row.toLocationGroupName}
-    //             </Typography>
-    //         )
-    //     },
-    //     {
-    //         flex: 0.2,
-    //         minWidth: 110,
-    //         field: 'salesPerson',
-    //         headerName: 'SalesPerson',
-    //         renderCell: params => (
-    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
-    //                 {params.row.salesperson}
-    //             </Typography>
-    //         )
-    //     },
-    //     {
-    //         flex: 0.2,
-    //         minWidth: 110,
-    //         field: 'items',
-    //         headerName: 'Items',
-    //         renderCell: params => (
-    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
-    //                 {params.row.num_product}
-    //             </Typography>
-    //         )
-    //     },
-    //     {
-    //         flex: 0.2,
-    //         minWidth: 110,
-    //         field: 'dateNeededBy',
-    //         headerName: 'Date Needed By',
-    //         renderCell: params => (
-    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
-    //                 {params.row.date_needed_by}
-    //             </Typography>
-    //         )
-    //     },
-    //     {
-    //         flex: 0.2,
-    //         minWidth: 110,
-    //         field: 'lastUpdatedBy',
-    //         headerName: 'Last Updated By',
-    //         renderCell: params => (
-    //             <Typography variant='body2' sx={{ color: 'text.primary' }}>
-    //                 {params.row.updatedOn}
-    //             </Typography>
-    //         )
-    //     },
-    //     {
-    //         flex: 0.125,
-    //         field: 'actions',
-    //         minWidth: 200,
-    //         headerName: '',
-    //         sortable: false,
-    //         renderCell: params => (
-    //             <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-    //                 <Button variant='contained' aria-controls='simple-menu' aria-haspopup='true' onClick={event => {
-    //                     handleClick(event)
-    //                     setSelectedRow(params.row);
-    //                 }}
-    //                 >
-    //                     Actions
-    //                     <Icon icon='mdi:chevron-down' width={20} height={20} />
-    //                 </Button>
-    //                 <Menu id='simple-menu' anchorEl={anchorEl} onClose={handleClose} open={Boolean(anchorEl)}>
-    //                     <MenuItem onClick={handleOpenEditItemsModal}>
-    //                         <ListItemIcon>
-    //                             <Icon icon='mdi:pencil-outline' fontSize={20} />
-    //                         </ListItemIcon>
-    //                         <ListItemText primary='Edit Items' />
-    //                     </MenuItem>
-
-    //                     <MenuItem onClick={handleOpenEditOrderModal}>
-    //                         <ListItemIcon>
-    //                             <Icon icon='mdi:pencil-outline' fontSize={20} />
-    //                         </ListItemIcon>
-    //                         <ListItemText primary='Edit Order' />
-    //                     </MenuItem>
-
-    //                     <MenuItem onClick={handleOpenDeleteOrderModal}>
-    //                         <ListItemIcon>
-    //                             <Icon icon='mdi:trash-can-outline' fontSize={20} />
-    //                         </ListItemIcon>
-    //                         <ListItemText primary='Delete' />
-    //                     </MenuItem>
-    //                 </Menu>
-
-    //             </Box>
-    //         )
-    //     },
-
-    // ]
 
     const columns = useMemo(() => [
         {
@@ -274,54 +148,6 @@ const savedOrders = () => {
                 </Typography>
             ),
         },
-        // {
-        //     id: 'actions',
-        //     header: '',
-        //     size: 200,
-        //     enableSorting: false,
-        //     Cell: ({ row }) => (
-        //         <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-        //             <Button
-        //                 variant='contained'
-        //                 onClick={event => {
-        //                     handleClick(event);
-        //                     setSelectedRow(row.original);
-        //                 }}
-        //                 endIcon={<Icon icon='mdi:chevron-down' width={20} height={20} />}
-        //             >
-        //                 Actions
-        //             </Button>
-
-        //             <Menu
-        //                 id='simple-menu'
-        //                 anchorEl={anchorEl}
-        //                 onClose={handleClose}
-        //                 open={Boolean(anchorEl)}
-        //             >
-        //                 <MenuItem onClick={handleOpenEditItemsModal}>
-        //                     <ListItemIcon>
-        //                         <Icon icon='mdi:pencil-outline' fontSize={20} />
-        //                     </ListItemIcon>
-        //                     <ListItemText primary='Edit Items' />
-        //                 </MenuItem>
-
-        //                 <MenuItem onClick={handleOpenEditOrderModal}>
-        //                     <ListItemIcon>
-        //                         <Icon icon='mdi:pencil-outline' fontSize={20} />
-        //                     </ListItemIcon>
-        //                     <ListItemText primary='Edit Order' />
-        //                 </MenuItem>
-
-        //                 <MenuItem onClick={handleOpenDeleteOrderModal}>
-        //                     <ListItemIcon>
-        //                         <Icon icon='mdi:trash-can-outline' fontSize={20} />
-        //                     </ListItemIcon>
-        //                     <ListItemText primary='Delete' />
-        //                 </MenuItem>
-        //             </Menu>
-        //         </Box>
-        //     ),
-        // },
     ], [anchorEl]);
 
     const [roleReady, setRoleReady] = useState(false);
@@ -384,25 +210,6 @@ const savedOrders = () => {
         : savedOrders;
 
     const displayOrders = searchText ? filteredData : finalOrders;
-
-    // const handleSearch = (value) => {
-    //     setSearchText(value);
-
-    //     if (value === '') {
-    //         setFilteredData(savedOrders)
-    //         return;
-    //     }
-
-    //     const lowercasedValue = value.toLowerCase();
-
-    //     const filtered = savedOrders.filter(order => {
-    //         return Object.values(order).some(val =>
-    //             val?.toString().toLowerCase().includes(lowercasedValue)
-    //         );
-    //     });
-
-    //     setFilteredData(filtered);
-    // };
 
 
     const defaultOption = {
@@ -474,11 +281,6 @@ const savedOrders = () => {
         const isDefaultSelected = watchedDistributors.lg_id;
         const hasDistributorSelected = Boolean(watchedDistributors?.lg_id);
 
-        // Determine data source: full or filtered
-        // const sortedSalesData =
-        //     isDefaultSelected || !hasFetchedFilteredData
-        //         ? [...salesPersonData]
-        //         : [...filteredSalesPersonData];
 
         const sortedSalesData =
             hasDistributorSelected && hasFetchedFilteredData
@@ -486,17 +288,14 @@ const savedOrders = () => {
                 : [...salesPersonData];
 
 
-        // Alphabetically sort
         const sorted = sortedSalesData.sort((a, b) => a.name.localeCompare(b.name));
 
         const shouldAddDefault = sorted.length > 0 || isSalesRep;
 
-        // Add default option to the beginning
         const finalOptions = shouldAddDefault
             ? [defaultSalesPersonOption, ...sorted]
             : [];
 
-        // Set updated options to state only if changed
         setDynamicSalesPersonOptions(prev => {
             const optionsEqual =
                 prev.length === finalOptions.length &&
@@ -504,7 +303,6 @@ const savedOrders = () => {
             return optionsEqual ? prev : finalOptions;
         });
 
-        // Check if all currently selected salesPersons still exist in finalOptions
         const allSelectedValid = watchedSalesPerson.every(sel =>
             finalOptions.some(opt => String(opt.id) === String(sel.id))
         );
@@ -512,18 +310,13 @@ const savedOrders = () => {
         let intended = [];
 
         if (allSelectedValid && watchedSalesPerson.length > 0) {
-            // Keep current selection
             intended = watchedSalesPerson;
         } else {
-            // Fallback to assigned sales rep or default
             const fallback =
                 isSalesRep && selectedSalesPersonIds.length > 0
                     ? finalOptions.filter(opt => selectedSalesPersonIds.includes(String(opt.id)))
                     : finalOptions.find(opt => opt.isDefault);
 
-            // if (fallback) {
-            //     intended = [fallback];
-            // }
             if (Array.isArray(fallback) && fallback.length > 0) {
                 intended = fallback;
             } else if (fallback) {
@@ -531,7 +324,6 @@ const savedOrders = () => {
             }
         }
 
-        // Only update if changed
         if (!arraysAreEqual(watchedSalesPerson, intended)) {
             setValue('salesPerson', intended, {
                 shouldValidate: false,
@@ -657,159 +449,6 @@ const savedOrders = () => {
                             {roleReady && myRole !== 1 && (
                                 <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'anchor-center' }}>
                                     <Grid item xs={12} sm={4} md={4} lg={4}>
-                                        {/* <Controller
-                                            name="distributors"
-                                            control={control}
-                                            render={({ field }) => {
-                                                const handleChange = (_, newValue = []) => {
-                                                    const justSelected = newValue.at(-1);
-
-                                                    if (newValue.length === 0) {
-                                                        field.onChange([defaultOption]);
-                                                        return;
-                                                    }
-
-                                                    if (justSelected?.isDefault) {
-                                                        field.onChange([defaultOption]);
-                                                        return;
-                                                    }
-
-                                                    const filtered = newValue.filter(opt => !opt?.isDefault);
-                                                    field.onChange(filtered);
-                                                };
-
-                                                const value =
-                                                    field.value?.length > 0
-                                                        ? field.value
-                                                        : isSalesRep && selectedLocation
-                                                            ? [selectedLocation]
-                                                            : [defaultOption];
-
-                                                return (
-                                                    <>
-                                                        <CustomAutocomplete
-                                                            multiple
-                                                            options={updatedLocationGroupsData}
-                                                            filterSelectedOptions={false}
-                                                            sx={{ width: '100%', mb: 5 }}
-                                                            disabled={isSalesRep}
-                                                            getOptionLabel={(option) => option?.LocationGroupName || option.label || ''}
-                                                            value={value}
-                                                            onChange={handleChange}
-                                                            isOptionEqualToValue={(option, value) => option.LocationGroupID === value.LocationGroupID}
-                                                            disableClearable
-                                                            openOnFocus={!isSalesRep}
-                                                            readOnly={isSalesRep}
-                                                            onOpen={(event) => {
-                                                                if (isSalesRep) event.preventDefault();
-                                                            }}
-                                                            renderInput={(params) => (
-                                                                <CustomTextField
-                                                                    {...params}
-                                                                    label="Distributors"
-                                                                    error={!!errors.distributors}
-                                                                    helperText={errors.distributors?.message}
-                                                                    InputProps={{
-                                                                        ...params.InputProps,
-                                                                        readOnly: isSalesRep,
-                                                                        style: {
-                                                                            backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
-                                                                            pointerEvents: isSalesRep ? 'none' : 'auto'
-                                                                        }
-                                                                    }}
-                                                                />
-                                                            )}
-                                                            renderTags={(value, getTagProps) =>
-                                                                value.map((option, index) => {
-                                                                    const isDefault = option?.isDefault;
-
-                                                                    return (
-                                                                        <Chip
-                                                                            label={option.LocationGroupName}
-                                                                            {...getTagProps({ index })}
-                                                                            onDelete={isDefault || isSalesRep ? undefined : getTagProps({ index }).onDelete}
-                                                                            sx={{
-                                                                                backgroundColor: '#fdb615',
-                                                                                color: 'white',
-                                                                                fontWeight: 'bold',
-                                                                                '& .MuiChip-deleteIcon': {
-                                                                                    display: isDefault || isSalesRep ? 'none' : 'inline'
-                                                                                }
-                                                                            }}
-                                                                        />
-                                                                    );
-                                                                })
-                                                            }
-                                                        />
-                                                    </>
-                                                );
-                                            }}
-                                        /> */}
-                                        {/* <Controller
-                                            name="distributors"
-                                            control={control}
-                                            render={({ field }) => {
-                                                const handleChange = (_, newValue) => {
-                                                    if (!newValue) {
-                                                        field.onChange(defaultOption);
-                                                        return;
-                                                    }
-
-                                                    if (newValue?.isDefault) {
-                                                        field.onChange(defaultOption);
-                                                        return;
-                                                    }
-
-                                                    field.onChange(newValue);
-                                                };
-
-                                                const matchedValue =
-                                                    updatedLocationGroupsData.find(
-                                                        opt => String(opt.lg_id) === String(field.value?.lg_id)
-                                                    ) || defaultOption
-
-                                                return (
-                                                    <CustomAutocomplete
-                                                        options={updatedLocationGroupsData}
-                                                        filterSelectedOptions={false}
-                                                        sx={{ width: '100%', mb: 6 }}
-                                                        disabled={isSalesRep}
-                                                        getOptionLabel={(option) => {
-                                                            if (typeof option === 'string') return option;
-                                                            if (!option || typeof option !== 'object') return '';
-                                                            return option.lg_name || option.label || '';
-                                                        }}
-                                                        value={matchedValue}
-                                                        onChange={handleChange}
-                                                        isOptionEqualToValue={(option, value) => option?.lg_id === value?.lg_id}
-                                                        disableClearable
-                                                        openOnFocus={!isSalesRep}
-                                                        readOnly={isSalesRep}
-                                                        onOpen={(event) => {
-                                                            if (isSalesRep) event.preventDefault();
-                                                        }}
-                                                        renderInput={(params) => (
-                                                            <CustomTextField
-                                                                {...params}
-                                                                label="Distributors"
-                                                                error={!!errors.distributors}
-                                                                helperText={errors.distributors?.message}
-                                                                InputProps={{
-                                                                    ...params.InputProps,
-                                                                    readOnly: isSalesRep,
-                                                                    style: {
-                                                                        backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
-                                                                        pointerEvents: isSalesRep ? 'none' : 'auto'
-                                                                    }
-                                                                }}
-                                                            />
-                                                        )}
-                                                    />
-                                                );
-                                            }}
-                                        /> */}
-
-
                                         <Controller
                                             name="distributors"
                                             control={control}
@@ -835,7 +474,7 @@ const savedOrders = () => {
 
                                                 const chooseItem = (dist) => {
                                                     if (!dist) return;
-                                                    field.onChange(dist); // update form
+                                                    field.onChange(dist);
                                                     setDistributorSearchTerm('');
                                                     setMenuOpen(false);
                                                     setHighlightIndex(-1);
@@ -953,141 +592,6 @@ const savedOrders = () => {
                                     </Grid>
 
                                     <Grid item xs={12} sm={4} md={4} lg={4} >
-                                        {/* <Controller
-                                            name="salesPerson"
-                                            control={control}
-                                            render={({ field }) => {
-                                                const value = field.value || [];
-
-                                                const handleChange = (_, newValue = []) => {
-                                                    const defaultOption = dynamicSalesPersonOptions.find(opt => opt.isDefault);
-
-                                                    if (newValue.length === 0) {
-                                                        field.onChange([defaultOption]);
-                                                        return;
-                                                    }
-
-                                                    const justSelected = newValue.at(-1);
-                                                    if (justSelected?.isDefault) {
-                                                        field.onChange([defaultOption]);
-                                                        return;
-                                                    }
-
-                                                    const filtered = newValue.filter(opt => !opt?.isDefault);
-                                                    field.onChange(filtered);
-                                                };
-
-                                                return (
-                                                    <>
-                                                        <CustomAutocomplete
-                                                            multiple
-                                                            disabled={isSalesRep}
-                                                            options={dynamicSalesPersonOptions}
-                                                            filterSelectedOptions={false}
-                                                            value={value}
-                                                            onChange={handleChange}
-                                                            sx={{ width: '100%', mb: 5 }}
-                                                            getOptionLabel={(option) => option?.name || option.label || ''}
-                                                            isOptionEqualToValue={(option, value) =>
-                                                                parseInt(option.id) === parseInt(value.id)
-                                                            }
-                                                            noOptionsText={
-                                                                dynamicSalesPersonOptions.length === 0 ? "No results found" : "Loading..."
-                                                            }
-                                                            renderInput={(params) => (
-                                                                <CustomTextField
-                                                                    {...params}
-                                                                    label="Salesperson"
-                                                                    error={!!errors.salesPerson}
-                                                                    helperText={errors.salesPerson?.message}
-                                                                    InputProps={{
-                                                                        ...params.InputProps,
-                                                                        readOnly: isSalesRep,
-                                                                        style: {
-                                                                            backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
-                                                                            pointerEvents: isSalesRep ? 'none' : 'auto'
-                                                                        }
-                                                                    }}
-                                                                />
-                                                            )}
-                                                            renderTags={(value, getTagProps) =>
-                                                                value.map((option, index) => {
-                                                                    const isDefault = option?.isDefault;
-                                                                    const label = isDefault
-                                                                        ? option.name
-                                                                        : `${option.name.charAt(0).toUpperCase() + option.name.slice(1)}${option.initials ? ` (${option.initials})` : ''}`;
-
-                                                                    return (
-                                                                        <Chip
-                                                                            label={label}
-                                                                            {...getTagProps({ index })}
-                                                                            onDelete={isDefault || isSalesRep ? undefined : getTagProps({ index }).onDelete}
-                                                                            sx={{
-                                                                                backgroundColor: '#fdb615',
-                                                                                color: 'white',
-                                                                                fontWeight: 'bold',
-                                                                                '& .MuiChip-deleteIcon': {
-                                                                                    display: isDefault || isSalesRep ? 'none' : 'inline',
-                                                                                },
-                                                                            }}
-                                                                        />
-                                                                    );
-                                                                })
-                                                            }
-                                                        />
-                                                    </>
-                                                );
-                                            }}
-                                        /> */}
-                                        {/* <Controller
-                                            name="salesPerson"
-                                            control={control}
-                                            render={({ field }) => {
-                                                const value = field.value?.[0] || null;
-
-                                                const handleChange = (_, newValue) => {
-                                                    if (!newValue) return;
-
-                                                    const selectedOption = newValue?.isDefault
-                                                        ? dynamicSalesPersonOptions.find(opt => opt.isDefault)
-                                                        : newValue;
-
-                                                    field.onChange(selectedOption ? [selectedOption] : []);
-                                                };
-
-                                                return (
-                                                    <CustomAutocomplete
-                                                        options={dynamicSalesPersonOptions}
-                                                        filterSelectedOptions={false}
-                                                        value={value}
-                                                        onChange={handleChange}
-                                                        sx={{ width: '100%', mb: 6 }}
-                                                        disabled={isSalesRep}
-                                                        getOptionLabel={(option) => option?.name || option?.label || ''}
-                                                        isOptionEqualToValue={(option, val) => String(option?.id) === String(val?.id)}
-                                                        noOptionsText={
-                                                            dynamicSalesPersonOptions.length === 0 ? "No results found" : "Loading..."
-                                                        }
-                                                        renderInput={(params) => (
-                                                            <CustomTextField
-                                                                {...params}
-                                                                label="Salesperson"
-                                                                error={!!errors.salesPerson}
-                                                                helperText={errors.salesPerson?.message}
-                                                                InputProps={{
-                                                                    ...params.InputProps,
-                                                                    readOnly: isSalesRep,
-                                                                    style: {
-                                                                        backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
-                                                                        pointerEvents: isSalesRep ? 'none' : 'auto'
-                                                                    }
-                                                                }}
-                                                            />
-                                                        )}
-                                                    />
-                                                );
-                                            }}
-                                        /> */}
                                         <Controller
                                             name="salesPerson"
                                             control={control}
@@ -1106,7 +610,7 @@ const savedOrders = () => {
                                                 const menuItemRefs = useRef([]);
                                                 const chooseItem = (sp) => {
                                                     if (!sp) return;
-                                                    field.onChange([sp]); // store as array
+                                                    field.onChange([sp]);
                                                     setSalesPersonSearchTerm('');
                                                     setMenuOpen(false);
                                                     setHighlightIndex(-1);
@@ -1145,7 +649,6 @@ const savedOrders = () => {
                                                     setSalesPersonSearchTerm('');
                                                 };
 
-                                                // Always show default option on top
                                                 const displayOptions = dynamicSalesPersonOptions;
 
                                                 return (
@@ -1207,19 +710,49 @@ const savedOrders = () => {
                                                         }}
                                                         sx={{ mb: 6 }}
                                                     >
-                                                        {filteredSalesPersons.map((sp, index) => (
-                                                            <MenuItem
-                                                                key={sp.id}
-                                                                value={sp.id}
-                                                                ref={(el) => (menuItemRefs.current[index] = el)}
-                                                                selected={index === highlightIndex}
-                                                                onMouseEnter={() => setHighlightIndex(index)}
-                                                                onClick={() => chooseItem(sp)}
-                                                                sx={index === highlightIndex ? { backgroundColor: 'action.selected' } : {}}
-                                                            >
-                                                                {sp.name}
-                                                            </MenuItem>
-                                                        ))}
+                                                        {filteredSalesPersons.map((sp, index) => {
+                                                            const isInactive = sp.name?.includes('- Inactive');
+                                                            const isHighlighted = index === highlightIndex;
+
+                                                            const displayName = isInactive
+                                                                ? sp.name.replace(' - Inactive', '')
+                                                                : sp.name;
+
+                                                            return (
+                                                                <MenuItem
+                                                                    key={sp.id}
+                                                                    value={sp.id}
+                                                                    ref={(el) => (menuItemRefs.current[index] = el)}
+                                                                    selected={isHighlighted}
+                                                                    onMouseEnter={() => setHighlightIndex(index)}
+                                                                    onClick={() => !isInactive && chooseItem(sp)}
+                                                                    sx={{
+                                                                        display: 'flex',
+                                                                        justifyContent: 'space-between',
+                                                                        alignItems: 'center',
+
+                                                                        ...(isInactive && {
+                                                                            opacity: 0.85,
+                                                                        }),
+                                                                    }}
+                                                                >
+                                                                    <span>{displayName}</span>
+
+                                                                    {isInactive && (
+                                                                        <Chip
+                                                                            label="Inactive"
+                                                                            size="small"
+                                                                            color="error"
+                                                                            sx={{
+                                                                                height: 20,
+                                                                                fontSize: '0.7rem',
+                                                                                fontWeight: 600,
+                                                                            }}
+                                                                        />
+                                                                    )}
+                                                                </MenuItem>
+                                                            );
+                                                        })}
                                                     </CustomTextField>
                                                 );
                                             }}
@@ -1240,136 +773,6 @@ const savedOrders = () => {
 
 
                     <Box className="cus-tabel-data cus-fus-table">
-                        {/* <DataGrid
-                            autoHeight
-                            columns={columns}
-                            pageSizeOptions={[10, 25, 50]}
-                            paginationModel={paginationModel}
-                            slots={{
-                                footer: () => <CustomFooter totalRecords={displayOrders.length} />,
-                                toolbar: QuickSearchToolbar,
-                                noRowsOverlay: () => (
-                                    <Box
-                                        sx={{
-                                            display: 'flex',
-                                            justifyContent: 'center',
-                                            color: 'text.secondary',
-                                            padding: '5px'
-                                        }}
-                                    >
-                                        {searchText ? <Typography className='no-data-table'>No data available</Typography> : <Typography className='no-data-table'>No data available</Typography>}
-                                    </Box>
-                                )
-                            }}
-                            onPaginationModelChange={setPaginationModel}
-                            rows={displayOrders}
-                            getRowId={row => row?.id}
-                            slotProps={{
-                                baseButton: {
-                                    variant: 'outlined'
-                                },
-                                toolbar: {
-                                    value: searchText,
-                                    clearSearch: () => handleSearch(''),
-                                    onChange: event => handleSearch(event.target.value)
-                                }
-                            }}
-
-                        /> */}
-
-
-                        {/* <MaterialReactTable
-                            columns={columns || []}
-                            data={Array.isArray(finalOrders) ? finalOrders : []}
-                            enableSorting
-                            enablePagination
-                            enableGlobalFilter
-                            enableToolbarInternalActions
-                            enableColumnActions={false}
-                            enableDensityToggle={false}
-                            enableFullScreenToggle={false}
-                            enableColumnFilters={false}
-                            initialState={{
-                                pagination: { pageSize: 10 },
-                                showGlobalFilter: true,
-                            }}
-                            positionGlobalFilter="left"
-                            globalFilterFn="includesString"
-                            muiSearchTextFieldProps={{
-                                size: 'small',
-                                sx: { width: '400px', minWidth: '300px' },
-                            }}
-                            renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
-
-                            muiTablePaperProps={{
-                                sx: { backgroundColor: 'transparent', boxShadow: 'none' },
-                            }}
-                            muiTableContainerProps={{
-                                sx: { backgroundColor: 'transparent' },
-                            }}
-
-
-
-                            muiPaperProps={{ elevation: 0, sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 } }}
-
-                            muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
-
-                            muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
-                            muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
-                            muiTableHeadCellProps={{ sx: { backgroundColor: 'transparent', borderBottom: 'none' } }}
-
-                            muiTableBodyProps={{
-                                sx: {
-                                    backgroundColor: 'transparent',
-                                    '& tr': { backgroundColor: 'transparent' },
-                                    '& tr:hover': { backgroundColor: 'transparent' },
-                                    '& td': { textAlign: 'left', backgroundColor: 'transparent', borderBottom: 'none' },
-                                },
-                            }}
-                            muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
-                            muiTableRowProps={{
-                                sx: { backgroundColor: 'transparent' },
-                            }}
-                            muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
-                            muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
-
-
-                            renderTopToolbarCustomActions={({ table }) => (
-                                <Box className="custom_row_page_wrrpr" sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}>
-                                    <FormControl size="small" sx={{ minWidth: 120 }}>
-                                        <InputLabel>Show</InputLabel>
-                                        <Select
-                                            value={table.getState().pagination.pageSize}
-                                            label=""
-                                            onChange={(e) => table.setPageSize(Number(e.target.value))}
-                                        >
-                                            {[10, 25, 50, 100].map((pageSize) => (
-                                                <MenuItem key={pageSize} value={pageSize}>
-                                                    {pageSize}
-                                                </MenuItem>
-                                            ))}
-                                        </Select>
-                                    </FormControl>
-                                </Box>
-                            )}
-                            muiTablePaginationProps={{
-                                rowsPerPageOptions: [],
-                                showFirstButton: true,
-                                showLastButton: true,
-                            }}
-                            renderBottomToolbarCustomActions={() => (
-                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 1 }}>
-                                    <Typography variant="body2">Total Records: {finalOrders?.length}</Typography>
-                                </Box>
-                            )}
-                            renderEmptyRowsFallback={() => (
-                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                    <Typography className="no-data-table">No data available</Typography>
-                                </Box>
-                            )}
-                        /> */}
-
-
                         <MaterialReactTable
                             columns={memoizedColumns}
                             data={paginatedData}

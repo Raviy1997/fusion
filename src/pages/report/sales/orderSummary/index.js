@@ -81,23 +81,6 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
         setLoading(report.loading)
     }, [report.loading])
 
-
-    // useEffect(() => {
-    //     if (!responseData) {
-    //         const jsondata = localStorage.getItem('orderSummaryReportData');
-
-    //         if (jsondata) {
-    //             try {
-    //                 const parsedData = JSON.parse(jsondata);
-    //                 setResponseData(parsedData);
-    //             } catch (err) {
-    //                 console.error('Invalid JSON in localStorage:', err);
-    //             }
-    //         }
-    //     }
-    // }, [responseData]);
-
-
     useEffect(() => {
         const fetchReport = async () => {
             try {
@@ -122,7 +105,6 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
 
         if (!responseData) fetchReport();
     }, [responseData]);
-
 
     const border = {
         border: '1px solid #ddd',
@@ -259,15 +241,12 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
             const headerColor = '#000000';
             const textColor = '#fcb63a';
 
-            // const isDist = responseData?.total_dist_status === 'Yes' && responseData?.my_role !== 'Sales Rep';
-            // const isTotalRepStatus = responseData?.total_rep_status === 'Yes';
             const showCustomerPo = responseData?.customerPo === 'Yes'
 
             const headers = [
                 { text: 'SO#', style: 'tableHeader' },
                 { text: 'DOCTOR', style: 'tableHeader' },
                 { text: 'CUSTOMER', style: 'tableHeader' },
-                // { text: 'CUST. PO', style: 'tableHeader' },
                 ...(showCustomerPo ? [{ text: 'CUST. PO', style: 'tableHeader' }] : []),
                 { text: 'SALES', style: 'tableHeader' },
                 { text: 'TRAY NO.', style: 'tableHeader' },
@@ -276,14 +255,11 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                 { text: 'TOTAL PRICE', style: 'tableHeader' }
             ];
 
-            // if (isDist) headers.push({ text: 'DIST % 1', style: 'tableHeader' });
-            // if (isTotalRepStatus) headers.push({ text: 'REP % 1', style: 'tableHeader' });
 
             const tableBody = [headers];
 
             for (const report of responseData.reports) {
                 const salesItems = report.products.map(p => p.description || '-').join('\n');
-                // const quantities = report.products.map(p => `${p.qty ?? '-'} ea`).join('\n');
                 const quantities = {
                     stack: [
                         { text: 'Fulfilled', style: 'tableCell' },
@@ -301,9 +277,7 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                     { text: report.so_num || '-', style: 'tableCell' },
                     { text: report.doctor || '-', style: 'tableCell' },
                     { text: report.customer || '-', style: 'tableCell' },
-                    // { text: report.customerPo || '-', style: 'tableCell' },
                     ...(showCustomerPo ? [{ text: report.customerPo || '-', style: 'tableCell' }] : []),
-                    // { text: `${report.salesman || '-'}\n${salesItems}`, style: 'tableCell' },
                     {
                         stack: [
                             { text: report.salesman || '-', style: 'tableCell' },
@@ -320,7 +294,6 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                     { text: report.tray_number || '-', style: 'tableCell' },
                     { text: report.applied_date || '-', style: 'tableCell' },
                     { ...quantities },
-                    // { text: `$${report.subtotal?.toFixed(2) || '0.00'}\n${prices}`, style: 'tableCell' }
                     {
                         stack: [
                             { text: `$${report.subtotal?.toFixed(2) || '0.00'}`, style: 'tablePriceCell' },
@@ -336,13 +309,6 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
 
                 ];
 
-                // if (isDist) {
-                //     row.push({ text: `${report.dist}`, style: 'distReptableCell' });
-                // }
-
-                // if (isTotalRepStatus) {
-                //     row.push({ text: `${report.rep}`, style: 'distReptableCell' });
-                // }
 
                 tableBody.push(row);
             }
@@ -360,35 +326,10 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
             grandTotalRow[totalPriceIndex] = {
                 text: `${grandTotal || '0.00'}`,
                 style: 'tableFooterContent',
-                // alignment: 'right'
             };
-
-            // const commissionTotalRow = Array(headers.length).fill({ text: '', style: 'tableFooter' });
-            // commissionTotalRow[0] = {
-            //     text: 'Commission Total:',
-            //     style: 'tableFooter',
-            //     alignment: 'left'
-            // };
-
-            // if (isDist && distIndex !== -1) {
-            //     commissionTotalRow[distIndex] = {
-            //         text: `${grandTotalDist || '0.00'}`,
-            //         style: 'tableFooterContent',
-            //         // alignment: 'right'
-            //     };
-            // }
-
-            // if (isTotalRepStatus && repIndex !== -1) {
-            //     commissionTotalRow[repIndex] = {
-            //         text: `${grandTotalRep || '0.00'}`,
-            //         style: 'tableFooterContent',
-            //         // alignment: 'right'
-            //     };
-            // }
 
 
             tableBody.push(grandTotalRow);
-            // tableBody.push(commissionTotalRow);
 
             const colCount = headers.length;
 
@@ -397,14 +338,12 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                 65,
                 100,
                 ...(showCustomerPo ? [50] : []),
-                // 50,
                 150,
                 50,
                 100,
                 50,
                 65,
-                // ...(isDist ? [55] : []),
-                // ...(isTotalRepStatus ? [55] : [])
+
             ];
             setTimeout(() => {
                 const docDefinition = {
@@ -520,6 +459,11 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
         }
     };
 
+    const parseAmount = (value) => {
+        if (!value) return 0;
+        return parseFloat(value.toString().replace(/,/g, ''));
+    };
+
     const handleExport = (e) => {
         e.preventDefault();
 
@@ -607,13 +551,25 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
             });
         });
 
+        csvRows.push([]);
+
+        const grandTotalRow = [
+            'Grand Total:', '', '', '', '', '', '', '',
+            `$${parseAmount(responseData?.grand_total_subtotal || 0).toFixed(2)}`
+        ];
+
+        if (showDist) grandTotalRow.push('');
+        if (showRep) grandTotalRow.push('');
+
+        csvRows.push(grandTotalRow);
+
         const csvContent = csvRows.map(row => row.join(',')).join('\n');
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
 
         const link = document.createElement('a');
         link.href = url;
-        link.setAttribute('download', 'SalesCommissionReport.csv');
+        link.setAttribute('download', 'OrderSummaryReport.csv');
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
