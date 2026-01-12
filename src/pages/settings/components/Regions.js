@@ -20,7 +20,8 @@ import {
     FormControl,
     InputLabel,
     Select,
-    TablePagination
+    TablePagination,
+    Divider
 } from '@mui/material'
 
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
@@ -83,7 +84,9 @@ const schema = yup.object().shape({
 
             const filtered = value.filter(opt => opt.LocationGroupID !== "0");
             return filtered.length > 0;
-        })
+        }),
+    branchPreview: yup.string().required('Branch Preview is required'),
+
 })
 
 
@@ -122,23 +125,6 @@ const Regions = () => {
                 </Typography>
             ),
         },
-        // {
-        //     accessorKey: 'actions',
-        //     header: 'Actions',
-        //     enableSorting: false,
-        //     size: 200,
-        //     Cell: ({ row }) => (
-        //         <Box className="actions-btn" sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
-        //             <Button
-        //                 aria-controls="simple-menu"
-        //                 aria-haspopup="true"
-        //                 onClick={(e) => handleClick(e, row.original)}
-        //             >
-        //                 <Icon icon="mdi:dots-vertical" width={20} height={20} />
-        //             </Button>
-        //         </Box>
-        //     ),
-        // },
     ], []);
 
 
@@ -164,7 +150,6 @@ const Regions = () => {
     const [openEdit, setOpenEdit] = useState(false)
     const [openAddRole, setOpenAddRole] = useState(false)
     const [openDeleteRegion, setOpenDeleteRegion] = useState(false)
-    const [openExportAllRegions, setOpenExportAllRegions] = useState(false)
     const [anchorEl, setAnchorEl] = useState(null)
     const [selectedRow, setSelectedRow] = useState(null)
     const [locationGroup, setLocationGroup] = useState(null)
@@ -172,18 +157,20 @@ const Regions = () => {
 
     const [pendingDistributor, setPendingDistributor] = useState(null);
     const [pendingNewValue, setPendingNewValue] = useState([]);
+    const [isAddMode, setIsAddMode] = useState(true);
 
     const handleEditClose = () => {
         reset()
         setOpenEdit(false)
+        setIsAddMode(false);
     }
 
-    const handleClickDeleteOpen = () => setOpenDeleteRegion(true)
+    const handleClickDeleteOpen = (row) => {
+        setSelectedRow(row)
+        setOpenDeleteRegion(true)
+    }
+
     const handleClickDeleteClose = () => setOpenDeleteRegion(false)
-
-
-    const handleClickExportOpen = () => setOpenExportAllRegions(true)
-    const handleClickExportClose = () => setOpenExportAllRegions(false)
 
     const [openRegionWarning, setOpenRegionWarning] = useState(false)
     const handleClickOpenRegionWarning = (modalType) => {
@@ -228,15 +215,79 @@ const Regions = () => {
         setValue,
         register,
         formState: { errors },
-        reset
+        reset,
+        watch
     } = useForm({
         resolver: yupResolver(schema),
         defaultValues: {
             name: '',
             portalLink: '',
-            distributors: [defaultOption]
+            distributors: [defaultOption],
+            branchPreview: ''
         }
     })
+
+    useEffect(() => {
+        if (openAddRole) {
+            reset({
+                name: '',
+                portalLink: '',
+                distributors: [defaultOption],
+                branchPreview: ''
+            })
+        }
+    }, [openAddRole])
+
+    const nameValue = watch('name')
+
+    useEffect(() => {
+        if (nameValue === undefined) return
+
+        setSelectedRow(prev => ({
+            ...(prev || {}),
+            region_name: nameValue
+        }))
+    }, [nameValue])
+
+    useEffect(() => {
+        const rawName = nameValue?.trim()
+
+        if (!rawName) {
+            setValue('portalLink', '', {
+                shouldDirty: true,
+                shouldValidate: true
+            })
+
+            if (isAddMode) {
+                setValue('branchPreview', '', {
+                    shouldDirty: true,
+                    shouldValidate: true
+                });
+            }
+
+            return
+        }
+
+        const normalizedName = rawName
+            .toLowerCase()
+            .replace(/\s+/g, '')
+            .replace(/[^a-z0-9]/g, '')
+
+        const portalLink = `https://${normalizedName}-fusionorthopedics.talentlms.com/`
+
+        setValue('portalLink', portalLink, {
+            shouldValidate: true,
+            shouldDirty: true
+        })
+
+        if (isAddMode) {
+            setValue('branchPreview', normalizedName, {
+                shouldValidate: true,
+                shouldDirty: true
+            });
+        }
+    }, [nameValue, setValue])
+
 
     const onSubmit = async (data) => {
         let selectedDistributors = data.distributors;
@@ -252,7 +303,8 @@ const Regions = () => {
         const formattedData = {
             region_name: data.name,
             tp_link: data.portalLink,
-            distributor_lg_name_lg_id: selectedDistributors
+            distributor_lg_name_lg_id: selectedDistributors,
+            branch_name: data.branchPreview
         }
         const res = await regionList.addRegion(formattedData)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
@@ -263,7 +315,6 @@ const Regions = () => {
     }
 
 
-
     const handleEdit = (row) => {
         setSelectedRow(row)
         const distributorIDs = row.distributors.map(id => id.toString())
@@ -271,11 +322,22 @@ const Regions = () => {
         const matchedDistributors = updatedLocationGroupsData.filter(opt =>
             distributorIDs.includes(opt.LocationGroupID.toString())
         )
-        setValue('name', row.region_name)
-        setValue('portalLink', row.training_portal_url)
-        setValue('distributors', matchedDistributors.length > 0 ? matchedDistributors : [defaultOption])
+        // setValue('name', row.region_name)
+        // setValue('portalLink', row.training_portal_url)
+        // setValue('distributors', matchedDistributors.length > 0 ? matchedDistributors : [defaultOption])
 
         setOpenEdit(true)
+        setIsAddMode(false);
+
+        reset({
+            ...row,
+            name: row.region_name || '',
+            portalLink: row.training_portal_url || '',
+            branchPreview: row.branch_name || '',
+            distributors: matchedDistributors.length > 0 ? matchedDistributors : [defaultOption]
+        });
+
+
     }
 
     const handleEditRegionSubmit = async (data) => {
@@ -293,11 +355,12 @@ const Regions = () => {
             region_id: selectedRow?.regionID,
             region_name: data.name,
             tp_link: data.portalLink,
-            distributor_lg_name_lg_id: selectedDistributors
+            distributor_lg_name_lg_id: selectedDistributors,
+            branch_name: data.branchPreview
         }
 
         const res = await regionList.updateRegion(formattedData)
-        if (res.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             reset()
             handleEditClose()
             setSelectedRow(null)
@@ -310,7 +373,7 @@ const Regions = () => {
 
         if (selectedRow?.regionID) {
             const res = await regionList.deleteRegion(selectedRow.regionID)
-            if (res.messageCode === 200) {
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
                 handleClickDeleteClose()
                 setSelectedRow(null)
             }
@@ -318,23 +381,17 @@ const Regions = () => {
     }
 
 
+    const handleAddRoleClickOpen = () => {
+        setIsAddMode(true);
+        setOpenAddRole(true)
+    }
 
-    const handleAddRoleClickOpen = () => setOpenAddRole(true)
-    const handleCloseAddRole = () => setOpenAddRole(false)
 
-    // const handleSearch = (value) => {
-    //     setSearchText(value)
-    //     const trimmedValue = value.trim().toLowerCase()
-
-    //     const filtered = regionsData.filter(row => {
-    //         return (
-    //             row.region_name?.toLowerCase().includes(trimmedValue) ||
-    //             row.training_portal_url?.toLowerCase().includes(trimmedValue) ||
-    //             row.regionID?.toString().includes(trimmedValue)
-    //         )
-    //     })
-    //     setFilteredData(filtered)
-    // }
+    const handleCloseAddRole = () => {
+        reset()
+        setOpenAddRole(false)
+        setIsAddMode(false);
+    }
 
 
     const handleRegionWarningProceed = () => {
@@ -508,11 +565,6 @@ const Regions = () => {
                                 <Icon icon='mdi:plus'></Icon>
                                 Add New Region
                             </Button>
-                            {/* <Button variant='outlined' className="MuiButton-outlinedSecondary"
-                                onClick={handleClickExportOpen}
-                            >
-                                <Icon icon='mdi:tray-arrow-down'></Icon>
-                                Export All Regions</Button> */}
                         </Typography>
                     </Box>
                     <Box className="cus-tabel-data cus-fus-table">
@@ -796,14 +848,25 @@ const Regions = () => {
                                 );
                             }}
                         />
+
+                        <Divider sx={{ mb: 4 }} />
+
+                        <CustomTextField
+                            fullWidth
+                            label='Branch Preview (Auto-generated)'
+                            {...register('branchPreview')}
+                            error={!!errors.branchPreview}
+                            helperText={errors.branchPreview?.message}
+                            inputProps={{ readOnly: true }}
+                        />
                     </DialogContent>
 
-                    <DialogActions >
+                    <DialogActions>
                         <Button onClick={handleCloseAddRole} variant='outlined'>Close</Button>
-                        <Button variant='contained' color='warning' type='submit'>Save</Button>
-                    </DialogActions >
+                        <Button variant='contained' color='warning' type='submit'>Save Region & Create Branch</Button>
+                    </DialogActions>
                 </form>
-            </Dialog >
+            </Dialog>
 
             <Dialog
                 open={openEdit}
@@ -847,72 +910,6 @@ const Regions = () => {
                                     render={({ field }) => {
                                         const defaultOption = updatedLocationGroupsData.find(opt => opt.isDefault);
 
-                                        // const handleChange = async (_, newValue = []) => {
-                                        //     const justSelected = newValue.at(-1);
-
-                                        //     if (justSelected?.isDefault) {
-                                        //         field.onChange([defaultOption]);
-                                        //         return;
-                                        //     }
-
-                                        //     if (justSelected) {
-                                        //         await validateDistributor(justSelected)
-
-                                        //         const filtered = newValue.filter(opt => !opt?.isDefault);
-                                        //         field.onChange(filtered);
-                                        //     }
-                                        // };
-
-                                        // const handleChange = async (_, newValue = []) => {
-                                        //     const previousValue = field.value || [];
-                                        //     const justSelected = newValue.find(
-                                        //         item => !previousValue.some(prev => prev.LocationGroupID === item.LocationGroupID)
-                                        //     );
-
-                                        //     if (justSelected?.isDefault) {
-                                        //         field.onChange([defaultOption]);
-                                        //         return;
-                                        //     }
-
-                                        //     if (justSelected) {
-                                        //         await validateDistributor(justSelected, 'edit');
-
-                                        //         const filtered = newValue.filter(opt => !opt?.isDefault);
-                                        //         field.onChange(filtered);
-                                        //     } else {
-                                        //         const filtered = newValue.filter(opt => !opt?.isDefault);
-                                        //         field.onChange(filtered);
-                                        //     }
-                                        // };
-                                        // const handleChange = async (_, newValue = []) => {
-                                        //     const previousValue = field.value || [];
-                                        //     const justSelected = newValue.find(
-                                        //         item => !previousValue.some(prev => prev.LocationGroupID === item.LocationGroupID)
-                                        //     );
-
-                                        //     if (justSelected?.isDefault) {
-                                        //         field.onChange([defaultOption]);
-                                        //         return;
-                                        //     }
-
-                                        //     if (justSelected) {
-                                        //         const regionId = 'add' === 'add' ? 0 : selectedRow?.regionID || 0;
-                                        //         const response = await regionList.validateRegionLocationGroup(justSelected?.LocationGroupID, regionId);
-
-                                        //         if (response?.messageCode === 200 && response?.messageType === 'success' && response?.data?.old_regions.length > 0) {
-                                        //             setPendingDistributor(justSelected);
-                                        //             setPendingNewValue(newValue);
-                                        //             setLocationGroup(justSelected);
-                                        //             setOldRegionsResponse(response?.data?.old_regions || []);
-                                        //             handleClickOpenRegionWarning();
-                                        //             return;
-                                        //         }
-                                        //     }
-
-                                        //     const filtered = newValue.filter(opt => !opt?.isDefault);
-                                        //     field.onChange(filtered);
-                                        // };
-
                                         const value = field.value || [];
 
                                         return (
@@ -940,17 +937,33 @@ const Regions = () => {
                                         );
                                     }}
                                 />
+
+                                <Divider sx={{ mb: 4 }} />
+
+                                <CustomTextField
+                                    fullWidth
+                                    label='Branch Preview (Auto-generated)'
+                                    {...register('branchPreview')}
+                                    error={!!errors.branchPreview}
+                                    helperText={errors.branchPreview?.message}
+                                    inputProps={{ readOnly: isAddMode }}
+                                    sx={{
+                                        '& .MuiInputBase-input': {
+                                            opacity: isAddMode ? 1 : 0.5,
+                                            cursor: isAddMode ? 'default' : 'not-allowed',
+                                        },
+                                    }}
+                                />
                             </Box>
                         </DialogContent>
 
-                        <DialogActions >
+                        <DialogActions>
                             <Button onClick={handleEditClose} variant='outlined'>Close</Button>
                             <Button variant='contained' color='warning' type='submit'>Save</Button>
-                        </DialogActions >
+                        </DialogActions>
                     </form>
-
                 </Box>
-            </Dialog >
+            </Dialog>
 
             <Dialog
                 open={openDeleteRegion}
@@ -978,37 +991,6 @@ const Regions = () => {
                 </form>
             </Dialog >
 
-
-            <Dialog
-                open={openExportAllRegions}
-                onClose={handleClickExportClose}
-                aria-labelledby='customized-dialog-title'
-                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
-            >
-                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
-                    <Typography variant='h6' component='span' color="white">
-                        Export All Regions
-                    </Typography>
-                    <CustomCloseButton aria-label='close' onClick={handleClickExportClose}>
-                        <Icon icon='tabler:x' fontSize='1.25rem' />
-                    </CustomCloseButton>
-                </DialogTitle>
-
-                <form onSubmit={handleSubmit(onSubmit)} noValidate>
-                    <DialogContent >
-                        <Typography>Are you sure to export all regions ?</Typography>
-                    </DialogContent>
-                    <DialogActions >
-                        <Button onClick={handleClickExportClose} variant='outlined'>No</Button>
-                        <Button variant='contained' color='warning' type='submit'>Yes</Button>
-                    </DialogActions >
-                </form>
-            </Dialog >
-
-
-
-
-
             <Dialog
                 className="lg-modal-popup"
                 open={openRegionWarning}
@@ -1024,9 +1006,6 @@ const Regions = () => {
                     </CustomCloseButton>
                 </DialogTitle>
                 <DialogContent >
-                    {/* <Typography>{locationGroup?.LocationGroupName} is currently assigned to {oldRegionsResponse.join(', ')}. Do you want to proceed with moving {locationGroup?.LocationGroupName} to {selectedRow?.region_name} ?
-                        <br /><i style={{ color: '#d6dce1' }}>This will transfer all of the distributor's historical sales to the new region.</i>
-                    </Typography> */}
                     <Typography>
                         {`${locationGroup?.LocationGroupName} is currently assigned to ${oldRegionsResponse.join(', ')}. 
                             Do you want to proceed with moving ${locationGroup?.LocationGroupName} to ${selectedRow?.region_name}?`}
@@ -1043,8 +1022,6 @@ const Regions = () => {
                 <DialogActions >
                     <Button onClick={handleClickCloseRegionWarning} variant='outlined'>Cancel</Button>
                     <Button variant='contained' color='warning' type='submit' onClick={() => {
-                        // setValue('distributors', updated);
-                        // const updated = [...(getValues('distributors') || []), locationGroup];
                         handleRegionWarningProceed();
                     }}>Proceed</Button>
                 </DialogActions >

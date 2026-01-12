@@ -32,6 +32,7 @@ import { NationalAccountDashboardProvider } from './dashboards/NationalAccountDa
 import { DashboardAnalyticsProvider } from './dashboards/dashboardAnalyticsContext'
 import { DashboardLoadingProvider } from './DashboardLoadingContext'
 import { DivisionProvider } from './settings/DivisionContext'
+import { SyncCronsProvider } from './settings/SyncCronsContext'
 
 const AppProvider = ({ children }) => {
     return (
@@ -66,7 +67,9 @@ const AppProvider = ({ children }) => {
                                                                                                                         <NationalAccountDashboardProvider>
                                                                                                                             <DashboardAnalyticsProvider>
                                                                                                                                 <DivisionProvider>
-                                                                                                                                    {children}
+                                                                                                                                    <SyncCronsProvider>
+                                                                                                                                        {children}
+                                                                                                                                    </SyncCronsProvider>
                                                                                                                                 </DivisionProvider>
                                                                                                                             </DashboardAnalyticsProvider>
                                                                                                                         </NationalAccountDashboardProvider>

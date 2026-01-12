@@ -41,7 +41,8 @@ import { useAuth } from 'src/hooks/authentication/useAuth'
 import CapCodes from './components/CapCodes'
 import Distributors from './components/Distributors'
 import NationalAccountsMap from './components/NationalAccountsMap'
-import Divisions from './components/divisions'
+import Divisions from './components/Divisions'
+import SyncCrons from './components/SyncCrons'
 
 
 
@@ -104,6 +105,7 @@ const SettingPage = () => {
     { id: 'resourceCenter', label: 'Resource Center', icon: 'mdi:file-document-outline' },
     { id: 'royaltyReports', label: 'Royalty Report', icon: 'mdi:format-list-bulleted' },
     { id: 'sms', label: 'SMS', icon: 'mdi:chat-outline' },
+    { id: 'syncCrons', label: 'Sync Crons', icon: 'mdi:sync' },
     { id: 'trayMinder', label: 'TrayMinder', icon: 'mdi:lightning-bolt-outline' },
     { id: 'userRoles', label: 'User Roles', icon: 'mdi:account-multiple-outline' },
     { id: 'users', label: 'Users', icon: 'mdi:badge-account' }
@@ -144,6 +146,7 @@ const SettingPage = () => {
     resourceCenter: (<ResourceCenter />),
     royaltyReports: (<RoyaltyReports />),
     sms: (<Sms />),
+    syncCrons: (<SyncCrons />),
     forms: (<Forms />),
     trayMinder: (<Trayminder />),
     userRoles: (<UserRoles />),

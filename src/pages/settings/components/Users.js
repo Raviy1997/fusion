@@ -548,6 +548,15 @@ const Users = () => {
                 ),
             },
             {
+                accessorKey: 'role',
+                header: 'Role',
+                Cell: ({ row }) => (
+                    <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                        {row.original.role}
+                    </Typography>
+                ),
+            },
+            {
                 accessorKey: 'username',
                 header: 'Username',
                 Cell: ({ row }) => (
@@ -1283,6 +1292,7 @@ const Users = () => {
         'Resource Center',
         'Royalty Report',
         'SMS',
+        'Sync Crons',
         'TrayMinder',
         'User Roles',
         'Users'
@@ -1682,119 +1692,142 @@ const Users = () => {
 
     // const filteredUserApprovedData = useMemo(() => {
     //     if (!Array.isArray(memoizedUserApprovedData)) return [];
-    //     if (!userApprovedGlobalFilter) return memoizedUserApprovedData;
 
-    //     const filter = userApprovedGlobalFilter.toLowerCase();
-    //     const filterNumeric = filter.replace(/[^0-9.-]+/g, '');
+    //     const raw = userApprovedGlobalFilter || "";
+    //     const trimmed = raw.trim();
+    //     if (!trimmed) return memoizedUserApprovedData;
 
-    //     return memoizedUserApprovedData.filter((row) =>
-    //         formColumns.some((col) => {
-    //             if (!col.accessorKey && !col.accessorFn) return false;
+    //     const hasTrailingSpace = /\s$/.test(raw);
 
-    //             const rawValue = col.accessorFn ? col.accessorFn(row) : row[col.accessorKey];
-    //             if (rawValue === undefined || rawValue === null) return false;
-
-    //             const strVal = String(rawValue).toLowerCase();
-    //             const numericVal = strVal.replace(/[^0-9.-]+/g, '');
-    //             return strVal.includes(filter) || (filterNumeric && numericVal.includes(filterNumeric));
-    //         })
-    //     );
-    // }, [memoizedUserApprovedData, userApprovedGlobalFilter, formColumns]);
-
-
-    // const filteredUserApprovedData = useMemo(() => {
-    //     if (!Array.isArray(memoizedUserApprovedData)) return [];
-    //     const filterRaw = (userApprovedGlobalFilter || "").toString().trim();
-    //     if (!filterRaw) return memoizedUserApprovedData;
-
-    //     const normalize = (v) =>
+    //     const normalize = v =>
     //         String(v ?? "")
     //             .toLowerCase()
     //             .replace(/[^\p{L}\p{N}\s]+/gu, "")
     //             .replace(/\s+/g, " ")
     //             .trim();
 
-    //     const tokens = normalize(filterRaw).split(" ").filter(Boolean);
+    //     const tokens = normalize(raw).split(" ").filter(Boolean);
 
-    //     const tokenNumeric = tokens.map(t => t.replace(/[^0-9.-]+/g, "")).filter(Boolean);
+    //     const unique = new Map();
 
-    //     const searchableAccessorKeys = formColumns
-    //         .filter(col => col.accessorKey || col.accessorFn)
-    //         .map(col => col.accessorKey || null);
+    //     for (const row of memoizedUserApprovedData) {
+    //         const text = normalize(
+    //             formColumns
+    //                 .map(col =>
+    //                     col.accessorFn ? col.accessorFn(row) : row[col.accessorKey]
+    //                 )
+    //                 .filter(Boolean)
+    //                 .join(" ")
+    //         );
 
-    //     const results = [];
-    //     for (let i = 0; i < memoizedUserApprovedData.length; i++) {
-    //         const row = memoizedUserApprovedData[i];
+    //         const words = text.split(" ");
 
-    //         let parts = [];
+    //         const matches = tokens.every(t =>
+    //             hasTrailingSpace
+    //                 ? words.some(w => w === t)
+    //                 : words.some(w => w.startsWith(t))
+    //         );
 
-    //         for (const col of formColumns) {
-    //             if (!col.accessorKey && !col.accessorFn) continue;
-    //             try {
-    //                 const raw = col.accessorFn ? col.accessorFn(row) : row[col.accessorKey];
-    //                 if (raw !== undefined && raw !== null) parts.push(String(raw));
-    //             } catch (e) {
-    //             }
-    //         }
-
-    //         const searchable = normalize(parts.join(" "));
-    //         const tokensMatch = tokens.every(t => searchable.includes(t));
-    //         const numericMatch = tokenNumeric.length > 0
-    //             ? tokenNumeric.every(n => searchable.replace(/[^0-9.-]+/g, "").includes(n))
-    //             : true;
-
-    //         if (tokensMatch && numericMatch) {
-    //             results.push(row);
+    //         if (matches) {
+    //             unique.set(row.userid_id, row);
     //         }
     //     }
 
-    //     const seen = new Set();
-    //     const unique = [];
-    //     for (const r of results) {
-    //         const id = r.userid_id ?? JSON.stringify(r);
-    //         if (!seen.has(id)) {
-    //             seen.add(id);
-    //             unique.push(r);
-    //         }
-    //     }
-
-    //     return unique;
+    //     return [...unique.values()];
     // }, [memoizedUserApprovedData, userApprovedGlobalFilter, formColumns]);
+
+
+    // const filteredUserApprovedData = useMemo(() => {
+    //     if (!Array.isArray(memoizedUserApprovedData)) return [];
+
+    //     const raw = (userApprovedGlobalFilter || "")
+    //         .replace(/\s+/g, " ")
+    //         .trim();
+
+    //     if (!raw) return memoizedUserApprovedData;
+
+    //     const normalize = v =>
+    //         String(v ?? "")
+    //             .toLowerCase()
+    //             .replace(/[^\p{L}\p{N}\s]+/gu, "")
+    //             .replace(/\s+/g, " ")
+    //             .trim();
+
+    //     const tokens = normalize(raw).split(" ").filter(Boolean);
+
+    //     const unique = new Map();
+
+    //     for (const row of memoizedUserApprovedData) {
+    //         const text = normalize(
+    //             formColumns
+    //                 .map(col =>
+    //                     col.accessorFn ? col.accessorFn(row) : row[col.accessorKey]
+    //                 )
+    //                 .filter(Boolean)
+    //                 .join(" ")
+    //         );
+
+    //         const words = text.split(" ");
+
+    //         const matches = tokens.every(t =>
+    //             words.some(w => w.startsWith(t))
+    //         );
+
+    //         if (matches) {
+    //             unique.set(row.userid_id, row);
+    //         }
+    //     }
+
+    //     return [...unique.values()];
+    // }, [memoizedUserApprovedData, userApprovedGlobalFilter, formColumns]);
+
+
+
 
     const filteredUserApprovedData = useMemo(() => {
         if (!Array.isArray(memoizedUserApprovedData)) return [];
 
-        const filterRaw = (userApprovedGlobalFilter || "").trim();
-        if (!filterRaw) return memoizedUserApprovedData;
-
-        const normalize = v => String(v ?? "")
-            .toLowerCase()
-            .replace(/[^\p{L}\p{N}\s]+/gu, "")
+        const raw = (userApprovedGlobalFilter || "")
             .replace(/\s+/g, " ")
             .trim();
 
-        const tokens = normalize(filterRaw).split(" ").filter(Boolean);
-        const tokenNumeric = tokens.map(t => t.replace(/[^0-9.-]+/g, "")).filter(Boolean);
+        if (!raw) return memoizedUserApprovedData;
+
+        const normalize = v =>
+            String(v ?? "")
+                .toLowerCase()
+                .replace(/[^\p{L}\p{N}\s]+/gu, "")
+                .replace(/\s+/g, " ")
+                .trim();
+
+        const tokens = normalize(raw).split(" ");
 
         const unique = new Map();
 
         for (const row of memoizedUserApprovedData) {
             const text = normalize(
                 formColumns
-                    .map(col => col.accessorFn ? col.accessorFn(row) : row[col.accessorKey])
+                    .map(col =>
+                        col.accessorFn ? col.accessorFn(row) : row[col.accessorKey]
+                    )
                     .filter(Boolean)
                     .join(" ")
             );
 
-            const numText = text.replace(/[^0-9.-]+/g, "");
-            const matches = tokens.every(t => text.includes(t)) &&
-                (tokenNumeric.length ? tokenNumeric.every(n => numText.includes(n)) : true);
+            const words = text.split(" ");
 
-            if (matches) unique.set(row.userid_id ?? JSON.stringify(row), row);
+            const matches = tokens.every(t =>
+                words.some(w => w.startsWith(t))
+            );
+
+            if (matches) {
+                unique.set(row.userid_id, row);
+            }
         }
 
         return [...unique.values()];
     }, [memoizedUserApprovedData, userApprovedGlobalFilter, formColumns]);
+
 
 
     const memoizedApprovedUsersInitialState = useMemo(
@@ -1828,7 +1861,7 @@ const Users = () => {
     const sortedApprovedUsersData = useMemo(() => {
         if (!Array.isArray(filteredUserApprovedData)) return [];
 
-        let col = memoizedColumnsUserApproved[0]; // default to first column
+        let col = memoizedColumnsUserApproved[0];
         let desc = false;
 
         if (userApprovedSorting.length > 0) {
@@ -2091,7 +2124,7 @@ const Users = () => {
                                 state={{
                                     pagination: paginationUserApproved,
                                     sorting: userApprovedSorting,
-                                    globalFilter: userApprovedGlobalFilter,
+                                    // globalFilter: userApprovedGlobalFilter,
                                 }}
                                 onSortingChange={(updater) => {
                                     setUserApprovedSorting((prev) => {
@@ -2108,7 +2141,7 @@ const Users = () => {
                                 enableSortingRemoval
                                 enablePagination={false}
                                 manualPagination
-                                enableGlobalFilter
+                                // enableGlobalFilter
                                 enableToolbarInternalActions
                                 enableColumnActions={false}
                                 enableDensityToggle={false}
@@ -2122,7 +2155,13 @@ const Users = () => {
                                     sx: { width: '400px', minWidth: '300px' },
                                     value: userApprovedGlobalFilter,
                                     onChange: (e) => {
-                                        setuserApprovedGlobalFilter(e.target.value)
+                                        // setuserApprovedGlobalFilter(e.target.value)
+                                        const value = e.target.value
+                                            .replace(/\s+/g, " ")
+                                            .trimStart();
+
+                                        setuserApprovedGlobalFilter(value);
+
                                         setPaginationUserApproved((p) => ({ ...p, pageIndex: 0 }))
                                     },
                                     InputProps: {
@@ -3422,7 +3461,7 @@ const Users = () => {
                                 onSortingChange={setSorting}
                                 rowCount={filteredActivityData.length}
                                 positionGlobalFilter="left"
-                                globalFilterFn="includesString"
+                                // globalFilterFn="includesString"
                                 muiSearchTextFieldProps={{
                                     size: 'small',
                                     sx: { width: '400px', minWidth: '300px' },

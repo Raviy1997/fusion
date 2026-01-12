@@ -53,6 +53,7 @@ const RegionProvider = ({ children }) => {
             'distributor_lg_name_lg_id',
             JSON.stringify(payload.distributor_lg_name_lg_id)
         );
+        formBody.append('branch_name', payload.branch_name);
         try {
             const response = await apiRequest({
                 url: settingsConfig.addRegion,
@@ -65,13 +66,12 @@ const RegionProvider = ({ children }) => {
             })
 
             if (response?.messageCode === 200 && response?.messageType === 'success') {
-                toast.success(response?.message)
+                toast.success(`${response?.message}\nBranch names must be changed directly in TalentLMS.`);
                 fetchRegions()
-                return response
-
             } else {
                 toast.error(response?.message)
             }
+            return response
         } catch (error) {
             console.error('Error adding region:', error)
             toast.error(error?.response?.data?.message)
@@ -97,6 +97,7 @@ const RegionProvider = ({ children }) => {
             'distributor_lg_name_lg_id',
             JSON.stringify(formattedPayload.distributor_lg_name_lg_id)
         )
+        formBody.append('branch_name', payload.branch_name);
 
         try {
             const response = await apiRequest({
@@ -108,9 +109,13 @@ const RegionProvider = ({ children }) => {
                     'Content-Type': 'application/x-www-form-urlencoded'
                 }
             })
-            setLoading(false)
-            toast.success(response?.message)
-            fetchRegions()
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setLoading(false)
+                toast.success(response?.message)
+                fetchRegions()
+            } else {
+                toast.error(response?.message)
+            }
             return response
         } catch (error) {
             console.error('Error adding region:', error)
@@ -136,8 +141,12 @@ const RegionProvider = ({ children }) => {
                     'Content-Type': 'application/x-www-form-urlencoded'
                 }
             })
-            toast.success(response?.message)
-            fetchRegions()
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response?.message)
+                fetchRegions()
+            } else {
+                toast.error(response?.message)
+            }
             return response
         } catch (error) {
             console.error('Error deleting region:', error)

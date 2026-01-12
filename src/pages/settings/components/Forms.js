@@ -188,51 +188,6 @@ const documentSchema = yup.object().shape({
 
 
 const Forms = () => {
-    // const columns = [
-    //     {
-    //         flex: 0.3,
-    //         minWidth: 250,
-    //         field: 'name',
-    //         headerName: 'Name',
-    //         renderCell: params => (
-    //             <Typography variant='body2' sx={{ fontWeight: 600 }}>
-    //                 {params.row.formName}
-    //             </Typography>
-    //         )
-    //     },
-    //     {
-    //         flex: 0.15,
-    //         field: 'actions',
-    //         minWidth: 150,
-    //         headerName: 'Actions',
-    //         sortable: false,
-    //         renderCell: params => (
-    //             <Box sx={{ display: 'flex', gap: 2 }}>
-    //                 <IconButton
-    //                     onClick={() => handleClickOpenEditFormCategory(params.row)}
-    //                     sx={{
-    //                         color: 'orange',
-    //                         '&:hover': { backgroundColor: 'rgba(255, 165, 0, 0.2)' },
-    //                     }}
-    //                 >
-    //                     <Icon icon='mdi:square-edit-outline' width={20} height={20} />
-    //                 </IconButton>
-    //                 <IconButton
-    //                     // onClick={() => handleDelete(params.row)}
-    //                     onClick={() => handleClickOpenDeleteFormCategory(params.row)}
-    //                     sx={{
-    //                         color: 'red',
-    //                         '&:hover': { backgroundColor: 'rgba(255, 0, 0, 0.1)' },
-    //                     }}
-    //                 >
-    //                     <Icon icon='mdi:delete-outline' width={20} height={20} />
-    //                 </IconButton>
-    //             </Box>
-    //         )
-    //     }
-    // ]
-
-
     const columns = useMemo(
         () => [
             {
@@ -243,7 +198,6 @@ const Forms = () => {
                 Cell: ({ row }) => (
                     <Typography variant="body2" sx={{ fontWeight: 600 }}>
                         {row.original.formName}
-                        {console.log(row, "row.formName")}
                     </Typography>
                 ),
                 enableSorting: true,
@@ -711,7 +665,6 @@ const Forms = () => {
         setValueDocument('radioValue', rowData.type_form_url ? 'url' : 'embedCode');
         setValueDocument('url', rowData.type_form_url || '');
         setValueDocument('embedCode', rowData.type_form_embed_code || '');
-        // setValueDocument('icon', rowData.icon ? [rowData.icon] : []);
 
         setValueDocument('category', rowData.type_form_categoryID ? [rowData.type_form_categoryID] : []);
 
@@ -721,58 +674,6 @@ const Forms = () => {
 
         setEditingForm(rowData)
     };
-
-
-    // const getAllValues = (obj) => {
-    //     let values = [];
-
-    //     if (Array.isArray(obj)) {
-    //         obj.forEach(item => {
-    //             values = values.concat(getAllValues(item));
-    //         });
-    //     } else if (typeof obj === "object" && obj !== null) {
-    //         Object.values(obj).forEach(val => {
-    //             values = values.concat(getAllValues(val));
-    //         });
-    //     } else {
-    //         values.push(String(obj));
-    //     }
-
-    //     return values;
-    // };
-
-    // const handleFormSearch = (value) => {
-    //     setFormSearchText(value);
-
-    //     if (value.trim() === '') {
-    //         setFormFilteredData([]);
-    //     } else {
-    //         const searchText = value.toLowerCase();
-
-    //         const filtered = formsArray.filter((doc) => {
-    //             // Recursively get all values (flatten object)
-    //             const getAllValues = (obj) => {
-    //                 if (Array.isArray(obj)) {
-    //                     return obj.map(getAllValues).join(' ');
-    //                 } else if (typeof obj === 'object' && obj !== null) {
-    //                     return Object.values(obj).map(getAllValues).join(' ');
-    //                 } else {
-    //                     if (typeof obj === 'number' && (obj === 1 || obj === 0)) {
-    //                         return obj === 1 ? 'true' : 'false'; // Convert isActive style fields
-    //                     }
-    //                     return String(obj);
-    //                 }
-    //             };
-
-    //             const combinedValues = getAllValues(doc).toLowerCase();
-
-    //             return combinedValues.includes(searchText);
-    //         });
-
-    //         setFormFilteredData(filtered);
-    //     }
-    // };
-
 
     const memoizedColumns = useMemo(() => formsColumns || [], [formsColumns])
 
@@ -788,7 +689,6 @@ const Forms = () => {
 
         const filter = globalFilter.toLowerCase();
 
-        // Also normalize the filter by stripping commas/non-digits
         const filterNumeric = filter.replace(/[^0-9.-]+/g, "");
 
         return memoizedData.filter((row) =>
@@ -797,12 +697,11 @@ const Forms = () => {
 
                 const strVal = String(value).toLowerCase();
 
-                // normalized numeric version of this cell
                 const numericVal = strVal.replace(/[^0-9.-]+/g, "");
 
                 return (
-                    strVal.includes(filter) ||                // plain text match
-                    (filterNumeric && numericVal.includes(filterNumeric)) // numeric match (ignoring commas)
+                    strVal.includes(filter) ||
+                    (filterNumeric && numericVal.includes(filterNumeric))
                 );
             })
         );
@@ -840,37 +739,29 @@ const Forms = () => {
 
 
     const extractSortableValue = (row, columnId) => {
-        // If your data has nested fields for some columns, adapt this to fetch accordingly
-        const raw = row[columnId] ?? row[columnId]; // typically row.total for 'total'
-        // special-case numeric columns (add more ids if you have more numeric columns)
+        const raw = row[columnId] ?? row[columnId];
         if (columnId === "total") {
-            // remove anything that's not digit, dot or minus (handles "1,234.56" or "$1,234.56")
             const n = Number(String(row.total ?? "").replace(/[^0-9.-]+/g, ""));
             return Number.isNaN(n) ? 0 : n;
         }
 
-        // generic numeric detection
         if (typeof raw === "number") return raw;
         const numTry = Number(String(raw ?? "").replace(/[^0-9.-]+/g, ""));
         if (!Number.isNaN(numTry)) return numTry;
 
-        // fallback to string compare (lowercase)
         return String(raw ?? "").toLowerCase();
     };
 
-    // 2) paginatedData: apply sorting on filteredFormsData BEFORE slicing to page
     const paginatedData = useMemo(() => {
         let data = Array.isArray(filteredFormsData) ? [...filteredFormsData] : [];
 
         if (sorting && sorting.length > 0) {
-            // use only last sort (enforce single-column sorting)
             const { id, desc } = sorting[sorting.length - 1];
 
             data.sort((a, b) => {
                 const aVal = extractSortableValue(a, id);
                 const bVal = extractSortableValue(b, id);
 
-                // numeric compare if both are numbers, else string compare
                 const order =
                     typeof aVal === "number" && typeof bVal === "number"
                         ? (aVal === bVal ? 0 : aVal > bVal ? 1 : -1)
@@ -883,12 +774,6 @@ const Forms = () => {
         const start = pagination.pageIndex * pagination.pageSize;
         return data.slice(start, start + pagination.pageSize);
     }, [filteredFormsData, pagination, sorting]);
-
-
-
-
-
-
 
     const memoizedFormCategoriesData = useMemo(
         () =>
@@ -961,47 +846,6 @@ const Forms = () => {
                     </Box>
 
                     <Box className="cus-tabel-data cus-fus-table">
-                        {/* <DataGrid
-                            autoHeight
-                            columns={columns}
-                            pageSizeOptions={[5, 10, 25, 50]}
-                            paginationModel={paginationFormModel}
-                            onPaginationModelChange={setPaginationFormModel}
-                            rows={searchText ? filteredData : transformedForms}
-                            slots={{
-                                toolbar: QuickSearchToolbar,
-                                footer: () => (
-                                    <CustomFooter
-                                        totalRecords={
-                                            searchText ? filteredData?.length : transformedForms?.length
-                                        }
-                                    />
-                                ),
-                                noRowsOverlay: () => (
-                                    <Box
-                                        sx={{
-                                            display: 'flex',
-                                            justifyContent: 'center',
-                                            color: 'text.secondary',
-                                            padding: '5px'
-                                        }}
-                                    >
-                                        {searchText ? <Typography className='no-data-table'>No data available</Typography> : <Typography className='no-data-table'>No data available</Typography>}
-                                    </Box>
-                                )
-                            }}
-                            slotProps={{
-                                baseButton: {
-                                    variant: 'outlined'
-                                },
-                                toolbar: {
-                                    value: searchText,
-                                    clearSearch: () => handleFormCategorySearch(''),
-                                    onChange: event => handleFormCategorySearch(event.target.value)
-                                }
-                            }}
-                        /> */}
-
                         <MaterialReactTable
                             columns={columns}
                             data={paginatedFormsCategoriesData}
@@ -1023,18 +867,13 @@ const Forms = () => {
                                     return last ? [last] : [];
                                 });
                             }}
-                            // positionActionsColumn="last"
-                            // enableSortingRemoval={false}
-                            // sortDescFirst={false}
                             enablePagination={false}
                             manualPagination
                             enableGlobalFilter
-                            // enableToolbarInternalActions
                             enableColumnActions={false}
                             enableDensityToggle={false}
                             enableFullScreenToggle={false}
                             enableColumnFilters={false}
-                            // enableRowActions={true}
                             onPaginationChange={setPaginationFormsCategories}
                             onGlobalFilterChange={setGlobalFilterFormsCategories}
                             rowCount={filteredFormsCategoriesData?.length}
@@ -1201,68 +1040,6 @@ const Forms = () => {
                         </Button>
                     </Box>
                     <Box className="cus-tabel-data cus-fus-table">
-                        {/* <DataGrid
-                            autoHeight
-                            columns={formsColumns}
-                            pageSizeOptions={[5, 10, 25, 50]}
-                            paginationModel={paginationDocumentModel}
-                            slots={{
-                                toolbar: QuickSearchToolbar,
-                                footer: () => <CustomFooter totalRecords={formFilteredData?.length || formsArray?.length} />,
-                                noRowsOverlay: () => (
-                                    <Box
-                                        sx={{
-                                            display: 'flex',
-                                            justifyContent: 'center',
-                                            color: 'text.secondary',
-                                            padding: '5px'
-                                        }}
-                                    >
-                                        {formSearchText ? <Typography className='no-data-table'>No data available</Typography> : <Typography className='no-data-table'>No data available</Typography>}
-                                    </Box>
-                                )
-                            }}
-                            onPaginationModelChange={setPaginationDocumentModel}
-                            rows={formSearchText ? formFilteredData : formsArray}
-                            getRowId={row => row?.typeformID}
-                            slotProps={{
-                                baseButton: { variant: 'outlined' },
-                                toolbar: {
-                                    value: formSearchText,
-                                    clearSearch: () => handleFormSearch(''),
-                                    onChange: event => handleFormSearch(event.target.value)
-                                }
-                            }}
-                        /> */}
-
-                        {/* 
-                        <MaterialReactTable
-                            columns={formsColumns}
-                            data={formSearchText ? formFilteredData : formsArray}
-                            enableColumnActions={false} // hides ⋮ menu
-                            enableColumnFilters={false} // hides filter row
-                            enableSorting // enable sorting globally
-                            enableSortingRemoval={true} // allows cycle ASC → DESC → NONE
-                            initialState={{
-                                pagination: { pageIndex: 0, pageSize: 10 },
-                            }}
-                            muiTableContainerProps={{ sx: { maxHeight: '600px' } }}
-                            muiToolbarAlertBannerProps={
-                                !formSearchText && formsArray.length === 0
-                                    ? { color: 'error', children: 'No data available' }
-                                    : undefined
-                            }
-                            renderTopToolbarCustomActions={() => (
-                                <QuickSearchToolbar
-                                    value={formSearchText}
-                                    onChange={(event) => handleFormSearch(event.target.value)}
-                                    clearSearch={() => handleFormSearch('')}
-                                />
-                            )}
-                        />
- */}
-
-
                         <MaterialReactTable
                             columns={memoizedColumns}
                             data={paginatedData}
@@ -1282,18 +1059,13 @@ const Forms = () => {
                                     return last ? [last] : [];
                                 });
                             }}
-                            // positionActionsColumn="last"
-                            // enableSortingRemoval={false}
-                            // sortDescFirst={false}
                             enablePagination={false}
                             manualPagination
                             enableGlobalFilter
-                            // enableToolbarInternalActions
                             enableColumnActions={false}
                             enableDensityToggle={false}
                             enableFullScreenToggle={false}
                             enableColumnFilters={false}
-                            // enableRowActions={true}
                             onPaginationChange={setPagination}
                             onGlobalFilterChange={setGlobalFilter}
                             rowCount={filteredFormsData.length}
@@ -1444,7 +1216,6 @@ const Forms = () => {
             </Card >
 
 
-            {/* ADD FORM CATEGORY MODAL */}
             <Dialog
                 open={openAddRole}
                 onClose={handleCloseAddRole}
@@ -1884,8 +1655,6 @@ const Forms = () => {
             </Dialog>
 
 
-
-
             {/* EDIT FORM MODAL */}
             <Dialog
                 open={openEditDocument}
@@ -1952,102 +1721,6 @@ const Forms = () => {
                             />
                         )}
 
-                        {/* <Controller
-                            name="icon"
-                            control={documentControl}
-                            render={({ field }) => {
-                                const handleChange = (event) => {
-                                    const value = event.target.value;
-                                    if (value === "") {
-                                        field.onChange([]);
-                                    } else {
-                                        field.onChange([value]);
-                                    }
-                                };
-
-                                return (
-                                    <CustomTextField
-                                        select
-                                        fullWidth
-                                        label="Icon"
-                                        SelectProps={{
-                                            MenuProps,
-                                            displayEmpty: true,
-                                            renderValue: (selected) => {
-                                                if (!selected || selected.length === 0) {
-                                                    return "-- Select Icon --";
-                                                }
-                                                return selected;
-                                            },
-                                        }}
-                                        sx={{ mb: 4 }}
-                                        error={!!documentErrors.icon}
-                                        helperText={documentErrors.icon?.message}
-                                        value={field.value.length > 0 ? field.value[0] : ""}
-                                        onChange={handleChange}
-                                    >
-                                        <MenuItem value="">
-                                            -- Select Icon --
-                                        </MenuItem>
-
-                                        {staticIcons.map((icon) => (
-                                            <MenuItem key={icon} value={icon}>
-                                                {icon}
-                                            </MenuItem>
-                                        ))}
-                                    </CustomTextField>
-                                );
-                            }}
-                        /> */}
-
-                        {/* <Controller
-                            name="folder"
-                            control={documentControl}
-                            render={({ field }) => {
-                                const handleChange = (event) => {
-                                    const value = event.target.value;
-                                    if (value === "") {
-                                        field.onChange([]);
-                                    } else {
-                                        field.onChange([value]);
-                                    }
-                                };
-
-                                return (
-                                    <CustomTextField
-                                        select
-                                        fullWidth
-                                        label="Folder"
-                                        SelectProps={{
-                                            MenuProps,
-                                            displayEmpty: true,
-                                            renderValue: (selected) => {
-                                                if (!selected || selected.length === 0) {
-                                                    return "-- Select Folder --";
-                                                }
-                                                return selected;
-                                            },
-                                        }}
-                                        sx={{ mb: 4 }}
-                                        error={!!documentErrors.folder}
-                                        helperText={documentErrors.folder?.message}
-
-                                        value={field.value.length > 0 ? field.value[0] : ""}
-                                        onChange={handleChange}
-                                    >
-                                        <MenuItem value="">
-                                            -- Select Folder --
-                                        </MenuItem>
-
-                                        {formsCategoryArray.map(folder => (
-                                            <MenuItem key={folder.documenation_folder_category_ID} value={folder.folderName}>
-                                                {folder.folderName}
-                                            </MenuItem>
-                                        ))}
-                                    </CustomTextField>
-                                );
-                            }}
-                        /> */}
                         <Controller
                             name="category"
                             control={documentControl}

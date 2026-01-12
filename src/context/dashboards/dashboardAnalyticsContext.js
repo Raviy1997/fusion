@@ -159,13 +159,17 @@ const DashboardAnalyticsProvider = ({ children }) => {
         }
     }
 
-    const fetchFilteredDoctorTrendYoy = async (myDoctorsArray = [], days = '30') => {
+    const fetchFilteredDoctorTrendYoy = async (myDoctorsArray = [], days = '30', divisionIds, regionalUsersIds, distributorIds, salesPersonIds) => {
         setLoading(true)
 
         const formData = new URLSearchParams()
         formData.append('my_doctors_npis', myDoctorsArray)
         formData.append('days', days)
         formData.append('fo_sysuser_id', user?.fishbowl_sys_id)
+        formData.append('division_id', divisionIds)
+        formData.append('regional_user_ids', regionalUsersIds)
+        formData.append('location_group_ids', distributorIds)
+        formData.append('salesperson_ids', salesPersonIds)
 
 
         try {
@@ -192,13 +196,17 @@ const DashboardAnalyticsProvider = ({ children }) => {
     }
 
 
-    const fetchFilteredDoctorTrendMom = async (myDoctorsArray = [], days = '30') => {
+    const fetchFilteredDoctorTrendMom = async (myDoctorsArray = [], days = '30', divisionIds, regionalUsersIds, distributorIds, salesPersonIds) => {
         setLoading(true)
 
         const formData = new URLSearchParams()
         formData.append('my_doctors_npis', myDoctorsArray)
         formData.append('days', days)
         formData.append('fo_sysuser_id', user?.fishbowl_sys_id)
+        formData.append('division_id', divisionIds)
+        formData.append('regional_user_ids', regionalUsersIds)
+        formData.append('location_group_ids', distributorIds)
+        formData.append('salesperson_ids', salesPersonIds)
 
         try {
             const response = await apiRequest({
@@ -233,6 +241,9 @@ const DashboardAnalyticsProvider = ({ children }) => {
         formData.append('days', days)
         formData.append('fo_sysuser_id', user?.fishbowl_sys_id)
 
+        if (extraFilters?.divisionIds) {
+            formData.append('division_id', extraFilters.divisionIds)
+        }
         if (extraFilters?.regionalIds) {
             formData.append('regional_user_ids', extraFilters.regionalIds)
         }
@@ -275,6 +286,10 @@ const DashboardAnalyticsProvider = ({ children }) => {
         const formData = new URLSearchParams()
         formData.append('my_doctors_npis', npi)
         formData.append('fo_sysuser_id', user?.fishbowl_sys_id)
+
+        if (extraFilters?.divisionIds) {
+            formData.append('division_id', extraFilters.divisionIds)
+        }
 
         if (extraFilters?.regionalIds) {
             formData.append('regional_user_ids', extraFilters.regionalIds)
@@ -320,6 +335,10 @@ const DashboardAnalyticsProvider = ({ children }) => {
         formData.append('days', days)
         formData.append('fo_sysuser_id', user?.fishbowl_sys_id)
 
+
+        if (extraFilters?.divisionIds) {
+            formData.append('division_id', extraFilters.divisionIds)
+        }
         if (extraFilters?.regionalIds) {
             formData.append('regional_user_ids', extraFilters.regionalIds)
         }

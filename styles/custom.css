@@ -2267,6 +2267,14 @@ body #__next .apexcharts-legend {
 .apexcharts-legend-marker { 
   display: none !important;
 }
+.doctorTrendsGraph .apexcharts-bar-series .apexcharts-series path {
+  fill: #FFB020;
+  transition: fill 0.2s ease;
+}
+.doctorTrendsGraph .apexcharts-bar-series .apexcharts-series path:hover {
+  fill: #1976d2 !important;
+  cursor: pointer;
+}
 .doctor-trends .cus-tabel-data .MuiPaper-root.MuiPaper-elevation {
     box-shadow: 0 0 0;
     border: 1px solid rgba(47, 43, 61, 0.12);

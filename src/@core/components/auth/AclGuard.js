@@ -16,6 +16,7 @@ import getHomeRoute from 'src/layouts/components/acl/getHomeRoute'
 import { useSpinner } from 'src/context/SpinnerContext'
 import { userRoles } from 'src/hooks/settings/userRole'
 import { DashboardSkeleton } from 'src/@core/layouts/DashboardSkeleton'
+import { getUrlName, logUserActivity } from 'src/@core/layouts/utils'
 
 
 
@@ -136,6 +137,24 @@ const AclGuard = props => {
       }
     }
   }, [token])
+
+  useEffect(() => {
+    if (token) {
+
+      if (!auth?.user) return
+
+      const path = router.asPath.split('?')[0]
+
+      const url_name = getUrlName(path)
+      if (!url_name || url_name === 'Unknown') return
+
+      logUserActivity({
+        url_name,
+        visited_url: path,
+        token
+      })
+    }
+  }, [router.asPath, auth?.user, token])
 
   useEffect(() => {
     if (!auth?.user) return;

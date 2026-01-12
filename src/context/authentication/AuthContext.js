@@ -239,6 +239,11 @@ const AuthProvider = ({ children }) => {
         }
       })
 
+      if (response?.messageCode === 200 && response?.messageType === 'success') {
+        toast.success(response.message)
+      } else {
+        toast.error(response.message)
+      }
       return response
     } catch (error) {
     }
@@ -288,13 +293,12 @@ const AuthProvider = ({ children }) => {
           'Content-Type': 'application/x-www-form-urlencoded',
         }
       })
-      if (response.messageCode === "200" && response.messageType === 'success') {
+      if (response.messageCode === 200 && response.messageType === 'success') {
         toast.success(response.message)
-
-        return response
       } else {
         toast.error(response.message)
       }
+      return response
     } catch (error) {
     }
     finally {

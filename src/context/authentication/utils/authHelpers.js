@@ -7,13 +7,19 @@ import settingsConfig from 'src/configs/settings'
 
 export const fetchUserProfile = async (accessToken) => {
     try {
-        const profile = await apiRequest({
+        const response = await apiRequest({
             url: authConfig.meEndpoint,
             method: 'GET',
             token: accessToken
         })
-        return {
-            ...profile.data
+
+        if (response?.messageCode === 200 && response?.messageType === 'success') {
+            return {
+                ...response?.data
+            }
+        } else {
+            toast.error(response?.message || 'Failed to fetch user profile')
+            return response
         }
     } catch (error) {
         throw new Error('Failed to fetch user profile')

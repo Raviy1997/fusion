@@ -105,10 +105,6 @@ const FeatureProducts = () => {
     }
 
 
-    const handleSyncProducts = async () => {
-        const res = await products.syncProductTree()
-    }
-
     return (
         <div>
             <Card>
@@ -123,20 +119,6 @@ const FeatureProducts = () => {
                         <Typography className="text-orange" variant="h4" sx={{ pb: 2, color: '#FDB615' }}>
                             Featured Products
                         </Typography>
-                        <Button
-                            variant="outlined"
-                            sx={{
-                                color: 'orange',
-                                borderColor: 'orange',
-                                '&:hover': {
-                                    backgroundColor: 'rgba(255, 165, 0, 0.1)',
-                                    borderColor: 'orange'
-                                }
-                            }}
-                            onClick={handleSyncProducts}
-                        >
-                            Sync Product Tree
-                        </Button>
                     </Box>
 
                     <Box>

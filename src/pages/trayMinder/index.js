@@ -373,7 +373,6 @@ const index = () => {
         }
     }
 
-    console.log(filteredData, "filteredData",)
     const handleSearchImage = () => {
         const filtered = images?.filter(image =>
             image.image_name.toLowerCase().includes(searchImageText.toLowerCase())

@@ -19,7 +19,8 @@ export default {
     // Featured Products URLs
     getFeaturedProducts: '/settings/featured-products/',
     saveFeaturedProducts: '/settings/featured-products/',
-    syncProductTree: '/settings/products-sync/',
+    // syncProductTree: '/settings/products-sync/',
+    syncProductTree: '/sync-product-tree/',
 
     getProducts: '/products/',
     getProductsWithPartNumbers: '/products/',
@@ -194,5 +195,9 @@ export default {
     getEditOrderID: '/inventory/edit-order/',
     getRestockRequestInfo: '/restock-request-inventory/',
     restockRequestInventoryNotNeeded: '/restock-request-inventory/restock-not-needed/',
-    restockRequestInventoryPlaceOrder: '/restock-request-inventory/place-order/'
+    restockRequestInventoryPlaceOrder: '/restock-request-inventory/place-order/',
+
+
+    // Sync Crons URLS
+    getSyncCrons: '/fishbowl-to-local-sync/'
 }

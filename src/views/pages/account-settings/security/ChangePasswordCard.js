@@ -195,9 +195,9 @@ const ChangePasswordCard = () => {
             <Grid item xs={12}>
               <Typography variant='h6'>Password Requirements:</Typography>
               <Box component='ul' sx={{ pl: 6, mb: 0, '& li': { mb: 1.5, color: 'text.secondary' } }}>
-                <li>Minimum 8 characters long - the more, the better</li>
-                <li>At least one lowercase & one uppercase character</li>
-                <li>At least one number, symbol, or whitespace character</li>
+                <Typography component='li'>Minimum 8 characters long - the more, the better</Typography>
+                <Typography component='li'>At least one lowercase & one uppercase character</Typography>
+                <Typography component='li'>At least one number, symbol, or whitespace character</Typography>
               </Box>
             </Grid>
             <Grid item xs={12}>

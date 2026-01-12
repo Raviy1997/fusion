@@ -1123,7 +1123,7 @@ const requestInventoryConfirmation = () => {
                             <Button variant="outlined" onClick={handleChangeRoute}>Cancel</Button>
                             <Button variant="outlined" onClick={handleSubmit(handleSaveProgressOrder)}>Save Progress</Button>
                             {isAlloGraftProduct ?
-                                <Button variant="contained" onClick={handleSubmit(handleSubmitAllograftPlaceOrder)} disabled={!isFormAllograftValid}>Requeste Inventory</Button>
+                                <Button variant="contained" onClick={handleSubmit(handleSubmitAllograftPlaceOrder)} disabled={!isFormAllograftValid}>Request Inventory</Button>
                                 : <Button variant="contained" onClick={handleSubmit(handleSubmitPlaceOrder)} disabled={!isFormValid()}>Request Inventory</Button>
                             }
                         </Grid>

@@ -804,8 +804,8 @@ const index = () => {
         { name: `${source?.previous_year}`, type: 'area', data: normalizeData(source?.sales_trends?.monthly_last_year_sales) },
         { name: `${source?.current_year}`, type: 'area', data: normalizeData(source?.monthly_current_year_sales_till_Previous_month) },
         { name: `${source?.previous_year} MTD`, type: 'bar', data: normalizeData(source?.last_year_sales_MTD) },
-        { name: '2025 MTD', type: 'bar', data: normalizeData(mtd) },
-        { name: '2025 Saved', type: 'scatter', data: bubbleData },
+        { name: `${source?.current_year} MTD`, type: 'bar', data: normalizeData(mtd) },
+        { name: `${source?.current_year} Saved`, type: 'scatter', data: bubbleData },
       ],
       options: {
         ...prev.options,
@@ -2351,6 +2351,7 @@ const index = () => {
 
 
   const handleApplyViewSalesBy = () => {
+    const selectedDivision = watch('divisions');
     const selectedDoctor = getValues('myDoctors') || defaultMyTopDoctorsOption
     const selectedRegional = watch('regional');
     const selectedDistributor = watch('distributors');
@@ -2368,7 +2369,12 @@ const index = () => {
     let distributorIds = '';
     let salesPersonIds = '';
 
+    const isDivisionArray = Array.isArray(selectedDivision);
     const isRegionalArray = Array.isArray(selectedRegional);
+
+    const isDefaultDivisionSelected = isDivisionArray
+      ? selectedDivision.some(d => d.division_id === 0)
+      : selectedDivision?.division_id === 0;
 
     const isDefaultRegionalSelected = isRegionalArray
       ? selectedRegional.some(d => d.userid === '0')
@@ -2387,6 +2393,12 @@ const index = () => {
       filteredSalesPersonData?.length > 0
         ? filteredSalesPersonData
         : salesPersonData;
+
+    const divisionIds = isDefaultDivisionSelected
+      ? divisionsData.map(d => d.division_id).join(';')
+      : isDivisionArray
+        ? selectedDivision.map(d => d.division_id).join(';')
+        : selectedDivision?.division_id || '';
 
     const isDefaultDistributorSelected = isDistributorArray
       ? selectedDistributor.some(d => d.lg_id === '0')
@@ -2412,15 +2424,17 @@ const index = () => {
       productCategory.fetchFilteredMyDoctor(finalDoctor, {
         regionalIds,
         distributorIds,
-        salesPersonIds
+        salesPersonIds,
+        divisionIds
       });
     } else if (disabledRoles.includes(myRole)) {
       productCategory.fetchFilteredMyDoctor(finalDoctor, {
         distributorIds: locationGroupsData[0]?.lg_id || '',
-        salesPersonIds
+        salesPersonIds,
+        divisionIds
       });
     } else {
-      productCategory.fetchFilteredMyDoctor(finalDoctor, { distributorIds, salesPersonIds });
+      productCategory.fetchFilteredMyDoctor(finalDoctor, { distributorIds, salesPersonIds, divisionIds });
     }
     setIsFilteredGraph(true);
   }
@@ -2550,11 +2564,66 @@ const index = () => {
   if (!topDoctorsSales && !filteredViewSalesByData && !filteredDashboardData) return null
 
   const docTrendingDownYoY = async (event, field) => {
+    const selectedDivision = watch('divisions');
+    const selectedRegional = watch('regional');
+    const selectedDistributor = watch('distributors');
+    const selectedSalesPerson = watch('salesPerson');
+
+    const isDivisionArray = Array.isArray(selectedDivision);
+    const isRegionalArray = Array.isArray(selectedRegional);
+    const isDistributorArray = Array.isArray(selectedDistributor);
+    const isSalesPersonArray = Array.isArray(selectedSalesPerson);
+
     const days = event.target.value
     field.onChange(event)
     const myDoctorsArray = dashboardData?.all_physicians || []
 
-    const res = await productCategory.fetchFilteredDoctorTrendYoy(myDoctorsArray, days)
+    const isDefaultDivisionSelected = isDivisionArray
+      ? selectedDivision.some(d => d.division_id === 0)
+      : selectedDivision?.division_id === 0;
+
+    const isDefaultRegionalSelected = isRegionalArray
+      ? selectedRegional.some(d => d.userid === '0')
+      : selectedRegional?.userid === '0';
+
+    const availableSalesPersonData =
+      filteredSalesPersonData?.length > 0
+        ? filteredSalesPersonData
+        : salesPersonData;
+
+    const isDefaultDistributorSelected = isDistributorArray
+      ? selectedDistributor.some(d => d.lg_id === '0')
+      : selectedDistributor?.lg_id === '0';
+
+    const isDefaultSalespersonSelected = isSalesPersonArray
+      ? selectedSalesPerson.some(s => s.id === '0')
+      : selectedSalesPerson?.id === '0';
+
+    const divisionIds = isDefaultDivisionSelected
+      ? divisionsData.map(d => d.division_id).join(';')
+      : isDivisionArray
+        ? selectedDivision.map(d => d.division_id).join(';')
+        : selectedDivision?.division_id || '';
+
+    const distributorIds = isDefaultDistributorSelected
+      ? locationGroupsData.map(d => d.lg_id).join(';')
+      : isDistributorArray
+        ? selectedDistributor.map(d => d.lg_id).join(';')
+        : selectedDistributor?.lg_id || '';
+
+    const salesPersonIds = isDefaultSalespersonSelected
+      ? availableSalesPersonData.map(s => s.id).join(';')
+      : isSalesPersonArray
+        ? selectedSalesPerson.map(s => s.id).join(';')
+        : selectedSalesPerson?.id || '';
+
+    const regionalUsersIds = isDefaultRegionalSelected
+      ? allRegionalUsers.map(s => s.userid).join(';')
+      : isRegionalArray
+        ? selectedRegional.map(s => s.userid).join(';')
+        : selectedRegional?.userid || '';
+
+    const res = await productCategory.fetchFilteredDoctorTrendYoy(myDoctorsArray, days, divisionIds, regionalUsersIds, distributorIds, salesPersonIds)
 
     if (res?.messageCode === 200 && res?.messageType === 'success') {
       const newData = productCategory?.filteredDoctorTrend?.sales_trend_down ?? [];
@@ -2571,11 +2640,65 @@ const index = () => {
   }
 
   const docTrendingUpYoY = async (event, field) => {
+    const selectedDivision = watch('divisions');
+    const selectedRegional = watch('regional');
+    const selectedDistributor = watch('distributors');
+    const selectedSalesPerson = watch('salesPerson');
+
+    const isDivisionArray = Array.isArray(selectedDivision);
+    const isRegionalArray = Array.isArray(selectedRegional);
+    const isDistributorArray = Array.isArray(selectedDistributor);
+    const isSalesPersonArray = Array.isArray(selectedSalesPerson);
+
     const days = event.target.value
     field.onChange(event)
     const myDoctorsArray = dashboardData?.all_physicians || []
+    const isDefaultDivisionSelected = isDivisionArray
+      ? selectedDivision.some(d => d.division_id === 0)
+      : selectedDivision?.division_id === 0;
 
-    const res = await productCategory.fetchFilteredDoctorTrendYoy(myDoctorsArray, days)
+    const isDefaultRegionalSelected = isRegionalArray
+      ? selectedRegional.some(d => d.userid === '0')
+      : selectedRegional?.userid === '0';
+
+    const availableSalesPersonData =
+      filteredSalesPersonData?.length > 0
+        ? filteredSalesPersonData
+        : salesPersonData;
+
+    const isDefaultDistributorSelected = isDistributorArray
+      ? selectedDistributor.some(d => d.lg_id === '0')
+      : selectedDistributor?.lg_id === '0';
+
+    const isDefaultSalespersonSelected = isSalesPersonArray
+      ? selectedSalesPerson.some(s => s.id === '0')
+      : selectedSalesPerson?.id === '0';
+
+    const divisionIds = isDefaultDivisionSelected
+      ? divisionsData.map(d => d.division_id).join(';')
+      : isDivisionArray
+        ? selectedDivision.map(d => d.division_id).join(';')
+        : selectedDivision?.division_id || '';
+
+    const distributorIds = isDefaultDistributorSelected
+      ? locationGroupsData.map(d => d.lg_id).join(';')
+      : isDistributorArray
+        ? selectedDistributor.map(d => d.lg_id).join(';')
+        : selectedDistributor?.lg_id || '';
+
+    const salesPersonIds = isDefaultSalespersonSelected
+      ? availableSalesPersonData.map(s => s.id).join(';')
+      : isSalesPersonArray
+        ? selectedSalesPerson.map(s => s.id).join(';')
+        : selectedSalesPerson?.id || '';
+
+    const regionalUsersIds = isDefaultRegionalSelected
+      ? allRegionalUsers.map(s => s.userid).join(';')
+      : isRegionalArray
+        ? selectedRegional.map(s => s.userid).join(';')
+        : selectedRegional?.userid || '';
+
+    const res = await productCategory.fetchFilteredDoctorTrendYoy(myDoctorsArray, days, divisionIds, regionalUsersIds, distributorIds, salesPersonIds)
 
     if (res?.messageCode === 200 && res?.messageType === 'success') {
       const newData = productCategory?.filteredDoctorTrend?.sales_trend_up ?? [];
@@ -2593,11 +2716,66 @@ const index = () => {
   }
 
   const docTrendingDownMoM = async (event, field) => {
+    const selectedDivision = watch('divisions');
+    const selectedRegional = watch('regional');
+    const selectedDistributor = watch('distributors');
+    const selectedSalesPerson = watch('salesPerson');
+
+    const isDivisionArray = Array.isArray(selectedDivision);
+    const isRegionalArray = Array.isArray(selectedRegional);
+    const isDistributorArray = Array.isArray(selectedDistributor);
+    const isSalesPersonArray = Array.isArray(selectedSalesPerson);
+
     const days = event.target.value
     field.onChange(event)
-    const myDoctorsArray = dashboardData?.all_physicians || []
 
-    const res = await productCategory.fetchFilteredDoctorTrendMom(myDoctorsArray, days)
+    const myDoctorsArray = dashboardData?.all_physicians || []
+    const isDefaultDivisionSelected = isDivisionArray
+      ? selectedDivision.some(d => d.division_id === 0)
+      : selectedDivision?.division_id === 0;
+
+    const isDefaultRegionalSelected = isRegionalArray
+      ? selectedRegional.some(d => d.userid === '0')
+      : selectedRegional?.userid === '0';
+
+    const availableSalesPersonData =
+      filteredSalesPersonData?.length > 0
+        ? filteredSalesPersonData
+        : salesPersonData;
+
+    const isDefaultDistributorSelected = isDistributorArray
+      ? selectedDistributor.some(d => d.lg_id === '0')
+      : selectedDistributor?.lg_id === '0';
+
+    const isDefaultSalespersonSelected = isSalesPersonArray
+      ? selectedSalesPerson.some(s => s.id === '0')
+      : selectedSalesPerson?.id === '0';
+
+    const divisionIds = isDefaultDivisionSelected
+      ? divisionsData.map(d => d.division_id).join(';')
+      : isDivisionArray
+        ? selectedDivision.map(d => d.division_id).join(';')
+        : selectedDivision?.division_id || '';
+
+    const distributorIds = isDefaultDistributorSelected
+      ? locationGroupsData.map(d => d.lg_id).join(';')
+      : isDistributorArray
+        ? selectedDistributor.map(d => d.lg_id).join(';')
+        : selectedDistributor?.lg_id || '';
+
+    const salesPersonIds = isDefaultSalespersonSelected
+      ? availableSalesPersonData.map(s => s.id).join(';')
+      : isSalesPersonArray
+        ? selectedSalesPerson.map(s => s.id).join(';')
+        : selectedSalesPerson?.id || '';
+
+    const regionalUsersIds = isDefaultRegionalSelected
+      ? allRegionalUsers.map(s => s.userid).join(';')
+      : isRegionalArray
+        ? selectedRegional.map(s => s.userid).join(';')
+        : selectedRegional?.userid || '';
+
+    const res = await productCategory.fetchFilteredDoctorTrendMom(myDoctorsArray, days, divisionIds, regionalUsersIds, distributorIds, salesPersonIds)
 
     if (res?.messageCode === 200 && res?.messageType === 'success') {
       const newData = productCategory?.filteredDoctorTrend?.sales_trend_down ?? [];
@@ -2615,11 +2793,66 @@ const index = () => {
   }
 
   const docTrendingUpMoM = async (event, field) => {
+    const selectedDivision = watch('divisions');
+    const selectedRegional = watch('regional');
+    const selectedDistributor = watch('distributors');
+    const selectedSalesPerson = watch('salesPerson');
+
+    const isDivisionArray = Array.isArray(selectedDivision);
+    const isRegionalArray = Array.isArray(selectedRegional);
+    const isDistributorArray = Array.isArray(selectedDistributor);
+    const isSalesPersonArray = Array.isArray(selectedSalesPerson);
+
     const days = event.target.value
     field.onChange(event)
     const myDoctorsArray = dashboardData?.all_physicians || []
 
-    const res = await productCategory.fetchFilteredDoctorTrendMom(myDoctorsArray, days)
+    const isDefaultDivisionSelected = isDivisionArray
+      ? selectedDivision.some(d => d.division_id === 0)
+      : selectedDivision?.division_id === 0;
+
+    const isDefaultRegionalSelected = isRegionalArray
+      ? selectedRegional.some(d => d.userid === '0')
+      : selectedRegional?.userid === '0';
+
+    const availableSalesPersonData =
+      filteredSalesPersonData?.length > 0
+        ? filteredSalesPersonData
+        : salesPersonData;
+
+    const isDefaultDistributorSelected = isDistributorArray
+      ? selectedDistributor.some(d => d.lg_id === '0')
+      : selectedDistributor?.lg_id === '0';
+
+    const isDefaultSalespersonSelected = isSalesPersonArray
+      ? selectedSalesPerson.some(s => s.id === '0')
+      : selectedSalesPerson?.id === '0';
+
+    const divisionIds = isDefaultDivisionSelected
+      ? divisionsData.map(d => d.division_id).join(';')
+      : isDivisionArray
+        ? selectedDivision.map(d => d.division_id).join(';')
+        : selectedDivision?.division_id || '';
+
+    const distributorIds = isDefaultDistributorSelected
+      ? locationGroupsData.map(d => d.lg_id).join(';')
+      : isDistributorArray
+        ? selectedDistributor.map(d => d.lg_id).join(';')
+        : selectedDistributor?.lg_id || '';
+
+    const salesPersonIds = isDefaultSalespersonSelected
+      ? availableSalesPersonData.map(s => s.id).join(';')
+      : isSalesPersonArray
+        ? selectedSalesPerson.map(s => s.id).join(';')
+        : selectedSalesPerson?.id || '';
+
+    const regionalUsersIds = isDefaultRegionalSelected
+      ? allRegionalUsers.map(s => s.userid).join(';')
+      : isRegionalArray
+        ? selectedRegional.map(s => s.userid).join(';')
+        : selectedRegional?.userid || '';
+
+    const res = await productCategory.fetchFilteredDoctorTrendMom(myDoctorsArray, days, divisionIds, regionalUsersIds, distributorIds, salesPersonIds)
 
     if (res?.messageCode === 200 && res?.messageType === 'success') {
       const newData = productCategory?.filteredDoctorTrend?.sales_trend_up ?? [];
@@ -2725,6 +2958,8 @@ const index = () => {
 
   const handleChangeMyTopDoctors = (days) => {
     const myDistriArray = dashboardData?.all_physicians || []
+
+    const selectedDivision = watch('divisions');
     const selectedRegional = watch('regional');
     const selectedDistributor = watch('distributors');
     const selectedSalesPerson = watch('salesPerson');
@@ -2733,7 +2968,12 @@ const index = () => {
     let distributorIds = '';
     let salesPersonIds = '';
 
+    const isDivisionArray = Array.isArray(selectedDivision);
     const isRegionalArray = Array.isArray(selectedRegional);
+
+    const isDefaultDivisionSelected = isDivisionArray
+      ? selectedDivision.some(d => d.division_id === 0)
+      : selectedDivision?.division_id === 0;
 
     const isDefaultRegionalSelected = isRegionalArray
       ? selectedRegional.some(d => d.userid === '0')
@@ -2761,6 +3001,12 @@ const index = () => {
       ? selectedSalesPerson.some(s => s.id === '0')
       : selectedSalesPerson?.id === '0';
 
+    const divisionIds = isDefaultDivisionSelected
+      ? divisionsData.map(d => d.division_id).join(';')
+      : isDivisionArray
+        ? selectedDivision.map(d => d.division_id).join(';')
+        : selectedDivision?.division_id || '';
+
     distributorIds = isDefaultDistributorSelected
       ? locationGroupsData.map(d => d.lg_id).join(';')
       : isDistributorArray
@@ -2777,19 +3023,24 @@ const index = () => {
       productCategory.fetchMyTopDoctors(myDistriArray, days, {
         regionalIds,
         distributorIds,
-        salesPersonIds
+        salesPersonIds,
+        divisionIds
       });
     } else if (disabledRoles.includes(myRole)) {
       productCategory.fetchMyTopDoctors(myDistriArray, days, {
         distributorIds: locationGroupsData[0]?.lg_id || '',
-        salesPersonIds
+        salesPersonIds,
+        divisionIds
       });
     } else {
-      productCategory.fetchMyTopDoctors(myDistriArray, days);
+      productCategory.fetchMyTopDoctors(myDistriArray, days, {
+        divisionIds
+      });
     }
   };
 
   const handleApplyFilteredDoctorTopProducts = () => {
+    const selectedDivision = watch('divisions');
     const selectedDoctor = getValues('myTopProductDoctors') || defaultMyTopDoctorsOption
     const selectedDays = getValues('myTopProductsDaysFilter')
 
@@ -2812,7 +3063,12 @@ const index = () => {
     let distributorIds = '';
     let salesPersonIds = '';
 
+    const isDivisionArray = Array.isArray(selectedDivision);
     const isRegionalArray = Array.isArray(selectedRegional);
+
+    const isDefaultDivisionSelected = isDivisionArray
+      ? selectedDivision.some(d => d.division_id === 0)
+      : selectedDivision?.division_id === 0;
 
     const isDefaultRegionalSelected = isRegionalArray
       ? selectedRegional.some(d => d.userid === '0')
@@ -2831,6 +3087,12 @@ const index = () => {
       filteredSalesPersonData?.length > 0
         ? filteredSalesPersonData
         : salesPersonData;
+
+    const divisionIds = isDefaultDivisionSelected
+      ? divisionsData.map(d => d.division_id).join(';')
+      : isDivisionArray
+        ? selectedDivision.map(d => d.division_id).join(';')
+        : selectedDivision?.division_id || '';
 
     const isDefaultDistributorSelected = isDistributorArray
       ? selectedDistributor.some(d => d.lg_id === '0')
@@ -2857,15 +3119,17 @@ const index = () => {
       productCategory.fetchFilteredDoctorTopProducts(finalDoctor, selectedDays, {
         regionalIds,
         distributorIds,
-        salesPersonIds
+        salesPersonIds,
+        divisionIds
       });
     } else if (disabledRoles.includes(myRole)) {
       productCategory.fetchFilteredDoctorTopProducts(finalDoctor, selectedDays, {
         distributorIds: locationGroupsData[0]?.lg_id || '',
-        salesPersonIds
+        salesPersonIds,
+        divisionIds
       });
     } else {
-      productCategory.fetchFilteredDoctorTopProducts(finalDoctor, selectedDays);
+      productCategory.fetchFilteredDoctorTopProducts(finalDoctor, selectedDays, { divisionIds });
     }
 
   }
@@ -2892,75 +3156,6 @@ const index = () => {
     setChecked(newValue)
     setActive(!active)
   }
-
-
-
-  // const handleApplyFunction = () => {
-  //   setIsFilteringApplied(true)
-  //   setIsFilteredGraph(false);
-
-  //   const selectedDivision = watch('divisions');
-  //   const selectedRegional = watch('regional');
-  //   const selectedDistributor = watch('distributors');
-  //   const selectedSalesPerson = watch('salesPerson');
-
-  //   const isDivisionArray = Array.isArray(selectedDivision);
-  //   const isRegionalArray = Array.isArray(selectedRegional);
-  //   const isDistributorArray = Array.isArray(selectedDistributor);
-  //   const isSalesPersonArray = Array.isArray(selectedSalesPerson);
-
-  //   const isDefaultDivisionSelected = isDivisionArray
-  //     ? selectedDivision.some(d => d.division_id === '0')
-  //     : selectedDivision?.division_id === '0';
-
-  //   const isDefaultRegionalSelected = isRegionalArray
-  //     ? selectedRegional.some(d => d.userid === '0')
-  //     : selectedRegional?.userid === '0';
-
-
-  //   const availableSalesPersonData =
-  //     filteredSalesPersonData?.length > 0
-  //       ? filteredSalesPersonData
-  //       : salesPersonData;
-
-  //   const isDefaultDistributorSelected = isDistributorArray
-  //     ? selectedDistributor.some(d => d.lg_id === '0')
-  //     : selectedDistributor?.lg_id === '0';
-
-  //   const isDefaultSalespersonSelected = isSalesPersonArray
-  //     ? selectedSalesPerson.some(s => s.id === '0')
-  //     : selectedSalesPerson?.id === '0';
-
-  //   const divisionIds = isDefaultDivisionSelected
-  //     ? divisionsData.map(d => d.division_id).join(';')
-  //     : isDivisionArray
-  //       ? selectedDivision.map(d => d.division_id).join(';')
-  //       : selectedDivision?.division_id || '';
-
-  //   const distributorIds = isDefaultDistributorSelected
-  //     ? locationGroupsData.map(d => d.lg_id).join(';')
-  //     : isDistributorArray
-  //       ? selectedDistributor.map(d => d.lg_id).join(';')
-  //       : selectedDistributor?.lg_id || '';
-
-  //   const salesPersonIds = isDefaultSalespersonSelected
-  //     ? availableSalesPersonData.map(s => s.id).join(';')
-  //     : isSalesPersonArray
-  //       ? selectedSalesPerson.map(s => s.id).join(';')
-  //       : selectedSalesPerson?.id || '';
-
-  //   const regionalUsersIds = isDefaultRegionalSelected
-  //     ? allRegionalUsers.map(s => s.userid).join(';')
-  //     : isRegionalArray
-  //       ? selectedRegional.map(s => s.userid).join(';')
-  //       : selectedRegional?.userid || '';
-
-  //   if (disabledRoles.includes(myRole)) {
-  //     productCategory.fetchedUpdatedFilteredDashboard(null, distributorIds, salesPersonIds, locationGroupsData.length, availableSalesPersonData.length, divisionIds);
-  //   } else {
-  //     productCategory.fetchedUpdatedFilteredDashboard(regionalUsersIds, distributorIds, salesPersonIds, locationGroupsData.length, availableSalesPersonData.length, divisionIds);
-  //   }
-  // };
 
 
   const handleApplyFunction = () => {
@@ -4526,7 +4721,7 @@ const index = () => {
                 </Grid>
               </Grid>
             </Grid>
-            {console.log(isFilteredGraph, filteredSalesTrendGraph?.total_sales_price_last_year_YTD, filteredSalesTrendGraph?.total_sales_price_this_year, "isFilteredGraph")}
+
             <Grid item xs={12} md={12} >
               {!active ?
                 <Box className="trends-graph" sx={{ mt: 8 }}>

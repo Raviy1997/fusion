@@ -1,4 +1,4 @@
-import { useEffect, Fragment } from 'react';
+import { useEffect, Fragment, useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import { styled } from '@mui/material/styles';
@@ -12,6 +12,7 @@ import Icon from 'src/@core/components/icon';
 import { Chip, IconButton } from '@mui/material';
 import { useAuth } from 'src/hooks/authentication/useAuth';
 import { useCart } from 'src/context/CartContext';
+import { logUserActivity } from 'src/@core/layouts/utils';
 
 const menuIcons = {
   "1": "mdi:home-outline",
@@ -96,7 +97,14 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
   const router = useRouter();
   const userData = useAuth();
   const { cartCounts } = useCart();
+  const [token, setToken] = useState(null);
 
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const storedToken = localStorage.getItem('accessToken');
+      setToken(storedToken);
+    }
+  }, []);
   const sourceMenu = userData?.user?.custom_menu_accessibility ?? userData?.user?.roleMenu ?? [];
 
   const normalizePath = path => path?.replace(/\/$/, "").toLowerCase();
@@ -183,6 +191,10 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
   }, [router.asPath, settings.navCollapsed, sourceMenu]);
 
   const handleTrainingPortalClick = async (e) => {
+    logUserActivity({
+      url_name: 'Training Portal Accessed',
+      token
+    })
     await userData.loginTrainingPortal(false)
   }
 

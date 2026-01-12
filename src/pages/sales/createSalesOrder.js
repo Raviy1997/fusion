@@ -27,6 +27,7 @@ import AddLapiLockItemModal from './components/AddLapiLockItemModal'
 import EditLapiLockItemModal from './components/EditLapiLockItemModal'
 import AddCapCodesModal from './components/AddCapCodesModal'
 import EditCapCodesModal from './components/EditCapCodesModal'
+import { logUserActivity } from 'src/@core/layouts/utils'
 
 
 const createSalesOrder = () => {
@@ -638,6 +639,9 @@ const createSalesOrder = () => {
             // toast.success('Sales order reviewed successfully')
             sessionStorage.setItem('billFacilityData', JSON.stringify(res.data))
             setDisabled(true)
+            // logUserActivity({
+            //     url_name: 'TESTING REVIEW PAGE'
+            // })
             localStorage.removeItem('addOnNone')
             router.push({
                 pathname: '/sales/billFacilityConfirm/',

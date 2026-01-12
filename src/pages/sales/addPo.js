@@ -1304,16 +1304,16 @@ const addPo = () => {
                                                                     }}
                                                                     renderGroup={(params) => (
                                                                         <React.Fragment key={params.key}>
-                                                                            <li>
+                                                                            <Typography component='li'>
                                                                                 <Box sx={{ fontWeight: 'bold', px: 2, py: 1 }}>{params.group}</Box>
-                                                                            </li>
+                                                                            </Typography>
                                                                             {params.children}
                                                                             {loadingMore && (
-                                                                                <li>
+                                                                                <Typography component='li'>
                                                                                     <Box sx={{ px: 2, py: 1, fontStyle: 'italic', color: 'gray' }}>
                                                                                         Loading more results...
                                                                                     </Box>
-                                                                                </li>
+                                                                                </Typography>
                                                                             )}
                                                                         </React.Fragment>
                                                                     )}
