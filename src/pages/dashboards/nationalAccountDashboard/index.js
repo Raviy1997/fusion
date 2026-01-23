@@ -8,7 +8,11 @@ import {
     DialogTitle,
     DialogActions,
     DialogContent,
-    InputAdornment
+    InputAdornment,
+    FormControl,
+    Select,
+    TablePagination,
+    InputLabel
 } from '@mui/material';
 import CustomTextField from 'src/@core/components/mui/text-field';
 import { DataGrid } from '@mui/x-data-grid';
@@ -29,6 +33,7 @@ import { styled } from '@mui/material/styles'
 import { useRouter } from 'next/router';
 import { useDashboardAnalytics } from 'src/hooks/dashboards/DashboardAnalytics';
 import { useDashboardLoading } from 'src/context/DashboardLoadingContext';
+import { MaterialReactTable } from 'material-react-table';
 
 const ReactApexChart = dynamic(() => import('react-apexcharts'), { ssr: false })
 
@@ -682,7 +687,7 @@ const index = () => {
 
     const [openSetGoalModal, setOpenSetGoalModal] = useState(false)
 
-    const [doctorAlertsPaginationModel, setDoctorAlertsPaginationModel] = useState({ page: 0, pageSize: 5 })
+    const [doctorAlertsPaginationModel, setDoctorAlertsPaginationModel] = useState({ pageIndex: 0, pageSize: 5 })
     const [yoyTrendDownPaginationModel, setYoyTrendDownPaginationModel] = useState({ page: 0, pageSize: 5 })
     const [yoyTrendUpPaginationModel, setYoyTrendUpPaginationModel] = useState({ page: 0, pageSize: 5 })
     const [momTrendDownPaginationModel, setMomTrendDownPaginationModel] = useState({ page: 0, pageSize: 5 })
@@ -900,27 +905,60 @@ const index = () => {
     }, [searchTextDoctorAlerts, doctorAlertsData]);
 
 
-    const doctorAlertsColumns = [
-        {
-            flex: 0.175,
-            field: 'doctor',
-            headerName: 'Doctor',
-            renderCell: params => {
-                const { row } = params
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {/* {renderClient(params)} */}
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.doctor_name} is trending down by $ {row.change} {row.cmp_label}
-                            </Typography>
-                        </Box>
-                    </Box>
-                )
-            }
-        },
+    const doctorRedirect = async (encrypted_npi, npi) => {
+        localStorage.setItem('myDoctorNpi', npi)
+        window.open(`/my-doctor/${encrypted_npi}/`, "_blank");
+    };
 
-    ]
+
+    const doctorAlertsColumns = useMemo(
+        () => [
+            {
+                accessorKey: 'doctor_name',
+                header: 'Doctor',
+                Cell: ({ row }) => {
+                    const { doctor_name, change, cmp_label, encrypted_npi, npi } = row.original;
+
+                    return (
+                        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                            <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                                <Typography
+                                    noWrap
+                                    variant='body2'
+                                    sx={{ color: 'text.primary', fontWeight: 600 }}
+                                >
+                                    <Box
+                                        component="span"
+                                        sx={{ cursor: 'pointer' }}
+                                        onClick={() => doctorRedirect(encrypted_npi, npi)}
+                                    >
+                                        {doctor_name}
+                                    </Box>
+                                    {` is trending down by $${change} ${cmp_label}`}
+                                </Typography>
+                            </Box>
+                        </Box>
+                    );
+                },
+            },
+        ],
+        []
+    );
+
+    const [globalFilter, setGlobalFilter] = useState('');
+    const [doctorAlertsSorting, setDoctorAlertsSorting] = useState([]);
+
+    const sortedDoctorAlertsRows = useMemo(() => {
+        return [...filteredDoctorAlertsRows].sort((a, b) =>
+            a.doctor_name.localeCompare(b.doctor_name)
+        );
+    }, [filteredDoctorAlertsRows]);
+
+    const paginatedDoctorAlertsRows = useMemo(() => {
+        const start = doctorAlertsPaginationModel.pageIndex * doctorAlertsPaginationModel.pageSize;
+        const end = start + doctorAlertsPaginationModel.pageSize;
+        return sortedDoctorAlertsRows.slice(start, end);
+    }, [sortedDoctorAlertsRows, doctorAlertsPaginationModel]);
 
     const [yoyDownHeaders, setYoyDownHeaders] = useState({ ly: '', cy: '' })
     const [yoyUpHeaders, setYoyUpHeaders] = useState({ ly: '', cy: '' })
@@ -994,7 +1032,7 @@ const index = () => {
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                         {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }} onClick={() => doctorRedirect(row.encrypted_npi, row.npi)} style={{ cursor: 'pointer' }}>
                                 {row.doctor_name}
                             </Typography>
                         </Box>
@@ -1078,7 +1116,7 @@ const index = () => {
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                         {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }} onClick={() => doctorRedirect(row.encrypted_npi, row.npi)} style={{ cursor: 'pointer' }}>
                                 {row.doctor_name}
                             </Typography>
                         </Box>
@@ -1159,7 +1197,7 @@ const index = () => {
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                         {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }} onClick={() => doctorRedirect(row.encrypted_npi, row.npi)} style={{ cursor: 'pointer' }}>
                                 {row.doctor_name}
                             </Typography>
                         </Box>
@@ -1239,7 +1277,7 @@ const index = () => {
                     <Box sx={{ display: 'flex', alignItems: 'center' }}>
                         {/* {renderClient(params)} */}
                         <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                            <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }} onClick={() => doctorRedirect(row.encrypted_npi, row.npi)} style={{ cursor: 'pointer' }}>
                                 {row.doctor_name}
                             </Typography>
                         </Box>
@@ -1899,7 +1937,11 @@ const index = () => {
         }
     }
 
+    const priceSign = filteredDashboardData?.price_sign ?? dashboardData?.price_sign;
+    const priceDiff = filteredDashboardData?.diff_current_and_lastMonth_so_price ?? dashboardData?.diff_current_and_lastMonth_so_price;
 
+    const priceIcon = priceSign === 'positive' ? 'mdi:arrow-down' : 'mdi:arrow-up';
+    const priceColor = priceSign === 'positive' ? '#EA5455' : '#28C76F';
 
     return (
         <>
@@ -1937,49 +1979,6 @@ const index = () => {
 
                             </Box>
                         </Grid>
-
-                        {/* <Grid item xs={12} sm={6} sx={{ display: 'flex', justifyContent: 'flex-end;' }}>
-                    <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}><Typography variant='body' sx={{ fontSize: 14, fontWeight: 700 }}> % </Typography><Switch /><Typography variant='body' sx={{ fontSize: 14, fontWeight: 700 }}>$</Typography></Box>
-                </Grid> */}
-                        {/* <Grid item xs={12} sm={6} sx={{ display: 'flex', justifyContent: 'flex-end;' }}>
-                    <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
-                        <Grid item xs={12} sm={5} md={5} lg={4}>
-                            <Controller
-                                name="productCategories"
-                                control={control}
-                                render={({ field }) => {
-                                    const handleChange = (_, newValue) => {
-                                        field.onChange(newValue);
-                                    };
-
-                                    return (
-                                        <CustomAutocomplete
-                                            options={productCategories}
-                                            value={field.value ?? null}
-                                            onChange={handleChange}
-                                            sx={{ mb: 2 }}
-                                            getOptionLabel={(option) => option || ''}
-                                            isOptionEqualToValue={(option, value) => option === value}
-                                            // disableCloseOnSelect={false}
-                                            renderInput={(params) => (
-                                                <CustomTextField
-                                                    {...params}
-                                                    label="Product Categories"
-                                                    error={!!errors.productCategories}
-                                                    helperText={errors.productCategories?.message}
-                                                />
-                                            )}
-                                        />
-                                    );
-                                }}
-                            />
-
-                        </Grid>
-                        <Grid item xs={12} sm={4} md={3} lg={2}>
-                            <Button sx={{ display: 'block', width: '100%', minWidth: '100%', mb: 2 }} className="left-btn" variant='contained' disabled={isDisabled} onClick={handleApplyProductCategory}>Apply</Button>
-                        </Grid>
-                    </Grid>
-                </Grid> */}
                     </Grid>
 
                     <Card sx={{ padding: 0, width: 'auto', mb: 7 }}>
@@ -2042,12 +2041,21 @@ const index = () => {
                                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 4, flexDirection: 'column', mb: 4 }}>
                                                 <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}>Total (MTD) </Typography>
                                                 <Typography variant='div' sx={{ fontWeight: 700, fontSize: 18, color: '#28C76F' }}>${dashboardData?.cm_sales} </Typography>
-                                                <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}><Icon icon={dashboardData.price_sign === 'positive' ? "mdi:arrow-up" : "mdi:arrow-down"} color={dashboardData.price_sign === 'positive' ? "#28C76F" : "#EA5455"} width={20} height={20} /> ${dashboardData?.diff_current_and_lastMonth_so_price} <Typography variant='div' sx={{ fontWeight: 500 }}>From last month </Typography></Typography>
+                                                <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}><Icon icon={priceIcon} color={priceColor} width={20} height={20} /> ${priceDiff} <Typography variant='div' sx={{ fontWeight: 500 }}>From last month </Typography></Typography>
                                             </Box>
                                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 4, flexDirection: 'column', mb: 4 }}>
                                                 <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}>Order (MTD) </Typography>
                                                 <Typography variant='div' sx={{ fontWeight: 700, fontSize: 18, color: '#FDB615' }}>{dashboardData?.cm_sales_order} </Typography>
-                                                <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}><Icon icon={dashboardData.sign === 'positive' ? "mdi:arrow-up" : "mdi:arrow-down"} color={dashboardData.sign === 'positive' ? "#28C76F" : "#EA5455"} width={20} height={20} /> {dashboardData?.diff_current_and_last_month_so} <Typography variant='div' sx={{ fontWeight: 500 }}>From last month </Typography></Typography>
+                                                <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}><Icon icon={
+                                                    (filteredDashboardData?.sign ?? dashboardData?.sign) === 'positive'
+                                                        ? 'mdi:arrow-down'
+                                                        : 'mdi:arrow-up'
+                                                } color={
+                                                    (filteredDashboardData?.sign ?? dashboardData?.sign) === 'positive'
+                                                        ? '#EA5455'
+                                                        : '#28C76F'
+                                                } width={20} height={20} /> {filteredDashboardData?.diff_current_and_last_month_so ?? dashboardData?.diff_current_and_last_month_so} <Typography variant='div' sx={{ fontWeight: 500 }}>From last month </Typography>
+                                                </Typography>
                                             </Box>
                                         </Box>
                                     </Box>
@@ -2064,48 +2072,180 @@ const index = () => {
                                         </Typography>
                                     </Box>
 
-                                    <Box className='cus-tabel-data alerts-data'>
-                                        <DataGrid
-                                            autoHeight
+                                    <Box className='cus-tabel-data alerts-data cus-fus-table'>
+                                        <MaterialReactTable
                                             columns={doctorAlertsColumns}
-                                            pageSizeOptions={[5, 10, 25, 50]}
-                                            paginationModel={doctorAlertsPaginationModel}
-                                            slots={{
-                                                toolbar: QuickSearchToolbar,
-                                                noRowsOverlay: () => (
+                                            data={paginatedDoctorAlertsRows}
+                                            enableSorting
+                                            enableMultiSort={false}
+                                            initialState={{
+                                                showGlobalFilter: true,
+                                            }}
+                                            state={{
+                                                doctorAlertsPaginationModel,
+                                                globalFilter,
+                                                doctorAlertsSorting
+                                            }}
+                                            onSortingChange={(updater) => {
+                                                setDoctorAlertsSorting((prev) => {
+                                                    const next = typeof updater === "function" ? updater(prev) : updater;
+                                                    if (!next || next.length === 0) return [];
+                                                    const last = next[next.length - 1];
+                                                    return last ? [last] : [];
+                                                });
+                                            }}
+                                            positionActionsColumn="last"
+                                            enableSortingRemoval={false}
+                                            sortDescFirst={false}
+                                            enablePagination={false}
+                                            manualPagination
+                                            enableGlobalFilter
+                                            enableColumnActions={false}
+                                            enableDensityToggle={false}
+                                            enableFullScreenToggle={false}
+                                            enableColumnFilters={false}
+                                            onPaginationChange={setDoctorAlertsPaginationModel}
+                                            onGlobalFilterChange={setGlobalFilter}
+                                            rowCount={filteredDoctorAlertsRows.length}
+                                            positionGlobalFilter="left"
+                                            globalFilterFn="includesString"
+                                            muiSearchTextFieldProps={{
+                                                size: 'small',
+                                                sx: { width: '400px', minWidth: '300px' },
+                                                value: searchTextDoctorAlerts,
+                                                onChange: (e) => {
+                                                    setSearchTextDoctorAlerts(e.target.value);
+                                                    setDoctorAlertsPaginationModel((p) => ({ ...p, pageIndex: 0 }));
+                                                },
+                                                InputProps: {
+                                                    endAdornment: (
+                                                        <InputAdornment position="end">
+                                                            {searchTextDoctorAlerts && (
+                                                                <IconButton
+                                                                    onClick={() => {
+                                                                        setSearchTextDoctorAlerts('');
+                                                                        setDoctorAlertsPaginationModel((p) => ({ ...p, pageIndex: 0 }));
+                                                                    }}
+                                                                    edge="end"
+                                                                >
+                                                                    <Icon icon="mdi:close" fontSize={18} />
+                                                                </IconButton>
+                                                            )}
+                                                        </InputAdornment>
+                                                    ),
+                                                },
+
+                                            }}
+                                            renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
+                                            muiTablePaperProps={{
+                                                sx: { backgroundColor: 'transparent', boxShadow: 'none' },
+                                            }}
+                                            muiTableContainerProps={{
+                                                sx: { backgroundColor: 'transparent' },
+                                            }}
+                                            muiPaperProps={{
+                                                elevation: 0,
+                                                sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 },
+                                            }}
+                                            muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
+                                            muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
+                                            muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
+                                            muiTableHeadCellProps={{
+                                                sx: { backgroundColor: 'transparent', borderBottom: 'none' },
+                                            }}
+                                            muiTableBodyProps={{
+                                                sx: {
+                                                    backgroundColor: 'transparent',
+                                                    '& tr': { backgroundColor: 'transparent' },
+                                                    '& tr:hover': { backgroundColor: 'transparent' },
+                                                    '& td': {
+                                                        textAlign: 'left',
+                                                        backgroundColor: 'transparent',
+                                                        borderBottom: 'none',
+                                                    },
+                                                },
+                                            }}
+                                            muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
+                                            muiTableRowProps={{
+                                                sx: { backgroundColor: 'transparent' },
+                                            }}
+                                            muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                                            muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                                            renderTopToolbarCustomActions={() => (
+                                                <Box
+                                                    className="custom_row_page_wrrpr"
+                                                    sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}
+                                                >
+                                                    <FormControl size="small" sx={{ minWidth: 120 }}>
+                                                        <InputLabel>Show</InputLabel>
+                                                        <Select
+                                                            value={doctorAlertsPaginationModel.pageSize}
+                                                            label=""
+                                                            onChange={(e) =>
+                                                                setDoctorAlertsPaginationModel((prev) => ({
+                                                                    ...prev,
+                                                                    pageSize: Number(e.target.value),
+                                                                    pageIndex: 0,
+                                                                }))
+                                                            }
+                                                        >
+                                                            {[5, 25, 50, 100].map((pageSize) => (
+                                                                <MenuItem key={pageSize} value={pageSize}>
+                                                                    {pageSize}
+                                                                </MenuItem>
+                                                            ))}filteredDashboardData
+                                                        </Select>
+                                                    </FormControl>
+                                                </Box>
+                                            )}
+                                            muiTablePaginationProps={{
+                                                rowsPerPageOptions: [],
+                                                showFirstButton: true,
+                                                showLastButton: true,
+                                            }}
+
+                                            renderBottomToolbarCustomActions={() => {
+                                                const totalRecords = filteredDoctorAlertsRows.length;
+
+                                                return (
                                                     <Box
-                                                        className='alerts-list'
+                                                        className="custom_row_pagination_wrrpr"
                                                         sx={{
                                                             display: 'flex',
-                                                            justifyContent: 'center',
-                                                            color: 'text.secondary',
-                                                            padding: '5px'
+                                                            alignItems: 'center',
+                                                            justifyContent: 'space-between',
+                                                            p: 1,
+                                                            width: '100%'
                                                         }}
                                                     >
-                                                        <Typography className='no-data-table'>
-                                                            {'No data available'}
+                                                        <Typography variant="body2">
+                                                            Total Records: {totalRecords}
                                                         </Typography>
+
+                                                        <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexGrow: 1 }}>
+                                                            <TablePagination
+                                                                component="div"
+                                                                count={filteredDoctorAlertsRows.length}
+                                                                page={doctorAlertsPaginationModel.pageIndex}
+                                                                onPageChange={(_, newPage) =>
+                                                                    setDoctorAlertsPaginationModel((prev) => ({ ...prev, pageIndex: newPage }))
+                                                                }
+                                                                rowsPerPage={doctorAlertsPaginationModel.pageSize}
+                                                                rowsPerPageOptions={[]}
+                                                                onRowsPerPageChange={undefined}
+                                                                showFirstButton
+                                                                showLastButton
+                                                            />
+                                                        </Box>
                                                     </Box>
-                                                ),
-                                                footer: () => <CustomFooter totalRecords={filteredDoctorAlertsRows?.length} />,
-
-
-                                            }}
-                                            onPaginationModelChange={setDoctorAlertsPaginationModel}
-                                            rows={filteredDoctorAlertsRows}
-                                            getRowId={(row) => row.doctor_name}
-
-                                            slotProps={{
-                                                baseButton: {
-                                                    variant: 'outlined'
-                                                },
-                                                toolbar: {
-                                                    value: searchTextDoctorAlerts,
-                                                    clearSearch: () => handleSearchDoctorAlerts(''),
-                                                    onChange: event => handleSearchDoctorAlerts(event.target.value)
-                                                }
+                                                );
                                             }}
 
+                                            renderEmptyRowsFallback={() => (
+                                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                                    <Typography className="no-data-table">No data available</Typography>
+                                                </Box>
+                                            )}
                                         />
                                     </Box>
                                 </CardContent>

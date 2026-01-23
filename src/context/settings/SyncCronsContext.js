@@ -12,6 +12,7 @@ const defaultProvider = {
     syncCrons: {},
     fetchSyncCrons: () => Promise.resolve(),
     triggerSyncCrons: () => Promise.resolve(),
+    resetSyncCrons: () => Promise.resolve(),
     setLoading: () => { }
 }
 
@@ -81,11 +82,43 @@ const SyncCronsProvider = ({ children }) => {
         }
     }
 
+
+    const resetSyncCrons = async () => {
+        setLoading(true)
+
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.resetSyncCrons,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            })
+
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response?.message)
+                fetchSyncCrons()
+            } else {
+                toast.error(response?.message)
+            }
+            return response
+        } catch (error) {
+            console.error('Error fetching Sync Crons data:', error)
+            toast.error(error.response?.data?.message || 'Failed to fetch Sync Crons data')
+            throw error
+        } finally {
+            setLoading(false)
+        }
+    }
+
+
     const values = {
         loading,
         syncCrons,
         fetchSyncCrons,
         triggerSyncCrons,
+        resetSyncCrons,
         setLoading
     }
 

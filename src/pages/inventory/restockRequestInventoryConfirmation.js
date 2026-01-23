@@ -244,21 +244,6 @@ const restockRequestInventoryConfirmation = () => {
         setAnchorEl(null)
     }
 
-    // useEffect(() => {
-    //     const data = sessionStorage.getItem('restockRequestInventory')
-    //     const orderData = sessionStorage.getItem('responseData')
-    //     console.log(data, "data")
-    //     if (data) {
-    //         setResponseData(JSON.parse(data))
-    //     } else {
-    //         route.push('/inventory/createInventoryOrder/')
-    //     }
-
-    //     if (orderData) {
-    //         setOrderData(JSON.parse(orderData))
-    //     }
-    // }, [])
-
     useEffect(() => {
         const { orderId } = route.query;
 
@@ -266,11 +251,7 @@ const restockRequestInventoryConfirmation = () => {
         // const responseDataRaw = sessionStorage.getItem('responseData');
 
         const parsedRequestInventory = requestInventoryRaw ? JSON.parse(requestInventoryRaw) : null;
-        // const parsedResponseData = responseDataRaw ? JSON.parse(responseDataRaw) : null;
 
-        // if (orderId && parsedResponseData) {
-        //     setOrderData(parsedResponseData);
-        // sessionStorage.removeItem('responseData');
         if (parsedRequestInventory) {
             setResponseData(parsedRequestInventory?.data);
         } else {
@@ -395,11 +376,15 @@ const restockRequestInventoryConfirmation = () => {
 
         setFilteredServices(services)
 
-        if (services.length > 0) {
-            setValue('carrierService', services[0])
-        } else {
-            setValue('carrierService', null)
-        }
+        const defaultService = services.find(s => s.default_flag === 'true');
+        const serviceToSet = defaultService || services[0] || null;
+
+        setValue('carrierService', serviceToSet);
+        // if (services.length > 0) {
+        //     setValue('carrierService', services[0])
+        // } else {
+        //     setValue('carrierService', null)
+        // }
     }, [selectedCarrier, carrier, setValue])
 
 
@@ -453,11 +438,15 @@ const restockRequestInventoryConfirmation = () => {
 
         setFilteredServices(services)
 
-        if (services.length > 0) {
-            setValueAllo('carrierServiceAllo', services[0])
-        } else {
-            setValueAllo('carrierServiceAllo', null)
-        }
+        const defaultService = services.find(s => s.default_flag === 'true');
+        const serviceToSet = defaultService || services[0] || null;
+
+        setValueAllo('carrierServiceAllo', serviceToSet);
+        // if (services.length > 0) {
+        //     setValueAllo('carrierServiceAllo', services[0])
+        // } else {
+        //     setValueAllo('carrierServiceAllo', null)
+        // }
     }, [selectedCarrierAllo, carrier, setValueAllo])
 
 

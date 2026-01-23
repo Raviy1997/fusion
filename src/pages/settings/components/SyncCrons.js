@@ -15,6 +15,11 @@ import {
     InputLabel,
     Select,
     TablePagination,
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    DialogActions,
+    styled,
 } from '@mui/material'
 
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
@@ -35,7 +40,21 @@ import { MaterialReactTable } from 'material-react-table'
 import { useSyncCrons } from 'src/hooks/settings/syncCrons'
 import { featuredProducts } from 'src/hooks/settings/featuredProducts'
 
-
+const CustomCloseButton = styled(IconButton)(({ theme }) => ({
+    top: 0,
+    right: 0,
+    color: 'grey.500',
+    position: 'absolute',
+    boxShadow: theme.shadows[2],
+    transform: 'translate(10px, -10px)',
+    borderRadius: theme.shape.borderRadius,
+    backgroundColor: '#FFF',
+    transition: 'transform 0.25s ease-in-out, box-shadow 0.25s ease-in-out',
+    '&:hover': {
+        transform: 'translate(7px, -5px)',
+        backgroundColor: '#FFF'
+    }
+}))
 
 const SyncCrons = () => {
     const crons = useSyncCrons()
@@ -51,6 +70,14 @@ const SyncCrons = () => {
     }, [crons.loading, products.loading, setLoading]);
 
     const cronsData = crons?.syncCrons || []
+
+    const [hasButtonStatus, setHasButtonStatus] = useState(false);
+    const [openWarningModal, setOpenWarningModal] = useState(false)
+
+    useEffect(() => {
+        const value = cronsData?.some(item => item.buttonStatus === 1);
+        setHasButtonStatus(value);
+    }, [cronsData]);
 
     const convertToTimezone = (dateString, timezone) => {
         if (!dateString) return '-';
@@ -214,8 +241,14 @@ const SyncCrons = () => {
         crons.triggerSyncCrons(groupID, useremail, userFullName)
     }
 
-    const handleSyncProducts = async () => {
-        const res = await products.syncProductTree()
+    const handleOpenModal = () => setOpenWarningModal(true)
+    const handleCloseModal = () => setOpenWarningModal(false)
+
+    const handleResetSync = async () => {
+        const res = await crons.resetSyncCrons()
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
+            handleCloseModal()
+        }
     }
 
     return (
@@ -229,7 +262,7 @@ const SyncCrons = () => {
                         className="general-title"
                     >
                         <Typography className="text-orange" variant='h4' sx={{ color: '#fdb615', }}>
-                            Crons Sync Settings
+                            Cron Sync Settings
                         </Typography>
                         <Button
                             variant="outlined"
@@ -239,11 +272,15 @@ const SyncCrons = () => {
                                 '&:hover': {
                                     backgroundColor: 'rgba(255, 165, 0, 0.1)',
                                     borderColor: 'orange'
+                                },
+                                '&.Mui-disabled': {
+                                    cursor: 'not-allowed'
                                 }
                             }}
-                            onClick={handleSyncProducts}
+                            onClick={handleOpenModal}
+                            disabled={!hasButtonStatus}
                         >
-                            Sync Product Tree
+                            Reset Crons
                         </Button>
                     </Box>
                     <Box className="cus-tabel-data cus-fus-table">
@@ -453,6 +490,31 @@ const SyncCrons = () => {
                     </Box>
                 </CardContent>
             </Card>
+
+            <Dialog
+                open={openWarningModal}
+                onClose={handleCloseModal}
+                aria-labelledby='customized-dialog-title'
+                hideBackdrop
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible', zIndex: (theme) => theme.zIndex.modal + 1 } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
+                    <Typography variant='h6' component='span' color="white">Reset Sync Crons</Typography>
+                    <CustomCloseButton aria-label='close' onClick={handleCloseModal}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+                <DialogContent>
+                    <Typography>
+                        Please note that resetting cron jobs is recommended only if you have been waiting for more than 15 minutes
+                    </Typography>
+                </DialogContent>
+                <DialogActions>
+                    <Button onClick={handleCloseModal} variant='outlined'>Cancel</Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={handleResetSync}>Proceed</Button>
+                </DialogActions>
+
+            </Dialog>
         </>
     )
 }

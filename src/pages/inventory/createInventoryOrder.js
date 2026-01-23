@@ -38,29 +38,6 @@ const createInventoryOrder = () => {
     };
 
 
-    // const handleUpdateQuantity = () => {
-    //     if (pendingQuantity !== null) {
-    //         const updatedCart = cartProducts.map(product => {
-    //             if (product?.part_number === '100540') {
-    //                 return {
-    //                     ...product,
-    //                     qty: pendingQuantity + 1
-    //                 };
-    //             }
-    //             return product;
-    //         });
-
-    //         setCartProducts(updatedCart);
-    //     }
-
-    //     setPendingQuantity(null);
-    //     setOpenMetalogix(false);
-
-    //     if (proceedCheckoutAfterModal) {
-    //         proceedCheckout();
-    //         setProceedCheckoutAfterModal(false);
-    //     }
-    // };
     const handleUpdateQuantity = () => {
         if (pendingQuantity !== null) {
             const updatedCart = cartProducts.map(product => {
@@ -75,7 +52,6 @@ const createInventoryOrder = () => {
 
             setCartProducts(updatedCart);
 
-            // ✅ Proceed using the updatedCart (not stale cartProducts)
             if (proceedCheckoutAfterModal) {
                 proceedCheckout(updatedCart);
                 setProceedCheckoutAfterModal(false);
@@ -159,10 +135,12 @@ const createInventoryOrder = () => {
     useEffect(() => {
         const latestParts = inventory?.requestInventoryData?.part || [];
 
+        if (latestParts.length === 0) {
+            setCartProducts([])
+            return
+        }
+
         setCartProducts(prev => {
-            if (latestParts.length === 0) {
-                return [];
-            }
 
             const prevMap = new Map(prev.map(p => [p.part_number, p]));
 
@@ -206,7 +184,7 @@ const createInventoryOrder = () => {
     const handleProductDetail = async (partNumber) => {
         const res = await inventory.fetchProductRequestInventory(partNumber)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
-            handleToInventoryOrder(res?.data?.part?.Num, res?.data?.part?.PartID, res?.data?.part?.Description, res?.data?.part?.Image)
+            handleToInventoryOrder(res?.data?.part?.Num, res?.data?.part?.Partid, res?.data?.part?.Description, res?.data?.part?.Image)
         }
     };
 

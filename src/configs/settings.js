@@ -199,5 +199,6 @@ export default {
 
 
     // Sync Crons URLS
-    getSyncCrons: '/fishbowl-to-local-sync/'
+    getSyncCrons: '/fishbowl-to-local-sync/',
+    resetSyncCrons: '/reset-cron-sync-group/'
 }

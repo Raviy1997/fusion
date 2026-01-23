@@ -161,21 +161,6 @@ const requestInventoryConfirmation = () => {
         setAnchorEl(null)
     }
 
-    // useEffect(() => {
-    //     const data = sessionStorage.getItem('requestInventory')
-    //     const orderData = sessionStorage.getItem('responseData')
-    //     console.log(data, "data")
-    //     if (data) {
-    //         setResponseData(JSON.parse(data))
-    //     } else {
-    //         route.push('/request-inventory')
-    //     }
-
-    //     if (orderData) {
-    //         setOrderData(JSON.parse(orderData))
-    //     }
-    // }, [])
-
     useEffect(() => {
         const { orderId } = route.query;
 
@@ -308,11 +293,15 @@ const requestInventoryConfirmation = () => {
 
         setFilteredServices(services)
 
-        if (services.length > 0) {
-            setValue('carrierService', services[0])
-        } else {
-            setValue('carrierService', null)
-        }
+        const defaultService = services.find(s => s.default_flag === 'true');
+        const serviceToSet = defaultService || services[0] || null;
+
+        setValue('carrierService', serviceToSet);
+        // if (services.length > 0) {
+        //     setValue('carrierService', services[0])
+        // } else {
+        //     setValue('carrierService', null)
+        // }
     }, [selectedCarrier, carrier, setValue])
 
 
@@ -335,16 +324,6 @@ const requestInventoryConfirmation = () => {
             setValue('carrier', defaultCarrier)
         }
     }, [carrier, setValue])
-
-
-    // const uniqueLocationGroups = Array.from(
-    //     new Map(
-    //         addressList.map(item => [item.locationGroupId, {
-    //             locationGroupId: item.locationGroupId,
-    //             locationGroupName: item.locationGroupName
-    //         }])
-    //     ).values()
-    // )
 
 
     const handleOpenEditFacilityModal = () => setOpenEditFacilityModal(true)
@@ -652,36 +631,6 @@ const requestInventoryConfirmation = () => {
 
 
     const initializedRef = useRef(false);
-    // useEffect(() => {
-    //     if (!activeInventory?.toLocationGroupName) return;
-    //     if (!normalizedLocationGroups || normalizedLocationGroups.length === 0) return;
-
-    //     const matchedGroup = normalizedLocationGroups.find(
-    //         g =>
-    //             g.locationGroupName?.toLowerCase() ===
-    //             activeInventory.toLocationGroupName?.toLowerCase()
-    //     );
-
-    //     if (matchedGroup && getValues("locationGroup")?.locationGroupId !== matchedGroup.locationGroupId) {
-    //         setValue("locationGroup", matchedGroup);
-    //     }
-    // }, [activeInventory?.toLocationGroupName, normalizedLocationGroups, setValue, getValues]);
-
-    // useEffect(() => {
-    //     if (!activeInventory?.toAddress_Id && !activeInventory?.toAddressName) return;
-    //     if (!filteredAddresses || filteredAddresses.length === 0) return;
-
-    //     const matchedAddress = filteredAddresses.find(
-    //         a =>
-    //             a.addressId?.toString() === activeInventory.toAddress_Id?.toString() ||
-    //             a.addressName?.toLowerCase() === activeInventory.toAddressName?.toLowerCase()
-    //     );
-
-    //     if (matchedAddress && getValues("addressName")?.addressId !== matchedAddress.addressId) {
-    //         setValue("addressName", matchedAddress);
-    //         setSelectedAddress(matchedAddress);
-    //     }
-    // }, [activeInventory?.toAddress_Id, activeInventory?.toAddressName, filteredAddresses, setValue, getValues]);
 
     useEffect(() => {
         if (!activeInventory?.toLocationGroupName) return;

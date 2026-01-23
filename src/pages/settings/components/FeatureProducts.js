@@ -14,15 +14,18 @@ import {
     ListItemText,
     Grid,
     Checkbox,
-    Button
+    Button,
+    Tooltip
 } from '@mui/material'
 import Icon from 'src/@core/components/icon'
 import { featuredProducts } from 'src/hooks/settings/featuredProducts'
 import { useSpinner } from 'src/context/SpinnerContext'
+import { useSyncCrons } from 'src/hooks/settings/syncCrons'
 
 const FeatureProducts = () => {
     const products = featuredProducts()
     const { setLoading } = useSpinner()
+    const crons = useSyncCrons()
 
     const productsData = products.featuredProducts
     const activeProducts = productsData?.active_featured_Products
@@ -35,12 +38,15 @@ const FeatureProducts = () => {
     }
 
     useEffect(() => {
-        setLoading(products.loading)
-    }, [products.loading, setLoading])
-
+        setLoading(products.loading || crons.loading);
+    }, [products.loading, crons.loading, setLoading]);
 
     useEffect(() => {
         products.fetchFeaturedProducts()
+    }, [])
+
+    useEffect(() => {
+        crons.fetchSyncCrons()
     }, [])
 
     useEffect(() => {
@@ -79,7 +85,7 @@ const FeatureProducts = () => {
         const payloadObj = Object.fromEntries(payload.entries())
 
         const res = await products.saveFeaturedProducts(payloadObj)
-        if (res.messageCode === 200) {
+        if (res.messageCode === 200 && res.messageType === 'success') {
             products.fetchFeaturedProducts()
         }
     }
@@ -104,6 +110,18 @@ const FeatureProducts = () => {
         })
     }
 
+    const handleSyncProducts = async () => {
+        // const res = await products.syncProductTree()
+
+        const userData = JSON.parse(localStorage.getItem('userData'))
+
+        const useremail = userData?.useremail;
+        const userFullName = userData?.userFullName;
+
+        crons.triggerSyncCrons(3, useremail, userFullName)
+    }
+
+    const syncProductTreeStatus = crons?.syncCrons[2]?.buttonStatus === 1
 
     return (
         <div>
@@ -119,6 +137,34 @@ const FeatureProducts = () => {
                         <Typography className="text-orange" variant="h4" sx={{ pb: 2, color: '#FDB615' }}>
                             Featured Products
                         </Typography>
+                        {syncProductTreeStatus ? (
+                            <Tooltip title="Product Tree sync is currently in progress. Please wait until the process is complete." arrow>
+                                <span>
+                                    <Button
+                                        variant="outlined"
+                                        disabled
+                                        sx={{ cursor: 'default', padding: '6px 16px !important' }}
+                                    >
+                                        In Progress
+                                    </Button>
+                                </span>
+                            </Tooltip>
+                        ) : (
+                            <Button
+                                variant="outlined"
+                                sx={{
+                                    color: 'orange',
+                                    borderColor: 'orange',
+                                    '&:hover': {
+                                        backgroundColor: 'rgba(255, 165, 0, 0.1)',
+                                        borderColor: 'orange'
+                                    }
+                                }}
+                                onClick={handleSyncProducts}
+                            >
+                                Sync Product Tree
+                            </Button>
+                        )}
                     </Box>
 
                     <Box>
@@ -160,7 +206,7 @@ const FeatureProducts = () => {
                                                 {hasChildren && (
                                                     <Collapse in={expandedMenu === menuKey} timeout="auto" unmountOnExit>
                                                         <List component="div" disablePadding>
-                                                            {renderItems(product?.items, menuKey)}
+                                                            {renderItems(product?.items, menuKey)}x
                                                         </List>
                                                     </Collapse>
                                                 )}
@@ -209,7 +255,7 @@ const FeatureProducts = () => {
                     </Box>
                 </CardContent>
             </Card>
-        </div>
+        </div >
     )
 }
 
