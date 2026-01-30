@@ -223,7 +223,8 @@ const requestInventoryConfirmation = () => {
     const normalizedLocationGroups = Array.isArray(uniqueLocationGroups)
         ? uniqueLocationGroups.map(item => ({
             locationGroupId: item?.LocationGroupID,
-            locationGroupName: item?.LocationGroupName
+            locationGroupName: item?.LocationGroupName,
+            isDefault: item?.isdefault
         }))
         : [];
 
@@ -250,38 +251,81 @@ const requestInventoryConfirmation = () => {
     const selectedCarrier = watch('carrier')
 
 
+    // useEffect(() => {
+    //     if (normalizedLocationGroups.length > 0) {
+    //         const currentValue = getValues('locationGroup');
+    //         if (!currentValue) {
+    //             setValue('locationGroup', normalizedLocationGroups[0], { shouldValidate: true });
+    //         }
+    //     }
+    // }, [normalizedLocationGroups, setValue, getValues]);
+
     useEffect(() => {
-        if (normalizedLocationGroups.length > 0) {
-            const currentValue = getValues('locationGroup');
-            if (!currentValue) {
-                setValue('locationGroup', normalizedLocationGroups[0], { shouldValidate: true });
-            }
-        }
+        if (normalizedLocationGroups.length === 0) return;
+
+        const currentValue = getValues('locationGroup');
+        if (currentValue) return;
+
+        const defaultLocationGroup =
+            normalizedLocationGroups.find(lg => Number(lg.isDefault) === 1) ||
+            normalizedLocationGroups[0];
+
+        setValue('locationGroup', defaultLocationGroup, { shouldValidate: true });
+
     }, [normalizedLocationGroups, setValue, getValues]);
 
 
-
     useEffect(() => {
-        if (selectedLocationGroup?.locationGroupId) {
-            const related = addressList.filter(
-                item => item.locationGroupId === selectedLocationGroup.locationGroupId
-            )
-            setFilteredAddresses(related)
-
-            if (related.length > 0) {
-                // Use the same object reference from filteredAddresses
-                setValue('addressName', related[0], { shouldValidate: true })
-                setSelectedAddress(related[0])
-            } else {
-                setValue('addressName', null)
-                setSelectedAddress(null)
-            }
-        } else {
-            setFilteredAddresses([])
-            setSelectedAddress(null)
-            setValue('addressName', null)
+        if (!selectedLocationGroup?.locationGroupId) {
+            setFilteredAddresses([]);
+            setSelectedAddress(null);
+            setValue('addressName', null);
+            return;
         }
-    }, [selectedLocationGroup, setValue, addressList])
+
+        const related = addressList.filter(
+            item => item.locationGroupId === selectedLocationGroup.locationGroupId
+        );
+
+        setFilteredAddresses(related);
+
+        if (related.length === 0) {
+            setValue('addressName', null);
+            setSelectedAddress(null);
+            return;
+        }
+
+        const defaultAddress =
+            related.find(addr => Number(addr.isdefault) === 1) ||
+            related[0];
+
+        setValue('addressName', defaultAddress, { shouldValidate: true });
+        setSelectedAddress(defaultAddress);
+
+    }, [selectedLocationGroup, setValue, addressList]);
+
+
+    // useEffect(() => {
+    //     if (selectedLocationGroup?.locationGroupId) {
+    //         const related = addressList.filter(
+    //             item => item.locationGroupId === selectedLocationGroup.locationGroupId
+    //         )
+    //         setFilteredAddresses(related)
+
+    //         if (related.length > 0) {
+    //             // Use the same object reference from filteredAddresses
+    //             setValue('addressName', related[0], { shouldValidate: true })
+    //             setSelectedAddress(related[0])
+    //         } else {
+    //             setValue('addressName', null)
+    //             setSelectedAddress(null)
+    //         }
+    //     } else {
+    //         setFilteredAddresses([])
+    //         setSelectedAddress(null)
+    //         setValue('addressName', null)
+    //     }
+    // }, [selectedLocationGroup, setValue, addressList])
 
 
     useEffect(() => {

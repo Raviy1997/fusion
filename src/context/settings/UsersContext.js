@@ -417,6 +417,7 @@ const UsersProvider = ({ children }) => {
             : [];
 
         payload.append('user_divisions', JSON.stringify(divisionIds));
+        payload.append('additional_distributors', JSON.stringify(data?.additional_distributors));
 
         try {
             const response = await apiRequest({

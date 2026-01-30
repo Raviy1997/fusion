@@ -678,100 +678,220 @@ const index = () => {
     }
   };
 
+
+
+  const physicianSales = useMemo(() => {
+    return Array.isArray(doctorSource?.doctor_sales)
+      ? doctorSource.doctor_sales
+      : [];
+  }, [doctorSource?.doctor_sales]);
+
+  const physicianNames = useMemo(() => {
+    return Array.isArray(doctorSource?.doctor_names)
+      ? doctorSource.doctor_names
+      : [];
+  }, [doctorSource?.doctor_names]);
+
+  const doctorMap = useMemo(() => {
+    const map = {};
+    (allPhysicians || []).forEach((p) => {
+      const key = (p?.name || p?.full_name || "")
+        .trim()
+        .toLowerCase();
+      if (key) map[key] = p;
+    });
+    return map;
+  }, [allPhysicians]);
+
+
   useEffect(() => {
-    try {
-      const array_physician_sales = Array.isArray(doctorSource?.doctor_sales)
-        ? doctorSource.doctor_sales
-        : [];
+    if (!physicianNames.length || !physicianSales.length) return;
 
-      const array_physician_name = Array.isArray(doctorSource?.doctor_names)
-        ? doctorSource.doctor_names
-        : [];
+    physicianNamesRef.current = physicianNames;
+    doctorMapRef.current = doctorMap;
 
-      physicianNamesRef.current = array_physician_name;
+    setTopDoctorsSeries([
+      {
+        name: "Year-to-date",
+        data: physicianSales,
+      },
+    ]);
 
-      const map = {};
-      (allPhysicians || []).forEach((p) => {
-        const key = (p?.name || p?.full_name || "")
-          .trim()
-          .toLowerCase();
-        if (key) map[key] = p;
-      });
-      doctorMapRef.current = map;
-
-      setTopDoctorsSeries([
-        { name: "Year-to-date", data: array_physician_sales },
-      ]);
-
-      settopDoctorsOptions({
-        chart: {
-          height: 400,
-          toolbar: { show: false },
-          type: "bar",
-          events: {
-            dataPointSelection: (e, ctx, config) => {
-              if (config?.dataPointIndex >= 0) {
-                handleDoctorClick(config.dataPointIndex);
-              }
-            },
-            click: (e, ctx, config) => {
-              if (config?.dataPointIndex >= 0) {
-                handleDoctorClick(config.dataPointIndex);
-              }
-            },
+    settopDoctorsOptions({
+      chart: {
+        height: 400,
+        toolbar: { show: false },
+        type: "bar",
+        events: {
+          dataPointSelection: (e, ctx, config) => {
+            if (config?.dataPointIndex >= 0) {
+              handleDoctorClick(config.dataPointIndex);
+            }
+          },
+          click: (e, ctx, config) => {
+            if (config?.dataPointIndex >= 0) {
+              handleDoctorClick(config.dataPointIndex);
+            }
           },
         },
-        colors: ["#FFB020"],
-        plotOptions: {
-          bar: {
-            horizontal: true,
-            dataLabels: { position: "top" },
-          },
+      },
+      colors: ["#FFB020"],
+      plotOptions: {
+        bar: {
+          horizontal: true,
+          dataLabels: { position: "top" },
         },
-        dataLabels: {
-          enabled: true,
-          formatter: (val) => d3.format("$,")(val),
-          offsetX: 40,
+      },
+      dataLabels: {
+        enabled: true,
+        formatter: (val) => d3.format("$,")(val),
+        offsetX: 40,
+        style: {
+          fontSize: "12px",
+          colors: [primary],
+        },
+      },
+      xaxis: {
+        categories: physicianNames,
+        labels: {
+          style: { colors: strokeColor },
+          formatter: (value) => d3.format("$,")(value),
+        },
+        title: {
+          text: "Sales ($)",
           style: {
-            fontSize: "12px",
-            colors: [primary],
+            color: primary,
+            fontSize: "15px",
+            fontWeight: 600,
           },
         },
-        xaxis: {
-          categories: array_physician_name,
-          labels: {
-            style: { colors: strokeColor },
-            formatter: (value) => d3.format("$,")(value),
-          },
-          title: {
-            text: "Sales ($)",
-            style: {
-              color: primary,
-              fontSize: "15px",
-              fontWeight: 600,
-            },
-          },
-        },
-        grid: { xaxis: { lines: { show: true } } },
-        yaxis: {
-          axisTicks: { show: true },
-          title: {
-            text: "Doctor Name",
-            style: {
-              color: "#1976d2",
-              fontSize: "15px",
-              fontWeight: 600,
-            },
+      },
+      grid: {
+        xaxis: { lines: { show: true } },
+      },
+      yaxis: {
+        axisTicks: { show: true },
+        title: {
+          text: "Doctor Name",
+          style: {
+            color: "#1976d2",
+            fontSize: "15px",
+            fontWeight: 600,
           },
         },
-        tooltip: {
-          shared: false,
-          x: { show: true },
-          y: { formatter: (value) => d3.format("$,")(value) },
+      },
+      tooltip: {
+        shared: false,
+        x: { show: true },
+        y: {
+          formatter: (value) => d3.format("$,")(value),
         },
-      });
-    } catch (error) { }
-  }, [doctorSource, allPhysicians]);
+      },
+    });
+  }, [
+    physicianSales,
+    physicianNames,
+    doctorMap,
+    primary,
+    strokeColor,
+  ]);
+
+
+
+  // useEffect(() => {
+  //   try {
+  //     const array_physician_sales = Array.isArray(doctorSource?.doctor_sales)
+  //       ? doctorSource.doctor_sales
+  //       : [];
+
+  //     const array_physician_name = Array.isArray(doctorSource?.doctor_names)
+  //       ? doctorSource.doctor_names
+  //       : [];
+
+  //     physicianNamesRef.current = array_physician_name;
+
+  //     const map = {};
+  //     (allPhysicians || []).forEach((p) => {
+  //       const key = (p?.name || p?.full_name || "")
+  //         .trim()
+  //         .toLowerCase();
+  //       if (key) map[key] = p;
+  //     });
+  //     doctorMapRef.current = map;
+
+  //     setTopDoctorsSeries([
+  //       { name: "Year-to-date", data: array_physician_sales },
+  //     ]);
+
+  //     settopDoctorsOptions({
+  //       chart: {
+  //         height: 400,
+  //         toolbar: { show: false },
+  //         type: "bar",
+  //         events: {
+  //           dataPointSelection: (e, ctx, config) => {
+  //             if (config?.dataPointIndex >= 0) {
+  //               handleDoctorClick(config.dataPointIndex);
+  //             }
+  //           },
+  //           click: (e, ctx, config) => {
+  //             if (config?.dataPointIndex >= 0) {
+  //               handleDoctorClick(config.dataPointIndex);
+  //             }
+  //           },
+  //         },
+  //       },
+  //       colors: ["#FFB020"],
+  //       plotOptions: {
+  //         bar: {
+  //           horizontal: true,
+  //           dataLabels: { position: "top" },
+  //         },
+  //       },
+  //       dataLabels: {
+  //         enabled: true,
+  //         formatter: (val) => d3.format("$,")(val),
+  //         offsetX: 40,
+  //         style: {
+  //           fontSize: "12px",
+  //           colors: [primary],
+  //         },
+  //       },
+  //       xaxis: {
+  //         categories: array_physician_name,
+  //         labels: {
+  //           style: { colors: strokeColor },
+  //           formatter: (value) => d3.format("$,")(value),
+  //         },
+  //         title: {
+  //           text: "Sales ($)",
+  //           style: {
+  //             color: primary,
+  //             fontSize: "15px",
+  //             fontWeight: 600,
+  //           },
+  //         },
+  //       },
+  //       grid: { xaxis: { lines: { show: true } } },
+  //       yaxis: {
+  //         axisTicks: { show: true },
+  //         title: {
+  //           text: "Doctor Name",
+  //           style: {
+  //             color: "#1976d2",
+  //             fontSize: "15px",
+  //             fontWeight: 600,
+  //           },
+  //         },
+  //       },
+  //       tooltip: {
+  //         shared: false,
+  //         x: { show: true },
+  //         y: { formatter: (value) => d3.format("$,")(value) },
+  //       },
+  //     });
+  //   } catch (error) { }
+  // }, [doctorSource, allPhysicians]);
 
   useEffect(() => {
     const source = isFilteredGraph
@@ -4967,7 +5087,7 @@ const index = () => {
       </Card>
 
       {
-        !isSalesRep && (
+        (myRole === 1 || myRole === 12 || myRole === 13) && (
           <>
             <Grid container spacing={7} sx={{ mb: 7 }} className="doctor-trends">
               <Grid item xs={12} sm={6} md={6} sx={{}} >

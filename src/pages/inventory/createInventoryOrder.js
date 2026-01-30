@@ -80,7 +80,13 @@ const createInventoryOrder = () => {
     }, [router.isReady, router.query.orderId])
 
 
-    const searchProductList = responseData?.product_list || inventory?.requestInventoryData?.product_list || [];
+    const searchProductList = (
+        responseData?.product_list ||
+        inventory?.requestInventoryData?.product_list ||
+        []
+    ).slice().sort((a, b) =>
+        a.localeCompare(b, undefined, { sensitivity: 'base' })
+    );
     const allograftProduct = inventory?.requestInventoryData?.fb_allograft_products
 
 

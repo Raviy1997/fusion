@@ -699,6 +699,7 @@ const Users = () => {
     const [inputValue, setInputValue] = useState('');
     const [productCategories, setProductCategories] = useState([]);
     const [nationalAccounts, setNationalAccounts] = useState([]);
+    const [distributors, setDistributors] = useState([]);
     const [divisions, setDivisions] = useState([]);
     const [userActivity, setUserActivity] = useState([]);
     const [pagination, setPagination] = useState({
@@ -714,6 +715,8 @@ const Users = () => {
     const [hideDistributorFields, setHideDistributorFields] = useState(false)
     const [hideFusionEmpFields, setHideFusionEmpFields] = useState(false)
     const [hideOfficeAdmFields, setHideOfficeAdmFields] = useState(false)
+    const [hideAdditionalDistributorFields, setHideAdditionalDistributorFields] = useState(false)
+
     const originalUserRolesData = useRef([]);
     const [userApprovalData, setUserApprovalData] = useState(null)
 
@@ -827,6 +830,7 @@ const Users = () => {
         setHideDistributorFields(false);
         setHideFusionEmpFields(false);
         setHideOfficeAdmFields(false)
+        setHideAdditionalDistributorFields(false)
 
         if (defaultRole?.roleID === 11) {
             setHideFacilityFields(true)
@@ -838,6 +842,8 @@ const Users = () => {
             setHideFusionEmpFields(true)
         } else if (defaultRole?.roleID === 10) {
             setHideOfficeAdmFields(true)
+        } else if (defaultRole?.roleID === 30) {
+            setHideAdditionalDistributorFields(true)
         }
 
         reset(formData);
@@ -911,6 +917,7 @@ const Users = () => {
         setSelectedUser(userDetails)
         setProductCategories(userDetails?.product_categories)
         setNationalAccounts(userDetails?.national_accounts_regions)
+        setDistributors(response?.data?.all_distributors || [])
         setDivisions(response?.data?.divisions)
         setUserActivity(response?.data?.user_activity_logs)
         if (!rowData) return;
@@ -925,7 +932,7 @@ const Users = () => {
 
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             const defaultRole = visibilityRoleData.find(role => role.roleID === userDetails?.my_role_id);
-            const regionDataObj = regionData.find(region => region.region_name === userDetails?.regionName[0]);
+            const regionDataObj = regionData.find(region => region.region_name === userDetails?.regionName);
             const userDivisionIds = userDetails?.user_divisions?.map(d => d.division_id) || [];
 
             const divisionObjs = response?.data?.divisions
@@ -961,6 +968,7 @@ const Users = () => {
             setHideDistributorFields(false);
             setHideFusionEmpFields(false);
             setHideOfficeAdmFields(false)
+            setHideAdditionalDistributorFields(false)
 
             if (defaultRole?.roleID === 11) {
                 setHideFacilityFields(true)
@@ -972,6 +980,8 @@ const Users = () => {
                 setHideFusionEmpFields(true)
             } else if (defaultRole?.roleID === 10) {
                 setHideOfficeAdmFields(true)
+            } else if (defaultRole?.roleID === 30) {
+                setHideAdditionalDistributorFields(true)
             }
 
             const selectedNationalAccounts = (userDetails?.user_national_accounts_regions || [])
@@ -1007,6 +1017,7 @@ const Users = () => {
                 productCategories: userDetails?.user_product_categories || [],
                 nationalAccountRegions: selectedNationalAccounts || [],
                 divisions: divisionObjs || [],
+                additionalDistributorVisibility: userDetails?.additional_distributors || [],
             };
 
             resetEdit(formData)
@@ -1369,7 +1380,10 @@ const Users = () => {
             userID: userId,
             productCategories: data.productCategories || [],
             nationalAccountsRegions: (data.nationalAccountRegions || []).map(acc => acc.id),
-            file: data.w9_file || null
+            file: data.w9_file || null,
+            additional_distributors: (data.additionalDistributorVisibility || []).filter(
+                d => !d?.default_flag
+            ),
         };
 
         const res = await usersData.updateUser(updatedData)
@@ -1387,14 +1401,14 @@ const Users = () => {
         }
 
         const res = await usersData.inviteUser(payload)
-        if (res.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleCloseAddRole()
         }
     }
 
     const onSubmitResetPassword = async (data) => {
         const res = await usersData.resetPassword(selectedUser?.username, data.newPassword)
-        if (res.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleClickCloseResetPassword()
         }
     }
@@ -1405,7 +1419,7 @@ const Users = () => {
         const action = selectedUser.is_active ? 0 : 1
         const res = await usersData.userAction(selectedUser.username, action)
 
-        if (res.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleClickCloseDeactivate()
         }
     }
@@ -1438,13 +1452,6 @@ const Users = () => {
             setOpenLogin(false)
         }
     }
-
-
-    const users = [
-        { id: 1, name: 'Alice', email: 'alice@example.com', role: 'Admin' },
-        { id: 2, name: 'Bob', email: 'bob@example.com', role: 'Editor' },
-        { id: 3, name: 'Charlie', email: 'charlie@example.com', role: 'Viewer' }
-    ]
 
     const handleExportUsersToCSV = async () => {
         const response = await usersData.exportAllUsers()
@@ -2678,7 +2685,8 @@ const Users = () => {
                                             setHideSalesRepFields(false);
                                             setHideDistributorFields(false);
                                             setHideFusionEmpFields(false);
-                                            setHideOfficeAdmFields(false)
+                                            setHideOfficeAdmFields(false);
+                                            setHideAdditionalDistributorFields(false);
 
                                             if (newValue?.roleID === 11) {
                                                 setHideFacilityFields(true);
@@ -2690,6 +2698,8 @@ const Users = () => {
                                                 setHideFusionEmpFields(true);
                                             } else if (newValue?.roleID === 10) {
                                                 setHideOfficeAdmFields(true)
+                                            } else if (newValue?.roleID === 30) {
+                                                setHideAdditionalDistributorFields(true)
                                             }
 
                                         };
@@ -3118,8 +3128,84 @@ const Users = () => {
                                     </Grid>
                                 </>
                             )}
+                            {hideAdditionalDistributorFields &&
+                                <Grid item xs={12} sm={6} md={6}>
+                                    <Controller
+                                        name="additionalDistributorVisibility"
+                                        control={controlEdit}
+                                        render={({ field }) => {
+
+                                            const handleChange = (_, newValue = []) => {
+                                                const currentDefaults = (field.value || []).filter(d => d.default_flag === true);
+                                                const nonDefaults = newValue.filter(opt => !opt?.default_flag);
+
+                                                const merged = [...currentDefaults, ...nonDefaults];
+
+                                                const unique = merged.filter(
+                                                    (v, i, arr) => arr.findIndex(o => o.location_group_id === v.location_group_id) === i
+                                                );
+
+                                                field.onChange(unique);
+                                            };
+
+                                            const value = field.value || [];
+
+                                            const sortedValue = [...value].sort((a, b) => {
+                                                if (a.default_flag === b.default_flag) return 0;
+                                                return a.default_flag ? -1 : 1;
+                                            });
+
+                                            return (
+                                                <CustomAutocomplete
+                                                    multiple
+                                                    options={distributors}
+                                                    filterSelectedOptions={false}
+                                                    sx={{ width: '100%', mb: 4 }}
+                                                    getOptionLabel={(option) => option?.location_group_name || ''}
+                                                    value={sortedValue}
+                                                    onChange={handleChange}
+                                                    isOptionEqualToValue={(option, value) =>
+                                                        option?.location_group_id === value?.location_group_id
+                                                    }
+                                                    renderTags={(tagValue, getTagProps) =>
+                                                        tagValue.map((option, index) => {
+                                                            const props = getTagProps({ index });
+
+                                                            return (
+                                                                <Chip
+                                                                    {...props}
+                                                                    label={option.location_group_name}
+                                                                    color="default"
+                                                                    deleteIcon={option.default_flag ? null : props.deleteIcon}
+                                                                    onDelete={
+                                                                        option.default_flag
+                                                                            ? undefined
+                                                                            : props.onDelete
+                                                                    }
+                                                                    onMouseDown={(e) => e.stopPropagation()}
+                                                                    sx={{
+                                                                        ...(option.default_flag && {
+                                                                            color: '#FFFFFF',
+                                                                        })
+                                                                    }}
+                                                                />
+                                                            );
+                                                        })
+                                                    }
+                                                    renderInput={(params) => (
+                                                        <CustomTextField
+                                                            {...params}
+                                                            label="Additional Distributor Visibility"
+                                                        />
+                                                    )}
+                                                />
+                                            );
+                                        }}
+                                    />
 
 
+                                </Grid>
+                            }
                             <Grid item xs={12} sm={6} md={6}>
                                 <Controller
                                     name="facilityVisibility"
@@ -3628,7 +3714,7 @@ const Users = () => {
                                 <Button variant='contained' type='submit'>Save</Button>
                             </Grid>
                         </Grid>
-                    </DialogActions >
+                    </DialogActions>
                 </form>
 
             </Dialog >

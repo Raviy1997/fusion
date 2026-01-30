@@ -24,6 +24,7 @@ import CustomAvatar from 'src/@core/components/mui/avatar'
 import CustomChip from 'src/@core/components/mui/chip'
 import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
 import { CustomFooter } from 'src/@core/layouts/utils'
+import { Controller } from 'react-hook-form'
 
 
 const ReactApexChart = dynamic(() => import('react-apexcharts'), { ssr: false })
@@ -684,6 +685,60 @@ const doctorDetails = () => {
                         <Box className="trends-graph" sx={{ mt: 8 }}>
                             <Typography className="weight-600" variant='h4' sx={{ display: 'block', lineHeight: 1.1 }}>Sales Trend Graph</Typography>
 
+                            {/* <Box sx={{ display: 'block', width: '100%', minWidth: '100%', mb: 2 }}>
+                                <Controller
+                                    name="productCategory"
+                                    control={control}
+                                    defaultValue={defaultMyDoctorsValue}
+                                    render={({ field }) => {
+                                        const handleChange = (_, newValue) => {
+                                            if (!newValue) {
+                                                field.onChange(defaultMyDoctorsValue);
+                                                return;
+                                            }
+
+                                            if (newValue?.isDefault) {
+                                                field.onChange(defaultMyDoctorsValue);
+                                                return;
+                                            }
+
+                                            field.onChange(newValue);
+                                        };
+
+                                        const matchedValue =
+                                            updatedMyTopDoctorsOptions.find(
+                                                opt => String(opt.npi) === String(field.value?.npi)
+                                            ) || defaultMyDoctorsValue
+
+                                        return (
+                                            <CustomAutocomplete
+                                                options={updatedMyTopDoctorsOptions}
+                                                filterSelectedOptions={false}
+                                                sx={{ width: '100%', mb: 2 }}
+                                                getOptionLabel={(option) => {
+                                                    if (typeof option === 'string') return option;
+                                                    if (!option || typeof option !== 'object') return '';
+                                                    return option.full_name || option.label || '';
+                                                }}
+                                                value={matchedValue}
+                                                onChange={handleChange}
+                                                isOptionEqualToValue={(option, value) => option?.npi === value?.npi}
+                                                disableClearable
+                                                renderInput={(params) => (
+                                                    <CustomTextField
+                                                        {...params}
+                                                        label="Product Category"
+                                                        error={!!errors.productCategory}
+                                                        helperText={errors.productCategory?.message}
+                                                    />
+                                                )}
+                                            />
+                                        );
+                                    }}
+                                />
+
+                                <Button sx={{ display: 'block', width: '100%', minWidth: '100%', mb: 2 }} className="left-btn" variant='contained' > Apply</Button>
+                            </Box> */}
                             <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5, mb: 4 }}>
                                 <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{myDoctor?.previous_year} YTD</small><span className='text-org'>${myDoctor?.total_sales_price_last_year_YTD}</span></Typography>
                                 <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{myDoctor?.current_year} YTD</small>${myDoctor?.total_sales_price_this_year}</Typography>
