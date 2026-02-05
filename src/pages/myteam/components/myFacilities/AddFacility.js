@@ -451,21 +451,6 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields, setFacilityRef
     }
 
 
-    const getPricingOptionValue = (name) => {
-        switch (name) {
-            case "List":
-                return "none";
-            case "Consignment":
-                return "consignment";
-            case "Contracted":
-                return "contracted";
-            case "New-Price-File":
-                return "custom";
-            default:
-                return "hospital";
-        }
-    };
-
     const selectedPricingGroup = useWatch({ control, name: 'pricing_group_name' })
 
     return (
@@ -977,36 +962,8 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields, setFacilityRef
                                 </Typography>
 
                                 <Grid container spacing={2}>
-                                    {/* Pricing Options */}
                                     <Grid item xs={12} md={8}>
                                         <FormControl component="fieldset">
-                                            {/* <RadioGroup name="pricingOptions">
-                                        <FormControlLabel
-                                            value="none"
-                                            control={<Radio />}
-                                            label="None - List Pricing"
-                                        />
-                                        <FormControlLabel
-                                            value="consignment"
-                                            control={<Radio />}
-                                            label="Fusion - Consignment Pricing"
-                                        />
-                                        <FormControlLabel
-                                            value="contracted"
-                                            control={<Radio />}
-                                            label="Fusion - Contracted Pricing"
-                                        />
-                                        <FormControlLabel
-                                            value="hospital"
-                                            control={<Radio />}
-                                            label="Fusion - Hospital Group Affiliation"
-                                        />
-                                        <FormControlLabel
-                                            value="custom"
-                                            control={<Radio />}
-                                            label="Custom - I will upload a new price file"
-                                        />
-                                    </RadioGroup> */}
                                             <Controller
                                                 name="pricing_group_name"
                                                 control={control}
@@ -1049,7 +1006,7 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields, setFacilityRef
                                         </FormControl>
                                     </Grid>
                                     <Grid item xs={12} md={4}>
-                                        {selectedPricingGroup === 'hospital' && (
+                                        {selectedPricingGroup === 'Hospital' && (
                                             <Grid item xs={12}>
                                                 <Controller
                                                     name="hospitalGroup"
