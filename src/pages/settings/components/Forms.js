@@ -525,22 +525,61 @@ const Forms = () => {
     }))
 
 
+    // const handleClickOpenEditFormCategory = (row) => {
+    //     const activeRolesArray = (row.activeRoles || "")
+    //         .split(",")
+    //         .map(r => r.trim().toLowerCase());
+
+    //     const matchedRoles = updatedVisibilityRole.filter(opt =>
+    //         activeRolesArray.includes(opt.roleName.toLowerCase())
+    //     );
+
+    //     console.log(matchedRoles, " matcheddddddddddd", row, updatedVisibilityRole)
+
+    //     const activeIndividualsArray = (row.activeIndividual || "")
+    //         .split(",")
+    //         .map(i => i.trim().toLowerCase());
+
+    //     const matchedIndividuals = includeIndividuals.filter(opt =>
+    //         activeIndividualsArray.includes(opt.salesPeopleName.toLowerCase())
+    //     );
+
+    //     setValue('name', row.formName);
+    //     setValue('toRoles', matchedRoles.length ? matchedRoles : [defaultOption]);
+    //     setValue('includeIndividuals', matchedIndividuals);
+
+    //     setEditingFormCategory(row);
+    //     setOpen(true);
+    // };
     const handleClickOpenEditFormCategory = (row) => {
-        const matchedRoles = updatedVisibilityRole.filter(opt =>
-            row.activeRoles?.includes(opt.roleName)
-        );
-
-        const matchedIndividuals = includeIndividuals.filter(opt =>
-            row.activeIndividual?.includes(opt.salesPeopleName)
-        );
-
-        setValue('name', row.formName);
-        setValue('toRoles', matchedRoles.length ? matchedRoles : [defaultOption]);
-        setValue('includeIndividuals', matchedIndividuals);
-
         setEditingFormCategory(row);
         setOpen(true);
     };
+
+    useEffect(() => {
+        const activeRolesArray = (editingFormCategory?.activeRoles || "")
+            .split(",")
+            .map(r => r.trim().toLowerCase());
+
+        const matchedRoles = updatedVisibilityRole.filter(opt =>
+            activeRolesArray.includes(opt.roleName.toLowerCase())
+        );
+
+        const activeIndividualsArray = (editingFormCategory?.activeIndividual || "")
+            .split(",")
+            .map(i => i.trim().toLowerCase());
+
+        const matchedIndividuals = includeIndividuals.filter(opt =>
+            activeIndividualsArray.includes(opt.salesPeopleName.toLowerCase())
+        );
+
+        setValue("name", editingFormCategory?.formName || "");
+        setValue(
+            "toRoles",
+            matchedRoles.length ? matchedRoles : [defaultOption]
+        );
+        setValue("includeIndividuals", matchedIndividuals);
+    }, [editingFormCategory])
 
 
     const handleCloseEditFolder = () => {
@@ -548,7 +587,6 @@ const Forms = () => {
         reset()
         setEditingFormCategory(null)
     }
-
 
     const handleAddRoleClickOpen = () => setOpenAddRole(true)
     const handleCloseAddRole = () => setOpenAddRole(false)

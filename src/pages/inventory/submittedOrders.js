@@ -514,7 +514,9 @@ const submittedOrders = () => {
         }
 
         const { id, desc } = sorting[sorting.length - 1];
-        const col = memoizedColumns.find(c => c.id === id);
+        const col = memoizedColumns.find(
+            c => (c.id ?? c.accessorKey) === id
+        );
         if (!col) return data;
 
         return data.sort((a, b) => {

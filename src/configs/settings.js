@@ -93,6 +93,7 @@ export default {
     getForms: '/settings/add-form/',
     saveAndUpdateForm: '/settings/add-form/',
     deleteForm: '/settings/add-form/',
+    getMyForms: '/my-forms/',
 
 
     // LMR Feedback URLs
@@ -120,7 +121,7 @@ export default {
     updateUser: '/settings/user-action/edit-user/',
     downloadUserActivity: '/settings/user-action/edit-user/download-user-activity/',
     exportAllUsers: '/settings/users/export-all-user/',
-
+    syncLocationGroups: '/sync-user-location-group/',
 
     // National Map
     saveMapRegions: '/settings/national-account-region/',

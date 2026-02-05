@@ -36,6 +36,7 @@ const defaultProvider = {
     logoutClear: () => Promise.resolve(),
     downloadUserActivityDetails: () => Promise.resolve(),
     exportAllUsers: () => Promise.resolve(),
+    syncLocationGroups: () => Promise.resolve(),
     setLoading: () => { }
 }
 
@@ -536,6 +537,37 @@ const UsersProvider = ({ children }) => {
         }
     }
 
+    const syncLocationGroups = async (id) => {
+        setLoading(true)
+
+        const payload = new FormData()
+        payload.append('sys_user_id', id)
+
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.syncLocationGroups,
+                method: 'POST',
+                data: payload,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                token,
+            })
+
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response?.message)
+            } else {
+                toast.error(response?.message)
+            }
+            return response
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Failed to update user')
+            throw error
+        } finally {
+            setLoading(false)
+        }
+    }
+
     const values = {
         loading,
         usersForApproval,
@@ -558,6 +590,7 @@ const UsersProvider = ({ children }) => {
         logoutClear,
         downloadUserActivityDetails,
         exportAllUsers,
+        syncLocationGroups,
         setLoading
     }
 

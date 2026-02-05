@@ -570,7 +570,7 @@ const Mydistributors = () => {
                             control={control}
                             render={({ field }) => {
                                 const allValue = locationGroupData.map((lg) => lg.LocationGroupID).join(',');
-                                { console.log(locationGroupData, "locationGroupData") }
+
                                 const sortedLocationGroups = useMemo(() => {
                                     const sorted = [...locationGroupData]?.sort((a, b) =>
                                         a?.LocationGroupName?.localeCompare(b?.LocationGroupName)

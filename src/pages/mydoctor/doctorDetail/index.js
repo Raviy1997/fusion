@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import {
     Box, Button, Card, Dialog,
     DialogTitle,
@@ -6,7 +6,11 @@ import {
     DialogContent,
     DialogActions, FormLabel, IconButton, InputAdornment, Switch, Typography, Divider, Tooltip, TextareaAutosize, FormControlLabel, FormGroup, Checkbox,
     MenuItem,
-    LinearProgress
+    LinearProgress,
+    FormControl,
+    InputLabel,
+    Select,
+    TablePagination
 } from '@mui/material'
 import Head from 'next/head'
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -24,7 +28,9 @@ import CustomAvatar from 'src/@core/components/mui/avatar'
 import CustomChip from 'src/@core/components/mui/chip'
 import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
 import { CustomFooter } from 'src/@core/layouts/utils'
-import { Controller } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
+import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
+import { MaterialReactTable } from 'material-react-table'
 
 
 const ReactApexChart = dynamic(() => import('react-apexcharts'), { ssr: false })
@@ -47,25 +53,32 @@ const doctorDetails = () => {
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 });
     const fusionCases = myDoctor?.fusion_procedure_cases || []
     const [searchText, setSearchText] = useState('')
-    const [filteredData, setFilteredData] = useState([])
+    // const [filteredData, setFilteredData] = useState([])
+    const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+    const [sorting, setSorting] = useState([]);
 
+    const productFamilies = myDoctor?.product_families || [];
+    const defaultProductOption = "All Products";
+    const productCategoryOptions = [
+        defaultProductOption,
+        ...productFamilies,
+    ];
+    const filteredSales = myDoctors?.filteredSales || null;
+    const filteredTopProducts = myDoctors?.filteredTopProducts || null;
 
     const columns = [
         {
-            flex: 0.25,
-            minWidth: 280,
-            field: 'procedure',
-            headerName: 'Procedure',
-            renderCell: ({ row }) => {
-                const { procedure_group } = row;
-                return (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Typography variant='body2'>
-                            {procedure_group}
-                        </Typography>
-                    </Box>
-                )
-            }
+            accessorKey: 'procedure_group',
+            header: 'Procedure',
+            size: 280,
+            enableSorting: true,
+            Cell: ({ row }) => (
+                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    <Typography variant="body2">
+                        {row.original.procedure_group}
+                    </Typography>
+                </Box>
+            ),
         },
         // {
         //     flex: 0.15,
@@ -124,21 +137,18 @@ const doctorDetails = () => {
         //     }
         // },
         {
-            flex: 0.1,
-            minWidth: 300,
-            field: 'opportunityValue',
-            headerName: 'Opportunity Value',
-            renderCell: ({ row }) => {
-                const { opportunity_value } = row;
-                return (
-                    <Typography sx={{ color: '#F44336' }}>
-                        {opportunity_value}
-                    </Typography>
-                )
-            }
+            accessorKey: 'opportunity_value',
+            header: 'Opportunity Value',
+            size: 300,
+            enableSorting: true,
+            sortingFn: 'basic',
+            Cell: ({ row }) => (
+                <Typography sx={{ color: '#F44336' }}>
+                    {row.original.opportunity_value}
+                </Typography>
+            ),
         },
-    ]
-
+    ];
 
     const strokeColor = '#b9c3cd'
     const primary = '#013047'
@@ -249,6 +259,20 @@ const doctorDetails = () => {
         }
     }, [myDoctor]);
 
+    const {
+        control,
+        handleSubmit,
+        setValue,
+        reset,
+        getValues,
+        register,
+        formState: { errors },
+        watch
+    } = useForm({
+        defaultValues: {
+            productCategory: defaultProductOption
+        }
+    });
 
     useEffect(() => {
         let isMounted = true;
@@ -278,10 +302,69 @@ const doctorDetails = () => {
         };
     }, []);
 
+    const [topProductsChartOptions, setTopProductsChartOptions] = useState({
+        chart: {
+            height: 390,
+            toolbar: { show: false },
+            type: "pie",
+        },
+        dataLabels: {
+            enabled: true,
+            formatter: function (val) {
+                return Math.round(val) + "%";
+            },
+        },
+        tooltip: {
+            enabled: true,
+            fillSeriesColor: false,
+            theme: "light",
+            y: {
+                formatter: function () {
+                    return "";
+                },
+            },
+        },
+        labels: [],
+        legend: {
+            position: "right",
+            formatter: function (seriesName, opts) {
+                return seriesName;
+            },
+        },
+        responsive: [
+            {
+                breakpoint: 567,
+                options: {
+                    chart: {
+                        width: 300,
+                        height: 500
+                    },
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        ],
+    });
 
 
     useEffect(() => {
-        if (!myDoctor) return;
+        const categories =
+            filteredTopProducts?.product_categories ||
+            myDoctor?.product_categories ||
+            [];
+
+        setTopProductsChartOptions(prev => ({
+            ...prev,
+            labels: categories,
+        }));
+
+    }, [filteredTopProducts, myDoctor]);
+
+
+    useEffect(() => {
+        const source = filteredSales ?? myDoctor;
+        if (!source) return;
 
         const {
             two_year_ago_monthly_sales = [],
@@ -291,7 +374,7 @@ const doctorDetails = () => {
             current_year_sales_MTD = [],
             previous_year,
             current_year,
-        } = myDoctor;
+        } = source;
 
         setBarChartState(prev => ({
             ...prev,
@@ -380,8 +463,7 @@ const doctorDetails = () => {
                 }
             }
         }));
-    }, [myDoctor]);
-
+    }, [filteredSales, myDoctor]);
 
 
     const formatCash = (n) => {
@@ -391,6 +473,109 @@ const doctorDetails = () => {
         if (n >= 1e9 && n < 1e12) return +(n / 1e9).toFixed(2) + "b";
         if (n >= 1e12) return +(n / 1e12).toFixed(2) + "t";
     };
+
+    const parseCurrency = (value) => {
+        if (!value) return 0;
+        return Number(
+            String(value)
+                .replace(/[^0-9.-]+/g, '')
+        );
+    };
+
+    const memoizedColumns = useMemo(() => columns || [], [columns]);
+
+    const memoizedData = useMemo(
+        () => (Array.isArray(fusionCases) ? fusionCases : []),
+        [fusionCases]
+    );
+
+    const [globalFilter, setGlobalFilter] = useState('');
+    const filteredData = useMemo(() => {
+        if (!globalFilter) return memoizedData;
+        const lowercasedFilter = globalFilter.toLowerCase();
+
+        return memoizedData.filter((row) =>
+            Object.values(row).some(
+                (value) =>
+                    value &&
+                    value.toString().toLowerCase().includes(lowercasedFilter)
+            )
+        );
+    }, [memoizedData, globalFilter]);
+
+    const sortedData = useMemo(() => {
+        const data = [...filteredData];
+        if (!data.length) return [];
+
+        if (!sorting.length) {
+            return data;
+        }
+
+        const { id, desc } = sorting[0];
+
+        const column = memoizedColumns.find(
+            col => (col.id ?? col.accessorKey) === id
+        );
+
+        if (!column) return data;
+
+        return data.sort((a, b) => {
+            let aVal = column.accessorFn
+                ? column.accessorFn(a)
+                : a[column.accessorKey];
+
+            let bVal = column.accessorFn
+                ? column.accessorFn(b)
+                : b[column.accessorKey];
+
+            if (id === 'opportunity_value') {
+                const aNum = parseCurrency(aVal);
+                const bNum = parseCurrency(bVal);
+                return desc ? bNum - aNum : aNum - bNum;
+            }
+
+            aVal = String(aVal ?? '').toLowerCase().trim();
+            bVal = String(bVal ?? '').toLowerCase().trim();
+
+            return desc
+                ? bVal.localeCompare(aVal)
+                : aVal.localeCompare(bVal);
+        });
+    }, [filteredData, sorting, memoizedColumns]);
+
+
+
+    const paginatedData = useMemo(() => {
+        const start = pagination.pageIndex * pagination.pageSize;
+        const end = start + pagination.pageSize;
+        return sortedData.slice(start, end);
+    }, [sortedData, pagination]);
+
+    const pageCount = Math.ceil(filteredData.length / pagination.pageSize);
+
+    const memoizedInitialState = useMemo(
+        () => ({
+            showGlobalFilter: true,
+        }),
+        []
+    )
+
+    useEffect(() => {
+        const maxPageIndex = Math.max(0, Math.ceil(memoizedData.length / pagination.pageSize) - 1);
+        if (pagination.pageIndex > maxPageIndex) {
+            setPagination((p) => ({ ...p, pageIndex: maxPageIndex }));
+        }
+    }, [memoizedData.length, pagination.pageSize]);
+
+    useEffect(() => {
+        const maxPageIndex = Math.max(
+            0,
+            Math.ceil(memoizedData.length / pagination.pageSize) - 1
+        );
+        if (pagination.pageIndex > maxPageIndex) {
+            setPagination((prev) => ({ ...prev, pageIndex: maxPageIndex }));
+        }
+    }, [memoizedData.length, pagination.pageIndex, pagination.pageSize]);
 
     if (!myDoctor) {
         return <div></div>;
@@ -411,36 +596,76 @@ const doctorDetails = () => {
     }
 
 
-    const handleSearch = (value) => {
-        setSearchText(value);
+    // const handleSearch = (value) => {
+    //     setSearchText(value);
 
-        if (!value.trim()) {
-            setFilteredData(fusionCases);
-            return;
+    //     if (!value.trim()) {
+    //         setFilteredData(fusionCases);
+    //         return;
+    //     }
+
+    //     const lowercasedValue = value.toLowerCase();
+
+    //     const filtered = fusionCases.filter(order => {
+    //         const {
+    //             procedure_group,
+    //             fusion_case,
+    //             total_case,
+    //             fusion_usages,
+    //             remaining_opp_value
+    //         } = order;
+
+    //         return (
+    //             procedure_group?.toString().toLowerCase().includes(lowercasedValue) ||
+    //             fusion_case?.toString().toLowerCase().includes(lowercasedValue) ||
+    //             total_case?.toString().toLowerCase().includes(lowercasedValue) ||
+    //             fusion_usages?.toString().toLowerCase().includes(lowercasedValue) ||
+    //             remaining_opp_value?.toString().toLowerCase().includes(lowercasedValue)
+    //         );
+    //     });
+
+    //     setFilteredData(filtered);
+    // };
+
+
+    const handleClickSalesFilter = () => {
+        const selectedProductCategoryFamily = watch('productCategory');
+        const widgetName = "Sales-Trend-Graph"
+
+        let productCategoryFamilies = "";
+
+        if (
+            !selectedProductCategoryFamily ||
+            selectedProductCategoryFamily === 'All Products'
+        ) {
+            productCategoryFamilies = productFamilies.join(";");
+        } else {
+            productCategoryFamilies = selectedProductCategoryFamily;
         }
 
-        const lowercasedValue = value.toLowerCase();
+        myDoctors.fetchFilteredSales({
+            npi: doctorNpi,
+            widgetName,
+            productCategoryFamilies,
+        });
+    }
 
-        const filtered = fusionCases.filter(order => {
-            const {
-                procedure_group,
-                fusion_case,
-                total_case,
-                fusion_usages,
-                remaining_opp_value
-            } = order;
 
-            return (
-                procedure_group?.toString().toLowerCase().includes(lowercasedValue) ||
-                fusion_case?.toString().toLowerCase().includes(lowercasedValue) ||
-                total_case?.toString().toLowerCase().includes(lowercasedValue) ||
-                fusion_usages?.toString().toLowerCase().includes(lowercasedValue) ||
-                remaining_opp_value?.toString().toLowerCase().includes(lowercasedValue)
-            );
+    const handleApplyFilteredDoctorTopProducts = () => {
+        const widgetName = "Top Product Usage"
+        const selectedDays = watch('myTopProductsDaysFilter');
+
+        myDoctors.fetchFilteredSales({
+            npi: doctorNpi,
+            widgetName,
+            days: selectedDays,
         });
 
-        setFilteredData(filtered);
-    };
+    }
+
+
+
+
 
 
     return (
@@ -492,19 +717,6 @@ const doctorDetails = () => {
                             </Grid>
                             <Divider />
                             <Grid container spacing={2} sx={{ display: 'flex', justifyContent: 'space-between', mb: 0, mt: 2 }}>
-                                {/* <Grid className="leftSide" item xs={12} sm={6} md={6} lg={6}>
-                                    {myDoctor?.phone && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:phone" fontSize={18} />  {myDoctor?.phone}</Typography>)}
-                                    {myDoctor?.npi && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:card-account-details" fontSize={18} /> {myDoctor?.npi}</Typography>)}
-                                    {myDoctor?.last_distributor && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:office-building" fontSize={18} /> {myDoctor?.last_distributor}</Typography>)}
-                                    {myDoctor?.last_facility && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:hospital-building" fontSize={18} /> {myDoctor?.last_facility}</Typography>)}
-                                </Grid>
-
-                                <Grid className="rightSide" item xs={12} sm={6} md={6} lg={6}>
-                                    {myDoctor?.email && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:email-outline" fontSize={18} /> {myDoctor?.email}</Typography>)}
-                                    {myDoctor?.location && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:map-marker" fontSize={18} /> {myDoctor?.location}</Typography>)}
-                                    {myDoctor?.last_sales_person && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:account-tie" fontSize={18} /> {myDoctor?.last_sales_person}</Typography>)}
-                                    {myDoctor?.last_surgery_date && (<Typography variant='div' sx={{ mb: 4, display: 'flex', fontSize: 16, gap: 2 }}><Icon icon="mdi:calendar-clock" fontSize={18} /> {myDoctor?.last_surgery_date}</Typography>)}
-                                </Grid> */}
                                 {myDoctor?.phone && (
                                     <Grid className="leftSide" item xs={12} sm={6} md={6} lg={6}>
                                         <Box sx={{ mb: 4, display: 'flex', fontSize: 16, alignItems: 'center', gap: 4 }}>
@@ -600,16 +812,6 @@ const doctorDetails = () => {
                                         </Box>
                                     </Grid>
                                 )}
-
-                                {/* {myDoctor?.npi && (
-                                    <Grid className="leftSide" item xs={12} sm={6} md={6} lg={6}>
-                                        <Box sx={{ mb: 4, display: 'flex', fontSize: 16, alignItems: 'center', gap: 7 }}>
-                                            <Icon icon="mdi:card-account-details" fontSize={24} />
-                                            <Typography variant='div' sx={{ display: 'flex', flexDirection: 'column', fontSize: 16, gap: '4px', lineHeight: 1.1 }}>
-                                                <label>Last Case on</label> {myDoctor?.npi}</Typography>
-                                        </Box>
-                                    </Grid>
-                                )} */}
                             </Grid>
                         </Box>
                     </Card>
@@ -618,12 +820,12 @@ const doctorDetails = () => {
                             <Grid container spacing={5} sx={{ display: 'flex', justifyContent: 'space-between', mb: 3 }}>
                                 <Grid className="leftSide" item xs={12} sm={6} md={6} lg={6}>
                                     <Typography variant='div' sx={{ mb: 2, display: 'flex', fontSize: 14, alignItems: 'center', gap: 1 }}>Fusion YTD Sales</Typography>
-                                    <Typography variant='div' sx={{ mb: 2, display: 'flex', fontSize: 14, alignItems: 'center', gap: 1 }}><strong class="sales-value text-org"> ${myDoctor?.total_sales_price_this_year}</strong> / year</Typography>
+                                    <Typography variant='div' sx={{ mb: 2, display: 'flex', fontSize: 14, alignItems: 'center', gap: 1 }}><strong class="sales-value text-org"> ${filteredSales?.total_sales_price_this_year ?? myDoctor?.total_sales_price_this_year}</strong> / year</Typography>
                                 </Grid>
 
                                 <Grid className="rightSide" item xs={12} sm={6} md={6} lg={6}>
                                     <Typography variant='div' sx={{ mb: 2, display: 'flex', fontSize: 14, alignItems: 'center', gap: 1 }}>Total Opportunity Value</Typography>
-                                    <Typography variant='div' sx={{ mb: 2, display: 'flex', fontSize: 14, alignItems: 'center', gap: 1 }}><strong class="sales-value text-red">${myDoctor?.opportunity_value} </strong> / year</Typography>
+                                    <Typography variant='div' sx={{ mb: 2, display: 'flex', fontSize: 14, alignItems: 'center', gap: 1 }}><strong class="sales-value text-red">${filteredSales?.opportunity_value ?? myDoctor?.opportunity_value} </strong> / year</Typography>
                                 </Grid>
                             </Grid>
 
@@ -682,86 +884,93 @@ const doctorDetails = () => {
                             </Grid>
                         </Box>
 
-                        <Box className="trends-graph" sx={{ mt: 8 }}>
-                            <Typography className="weight-600" variant='h4' sx={{ display: 'block', lineHeight: 1.1 }}>Sales Trend Graph</Typography>
+                        <Grid className="trends-graph" container spacing={8} sx={{ mb: 5, justifyContent: 'center' }}>
+                            <Grid item xs={12} sm={12} md={12} lg={12}>
+                                <Box sx={{ padding: 0, minHeight: 120, mb: 5 }}>
+                                    <Grid item xs={12} sm={12} md={12} sx={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'space-between',
+                                        flexWrap: {
+                                            xs: 'wrap',
+                                            sm: 'nowrap',
+                                        },
+                                        mb: 5, gap: 3
+                                    }} >
+                                        <Box>
+                                            <Typography className="weight-600" variant='h4' sx={{ width: 'max-content', fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Sales Trend Graph</Typography>
+                                        </Box>
+                                        <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
+                                            <Grid item xs={12} sm={3} md={3} lg={3}>
+                                                <Controller
+                                                    name="productCategory"
+                                                    control={control}
+                                                    defaultValue={defaultProductOption}
+                                                    render={({ field }) => {
+                                                        const handleChange = (_, newValue) => {
+                                                            if (!newValue) {
+                                                                field.onChange(defaultProductOption);
+                                                                return;
+                                                            }
 
-                            {/* <Box sx={{ display: 'block', width: '100%', minWidth: '100%', mb: 2 }}>
-                                <Controller
-                                    name="productCategory"
-                                    control={control}
-                                    defaultValue={defaultMyDoctorsValue}
-                                    render={({ field }) => {
-                                        const handleChange = (_, newValue) => {
-                                            if (!newValue) {
-                                                field.onChange(defaultMyDoctorsValue);
-                                                return;
-                                            }
+                                                            field.onChange(newValue);
+                                                        };
 
-                                            if (newValue?.isDefault) {
-                                                field.onChange(defaultMyDoctorsValue);
-                                                return;
-                                            }
+                                                        return (
+                                                            <CustomAutocomplete
+                                                                options={productCategoryOptions}
+                                                                sx={{ mb: 2 }}
+                                                                value={field.value || defaultProductOption}
+                                                                onChange={handleChange}
+                                                                getOptionLabel={(option) => option || ""}
+                                                                isOptionEqualToValue={(option, value) => option === value}
+                                                                disableClearable
+                                                                renderInput={(params) => (
+                                                                    <CustomTextField
+                                                                        {...params}
+                                                                        label="Product Category"
+                                                                        error={!!errors.productCategory}
+                                                                        helperText={errors.productCategory?.message}
+                                                                    />
+                                                                )}
+                                                            />
+                                                        );
+                                                    }}
+                                                />
 
-                                            field.onChange(newValue);
-                                        };
 
-                                        const matchedValue =
-                                            updatedMyTopDoctorsOptions.find(
-                                                opt => String(opt.npi) === String(field.value?.npi)
-                                            ) || defaultMyDoctorsValue
+                                            </Grid>
+                                            <Grid item xs={12} sm={3} md={3} lg={3}>
+                                                <Button sx={{ display: 'block', width: '100%', mb: 2, mt: 0 }} className="left-btn" variant='contained' onClick={handleClickSalesFilter}>Apply</Button>
+                                            </Grid>
+                                        </Grid>
+                                    </Grid>
+                                    <Grid item xs={12} md={12}  >
+                                        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5, mb: 4 }}>
+                                            <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{filteredSales?.previous_year ?? myDoctor?.previous_year} YTD</small><span className='text-org'>${filteredSales?.total_sales_price_last_year_YTD ?? myDoctor?.total_sales_price_last_year_YTD}</span></Typography>
+                                            <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{myDoctor?.current_year} YTD</small>${filteredSales?.total_sales_price_this_year ?? myDoctor?.total_sales_price_this_year}</Typography>
+                                        </Box>
+                                        <Box className="fus-graph" sx={{ mb: 4 }}>
+                                            {barChartState?.series?.length > 0 && barChartState.series.every(s => Array.isArray(s.data)) && (
+                                                <ReactApexChart
+                                                    options={barChartState.options}
+                                                    series={barChartState.series}
+                                                    type="line"
+                                                    height={430}
+                                                />
+                                            )}
 
-                                        return (
-                                            <CustomAutocomplete
-                                                options={updatedMyTopDoctorsOptions}
-                                                filterSelectedOptions={false}
-                                                sx={{ width: '100%', mb: 2 }}
-                                                getOptionLabel={(option) => {
-                                                    if (typeof option === 'string') return option;
-                                                    if (!option || typeof option !== 'object') return '';
-                                                    return option.full_name || option.label || '';
-                                                }}
-                                                value={matchedValue}
-                                                onChange={handleChange}
-                                                isOptionEqualToValue={(option, value) => option?.npi === value?.npi}
-                                                disableClearable
-                                                renderInput={(params) => (
-                                                    <CustomTextField
-                                                        {...params}
-                                                        label="Product Category"
-                                                        error={!!errors.productCategory}
-                                                        helperText={errors.productCategory?.message}
-                                                    />
-                                                )}
-                                            />
-                                        );
-                                    }}
-                                />
+                                        </Box>
+                                        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5 }}>
+                                            <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{Number(myDoctor?.previous_year) - 1}Total</small><span className='text-org'>${filteredSales?.two_year_ago_total_sales ?? myDoctor?.two_year_ago_total_sales}</span></Typography>
+                                            <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{myDoctor?.previous_year} Total</small>${filteredSales?.total_sales_price_last_year ?? myDoctor?.total_sales_price_last_year}</Typography>
 
-                                <Button sx={{ display: 'block', width: '100%', minWidth: '100%', mb: 2 }} className="left-btn" variant='contained' > Apply</Button>
-                            </Box> */}
-                            <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5, mb: 4 }}>
-                                <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{myDoctor?.previous_year} YTD</small><span className='text-org'>${myDoctor?.total_sales_price_last_year_YTD}</span></Typography>
-                                <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{myDoctor?.current_year} YTD</small>${myDoctor?.total_sales_price_this_year}</Typography>
-                            </Box>
-                            <Box className="fus-graph" sx={{ mb: 4 }}>
-                                {barChartState?.series?.length > 0 && barChartState.series.every(s => Array.isArray(s.data)) && (
-                                    <ReactApexChart
-                                        options={barChartState.options}
-                                        series={barChartState.series}
-                                        type="line"
-                                        height={430}
-                                    />
-                                )}
+                                        </Box>
 
-                            </Box>
-                            <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5 }}>
-                                <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{Number(myDoctor?.previous_year) - 1}Total</small><span className='text-org'>${myDoctor?.two_year_ago_total_sales}</span></Typography>
-                                <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{myDoctor?.previous_year} Total</small>${myDoctor?.total_sales_price_last_year}</Typography>
-
-                            </Box>
-
-                        </Box>
-
+                                    </Grid>
+                                </Box>
+                            </Grid>
+                        </Grid>
                     </Card>
                 </Grid>
                 {/* <Grid item xs={12} sm={5} md={5} lg={4}>
@@ -830,47 +1039,255 @@ const doctorDetails = () => {
                 </Grid> */}
             </Grid>
 
+
+            <Grid container spacing={8} sx={{ mb: 5, justifyContent: 'center' }}>
+                <Grid item xs={12} sm={10} md={10} lg={8}>
+                    <Card sx={{ padding: 5, minHeight: 120, mb: 5 }}>
+                        <Grid item xs={12} sm={12} md={12} sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            flexWrap: {
+                                xs: 'wrap',
+                                sm: 'nowrap',
+                            },
+                            mb: 3, gap: 3
+                        }} >
+                            <Box>
+                                <Typography className="weight-600" variant='h4' sx={{ width: 'max-content', fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Top Product Usage</Typography>
+                            </Box>
+                            <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
+                                <Grid item xs={12} sm={3} md={3} lg={3}>
+                                    <Controller
+                                        name="myTopProductsDaysFilter"
+                                        control={control}
+                                        defaultValue="0"
+                                        render={({ field }) => (
+                                            <CustomTextField
+                                                {...field}
+                                                select
+                                                label="Days"
+                                                size="small"
+                                                className='natdaysfilter'
+                                                sx={{ width: '100%', mb: 2 }}
+                                            >
+                                                <MenuItem value="0">All Days</MenuItem>
+                                                <MenuItem value="7">7 Days</MenuItem>
+                                                <MenuItem value="15">15 Days</MenuItem>
+                                                <MenuItem value="30">30 Days</MenuItem>
+                                                <MenuItem value="90">90 Days</MenuItem>
+                                            </CustomTextField>
+                                        )}
+                                    />
+                                </Grid>
+                                <Grid item xs={12} sm={3} md={3} lg={3}>
+                                    <Button sx={{ display: 'block', width: '100%', mb: 2 }} className="left-btn" variant='contained' onClick={handleApplyFilteredDoctorTopProducts}> Apply</Button>
+                                </Grid>
+                            </Grid>
+                        </Grid>
+                        <Grid item xs={12} md={12} >
+                            <Box className="trends-graph" sx={{ mt: 8 }}>
+                                <Box className="fus-graph" sx={{ mb: 4 }}>
+                                    {(
+                                        (
+                                            filteredTopProducts?.used_num_of_products?.length > 0 &&
+                                            filteredTopProducts?.product_categories?.length > 0
+                                        ) ||
+                                        (
+                                            myDoctor?.used_num_of_products?.length > 0 &&
+                                            myDoctor?.product_categories?.length > 0
+                                        )
+                                    ) && (
+                                            <ReactApexChart
+                                                options={topProductsChartOptions}
+                                                series={
+                                                    filteredTopProducts?.used_num_of_products ||
+                                                    myDoctor?.used_num_of_products
+                                                }
+                                                type="pie"
+                                                height={390}
+                                            />
+                                        )}
+
+                                </Box>
+                            </Box>
+                        </Grid>
+                    </Card>
+                </Grid>
+            </Grid>
             <Grid container spacing={8} sx={{ mb: 5, justifyContent: 'center' }}>
                 <Grid item xs={12} sm={10} md={10} lg={8}>
                     <Card sx={{ padding: 5, minHeight: 120, mb: 5 }}>
                         <Typography className="weight-600" variant='h4' sx={{ display: 'block', lineHeight: 1.1 }}>Fusion Cases by Procedure</Typography>
 
-                        <Box className="cus-tabel-data doctor_table_data" display="flex" flexDirection="column" sx={{ mt: 3 }} >
-                            <DataGrid
-                                autoHeight
-                                columns={columns}
-                                pageSizeOptions={[10, 25, 50]}
-                                paginationModel={paginationModel}
-                                slots={{
-                                    footer: () => <CustomFooter totalRecords={filteredData?.length || fusionCases?.length} />,
-                                    toolbar: QuickSearchToolbar,
-                                    noRowsOverlay: () => (
-                                        <Box
-                                            sx={{
-                                                display: 'flex',
-                                                justifyContent: 'center',
-                                                color: 'text.secondary',
-                                                padding: '5px'
-                                            }}
-                                        >
-                                            {searchText ? <Typography className='no-data-table'>No data available</Typography> : <Typography className='no-data-table'>No data available</Typography>}
-                                        </Box>
-                                    )
-                                }}
-                                onPaginationModelChange={setPaginationModel}
-                                rows={searchText ? filteredData : fusionCases}
-                                getRowId={row => row?.procedure_group}
-                                slotProps={{
-                                    baseButton: {
-                                        variant: 'outlined'
+                        <Box className="cus-tabel-data cus-fus-table doctor_table_data" display="flex" flexDirection="column" sx={{ mt: 3 }} >
+                            <MaterialReactTable
+                                columns={memoizedColumns}
+                                data={paginatedData}
+                                initialState={memoizedInitialState}
+                                positionActionsColumn="last"
+                                enableSorting
+                                manualSorting
+                                enablePagination={false}
+                                manualPagination
+                                enableGlobalFilter
+                                enableToolbarInternalActions
+                                enableColumnActions={false}
+                                enableDensityToggle={false}
+                                enableFullScreenToggle={false}
+                                enableColumnFilters={false}
+                                enableRowActions={true}
+                                state={{ pagination, globalFilter, sorting }}
+                                onGlobalFilterChange={setGlobalFilter}
+                                onSortingChange={setSorting}
+                                rowCount={filteredData.length}
+                                onPaginationChange={setPagination}
+                                displayColumnDefOptions={{
+                                    'mrt-row-actions': {
+                                        header: '',
+                                        size: 80,
                                     },
-                                    toolbar: {
-                                        value: searchText,
-                                        clearSearch: () => handleSearch(''),
-                                        onChange: event => handleSearch(event.target.value)
-                                    }
+                                }}
+                                positionGlobalFilter="left"
+                                globalFilterFn="includesString"
+                                muiSearchTextFieldProps={{
+                                    size: 'small',
+                                    sx: { width: '400px', minWidth: '300px' },
+                                    value: globalFilter,
+                                    onChange: (e) => {
+                                        setGlobalFilter(e.target.value);
+                                        setPagination((p) => ({ ...p, pageIndex: 0 }));
+                                    },
+                                    InputProps: {
+                                        endAdornment: (
+                                            <InputAdornment position="end">
+                                                {globalFilter ? (
+                                                    <IconButton
+                                                        onClick={() => {
+                                                            setGlobalFilter('');
+                                                            setPagination((p) => ({ ...p, pageIndex: 0 }));
+                                                        }}
+                                                        edge="end"
+                                                    >
+                                                        <Icon icon="mdi:close" fontSize={18} />
+                                                    </IconButton>
+                                                ) : null}
+                                            </InputAdornment>
+                                        ),
+                                    },
+
+
+                                }}
+                                renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
+                                muiTablePaperProps={{
+                                    sx: { backgroundColor: 'transparent', boxShadow: 'none' },
+                                }}
+                                muiTableContainerProps={{
+                                    sx: { backgroundColor: 'transparent' },
+                                }}
+                                muiPaperProps={{
+                                    elevation: 0,
+                                    sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 },
+                                }}
+                                muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableHeadCellProps={{
+                                    sx: { backgroundColor: 'transparent', borderBottom: 'none' },
+                                }}
+                                muiTableBodyProps={{
+                                    sx: {
+                                        backgroundColor: 'transparent',
+                                        '& tr': { backgroundColor: 'transparent' },
+                                        '& tr:hover': { backgroundColor: 'transparent' },
+                                        '& td': {
+                                            textAlign: 'left',
+                                            backgroundColor: 'transparent',
+                                            borderBottom: 'none',
+                                        },
+                                    },
+                                }}
+                                muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
+                                muiTableRowProps={{
+                                    sx: { backgroundColor: 'transparent' },
+                                }}
+                                muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                                muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                                renderTopToolbarCustomActions={() => (
+                                    <Box
+                                        className="custom_row_page_wrrpr"
+                                        sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}
+                                    >
+                                        <FormControl size="small" sx={{ minWidth: 120 }}>
+                                            <InputLabel>Show</InputLabel>
+                                            <Select
+                                                value={pagination.pageSize}
+                                                label=""
+                                                onChange={(e) =>
+                                                    setPagination((prev) => ({
+                                                        ...prev,
+                                                        pageSize: Number(e.target.value),
+                                                        pageIndex: 0,
+                                                    }))
+                                                }
+                                            >
+                                                {[10, 25, 50, 100].map((pageSize) => (
+                                                    <MenuItem key={pageSize} value={pageSize}>
+                                                        {pageSize}
+                                                    </MenuItem>
+                                                ))}
+                                            </Select>
+                                        </FormControl>
+                                    </Box>
+                                )}
+                                muiTablePaginationProps={{
+                                    rowsPerPageOptions: [],
+                                    showFirstButton: true,
+                                    showLastButton: true,
                                 }}
 
+                                renderBottomToolbarCustomActions={() => {
+                                    const totalRecords = filteredData.length;
+
+                                    return (
+                                        <Box
+                                            className="custom_row_pagination_wrrpr"
+                                            sx={{
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'space-between',
+                                                p: 1,
+                                                width: '100%'
+                                            }}
+                                        >
+                                            <Typography variant="body2">
+                                                Total Records: {totalRecords}
+                                            </Typography>
+
+                                            <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexGrow: 1 }}>
+                                                <TablePagination
+                                                    component="div"
+                                                    count={filteredData.length}
+                                                    page={pagination.pageIndex}
+                                                    onPageChange={(_, newPage) =>
+                                                        setPagination((prev) => ({ ...prev, pageIndex: newPage }))
+                                                    }
+                                                    rowsPerPage={pagination.pageSize}
+                                                    rowsPerPageOptions={[]}
+                                                    onRowsPerPageChange={undefined}
+                                                    showFirstButton
+                                                    showLastButton
+                                                />
+                                            </Box>
+                                        </Box>
+                                    );
+                                }}
+
+                                renderEmptyRowsFallback={() => (
+                                    <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                        <Typography className="no-data-table">No data available</Typography>
+                                    </Box>
+                                )}
                             />
                         </Box>
                     </Card>

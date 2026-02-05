@@ -486,6 +486,18 @@ const Users = () => {
                                             </ListItemIcon>
                                             <ListItemText primary="Log-in as" />
                                         </MenuItem>
+                                        <Divider />
+                                        <MenuItem
+                                            onClick={() => {
+                                                handleClickSyncLocationGroup(selectedRow)
+                                                handleCloseMenu()
+                                            }}
+                                        >
+                                            <ListItemIcon>
+                                                <Icon icon="mdi:sync" fontSize={20} />
+                                            </ListItemIcon>
+                                            <ListItemText primary="Sync Location Groups" />
+                                        </MenuItem>
                                     </>
                                 ) : (
                                     <>
@@ -785,6 +797,14 @@ const Users = () => {
         setOpenLogin(false)
     }
 
+    const handleClickSyncLocationGroup = async (user) => {
+        setAnchorEl(null)
+        const response = await usersData.syncLocationGroups(user.fo_sys_user_id)
+        if (response?.messageCode === 200 && response?.messageType === 'success') {
+            usersData.fetchApprovedUsers()
+        } else { }
+
+    }
 
     const [openResetPassword, setOpenResetPassword] = useState(false)
     const handleClickOpenResetPassword = (user) => {

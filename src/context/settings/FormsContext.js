@@ -12,7 +12,9 @@ const defaultProvider = {
     rolesAndIndividuals: [],
     formsCategory: [],
     forms: [],
+    myforms: [],
     documentRolesAndIndividuals: [],
+    myFormIndividual: null,
     fetchRolesAndIndividuals: () => Promise.resolve(),
     fetchFormsCategory: () => Promise.resolve(),
     createFormCategory: () => Promise.resolve(),
@@ -22,8 +24,8 @@ const defaultProvider = {
     updateForm: () => Promise.resolve(),
     deleteFormCategory: () => Promise.resolve(),
     deleteForm: () => Promise.resolve(),
-
-    // fetchDocumentRolesAndIndividuals: () => Promise.resolve(),
+    fetchMyForms: () => Promise.resolve(),
+    fetchMyFormIndividual: () => Promise.resolve(),
 
     setLoading: () => { }
 }
@@ -36,6 +38,8 @@ const FormsProvider = ({ children }) => {
     const [documentRolesAndIndividuals, setDocumentRolesAndIndividuals] = useState([])
     const [formsCategory, setFormsCategory] = useState([])
     const [forms, setForms] = useState([])
+    const [myforms, setMyForms] = useState([])
+    const [myFormIndividual, setMyFormIndividual] = useState(null)
 
     const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
 
@@ -158,23 +162,57 @@ const FormsProvider = ({ children }) => {
         }
     }
 
-    // const fetchDocumentRolesAndIndividuals = async () => {
-    //     setLoading(true)
-    //     try {
-    //         const response = await apiRequest({
-    //             url: settingsConfig.getDocumentRolesAndIndividuals,
-    //             method: 'GET',
-    //             token
-    //         })
-    //         setDocumentRolesAndIndividuals(response || [])
-    //         return response
-    //     } catch (error) {
-    //         console.error('Error fetching resource center:', error)
-    //         toast.error(error.response?.data?.message || 'An error occurred while fetching resource center.')
-    //     } finally {
-    //         setLoading(false)
-    //     }
-    // }
+
+    const fetchMyForms = async () => {
+        setLoading(true)
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.getMyForms,
+                method: 'GET',
+                token
+            })
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setMyForms(response || [])
+            } else {
+                setMyForms([])
+            }
+            return response
+        } catch (error) {
+            console.error('Error fetching resource center:', error)
+            toast.error(error.response?.data?.message || 'An error occurred while fetching resource center.')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const fetchMyFormIndividual = async (id) => {
+
+        setLoading(true)
+        try {
+            const formData = new URLSearchParams()
+
+            formData.append('form_category_id', id)
+
+            const response = await apiRequest({
+                url: settingsConfig.getMyForms,
+                method: 'POST',
+                token,
+                data: formData,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            })
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setMyFormIndividual(response?.data?.typeformList || [])
+            } else { }
+            return response
+        } catch (error) {
+            console.error('Error creating folder:', error)
+            toast.error(error.response?.data?.message || 'An error occurred while creating folder.')
+        } finally {
+            setLoading(false)
+        }
+    }
 
 
     const createForm = async ({ name, radioValue, url, embedCode, category, toRoles, includeIndividuals }) => {
@@ -330,7 +368,9 @@ const FormsProvider = ({ children }) => {
         rolesAndIndividuals,
         formsCategory,
         forms,
+        myforms,
         documentRolesAndIndividuals,
+        myFormIndividual,
         fetchRolesAndIndividuals,
         fetchFormsCategory,
         createFormCategory,
@@ -340,6 +380,8 @@ const FormsProvider = ({ children }) => {
         updateForm,
         deleteFormCategory,
         deleteForm,
+        fetchMyForms,
+        fetchMyFormIndividual,
         // fetchDocumentRolesAndIndividuals,
         setLoading
     }

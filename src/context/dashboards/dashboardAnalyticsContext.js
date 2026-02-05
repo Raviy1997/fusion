@@ -280,12 +280,13 @@ const DashboardAnalyticsProvider = ({ children }) => {
         }
     }
 
-    const fetchFilteredMyDoctor = async (npi, extraFilters = {}) => {
+    const fetchFilteredMyDoctor = async (npi, productCategoryFamilies, extraFilters = {}) => {
         setLoading(true)
 
         const formData = new URLSearchParams()
         formData.append('my_doctors_npis', npi)
         formData.append('fo_sysuser_id', user?.fishbowl_sys_id)
+        formData.append('product_family', productCategoryFamilies)
 
         if (extraFilters?.divisionIds) {
             formData.append('division_id', extraFilters.divisionIds)

@@ -20,10 +20,9 @@ const index = () => {
     const [selectedCategory, setSelectedCategory] = useState(null)
     const [embedForm, setEmbedForm] = useState(null)
 
-
     useEffect(() => {
-        formsData.fetchFormsCategory()
-        formsData.fetchForms()
+        // formsData.fetchForms()
+        formsData.fetchMyForms()
     }, [])
 
 
@@ -33,46 +32,47 @@ const index = () => {
 
 
 
-    const folders = formsData?.formsCategory?.data?.activeFolders || []
+    const folders = formsData?.myforms?.data?.activeFolders || []
     const rawFormsArray = formsData?.forms?.data?.typeformList || []
 
     const userData = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('userData')) : null
     const userRole = userData?.my_role_id
     const userId = userData?.userid
 
-    const validCategories = useMemo(() => {
-        const categories = []
+    // const validCategories = useMemo(() => {
+    //     const categories = []
 
-        folders.forEach(folder => {
-            const folderRoleMatch = folder.activeRoles?.some(role => role.roleID === userRole)
-            const folderUserMatch = folder.activeIndividual?.some(ind => ind.userID === userId)
+    //     folders.forEach(folder => {
+    //         const folderRoleMatch = folder.activeRoles?.some(role => role.roleID === userRole)
+    //         const folderUserMatch = folder.activeIndividual?.some(ind => ind.userID === userId)
 
-            if (folderRoleMatch || folderUserMatch) {
-                categories.push(folder)
-                return
-            }
+    //         if (folderRoleMatch || folderUserMatch) {
+    //             categories.push(folder)
+    //             return
+    //         }
 
-            const matchingForms = rawFormsArray.filter(form => {
-                if (form.form_category_name !== folder.formName) return false
+    //         const matchingForms = rawFormsArray.filter(form => {
+    //             if (form.form_category_name !== folder.formName) return false
 
-                const formRoleMatch = form.activeRoles?.some(role => role.roleID === userRole)
-                const formUserMatch = form.activeIndividual?.some(ind => ind.userID === userId)
+    //             const formRoleMatch = form.activeRoles?.some(role => role.roleID === userRole)
+    //             const formUserMatch = form.activeIndividual?.some(ind => ind.userID === userId)
 
-                const shouldInclude = (formRoleMatch && formUserMatch) || formRoleMatch
+    //             const shouldInclude = (formRoleMatch && formUserMatch) || formRoleMatch
 
-                if (shouldInclude) {
-                }
+    //             if (shouldInclude) {
+    //             }
 
-                return shouldInclude
-            })
+    //             return shouldInclude
+    //         })
 
-            if (matchingForms.length > 0) {
-                categories.push(folder)
-            }
-        })
+    //         if (matchingForms.length > 0) {
+    //             categories.push(folder)
+    //         }
+    //     })
 
-        return categories
-    }, [folders, rawFormsArray, userRole, userId])
+    //     return categories
+    // }, [folders, rawFormsArray, userRole, userId])
+
 
     const formsArray = useMemo(() => {
         return rawFormsArray.filter(form => {
@@ -84,18 +84,18 @@ const index = () => {
 
     const uniqueCategories = useMemo(() => {
         const map = new Map()
-        validCategories.forEach(f => {
+        folders.forEach(f => {
             if (f.formName && !map.has(f.formName)) {
                 map.set(f.formName, f)
             }
         })
         return Array.from(map.values())
-    }, [validCategories])
+    }, [folders])
 
     const selectedForms = useMemo(() => {
         if (!selectedCategory) return []
-        return formsArray.filter(f => f.form_category_name === selectedCategory)
-    }, [formsArray, selectedCategory])
+        return formsData.myFormIndividual || []
+    }, [formsData.myFormIndividual, selectedCategory])
 
     const isCategoryView = selectedCategory === null
 
@@ -119,6 +119,9 @@ const index = () => {
         }
     }, [embedForm])
 
+    const handleGetForm = async (id) => {
+        const res = await formsData.fetchMyFormIndividual(id)
+    }
 
     return (
         <>
@@ -181,8 +184,9 @@ const index = () => {
                                                     variant="contained"
                                                     sx={{ backgroundColor: '#f7a847' }}
                                                     onClick={() => {
-                                                        setSelectedCategory(item.formName)
+                                                        setSelectedCategory(item)
                                                         setEmbedForm(null)
+                                                        handleGetForm(item.formID)
                                                     }}
                                                 >
                                                     View

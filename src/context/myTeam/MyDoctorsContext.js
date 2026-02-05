@@ -4,6 +4,7 @@ import { createContext, useEffect, useState } from 'react'
 // ** Next Import
 import { useRouter } from 'next/router'
 import settingsConfig from 'src/configs/settings'
+import dashboardsConfig from 'src/configs/dashboards'
 
 // ** Axios
 import axios from 'axios'
@@ -18,11 +19,14 @@ const defaultProvider = {
     loading: true,
     setLoading: () => Boolean,
     myDoctors: [],
+    filteredSales: null,
+    filteredTopProducts: null,
     setMyDoctors: () => Boolean,
     fetchMyDoctors: () => Promise.resolve(),
     fetchFilteredMyDoctorsWithSalesTrends: () => Promise.resolve(),
     fetchFilteredDoctorDetails: () => Promise.resolve(),
     createNotes: () => Promise.resolve(),
+    fetchFilteredSales: () => Promise.resolve(),
 }
 
 const MyDoctorsContext = createContext(defaultProvider)
@@ -31,6 +35,8 @@ const MyDoctorsProvider = ({ children }) => {
     // ** States
     const [loading, setLoading] = useState(false)
     const [myDoctors, setMyDoctors] = useState([])
+    const [filteredSales, setFilteredSales] = useState(null)
+    const [filteredTopProducts, setFilteredTopProducts] = useState(null)
 
     // ** Hooks
     const router = useRouter()
@@ -133,15 +139,66 @@ const MyDoctorsProvider = ({ children }) => {
         }
     }
 
+    const fetchFilteredSales = async ({
+        npi,
+        widgetName,
+        productCategoryFamilies = '',
+        days = ''
+    }) => {
+        setLoading(true)
+
+        try {
+            const formData = new URLSearchParams()
+            formData.append('widget_name', widgetName || '');
+
+            if (widgetName === 'Sales-Trend-Graph') {
+                formData.append('product_family', productCategoryFamilies);
+            }
+
+            if (widgetName === 'Top Product Usage') {
+                formData.append('days', days);
+            }
+
+
+            const response = await apiRequest({
+                url: `${settingsConfig.getMyDoctors}${npi}/`,
+                method: 'POST',
+                token,
+                data: formData,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            })
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                if (response?.data?.widget_name === 'Sales-Trend-Graph') {
+                    setFilteredSales(response?.data || null)
+                } else {
+                    setFilteredTopProducts(response?.data || null)
+                }
+            } else {
+                setFilteredSales(null)
+                setFilteredTopProducts(null)
+            }
+            return response
+        } catch (error) {
+            console.error('Error fetching :', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch saved orders')
+        } finally {
+            setLoading(false)
+        }
+    }
 
     const values = {
         loading,
         myDoctors,
+        filteredSales,
+        filteredTopProducts,
         setMyDoctors,
         fetchMyDoctors,
         fetchFilteredMyDoctorsWithSalesTrends,
         fetchFilteredDoctorDetails,
         createNotes,
+        fetchFilteredSales,
         setLoading,
     }
 

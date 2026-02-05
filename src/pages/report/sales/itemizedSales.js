@@ -125,7 +125,6 @@ const salesOrderSummary = () => {
     }, [resProductNumbersData, productNumbersData, defaultProductNumber]);
 
 
-    console.log(resProductNumbersData, "resProductNumbersDataresProductNumbersData")
     const handleChange = event => {
         setPersonName(event.target.value)
     }

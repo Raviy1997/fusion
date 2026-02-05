@@ -346,10 +346,7 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields, setFacilityRef
 
     useEffect(() => {
         if (facilitiesStateList.length > 0) {
-            const updatedList = facilitiesStateList.map((state) =>
-                state.name === 'Unknown' ? { ...state, name: '--' } : state
-            );
-            const defaultState = updatedList.find((state) => state.name === '--');
+            const defaultState = facilitiesStateList[0];
 
             if (defaultState && !getValues('state')) {
                 setValueForm('state', defaultState);
@@ -1013,28 +1010,28 @@ const AddFacility = ({ open, handleOpen, handleClose, hideFields, setFacilityRef
                                             <Controller
                                                 name="pricing_group_name"
                                                 control={control}
-                                                defaultValue="none"
+                                                defaultValue="None"
                                                 render={({ field }) => (
                                                     <Grid item xs={12}>
                                                         <FormControl component="fieldset">
                                                             <RadioGroup {...field}>
                                                                 <FormControlLabel
-                                                                    value="none"
+                                                                    value="None"
                                                                     control={<Radio />}
                                                                     label="None - List Pricing"
                                                                 />
                                                                 <FormControlLabel
-                                                                    value="consignment"
+                                                                    value="Consignment"
                                                                     control={<Radio />}
                                                                     label="Fusion - Consignment Pricing"
                                                                 />
                                                                 <FormControlLabel
-                                                                    value="contracted"
+                                                                    value="Contracted"
                                                                     control={<Radio />}
                                                                     label="Fusion - Contracted Pricing"
                                                                 />
                                                                 <FormControlLabel
-                                                                    value="hospital"
+                                                                    value="Hospital"
                                                                     control={<Radio />}
                                                                     label="Fusion - Hospital Group Affiliation"
                                                                 />
