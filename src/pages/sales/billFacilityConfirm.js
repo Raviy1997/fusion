@@ -593,7 +593,10 @@ const billFacilityConfirm = () => {
 
         if (actionType === 'save') {
             handleSaveProgress(feedback, override, true)
-        } else if (actionType === 'submit') {
+        } else if (actionType === 'submit' && responseData.is_so_items_has_LMR_implant === 1 && responseData?.is_item_has_override_price_request !== 'Yes') {
+            handleSubmitOrder(feedback)
+            // handleSaveProgress(feedback, override, false)
+        } else {
             handleSaveProgress(feedback, override, false)
         }
 
@@ -1651,7 +1654,10 @@ const billFacilityConfirm = () => {
                                             <SubmitOrderButton
                                                 className={isFormValid() ? 'after' : 'before'}
                                                 disabled={!isFormValid()}
-                                                onClick={handleClickSubmit}
+                                                onClick={() => {
+                                                    handleClickSubmit()
+                                                    setActionType('submit')
+                                                }}
                                             >
                                                 Submit Order
                                             </SubmitOrderButton>
