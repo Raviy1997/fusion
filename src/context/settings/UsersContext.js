@@ -167,7 +167,7 @@ const UsersProvider = ({ children }) => {
             })
             if (response?.messageCode === 200 && response?.messageType === 'success') {
                 toast.success(response?.message || 'User invited successfully')
-            } else { }
+            } else { toast.error(response?.message || 'Failed to invite user') }
             return response
         } catch (error) {
             console.error('User invitation error:', error)

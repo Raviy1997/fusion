@@ -328,9 +328,9 @@ const Mydistributors = () => {
         }
 
         const res = await usersData.inviteUser(payload)
-        if (res.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleCloseInviteNewMemberModal()
-        }
+        } else { }
     }
 
     const handleConfirmLoginAs = async () => {

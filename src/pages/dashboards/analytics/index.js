@@ -41,6 +41,7 @@ import { MaterialReactTable } from 'material-react-table';
 import Link from 'next/link';
 import Head from 'next/head';
 import { useDashboardLoading } from 'src/context/DashboardLoadingContext';
+import { useMediaQuery, useTheme } from '@mui/system';
 // import Script from 'next/script';
 // import ManualApexChart from '../ApexChart';
 // import MixedGroupedStackChart from '../ApexChart';
@@ -284,102 +285,6 @@ const index = () => {
       },
     },
   });
-
-  // const [barChartState, setBarChartState] = useState({
-  //   series: [],
-  //   options: {
-  //     chart: {
-  //       height: 390,
-  //       // stacked: true,
-  //       type: 'area',
-  //       toolbar: { show: false },
-  //       zoom: { enabled: false }
-  //     },
-  //     responsive: [
-  //       {
-  //         breakpoint: 567,
-  //         options: {
-  //           chart: {
-  //             width: 300,
-  //             height: 200
-  //           },
-  //           legend: {
-  //             position: 'bottom'
-  //           }
-  //         }
-  //       }
-  //     ],
-  //     stroke: {
-  //       width: [5, 5, 5, 0, 0],
-  //       curve: 'smooth'
-  //     },
-  //     grid: {
-  //       borderColor: '#e7e7e7'
-  //     },
-  //     legend: {
-  //       show: true,
-  //       offsetY: 10
-  //     },
-  //     colors: ['#D3D3D3', primary, warning, "#026CA1", "#E6B800"],
-  //     // colors: ['#D3D3D3', primary, warning, "#026CA1", "#E6B800", "#FF6384"],
-  //     fill: {
-  //       type: 'solid',
-  //       opacity: [0.3, 0.3, 0.3, 1, 1]
-  //     },
-  //     plotOptions: {
-  //       bar: {
-  //         dataLabels: {
-  //           orientation: 'vertical',
-  //           position: 'center'
-  //         }
-  //       }
-  //     },
-  //     markers: {
-  //       size: 4,
-  //       strokeWidth: 2,
-  //       strokeColors: '#fff',
-  //       hover: { size: 6 }
-  //     },
-  //     dataLabels: {
-  //       enabled: true,
-  //       formatter: val => (val && !isNaN(val) ? `$${formatCash(val)}` : '')
-  //     },
-  //     xaxis: {
-  //       categories: [
-  //         'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  //         'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-  //       ],
-  //       labels: {
-  //         style: {
-  //           colors: primary
-  //         }
-  //       },
-  //       axisTicks: { show: true },
-  //       axisBorder: { show: false },
-  //       tickPlacement: 'on'
-  //     },
-  //     yaxis: {
-  //       tickAmount: 10,
-  //       labels: {
-  //         style: {
-  //           colors: strokeColor
-  //         },
-  //         formatter: value =>
-  //           !isNaN(value) ? `$${formatCash(value)}` : '$0'
-  //       }
-  //     },
-  //     tooltip: {
-  //       shared: false,
-  //       x: { show: true },
-  //       y: {
-  //         formatter: value =>
-  //           value !== undefined && !isNaN(value)
-  //             ? d3.format('$,')(value)
-  //             : '$0'
-  //       }
-  //     }
-  //   }
-  // });
 
   const [expenseReportOptions, setExpenseReportOptions] = useState({})
   const [series, setSeries] = useState([])
@@ -1404,6 +1309,191 @@ const index = () => {
     }
   });
 
+  const theme = useTheme()
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'))
+  const view = watch("productUsageType", "doctor");
+  const selectedEntity = watch("productUsageEntity");
+  const dateRange = watch("dateRange", "Year-to-date");
+  const topPerformers = (filteredDashboard?.top_10_performers ?? dashboardData?.top_10_performers) || []
+  const usageOptions = topPerformers[`product_usage_by_${view}`] || [];
+  const products = topPerformers.product_family_colors || []
+
+  const VIEWS = {
+    doctor: { title: 'Top 10 Product Usage by Doctor', allLabel: 'All Doctors' },
+    distributor: { title: 'Top 10 Product Usage by Distributor', allLabel: 'All Distributors' },
+    rep: { title: 'Top 10 Product Usage by Rep', allLabel: 'All Reps' },
+    facility: { title: 'Top 10 Product Usage by Facility', allLabel: 'All Facilities' },
+    region: { title: 'Regions by Top Product Usage', allLabel: 'All Regions' }
+  }
+  const DATE_KEY_MAP = {
+    "All-Time": "all_time",
+    "Year-to-date": "ytd",
+    "90 Days": "90d",
+    "30 Days": "30d",
+    "15 Days": "15d",
+  };
+
+  const DATE_OPTIONS = ['All-Time', 'Year-to-date', '90 Days', '30 Days', '15 Days'];
+  const ALL_OPTIONS = {
+    doctor: { label: "All Doctors", value: "all_doctor" },
+    distributor: { label: "All Distributors", value: "all_distributor" },
+    rep: { label: "All Reps", value: "all_rep" },
+    facility: { label: "All Facilities", value: "all_facility" },
+    region: { label: "All Regions", value: "all_region" },
+  };
+
+  const [appliedFilters, setAppliedFilters] = useState({
+    view: "doctor",
+    entity: "all_doctor",
+    dateRange: "Year-to-date",
+  });
+
+  const currentViewConfig = VIEWS[appliedFilters.view] || {};
+  const dynamicTitle = currentViewConfig.title || "Top 10 Product Usage by Doctor";
+
+  useEffect(() => {
+    setValue("productUsageEntity", ALL_OPTIONS[view].value);
+  }, [view, setValue]);
+
+  // const { topPerformersCategories, topPerformersSeries } = useMemo(() => {
+  //   const { view, entity, dateRange } = appliedFilters;
+
+  //   const dateKey = DATE_KEY_MAP[dateRange];
+  //   const rawData = topPerformers[`product_usage_by_${view}`] || [];
+
+  //   const isAll = entity === ALL_OPTIONS[view].value;
+  //   const filtered = isAll
+  //     ? rawData
+  //     : rawData.filter(item => item.id === entity);
+
+  //   const finalData = isAll
+  //     ? [...filtered].slice(0, 10)
+  //     : filtered;
+
+  //   const categories = finalData.map(item => item.name);
+  //   const series = products.map(product => ({
+  //     name: product.name,
+  //     data: finalData.map(item => {
+  //       const value = item.products?.[product.name]?.[dateKey];
+  //       return value || 0;
+  //     }),
+  //   }));
+
+  //   return {
+  //     topPerformersCategories: categories,
+  //     topPerformersSeries: series,
+  //   };
+  // }, [appliedFilters, topPerformers, products]);
+  const { topPerformersCategories, topPerformersSeries } = useMemo(() => {
+    const { view, entity, dateRange } = appliedFilters;
+
+    const dateKey = DATE_KEY_MAP[dateRange];
+    const rawData = topPerformers[`product_usage_by_${view}`] || [];
+
+    const getProductValue = (products, productName) => {
+      const value = products?.[productName]?.[dateKey];
+      return value || 0;
+    };
+
+    const dataWithTotals = rawData.map(item => {
+      const total_sales = products.reduce((sum, product) => {
+        return sum + getProductValue(item.products, product.name);
+      }, 0);
+
+      return { ...item, total_sales };
+    });
+
+    const isAll = entity === ALL_OPTIONS[view].value;
+
+    const filtered = isAll
+      ? [...dataWithTotals]
+        .sort((a, b) => b.total_sales - a.total_sales)
+        .slice(0, 10)
+      : dataWithTotals.filter(item => item.id === entity);
+
+    const categories = filtered.map(item => item.name);
+
+    const series = products.map(product => ({
+      name: product.name,
+      data: filtered.map(item =>
+        getProductValue(item.products, product.name)
+      ),
+    }));
+
+    return {
+      topPerformersCategories: categories,
+      topPerformersSeries: series,
+    };
+  }, [appliedFilters, topPerformers, products]);
+
+
+
+  const topPerformersChartOptions = useMemo(() => ({
+    chart: {
+      type: 'bar',
+      stacked: true,
+      parentHeightOffset: 0,
+      toolbar: { show: false },
+      zoom: { enabled: false }
+    },
+    plotOptions: {
+      bar: {
+        horizontal: true,
+        borderRadius: 4,
+        barHeight: '70%',
+        dataLabels: {
+          total: {
+            enabled: true,
+            offsetX: 8,
+            style: { fontSize: '13px', fontWeight: 600 },
+            formatter: val => `$${Math.round(val / 1000)}K`
+          }
+        }
+      }
+    },
+    colors: products?.length
+      ? products.map(p => p.color || '#FFA726')
+      : ['#FFA726'],
+    dataLabels: {
+      enabled: true,
+      formatter: val => val >= 1000 ? `$${Math.round(val / 1000)}K` : '',
+      style: { fontSize: '11px', fontWeight: 600, colors: ['#fff'] }
+    },
+    xaxis: {
+      categories: topPerformersCategories,
+      labels: {
+        formatter: val => `$${Math.round(val / 1000)}K`,
+        style: { colors: '#9e9e9e', fontSize: '12px' }
+      },
+      title: { text: 'Sales ($)', style: { color: '#666', fontSize: '12px' } },
+      axisBorder: { show: false },
+      axisTicks: { show: false }
+    },
+    yaxis: {
+      labels: { style: { colors: '#666', fontSize: '13px', fontWeight: 500 } }
+    },
+    legend: {
+      position: isMobile ? 'bottom' : 'right',
+      width: isMobile ? undefined : 140,
+      fontSize: '13px',
+      fontWeight: 500,
+      markers: { width: 12, height: 12, radius: 2 },
+      itemMargin: { horizontal: 12, vertical: 8 }
+    },
+    grid: {
+      borderColor: '#e0e0e0',
+      padding: { right: 50 },
+      xaxis: { lines: { show: true } },
+      yaxis: { lines: { show: false } }
+    },
+    tooltip: {
+      y: { formatter: val => `$${val.toLocaleString()}` }
+    },
+    states: {
+      hover: { filter: { type: 'none' } },
+      active: { filter: { type: 'none' } }
+    }
+  }), [topPerformersCategories, isMobile, products]);
 
   const watchedRegional = useWatch({ control, name: 'regional' }) || [];
   const watchedDistributors = useWatch({ control, name: 'distributors' }) || [];
@@ -3451,6 +3541,14 @@ const index = () => {
   const priceIcon = priceSign === 'positive' ? 'mdi:arrow-down' : 'mdi:arrow-up';
   const priceColor = priceSign === 'positive' ? '#EA5455' : '#28C76F';
 
+  const handleApply = () => {
+    setAppliedFilters({
+      view,
+      entity: selectedEntity,
+      dateRange,
+    });
+  };
+
   return (
     <>
       <Head>
@@ -4494,15 +4592,85 @@ const index = () => {
       <Card sx={{ padding: 0, width: 'auto', mb: 7 }}>
         <CardContent>
           <Grid container spacing={0}>
-            <Grid item xs={12} sm={5} md={5} sx={{ display: 'flex', alignItems: 'center' }} >
+            <Grid item xs={12} sm={12} md={5} sx={{ display: 'flex', alignItems: 'center' }} >
               <Box mb={2} >
-                <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>My Top Doctors</Typography>
+                <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>{dynamicTitle}</Typography>
               </Box>
             </Grid>
-            <Grid item xs={12} sm={7} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
+            <Grid item xs={12} sm={12} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
               <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
                 <Grid item xs={12} sm={3} md={3} lg={3}>
                   <Controller
+                    name="productUsageType"
+                    control={control}
+                    defaultValue="doctor"
+                    render={({ field }) => (
+                      <CustomTextField {...field} select size="small" fullWidth>
+                        <MenuItem value="doctor">Product usage by Doctor</MenuItem>
+                        <MenuItem value="distributor">Product usage by Distributor</MenuItem>
+                        <MenuItem value="rep">Product usage by Rep</MenuItem>
+                        <MenuItem value="facility">Product usage by Facility</MenuItem>
+                        <MenuItem value="region">Product usage by Region</MenuItem>
+                      </CustomTextField>
+                    )}
+                  />
+                </Grid>
+                <Grid item xs={12} sm={3} md={3} lg={3}>
+                  <Controller
+                    name="productUsageEntity"
+                    control={control}
+                    defaultValue={ALL_OPTIONS[view].value}
+                    render={({ field }) => (
+                      <CustomTextField
+                        {...field}
+                        select
+                        size="small"
+                        fullWidth
+                        value={field.value || ALL_OPTIONS[view].value}
+                        onChange={(event) => field.onChange(event.target.value)}
+                      >
+                        <MenuItem value={ALL_OPTIONS[view].value}>
+                          {ALL_OPTIONS[view].label}
+                        </MenuItem>
+
+                        {usageOptions.map((item) => (
+                          <MenuItem key={item.id} value={item.id}>
+                            {item.name}
+                          </MenuItem>
+                        ))}
+                      </CustomTextField>
+                    )}
+                  />
+                </Grid>
+                <Grid item xs={12} sm={3} md={3} lg={3}>
+                  <Controller
+                    name="dateRange"
+                    control={control}
+                    defaultValue="Year-to-date"
+                    render={({ field }) => (
+                      <CustomTextField
+                        {...field}
+                        select
+                        size="small"
+                        fullWidth
+                        value={field.value}
+                        onChange={(event) => field.onChange(event.target.value)}
+                      >
+                        {DATE_OPTIONS.map((option) => (
+                          <MenuItem key={option} value={option}>
+                            {option}
+                          </MenuItem>
+                        ))}
+                      </CustomTextField>
+                    )}
+                  />
+                </Grid>
+                <Grid item xs={12} sm={3} md={3} lg={3}>
+                  <Button variant="contained" className="apply-button" fullWidth onClick={handleApply}>
+                    Apply
+                  </Button>
+
+                  {/* <Controller
                     name="myTopDoctors"
                     control={control}
                     render={({ field }) => (
@@ -4531,15 +4699,21 @@ const index = () => {
                         ))}
                       </CustomTextField>
                     )}
-                  />
+                  /> */}
 
                 </Grid>
               </Grid>
             </Grid>
             <Grid item xs={12} md={12} >
-              <Box className='doctorTrendsGraph' sx={{ px: 2, py: 2 }}>
-                {topDoctorsSeries.length > 0 &&
-                  <ReactApexChart options={topDoctorsOptions} series={topDoctorsSeries} type="bar" height={400} />}
+              <Box className='doctorTrendsGraph show-markers' sx={{ px: 2, py: 2 }}>
+                {/* {topDoctorsSeries.length > 0 &&
+                  <ReactApexChart options={topDoctorsOptions} series={topDoctorsSeries} type="bar" height={400} />} */}
+                <ReactApexChart
+                  options={topPerformersChartOptions}
+                  series={topPerformersSeries}
+                  type="bar"
+                  height={isMobile ? 520 : 450}
+                />
               </Box>
 
             </Grid>
