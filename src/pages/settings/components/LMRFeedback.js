@@ -35,6 +35,8 @@ import { useSpinner } from 'src/context/SpinnerContext'
 import { feedback } from 'src/hooks/settings/lmrFeedback'
 import { CustomFooter } from 'src/@core/layouts/utils'
 import { MaterialReactTable } from 'material-react-table'
+import toast from 'react-hot-toast'
+import settingsConfig from 'src/configs/settings'
 
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
@@ -298,21 +300,19 @@ const LMRFeedback = () => {
     }, [sortedData, pagination]);
 
     const handleExportLMRFeedbackCsv = async (e) => {
-        e.preventDefault()
-        const res = await lmrFeedback.exportLMRFeedbackCsv()
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            const fileUrl = res?.data?.csv_url;
+        e.preventDefault();
 
-            if (!fileUrl) return;
+        const res = await lmrFeedback.exportLMRFeedbackCsv();
 
-            const link = document.createElement("a");
-            link.href = fileUrl;
-            link.setAttribute("download", "LMR-Feedback.csv");
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-        }
-    }
+        // if (res?.messageCode === 200 && res?.messageType === 'success') {
+        //     const fileUrl = res?.data?.csv_url;
+        //     console.log(res, "res?.data")
+
+        //     if (!fileUrl) return;
+
+        //     window.open(fileUrl, '_blank');
+        // }
+    };
 
     return (
         <>

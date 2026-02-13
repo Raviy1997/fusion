@@ -898,7 +898,7 @@ const doctorDetails = () => {
                                         mb: 5, gap: 3
                                     }} >
                                         <Box>
-                                            <Typography className="weight-600" variant='h4' sx={{ width: 'max-content', fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Sales Trend Graph</Typography>
+                                            <Typography variant='h4' sx={{ width: 'max-content', fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Sales Trend Graph</Typography>
                                         </Box>
                                         <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
                                             <Grid item xs={12} sm={3} md={3} lg={3}>
@@ -921,6 +921,13 @@ const doctorDetails = () => {
                                                                 options={productCategoryOptions}
                                                                 sx={{ mb: 2 }}
                                                                 value={field.value || defaultProductOption}
+                                                                slotProps={{
+                                                                    popper: {
+                                                                        sx: {
+                                                                            zIndex: 1
+                                                                        }
+                                                                    }
+                                                                }}
                                                                 onChange={handleChange}
                                                                 getOptionLabel={(option) => option || ""}
                                                                 isOptionEqualToValue={(option, value) => option === value}
@@ -1054,7 +1061,7 @@ const doctorDetails = () => {
                             mb: 3, gap: 3
                         }} >
                             <Box>
-                                <Typography className="weight-600" variant='h4' sx={{ width: 'max-content', fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Top Product Usage</Typography>
+                                <Typography variant='h4' sx={{ width: 'max-content', fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Top Product Usage</Typography>
                             </Box>
                             <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
                                 <Grid item xs={12} sm={3} md={3} lg={3}>
@@ -1118,7 +1125,7 @@ const doctorDetails = () => {
             <Grid container spacing={8} sx={{ mb: 5, justifyContent: 'center' }}>
                 <Grid item xs={12} sm={10} md={10} lg={8}>
                     <Card sx={{ padding: 5, minHeight: 120, mb: 5 }}>
-                        <Typography className="weight-600" variant='h4' sx={{ display: 'block', lineHeight: 1.1 }}>Fusion Cases by Procedure</Typography>
+                        <Typography variant='h4' sx={{ display: 'block', lineHeight: 1.1 }}>Fusion Cases by Procedure</Typography>
 
                         <Box className="cus-tabel-data cus-fus-table doctor_table_data" display="flex" flexDirection="column" sx={{ mt: 3 }} >
                             <MaterialReactTable

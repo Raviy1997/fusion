@@ -570,6 +570,10 @@ const submittedOrders = () => {
         const products = responseData?.products || [];
 
         const safe = (value) => value ?? '-';
+        const formatTraySN = (tray) => {
+            if (!tray) return '-';
+            return tray.split(',').map(t => t.trim()).join(', ');
+        };
 
         const headerText = orderPreviewSoData?.invoice_facility !== 'Invoice facility from Metalogix'
             ? "> Issue PO to 'Fusion Orthopedics USA' not 'Fusion Orthopedics' <"
@@ -706,7 +710,7 @@ const submittedOrders = () => {
                                         {
                                             width: '50%',
                                             stack: [
-                                                bottomBorderText(`Distributor: ${safe(orderPreviewSoData?.cf_TrayNumber)}`),
+                                                bottomBorderText(`Distributor: ${safe(orderPreviewSoData?.locationGroupName)}`),
                                                 bottomBorderText(`Rep. Name: ${safe(orderPreviewSoData?.salesman_fullName)}`),
                                                 bottomBorderText(`Rep. Phone: ${safe(orderPreviewSoData?.phone)}`),
                                                 bottomBorderText(`Rep. Email: ${safe(orderPreviewSoData?.email)}`),
@@ -716,7 +720,9 @@ const submittedOrders = () => {
                                         {
                                             width: '50%',
                                             stack: [
-                                                LeftbottomBorder(`Tray SN: ${safe(orderPreviewSoData?.cf_TrayNumber)}`),
+                                                LeftbottomBorder(
+                                                    `Tray SN: ${formatTraySN(orderPreviewSoData?.cf_TrayNumber)}`
+                                                ),
                                                 LeftbottomBorder(`Facility Name: ${safe(orderPreviewSoData?.customer_name)}`),
                                                 LeftbottomBorder(`Facility Phone: ${safe(orderPreviewSoData?.customer_contact)}`),
                                                 LeftbottomBorder(`Facility Email: ${safe(orderPreviewSoData?.customer_email)}`),
@@ -775,6 +781,7 @@ const submittedOrders = () => {
 
         pdfMake.createPdf(docDefinition).open();
     };
+
     const bottomBorderText = (text, style = 'normal') => {
         return {
             table: {

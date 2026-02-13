@@ -129,6 +129,9 @@ const billFacilityConfirm = () => {
     const [page, setPage] = useState(1);
     const [hasMore, setHasMore] = useState(true);
     const [loadingMore, setLoadingMore] = useState(false);
+    const [openTopLockWarningModal, setOpenTopLockWarningModal] = useState(false);
+    const [pendingRes, setPendingRes] = useState(null)
+    const [toplockSource, setToplockSource] = useState(null)
 
     const [signatureData, setSignatureData] = useState('');
 
@@ -156,6 +159,10 @@ const billFacilityConfirm = () => {
     const isBillingChecked = responseData?.sales_order?.is_bill_processing
     const isShippingChecked = responseData?.sales_order?.is_bill_shipping_handling
     const resSignature = responseData?.sales_order?.signature || ''
+    const isItemHasToplockProduct = responseData?.is_item_has_toplock_product || ''
+    const toplockSkus = responseData?.toplock_skus || ''
+    const isItemsHasOnlyToplockProduct = responseData?.is_items_has_only_toplock_product || ''
+
 
     const mappedSurgeryTypes = (selectSurgeryType || []).map(item => ({
         id: item.surgery_type_id,
@@ -347,8 +354,64 @@ const billFacilityConfirm = () => {
         setOpenOverrideWarningModal(false);
     };
 
+    const handleClickOpenTopLockWarningModal = () => {
+        setOpenTopLockWarningModal(true);
+    };
 
+    const handleClickCloseTopLockWarningModal = async () => {
+        setOpenTopLockWarningModal(false)
 
+        // await billFacility.fetchBillFacilities()
+        localStorage.setItem('addedProducts', JSON.stringify([]))
+        sessionStorage.removeItem('billFacilityData');
+        updateCartCounts()
+        localStorage.removeItem("selectedFacility");
+
+        if (toplockSource === 'submitOrder') {
+            route.push('/sales/orders-with-po/')
+        } else {
+            route.push('/sales/orders-without-po/')
+        }
+
+        setPendingRes(null)
+        setToplockSource(null)
+    }
+
+    const handleToplockConfirm = async () => {
+        setOpenTopLockWarningModal(false)
+
+        if (!pendingRes) return
+
+        // await billFacility.fetchBillFacilities()
+        localStorage.setItem('addedProducts', JSON.stringify([]))
+        sessionStorage.removeItem('billFacilityData');
+        updateCartCounts()
+        localStorage.removeItem("selectedFacility");
+
+        if (!isItemsHasOnlyToplockProduct && pendingRes?.data?.is_restock_needed === 1) {
+            const stockRes = await inventory.fetchRestockRequestInventoryDetails(
+                pendingRes?.data?.sales_order_id,
+                cartItems,
+                responseData?.so_sales_rep_username,
+                responseData?.so_sales_rep_id
+            )
+
+            if (stockRes?.messageCode === 200 && stockRes?.messageType === 'success') {
+                sessionStorage.setItem('restockRequestInventory', JSON.stringify(stockRes))
+                route.push('/inventory/restockRequestInventoryConfirmation/')
+            }
+        } else {
+            // route.push('/sales/orders-without-po/')
+            if (toplockSource === 'submitOrder') {
+                route.push('/sales/orders-with-po/')
+            } else {
+                route.push('/sales/orders-without-po/')
+            }
+        }
+
+        setPendingRes(null)
+        setToplockSource(null)
+    }
 
     const handleUnderstandClick = () => {
         setFormData(prev => ({
@@ -669,6 +732,13 @@ const billFacilityConfirm = () => {
         })
 
         if (res?.messageCode === 200 && res?.messageType === 'success') {
+            if (isItemHasToplockProduct) {
+                setPendingRes(res)
+                setToplockSource('saveProgress')
+                handleClickOpenTopLockWarningModal()
+                return
+            }
+
             await billFacility.fetchBillFacilities()
             localStorage.setItem('addedProducts', JSON.stringify([]))
             sessionStorage.removeItem('billFacilityData');
@@ -742,6 +812,13 @@ const billFacilityConfirm = () => {
         })
 
         if (res?.messageCode === 200 && res?.messageType === 'success') {
+            if (isItemHasToplockProduct) {
+                setPendingRes(res)
+                setToplockSource('submitOrder')
+                handleClickOpenTopLockWarningModal()
+                return
+            }
+
             await billFacility.fetchBillFacilities()
             localStorage.setItem('addedProducts', JSON.stringify([]))
             sessionStorage.removeItem('billFacilityData');
@@ -1857,6 +1934,34 @@ const billFacilityConfirm = () => {
                         I Understand
                     </Button>
 
+                </DialogActions>
+            </Dialog>
+
+
+            <Dialog
+                open={openTopLockWarningModal}
+                onClose={handleClickCloseTopLockWarningModal}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
+                    <Typography variant='h6' component='span' color="white">
+                        Alert: TopLock Products Detected
+                    </Typography>
+                    <CustomCloseButton aria-label='close' onClick={handleClickCloseTopLockWarningModal}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+                <DialogContent>
+                    <Typography>
+                        {toplockSkus} ships in units of 12 pieces and cannot be restocked individually. You may place a separate inventory order if your stock is depleted.
+                    </Typography>
+                </DialogContent>
+
+                <DialogActions>
+                    <Button variant='contained' color='warning' onClick={handleToplockConfirm}>
+                        I Understand
+                    </Button>
                 </DialogActions>
             </Dialog>
 

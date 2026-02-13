@@ -73,26 +73,40 @@ const LMRFeedbackProvider = ({ children }) => {
     }
 
     const exportLMRFeedbackCsv = async () => {
-        setLoading(true)
-
-
         try {
-            const response = await apiRequest({
-                url: settingsConfig.exportLMRFeedback,
-                method: 'GET',
-                token,
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded'
+            setLoading(true);
+
+            const response = await fetch(
+                `${process.env.NEXT_PUBLIC_API_URL}/settings/export-lmr-feedback/`,
+                {
+                    method: "GET",
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    }
                 }
-            })
-            if (response?.messageCode === 200 && response?.messageType === 'success') {
+            );
+
+            if (!response.ok) {
+                throw new Error("Failed to fetch CSV");
             }
-            return response
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "LMR-Feedback.csv";
+            document.body.appendChild(a);
+            a.click();
+
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+
         } catch (error) {
-            console.error('Error deleting region:', error)
-            toast.error(error?.response?.data?.message)
+            console.error("Error downloading CSV:", error);
+            toast.error("Failed to download CSV");
         } finally {
-            setLoading(false)
+            setLoading(false);
         }
     }
 

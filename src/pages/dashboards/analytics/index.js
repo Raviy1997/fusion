@@ -16,7 +16,9 @@ import {
   Select,
   ListSubheader,
   TextField,
-  Skeleton
+  Skeleton,
+  useMediaQuery,
+  useTheme
 } from '@mui/material';
 import CustomTextField from 'src/@core/components/mui/text-field';
 import { DataGrid } from '@mui/x-data-grid';
@@ -41,7 +43,6 @@ import { MaterialReactTable } from 'material-react-table';
 import Link from 'next/link';
 import Head from 'next/head';
 import { useDashboardLoading } from 'src/context/DashboardLoadingContext';
-import { useMediaQuery, useTheme } from '@mui/system';
 // import Script from 'next/script';
 // import ManualApexChart from '../ApexChart';
 // import MixedGroupedStackChart from '../ApexChart';
@@ -140,11 +141,22 @@ const index = () => {
   const allPhysicians = (filteredDashboard?.physicians ?? dashboardData?.physicians) || [];
   const divisionsData = (filteredDashboard?.user_divisions ?? dashboardData?.user_divisions) || [];
   const productFamilies = (filteredDashboard?.product_families ?? dashboardData?.product_families) || [];
-  const defaultProductOption = "All Products";
-  const productCategoryOptions = [
-    defaultProductOption,
-    ...productFamilies,
-  ];
+
+  const defaultProductOption = {
+    product_family: "All Products",
+    npi: "0",
+    isDefault: true,
+  };
+
+  const productCategoryOptions = useMemo(() => {
+    const sortedFamilies = [...(productFamilies || [])].sort((a, b) =>
+      a.product_family.toLowerCase().localeCompare(
+        b.product_family.toLowerCase()
+      )
+    );
+
+    return [defaultProductOption, ...sortedFamilies];
+  }, [productFamilies]);
 
 
   const updatedDistriSalesPersonOptions = useMemo(() => {
@@ -1109,7 +1121,6 @@ const index = () => {
   const [hasFetchedFilteredData, setHasFetchedFilteredData] = useState(false);
   const [hasFetchedRegionalFilteredData, setHasFetchedRegionalFilteredData] = useState(false);
   const [dynamicSalesPersonOptions, setDynamicSalesPersonOptions] = useState([]);
-  const [isFilteringApplied, setIsFilteringApplied] = useState(false);
 
   const [openSetGoalModal, setOpenSetGoalModal] = useState(false)
 
@@ -1317,6 +1328,7 @@ const index = () => {
   const topPerformers = (filteredDashboard?.top_10_performers ?? dashboardData?.top_10_performers) || []
   const usageOptions = topPerformers[`product_usage_by_${view}`] || [];
   const products = topPerformers.product_family_colors || []
+  const productUsageViewByOptions = topPerformers?.view_by || 'doctor'
 
   const VIEWS = {
     doctor: { title: 'Top 10 Product Usage by Doctor', allLabel: 'All Doctors' },
@@ -1446,18 +1458,18 @@ const index = () => {
             enabled: true,
             offsetX: 8,
             style: { fontSize: '13px', fontWeight: 600 },
-            formatter: val => `$${Math.round(val / 1000)}K`
+            formatter: val => `$${Math.round(val / 1000)}K`,
+            dropShadow: { enabled: true, top: 1, left: 1, blur: 2, opacity: 0.4 }
           }
         }
       }
     },
-    colors: products?.length
-      ? products.map(p => p.color || '#FFA726')
-      : ['#FFA726'],
+    colors: products.map(p => p.color),
     dataLabels: {
       enabled: true,
       formatter: val => val >= 1000 ? `$${Math.round(val / 1000)}K` : '',
-      style: { fontSize: '11px', fontWeight: 600, colors: ['#fff'] }
+      style: { fontSize: '11px', fontWeight: 600, colors: ['#fff'], },
+      dropShadow: { enabled: true, top: 1, left: 1, blur: 2, opacity: 0.5 }
     },
     xaxis: {
       categories: topPerformersCategories,
@@ -1494,6 +1506,22 @@ const index = () => {
       active: { filter: { type: 'none' } }
     }
   }), [topPerformersCategories, isMobile, products]);
+
+  const selectedProductCategory = watch("productCategory");
+  const filteredDoctorsOptions = useMemo(() => {
+    if (!selectedProductCategory || selectedProductCategory.isDefault) {
+      return updatedMyTopDoctorsOptions;
+    }
+
+    const productNpis = selectedProductCategory.npi || [];
+
+    return [
+      defaultMyDoctorsValue,
+      ...updatedMyTopDoctorsOptions.filter(doc =>
+        productNpis.includes(Number(doc.npi))
+      )
+    ];
+  }, [selectedProductCategory, updatedMyTopDoctorsOptions]);
 
   const watchedRegional = useWatch({ control, name: 'regional' }) || [];
   const watchedDistributors = useWatch({ control, name: 'distributors' }) || [];
@@ -2632,12 +2660,14 @@ const index = () => {
     const selectedProductCategoryFamily = watch('productCategory');
 
     let productCategoryFamilies = "";
-    let finalDoctor
+    let finalDoctorNpis = [];
 
-    if (selectedDoctor?.full_name === 'All doctors') {
-      finalDoctor = dashboardData?.all_physicians || []
+    if (!selectedDoctor || selectedDoctor?.isDefault) {
+      finalDoctorNpis = filteredDoctorsOptions
+        .filter(d => !d.isDefault)
+        .map(d => d.npi);
     } else {
-      finalDoctor = selectedDoctor?.npi
+      finalDoctorNpis = [selectedDoctor.npi];
     }
 
     let regionalIds = '';
@@ -2695,30 +2725,27 @@ const index = () => {
         ? selectedSalesPerson.map(s => s.id).join(';')
         : selectedSalesPerson?.id || '';
 
-    if (
-      !selectedProductCategoryFamily ||
-      selectedProductCategoryFamily === 'All Products'
-    ) {
-      productCategoryFamilies = productFamilies.join(";");
+    if (!selectedProductCategoryFamily || selectedProductCategoryFamily?.isDefault) {
+      productCategoryFamilies = productFamilies.map(p => p.product_family).join(";");
     } else {
-      productCategoryFamilies = selectedProductCategoryFamily;
+      productCategoryFamilies = selectedProductCategoryFamily.product_family;
     }
 
     if (isNational) {
-      productCategory.fetchFilteredMyDoctor(finalDoctor, productCategoryFamilies, {
+      productCategory.fetchFilteredMyDoctor(finalDoctorNpis.join(";"), productCategoryFamilies, {
         regionalIds,
         distributorIds,
         salesPersonIds,
         divisionIds,
       });
     } else if (disabledRoles.includes(myRole)) {
-      productCategory.fetchFilteredMyDoctor(finalDoctor, productCategoryFamilies, {
+      productCategory.fetchFilteredMyDoctor(finalDoctorNpis.join(";"), productCategoryFamilies, {
         distributorIds: locationGroupsData[0]?.lg_id || '',
         salesPersonIds,
         divisionIds
       });
     } else {
-      productCategory.fetchFilteredMyDoctor(finalDoctor, productCategoryFamilies, { distributorIds, salesPersonIds, divisionIds });
+      productCategory.fetchFilteredMyDoctor(finalDoctorNpis.join(";"), productCategoryFamilies, { distributorIds, salesPersonIds, divisionIds });
     }
     setIsFilteredGraph(true);
   }
@@ -3443,7 +3470,6 @@ const index = () => {
 
 
   const handleApplyFunction = () => {
-    setIsFilteringApplied(true);
     setIsFilteredGraph(false);
 
     const selectedDivision = watch('divisions');
@@ -4606,11 +4632,11 @@ const index = () => {
                     defaultValue="doctor"
                     render={({ field }) => (
                       <CustomTextField {...field} select size="small" fullWidth>
-                        <MenuItem value="doctor">Product usage by Doctor</MenuItem>
-                        <MenuItem value="distributor">Product usage by Distributor</MenuItem>
-                        <MenuItem value="rep">Product usage by Rep</MenuItem>
-                        <MenuItem value="facility">Product usage by Facility</MenuItem>
-                        <MenuItem value="region">Product usage by Region</MenuItem>
+                        {productUsageViewByOptions.map((option) => (
+                          <MenuItem key={option.value} value={option.value}>
+                            {option.name}
+                          </MenuItem>
+                        ))}
                       </CustomTextField>
                     )}
                   />
@@ -4669,38 +4695,6 @@ const index = () => {
                   <Button variant="contained" className="apply-button" fullWidth onClick={handleApply}>
                     Apply
                   </Button>
-
-                  {/* <Controller
-                    name="myTopDoctors"
-                    control={control}
-                    render={({ field }) => (
-                      <CustomTextField
-                        select
-                        fullWidth
-                        label=""
-                        sx={{ mb: 2 }}
-                        value={field.value ?? 'Year-to-date'}
-                        // onChange={(e) => field.onChange(e.target.value)}
-                        onChange={(e) => {
-                          const newValue = e.target.value
-                          field.onChange(newValue)
-                          handleChangeMyTopDoctors(newValue)
-                        }}
-                        onBlur={field.onBlur}
-                        name={field.name}
-                        inputRef={field.ref}
-                        error={!!errors.ViewSales}
-                        helperText={errors.ViewSales?.message}
-                      >
-                        {viewSalesOptions.map((opt) => (
-                          <MenuItem key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </MenuItem>
-                        ))}
-                      </CustomTextField>
-                    )}
-                  /> */}
-
                 </Grid>
               </Grid>
             </Grid>
@@ -5054,8 +5048,10 @@ const index = () => {
                           sx={{ width: "100%", mb: 2 }}
                           value={field.value || defaultProductOption}
                           onChange={handleChange}
-                          getOptionLabel={(option) => option || ""}
-                          isOptionEqualToValue={(option, value) => option === value}
+                          getOptionLabel={(option) => option?.product_family || ""}
+                          isOptionEqualToValue={(option, value) =>
+                            option?.product_family === value?.product_family
+                          }
                           disableClearable
                           renderInput={(params) => (
                             <CustomTextField
@@ -5092,19 +5088,26 @@ const index = () => {
                       };
 
                       const matchedValue =
-                        updatedMyTopDoctorsOptions.find(
+                        filteredDoctorsOptions.find(
                           opt => String(opt.npi) === String(field.value?.npi)
                         ) || defaultMyDoctorsValue
 
                       return (
                         <CustomAutocomplete
-                          options={updatedMyTopDoctorsOptions}
+                          options={filteredDoctorsOptions}
                           filterSelectedOptions={false}
                           sx={{ width: '100%', mb: 2 }}
                           getOptionLabel={(option) => {
                             if (typeof option === 'string') return option;
                             if (!option || typeof option !== 'object') return '';
                             return option.full_name || option.label || '';
+                          }}
+                          slotProps={{
+                            popper: {
+                              sx: {
+                                zIndex: 1
+                              }
+                            }
                           }}
                           value={matchedValue}
                           onChange={handleChange}
@@ -5283,6 +5286,13 @@ const index = () => {
                           options={updatedMyTopDoctorsOptions}
                           filterSelectedOptions={false}
                           sx={{ width: '100%', mb: 2 }}
+                          slotProps={{
+                            popper: {
+                              sx: {
+                                zIndex: 1
+                              }
+                            }
+                          }}
                           getOptionLabel={(option) => {
                             if (typeof option === 'string') return option;
                             if (!option || typeof option !== 'object') return '';

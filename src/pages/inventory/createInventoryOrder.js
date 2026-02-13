@@ -88,7 +88,7 @@ const createInventoryOrder = () => {
         a.localeCompare(b, undefined, { sensitivity: 'base' })
     );
     const allograftProduct = inventory?.requestInventoryData?.fb_allograft_products
-
+    const topLockProducts = inventory?.requestInventoryData?.topLock_suture_tape_products
 
     useEffect(() => {
         inventory.fetchRequestInventory()
@@ -300,23 +300,75 @@ const createInventoryOrder = () => {
 
     }
 
-    const handleIncrement = (partId) => {
+    // const handleIncrement = (partId) => {
+    //     setCartProducts(prev =>
+    //         prev.map(product =>
+    //             product?.partId === partId
+    //                 ? { ...product, qty: Number(product?.qty) + 1 }
+    //                 : product
+    //         )
+    //     );
+    // };
+
+    const handleIncrement = (partId, number) => {
         setCartProducts(prev =>
-            prev.map(product =>
-                product?.partId === partId
-                    ? { ...product, qty: Number(product?.qty) + 1 }
-                    : product
-            )
+            prev.map(product => {
+                if (product?.partId !== partId) return product;
+
+                const isTopLock = topLockProducts?.includes(number);
+
+                if (!isTopLock) {
+                    return { ...product, qty: Number(product?.qty) + 1 };
+                }
+
+                const allowedQty = [12, 24, 36, 48];
+                const currentQty = Number(product?.qty);
+
+                const nextQty = allowedQty.find(q => q > currentQty);
+
+                return {
+                    ...product,
+                    qty: nextQty || 48
+                };
+            })
         );
     };
 
-    const handleDecrement = (partId) => {
+    // const handleDecrement = (partId, number) => {
+    //     setCartProducts(prev =>
+    //         prev.map(product =>
+    //             product?.partId === partId && product?.qty > 1
+    //                 ? { ...product, qty: product?.qty - 1 }
+    //                 : product
+    //         )
+    //     );
+    // };
+
+    const handleDecrement = (partId, number) => {
         setCartProducts(prev =>
-            prev.map(product =>
-                product?.partId === partId && product?.qty > 1
-                    ? { ...product, qty: product?.qty - 1 }
-                    : product
-            )
+            prev.map(product => {
+                if (product?.partId !== partId) return product;
+
+                const isTopLock = topLockProducts?.includes(number);
+
+                if (!isTopLock) {
+                    return product?.qty > 1
+                        ? { ...product, qty: product?.qty - 1 }
+                        : product;
+                }
+
+                const allowedQty = [12, 24, 36, 48];
+                const currentQty = Number(product?.qty);
+
+                const prevQty = [...allowedQty]
+                    .reverse()
+                    .find(q => q < currentQty);
+
+                return {
+                    ...product,
+                    qty: prevQty || 12
+                };
+            })
         );
     };
 
@@ -465,7 +517,7 @@ const createInventoryOrder = () => {
                                         </Box>
                                         <Box className="item-content" sx={{ padding: 5 }} >
                                             <Typography variant="body2" sx={{ fontSize: '13px', fontWeight: '600' }}>{product?.part_description}</Typography>
-                                            <Typography variant="body2" color="text.secondary" sx={{ fontSize: '14px', fontWeight: '600' }}>{product?.part_number}</Typography>
+                                            <Typography variant="body2" sx={{ color: '#717273', fontSize: '14px', fontWeight: '600' }}>{product?.part_number}</Typography>
                                             <Typography variant="body2" sx={{ fontSize: '12.25px', mb: 2, mt: 3 }}>
                                                 Quantity
                                             </Typography>
@@ -473,9 +525,13 @@ const createInventoryOrder = () => {
                                                 <IconButton
                                                     className="increment-sign"
                                                     size="small"
-                                                    onClick={() => handleDecrement(product?.partId)}
-                                                    disabled={product?.qty === 1}
-                                                    sx={{ color: product?.qty === 1 ? 'grey.400' : 'error.main' }}
+                                                    onClick={() => handleDecrement(product?.partId, product?.part_number)}
+                                                    // disabled={product?.qty === 1}\
+                                                    disabled={topLockProducts?.includes(product?.part_number) ? product?.qty === 12 : product?.qty === 1}
+                                                    sx={{
+                                                        color: topLockProducts?.includes(product?.part_number) && product?.qty === 12 ? 'grey.400' : 'error.main'
+                                                    }}
+                                                // sx={{ color: product?.qty === 1 ? 'grey.400' : 'error.main' }}
                                                 >
                                                     <Icon icon="mdi:minus-thick" />
                                                 </IconButton>
@@ -486,12 +542,21 @@ const createInventoryOrder = () => {
                                                 <IconButton
                                                     className="decrement-sign"
                                                     size="small"
-                                                    onClick={() => handleIncrement(product?.partId)}
-                                                    color="primary"
+                                                    onClick={() => handleIncrement(product?.partId, product?.part_number)}
+                                                    disabled={topLockProducts?.includes(product?.part_number) && product?.qty >= 48}
+                                                    sx={{
+                                                        color: topLockProducts?.includes(product?.part_number) && product?.qty >= 48 ? 'grey.400' : 'primary.main'
+                                                    }}
+                                                // color="primary"
                                                 >
                                                     <Icon icon="mdi:plus-thick" />
                                                 </IconButton>
                                             </Box>
+                                            {topLockProducts?.includes(product?.part_number) &&
+                                                <Typography variant="body2" sx={{ color: '#717273', fontSize: '12.25px', mb: 2, mt: 5 }}>
+                                                    This item ships in a single carton consisting of 12 units.
+                                                </Typography>
+                                            }
                                         </Box>
 
                                         {/* Remove Button */}

@@ -225,13 +225,17 @@ const index = () => {
         }
     }
 
-    const handleToInventoryOrder = async (partNumber) => {
+    const handleToInventoryOrder = async (partNumber, partID, image, description) => {
         const updatedData = {
             cart_type: 'cart',
-            product_number: partNumber
+            product_number: partNumber,
+            partId: partID,
+            product_image: image,
+            description: description,
         }
+
         const res = await productsArray.addToCartProduct(updatedData)
-        if (res.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
 
             // handleAddToCartWithTracking(updatedData);
         }
@@ -493,7 +497,7 @@ const index = () => {
                                                 </CardContent>
                                                 <CardActions className="poduct-action" sx={{ px: 2, pb: 2, pt: 0, }}>
                                                     <Button className="primary-btn" fullWidth sx={{ backgroundColor: '#fdb615', color: '#fff', fontSize: '10px' }} onClick={() => handleToSalesOrder(product?.partNum, product?.partId)}>+ TO SALES ORDER</Button>
-                                                    <Button className="secondary-btn" fullWidth sx={{ backgroundColor: '#F6F6F6', color: '#000', fontSize: '10px' }} onClick={() => handleToInventoryOrder(product?.partNum)}>+ TO INVENTORY ORDER</Button>
+                                                    <Button className="secondary-btn" fullWidth sx={{ backgroundColor: '#F6F6F6', color: '#000', fontSize: '10px' }} onClick={() => handleToInventoryOrder(product?.partNum, product?.partId, product?.imageThumbnail, product?.description)}>+ TO INVENTORY ORDER</Button>
                                                 </CardActions>
                                             </Card>
                                         </Grid>

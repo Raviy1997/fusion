@@ -22,6 +22,7 @@ const defaultProvider = {
     filteredMySalesTrendGraph: {},
     filteredDoctorTopProducts: {},
     filteredSalesDistributor: {},
+    filteredSalesDashboard: {},
     fetchNationalAccountDashboard: () => Promise.resolve(),
     fetchFilteredProductCategoryDashboard: () => Promise.resolve(),
     fetchFilteredViewSalesBy: () => Promise.resolve(),
@@ -32,6 +33,7 @@ const defaultProvider = {
     fetchFilteredDoctorTopProducts: () => Promise.resolve(),
     fetchFilteredSalesDistrTrendYoy: () => Promise.resolve(),
     fetchFilteredSalesDistrTrendMom: () => Promise.resolve(),
+    fetchFilteredSalesDashboard: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -46,6 +48,7 @@ const NationalAccountDashboardProvider = ({ children }) => {
     const [filteredMySalesTrendGraph, setFilteredMySalesTrendGraph] = useState(null)
     const [filteredDoctorTopProducts, setFilteredDoctorTopProducts] = useState(null)
     const [filteredSalesDistributor, setFilteredSalesDistributor] = useState(null)
+    const [filteredSalesDashboard, setFilteredSalesDashboard] = useState(null)
 
 
     const [loading, setLoading] = useState(false)
@@ -358,7 +361,36 @@ const NationalAccountDashboardProvider = ({ children }) => {
         }
     }
 
+    const fetchFilteredSalesDashboard = async (divisionIds, regionIds) => {
+        setLoading(true)
 
+        const formData = new URLSearchParams()
+        formData.append('division_id', divisionIds)
+        formData.append('na_region_id', regionIds)
+
+        try {
+            const response = await apiRequest({
+                url: dashboardsConfig.nationalAccountDashboard,
+                method: 'POST',
+                data: formData.toString(),
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    Authorization: `Bearer ${token}`
+                }
+            })
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setFilteredSalesDistributor(null)
+                setFilteredSalesDashboard(response.data)
+                return response
+            } else {
+                toast.error(response.message)
+            }
+        } catch (error) {
+            console.error('Error fetching filtered view sales by:', error)
+        } finally {
+            setLoading(false)
+        }
+    }
 
     const values = {
         loading,
@@ -370,6 +402,7 @@ const NationalAccountDashboardProvider = ({ children }) => {
         filteredMySalesTrendGraph,
         filteredDoctorTopProducts,
         filteredSalesDistributor,
+        filteredSalesDashboard,
         fetchNationalAccountDashboard,
         fetchFilteredProductCategoryDashboard,
         fetchFilteredViewSalesBy,
@@ -380,6 +413,7 @@ const NationalAccountDashboardProvider = ({ children }) => {
         fetchFilteredDoctorTopProducts,
         fetchFilteredSalesDistrTrendYoy,
         fetchFilteredSalesDistrTrendMom,
+        fetchFilteredSalesDashboard,
         setLoading
     }
 
