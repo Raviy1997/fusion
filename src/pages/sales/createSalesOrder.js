@@ -710,15 +710,15 @@ const createSalesOrder = () => {
                 || String(customer.number) === String(selectedFacility)
         );
 
-        if (!selectedCustomer?.is_fusion_facility) {
-            toast.error(
-                <>
-                    Facility Not Eligible! <br />
-                    The selected facility is not eligible for billing. Please select or create an eligible facility.
-                </>
-            );
-            return;
-        }
+        // if (!selectedCustomer?.is_fusion_facility) {
+        //     toast.error(
+        //         <>
+        //             Facility Not Eligible! <br />
+        //             The selected facility is not eligible for billing. Please select or create an eligible facility.
+        //         </>
+        //     );
+        //     return;
+        // }
 
         const res = await billFacility.billFacilityConfirm({
             submissionType: submissionType,
