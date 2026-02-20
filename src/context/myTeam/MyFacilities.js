@@ -76,7 +76,7 @@ const MyFacilitiesProvider = ({ children }) => {
         data.append('facility_city', formDataValues.facility_city || '');
         data.append('facility_state', formDataValues.facility_state || '');
         data.append('facility_zip', formDataValues.facility_zip || '');
-        data.append('facility_country', formDataValues.facility_country || '');
+        data.append('facility_country', formDataValues.facility_country || 'US');
 
         // Bill To
         data.append('billto_address_name', formDataValues.billto_address_name || '');
@@ -85,7 +85,7 @@ const MyFacilitiesProvider = ({ children }) => {
         data.append('billto_city', formDataValues.billto_city || '');
         data.append('billto_state', formDataValues.billto_state || '');
         data.append('billto_zip', formDataValues.billto_zip || '');
-        data.append('billto_country', formDataValues.billto_country || '');
+        data.append('billto_country', formDataValues.billto_country || 'US');
 
         // Ship To
         data.append('shipto_address_name', formDataValues.shipto_address_name || '');
@@ -94,13 +94,11 @@ const MyFacilitiesProvider = ({ children }) => {
         data.append('shipto_city', formDataValues.shipto_city || '');
         data.append('shipto_state', formDataValues.shipto_state || '');
         data.append('shipto_zip', formDataValues.shipto_zip || '');
-        data.append('shipto_country', formDataValues.shipto_country || '');
+        data.append('shipto_country', formDataValues.shipto_country || 'US');
 
-        // Additional
         data.append('group', formDataValues.group || '');
         data.append('is_price_locked', formDataValues.is_price_locked || '0');
-        // formData.append('facility_pricing_group', formDataValues.facility_pricing_group || '0');
-        // formData.append('price_list', formDataValues.price_list || '0');
+        data.append('fusion_facility_id', formDataValues.fusion_facility_id || '');
 
         try {
             const response = await apiRequest({
@@ -113,17 +111,16 @@ const MyFacilitiesProvider = ({ children }) => {
             if (response?.messageCode === 200 && response?.messageType === 'success') {
                 toast.success(response?.message);
                 // fetchMyFacilities()
-                return response
             } else {
                 toast.error(response?.message)
             }
-
+            return response
         } catch (error) {
             toast.error('Failed to save facility');
             console.error('Error saving facility:', error);
+        } finally {
+            setLoading(false)
         }
-
-        setLoading(false);
     };
 
 
@@ -227,7 +224,7 @@ const MyFacilitiesProvider = ({ children }) => {
         data.append('edit_quickbooksclassname', formDataValues.quickbooks_classname || '');
 
         // Facility Address
-        data.append('facility_address_name', formDataValues.facility_address_name || '');
+        data.append('facility_address_name', 'Facility Address');
         data.append('edit_facility_name', formDataValues.facility_name || '');
         data.append('edit_facility_street_address', formDataValues.facility_street_address || '');
         data.append('edit_facility_city', formDataValues.facility_city || '');
@@ -236,7 +233,7 @@ const MyFacilitiesProvider = ({ children }) => {
         data.append('edit_facility_country', formDataValues.facility_country || '');
 
         // Bill To
-        data.append('billto_address_name', formDataValues.billto_address_name || '');
+        data.append('billto_address_name', 'Bill To Address');
         data.append('edit_billto_name', formDataValues.billto_name || '');
         data.append('edit_billto_street_address', formDataValues.billto_street_address || '');
         data.append('edit_billto_city', formDataValues.billto_city || '');
@@ -245,7 +242,7 @@ const MyFacilitiesProvider = ({ children }) => {
         data.append('edit_billto_country', formDataValues.billto_country || '');
 
         // Ship To
-        data.append('shipto_address_name', formDataValues.shipto_address_name || '');
+        data.append('shipto_address_name', 'Ship To Address');
         data.append('edit_shipto_name', formDataValues.shipto_name || '');
         data.append('edit_shipto_street_address', formDataValues.shipto_street_address || '');
         data.append('edit_shipto_city', formDataValues.shipto_city || '');

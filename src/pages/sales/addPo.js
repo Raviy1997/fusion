@@ -370,54 +370,60 @@ const addPo = () => {
         setOpenTopLockWarningModal(false)
 
         // await billFacility.fetchBillFacilities()
-        localStorage.setItem('addedProducts', JSON.stringify([]))
-        sessionStorage.removeItem('billFacilityData');
-        localStorage.removeItem("selectedFacility");
+        // localStorage.setItem('addedProducts', JSON.stringify([]))
+        // sessionStorage.removeItem('billFacilityData');
+        // localStorage.removeItem("selectedFacility");
 
-        if (toplockSource === 'submitOrder') {
-            route.push('/sales/orders-with-po/')
-        } else {
-            route.push('/sales/orders-without-po/')
-        }
+        // if (toplockSource === 'submitOrder') {
+        //     route.push('/sales/orders-with-po/')
+        // } else {
+        //     route.push('/sales/orders-without-po/')
+        // }
 
-        setPendingRes(null)
-        setToplockSource(null)
+        // setPendingRes(null)
+        // setToplockSource(null)
     }
 
 
     const handleToplockConfirm = async () => {
         setOpenTopLockWarningModal(false)
 
-        if (!pendingRes) return
+        // if (!pendingRes) return
 
-        // await billFacility.fetchBillFacilities()
-        localStorage.setItem('addedProducts', JSON.stringify([]))
-        sessionStorage.removeItem('billFacilityData');
-        localStorage.removeItem("selectedFacility");
+        // // await billFacility.fetchBillFacilities()
+        // localStorage.setItem('addedProducts', JSON.stringify([]))
+        // sessionStorage.removeItem('billFacilityData');
+        // localStorage.removeItem("selectedFacility");
 
-        if (!isItemsHasOnlyToplockProduct && pendingRes?.data?.is_restock_needed === 1) {
-            const stockRes = await inventory.fetchRestockRequestInventoryDetails(
-                pendingRes?.data?.sales_order_id,
-                cartItems,
-                responseData?.so_sales_rep_username,
-                responseData?.so_sales_rep_id
-            )
+        // if (!isItemsHasOnlyToplockProduct && pendingRes?.data?.is_restock_needed === 1) {
+        //     const stockRes = await inventory.fetchRestockRequestInventoryDetails(
+        //         pendingRes?.data?.sales_order_id,
+        //         cartItems,
+        //         responseData?.so_sales_rep_username,
+        //         responseData?.so_sales_rep_id
+        //     )
 
-            if (stockRes?.messageCode === 200 && stockRes?.messageType === 'success') {
-                sessionStorage.setItem('restockRequestInventory', JSON.stringify(stockRes))
-                route.push('/inventory/restockRequestInventoryConfirmation/')
-            }
+        //     if (stockRes?.messageCode === 200 && stockRes?.messageType === 'success') {
+        //         sessionStorage.setItem('restockRequestInventory', JSON.stringify(stockRes))
+        //         route.push('/inventory/restockRequestInventoryConfirmation/')
+        //     }
+        // } else {
+        //     // route.push('/sales/orders-without-po/')
+        //     if (toplockSource === 'submitOrder') {
+        //         route.push('/sales/orders-with-po/')
+        //     } else {
+        //         route.push('/sales/orders-without-po/')
+        //     }
+        // }
+
+        // setPendingRes(null)
+        // setToplockSource(null)
+
+        if (actionType === 'save') {
+            handleSaveProgress(lmrFeedback, false, true)
         } else {
-            // route.push('/sales/orders-without-po/')
-            if (toplockSource === 'submitOrder') {
-                route.push('/sales/orders-with-po/')
-            } else {
-                route.push('/sales/orders-without-po/')
-            }
+            handleSubmitOrder(lmrFeedback)
         }
-
-        setPendingRes(null)
-        setToplockSource(null)
     }
 
     const handleUnderstandClick = () => {
@@ -646,6 +652,13 @@ const addPo = () => {
             }
         }
 
+        if (isItemHasToplockProduct) {
+            setToplockSource('saveProgress')
+            handleClickOpenTopLockWarningModal()
+            return
+        }
+
+
         handleSaveProgress(lmrFeedback, override, isSaveProgress)
     }
 
@@ -675,6 +688,12 @@ const addPo = () => {
                 setOpenLmrFeedback(true)
                 return
             }
+        }
+
+        if (isItemHasToplockProduct) {
+            setToplockSource('saveProgress')
+            handleClickOpenTopLockWarningModal()
+            return
         }
 
         handleSubmitOrder(lmrFeedback)
@@ -728,19 +747,19 @@ const addPo = () => {
         })
 
         if (res?.messageCode === 200 && res?.messageType === 'success') {
-            if (res?.data?.is_restock_needed === 1) {
-                if (isItemHasToplockProduct) {
-                    setPendingRes(res)
-                    setToplockSource('saveProgress')
-                    handleClickOpenTopLockWarningModal()
-                    return
-                }
+            // if (isItemHasToplockProduct) {
+            //     setPendingRes(res)
+            //     setToplockSource('saveProgress')
+            //     handleClickOpenTopLockWarningModal()
+            //     return
+            // }
 
-                // await billFacility.fetchBillFacilities()
-                localStorage.setItem('addedProducts', JSON.stringify([]))
-                localStorage.removeItem("selectedFacility");
-                sessionStorage.removeItem('billFacilityData');
-                localStorage.removeItem("selectedFacility");
+            // await billFacility.fetchBillFacilities()
+            localStorage.setItem('addedProducts', JSON.stringify([]))
+            localStorage.removeItem("selectedFacility");
+            sessionStorage.removeItem('billFacilityData');
+            localStorage.removeItem("selectedFacility");
+            if (!isItemsHasOnlyToplockProduct && res?.data?.is_restock_needed === 1) {
                 const stockRes = await inventory.fetchRestockRequestInventoryDetails(res?.data?.sales_order_id, cartItems, responseData?.so_sales_rep_username, responseData?.so_sales_rep_id)
                 if (stockRes?.messageCode === 200 && stockRes?.messageType === 'success') {
                     sessionStorage.setItem('restockRequestInventory', JSON.stringify(stockRes))
@@ -808,20 +827,20 @@ const addPo = () => {
 
 
         if (res?.messageCode === 200 && res?.messageType === 'success') {
-            if (res?.data?.is_restock_needed === 1) {
-                if (isItemHasToplockProduct) {
-                    setPendingRes(res)
-                    setToplockSource('submitOrder')
-                    handleClickOpenTopLockWarningModal()
-                    return
-                }
+            // if (isItemHasToplockProduct) {
+            //     setPendingRes(res)
+            //     setToplockSource('submitOrder')
+            //     handleClickOpenTopLockWarningModal()
+            //     return
+            // }
 
-                // await billFacility.fetchBillFacilities()
-                localStorage.removeItem("selectedFacility");
-                localStorage.setItem('addedProducts', JSON.stringify([]))
-                sessionStorage.removeItem('billFacilityData');
-                // route.push('/sales/orders-with-po/')
-                localStorage.removeItem("selectedFacility");
+            // await billFacility.fetchBillFacilities()
+            localStorage.removeItem("selectedFacility");
+            localStorage.setItem('addedProducts', JSON.stringify([]))
+            sessionStorage.removeItem('billFacilityData');
+            // route.push('/sales/orders-with-po/')
+            localStorage.removeItem("selectedFacility");
+            if (!isItemsHasOnlyToplockProduct && res?.data?.is_restock_needed === 1) {
                 const stockRes = await inventory.fetchRestockRequestInventoryDetails(res?.data?.sales_order_id, cartItems, responseData?.so_sales_rep_username, responseData?.so_sales_rep_id)
                 if (stockRes?.messageCode === 200 && stockRes?.messageType === 'success') {
                     sessionStorage.setItem('restockRequestInventory', JSON.stringify(stockRes))

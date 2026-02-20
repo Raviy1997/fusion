@@ -791,192 +791,192 @@ const index = () => {
         }
     });
 
-    // const theme = useTheme()
-    // const isMobile = useMediaQuery(theme.breakpoints.down('md'))
-    // const view = watch("productUsageType", "doctor");
-    // const selectedEntity = watch("productUsageEntity");
-    // const dateRange = watch("dateRange", "Year-to-date");
-    // const topPerformers = (filteredDashboard?.top_10_performers ?? dashboardData?.top_10_performers) || []
-    // const usageOptions = topPerformers[`product_usage_by_${view}`] || [];
-    // const products = topPerformers.product_family_colors || []
-    // const productUsageViewByOptions = topPerformers?.view_by || 'doctor'
+    const theme = useTheme()
+    const isMobile = useMediaQuery(theme.breakpoints.down('md'))
+    const view = watch("productUsageType", "doctor");
+    const selectedEntity = watch("productUsageEntity");
+    const dateRange = watch("dateRange", "Year-to-date");
+    const topPerformers = (filteredDashboardData?.top_10_performers ?? dashboardData?.top_10_performers) || []
+    const usageOptions = topPerformers[`product_usage_by_${view}`] || [];
+    const products = topPerformers.product_family_colors || []
+    const productUsageViewByOptions = topPerformers?.view_by || 'doctor'
 
-    // const VIEWS = {
-    //     doctor: { title: 'Top 10 Product Usage by Doctor', allLabel: 'All Doctors' },
-    //     distributor: { title: 'Top 10 Product Usage by Distributor', allLabel: 'All Distributors' },
-    //     rep: { title: 'Top 10 Product Usage by Rep', allLabel: 'All Reps' },
-    //     facility: { title: 'Top 10 Product Usage by Facility', allLabel: 'All Facilities' },
-    //     region: { title: 'Regions by Top Product Usage', allLabel: 'All Regions' }
-    // }
-    // const DATE_KEY_MAP = {
-    //     "All-Time": "all_time",
-    //     "Year-to-date": "ytd",
-    //     "90 Days": "90d",
-    //     "30 Days": "30d",
-    //     "15 Days": "15d",
-    // };
+    const VIEWS = {
+        doctor: { title: 'Top 10 Product Usage by Doctor', allLabel: 'All Doctors' },
+        distributor: { title: 'Top 10 Product Usage by Distributor', allLabel: 'All Distributors' },
+        rep: { title: 'Top 10 Product Usage by Rep', allLabel: 'All Reps' },
+        facility: { title: 'Top 10 Product Usage by Facility', allLabel: 'All Facilities' },
+        region: { title: 'Regions by Top Product Usage', allLabel: 'All Regions' }
+    }
+    const DATE_KEY_MAP = {
+        "All-Time": "all_time",
+        "Year-to-date": "ytd",
+        "90 Days": "90d",
+        "30 Days": "30d",
+        "15 Days": "15d",
+    };
 
-    // const DATE_OPTIONS = ['All-Time', 'Year-to-date', '90 Days', '30 Days', '15 Days'];
-    // const ALL_OPTIONS = {
-    //     doctor: { label: "All Doctors", value: "all_doctor" },
-    //     distributor: { label: "All Distributors", value: "all_distributor" },
-    //     rep: { label: "All Reps", value: "all_rep" },
-    //     facility: { label: "All Facilities", value: "all_facility" },
-    //     region: { label: "All Regions", value: "all_region" },
-    // };
+    const DATE_OPTIONS = ['All-Time', 'Year-to-date', '90 Days', '30 Days', '15 Days'];
+    const ALL_OPTIONS = {
+        doctor: { label: "All Doctors", value: "all_doctor" },
+        distributor: { label: "All Distributors", value: "all_distributor" },
+        rep: { label: "All Reps", value: "all_rep" },
+        facility: { label: "All Facilities", value: "all_facility" },
+        region: { label: "All Regions", value: "all_region" },
+    };
 
-    // const [appliedFilters, setAppliedFilters] = useState({
-    //     view: "doctor",
-    //     entity: "all_doctor",
-    //     dateRange: "Year-to-date",
-    // });
+    const [appliedFilters, setAppliedFilters] = useState({
+        view: "doctor",
+        entity: "all_doctor",
+        dateRange: "Year-to-date",
+    });
 
-    // const currentViewConfig = VIEWS[appliedFilters.view] || {};
-    // const dynamicTitle = currentViewConfig.title || "Top 10 Product Usage by Doctor";
+    const currentViewConfig = VIEWS[appliedFilters.view] || {};
+    const dynamicTitle = currentViewConfig.title || "Top 10 Product Usage by Doctor";
 
-    // useEffect(() => {
-    //     setValue("productUsageEntity", ALL_OPTIONS[view].value);
-    // }, [view, setValue]);
+    useEffect(() => {
+        setValue("productUsageEntity", ALL_OPTIONS[view].value);
+    }, [view, setValue]);
 
-    // // const { topPerformersCategories, topPerformersSeries } = useMemo(() => {
-    // //   const { view, entity, dateRange } = appliedFilters;
-
-    // //   const dateKey = DATE_KEY_MAP[dateRange];
-    // //   const rawData = topPerformers[`product_usage_by_${view}`] || [];
-
-    // //   const isAll = entity === ALL_OPTIONS[view].value;
-    // //   const filtered = isAll
-    // //     ? rawData
-    // //     : rawData.filter(item => item.id === entity);
-
-    // //   const finalData = isAll
-    // //     ? [...filtered].slice(0, 10)
-    // //     : filtered;
-
-    // //   const categories = finalData.map(item => item.name);
-    // //   const series = products.map(product => ({
-    // //     name: product.name,
-    // //     data: finalData.map(item => {
-    // //       const value = item.products?.[product.name]?.[dateKey];
-    // //       return value || 0;
-    // //     }),
-    // //   }));
-
-    // //   return {
-    // //     topPerformersCategories: categories,
-    // //     topPerformersSeries: series,
-    // //   };
-    // // }, [appliedFilters, topPerformers, products]);
     // const { topPerformersCategories, topPerformersSeries } = useMemo(() => {
-    //     const { view, entity, dateRange } = appliedFilters;
+    //   const { view, entity, dateRange } = appliedFilters;
 
-    //     const dateKey = DATE_KEY_MAP[dateRange];
-    //     const rawData = topPerformers[`product_usage_by_${view}`] || [];
+    //   const dateKey = DATE_KEY_MAP[dateRange];
+    //   const rawData = topPerformers[`product_usage_by_${view}`] || [];
 
-    //     const getProductValue = (products, productName) => {
-    //         const value = products?.[productName]?.[dateKey];
-    //         return value || 0;
-    //     };
+    //   const isAll = entity === ALL_OPTIONS[view].value;
+    //   const filtered = isAll
+    //     ? rawData
+    //     : rawData.filter(item => item.id === entity);
 
-    //     const dataWithTotals = rawData.map(item => {
-    //         const total_sales = products.reduce((sum, product) => {
-    //             return sum + getProductValue(item.products, product.name);
-    //         }, 0);
+    //   const finalData = isAll
+    //     ? [...filtered].slice(0, 10)
+    //     : filtered;
 
-    //         return { ...item, total_sales };
-    //     });
+    //   const categories = finalData.map(item => item.name);
+    //   const series = products.map(product => ({
+    //     name: product.name,
+    //     data: finalData.map(item => {
+    //       const value = item.products?.[product.name]?.[dateKey];
+    //       return value || 0;
+    //     }),
+    //   }));
 
-    //     const isAll = entity === ALL_OPTIONS[view].value;
-
-    //     const filtered = isAll
-    //         ? [...dataWithTotals]
-    //             .sort((a, b) => b.total_sales - a.total_sales)
-    //             .slice(0, 10)
-    //         : dataWithTotals.filter(item => item.id === entity);
-
-    //     const categories = filtered.map(item => item.name);
-
-    //     const series = products.map(product => ({
-    //         name: product.name,
-    //         data: filtered.map(item =>
-    //             getProductValue(item.products, product.name)
-    //         ),
-    //     }));
-
-    //     return {
-    //         topPerformersCategories: categories,
-    //         topPerformersSeries: series,
-    //     };
+    //   return {
+    //     topPerformersCategories: categories,
+    //     topPerformersSeries: series,
+    //   };
     // }, [appliedFilters, topPerformers, products]);
+    const { topPerformersCategories, topPerformersSeries } = useMemo(() => {
+        const { view, entity, dateRange } = appliedFilters;
+
+        const dateKey = DATE_KEY_MAP[dateRange];
+        const rawData = topPerformers[`product_usage_by_${view}`] || [];
+
+        const getProductValue = (products, productName) => {
+            const value = products?.[productName]?.[dateKey];
+            return value || 0;
+        };
+
+        const dataWithTotals = rawData.map(item => {
+            const total_sales = products.reduce((sum, product) => {
+                return sum + getProductValue(item.products, product.name);
+            }, 0);
+
+            return { ...item, total_sales };
+        });
+
+        const isAll = entity === ALL_OPTIONS[view].value;
+
+        const filtered = isAll
+            ? [...dataWithTotals]
+                .sort((a, b) => b.total_sales - a.total_sales)
+                .slice(0, 10)
+            : dataWithTotals.filter(item => item.id === entity);
+
+        const categories = filtered.map(item => item.name);
+
+        const series = products.map(product => ({
+            name: product.name,
+            data: filtered.map(item =>
+                getProductValue(item.products, product.name)
+            ),
+        }));
+
+        return {
+            topPerformersCategories: categories,
+            topPerformersSeries: series,
+        };
+    }, [appliedFilters, topPerformers, products]);
 
 
 
-    // const topPerformersChartOptions = useMemo(() => ({
-    //     chart: {
-    //         type: 'bar',
-    //         stacked: true,
-    //         parentHeightOffset: 0,
-    //         toolbar: { show: false },
-    //         zoom: { enabled: false }
-    //     },
-    //     plotOptions: {
-    //         bar: {
-    //             horizontal: true,
-    //             borderRadius: 4,
-    //             barHeight: '70%',
-    //             dataLabels: {
-    //                 total: {
-    //                     enabled: true,
-    //                     offsetX: 8,
-    //                     style: { fontSize: '13px', fontWeight: 600 },
-    //                     formatter: val => `$${Math.round(val / 1000)}K`,
-    //                     dropShadow: { enabled: true, top: 1, left: 1, blur: 2, opacity: 0.4 }
-    //                 }
-    //             }
-    //         }
-    //     },
-    //     colors: products.map(p => p.color),
-    //     dataLabels: {
-    //         enabled: true,
-    //         formatter: val => val >= 1000 ? `$${Math.round(val / 1000)}K` : '',
-    //         style: { fontSize: '11px', fontWeight: 600, colors: ['#fff'], },
-    //         dropShadow: { enabled: true, top: 1, left: 1, blur: 2, opacity: 0.5 }
-    //     },
-    //     xaxis: {
-    //         categories: topPerformersCategories,
-    //         labels: {
-    //             formatter: val => `$${Math.round(val / 1000)}K`,
-    //             style: { colors: '#9e9e9e', fontSize: '12px' }
-    //         },
-    //         title: { text: 'Sales ($)', style: { color: '#666', fontSize: '12px' } },
-    //         axisBorder: { show: false },
-    //         axisTicks: { show: false }
-    //     },
-    //     yaxis: {
-    //         labels: { style: { colors: '#666', fontSize: '13px', fontWeight: 500 } }
-    //     },
-    //     legend: {
-    //         position: isMobile ? 'bottom' : 'right',
-    //         width: isMobile ? undefined : 140,
-    //         fontSize: '13px',
-    //         fontWeight: 500,
-    //         markers: { width: 12, height: 12, radius: 2 },
-    //         itemMargin: { horizontal: 12, vertical: 8 }
-    //     },
-    //     grid: {
-    //         borderColor: '#e0e0e0',
-    //         padding: { right: 50 },
-    //         xaxis: { lines: { show: true } },
-    //         yaxis: { lines: { show: false } }
-    //     },
-    //     tooltip: {
-    //         y: { formatter: val => `$${val.toLocaleString()}` }
-    //     },
-    //     states: {
-    //         hover: { filter: { type: 'none' } },
-    //         active: { filter: { type: 'none' } }
-    //     }
-    // }), [topPerformersCategories, isMobile, products]);
+    const topPerformersChartOptions = useMemo(() => ({
+        chart: {
+            type: 'bar',
+            stacked: true,
+            parentHeightOffset: 0,
+            toolbar: { show: false },
+            zoom: { enabled: false }
+        },
+        plotOptions: {
+            bar: {
+                horizontal: true,
+                borderRadius: 4,
+                barHeight: '70%',
+                dataLabels: {
+                    total: {
+                        enabled: true,
+                        offsetX: 8,
+                        style: { fontSize: '13px', fontWeight: 600 },
+                        formatter: val => `$${Math.round(val / 1000)}K`,
+                        dropShadow: { enabled: true, top: 1, left: 1, blur: 2, opacity: 0.4 }
+                    }
+                }
+            }
+        },
+        colors: products.map(p => p.color),
+        dataLabels: {
+            enabled: true,
+            formatter: val => val >= 1000 ? `$${Math.round(val / 1000)}K` : '',
+            style: { fontSize: '11px', fontWeight: 600, colors: ['#fff'], },
+            dropShadow: { enabled: true, top: 1, left: 1, blur: 2, opacity: 0.5 }
+        },
+        xaxis: {
+            categories: topPerformersCategories,
+            labels: {
+                formatter: val => `$${Math.round(val / 1000)}K`,
+                style: { colors: '#9e9e9e', fontSize: '12px' }
+            },
+            title: { text: 'Sales ($)', style: { color: '#666', fontSize: '12px' } },
+            axisBorder: { show: false },
+            axisTicks: { show: false }
+        },
+        yaxis: {
+            labels: { style: { colors: '#666', fontSize: '13px', fontWeight: 500 } }
+        },
+        legend: {
+            position: isMobile ? 'bottom' : 'right',
+            width: isMobile ? undefined : 140,
+            fontSize: '13px',
+            fontWeight: 500,
+            markers: { width: 12, height: 12, radius: 2 },
+            itemMargin: { horizontal: 12, vertical: 8 }
+        },
+        grid: {
+            borderColor: '#e0e0e0',
+            padding: { right: 50 },
+            xaxis: { lines: { show: true } },
+            yaxis: { lines: { show: false } }
+        },
+        tooltip: {
+            y: { formatter: val => `$${val.toLocaleString()}` }
+        },
+        states: {
+            hover: { filter: { type: 'none' } },
+            active: { filter: { type: 'none' } }
+        }
+    }), [topPerformersCategories, isMobile, products]);
 
 
     const handleSearchDoctorAlerts = (value) => {
@@ -1181,49 +1181,48 @@ const index = () => {
 
 
     useEffect(() => {
-        if (dashboardData?.doc_last_selected_days_daterange_mom) {
 
-            setYoyDownHeaders({
-                ly: dashboardData?.doc_last_selected_days_daterange_yoy?.ly_date_range || '',
-                cy: dashboardData?.doc_last_selected_days_daterange_yoy?.cy_date_range || ''
-            })
+        setYoyDownHeaders({
+            ly: filteredDashboardData?.doc_last_selected_days_daterange_yoy?.ly_date_range || dashboardData?.doc_last_selected_days_daterange_yoy?.ly_date_range || '',
+            cy: filteredDashboardData?.doc_last_selected_days_daterange_yoy?.cy_date_range || dashboardData?.doc_last_selected_days_daterange_yoy?.cy_date_range || ''
+        })
 
-            setYoyUpHeaders({
-                ly: dashboardData?.doc_last_selected_days_daterange_yoy?.ly_date_range || '',
-                cy: dashboardData?.doc_last_selected_days_daterange_yoy?.cy_date_range || ''
-            })
+        setYoyUpHeaders({
+            ly: filteredDashboardData?.doc_last_selected_days_daterange_yoy?.ly_date_range || dashboardData?.doc_last_selected_days_daterange_yoy?.ly_date_range || '',
+            cy: filteredDashboardData?.doc_last_selected_days_daterange_yoy?.cy_date_range || dashboardData?.doc_last_selected_days_daterange_yoy?.cy_date_range || ''
+        })
 
-            setMomDownHeaders({
-                lm: dashboardData?.doc_last_selected_days_daterange_mom?.lm_date_range || '',
-                cm: dashboardData?.doc_last_selected_days_daterange_mom?.cm_date_range || ''
-            })
+        setMomDownHeaders({
+            lm: filteredDashboardData?.doc_last_selected_days_daterange_mom?.lm_date_range || dashboardData?.doc_last_selected_days_daterange_mom?.lm_date_range || '',
+            cm: filteredDashboardData?.doc_last_selected_days_daterange_mom?.cm_date_range || dashboardData?.doc_last_selected_days_daterange_mom?.cm_date_range || ''
+        })
 
-            setMomUpHeaders({
-                lm: dashboardData?.doc_last_selected_days_daterange_mom?.lm_date_range || '',
-                cm: dashboardData?.doc_last_selected_days_daterange_mom?.cm_date_range || ''
-            })
+        setMomUpHeaders({
+            lm: filteredDashboardData?.doc_last_selected_days_daterange_mom?.lm_date_range || dashboardData?.doc_last_selected_days_daterange_mom?.lm_date_range || '',
+            cm: filteredDashboardData?.doc_last_selected_days_daterange_mom?.cm_date_range || dashboardData?.doc_last_selected_days_daterange_mom?.cm_date_range || ''
+        })
 
-            setDistriYoyDownHeaders({
-                ly: dashboardData?.doc_last_selected_days_daterange_yoy?.ly_date_range || '',
-                cy: dashboardData?.doc_last_selected_days_daterange_yoy?.cy_date_range || ''
-            })
+        setDistriYoyDownHeaders({
+            ly: filteredDashboardData?.doc_last_selected_days_daterange_yoy?.ly_date_range || dashboardData?.doc_last_selected_days_daterange_yoy?.ly_date_range || '',
+            cy: filteredDashboardData?.doc_last_selected_days_daterange_yoy?.cy_date_range || dashboardData?.doc_last_selected_days_daterange_yoy?.cy_date_range || ''
+        })
 
-            setDistriYoyUpHeaders({
-                ly: dashboardData?.doc_last_selected_days_daterange_yoy?.ly_date_range || '',
-                cy: dashboardData?.doc_last_selected_days_daterange_yoy?.cy_date_range || ''
-            })
+        setDistriYoyUpHeaders({
+            ly: filteredDashboardData?.doc_last_selected_days_daterange_yoy?.ly_date_range || dashboardData?.doc_last_selected_days_daterange_yoy?.ly_date_range || '',
+            cy: filteredDashboardData?.doc_last_selected_days_daterange_yoy?.cy_date_range || dashboardData?.doc_last_selected_days_daterange_yoy?.cy_date_range || ''
+        })
 
-            setDistriMomDownHeaders({
-                lm: dashboardData?.doc_last_selected_days_daterange_mom?.lm_date_range || '',
-                cm: dashboardData?.doc_last_selected_days_daterange_mom?.cm_date_range || ''
-            })
+        setDistriMomDownHeaders({
+            lm: filteredDashboardData?.doc_last_selected_days_daterange_mom?.lm_date_range || dashboardData?.doc_last_selected_days_daterange_mom?.lm_date_range || '',
+            cm: filteredDashboardData?.doc_last_selected_days_daterange_mom?.cm_date_range || dashboardData?.doc_last_selected_days_daterange_mom?.cm_date_range || ''
+        })
 
-            setDistriMomUpHeaders({
-                lm: dashboardData?.doc_last_selected_days_daterange_mom?.lm_date_range || '',
-                cm: dashboardData?.doc_last_selected_days_daterange_mom?.cm_date_range || ''
-            })
-        }
-    }, [dashboardData])
+        setDistriMomUpHeaders({
+            lm: filteredDashboardData?.doc_last_selected_days_daterange_mom?.lm_date_range || dashboardData?.doc_last_selected_days_daterange_mom?.lm_date_range || '',
+            cm: filteredDashboardData?.doc_last_selected_days_daterange_mom?.cm_date_range || dashboardData?.doc_last_selected_days_daterange_mom?.cm_date_range || ''
+        })
+
+    }, [dashboardData, filteredDashboardData])
 
 
 
@@ -2128,7 +2127,7 @@ const index = () => {
         setIsFilteredGraph(false);
 
         const selectedDivision = getValues('divisions') || defaultSelectedDivision
-        const selectedRegion = getValues('regions') || defaultSelectedRegion
+        const selectedRegion = getValues('regions') || [defaultSelectedRegion]
 
         let divisionIds
         if (selectedDivision?.division_id === 0) {
@@ -2139,14 +2138,21 @@ const index = () => {
             divisionIds = [selectedDivision.division_id]
         }
 
-        let regionIds
-        if (selectedRegion?.id === '0') {
+        let regionIds;
+
+        const hasAllSelected = Array.isArray(selectedRegion) &&
+            selectedRegion.some(item => String(item?.id) === '0');
+
+        if (hasAllSelected) {
             regionIds = updatedRegionsData
-                .filter(item => item.id !== '0')
-                .map(item => item.id)
+                .filter(item => String(item.id) !== '0')
+                .map(item => String(item.id));
         } else {
-            regionIds = [selectedRegion.id]
+            regionIds = Array.isArray(selectedRegion)
+                ? selectedRegion.map(item => String(item.id))
+                : [];
         }
+
 
         const divisionString = divisionIds.join(';')
         const regionString = regionIds.join(';')
@@ -2160,6 +2166,15 @@ const index = () => {
 
     const priceIcon = priceSign === 'positive' ? 'mdi:arrow-down' : 'mdi:arrow-up';
     const priceColor = priceSign === 'positive' ? '#EA5455' : '#28C76F';
+
+
+    const handleApplyTopDoc = () => {
+        setAppliedFilters({
+            view,
+            entity: selectedEntity,
+            dateRange,
+        });
+    }
 
     return (
         <>
@@ -2261,7 +2276,7 @@ const index = () => {
                                     />
                                 </Grid>
                                 <Grid item xs={12} sm={12} md={4} lg={4}>
-                                    <Controller
+                                    {/* <Controller
                                         name="regions"
                                         control={control}
                                         render={({ field }) => {
@@ -2388,9 +2403,92 @@ const index = () => {
                                                 </CustomTextField>
                                             );
                                         }}
+                                    /> */}
+                                    <Controller
+                                        name="regions"
+                                        control={control}
+                                        render={({ field }) => {
+
+                                            const handleChange = (_, newValue = []) => {
+                                                if (!Array.isArray(newValue)) newValue = [];
+
+                                                const justSelected = newValue.at(-1);
+
+                                                if (newValue.length === 0) {
+                                                    field.onChange([defaultSelectedRegion]);
+                                                    return;
+                                                }
+
+                                                if (justSelected?.isDefault) {
+                                                    field.onChange([defaultSelectedRegion]);
+                                                    return;
+                                                }
+
+                                                const filtered = newValue.filter(opt => !opt?.isDefault);
+                                                field.onChange(filtered);
+                                            };
+
+                                            const value =
+                                                Array.isArray(field.value) && field.value.length > 0
+                                                    ? field.value
+                                                    : [defaultSelectedRegion];
+
+                                            const sortedOptions = useMemo(() => {
+                                                const defaultOption = updatedRegionsData.find(opt => opt.isDefault);
+
+                                                const others = updatedRegionsData
+                                                    .filter(opt => !opt.isDefault)
+                                                    .sort((a, b) => a.region_name.localeCompare(b.region_name));
+
+                                                return defaultOption ? [defaultOption, ...others] : others;
+                                            }, [updatedRegionsData]);
+
+                                            return (
+                                                <CustomAutocomplete
+                                                    multiple
+                                                    options={sortedOptions}
+                                                    filterSelectedOptions={false}
+                                                    sx={{ width: '100%', mb: 6 }}
+                                                    getOptionLabel={(option) => option?.region_name || ''}
+                                                    value={value}
+                                                    onChange={handleChange}
+                                                    isOptionEqualToValue={(option, value) => option.id === value.id}
+                                                    disableClearable
+                                                    renderInput={(params) => (
+                                                        <CustomTextField
+                                                            {...params}
+                                                            label="Regions"
+                                                            error={!!errors.regions}
+                                                            helperText={errors.regions?.message}
+                                                        />
+                                                    )}
+                                                    renderTags={(value, getTagProps) =>
+                                                        value.map((option, index) => {
+                                                            const isDefault = option?.isDefault;
+
+                                                            return (
+                                                                <Chip
+                                                                    key={option.id}
+                                                                    label={option.region_name}
+                                                                    {...getTagProps({ index })}
+                                                                    onDelete={isDefault ? undefined : getTagProps({ index }).onDelete}
+                                                                    sx={{
+                                                                        backgroundColor: '#fdb615',
+                                                                        color: 'white',
+                                                                        fontWeight: 'bold',
+                                                                        '& .MuiChip-deleteIcon': {
+                                                                            display: isDefault ? 'none' : 'inline'
+                                                                        }
+                                                                    }}
+                                                                />
+                                                            );
+                                                        })
+                                                    }
+                                                />
+                                            );
+                                        }}
                                     />
                                 </Grid>
-
 
                                 <Grid item xs={12} sm={12} md={4} lg={4}>
                                     <Button sx={{ width: '100%', minWidth: '100%' }} className="left-btn" variant='contained' onClick={handleApplyFunction}>
@@ -2686,10 +2784,10 @@ const index = () => {
                             <Grid container spacing={0}>
                                 <Grid item xs={12} sm={5} md={5} sx={{ display: 'flex', alignItems: 'center' }} >
                                     <Box mb={2} >
-                                        <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>My Top Doctors</Typography>
+                                        <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>{dynamicTitle}</Typography>
                                     </Box>
                                 </Grid>
-                                {/* <Grid item xs={12} sm={12} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
+                                <Grid item xs={12} sm={12} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
                                     <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
                                         <Grid item xs={12} sm={3} md={3} lg={3}>
                                             <Controller
@@ -2758,13 +2856,13 @@ const index = () => {
                                             />
                                         </Grid>
                                         <Grid item xs={12} sm={3} md={3} lg={3}>
-                                            <Button variant="contained" className="apply-button" fullWidth onClick={handleApply}>
+                                            <Button variant="contained" className="apply-button" fullWidth onClick={handleApplyTopDoc}>
                                                 Apply
                                             </Button>
                                         </Grid>
                                     </Grid>
-                                </Grid> */}
-                                <Grid item xs={12} sm={7} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
+                                </Grid>
+                                {/* <Grid item xs={12} sm={7} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
                                     <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
                                         <Grid item xs={12} sm={3} md={3} lg={3}>
                                             <Controller
@@ -2800,10 +2898,16 @@ const index = () => {
 
                                         </Grid>
                                     </Grid>
-                                </Grid>
+                                </Grid> */}
                                 <Grid item xs={12} md={12} >
-                                    <Box className='doctorTrendsGraph' sx={{ px: 2, py: 2 }}>
-                                        <ReactApexChart options={topDoctorsOptions} series={topDoctorsSeries} type="bar" height={400} />
+                                    <Box className='doctorTrendsGraph show-markers' sx={{ px: 2, py: 2 }}>
+                                        {/* <ReactApexChart options={topDoctorsOptions} series={topDoctorsSeries} type="bar" height={400} /> */}
+                                        <ReactApexChart
+                                            options={topPerformersChartOptions}
+                                            series={topPerformersSeries}
+                                            type="bar"
+                                            height={isMobile ? 520 : 450}
+                                        />
                                         {/* <Typography variant='div' sx={{ fontSize: 16 }}>Doctor Sales Trends Graph Bar</Typography> */}
                                     </Box>
 
@@ -3380,7 +3484,7 @@ const index = () => {
                                     </Grid>
                                 </Grid>
                                 <Grid item xs={12} md={12} >
-                                    <Box className="trends-graph" sx={{ mt: 8 }}>
+                                    <Box className="trends-graph show-markers" sx={{ mt: 8 }}>
                                         <Box className="fus-graph" sx={{ mb: 4 }}>
                                             {/* {dashboardData?.used_num_of_products?.length > 0 &&
                                         dashboardData?.product_categories?.length > 0 && (

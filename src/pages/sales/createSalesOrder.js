@@ -7,7 +7,8 @@ import {
     DialogContent,
     DialogActions, TextField, Typography,
     MenuItem,
-    ListSubheader
+    ListSubheader,
+    CircularProgress
 } from '@mui/material'
 import { Icon } from '@iconify/react'
 import AddFacility from '../myteam/components/myFacilities/AddFacility'
@@ -28,12 +29,87 @@ import EditLapiLockItemModal from './components/EditLapiLockItemModal'
 import AddCapCodesModal from './components/AddCapCodesModal'
 import EditCapCodesModal from './components/EditCapCodesModal'
 import { logUserActivity } from 'src/@core/layouts/utils'
+import NewAddFacility from '../myteam/components/myFacilities/NewAddFacility'
+import { useMyFacilities } from 'src/hooks/myTeam/myFacilities'
 
+const CustomListbox = React.forwardRef(function CustomListbox(props, ref) {
+    const {
+        children,
+        searchInput,
+        setSearchInput,
+        fetchFacilities,
+        setPage,
+        debounceRef,
+        listboxRef,
+        ...rest
+    } = props;
+
+    const searchInputRef = React.useRef(null);
+
+    // Focus inner search after dropdown fully opens
+    React.useEffect(() => {
+        const timer = setTimeout(() => {
+            searchInputRef.current?.focus();
+        }, 100); // must be delayed
+
+        return () => clearTimeout(timer);
+    }, []);
+
+    return (
+        <ul
+            {...rest}
+            ref={(node) => {
+                if (typeof ref === "function") ref(node);
+                else if (ref) ref.current = node;
+                listboxRef.current = node;
+            }}
+        >
+            <li
+                onMouseDown={(e) => {
+                    // prevent Autocomplete blur
+                    e.preventDefault();
+                }}
+                style={{
+                    position: 'sticky',
+                    top: 0,
+                    zIndex: 2,
+                    background: '#fff',
+                    padding: '8px',
+                    borderBottom: '1px solid #eee'
+                }}
+            >
+                <CustomTextField
+                    fullWidth
+                    size="small"
+                    placeholder="Search facility..."
+                    inputRef={searchInputRef}
+                    value={searchInput}
+                    onChange={(e) => {
+                        const value = e.target.value;
+                        setSearchInput(value);
+
+                        if (debounceRef.current)
+                            clearTimeout(debounceRef.current);
+
+                        debounceRef.current = setTimeout(() => {
+                            setPage(1);
+                            fetchFacilities(value, 1);
+                        }, 500);
+                    }}
+                />
+            </li>
+
+            {children}
+        </ul>
+    );
+});
 
 const createSalesOrder = () => {
 
     const productsArray = featuredProducts()
     const billFacility = useBillFacility()
+    const myFacilitiesObj = useMyFacilities()
+
     const { removeFromCart } = useCart();
     const { setLoading } = useSpinner()
 
@@ -65,13 +141,13 @@ const createSalesOrder = () => {
 
 
     useEffect(() => {
-        const isLoading = billFacility.loading || productsArray.loading
+        const isLoading = billFacility.loading || productsArray.loading || myFacilitiesObj.loading
         setLoading(isLoading)
-    }, [billFacility.loading, productsArray.loading, setLoading])
+    }, [billFacility.loading, productsArray.loading, myFacilitiesObj.loading, setLoading])
 
     // const productsList = billFacility?.billFacilities?.product_list || []
     // const searchProductList = billFacility?.billFacilities?.product_list || []
-    const customers = billFacility?.billFacilities?.customers || []
+    const customers = billFacility?.myFacilities?.searched_facilities || []
     // const salesRep = billFacility?.billFacilities?.sales_reps || []
     const divisions = billFacility?.billFacilities?.user_divisions || []
     const cartProducts = billFacility?.billFacilities?.products || []
@@ -163,12 +239,18 @@ const createSalesOrder = () => {
     const [changeDivisionId, setChangeDivisionId] = useState(false)
     const [loadingCustomers, setLoadingCustomers] = useState(false);
     const [hasMore, setHasMore] = useState(true);
+    const [myFacilities, setMyFacilities] = useState([]);
+    const [searchInput, setSearchInput] = useState('');
+    const [loadingFacilities, setLoadingFacilities] = useState(false);
+    const [page, setPage] = useState(1);
+    const [loadingMore, setLoadingMore] = useState(false);
+    const debounceRef = useRef(null);
 
-    useEffect(() => {
-        if (facilityRefreshState) {
-            billFacility.fetchBillFacilities();
-        }
-    }, [facilityRefreshState]);
+    // useEffect(() => {
+    //     if (facilityRefreshState) {
+    //         billFacility.fetchBillFacilities();
+    //     }
+    // }, [facilityRefreshState]);
 
 
 
@@ -276,26 +358,27 @@ const createSalesOrder = () => {
     const lastFacility = useRef(null);
     const lastCartProducts = useRef([]);
     const hasUserChangedFacility = useRef(false);
+    const specialOptionSelectedRef = useRef(false);
 
     useEffect(() => {
         const activeFacility = selectedFacility;
         if (!activeFacility || customers.length === 0) return;
 
         const selectedCustomer = customers.find(customer =>
-            String(customer.Number) === String(activeFacility) ||
-            String(customer.Name) === String(activeFacility)
+            String(customer.number) === String(activeFacility) ||
+            String(customer.name) === String(activeFacility)
         );
 
         if (!selectedCustomer) return;
 
-        const sameFacility = lastFacility.current === selectedCustomer.Name;
+        const sameFacility = lastFacility.current === selectedCustomer.name;
         const sameCart = JSON.stringify(cartProducts) === JSON.stringify(lastCartProducts.current);
 
         if (sameFacility && sameCart) return;
 
         const productNumbers = cartProducts.map(p => p.product_number).filter(Boolean);
         const payload = {
-            customerName: selectedCustomer.Name,
+            customerName: selectedCustomer.name,
             productNumbers,
         };
 
@@ -303,7 +386,7 @@ const createSalesOrder = () => {
             initialCartWasEmpty.current = cartProducts.length === 0;
 
             if (initialCartWasEmpty.current) {
-                billFacility.fetchFacilityPricingStatus(selectedCustomer.Name);
+                billFacility.fetchFacilityPricingStatus(selectedCustomer.name);
             }
 
             isFirstRender.current = false;
@@ -312,12 +395,12 @@ const createSalesOrder = () => {
                 if (cartProducts.length > 0) {
                     billFacility.fetchProductBestPrice(payload);
                 } else {
-                    billFacility.fetchFacilityPricingStatus(selectedCustomer.Name);
+                    billFacility.fetchFacilityPricingStatus(selectedCustomer.name);
                 }
             }
         }
 
-        lastFacility.current = selectedCustomer.Name;
+        lastFacility.current = selectedCustomer.name;
         lastCartProducts.current = cartProducts;
         hasUserChangedFacility.current = false;
     }, [selectedFacility, customers, cartProducts]);
@@ -336,7 +419,7 @@ const createSalesOrder = () => {
         const isLapiLock = lapiLockProducts.map(String).includes(prodNumber);
         const isCapCode = capCodeProducts.map(String).includes(String(prodNumber));
         const selectedCustomer = customers.find(
-            (customer) => customer.Number === selectedFacility
+            (customer) => customer.number === selectedFacility
         );
 
         let divisionIdToSend = selectedDivision;
@@ -348,7 +431,7 @@ const createSalesOrder = () => {
             handleClickOpenEditLapiLockItem();
             setProductDetails(updatedCartProducts)
         } else if (isCapCode) {
-            const res = await productsArray.fetchCapCodeProductInformation(prodNumber, selectedCustomer?.Name, divisionIdToSend)
+            const res = await productsArray.fetchCapCodeProductInformation(prodNumber, selectedCustomer?.name, divisionIdToSend)
             if (res?.messageCode === 200 && res?.messageType === 'success') {
                 setProductDetails(res?.data);
                 handleClickEditOpenCapCode()
@@ -440,24 +523,35 @@ const createSalesOrder = () => {
         if (!hasUserChangedFacility.current && selectedFacilityId) {
             const matchedCustomer = customers.find(
                 (customer) =>
-                    String(customer.Number) === String(selectedFacilityId) ||
-                    String(customer.Name) === String(selectedFacilityId)
+                    String(customer.fusion_facility_id) === String(selectedFacilityId) ||
+                    String(customer.name) === String(selectedFacilityId)
             );
 
             if (matchedCustomer) {
-                setValue('facility', matchedCustomer.Number);
-                setSelectedFacility(matchedCustomer.Number);
+                setValue('facility', {
+                    id: matchedCustomer.fusion_facility_id,
+                    fullName: matchedCustomer.name,
+                    location: matchedCustomer.location || '',
+                });
+                setSelectedFacility(matchedCustomer.fusion_facility_id);
+                setSearchInput(matchedCustomer.name);
             } else {
                 setValue('facility', '');
                 setSelectedFacility('');
             }
         } else if (customers.length === 1) {
             const onlyCustomer = customers[0];
-            setValue('facility', onlyCustomer.Number);
-            setSelectedFacility(onlyCustomer.Number);
+            setValue('facility', {
+                id: onlyCustomer.fusion_facility_id,
+                fullName: onlyCustomer.name,
+                location: onlyCustomer.location || '',
+            });
+            setSelectedFacility(onlyCustomer.fusion_facility_id);
+            setSearchInput(onlyCustomer.name);
         }
     }, [customers, selectedFacilityId, setValue, setSelectedFacility]);
 
+    const selectedFacilityDetails = customers.find(customer => String(customer.fusion_facility_id) === String(selectedFacility) || String(customer.name) === String(selectedFacility) || String(customer.number) === String(selectedFacility)) || null;
 
     useEffect(() => {
         if (customers.length > 0 && !getValues('customer')) {
@@ -470,7 +564,8 @@ const createSalesOrder = () => {
 
     const handleProductDetail = async (partNumber) => {
         const selectedCustomer = customers.find(
-            (customer) => customer.Number === selectedFacility
+            (customer) => String(customer.fusion_facility_id) === String(selectedFacility) || String(customer.number) === String(selectedFacility) ||
+                String(customer.name) === String(selectedFacility)
         );
 
         const cartPartNumbers = cartProducts.map(product => product.product_number);
@@ -518,9 +613,9 @@ const createSalesOrder = () => {
         }
 
         if (capCodeProducts.includes(partNumber)) {
-            res = await productsArray.fetchCapCodeProductInformation(partNumber, selectedCustomer?.Name, divisionIdToSend)
+            res = await productsArray.fetchCapCodeProductInformation(partNumber, selectedCustomer?.name, divisionIdToSend)
         } else {
-            res = await productsArray.fetchProductInformation(partNumber, selectedCustomer?.Name);
+            res = await productsArray.fetchProductInformation(partNumber, selectedCustomer?.name);
         }
 
         if (res?.messageCode === 200 && res?.messageType === 'success') {
@@ -588,6 +683,8 @@ const createSalesOrder = () => {
         }
     }
 
+    console.log(customers, selectedFacility, "selectedFacilityselectedFacility")
+
     const handleReviewSalesOrder = async () => {
         if (billFacility?.billFacilities?.sales_rep_field_visible_status === 1 && !selectedSalesRep) {
             toast.error(
@@ -609,12 +706,23 @@ const createSalesOrder = () => {
             return;
         }
         const selectedCustomer = customers.find(
-            (customer) => customer.Name === selectedFacility || customer.Number === selectedFacility
+            (customer) => String(customer.name) === String(selectedFacility) || String(customer.fusion_facility_id) === String(selectedFacility)
+                || String(customer.number) === String(selectedFacility)
         );
+
+        if (!selectedCustomer?.is_fusion_facility) {
+            toast.error(
+                <>
+                    Facility Not Eligible! <br />
+                    The selected facility is not eligible for billing. Please select or create an eligible facility.
+                </>
+            );
+            return;
+        }
 
         const res = await billFacility.billFacilityConfirm({
             submissionType: submissionType,
-            customerNumber: selectedCustomer?.Number || '',
+            customerNumber: selectedCustomer?.number || '',
             soNum: '',
             salesRepFieldVisibleStatus: billFacility?.billFacilities?.sales_rep_field_visible_status,
             soSalesRepId: selectedSalesRep?.id || '',
@@ -624,7 +732,6 @@ const createSalesOrder = () => {
         })
 
         if (res?.messageCode === 200 && res?.messageType === 'success') {
-            // toast.success('Sales order reviewed successfully')
             sessionStorage.setItem('billFacilityData', JSON.stringify(res.data))
             setDisabled(true)
             // logUserActivity({
@@ -639,6 +746,83 @@ const createSalesOrder = () => {
     }
 
     const disableButtons = cartProducts.length < 1
+
+    const selectedSalesRepId = getValues('salesRep');
+
+    useEffect(() => {
+        const fetchInitialMyFacilities = async () => {
+            const res = await billFacility.fetchSearchMyFacilities(selectedSalesRepId || loggedInUserId, null);
+            const searchedMyFacilities = res?.data?.searched_facilities || [];
+            if (Array.isArray(searchedMyFacilities)) {
+                const grouped = groupMyFacilitiesData(searchedMyFacilities);
+                setMyFacilities(grouped);
+            } else {
+                console.warn("Unexpected response format:", res);
+            }
+        };
+        if (selectedSalesRepId || loggedInUserId) {
+            fetchInitialMyFacilities();
+        }
+    }, [selectedSalesRepId, loggedInUserId]);
+
+    const groupMyFacilitiesData = (data) => {
+        const grouped = [];
+        let currentGroup = null;
+
+        data.forEach(item => {
+            if (item.disabled) {
+                currentGroup = {
+                    group: item.name,
+                    options: []
+                };
+                grouped.push(currentGroup);
+            } else {
+                if (!currentGroup && !data.some(d => d.disabled)) {
+                    grouped.push({
+                        group: null,
+                        options: []
+                    });
+                    currentGroup = grouped[grouped.length - 1];
+                }
+
+                currentGroup.options.push({
+                    id: item?.fusion_facility_id,
+                    fullName: item?.name,
+                    location: item?.location || '',
+                    isFusionFacility: item?.is_fusion_facility,
+                });
+            }
+        });
+
+        return grouped;
+    };
+    const [open, setOpen] = useState(false);
+    const defaultFacilityRef = useRef(null);
+
+    useEffect(() => {
+        if (!facilityRefreshState) return;
+
+        const fetchFacilities = async () => {
+            try {
+                await billFacility.fetchSearchMyFacilities(
+                    selectedSalesRepId || loggedInUserId,
+                    searchInput
+                );
+            } finally {
+                setFacilityRefreshState(false);
+            }
+        };
+
+        fetchFacilities();
+
+    }, [
+        facilityRefreshState,
+        selectedSalesRepId,
+        searchInput,
+        billFacility,
+        loggedInUserId
+    ]);
+
 
     return (
         <div>
@@ -848,6 +1032,8 @@ const createSalesOrder = () => {
                                                                 billFacility.fetchBillFacilities()
                                                                 setValue('facility', '');
                                                                 setSelectedFacility('');
+                                                                setSearchTerm('')
+                                                                setFilteredProducts([])
                                                             }
                                                         } catch (err) {
                                                             console.error("Failed to fetch products:", err);
@@ -1071,227 +1257,16 @@ const createSalesOrder = () => {
                                         <Typography variant='h4' sx={{ pb: 1 }}>
                                             Select Facility
                                         </Typography>
-                                        {billFacility?.billFacilities?.is_facility_user === 'No' &&
+                                        {/* {billFacility?.billFacilities?.is_facility_user === 'No' &&
                                             <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }} onClick={() => handleOpenAddFacilityModal(true)}>
                                                 <IconButton sx={{ padding: 0, marginRight: 1 }}>
                                                     <Icon icon="mdi:plus-circle-outline"></Icon>
                                                 </IconButton>
                                                 <Typography variant='div' sx={{ mb: 0 }} >Add Facility</Typography>
                                             </Box>
-                                        }
+                                        } */}
                                     </Box>
                                     {/* <Controller
-                                        name="facility"
-                                        control={control}
-                                        render={({ field }) => {
-                                            const listboxRef = useRef(null);
-                                            const savedOptionIdRef = useRef(null);
-                                            const savedOffsetRef = useRef(0);
-
-                                            const handleChange = (_, newValue = null) => {
-                                                field.onChange(newValue);
-                                                setFormData(prev => ({ ...prev, doctor: newValue }));
-                                                setSearchInput(newValue ? newValue.full_name : '');
-                                            };
-
-                                            const fetchDoctors = async (query, pageNum = 1) => {
-                                                if (pageNum > 1) setLoadingMore(true);
-                                                else setLoadingCustomers(true);
-
-                                                try {
-                                                    const data = await billFacility.fetchSearchAcuityDoctor(
-                                                        responseData?.so_sales_rep_id,
-                                                        query,
-                                                        pageNum
-                                                    );
-
-                                                    setPhysicians(prev => {
-                                                        if (pageNum === 1) {
-                                                            return groupPhysiciansData(data?.data?.searched_doctors || []);
-                                                        } else {
-                                                            const updated = [...prev];
-                                                            const newGrouped = groupPhysiciansData(data?.data?.searched_doctors || []);
-
-                                                            newGrouped.forEach(group => {
-                                                                const existing = updated.find(g => g.group === group.group);
-                                                                if (existing) {
-                                                                    existing.options = [...existing.options, ...group.options];
-                                                                } else {
-                                                                    updated.push(group);
-                                                                }
-                                                            });
-
-                                                            return updated;
-                                                        }
-                                                    });
-
-                                                    setHasMore(data?.data?.hasMore ?? false);
-                                                    tryRestoreWithRetries();
-                                                } finally {
-                                                    setLoadingCustomers(false);
-                                                    setLoadingMore(false);
-                                                }
-                                            };
-
-                                            const getLastVisibleOptionElement = (container) => {
-                                                if (!container) return null;
-                                                const optionEls = Array.from(container.querySelectorAll('li[data-option-id]'));
-                                                if (!optionEls.length) return null;
-
-                                                const containerRect = container.getBoundingClientRect();
-                                                let lastVisible = null;
-                                                for (const el of optionEls) {
-                                                    const r = el.getBoundingClientRect();
-                                                    if (r.top < containerRect.bottom) lastVisible = el;
-                                                    else break;
-                                                }
-                                                return lastVisible;
-                                            };
-
-                                            const restoreSavedOptionPosition = () => {
-                                                const container = listboxRef.current || document.querySelector('ul[data-acuity-autocomplete="true"]');
-                                                if (!container || !savedOptionIdRef.current) return false;
-
-                                                const target = container.querySelector(`li[data-option-id="${savedOptionIdRef.current}"]`);
-                                                if (!target) return false;
-
-                                                const desiredScrollTop = Math.max(0, target.offsetTop - (savedOffsetRef.current || 0));
-                                                container.scrollTop = desiredScrollTop;
-                                                return true;
-                                            };
-
-
-                                            const tryRestoreWithRetries = () => {
-                                                let attempts = 0;
-                                                const maxAttempts = 12;
-                                                const interval = setInterval(() => {
-                                                    const ok = restoreSavedOptionPosition();
-                                                    if (ok || attempts >= maxAttempts) {
-                                                        clearInterval(interval);
-                                                        savedOptionIdRef.current = null;
-                                                        savedOffsetRef.current = 0;
-                                                    }
-                                                    attempts++;
-                                                }, 50);
-                                            };
-                                            const value = field.value || null;
-
-                                            return (
-                                                <CustomAutocomplete
-                                                    multiple={false}
-                                                    options={(customers || []).flatMap(group =>
-                                                        (group.options || []).map(option => ({
-                                                            ...option,
-                                                            group: group.group
-                                                        }))
-                                                    )}
-                                                    groupBy={(option) => option.group || null}
-                                                    getOptionLabel={(option) => option.full_name}
-                                                    filterSelectedOptions={false}
-                                                    sx={{ width: '100%', mb: 4 }}
-                                                    value={value}
-                                                    inputValue={facilitySearchTerm}
-                                                    onChange={handleChange}
-                                                    onInputChange={(event, newInputValue, reason) => {
-                                                        if (reason === 'input') {
-                                                            setFacilitySearchTerm(newInputValue);
-
-                                                            if (debounceRef.current) clearTimeout(debounceRef.current);
-
-                                                            debounceRef.current = setTimeout(() => {
-                                                                setPage(1);
-                                                                fetchDoctors(newInputValue, 1);
-                                                            }, 800);
-                                                        }
-                                                    }}
-                                                    noOptionsText={
-                                                        loadingCustomers
-                                                            ? 'Loading Doctors...'
-                                                            : !hasMore && customers.length === 0
-                                                                ? 'No doctors found'
-                                                                : 'Type to search'
-                                                    }
-                                                    isOptionEqualToValue={(option, value) => option.id === value.id}
-                                                    renderInput={(params) => (
-                                                        <CustomTextField
-                                                            {...params}
-                                                            label=""
-                                                            error={!!errors.doctor}
-                                                            helperText={errors.doctor?.message}
-                                                            InputProps={{
-                                                                ...params.InputProps,
-                                                                endAdornment: (
-                                                                    <>
-                                                                        {loadingCustomers ? (
-                                                                            <CircularProgress color="inherit" size={20} sx={{ mr: 1 }} />
-                                                                        ) : null}
-                                                                        {params.InputProps.endAdornment}
-                                                                    </>
-                                                                ),
-                                                            }}
-                                                        />
-                                                    )}
-                                                    renderOption={(props, option) => (
-                                                        <li {...props} key={option.id} data-option-id={option.id}>
-                                                            <Box>
-                                                                <Typography variant="subtitle2" fontWeight="bold">
-                                                                    {option.full_name}
-                                                                </Typography>
-                                                                <Typography color="orange">{option.primary_soc_name}</Typography>
-                                                                <Typography variant="body2">NPI: {option.id}</Typography>
-                                                                <Typography variant="body2">{option.location}</Typography>
-                                                            </Box>
-                                                        </li>
-                                                    )}
-                                                    ListboxProps={{
-                                                        ref: listboxRef,
-                                                        'data-acuity-autocomplete': 'true',
-                                                        onScroll: async (event) => {
-                                                            const listboxNode = event.currentTarget;
-
-                                                            const reachedBottom =
-                                                                listboxNode.scrollTop + listboxNode.clientHeight >=
-                                                                listboxNode.scrollHeight - 5;
-
-                                                            if (reachedBottom && hasMore && !loadingMore) {
-                                                                const lastVisible = getLastVisibleOptionElement(listboxNode);
-                                                                if (lastVisible && lastVisible.dataset && lastVisible.dataset.optionId) {
-                                                                    savedOptionIdRef.current = lastVisible.dataset.optionId;
-                                                                    savedOffsetRef.current = lastVisible.offsetTop - listboxNode.scrollTop;
-                                                                } else {
-                                                                    savedOptionIdRef.current = null;
-                                                                    savedOffsetRef.current = 0;
-                                                                }
-
-                                                                const nextPage = page + 1;
-                                                                setPage(nextPage);
-
-                                                                await fetchDoctors(facilitySearchTerm, nextPage);
-
-                                                                tryRestoreWithRetries();
-                                                            }
-                                                        }
-                                                    }}
-                                                    renderGroup={(params) => (
-                                                        <React.Fragment key={params.key}>
-                                                            <Typography component='li'>
-                                                                <Box sx={{ fontWeight: 'bold', px: 2, py: 1 }}>{params.group}</Box>
-                                                            </Typography>
-                                                            {params.children}
-                                                            {loadingMore && (
-                                                                <Typography component='li'>
-                                                                    <Box sx={{ px: 2, py: 1, fontStyle: 'italic', color: 'gray' }}>
-                                                                        Loading more results...
-                                                                    </Box>
-                                                                </Typography>
-                                                            )}
-                                                        </React.Fragment>
-                                                    )}
-                                                />
-                                            );
-                                        }}
-                                    /> */}
-                                    <Controller
                                         name="facility"
                                         control={control}
                                         render={({ field }) => {
@@ -1486,6 +1461,328 @@ const createSalesOrder = () => {
                                                 </CustomTextField>
                                             );
                                         }}
+                                    /> */}
+
+                                    <Controller
+                                        name="facility"
+                                        control={control}
+                                        render={({ field }) => {
+                                            const listboxRef = useRef(null);
+                                            const savedOptionIdRef = useRef(null);
+                                            const savedOffsetRef = useRef(0);
+                                            const handleChange = (_, newValue = null) => {
+                                                hasUserChangedFacility.current = true;
+
+                                                if (
+                                                    newValue &&
+                                                    newValue.id &&
+                                                    newValue.isFusionFacility === false
+                                                ) {
+                                                    specialOptionSelectedRef.current = true;
+                                                    field.onChange(newValue);
+                                                    setSearchInput(newValue.fullName);
+                                                    setSelectedFacility(newValue.id);
+
+                                                    handleOpenAddFacilityModal();
+                                                    setOpen(false);
+                                                    return;
+                                                }
+
+                                                specialOptionSelectedRef.current = false;
+
+                                                field.onChange(newValue || null);
+
+                                                if (newValue) {
+                                                    setSearchInput(newValue.fullName);
+                                                    setSelectedFacility(newValue.id);
+                                                } else {
+                                                    setSearchInput('');
+                                                    setSelectedFacility(null);
+                                                }
+                                            };
+
+
+
+                                            const fetchFacilities = async (query, pageNum = 1) => {
+                                                if (pageNum > 1) setLoadingMore(true);
+                                                else setLoadingFacilities(true);
+
+                                                try {
+                                                    const data = await billFacility.fetchSearchMyFacilities(
+                                                        selectedSalesRepId || loggedInUserId,
+                                                        query,
+                                                        pageNum
+                                                    );
+
+                                                    setMyFacilities(prev => {
+                                                        if (pageNum === 1) {
+                                                            return groupMyFacilitiesData(data?.data?.searched_facilities || []);
+                                                        } else {
+                                                            const updated = [...prev];
+                                                            const newGrouped = groupMyFacilitiesData(data?.data?.searched_facilities || []);
+
+                                                            newGrouped.forEach(group => {
+                                                                const existing = updated.find(g => g.group === group.group);
+                                                                if (existing) {
+                                                                    existing.options = [...existing.options, ...group.options];
+                                                                } else {
+                                                                    updated.push(group);
+                                                                }
+                                                            });
+
+                                                            return updated;
+                                                        }
+                                                    });
+
+                                                    setHasMore(data?.data?.hasMore ?? false);
+                                                    tryRestoreWithRetries();
+                                                } finally {
+                                                    setLoadingFacilities(false);
+                                                    setLoadingMore(false);
+                                                }
+                                            };
+
+                                            const getLastVisibleOptionElement = (container) => {
+                                                if (!container) return null;
+                                                const optionEls = Array.from(container.querySelectorAll('li[data-option-id]'));
+                                                if (!optionEls.length) return null;
+
+                                                const containerRect = container.getBoundingClientRect();
+                                                let lastVisible = null;
+                                                for (const el of optionEls) {
+                                                    const r = el.getBoundingClientRect();
+                                                    if (r.top < containerRect.bottom) lastVisible = el;
+                                                    else break;
+                                                }
+                                                return lastVisible;
+                                            };
+
+                                            const restoreSavedOptionPosition = () => {
+                                                const container = listboxRef.current || document.querySelector('ul[data-acuity-autocomplete="true"]');
+                                                if (!container || !savedOptionIdRef.current) return false;
+
+                                                const target = container.querySelector(`li[data-option-id="${savedOptionIdRef.current}"]`);
+                                                if (!target) return false;
+
+                                                const desiredScrollTop = Math.max(0, target.offsetTop - (savedOffsetRef.current || 0));
+                                                container.scrollTop = desiredScrollTop;
+                                                return true;
+                                            };
+
+
+                                            const tryRestoreWithRetries = () => {
+                                                let attempts = 0;
+                                                const maxAttempts = 12;
+                                                const interval = setInterval(() => {
+                                                    const ok = restoreSavedOptionPosition();
+                                                    if (ok || attempts >= maxAttempts) {
+                                                        clearInterval(interval);
+                                                        savedOptionIdRef.current = null;
+                                                        savedOffsetRef.current = 0;
+                                                    }
+                                                    attempts++;
+                                                }, 50);
+                                            };
+                                            const flatOptions = (myFacilities || []).flatMap(group =>
+                                                (group.options || []).map(option => ({
+                                                    ...option,
+                                                    group: group.group
+                                                }))
+                                            );
+
+                                            const value = field.value || null;
+                                            useEffect(() => {
+                                                if (field.value && !defaultFacilityRef.current) {
+                                                    defaultFacilityRef.current = field.value;
+                                                    setSelectedFacility(field.value.id);
+                                                    setSearchInput(field.value.fullName);
+                                                }
+                                            }, [field.value]);
+
+                                            return (
+                                                <CustomAutocomplete
+                                                    open={open}
+                                                    // onOpen={() => {
+                                                    //     setOpen(true);
+
+                                                    //     if (!searchInput && myFacilities.length === 0) {
+                                                    //         fetchFacilities(selectedSalesRepId, "", 1);
+                                                    //     }
+                                                    // }}
+                                                    onOpen={() => {
+                                                        setOpen(true);
+                                                        setPage(1);
+                                                        // fetchFacilities('', 1);
+                                                    }}
+
+                                                    // onClose={(event, reason) => {
+                                                    //     if (reason === "toggleInput") return;
+
+                                                    //     if (field.value) {
+                                                    //         // Normal case
+                                                    //         setSearchInput(field.value.fullName);
+                                                    //     } else if (defaultFacilityRef.current) {
+                                                    //         // Restore default if nothing selected
+                                                    //         field.onChange(defaultFacilityRef.current);
+                                                    //         setSearchInput(defaultFacilityRef.current.fullName);
+                                                    //         setSelectedFacility(defaultFacilityRef.current.id);
+                                                    //     }
+
+                                                    //     setOpen(false);
+                                                    // }}
+                                                    onClose={(event, reason) => {
+                                                        if (reason === "toggleInput") return;
+
+                                                        if (specialOptionSelectedRef.current) {
+                                                            setOpen(false);
+                                                            return;
+                                                        }
+
+                                                        if (field.value) {
+                                                            setSearchInput(field.value.fullName);
+                                                        } else if (defaultFacilityRef.current) {
+                                                            field.onChange(defaultFacilityRef.current);
+                                                            setSearchInput(defaultFacilityRef.current.fullName);
+                                                            setSelectedFacility(
+                                                                defaultFacilityRef.current.id
+                                                            );
+                                                        }
+
+                                                        setOpen(false);
+                                                    }}
+                                                    multiple={false}
+                                                    options={flatOptions}
+                                                    filterOptions={(options) => options}
+                                                    groupBy={(option) => option.group || null}
+                                                    getOptionLabel={(option) =>
+                                                        typeof option === "string"
+                                                            ? option
+                                                            : option.fullName || ""
+                                                    }
+                                                    filterSelectedOptions={false}
+                                                    sx={{ width: '100%', mb: 4 }}
+                                                    value={value}
+                                                    inputValue={searchInput}
+                                                    onChange={handleChange}
+                                                    onInputChange={(event, newInputValue, reason) => {
+                                                        if (reason === "reset") {
+                                                            if (field.value) {
+                                                                setSearchInput(field.value.fullName);
+                                                            }
+                                                            return;
+                                                        }
+
+                                                        if (reason === "input") {
+                                                            setSearchInput(newInputValue);
+
+                                                            if (debounceRef.current) clearTimeout(debounceRef.current);
+
+                                                            debounceRef.current = setTimeout(() => {
+                                                                setPage(1);
+                                                                fetchFacilities(newInputValue, 1);
+                                                            }, 800);
+                                                        }
+
+                                                        if (reason === "clear") {
+                                                            setSearchInput('');
+                                                            setPage(1);
+                                                            fetchFacilities('', 1);
+                                                        }
+                                                    }}
+                                                    noOptionsText={
+                                                        loadingFacilities
+                                                            ? 'Loading Facilities...'
+                                                            : !hasMore && myFacilities.length === 0
+                                                                ? 'No Facility found'
+                                                                : 'Type to search'
+                                                    }
+                                                    isOptionEqualToValue={(option, value) => {
+                                                        if (!option || !value) return false;
+
+                                                        return String(option.id) === String(value.id);
+                                                    }}
+
+                                                    renderInput={(params) => (
+                                                        <CustomTextField
+                                                            {...params}
+                                                            label=""
+                                                            error={!!errors.doctor}
+                                                            helperText={errors.doctor?.message}
+                                                            InputProps={{
+                                                                ...params.InputProps,
+                                                                endAdornment: (
+                                                                    <>
+                                                                        {loadingFacilities ? (
+                                                                            <CircularProgress color="inherit" size={20} sx={{ mr: 1 }} />
+                                                                        ) : null}
+                                                                        {params.InputProps.endAdornment}
+                                                                    </>
+                                                                ),
+                                                            }}
+                                                        />
+                                                    )}
+                                                    renderOption={(props, option) => (
+                                                        <li {...props} key={option.id} data-option-id={option.fullName}>
+                                                            <Box>
+                                                                <Typography variant="subtitle2" fontWeight="bold">
+                                                                    {option.fullName}
+                                                                </Typography>
+                                                                <Typography variant="body2">
+                                                                    {option.location}
+                                                                </Typography>
+                                                            </Box>
+                                                        </li>
+                                                    )}
+                                                    ListboxProps={{
+                                                        ref: listboxRef,
+                                                        'data-acuity-autocomplete': 'true',
+                                                        onScroll: async (event) => {
+                                                            const listboxNode = event.currentTarget;
+
+                                                            const reachedBottom =
+                                                                listboxNode.scrollTop + listboxNode.clientHeight >=
+                                                                listboxNode.scrollHeight - 5;
+
+                                                            if (reachedBottom && hasMore && !loadingMore) {
+                                                                const lastVisible = getLastVisibleOptionElement(listboxNode);
+                                                                if (lastVisible && lastVisible.dataset && lastVisible.dataset.optionId) {
+                                                                    savedOptionIdRef.current = lastVisible.dataset.optionId;
+                                                                    savedOffsetRef.current = lastVisible.offsetTop - listboxNode.scrollTop;
+                                                                } else {
+                                                                    savedOptionIdRef.current = null;
+                                                                    savedOffsetRef.current = 0;
+                                                                }
+
+                                                                const nextPage = page + 1;
+                                                                setPage(nextPage);
+
+                                                                await fetchFacilities(searchInput, nextPage);
+
+                                                                tryRestoreWithRetries();
+                                                            }
+                                                        }
+                                                    }}
+                                                    renderGroup={(params) => (
+                                                        <React.Fragment key={params.key}>
+                                                            <Typography component="li">
+                                                                <Box sx={{ fontWeight: 'bold', px: 2, py: 1 }}>
+                                                                    {params.group}
+                                                                </Box>
+                                                            </Typography>
+                                                            {params.children}
+                                                            {loadingMore && (
+                                                                <Typography component="li">
+                                                                    <Box sx={{ px: 2, py: 1, fontStyle: 'italic', color: 'gray' }}>
+                                                                        Loading more results...
+                                                                    </Box>
+                                                                </Typography>
+                                                            )}
+                                                        </React.Fragment>
+                                                    )}
+                                                />
+
+                                            );
+                                        }}
                                     />
 
                                     <Typography variant='h4' sx={{ pb: 1 }}>
@@ -1575,7 +1872,6 @@ const createSalesOrder = () => {
                                     }}
                                 >
 
-                                    {/* product info */}
 
                                     {updatedCartProducts.length > 0 ? updatedCartProducts
                                         // .filter(product => product.product_type === 'Normal')
@@ -2235,8 +2531,8 @@ const createSalesOrder = () => {
             </Box>
 
 
-            <AddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} hideFields={hideFields}
-                setFacilityRefreshState={setFacilityRefreshState} facilityRefreshState={facilityRefreshState} />
+            <NewAddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} hideFields={hideFields}
+                setFacilityRefreshState={setFacilityRefreshState} facilityRefreshState={facilityRefreshState} selectedFacilityDetails={selectedFacilityDetails} />
 
 
             <AddItemModal open={openAddItem} handleOpen={handleClickOpenAddItem} handleClose={handleClickCloseAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} allograftProducts={allograftProducts} isPriceLocked={isPriceLocked} myRole={myRole} />
@@ -2250,7 +2546,8 @@ const createSalesOrder = () => {
             <EditLapiLockItemModal open={openEditLapiLockItem} handleClose={handleClickCloseEditLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} submission={submissionType} cartProducts={cartProducts} onItemUpdated={handleUpdateProduct} notHitApi={false} soNum='' />
 
 
-            {openStepAdd &&
+            {
+                openStepAdd &&
                 <AddCapCodesModal open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} soNum='' />
             }
             <EditCapCodesModal open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} />

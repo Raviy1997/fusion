@@ -796,7 +796,7 @@ const savedOrders = () => {
                 {
                     columns: [
                         { image: logoBase64, width: 170 },
-                        { text: `Sales Order Form\nP-${safe(orderPreviewSoData?.so_num)}`, style: 'soHeader', margin: [0, 20, 0, 0] },
+                        { text: `Sales Order Form\n${safe(orderPreviewSoData?.custom_so)}`, style: 'soHeader', margin: [0, 20, 0, 0] },
                         {
                             stack: (orderPreviewSoData?.is_this_metalogix_SO === 'Yes' && orderPreviewSoData?.invoice_facility === 'Invoice facility from Metalogix')
                                 ? ['Metalogix']
@@ -1989,15 +1989,17 @@ const savedOrders = () => {
                                                         <ListItemIcon><Icon icon='mdi:email-outline' fontSize={20} /></ListItemIcon>
                                                         <ListItemText primary=' Email' />
                                                     </MenuItem>
-                                                    <MenuItem
-                                                        onClick={() => {
-                                                            handleClickOpenDuplicateOrder(row.original);
-                                                            handleClose();
-                                                        }}
-                                                    >
-                                                        <ListItemIcon><Icon icon='mdi:content-copy' fontSize={20} /></ListItemIcon>
-                                                        <ListItemText primary='Duplicate' />
-                                                    </MenuItem>
+                                                    {row?.original?.order_status !== 'Approved' && (
+                                                        <MenuItem
+                                                            onClick={() => {
+                                                                handleClickOpenDuplicateOrder(row.original);
+                                                                handleClose();
+                                                            }}
+                                                        >
+                                                            <ListItemIcon><Icon icon='mdi:content-copy' fontSize={20} /></ListItemIcon>
+                                                            <ListItemText primary='Duplicate' />
+                                                        </MenuItem>
+                                                    )}
                                                 </>
                                             }
                                             <MenuItem

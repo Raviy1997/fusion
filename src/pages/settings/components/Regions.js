@@ -458,7 +458,7 @@ const Regions = () => {
 
 
 
-    const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
+    const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 25 });
 
     const memoizedColumns = useMemo(() => columns || [], [columns])
 

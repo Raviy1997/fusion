@@ -27,6 +27,7 @@ const defaultProvider = {
     filteredSalesWithPo: [],
     filteredOverrideRequest: [],
     filteredProductsByDivision: [],
+    myFacilities: [],
     fetchBillFacilities: () => Promise.resolve(),
     fetchSalesWithoutPo: () => Promise.resolve(),
     deleteSalesOrderWithoutPo: () => Promise.resolve(),
@@ -58,6 +59,7 @@ const defaultProvider = {
     fetchFilteredOverrideRequest: () => Promise.resolve(),
     fetchProductsByDivision: () => Promise.resolve(),
     fetchRequestRestockCase: () => Promise.resolve(),
+    fetchSearchMyFacilities: () => Promise.resolve(),
     setLoading: () => { }
 }
 
@@ -84,6 +86,7 @@ const SalesOrdersProvider = ({ children }) => {
     const [filteredSalesWithPo, setFilteredSalesWithPo] = useState([])
     const [filteredOverrideRequest, setFilteredOverrideRequest] = useState([])
     const [filteredProductsByDivision, setFilteredProductsByDivision] = useState([])
+    const [myFacilities, setMyFacilities] = useState([])
 
 
 
@@ -1209,6 +1212,40 @@ const SalesOrdersProvider = ({ children }) => {
         }
     }
 
+    const fetchSearchMyFacilities = async (soSalesRepID, searchText, pageNum = 1) => {
+        // setLoading(true);
+
+        const formData = new URLSearchParams();
+        formData.append('so_sales_rep_id', soSalesRepID);
+        formData.append('page', pageNum);
+        if (searchText) {
+            formData.append('search-text', searchText);
+        }
+
+        try {
+            const response = await apiRequest({
+                url: settingsConfig.getSearchMyFacilities,
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                data: formData.toString(),
+                token,
+            });
+
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                if (response?.data?.searched_facilities?.length > 0) {
+                    setMyFacilities(response?.data);
+                }
+            } else { }
+            return response;
+        } catch (error) {
+            toast.error(error?.response?.data?.message);
+        } finally {
+            // setLoading(false);
+        }
+    };
+
     const values = {
         loading,
         billFacilities,
@@ -1229,6 +1266,7 @@ const SalesOrdersProvider = ({ children }) => {
         filteredSalesWithPo,
         filteredOverrideRequest,
         filteredProductsByDivision,
+        myFacilities,
         fetchBillFacilities,
         fetchSalesWithoutPo,
         deleteSalesOrderWithoutPo,
@@ -1260,6 +1298,7 @@ const SalesOrdersProvider = ({ children }) => {
         fetchFilteredOverrideRequest,
         fetchProductsByDivision,
         fetchRequestRestockCase,
+        fetchSearchMyFacilities,
         setLoading
     }
 

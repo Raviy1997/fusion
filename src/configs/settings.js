@@ -181,6 +181,7 @@ export default {
     getFacilityAlternateEmail: '/orders-without-po/alternate-email/',
     getProductsByDivision: '/filter-products-by-division/',
     getRequestRestockSalesOrder: '/request-restock-sales-order/',
+    getSearchMyFacilities: '/bill-facility/search-facility/',
 
 
     // Inventory Orders URLs

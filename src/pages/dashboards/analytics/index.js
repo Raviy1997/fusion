@@ -5346,7 +5346,7 @@ const index = () => {
               </Grid>
             </Grid>
             <Grid item xs={12} md={12} >
-              <Box className="trends-graph" sx={{ mt: 8 }}>
+              <Box className="trends-graph show-markers" sx={{ mt: 8 }}>
                 <Box className="fus-graph" sx={{ mb: 4 }}>
                   {(
                     (

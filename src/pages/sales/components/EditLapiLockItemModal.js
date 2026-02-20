@@ -127,10 +127,10 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
 
 
     const selectedCustomer = customers.find(customer =>
-        String(customer.Number) === String(selectedFacility) ||
-        customer.Name === selectedFacility
+        String(customer.number) === String(selectedFacility) ||
+        String(customer.name) === String(selectedFacility) || String(customer.fusion_facility_id) === String(selectedFacility)
     );
-    const selectedFacilityName = selectedCustomer?.Name || '';
+    const selectedFacilityName = selectedCustomer?.name || '';
 
     const mapSubmissionTypeToInvoiceFormat = (type) => {
         switch (type) {
