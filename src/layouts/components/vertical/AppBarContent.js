@@ -7,6 +7,7 @@ import Icon from 'src/@core/components/icon'
 
 // ** Components
 import Autocomplete from 'src/layouts/components/Autocomplete'
+import SupportDialog from 'src/layouts/components/SupportDialog'
 import ModeToggler from 'src/@core/layouts/components/shared-components/ModeToggler'
 import UserDropdown from 'src/@core/layouts/components/shared-components/UserDropdown'
 import LanguageDropdown from 'src/@core/layouts/components/shared-components/LanguageDropdown'
@@ -129,22 +130,23 @@ const AppBarContent = props => {
 
   const { setLoading } = useSpinner()
 
-  const [isFullScreen, setIsFullScreen] = useState(false);
+  const [isFullScreen, setIsFullScreen] = useState(false)
 
   const handleClick = () => {
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen();
-      setIsFullScreen(true);
+      document.documentElement.requestFullscreen()
+      setIsFullScreen(true)
     } else {
       if (document.exitFullscreen) {
-        document.exitFullscreen();
-        setIsFullScreen(false);
+        document.exitFullscreen()
+        setIsFullScreen(false)
       }
     }
   }
 
   useEffect(() => {
     announcement.fetchGeneralInfo()
+
     // billFacility.fetchBillFacilities()
   }, [])
 
@@ -161,47 +163,52 @@ const AppBarContent = props => {
           </IconButton>
         ) : null}
         {/* {auth.user && <Autocomplete hidden={hidden} settings={settings} />} */}
-        <Box className="fo-announcement-text" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4 }}>
-          <Typography className="fo-announcement-text-title" fontSize={'16.8px'}>
+        <Box
+          className='fo-announcement-text'
+          sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4 }}
+        >
+          <Typography className='fo-announcement-text-title' fontSize={'16.8px'}>
             <IconButton>
-              <Icon icon="mdi:bell-outline"></Icon>
+              <Icon icon='mdi:bell-outline'></Icon>
             </IconButton>
 
             <Link
               href={announcementData?.title_link || '#'}
-              underline="none"
+              underline='none'
               sx={{ color: 'inherit', textDecoration: 'none' }}
-              target="_blank"
-              rel="noopener noreferrer"
+              target='_blank'
+              rel='noopener noreferrer'
             >
               {announcementData?.title}
             </Link>
-
           </Typography>
-          <Typography className="fo-announcement-text-light" fontSize={'14px'} color='secondary'>
+          <Typography className='fo-announcement-text-light' fontSize={'14px'} color='secondary'>
             <Link
               href={announcementData?.description_link || '#'}
-              underline="none"
+              underline='none'
               sx={{ color: 'inherit', textDecoration: 'none' }}
-              target="_blank"
-              rel="noopener noreferrer"
+              target='_blank'
+              rel='noopener noreferrer'
             >
               {announcementData?.description}
             </Link>
-
           </Typography>
         </Box>
       </Box>
-      <Box className='actions-right' sx={{ display: 'flex', alignItems: 'center' }}>
-        <IconButton
+      <Box className='actions-right' sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+        <SupportDialog />
+
+        {/* <IconButton
           className="full-screen-icon"
           onClick={handleClick}
-          color='inherit'
-        >
+          color='inherit'>
           <Icon icon={isFullScreen ? 'mdi:fullscreen-exit' : 'mdi:fullscreen'} fontSize='22px' />
-        </IconButton>
+
+
+        </IconButton>*/}
+
         {/* <LanguageDropdown settings={settings} saveSettings={saveSettings} /> */}
-        <ModeToggler settings={settings} saveSettings={saveSettings} />
+        {<ModeToggler settings={settings} saveSettings={saveSettings} />}
         {auth.user && (
           <>
             {/* <ShortcutsDropdown settings={settings} shortcuts={shortcuts} /> */}
@@ -210,7 +217,7 @@ const AppBarContent = props => {
           </>
         )}
       </Box>
-    </Box >
+    </Box>
   )
 }
 
