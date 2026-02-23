@@ -19,6 +19,7 @@ const defaultProvider = {
     filteredTrainingInfo: [],
     salesPersonByDist: [],
     coursesByCatId: [],
+    filteredZips: [],
     fetchSalesCommissionSummaryReportsInformation: () => Promise.resolve(),
     fetchSalesPerson: () => Promise.resolve(),
     fetchFilteredSalesCommissionSummaryReportInfo: () => Promise.resolve(),
@@ -56,7 +57,7 @@ const SalesReportProvider = ({ children }) => {
     const [filteredMiscRoyaltyReport, setFilteredMiscRoyaltyReport] = useState([])
     const [filteredTrainingInfo, setFilteredTrainingInfo] = useState([])
     const [coursesByCatId, setCoursesByCatId] = useState([])
-
+    const [filteredZips, setFilteredZips] = useState([])
 
     const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
 
@@ -323,6 +324,7 @@ const SalesReportProvider = ({ children }) => {
     const fetchFilteredItemizedSales = async ({
         myDivision = [],
         myState = [],
+        myRegions = [],
         myZips = [],
         myFacility = [],
         myProductItemNumbers = [],
@@ -349,8 +351,13 @@ const SalesReportProvider = ({ children }) => {
             }
 
             if (myZips.length > 0) {
-                const stateStr = myZips.join(';')
-                formData.append('zipcodes', stateStr)
+                const zipStr = myZips.join(';')
+                formData.append('zipcodes', zipStr)
+            }
+
+            if (myRegions.length > 0) {
+                const regionStr = myRegions.join(';')
+                formData.append('na_region_id', regionStr)
             }
 
             if (myFacility.length > 0) {
@@ -777,15 +784,14 @@ const SalesReportProvider = ({ children }) => {
             if (normalizedDivision.length > 0) {
                 formData.append('division_id', normalizedDivision.join(';'));
             }
-
             if (myState.length > 0) {
                 const stateStr = myState.join(';')
                 formData.append('states', stateStr)
             }
 
             if (myZips.length > 0) {
-                const stateStr = myZips.join(';')
-                formData.append('zipcodes', stateStr)
+                const zipStr = myZips.join(';')
+                formData.append('zipcodes', zipStr)
             }
 
             if (myFacility.length > 0) {
@@ -829,6 +835,36 @@ const SalesReportProvider = ({ children }) => {
         }
     }
 
+    const fetchFilteredZipsByRegions = async (regionsID, changeRegionId) => {
+        setLoading(true)
+
+        try {
+            const formData = new URLSearchParams()
+            formData.append('na_region_id', regionsID)
+            // formData.append('is_region_changed', changeRegionId)
+
+            const response = await apiRequest({
+                url: reportConfig.getFilteredZipsByRegions,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setFilteredZips(response?.data || [])
+            } else {
+                toast.error(response.message)
+            }
+            return response
+        } catch (error) {
+            console.error('Error fetching bill facilities:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch bill facilities')
+        } finally {
+            setLoading(false)
+        }
+    }
 
     const values = {
         loading,
@@ -842,6 +878,7 @@ const SalesReportProvider = ({ children }) => {
         filteredTrainingInfo,
         salesPersonByDist,
         coursesByCatId,
+        filteredZips,
         fetchSalesCommissionSummaryReportsInformation,
         fetchSalesOrderSummaryReportsInformation,
         fetchSalesPerson,
@@ -861,6 +898,7 @@ const SalesReportProvider = ({ children }) => {
         fetchSalesPersonByDist,
         fetchCoursesByCatId,
         fetchFilteredItemizedSalesDocuments,
+        fetchFilteredZipsByRegions,
         setLoading
     }
 

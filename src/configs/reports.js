@@ -5,7 +5,7 @@ export default {
     getOrderSummaryReport: '/report/sales-order-summary/',
     getItemizedSalesReport: '/report/itemized-sales/',
     getPaginationItemizedSalesReport: '/report/itemized-sales/infinite-scroll/',
-
+    getFilteredZipsByRegions: '/report/itemized-sales/filter-na-region-zips/',
 
     // INVENTORY REPORT URLS
     getInventoryAvailableForSaleReport: '/report/inventory/available-for-sales/',

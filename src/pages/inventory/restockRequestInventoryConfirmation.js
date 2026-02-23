@@ -703,6 +703,21 @@ const restockRequestInventoryConfirmation = () => {
     }
 
     const handleSubmitAllograftPlaceOrder = async (formValues) => {
+        if (!selectedFacilityDetails?.is_fusion_facility) {
+            setValue('facility', '');
+            setSelectedFacility('');
+            defaultFacilityRef.current = null;
+            setSearchInput('');
+            // toast.error(
+            //     <>
+            //         Facility Not Eligible! <br />
+            //         The selected facility is not eligible for billing. Please select or create an eligible facility.
+            //     </>
+            // );
+            return;
+        }
+
+
         const address = selectedFacilityAddress || {};
         const formattedArriveByDate = formValues.arriveByDate
             ? new Date(formValues.arriveByDate).toLocaleDateString('en-US', {
@@ -1316,7 +1331,7 @@ const restockRequestInventoryConfirmation = () => {
 
                                                     try {
                                                         const data = await billFacility.fetchSearchMyFacilities(
-                                                            selectedSalesRepId,
+                                                            salesRepId,
                                                             query,
                                                             pageNum
                                                         );
@@ -1413,13 +1428,13 @@ const restockRequestInventoryConfirmation = () => {
                                                         //     setOpen(true);
 
                                                         //     if (!searchInput && myFacilities.length === 0) {
-                                                        //         fetchFacilities(selectedSalesRepId, "", 1);
+                                                        //         fetchFacilities(responseData?.so_sales_rep_id, "", 1);
                                                         //     }
                                                         // }}
                                                         onOpen={() => {
                                                             setOpen(true);
                                                             setPage(1);
-                                                            // fetchFacilities('', 1);
+                                                            fetchFacilities('', 1);
                                                         }}
 
                                                         // onClose={(event, reason) => {

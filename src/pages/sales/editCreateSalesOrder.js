@@ -800,6 +800,20 @@ const editCreateSalesOrder = () => {
             (customer) => String(customer.name) === String(selectedFacility) || String(customer.fusion_facility_id) === String(selectedFacility) || String(customer.number) === String(selectedFacility)
         );
 
+        if (!selectedCustomer?.is_fusion_facility) {
+            setValue('facility', '');
+            setSelectedFacility('');
+            defaultFacilityRef.current = null;
+            setSearchInput('');
+            // toast.error(
+            //     <>
+            //         Facility Not Eligible! <br />
+            //         The selected facility is not eligible for billing. Please select or create an eligible facility.
+            //     </>
+            // );
+            return;
+        }
+
         const res = await billFacility.billFacilityConfirm({
             submissionType: submissionType,
             customerNumber: selectedCustomer?.number || '',
@@ -1683,7 +1697,7 @@ const editCreateSalesOrder = () => {
                                                     onOpen={() => {
                                                         setOpen(true);
                                                         setPage(1);
-                                                        // fetchFacilities('', 1);
+                                                        fetchFacilities('', 1);
                                                     }}
 
                                                     // onClose={(event, reason) => {
