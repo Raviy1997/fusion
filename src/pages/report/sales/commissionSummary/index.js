@@ -1,34 +1,15 @@
-import React, { forwardRef, use, useEffect, useRef, useState } from 'react'
-import { format } from 'date-fns';
+import React, { forwardRef, useEffect, useRef, useState } from 'react'
+import { Box, Button, Card, Typography, CircularProgress, IconButton, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material'
 import { styled } from '@mui/material/styles'
 import { Icon } from '@iconify/react'
-import {
-    Box, Button, Card, CardContent,
-    Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogActions,
-    ListItemIcon,
-    TextField,
-    ListItemText,
-    FormControl,
-    FormLabel,
-    FormControlLabel,
-    IconButton, Menu, MenuItem, Typography,
-    CircularProgress
-} from '@mui/material'
-import CommissionSummaryPdfContent from './pdfReport';
-import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
-import { useRouter } from 'next/router';
-import Spinner from 'src/@core/components/spinner';
-import CustomTextField from 'src/@core/components/mui/text-field';
-import * as pdfMake from "pdfmake/build/pdfmake";
-import * as pdfFonts from "pdfmake/build/vfs_fonts";
-import { useSpinner } from 'src/context/SpinnerContext';
-import { useSalesReports } from 'src/hooks/reports/sales/useSales';
+import { useSpinner } from 'src/context/SpinnerContext'
+import Spinner from 'src/@core/components/spinner'
+import apiClient from 'src/store/apiHelper/apiClient'
+import CustomTextField from 'src/@core/components/mui/text-field'
+import * as pdfMake from "pdfmake/build/pdfmake"
+import * as pdfFonts from "pdfmake/build/vfs_fonts"
 
-pdfMake.vfs = pdfFonts.vfs;
+pdfMake.vfs = pdfFonts.vfs
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
@@ -46,884 +27,606 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     }
 }))
 
-const CommissionSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
-    const pdfRef = useRef();
-    const [pdfLoading, setPdfLoading] = useState(false)
+const MultiplierTooltip = ({ children }) => {
+    const [show, setShow] = useState(false)
+    const tooltipText = "Commission Adjustment Notice: This case’s total sales are below the full commission threshold, so the full rate does not apply. Your commission has been adjusted proportionally based on the shortfall."
+
+    return (
+        <span
+            style={{ position: 'relative', display: 'inline-block', cursor: 'help' }}
+            onMouseEnter={() => setShow(true)}
+            onMouseLeave={() => setShow(false)}
+        >
+            {children}
+            {show && (
+                <span style={{
+                    position: 'absolute', bottom: 28, left: '50%', transform: 'translateX(-50%)',
+                    background: '#333', color: 'white', padding: '10px 14px', borderRadius: 6,
+                    fontSize: 11, width: 300, whiteSpace: 'normal', lineHeight: 1.4, zIndex: 10, fontWeight: 400
+                }}>
+                    {tooltipText}
+                    <span style={{
+                        position: 'absolute', top: '100%', left: '50%', transform: 'translateX(-50%)',
+                        border: '5px solid transparent', borderTopColor: '#333'
+                    }} />
+                </span>
+            )}
+        </span>
+    )
+}
+
+const CustomCommissionReport = forwardRef(({ }, ref) => {
     const [responseData, setResponseData] = useState(null)
     const [reportLoading, setReportLoading] = useState(true)
-    const [pdfFile, setPdfFile] = useState(null);
-    const report = useSalesReports()
+    const [pdfLoading, setPdfLoading] = useState(false)
+    const [pdfFile, setPdfFile] = useState(null)
+    const [openEmailModal, setOpenEmailModal] = useState(false)
+    const [emailSending, setEmailSending] = useState(false)
     const { setLoading } = useSpinner()
 
-
     const [formData, setFormData] = useState({
-        to: '',
-        cc: '',
-        subject: '',
-        messageBody: '',
-    });
-
-
-    useEffect(() => {
-        setLoading(report.loading)
-    }, [report.loading])
-
+        to: '', cc: '', subject: '', messageBody: ''
+    })
 
     const handleChange = (e) => {
-        const { name, value } = e.target;
-        setFormData((prevData) => ({
-            ...prevData,
-            [name]: value,
-        }));
-    };
-
+        const { name, value } = e.target
+        setFormData(prev => ({ ...prev, [name]: value }))
+    }
 
     useEffect(() => {
         const fetchReport = async () => {
             try {
-                setReportLoading(true);
+                setReportLoading(true)
+                const jsonFilters = localStorage.getItem('commissionSummaryReportFilters')
+                if (!jsonFilters) return
 
-                const jsonFilters = localStorage.getItem('commissionSummaryReportFilters');
-                if (!jsonFilters) return;
+                const filters = JSON.parse(jsonFilters)
 
-                const filters = JSON.parse(jsonFilters);
+                const params = new URLSearchParams()
 
-                const res = await report.fetchFilteredSalesCommissionSummaryReportInfo(filters);
+                const appendParam = (key, value) => {
+                    if (Array.isArray(value)) {
+                        params.append(key, value.join(';'))
+                    } else if (value !== undefined && value !== null && value !== '') {
+                        params.append(key, value)
+                    }
+                }
 
-                if (res?.messageCode === 200 && res?.messageType === "success") {
-                    setResponseData(res.data);
-                } else {
-                    console.error("Failed to fetch commission summary report", res);
+                appendParam('division_id', filters.division)
+                appendParam('location-group', filters.locationGroup)
+                appendParam('salesperson', filters.salesPerson)
+                appendParam('my_facility', filters.myFacility)
+                appendParam('my_physician', filters.physician)
+
+                if (filters.daterange) {
+                    params.append('daterange', filters.daterange)
+                }
+
+                const res = await apiClient.post(
+                    '/new-sales-commision-summary-report/',
+                    params,
+                    { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
+                )
+
+                if (res.data?.messageCode === 200 && res.data?.messageType === "success") {
+                    setResponseData(res.data.data)
                 }
             } catch (err) {
-                console.error("Error fetching commission summary report:", err);
+                console.error("Error fetching custom commission report:", err)
             } finally {
-                setReportLoading(false);
+                setReportLoading(false)
             }
-        };
+        }
 
-        if (!responseData) fetchReport();
-    }, [responseData]);
+        if (!responseData) fetchReport()
+    }, [responseData])
 
+    const reports = responseData?.reports || []
+    const commissionSummary = responseData?.commission_summary || {}
+    const isDisabled = reports.length === 0
 
+    const ruleSummaryData = Object.entries(commissionSummary).map(([rule, data]) => ({
+        rule, count: data.count, sales: data.sales, commission: data.commission
+    })).sort((a, b) => b.commission - a.commission)
 
-    const border = {
-        border: '1px solid #ddd',
-        padding: '15px 10px',
-        minWidth: 75
-    };
-    const th = {
-        padding: '15px 10px', fontSize: '12px',
-        minWidth: 75
-    };
+    const salespersonSummary = {}
+    reports.forEach(r => {
+        const name = r.salesman || 'Unknown'
+        if (!salespersonSummary[name]) {
+            salespersonSummary[name] = { sales: 0, commission: 0, orders: 0 }
+        }
+        salespersonSummary[name].sales += parseFloat(r.subtotal) || 0
+        salespersonSummary[name].commission += parseFloat(String(r.dist).replace(/,/g, '')) || 0
+        salespersonSummary[name].orders += 1
+    })
+    const salespersonData = Object.entries(salespersonSummary)
+        .map(([name, data]) => ({ name, ...data }))
+        .sort((a, b) => b.sales - a.sales)
 
-    const headerbg = {
-        background: '#000',
-        color: '#fff'
-
-    };
-
-    const verticalAlign = {
-        verticalAlign: 'baseline'
-
-    };
-
-    const textOrg = {
-        color: ' #fcb63a'
-    };
-
-    const heading = {
-        fontWeight: 500,
-        fontSize: 22,
-        textAlign: 'center'
-    };
-
-    const headingH4 = {
-        fontWeight: 500,
-        fontSize: 18,
-        textAlign: 'center',
-        marginBottom: 10
-    };
-
-    const headingH5 = {
-        fontWeight: 500,
-        fontSize: 16,
-        textAlign: 'center',
-        marginBottom: 10
-    };
-
-
-    const tableContent = {
-        width: '100%', borderCollapse: 'collapse', margin: '0px auto 30px', border: '1px  solid #ddd', textAlign: 'left', fontSize: 12
-    };
-
-    const tableContentSec = {
-        width: '95%', margin: '0px auto 30px',
-    };
-    const tableHeader = {
-        width: '85%',
-        margin: ' 10px auto 30px', paddingBottom: 4
-
-    }
-
-    const p = {
-        fontSize: '12px',
-        fontWeight: 400,
-        margin: 0
-    };
-    const table = {
-        width: '100%',
-        maxWidth: '85%',
-        margin: 'auto',
-    };
-
-    const mainSection = {
-        width: '100%', borderCollapse: 'collapse',
-    };
-
-    const Icons = { color: 'inherit', marginLeft: '20px' }
-
-    const socialIcons = {
-        width: '95%', borderCollapse: 'collapse', margin: ' 30px auto 0px', textAlign: 'right'
-    };
-
-    const reports = responseData?.reports || [];
-
-    const isDisabled = reports.length === 0;
-
-
-    const rows = reports?.map(report => {
-        const quantities = report.products.map(product => product.qty);
-        const prices = report.products.map(product => `$${product.unit_price}`);
-        const salesItems = report.products.map(product => product.description);
-
-        return {
-            soNumber: report.so_num,
-            doctor: report.doctor,
-            customer: report.customer,
-            customerPo: report.customerPo,
-            salesPerson: report.salesman,
-            salesItems,
-            trayNumber: report.tray_number || "-",
-            dateCompleted: report.dateCompleted,
-            status: "",
-            quantities,
-            prices,
-            totalPrice: `$${report.subtotal.toFixed(2)}`,
-            distPercent: report.dist,
-            repPercent: report.rep,
-        };
-    });
-
-    const grandTotal = `$${responseData?.grand_total_subtotal}`;
-    const grandTotalDist = `$${responseData?.grand_total_dist}`;
-    const grandTotalRep = `$${responseData?.grand_total_rep}`;
-
-
-    const parseAmount = (value) => {
-        if (!value) return 0;
-        return parseFloat(value.toString().replace(/,/g, ''));
-    };
+    const grandTotalSales = parseFloat(String(responseData?.grand_total_subtotal).replace(/,/g, '')) || 0
+    const grandTotalCommission = parseFloat(String(responseData?.grand_total_dist).replace(/,/g, '')) || 0
+    const totalOrders = reports.length
+    const totalLineItems = reports.reduce((sum, r) => sum + (r.products?.length || 0), 0)
 
     const handleExport = (e) => {
-        e.preventDefault();
-
-        const reports = responseData?.reports || [];
-        const csvRows = [];
-
-        const showDist = responseData?.total_dist_status === 'Yes' && responseData?.my_role_id !== 3;
-        const showRep = responseData?.total_rep_status === 'Yes';
-
+        e.preventDefault()
+        const csvRows = []
         const csvSafe = (text) => {
-            if (text == null) return '';
-            const str = text.toString();
+            if (text == null) return ''
+            const str = text.toString()
             if (str.includes(',') || str.includes('"') || str.includes('\n')) {
-                return `"${str.replace(/"/g, '""')}"`;
+                return `"${str.replace(/"/g, '""')}"`
             }
-            return str;
-        };
-
-        const headerRow = [
-            'SO #',
-            'Doctor',
-            'Customer',
-            'Customer PO',
-            'Sales',
-            'Tray Number',
-            'Date Completed',
-            'Quantity',
-            'Total Price',
-        ];
-
-        if (showDist) headerRow.push('Dist % 1');
-        if (showRep) headerRow.push('Rep % 1');
-
-        csvRows.push(headerRow);
-
-        csvRows.push([]);
-
-        reports.forEach(report => {
-            const {
-                so_num,
-                doctor,
-                customer,
-                customerPo,
-                salesman,
-                tray_number,
-                dateCompleted,
-                products = [],
-                subtotal,
-                dist,
-                rep,
-            } = report;
-
-            const row = [
-                csvSafe(so_num),
-                csvSafe(doctor),
-                csvSafe(customer),
-                csvSafe(customerPo),
-                csvSafe(salesman),
-                csvSafe(tray_number),
-                csvSafe(dateCompleted),
-                'FulFilled',
-                `$${parseFloat(subtotal || 0).toFixed(2)}`
-            ];
-
-            if (showDist) row.push(`$${parseFloat(dist || 0).toFixed(2)}`);
-            if (showRep) row.push(`$${parseFloat(rep || 0).toFixed(2)}`);
-
-            csvRows.push(row);
-            csvRows.push([]);
-
-            products.forEach(product => {
-                const productRow = [
-                    '', '', '', '',
-                    csvSafe(product.description),
-                    '', '',
-                    `${product.qty} - ea`,
-                    csvSafe(`$${parseFloat(product.unit_price || 0).toFixed(2)}`)
-                ];
-
-                if (showDist) productRow.push('');
-                if (showRep) productRow.push(csvSafe(`$${parseFloat(product.item_rep_price || 0).toFixed(2)}`));
-
-                csvRows.push(productRow);
-                csvRows.push([]);
-            });
-        });
-        csvRows.push([]);
-
-        const grandTotalRow = [
-            'Grand Total:', '', '', '', '', '', '', '',
-            `$${parseAmount(responseData?.grand_total_subtotal).toFixed(2)}`
-        ];
-
-        if (showDist) {
-            grandTotalRow.push(
-                `$${parseAmount(responseData?.grand_total_dist).toFixed(2)}`
-            );
+            return str
         }
 
-        if (showRep) {
-            grandTotalRow.push(
-                `$${parseAmount(responseData?.grand_total_rep).toFixed(2)}`
-            );
-        }
+        csvRows.push(['SO #', 'Doctor', 'Customer', 'Distributor', 'Sales', 'Date Completed', 'Rule Applied', 'Multiplier', 'Total Price', 'Commission'])
+        csvRows.push([])
 
-        csvRows.push(grandTotalRow);
+        reports.forEach(r => {
+            const multiplier = parseFloat(r.multiplier) || 1.0
+            csvRows.push([
+                csvSafe(r.so_num), csvSafe(r.doctor), csvSafe(r.customer),
+                csvSafe(r.distributor), csvSafe(r.salesman),
+                csvSafe(r.dateCompleted), csvSafe(r.rule_applied || ''),
+                multiplier < 1.0 ? multiplier.toFixed(2) : '',
+                `$${parseFloat(r.subtotal || 0).toFixed(2)}`,
+                `$${parseFloat(String(r.dist).replace(/,/g, '') || 0).toFixed(2)}`
+            ])
+            csvRows.push([])
+            ;(r.products || []).forEach(p => {
+                csvRows.push([
+                    '', '', '', '', csvSafe(p.description), '', '', '',
+                    `$${parseFloat(String(p.unit_price).replace(/,/g, '') || 0).toFixed(2)}`,
+                    `$${parseFloat(String(p.item_rep_price).replace(/,/g, '') || 0).toFixed(2)}`
+                ])
+                csvRows.push([])
+            })
+        })
+        csvRows.push([])
+        csvRows.push(['Grand Total:', '', '', '', '', '', '', '', `$${grandTotalSales.toFixed(2)}`, `$${grandTotalCommission.toFixed(2)}`])
 
-        const commissionTotalRow = [
-            'Commission Total:', '', '', '', '', '', '', '',
-            showDist
-                ? `$${parseAmount(responseData?.grand_total_dist).toFixed(2)}`
-                : showRep
-                    ? `$${parseAmount(responseData?.grand_total_rep).toFixed(2)}`
-                    : ''
-        ];
-
-        if (showDist) commissionTotalRow.push('');
-        if (showRep) commissionTotalRow.push('');
-
-        csvRows.push(commissionTotalRow);
-
-
-        const csvContent = csvRows.map(row => row.join(',')).join('\n');
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-
-        const link = document.createElement('a');
-        link.href = url;
-        link.setAttribute('download', 'SalesCommissionReport.csv');
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-    };
+        const csvContent = csvRows.map(row => row.join(',')).join('\n')
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+        const url = URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = url
+        link.setAttribute('download', 'CustomCommissionReport.csv')
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+    }
 
     const handlePdfExport = (isTriggeredFromEmail = false) => {
-        setPdfLoading(true);
-
+        setPdfLoading(true)
         try {
-            const headerColor = '#000000';
-            const textColor = '#fcb63a';
-
-            const isDist = responseData?.total_dist_status === 'Yes' && responseData?.my_role_id !== 3;
-            const isTotalRepStatus = responseData?.total_rep_status === 'Yes';
-
             const headers = [
                 { text: 'SO#', style: 'tableHeader' },
                 { text: 'DOCTOR', style: 'tableHeader' },
                 { text: 'CUSTOMER', style: 'tableHeader' },
-                { text: 'CUST. PO', style: 'tableHeader' },
+                { text: 'DISTRIBUTOR', style: 'tableHeader' },
                 { text: 'SALES', style: 'tableHeader' },
-                { text: 'TRAY NO.', style: 'tableHeader' },
-                { text: 'DATE COMPLETED', style: 'tableHeader' },
-                { text: 'QUANTITY', style: 'tableHeader' },
-                { text: 'TOTAL PRICE', style: 'tableHeader' }
-            ];
+                { text: 'DATE', style: 'tableHeader' },
+                { text: 'RULE', style: 'tableHeader' },
+                { text: 'MULTIPLIER', style: 'tableHeader' },
+                { text: 'TOTAL', style: 'tableHeader' },
+                { text: 'COMMISSION', style: 'tableHeader' },
+            ]
+            const tableBody = [headers]
 
-            if (isDist) headers.push({ text: 'DIST % 1', style: 'tableHeader' });
-            if (isTotalRepStatus) headers.push({ text: 'REP % 1', style: 'tableHeader' });
-
-            const tableBody = [headers];
-
-            for (const report of responseData.reports) {
-                const salesItems = report.products.map(p => p.description || '-').join('\n');
-                // const quantities = report.products.map(p => `${p.qty ?? '-'} ea`).join('\n');
-                const quantities = {
-                    stack: [
-                        { text: 'Fulfilled', style: 'tableCell' },
-                        ...report.products.map(p => ({
-                            text: `${p.qty ?? '-'} ea`,
-                            style: 'tableSubCell'
-                        }))
-                    ]
-                };
-
-
-                const prices = report.products.map(p => `$${p.unit_price}`).join('\n');
-
-                const row = [
-                    { text: report.so_num || '-', style: 'tableCell' },
-                    { text: report.doctor || '-', style: 'tableCell' },
-                    { text: report.customer || '-', style: 'tableCell' },
-                    { text: report.customerPo || '-', style: 'tableCell' },
-                    // { text: `${report.salesman || '-'}\n${salesItems}`, style: 'tableCell' },
-                    {
-                        stack: [
-                            { text: report.salesman || '-', style: 'tableCell' },
-                            ...(report.products?.length > 0
-                                ? report.products.map(p => ({
-                                    text: p.description || '-',
-                                    style: 'tableSubCell'
-                                }))
-                                : [{ text: '-', style: 'tableSubCell' }]
-                            )
-                        ]
-                    },
-
-                    { text: report.tray_number || '-', style: 'tableCell' },
-                    { text: report.dateCompleted || '-', style: 'tableCell' },
-                    { ...quantities },
-                    // { text: `$${report.subtotal?.toFixed(2) || '0.00'}\n${prices}`, style: 'tableCell' }
-                    {
-                        stack: [
-                            { text: `$${report.subtotal?.toFixed(2) || '0.00'}`, style: 'tablePriceCell' },
-                            ...(report.products?.length > 0
-                                ? report.products.map(p => ({
-                                    text: `$${p.unit_price ?? '0.00'}`,
-                                    style: 'tableSubCell'
-                                }))
-                                : [{ text: '-', style: 'tableSubCell' }]
-                            )
-                        ]
-                    },
-
-                ];
-
-                if (isDist) {
-                    row.push({ text: `${report.dist}`, style: 'distReptableCell' });
-                }
-
-                if (isTotalRepStatus) {
-                    row.push({ text: `${report.rep}`, style: 'distReptableCell' });
-                }
-
-                tableBody.push(row);
+            for (const r of reports) {
+                const multiplier = parseFloat(r.multiplier) || 1.0
+                tableBody.push([
+                    { text: r.so_num || '-', style: 'tableCell' },
+                    { text: r.doctor || '-', style: 'tableCell' },
+                    { text: r.customer || '-', style: 'tableCell' },
+                    { text: r.distributor || '-', style: 'tableCell' },
+                    { stack: [{ text: r.salesman || '-', style: 'tableCell' }, ...(r.products || []).map(p => ({ text: p.description || '-', style: 'tableSubCell' }))] },
+                    { text: r.dateCompleted || '-', style: 'tableCell' },
+                    { text: r.rule_applied || '-', style: 'tableCell' },
+                    { text: multiplier < 1.0 ? multiplier.toFixed(2) : '-', style: 'tableCell' },
+                    { stack: [{ text: `$${parseFloat(r.subtotal || 0).toFixed(2)}`, style: 'tableCell' }, ...(r.products || []).map(p => ({ text: `$${p.unit_price}`, style: 'tableSubCell' }))] },
+                    { text: `$${r.dist || '0.00'}`, style: 'tableCell' },
+                ])
             }
 
-            const totalPriceIndex = headers.findIndex(h => h.text === 'TOTAL PRICE');
-            const distIndex = headers.findIndex(h => h.text === 'DIST % 1');
-            const repIndex = headers.findIndex(h => h.text === 'REP % 1');
+            const grandRow = Array(headers.length).fill({ text: '', style: 'tableFooter' })
+            grandRow[0] = { text: 'Grand Total:', style: 'tableFooter', alignment: 'left' }
+            grandRow[8] = { text: `$${grandTotalSales.toFixed(2)}`, style: 'tableFooter' }
+            grandRow[9] = { text: `$${grandTotalCommission.toFixed(2)}`, style: 'tableFooter' }
+            tableBody.push(grandRow)
 
-            const grandTotalRow = Array(headers.length).fill({ text: '', style: 'tableFooter' });
-            grandTotalRow[0] = {
-                text: 'Grand Total:',
-                style: 'tableFooter',
-                alignment: 'left'
-            };
-            grandTotalRow[totalPriceIndex] = {
-                text: `${grandTotal || '0.00'}`,
-                style: 'tableFooterContent',
-                // alignment: 'right'
-            };
-
-            const commissionTotalRow = Array(headers.length).fill({ text: '', style: 'tableFooter' });
-            commissionTotalRow[0] = {
-                text: 'Commission Total:',
-                style: 'tableFooter',
-                alignment: 'left'
-            };
-
-            if (isDist && distIndex !== -1) {
-                commissionTotalRow[distIndex] = {
-                    text: `${grandTotalDist || '0.00'}`,
-                    style: 'tableFooterContent',
-                    // alignment: 'right'
-                };
-            }
-
-            if (isTotalRepStatus && repIndex !== -1) {
-                commissionTotalRow[repIndex] = {
-                    text: `${grandTotalRep || '0.00'}`,
-                    style: 'tableFooterContent',
-                    // alignment: 'right'
-                };
-            }
-
-
-            tableBody.push(grandTotalRow);
-            tableBody.push(commissionTotalRow);
-
-            const colCount = headers.length;
-
-            const widths = [
-                'auto',
-                55,
-                70,
-                50,
-                100,
-                45,
-                60,
-                50,
-                65,
-                ...(isDist ? [55] : []),
-                ...(isTotalRepStatus ? [55] : [])
-            ];
             setTimeout(() => {
                 const docDefinition = {
                     pageSize: 'A4',
                     pageOrientation: 'landscape',
-                    pageMargins: [40, 40, 40, 30],
+                    pageMargins: [30, 30, 30, 20],
                     content: [
-                        { text: 'Fusion Orthopedics', style: 'header' },
-                        { text: 'Sales Commission Summary', style: 'subheader' },
-                        {
-                            text: responseData?.daterange || '',
-                            style: 'daterange'
-                        },
+                        { text: 'Custom Commission Report', style: 'header' },
+                        { text: responseData?.daterange || '', style: 'daterange' },
                         {
                             style: 'tableStyle',
-                            table: {
-                                headerRows: 0,
-                                widths,
-                                body: tableBody
-                            },
+                            table: { headerRows: 1, widths: ['auto', 55, 60, 60, 80, 50, 70, 40, 55, 55], body: tableBody },
                             layout: {
-                                fillColor: (rowIndex) => (rowIndex === 0 ? headerColor : null),
-                                hLineColor: () => '#ccc',
-                                vLineColor: () => '#ccc',
-                                hLineWidth: () => 0.5,
-                                vLineWidth: () => 0.5,
-                                paddingLeft: () => 6,
-                                paddingRight: () => 6,
-                                paddingTop: () => 4,
-                                paddingBottom: () => 4
+                                fillColor: (i) => (i === 0 ? '#f5a623' : null),
+                                hLineColor: () => '#ccc', vLineColor: () => '#ccc',
+                                hLineWidth: () => 0.5, vLineWidth: () => 0.5,
+                                paddingLeft: () => 5, paddingRight: () => 5,
+                                paddingTop: () => 3, paddingBottom: () => 3
                             }
                         }
                     ],
                     styles: {
-                        header: {
-                            fontSize: 24,
-                            bold: true,
-                            alignment: 'center',
-                            margin: [0, 0, 0, 10]
-                        },
-                        subheader: {
-                            fontSize: 18,
-                            alignment: 'center',
-                            margin: [0, 0, 0, 5]
-                        },
-                        daterange: {
-                            fontSize: 12,
-                            alignment: 'center',
-                            margin: [0, 0, 0, 15]
-                        },
-                        tableHeader: {
-                            fontSize: 10,
-                            bold: true,
-                            color: '#ffffff',
-                            fillColor: '#000000',
-                            alignment: 'center'
-                        },
-                        tableFooter: {
-                            fontSize: 10,
-                            bold: true,
-                            color: textColor,
-                            alignment: 'right'
-                        },
-                        tableFooterContent: {
-                            fontSize: 9,
-                            bold: true,
-                            color: textColor,
-                            // alignment: 'right'
-                        },
-                        tablePriceCell: {
-                            fontSize: 9,
-                            color: textColor,
-                            marginBottom: 5
-                        },
-                        tableCell: {
-                            fontSize: 9,
-                            color: textColor
-                        },
-                        distReptableCell: {
-                            fontSize: 9,
-                        },
-                        tableStyle: {
-                            margin: [0, 10, 0, 0]
-                        },
-                        tableSubCell: {
-                            fontSize: 8,
-                            // color: textColor,
-                            margin: [0, 2, 0, 0]
-                        }
-
-                    },
-                    defaultStyle: {
-                        wordBreak: 'break-word'
+                        header: { fontSize: 20, bold: true, alignment: 'center', margin: [0, 0, 0, 5] },
+                        daterange: { fontSize: 11, alignment: 'center', margin: [0, 0, 0, 12] },
+                        tableHeader: { fontSize: 9, bold: true, color: '#fff' },
+                        tableCell: { fontSize: 8, color: '#333' },
+                        tableSubCell: { fontSize: 7, color: '#666', margin: [0, 1, 0, 0] },
+                        tableFooter: { fontSize: 9, bold: true, color: '#f5a623' },
+                        tableStyle: { margin: [0, 5, 0, 0] }
                     }
-                };
-                const randomId = Math.floor(100000 + Math.random() * 900000);
-
+                }
+                const randomId = Math.floor(100000 + Math.random() * 900000)
                 pdfMake.createPdf(docDefinition).getBlob((blob) => {
-                    const blobUrl = URL.createObjectURL(blob);
-                    const file = new File([blob], `commission-summary-${randomId}.pdf`, { type: 'application/pdf' });
-                    setPdfFile(file);
+                    const blobUrl = URL.createObjectURL(blob)
+                    const file = new File([blob], `custom-commission-${randomId}.pdf`, { type: 'application/pdf' })
+                    setPdfFile(file)
                     if (isTriggeredFromEmail) {
-                        setOpenEmailModal(true);
+                        setOpenEmailModal(true)
                     } else {
-                        window.open(blobUrl, '_blank');
+                        window.open(blobUrl, '_blank')
                     }
-                    setPdfLoading(false);
-                });
-            }, 0);
+                    setPdfLoading(false)
+                })
+            }, 0)
         } catch (error) {
-            console.error('PDF Export Failed:', error);
-            setPdfLoading(false);
+            console.error('PDF Export Failed:', error)
+            setPdfLoading(false)
         }
-    };
-
-    const [openEmailModal, setOpenEmailModal] = useState(false)
-    const handleClickOpenEmailModal = async () => {
-        handlePdfExport(true)
-
     }
+
+    const handleClickOpenEmailModal = () => handlePdfExport(true)
     const handleClickCloseEmailModal = () => {
         setOpenEmailModal(false)
-        setFormData({
-            to: '',
-            cc: '',
-            subject: '',
-            messageBody: ''
-        })
+        setFormData({ to: '', cc: '', subject: '', messageBody: '' })
     }
 
-
     const handleSend = async (e) => {
-        e.preventDefault();
+        e.preventDefault()
+        setEmailSending(true)
+        try {
+            const emailData = new FormData()
+            emailData.append('to', formData.to)
+            emailData.append('cc', formData.cc)
+            emailData.append('subject', formData.subject)
+            emailData.append('message', formData.messageBody)
+            emailData.append('attachment', pdfFile)
 
-        const {
-            to,
-            cc,
-            subject,
-            messageBody,
-        } = formData;
-
-        const res = await report.sendEmailReport({ to, cc, subject, messageBody, pdfFile })
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            handleClickCloseEmailModal()
+            const res = await apiClient.post('/report/sales-commission-summary/email-report/', emailData, {
+                headers: { 'Content-Type': 'multipart/form-data' }
+            })
+            if (res.data?.messageCode === 200 && res.data?.messageType === 'success') {
+                handleClickCloseEmailModal()
+            }
+        } catch (err) {
+            console.error('Error sending email:', err)
+        } finally {
+            setEmailSending(false)
         }
-    };
+    }
+
+    const container = { maxWidth: 1200, margin: '0 auto', fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" }
+    const headerStyle = { background: 'linear-gradient(135deg, #f5a623 0%, #f7931e 100%)', color: 'white', padding: '25px 30px', borderRadius: '10px 10px 0 0' }
+    const summaryCardsContainer = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 15, padding: 20, background: 'white', borderBottom: '1px solid #eee' }
+    const summaryCard = { background: '#f9f9f9', padding: '15px 20px', borderRadius: 8, borderLeft: '4px solid #f5a623' }
+    const summaryLabel = { fontSize: 12, color: '#666', textTransform: 'uppercase', margin: 0 }
+    const summaryValue = { fontSize: 24, fontWeight: 600, color: '#333', marginTop: 5 }
+    const commissionColor = { color: '#2ecc71' }
+    const sectionHeader = { fontSize: 14, color: '#666', marginBottom: 15, textTransform: 'uppercase', fontWeight: 600 }
+    const barContainer = { flex: 1, height: 24, background: '#eee', borderRadius: 4, overflow: 'hidden', position: 'relative' }
+    const barFill = (pct, color) => ({ height: '100%', background: color, borderRadius: 4, width: `${Math.max(pct, 3)}%`, transition: 'width 0.3s ease' })
+    const barLabel = { position: 'absolute', right: 8, top: 0, height: '100%', display: 'flex', alignItems: 'center', fontSize: 12, fontWeight: 600, color: '#333' }
+    const orderCardStyle = { border: '1px solid #e0e0e0', borderRadius: 8, marginBottom: 20, overflow: 'hidden' }
+    const orderHeaderStyle = { background: '#fafafa', padding: '15px 20px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 15, borderBottom: '1px solid #e0e0e0' }
+    const fieldLabel = { color: '#888', fontSize: 11, textTransform: 'uppercase', display: 'block', marginBottom: 3 }
+    const fieldValue = { color: '#333', fontWeight: 500, fontSize: 13 }
+    const orderNumValue = { ...fieldValue, color: '#f5a623', fontWeight: 600 }
+    const ruleBadge = { display: 'inline-block', background: '#e8f5e9', color: '#2e7d32', padding: '4px 10px', borderRadius: 20, fontSize: 12, fontWeight: 500 }
+    const tableStyleCSS = { width: '100%', borderCollapse: 'collapse', fontSize: 13 }
+    const thStyle = { background: '#f5f5f5', padding: '12px 15px', textAlign: 'left', fontWeight: 600, color: '#555', fontSize: 11, textTransform: 'uppercase' }
+    const thRight = { ...thStyle, textAlign: 'right' }
+    const tdStyle = { padding: '12px 15px', borderBottom: '1px solid #f0f0f0', color: '#444' }
+    const tdRight = { ...tdStyle, textAlign: 'right' }
+    const Icons = { color: 'inherit', marginLeft: 20, cursor: 'pointer' }
+
+    const orderFooterSimple = { background: '#f9f9f9', padding: '15px 20px', display: 'flex', justifyContent: 'flex-end', gap: 40, borderTop: '2px solid #e0e0e0' }
+    const orderFooterExpanded = { background: '#f9f9f9', padding: '15px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderTop: '2px solid #e0e0e0' }
+    const footerLabel = { fontSize: 11, color: '#888', textTransform: 'uppercase', display: 'block', marginBottom: 3 }
+    const footerValue = { fontSize: 18, fontWeight: 600 }
+    const footerArrow = { color: '#ccc', fontSize: 18, display: 'flex', alignItems: 'center', padding: '0 5px' }
+    const infoIcon = {
+        display: 'inline-block', width: 14, height: 14, background: '#999', color: 'white',
+        borderRadius: '50%', fontSize: 10, textAlign: 'center', lineHeight: '14px',
+        cursor: 'help', marginLeft: 3, fontStyle: 'normal'
+    }
 
     return (
         <>
-            {(pdfLoading || reportLoading) && <Spinner />}
-            {/* <div
-                // ref={scrollContainerRef}
-                style={{ maxHeight: '95vh', overflowY: 'auto' }}
-                onScroll={handleScroll}
-            > */}
-            <div className='cusPdfBlock' ref={ref}>
-                <Card style={table}>
-                    <table style={socialIcons} className="socialIcons pdf">
-                        <tbody>
-                            <tr>
-                                <td>
-                                    <a
-                                        style={{ ...Icons, pointerEvents: isDisabled ? 'none' : 'auto', opacity: isDisabled ? 0.5 : 1 }}
-                                        className="Icons"
-                                        href="#"
-                                        onClick={isDisabled ? undefined : () => handlePdfExport(false)}
-                                    >
-                                        <Icon icon="mdi:printer-outline" width={20} height={20} />
-                                    </a>
-
-                                    <a
-                                        style={{ ...Icons, pointerEvents: isDisabled ? 'none' : 'auto', opacity: isDisabled ? 0.5 : 1 }}
-                                        className="Icons"
-                                        href="#"
-                                        onClick={isDisabled ? undefined : () => handlePdfExport(false)}
-                                    >
-                                        <Icon icon="mdi:file-pdf-box" width={20} height={20} />
-                                    </a>
-
-                                    <a
-                                        style={{ ...Icons, pointerEvents: isDisabled ? 'none' : 'auto', opacity: isDisabled ? 0.5 : 1 }}
-                                        className="Icons"
-                                        href="#"
-                                        onClick={isDisabled ? undefined : handleExport}
-                                    >
-                                        <Icon icon="mdi:file-excel" width={20} height={20} />
-                                    </a>
-
-                                    <a
-                                        style={{ ...Icons, pointerEvents: isDisabled ? 'none' : 'auto', opacity: isDisabled ? 0.5 : 1 }}
-                                        className="Icons"
-                                        href="#"
-                                        onClick={isDisabled ? undefined : handleClickOpenEmailModal}
-                                    >
-                                        <Icon icon="mdi:email" width={20} height={20} />
-                                    </a>
-
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    <table style={tableHeader} className="tableHeader">
-                        <tbody>
-                            <tr>
-                                <td >
-                                    <h1 style={heading}>Fusion Orthopedics</h1>
-                                    <h4 style={headingH4}>Sales Commission Summary</h4>
-                                    <h5 style={headingH5}>{responseData?.daterange}</h5>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-
-                    <div style={tableContentSec} className="tableContentSec">
-                        {rows?.length > 0 ? (
-                            <table style={tableContent} className="tableContent">
-                                <thead style={headerbg}>
-                                    <tr>
-                                        <th style={th}>SO#</th>
-                                        <th style={th}>DOCTOR</th>
-                                        <th style={th}>CUSTOMER</th>
-                                        <th style={th}>CUSTOMER PO</th>
-                                        <th style={th}>SALES</th>
-                                        <th style={th}>TRAY NUMBER</th>
-                                        <th style={th}>DATE COMPLETED</th>
-                                        <th style={th}>QUANTITY</th>
-                                        <th style={th}>TOTAL PRICE</th>
-                                        {responseData?.total_dist_status === 'Yes' && responseData?.my_role_id !== 3 && (
-                                            <th style={th}>DIST % 1</th>
-                                        )}
-                                        {responseData?.total_rep_status === 'Yes' && (
-                                            <th style={th}>REP % 1</th>
-                                        )}
-                                    </tr>
-                                </thead>
-
-                                <tbody>
-                                    {rows?.map((row, idx) => (
-                                        <tr key={idx}>
-                                            <td style={border}><p style={textOrg}>{row.soNumber}</p></td>
-                                            <td style={border}><p style={textOrg}>{row.doctor}</p></td>
-                                            <td style={border}><p style={textOrg}>{row.customer}</p></td>
-                                            <td style={border}><p style={textOrg}>{row.customerPo}</p></td>
-
-                                            <td style={{ ...border, ...verticalAlign }}>
-                                                <p style={textOrg}>{row.salesPerson}</p>
-                                                {responseData?.hide_line_items === 'No' &&
-                                                    row.salesItems.map((item, i) => (
-                                                        <p key={i}>{item}</p>
-                                                    ))
-                                                }
-                                            </td>
-
-                                            <td style={border}><p style={textOrg}>{row.trayNumber}</p></td>
-                                            <td style={border}><p style={textOrg}>{row.dateCompleted}</p></td>
-
-                                            <td style={{ ...border, ...verticalAlign }}>
-                                                <p style={textOrg}>Fulfilled</p>
-                                                {row.quantities.map((qty, i) => (
-                                                    <p key={i}>{qty} ea</p>
-                                                ))}
-                                            </td>
-
-                                            <td style={{ ...border, ...verticalAlign }}>
-                                                <p style={textOrg}>{row.totalPrice}</p>
-                                                {row.prices.map((price, i) => (
-                                                    <p key={i}>{price}</p>
-                                                ))}
-                                            </td>
-
-                                            {responseData?.total_dist_status === 'Yes' && responseData?.my_role_id !== 3 && (
-                                                <td style={border}><p>{row.distPercent}</p></td>
-                                            )}
-
-                                            {responseData?.total_rep_status === 'Yes' && (
-                                                <td style={border}><p>{row.repPercent}</p></td>
-                                            )}
-                                        </tr>
-                                    ))}
-                                </tbody>
-
-                                <tfoot>
-                                    <tr>
-                                        <td colSpan={8} style={border}><p style={textOrg}><b>Grand Total:</b></p></td>
-                                        <td style={border}><p style={textOrg}><b>{grandTotal}</b></p></td>
-                                        {responseData?.total_dist_status === 'Yes' && responseData?.my_role_id !== 3 && (
-                                            <td style={border}><p style={textOrg}><b>{grandTotalDist}</b></p></td>
-                                        )}
-                                        {responseData?.total_rep_status === 'Yes' && (
-                                            <td style={border}><p style={textOrg}><b>{grandTotalRep}</b></p></td>
-                                        )}
-
-                                    </tr>
-                                    <tr>
-                                        <td colSpan={9} style={border}><p style={textOrg}><b>Commission Total:</b></p></td>
-                                        {responseData?.total_dist_status === 'Yes' && responseData?.my_role_id !== 3 && (
-                                            <td style={border}><p style={textOrg}><b>{grandTotalDist}</b></p></td>
-                                        )}
-                                        {responseData?.total_rep_status === 'Yes' && (
-                                            <td style={border}><p style={textOrg}><b>{grandTotalRep}</b></p></td>
-                                        )}
-
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        ) :
-                            (
-
-                                <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
-                                    <h4>
-                                        No order available.
-                                    </h4>
-                                </Box>
-
-                            )}
+            {(reportLoading || pdfLoading) && <Spinner />}
+            <div ref={ref}>
+                <div style={container}>
+                    <div style={{ textAlign: 'right', padding: '10px 0' }}>
+                        <a style={{ ...Icons, opacity: isDisabled ? 0.5 : 1, pointerEvents: isDisabled ? 'none' : 'auto' }}
+                            onClick={isDisabled ? undefined : () => handlePdfExport(false)}>
+                            <Icon icon="mdi:printer-outline" width={20} height={20} />
+                        </a>
+                        <a style={{ ...Icons, opacity: isDisabled ? 0.5 : 1, pointerEvents: isDisabled ? 'none' : 'auto' }}
+                            onClick={isDisabled ? undefined : () => handlePdfExport(false)}>
+                            <Icon icon="mdi:file-pdf-box" width={20} height={20} />
+                        </a>
+                        <a style={{ ...Icons, opacity: isDisabled ? 0.5 : 1, pointerEvents: isDisabled ? 'none' : 'auto' }}
+                            onClick={isDisabled ? undefined : handleExport}>
+                            <Icon icon="mdi:file-excel" width={20} height={20} />
+                        </a>
+                        <a style={{ ...Icons, opacity: isDisabled ? 0.5 : 1, pointerEvents: isDisabled ? 'none' : 'auto' }}
+                            onClick={isDisabled ? undefined : handleClickOpenEmailModal}>
+                            <Icon icon="mdi:email" width={20} height={20} />
+                        </a>
                     </div>
 
+                    <div style={headerStyle}>
+                        <h1 style={{ fontSize: 24, marginBottom: 5, fontWeight: 600 }}>Custom Commission Report</h1>
+                        <p style={{ opacity: 0.9, fontSize: 14, margin: 0 }}>{responseData?.daterange || ''}</p>
+                    </div>
 
-                </Card >
+                    <div style={summaryCardsContainer}>
+                        <div style={summaryCard}>
+                            <p style={summaryLabel}>Total Cases</p>
+                            <div style={summaryValue}>{totalOrders}</div>
+                        </div>
+                        <div style={summaryCard}>
+                            <p style={summaryLabel}>Line Items</p>
+                            <div style={summaryValue}>{totalLineItems}</div>
+                        </div>
+                        <div style={summaryCard}>
+                            <p style={summaryLabel}>Total Sales</p>
+                            <div style={summaryValue}>${grandTotalSales.toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
+                        </div>
+                        <div style={summaryCard}>
+                            <p style={summaryLabel}>Total Commission</p>
+                            <div style={{ ...summaryValue, ...commissionColor }}>${grandTotalCommission.toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
+                        </div>
+                    </div>
 
-                {responseData && (
-                    <Box
-                        sx={{
-                            position: 'absolute',
-                            top: '-9999px',
-                            left: '-9999px',
-                        }}
-                        ref={pdfRef}
-                    >
-                        <CommissionSummaryPdfContent responseData={responseData} />
-                    </Box>
-                )}
+                    <div style={{ display: 'grid', gridTemplateColumns: salespersonData.length > 1 ? '1fr 1fr' : '1fr', background: 'white', borderBottom: '1px solid #eee' }}>
+                        <div style={{ padding: 20, borderRight: salespersonData.length > 1 ? '1px solid #eee' : 'none' }}>
+                            <h3 style={sectionHeader}>Commission Breakdown by Rule</h3>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                                {(() => {
+                                    const maxSales = Math.max(...ruleSummaryData.map(i => i.sales), 1)
+                                    return ruleSummaryData.map((item, idx) => {
+                                        const pct = (item.sales / maxSales) * 100
+                                        return (
+                                            <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 15 }}>
+                                                <span style={{ width: 200, fontSize: 13, color: '#555' }}>{item.rule}</span>
+                                                <div style={barContainer}>
+                                                    <div style={barFill(pct, 'linear-gradient(90deg, #f7931e)')} />
+                                                    <span style={barLabel}>${item.sales.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+                                                </div>
+                                                <span style={{ width: 100, textAlign: 'right', fontSize: 13, fontWeight: 600, color: '#2ecc71' }}>
+                                                    ${item.commission.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                </span>
+                                            </div>
+                                        )
+                                    })
+                                })()}
+                            </div>
+                        </div>
 
-                <Dialog
-                    open={openEmailModal}
-                    onClose={handleClickCloseEmailModal}
-                    aria-labelledby='customized-dialog-title'
-                    sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
-                >
-                    <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#fdb615" }}>
-                        <Typography variant='h6' component='span' color="white">
-                            Email Report
-                        </Typography>
-                        <CustomCloseButton aria-label='close' onClick={handleClickCloseEmailModal}>
-                            <Icon icon='tabler:x' fontSize='1.25rem' />
-                        </CustomCloseButton>
-                    </DialogTitle>
+                        {salespersonData.length > 1 && (
+                            <div style={{ padding: 20 }}>
+                                <h3 style={sectionHeader}>Sales by Salesperson</h3>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                                    {(() => {
+                                        const maxSales = Math.max(...salespersonData.map(s => s.sales), 1)
+                                        return salespersonData.map((sp, idx) => {
+                                            const pct = (sp.sales / maxSales) * 100
+                                            return (
+                                                <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 15 }}>
+                                                    <span style={{ width: 200, fontSize: 13, color: '#555' }}>{sp.name}</span>
+                                                    <div style={barContainer}>
+                                                        <div style={barFill(pct, 'linear-gradient(90deg, #f7931e)')} />
+                                                        <span style={barLabel}>${sp.sales.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+                                                    </div>
+                                                    <span style={{ width: 100, textAlign: 'right', fontSize: 13, fontWeight: 600, color: '#2ecc71' }}>
+                                                        ${sp.commission.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                    </span>
+                                                </div>
+                                            )
+                                        })
+                                    })()}
+                                </div>
+                            </div>
+                        )}
+                    </div>
 
-                    <DialogContent >
-                        <Typography variant='h4' component='span' >Sales Commission Summary
-                        </Typography>
-                        <form>
-                            <CustomTextField
-                                fullWidth
-                                label="To"
-                                sx={{ mb: 6, mt: 4 }}
-                                name="to"
-                                value={formData.to}
-                                onChange={handleChange}
-                            />
-                            <CustomTextField
-                                fullWidth
-                                label="CC"
-                                sx={{ mb: 6 }}
-                                name="cc"
-                                value={formData.cc}
-                                onChange={handleChange}
-                            />
-                            <CustomTextField
-                                fullWidth
-                                label="Subject"
-                                sx={{ mb: 6 }}
-                                name="subject"
-                                value={formData.subject}
-                                onChange={handleChange}
-                            />
-                            <CustomTextField
-                                fullWidth
-                                label="Message Body"
-                                multiline
-                                rows={4}
-                                sx={{ mb: 6 }}
-                                name="messageBody"
-                                value={formData.messageBody}
-                                onChange={handleChange}
-                            />
+                    <div style={{ background: 'white', padding: 20, borderRadius: '0 0 10px 10px' }}>
+                        <h3 style={{ ...sectionHeader, marginBottom: 20 }}>Case Details</h3>
 
-                        </form>
+                        {reports.length > 0 ? (
+                            [...reports]
+                                .sort((a, b) => (b.dateCompleted || '').localeCompare(a.dateCompleted || ''))
+                                .map((order, idx) => {
+                                    const multiplier = parseFloat(order.multiplier) || 1.0
+                                    const originalRate = parseFloat(order.original_rate) || 0
+                                    const adjustedRate = parseFloat(order.adjusted_rate) || originalRate
+                                    const orderSubtotal = parseFloat(order.subtotal || 0)
+                                    const orderCommission = parseFloat(String(order.dist).replace(/,/g, '')) || 0
+                                    const isAdjusted = multiplier < 1.0
 
+                                    return (
+                                        <div key={idx} style={orderCardStyle}>
+                                            <div style={orderHeaderStyle}>
+                                                <div>
+                                                    <label style={fieldLabel}>Case #</label>
+                                                    <div style={orderNumValue}>{order.so_num}</div>
+                                                </div>
+                                                <div>
+                                                    <label style={fieldLabel}>Doctor</label>
+                                                    <div style={fieldValue}>{order.doctor}</div>
+                                                </div>
+                                                <div>
+                                                    <label style={fieldLabel}>Customer</label>
+                                                    <div style={fieldValue}>{order.customer}</div>
+                                                </div>
+                                                <div>
+                                                    <label style={fieldLabel}>Distributor</label>
+                                                    <div style={fieldValue}>{order.distributor || '-'}</div>
+                                                </div>
+                                                <div>
+                                                    <label style={fieldLabel}>Salesman</label>
+                                                    <div style={fieldValue}>{order.salesman}</div>
+                                                </div>
+                                                <div>
+                                                    <label style={fieldLabel}>Date</label>
+                                                    <div style={fieldValue}>{order.dateCompleted}</div>
+                                                </div>
+                                                <div>
+                                                    <label style={fieldLabel}>Commission Rule</label>
+                                                    <div><span style={ruleBadge}>{order.rule_applied || 'No rule matched'}</span></div>
+                                                </div>
+                                            </div>
 
+                                            <div>
+                                                <table style={tableStyleCSS}>
+                                                    <thead>
+                                                        <tr>
+                                                            <th style={thStyle}>Part Number</th>
+                                                            <th style={thStyle}>Description</th>
+                                                            <th style={thRight}>Qty</th>
+                                                            <th style={thRight}>Unit Price</th>
+                                                            <th style={thRight}>Total</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {(order.products || []).map((p, pIdx) => {
+                                                            const desc = p.description || ''
+                                                            const parts = desc.split(' - ')
+                                                            const partNum = parts[0] || ''
+                                                            const description = parts.slice(1).join(' - ') || ''
+                                                            const unitPrice = parseFloat(String(p.unit_price).replace(/,/g, '')) || 0
+                                                            const lineTotal = parseFloat(String(p.line_total).replace(/,/g, '')) || 0
 
-                    </DialogContent>
-                    <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
-                        <Button onClick={handleClickCloseEmailModal} variant='outlined'>Cancel</Button>
-                        <Button variant='contained' color='warning' onClick={handleSend}
-                            disabled={report.loading}
-                            startIcon={report.loading ? <CircularProgress size={20} color="inherit" /> : null}
-                        >
-                            {report.loading ? 'Sending...' : 'Send'}
-                        </Button>
-                    </DialogActions>
+                                                            return (
+                                                                <tr key={pIdx}>
+                                                                    <td style={{ ...tdStyle, fontWeight: 500, color: '#333' }}>{partNum}</td>
+                                                                    <td style={{ ...tdStyle, color: '#666', fontSize: 12 }}>{description}</td>
+                                                                    <td style={tdRight}>{p.qty}</td>
+                                                                    <td style={tdRight}>${unitPrice.toFixed(2)}</td>
+                                                                    <td style={tdRight}>${lineTotal.toFixed(2)}</td>
+                                                                </tr>
+                                                            )
+                                                        })}
+                                                    </tbody>
+                                                </table>
+                                            </div>
 
-                </Dialog >
+                                            {isAdjusted ? (
+                                                <div style={orderFooterExpanded}>
+                                                    <div style={{ textAlign: 'left' }}>
+                                                        <label style={footerLabel}>Case Subtotal</label>
+                                                        <div style={footerValue}>
+                                                            ${orderSubtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                        </div>
+                                                    </div>
+                                                    <div style={footerArrow}>→</div>
+                                                    <div style={{ textAlign: 'center' }}>
+                                                        <label style={footerLabel}>Original Commission</label>
+                                                        <div style={{ ...footerValue, color: '#999', fontSize: 16 }}>{originalRate}%</div>
+                                                    </div>
+                                                    <div style={footerArrow}>−</div>
+                                                    <div style={{ textAlign: 'center' }}>
+                                                        <label style={footerLabel}>
+                                                            Reduction{' '}
+                                                            <MultiplierTooltip>
+                                                                <span style={infoIcon}>?</span>
+                                                            </MultiplierTooltip>
+                                                        </label>
+                                                        <div style={{ ...footerValue, color: '#e65100', fontSize: 16 }}>{(originalRate - adjustedRate).toFixed(2)}%</div>
+                                                    </div>
+                                                    <div style={footerArrow}>=</div>
+                                                    <div style={{ textAlign: 'center' }}>
+                                                        <label style={footerLabel}>Adjusted Commission</label>
+                                                        <div style={{ ...footerValue, color: '#e65100', fontSize: 16 }}>{adjustedRate.toFixed(2)}%</div>
+                                                    </div>
+                                                    <div style={footerArrow}>→</div>
+                                                    <div style={{ textAlign: 'right' }}>
+                                                        <label style={footerLabel}>Case Commission</label>
+                                                        <div style={{ ...footerValue, ...commissionColor }}>
+                                                            ${orderCommission.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ) : (
+                                                <div style={orderFooterSimple}>
+                                                    <div style={{ textAlign: 'right' }}>
+                                                        <label style={footerLabel}>Case Subtotal</label>
+                                                        <div style={footerValue}>
+                                                            ${orderSubtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                        </div>
+                                                    </div>
+                                                    <div style={{ textAlign: 'right' }}>
+                                                        <label style={footerLabel}>Case Commission</label>
+                                                        <div style={{ ...footerValue, ...commissionColor }}>
+                                                            ${orderCommission.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )
+                                })
+                        ) : (
+                            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: 200 }}>
+                                <h4>No order available.</h4>
+                            </Box>
+                        )}
+                    </div>
+                </div>
+            </div>
 
-                {/* </div > */}
-            </div >
+            <Dialog open={openEmailModal} onClose={handleClickCloseEmailModal}
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}>
+                <DialogTitle sx={{ p: 4, background: '#f5a623' }}>
+                    <Typography variant='h6' component='span' color='white'>Email Report</Typography>
+                    <CustomCloseButton aria-label='close' onClick={handleClickCloseEmailModal}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+                <DialogContent>
+                    <Typography variant='h4' component='span'>Custom Commission Report</Typography>
+                    <form>
+                        <CustomTextField fullWidth label="To" sx={{ mb: 6, mt: 4 }} name="to" value={formData.to} onChange={handleChange} />
+                        <CustomTextField fullWidth label="CC" sx={{ mb: 6 }} name="cc" value={formData.cc} onChange={handleChange} />
+                        <CustomTextField fullWidth label="Subject" sx={{ mb: 6 }} name="subject" value={formData.subject} onChange={handleChange} />
+                        <CustomTextField fullWidth label="Message Body" multiline rows={4} sx={{ mb: 6 }} name="messageBody" value={formData.messageBody} onChange={handleChange} />
+                    </form>
+                </DialogContent>
+                <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
+                    <Button onClick={handleClickCloseEmailModal} variant='outlined'>Cancel</Button>
+                    <Button variant='contained' color='warning' onClick={handleSend}
+                        disabled={emailSending}
+                        startIcon={emailSending ? <CircularProgress size={20} color="inherit" /> : null}>
+                        {emailSending ? 'Sending...' : 'Send'}
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </>
-
     )
 })
 
-CommissionSummary.getLayout = page => page;
+CustomCommissionReport.getLayout = page => page
+CustomCommissionReport.authGuard = false
+CustomCommissionReport.guestGuard = false
 
-CommissionSummary.authGuard = false;
-CommissionSummary.guestGuard = false;
-
-export default CommissionSummary
-
+export default CustomCommissionReport

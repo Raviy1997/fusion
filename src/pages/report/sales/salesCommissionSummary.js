@@ -1,16 +1,36 @@
 import React, { useState, forwardRef, useEffect, useRef, useMemo } from 'react'
-import { Box, Button, Card, Checkbox, Grid, FormControlLabel, FormGroup, MenuItem, Typography, Chip } from '@mui/material'
+import { Box, Button, Card, Grid, MenuItem, Typography, Chip } from '@mui/material'
 import Head from 'next/head'
 import CustomTextField from 'src/@core/components/mui/text-field'
-import "react-datepicker/dist/react-datepicker.css";
-import { DateRangePicker } from 'rsuite'
 import { useSalesReports } from 'src/hooks/reports/sales/useSales'
 import { useSpinner } from 'src/context/SpinnerContext'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 import { Controller, useForm, useWatch } from 'react-hook-form'
-import { id } from 'date-fns/locale'
-import { format, startOfMonth, startOfWeek, endOfMonth, endOfWeek, subDays, addMonths } from 'date-fns'
+import { format, startOfMonth, endOfMonth, addMonths, isBefore } from 'date-fns'
 import { useRouter } from 'next/router'
+
+
+// rolling 12 months starting from Dec 2025 forward
+const generateMonthOptions = () => {
+    const options = []
+    const start = new Date(2025, 11, 1) // Dec 2025
+    const now = new Date()
+    const currentMonth = startOfMonth(now)
+
+    // go up to 12 months from start, but not past current month
+    for (let i = 0; i < 12; i++) {
+        const monthDate = addMonths(start, i)
+        if (isBefore(currentMonth, monthDate)) break
+        options.push({
+            value: format(monthDate, 'yyyy-MM'),
+            label: format(monthDate, 'MMMM yyyy'),
+            start: startOfMonth(monthDate),
+            end: endOfMonth(monthDate)
+        })
+    }
+
+    return options.reverse()
+}
 
 
 const salesCommissionSummary = () => {
@@ -21,6 +41,10 @@ const salesCommissionSummary = () => {
     const containerRef = useRef(null)
     const prevIdsRef = useRef([]);
     const didMountRef = useRef(false);
+
+    const monthOptions = useMemo(() => generateMonthOptions(), [])
+
+    const [selectedMonth, setSelectedMonth] = useState(monthOptions[0]?.value || '')
 
 
     useEffect(() => {
@@ -36,9 +60,6 @@ const salesCommissionSummary = () => {
     const locationGroupsData = reports?.reportsInfo?.location_groups || [];
     const filteredSalesPersonData = reports?.salesPerson?.sales_persons || [];
     const salesPersonData = reports?.reportsInfo?.sales_persons || [];
-    const facilitiesData = reports?.reportsInfo?.my_facilities || [];
-    const physiciansData = reports?.reportsInfo?.my_physicians || [];
-    const allPhysiciansData = reports?.reportsInfo?.all_physicians || []
     const divisionsData = reports?.reportsInfo?.user_divisions || [];
 
     const defaultOption = {
@@ -53,18 +74,6 @@ const salesCommissionSummary = () => {
         isDefault: true,
     };
 
-    const defaultFacilityOption = {
-        id: "0",
-        name: "All Facilities, or select one from the list...",
-        isDefault: true,
-    }
-
-    const defaultPhysicianOption = {
-        npi: "-1",
-        full_name: "All Physicians, or select one from the list...",
-        isDefault: true,
-    }
-
     const defaultDivisionOption = {
         division_id: 0,
         division_name: "All Divisions, or select one from the list...",
@@ -72,9 +81,6 @@ const salesCommissionSummary = () => {
     }
 
     const updatedLocationGroupsData = [defaultOption, ...locationGroupsData];
-    // const updatedSalesPersonData = [defaultSalesPersonOption, ...finalSalesPersonData];
-    const updatedFacilitiesData = [defaultFacilityOption, ...facilitiesData]
-    const updatedPhysiciansData = [defaultPhysicianOption, ...physiciansData]
     const updatedDivisionsData = [defaultDivisionOption, ...divisionsData]
 
     const isSalesRep = reports?.reportsInfo?.my_role_id === 3;
@@ -96,16 +102,12 @@ const salesCommissionSummary = () => {
         formState: { errors },
         watch
     } = useForm({
-        // resolver: yupResolver(schema),
         defaultValues: {
             distributors:
                 isSalesRep && selectedLocation
                     ? [selectedLocation]
                     : [defaultOption],
             salesPerson: [],
-            facilities: [defaultFacilityOption],
-            physicians: [defaultPhysicianOption],
-            hideLineItems: false,
             divisions: [defaultDivisionOption]
         }
     })
@@ -119,58 +121,18 @@ const salesCommissionSummary = () => {
     const [dynamicSalesPersonOptions, setDynamicSalesPersonOptions] = useState([]);
     const [hasFetchedFilteredData, setHasFetchedFilteredData] = useState(false);
 
-    const [startDate, setStartDate] = useState(startOfMonth(new Date()));
-    const [endDate, setEndDate] = useState(endOfMonth(new Date()));
-    const [startDateRange, setStartDateRange] = useState(startOfMonth(new Date()));
-    const [endDateRange, setEndDateRange] = useState(endOfMonth(new Date()));
-
-    const handleOnChange = dates => {
-        const [start, end] = dates
-        setStartDate(start)
-        setEndDate(end)
-    }
-
-    const handleOnChangeRange = dates => {
-        const [start, end] = dates
-        setStartDateRange(start)
-        setEndDateRange(end)
-    }
-
-    const CustomInput = forwardRef((props, ref) => {
-        const startDate = format(props.start, 'MM/dd/yyyy');
-        const endDate = props.end !== null ? format(props.end, 'MM/dd/yyyy') : '';
-
-        const value = `${startDate} ${endDate}`.trim();
-
-        return (
-            <CustomTextField
-                inputRef={ref}
-                label={props.label || ''}
-                {...props}
-                value={value}
-            />
-        );
-    });
-
-
 
     const onSubmit = async (data) => {
         let division = []
         let locationGroup = []
         let salesPerson = []
-        let myFacility = []
-        let physician = []
         let isAllDivisions = true
         let isAllLocationGroups = true
         let isAllSalesPersons = true
-        let isAllFacilities = true
-        let isAllPhysicians = true
 
         const isAllDivisionsSelected = data.divisions.some(d => d.division_id === "0")
         const isAllDistributorsSelected = data.distributors.some(d => d.lg_id === "0")
         const isAllSalesPersonSelected = data.salesPerson.some(sp => sp.id === "0")
-        const isAllFacilitiesSelected = data.facilities.some(f => f.id === "0")
-        const isAllPhysiciansSelected = data.physicians.some(p => p.full_name === 'All Physicians, or select one from the list...')
 
         if (divisionsData.length === 1) {
             division = divisionsData[0].division_id;
@@ -209,39 +171,23 @@ const salesCommissionSummary = () => {
             isAllSalesPersons = false
         }
 
-        if (isAllFacilitiesSelected) {
-            myFacility = facilitiesData.map(f => f.name).filter(Boolean)
-            isAllFacilities = true
-        } else {
-            myFacility = data.facilities.map(f => f.name).filter(Boolean).join('|')
-            isAllFacilities = false
-        }
-
-        if (isAllPhysiciansSelected) {
-            physician = allPhysiciansData
-            isAllPhysicians = true
-        } else {
-            physician = data.physicians.map(p => p.npi).filter(npi => npi !== "0").join('|')
-            isAllPhysicians = false
-        }
-
-
-        const daterange = `${format(new Date(startDateRange), 'MM-dd-yyyy')} to ${format(new Date(endDateRange), 'MM-dd-yyyy')}`
-        const hideLineItems = data.hideLineItems ? 'Yes' : 'No'
+        // build date range from single month
+        const monthObj = monthOptions.find(m => m.value === selectedMonth)
+        const daterange = `${format(monthObj.start, 'MM-dd-yyyy')} to ${format(monthObj.end, 'MM-dd-yyyy')}`
 
         const filters = {
             division,
             locationGroup,
             salesPerson,
-            myFacility,
-            physician,
+            myFacility: [],
+            physician: [],
             daterange,
-            hideLineItems,
+            hideLineItems: 'No',
             isAllDivisions,
             isAllLocationGroups,
             isAllSalesPersons,
-            isAllFacilities,
-            isAllPhysicians,
+            isAllFacilities: true,
+            isAllPhysicians: true,
         };
         localStorage.setItem('commissionSummaryReportFilters', JSON.stringify(filters));
 
@@ -339,54 +285,6 @@ const salesCommissionSummary = () => {
         watchedDistributors.map(d => d.lg_id).join(','),
     ]);
 
-    const predefinedRanges = [
-        {
-            label: 'Today',
-            value: [new Date(), new Date()],
-            placement: 'left'
-        },
-        {
-            label: 'Yesterday',
-            value: [subDays(new Date(), 1), subDays(new Date(), 1)],
-            placement: 'left'
-        },
-        {
-            label: 'This month',
-            value: [startOfMonth(new Date()), endOfMonth(new Date())],
-            placement: 'left'
-        },
-        {
-            label: 'Last month',
-            value: [startOfMonth(addMonths(new Date(), -1)), endOfMonth(addMonths(new Date(), -1))],
-            placement: 'left'
-        },
-        {
-            label: 'This year',
-            value: [new Date(new Date().getFullYear(), 0, 1), new Date()],
-            placement: 'left'
-        },
-        {
-            label: 'Last year',
-            value: [new Date(new Date().getFullYear() - 1, 0, 1), new Date(new Date().getFullYear(), 0, 0)],
-            placement: 'left'
-        },
-
-        {
-            label: 'Cancel',
-            closeOverlay: false,
-            value: null,
-            appearance: 'default'
-        }
-    ];
-
-    // const renderCount = useRef(0);
-    // useEffect(() => {
-    //     renderCount.current += 1;
-    //     console.log("Render count:", renderCount.current);
-    // });
-
-
-    const getContainer = () => containerRef.current
 
     return (
         <div>
@@ -550,7 +448,6 @@ const salesCommissionSummary = () => {
                                                     openOnFocus={!isSalesRep}
                                                     readOnly={isSalesRep}
                                                     onOpen={(event) => {
-                                                        // Prevent dropdown from opening if disabled
                                                         if (isSalesRep) event.preventDefault();
                                                     }}
                                                     renderInput={(params) => (
@@ -702,191 +599,23 @@ const salesCommissionSummary = () => {
                                     }}
                                 />
 
-                                <Controller
-                                    name="facilities"
-                                    control={control}
-                                    render={({ field }) => {
-
-                                        const handleChange = (_, newValue = []) => {
-                                            const defaultOption = updatedFacilitiesData.find(opt => opt.isDefault);
-
-                                            if (newValue.length === 0) {
-                                                field.onChange([defaultOption]);
-                                                return;
-                                            }
-
-                                            const justSelected = newValue.at(-1);
-                                            if (justSelected?.isDefault) {
-                                                field.onChange([defaultOption]);
-                                                return;
-                                            }
-
-                                            const filtered = newValue.filter(opt => !opt?.isDefault);
-                                            field.onChange(filtered);
-                                        };
-
-                                        const value = field.value || [];
-
-                                        const sortedOptions = useMemo(() => {
-                                            const defaultOption = updatedFacilitiesData.find(opt => opt.isDefault);
-                                            const others = updatedFacilitiesData
-                                                .filter(opt => !opt.isDefault)
-                                                .sort((a, b) => a.name.localeCompare(b.name));
-
-                                            return defaultOption ? [defaultOption, ...others] : others;
-                                        }, [updatedFacilitiesData]);
-
-                                        return (
-                                            <CustomAutocomplete
-                                                multiple
-                                                options={sortedOptions}
-                                                filterSelectedOptions={false}
-                                                sx={{ width: '100%', mb: 6 }}
-                                                getOptionLabel={(option) => option?.name || option.label || ''}
-                                                value={value}
-                                                onChange={handleChange}
-                                                isOptionEqualToValue={(option, value) => option.id === value.id}
-                                                renderInput={(params) => (
-                                                    <CustomTextField
-                                                        {...params}
-                                                        label="Facility"
-                                                        error={!!errors.facilities}
-                                                        helperText={errors.facilities?.message}
-                                                    />
-                                                )}
-                                                renderTags={(value, getTagProps) =>
-                                                    value.map((option, index) => {
-                                                        const isDefault = option?.isDefault;
-
-                                                        return (
-                                                            <Chip
-                                                                label={option.name}
-                                                                {...getTagProps({ index })}
-                                                                onDelete={isDefault ? undefined : getTagProps({ index }).onDelete}
-                                                                sx={{
-                                                                    backgroundColor: '#fdb615',
-                                                                    color: 'white',
-                                                                    fontWeight: 'bold',
-                                                                    '& .MuiChip-deleteIcon': {
-                                                                        display: isDefault ? 'none' : 'inline',
-                                                                    },
-                                                                }}
-                                                            />
-                                                        );
-                                                    })
-                                                }
-                                            />
-
-                                        );
-                                    }}
-                                />
-
-
-
-                                <Controller
-                                    name="physicians"
-                                    control={control}
-                                    render={({ field }) => {
-                                        const defaultOption = updatedPhysiciansData.find(opt => opt.isDefault);
-
-                                        const handleChange = (_, newValue = []) => {
-                                            const justSelected = newValue.at(-1);
-
-                                            if (justSelected?.isDefault) {
-                                                field.onChange([defaultOption]);
-                                                return;
-                                            }
-
-                                            const filtered = newValue.filter(opt => !opt?.isDefault);
-                                            field.onChange(filtered);
-                                        };
-
-                                        const value = field.value || [];
-
-                                        return (
-                                            <CustomAutocomplete
-                                                multiple
-                                                options={updatedPhysiciansData}
-                                                filterSelectedOptions={false}
-                                                sx={{ width: '100%', mb: 6 }}
-                                                getOptionLabel={(option) => option?.full_name || option.label || ''}
-                                                value={value}
-                                                onChange={handleChange}
-                                                isOptionEqualToValue={(option, value) => option.npi === value.npi}
-                                                renderInput={(params) => (
-                                                    <CustomTextField
-                                                        {...params}
-                                                        label="Physician"
-                                                        error={!!errors.physicians}
-                                                        helperText={errors.physicians?.message}
-                                                    />
-                                                )}
-                                                renderTags={(value, getTagProps) =>
-                                                    value.map((option, index) => {
-                                                        const isDefault = option?.isDefault;
-
-                                                        return (
-                                                            <Chip
-                                                                label={option.full_name}
-                                                                {...getTagProps({ index })}
-                                                                onDelete={isDefault ? undefined : getTagProps({ index }).onDelete}
-                                                                sx={{
-                                                                    backgroundColor: '#fdb615',
-                                                                    color: 'white',
-                                                                    fontWeight: 'bold',
-                                                                    '& .MuiChip-deleteIcon': {
-                                                                        display: isDefault ? 'none' : 'inline',
-                                                                    },
-                                                                }}
-                                                            />
-                                                        );
-                                                    })
-                                                }
-                                            />
-
-                                        );
-                                    }}
-                                />
-
-                                <Box className="dateRange custom-date-wrrpr" ref={containerRef} sx={{ position: 'relative', overflow: 'visible', display: 'flex', flexDirection: 'column' }}>
-                                    <Typography variant='div' sx={{ pb: 2, fontSize: 18 }}>Date Range</Typography>
-                                    <DateRangePicker
-                                        format="MM/dd/yyyy"
-                                        ranges={predefinedRanges}
-                                        // placeholder="Placement left"
-                                        character=" – "
-                                        value={[startDateRange, endDateRange]}
-                                        onChange={(range) => {
-                                            if (range && range.length === 2) {
-                                                setStartDateRange(range[0]);
-                                                setEndDateRange(range[1]);
-                                            } else {
-                                                setStartDateRange(null);
-                                                setEndDateRange(null);
-                                            }
-                                        }}
-                                        container={getContainer}
-                                    />
+                                {/* single month date range with only up until dec and rolling. Max months of 12 */}
+                                <Typography variant='div' sx={{ pb: 1, fontSize: 18 }}>Statement Month</Typography>
+                                <Box sx={{ display: 'flex', gap: 2, mb: 0 }}>
+                                    <CustomTextField
+                                        select
+                                        value={selectedMonth}
+                                        onChange={(e) => setSelectedMonth(e.target.value)}
+                                        sx={{ flex: 1 }}
+                                    >
+                                        {monthOptions.map((opt) => (
+                                            <MenuItem key={opt.value} value={opt.value}>
+                                                {opt.label}
+                                            </MenuItem>
+                                        ))}
+                                    </CustomTextField>
                                 </Box>
-                                <FormGroup sx={{ mt: 3 }}>
-                                    <Controller
-                                        name="hideLineItems"
-                                        control={control}
-                                        defaultValue={false}
-                                        render={({ field }) => (
-                                            <FormControlLabel
-                                                label="Hide line items"
-                                                control={
-                                                    <Checkbox
-                                                        {...field}
-                                                        checked={field.value}
-                                                        sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
-                                                    />
-                                                }
-                                            />
-                                        )}
-                                    />
-                                </FormGroup>
+
                                 <Button variant="contained" color="primary" type="submit" sx={{ mt: 3 }}>Run Report</Button>
                             </Box>
                         </form>
