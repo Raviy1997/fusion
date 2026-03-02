@@ -331,8 +331,7 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
     const fieldLabel = { color: '#888', fontSize: 11, textTransform: 'uppercase', display: 'block', marginBottom: 3 }
     const fieldValue = { color: '#333', fontWeight: 500, fontSize: 13 }
     const orderNumValue = { ...fieldValue, color: '#f5a623', fontWeight: 600 }
-    const ruleBadge = { display: 'inline-block', background: '#e8f5e9', color: '#2e7d32', padding: '4px 10px', borderRadius: 20, fontSize: 12, fontWeight: 500 }
-    const tableStyleCSS = { width: '100%', borderCollapse: 'collapse', fontSize: 13 }
+    const ruleBadge = { display: 'inline-block', background: '#e8f5e9', color: '#2e7d32', padding: '4px 10px', borderRadius: 20, fontSize: 11, fontWeight: 500, whiteSpace: 'nowrap' }    const tableStyleCSS = { width: '100%', borderCollapse: 'collapse', fontSize: 13 }
     const thStyle = { background: '#f5f5f5', padding: '12px 15px', textAlign: 'left', fontWeight: 600, color: '#555', fontSize: 11, textTransform: 'uppercase' }
     const thRight = { ...thStyle, textAlign: 'right' }
     const tdStyle = { padding: '12px 15px', borderBottom: '1px solid #f0f0f0', color: '#444' }
@@ -515,7 +514,7 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
                                                             const partNum = parts[0] || ''
                                                             const description = parts.slice(1).join(' - ') || ''
                                                             const unitPrice = parseFloat(String(p.unit_price).replace(/,/g, '')) || 0
-                                                            const lineTotal = parseFloat(String(p.line_total).replace(/,/g, '')) || 0
+                                                            const lineTotal = (parseFloat(String(p.unit_price).replace(/,/g, '')) || 0) * (parseInt(p.qty) || 0)
 
                                                             return (
                                                                 <tr key={pIdx}>
