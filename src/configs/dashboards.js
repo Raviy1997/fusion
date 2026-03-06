@@ -31,6 +31,7 @@ export default {
     fetchFilteredSalesDistributorYoy: '/dashboard/filter-dist-sales-trends-yoy/',
     fetchFilteredSalesDistributorMom: '/dashboard/filter-dist-sales-trends-mom/',
 
-    fetchFilteredRegionalUser: '/dashboard/regional-user/filter-sales-reps/'
+    fetchFilteredRegionalUser: '/dashboard/regional-user/filter-sales-reps/',
+    fetchFilteredDivision: '/dashboard/filter-dropdowns-by-division/',
 }
 

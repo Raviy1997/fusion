@@ -645,7 +645,8 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
         const res = await productsArray.fetchLapiLockProductDetails({
             productNumber: partNumber,
             customerName: customerName,
-            itemLine: invoiceFormat
+            itemLine: invoiceFormat,
+            fusionFacilityId: selectedCustomer?.fusion_facility_id
         });
 
 
@@ -1268,6 +1269,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                         products: productNumbers,
                         customerName: selectedFacilityName,
                         itemLine: invoiceFormat,
+                        customerNumber: selectedCustomer?.number
                     });
 
                     if (res?.messageCode === 200 && res?.message === 'success') {

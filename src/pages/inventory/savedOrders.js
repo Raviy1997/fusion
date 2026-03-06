@@ -249,23 +249,26 @@ const savedOrders = () => {
     const watchedDistributors = useWatch({ control, name: 'distributors' }) || [];
     const watchedSalesPerson = useWatch({ control, name: 'salesPerson' }) || [];
 
-    useEffect(() => {
-        if (!didMountRef.current) {
-            didMountRef.current = true;
-            return;
-        }
+    const prevDistributorId = useRef(null);
 
+    useEffect(() => {
         const currentId = watchedDistributors?.lg_id;
+
         if (!currentId) return;
         if (locationGroupsData.length === 0) return;
 
+        if (prevDistributorId.current === null) {
+            prevDistributorId.current = currentId;
+            return;
+        }
 
-        if (prevIdsRef.current !== currentId) {
-            prevIdsRef.current = currentId;
+        if (prevDistributorId.current !== currentId) {
+            prevDistributorId.current = currentId;
 
-            const idsToSend = String(currentId) === '0'
-                ? locationGroupsData?.map((item) => item.lg_id) || []
-                : [currentId];
+            const idsToSend =
+                String(currentId) === '0'
+                    ? locationGroupsData?.map(item => item.lg_id) || []
+                    : [currentId];
 
             reports.fetchSalesPerson(idsToSend).then(() => {
                 setHasFetchedFilteredData(true);

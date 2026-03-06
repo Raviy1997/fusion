@@ -333,7 +333,7 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
                                                                    </Typography>
                                                                )} */}
                                 {isPriceLocked === 1 &&
-                                    !(myRole === 1 || myRole === 16) && (
+                                    !(myRole === 1 || myRole === 16 || myRole === 13) && (
                                         <Typography
                                             variant="body2"
                                             sx={{ cursor: 'pointer', display: 'flex', gap: 3 }}
@@ -365,7 +365,7 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
                                         inputMode: 'decimal',
                                         readOnly: (() => {
                                             if (isPriceLocked === 1) {
-                                                if (myRole === 1 || myRole === 16) return false;
+                                                if (myRole === 1 || myRole === 16 || myRole === 13) return false;
                                                 return !isOverrideRequested;
                                             } else {
                                                 return false;

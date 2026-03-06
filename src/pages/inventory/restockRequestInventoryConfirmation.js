@@ -327,6 +327,7 @@ const restockRequestInventoryConfirmation = () => {
     // const partsData = responseData?.parts || []
     // const carrier = responseData?.carrier_list || []
     // const addressList = responseData?.address || []
+    console.log(responseData, "Responsedata")
 
     const inventoryPartsData = orderData?.parts || responseData?.parts || [];
     const carrier = orderData?.carrier_list || responseData?.carrier_list || [];
@@ -1299,7 +1300,6 @@ const restockRequestInventoryConfirmation = () => {
                                                         newValue.isFusionFacility === false
                                                     ) {
                                                         specialOptionSelectedRef.current = true;
-
                                                         field.onChange(newValue);
                                                         setSearchInput(newValue.fullName);
                                                         setSelectedFacility(newValue.id);
@@ -1316,7 +1316,7 @@ const restockRequestInventoryConfirmation = () => {
                                                     if (newValue) {
                                                         setSearchInput(newValue.fullName);
                                                         setSelectedFacility(newValue.id);
-                                                        handleChangeFacilityAddress(newValue.number);
+                                                        handleChangeFacilityAddress(newValue.number)
                                                     } else {
                                                         setSearchInput('');
                                                         setSelectedFacility(null);
@@ -1324,41 +1324,52 @@ const restockRequestInventoryConfirmation = () => {
                                                 };
 
 
-
+                                                const [facilityError, setFacilityError] = useState(null);
                                                 const fetchFacilities = async (query, pageNum = 1) => {
                                                     if (pageNum > 1) setLoadingMore(true);
                                                     else setLoadingFacilities(true);
 
+                                                    let errorMessage = null;
+
                                                     try {
-                                                        const data = await billFacility.fetchSearchMyFacilities(
+                                                        const res = await billFacility.fetchSearchMyFacilities(
                                                             salesRepId,
                                                             query,
                                                             pageNum
                                                         );
 
-                                                        setMyFacilities(prev => {
-                                                            if (pageNum === 1) {
-                                                                return groupMyFacilitiesData(data?.data?.searched_facilities || []);
-                                                            } else {
-                                                                const updated = [...prev];
-                                                                const newGrouped = groupMyFacilitiesData(data?.data?.searched_facilities || []);
+                                                        if (res?.messageType === "error") {
+                                                            errorMessage = res?.message || "Failed to load facilities";
+                                                            setFacilityError(errorMessage);
+                                                            setMyFacilities([]);
+                                                        } else {
+                                                            setFacilityError(null);
+                                                            setMyFacilities(prev => {
+                                                                if (pageNum === 1) {
+                                                                    return groupMyFacilitiesData(res?.data?.searched_facilities || []);
+                                                                } else {
+                                                                    const updated = [...prev];
+                                                                    const newGrouped = groupMyFacilitiesData(res?.data?.searched_facilities || []);
 
-                                                                newGrouped.forEach(group => {
-                                                                    const existing = updated.find(g => g.group === group.group);
-                                                                    if (existing) {
-                                                                        existing.options = [...existing.options, ...group.options];
-                                                                    } else {
-                                                                        updated.push(group);
-                                                                    }
-                                                                });
+                                                                    newGrouped.forEach(group => {
+                                                                        const existing = updated.find(g => g.group === group.group);
+                                                                        if (existing) {
+                                                                            existing.options = [...existing.options, ...group.options];
+                                                                        } else {
+                                                                            updated.push(group);
+                                                                        }
+                                                                    });
 
-                                                                return updated;
-                                                            }
-                                                        });
-
-                                                        setHasMore(data?.data?.hasMore ?? false);
-                                                        tryRestoreWithRetries();
+                                                                    return updated;
+                                                                }
+                                                            });
+                                                            setHasMore(res?.data?.hasMore ?? false);
+                                                            tryRestoreWithRetries();
+                                                        }
                                                     } finally {
+                                                        if (errorMessage) {
+                                                            setFacilityError(errorMessage);
+                                                        }
                                                         setLoadingFacilities(false);
                                                         setLoadingMore(false);
                                                     }
@@ -1428,7 +1439,7 @@ const restockRequestInventoryConfirmation = () => {
                                                         //     setOpen(true);
 
                                                         //     if (!searchInput && myFacilities.length === 0) {
-                                                        //         fetchFacilities(responseData?.so_sales_rep_id, "", 1);
+                                                        //         fetchFacilities(selectedSalesRepId, "", 1);
                                                         //     }
                                                         // }}
                                                         onOpen={() => {
@@ -1497,6 +1508,13 @@ const restockRequestInventoryConfirmation = () => {
                                                             if (reason === "input") {
                                                                 setSearchInput(newInputValue);
 
+                                                                if (newInputValue === "") {
+                                                                    defaultFacilityRef.current = null;
+                                                                    setPage(1);
+                                                                    fetchFacilities("", 1);
+                                                                    return;
+                                                                }
+
                                                                 if (debounceRef.current) clearTimeout(debounceRef.current);
 
                                                                 debounceRef.current = setTimeout(() => {
@@ -1509,27 +1527,36 @@ const restockRequestInventoryConfirmation = () => {
                                                                 setSearchInput('');
                                                                 setPage(1);
                                                                 fetchFacilities('', 1);
+                                                                defaultFacilityRef.current = null;
                                                             }
                                                         }}
+                                                        // noOptionsText={
+                                                        //     loadingFacilities
+                                                        //         ? 'Loading Facilities...'
+                                                        //         : !hasMore && myFacilities.length === 0
+                                                        //             ? 'No recent facilities'
+                                                        //             : 'Type to search'
+                                                        // }
                                                         noOptionsText={
                                                             loadingFacilities
                                                                 ? 'Loading Facilities...'
-                                                                : !hasMore && myFacilities.length === 0
-                                                                    ? 'No Facility found'
-                                                                    : 'Type to search'
+                                                                : facilityError
+                                                                    ? facilityError
+                                                                    : !hasMore && myFacilities.length === 0
+                                                                        ? 'No recent facilities'
+                                                                        : 'Type to search'
                                                         }
                                                         isOptionEqualToValue={(option, value) => {
                                                             if (!option || !value) return false;
 
                                                             return String(option.id) === String(value.id);
                                                         }}
-
                                                         renderInput={(params) => (
                                                             <CustomTextField
                                                                 {...params}
                                                                 label=""
-                                                                error={!!errors.doctor}
-                                                                helperText={errors.doctor?.message}
+                                                                error={!!errors.facility}
+                                                                helperText={errors.facility?.message}
                                                                 InputProps={{
                                                                     ...params.InputProps,
                                                                     endAdornment: (
@@ -1604,7 +1631,8 @@ const restockRequestInventoryConfirmation = () => {
                                                     />
 
                                                 );
-                                            }}
+                                            }
+                                            }
                                         />
                                     </Box>
                                     <Box display="flex" flexDirection="column" sx={{ mb: 2, mt: 4 }} >

@@ -85,12 +85,13 @@ const SalesReportProvider = ({ children }) => {
         }
     }
 
-    const fetchSalesPerson = async (locationGroup = []) => {
+    const fetchSalesPerson = async (locationGroup = [], divisionIdsToSend = '') => {
         setLoading(true)
 
         try {
             const formData = new URLSearchParams()
             formData.append('location_group', JSON.stringify(locationGroup))
+            formData.append('division_id', divisionIdsToSend)
 
             const response = await apiRequest({
                 url: reportConfig.getSalePerson,

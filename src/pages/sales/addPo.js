@@ -743,7 +743,8 @@ const addPo = () => {
             invoice_facility: formData?.is_this_metalogix_sales_order === 'Yes' ? 'Invoice facility from Metalogix' : 'Invoice facility from Fusion Orthopedics',
             btn_type: isSaveProgress ? 'Save-Progress' : 'Submit-Override-Request',
             surgeryTypes: formData?.surgeryTypes,
-            division_id: responseData?.division_id || ''
+            division_id: responseData?.division_id || '',
+            fusion_facility_id: responseData?.fusion_facility_id || '',
         })
 
         if (res?.messageCode === 200 && res?.messageType === 'success') {
@@ -822,6 +823,7 @@ const addPo = () => {
             invoice_facility: formData?.is_this_metalogix_sales_order === 'Yes' ? 'Invoice facility from Metalogix' : 'Invoice facility from Fusion Orthopedics',
             surgeryTypes: formData?.surgeryTypes,
             division_id: responseData?.division_id,
+            fusion_facility_id: responseData?.fusion_facility_id || '',
             // btn_type: 'Save-Progress'
         })
 

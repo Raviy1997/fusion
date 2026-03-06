@@ -250,7 +250,8 @@ const SalesOrdersProvider = ({ children }) => {
         soSalesRepId,
         soSalesRepUsername,
         items,
-        divisionID
+        divisionID,
+        fusionFacilityId
     }) => {
         setLoading(true)
 
@@ -264,6 +265,7 @@ const SalesOrdersProvider = ({ children }) => {
             formData.append('so-sales-rep-username', soSalesRepUsername)
             formData.append('items', JSON.stringify(items))
             formData.append('division-id', divisionID)
+            formData.append('fusion_facility_id', fusionFacilityId)
 
             const response = await apiRequest({
                 url: settingsConfig.billFacilityConfirm,
@@ -363,6 +365,7 @@ const SalesOrdersProvider = ({ children }) => {
                 formData.append('surgery-type', item.id)
             })
             formData.append('division_id', formDataValues.division_id || '')
+            formData.append('fusion_facility_id', formDataValues.fusion_facility_id || '')
 
             const response = await apiRequest({
                 url: settingsConfig.saveOrderInBillFacilityConfirm,
@@ -491,6 +494,7 @@ const SalesOrdersProvider = ({ children }) => {
                 if (item?.id) formData.append('surgery-type', item.id)
             })
             formData.append('division_id', formDataValues.division_id || '')
+            formData.append('fusion_facility_id', formDataValues.fusion_facility_id || '')
 
             const response = await apiRequest({
                 url: settingsConfig.createOrderInBillFacilityConfirm,
@@ -528,6 +532,7 @@ const SalesOrdersProvider = ({ children }) => {
             } else {
                 formData.append('product_number', JSON.stringify([]))
             }
+            formData.append('fusion_facility_id', payload?.fusionFacilityId)
 
             const response = await apiRequest({
                 url: settingsConfig.getProductBestPrice,
@@ -1070,13 +1075,14 @@ const SalesOrdersProvider = ({ children }) => {
     }
 
 
-    const fetchFacilityPricingStatus = async (customerName) => {
+    const fetchFacilityPricingStatus = async (customerName, fusionFacilityId) => {
         setLoading(true);
 
         try {
             const encodedName = encodeURIComponent(customerName);
+            const encodedFacilityId = encodeURIComponent(fusionFacilityId);
             const response = await apiRequest({
-                url: `${settingsConfig.getFacilityPricingStatus}?customer_name=${encodedName}`,
+                url: `${settingsConfig.getFacilityPricingStatus}?customer_name=${encodedName}&fusion_facility_id=${encodedFacilityId}`,
                 method: 'GET',
                 token,
             });

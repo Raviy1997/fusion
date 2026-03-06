@@ -286,7 +286,7 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
                 image: product_image,
                 unit_price: parseFloat(0).toFixed(2),
                 availability: '',
-                uom: '',
+                uom: product_info?.uom,
                 lot_num: '',
                 note: '',
                 total_price: 0.0,

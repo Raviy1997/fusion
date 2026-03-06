@@ -49,7 +49,8 @@ const menuPath = {
   "7": [
     { name: "5", path: "/report/sales/sales-commission-summary/" },
     { name: "6", path: "/report/sales/sales-order-summary/" },
-    { name: "16", path: "/report/itemized-sales/" }
+    { name: "16", path: "/report/itemized-sales/" },
+    { name: "19", path: "/report/sales/salesCommissionSummaryStatement/" },
   ],
   "8": [{ name: "7", path: "/report/inventory/available-for-sales/" }],
   "9": [
@@ -113,7 +114,6 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
     const hasActiveSubItems = Array.isArray(menuItem.menu_items) && menuItem.menu_items.some(sub => sub.isActive === 1);
     return menuItem.isActive === 1 || hasActiveSubItems;
   });
-
 
   const buildDynamicMenuMaps = (menu) => {
     const icons = {};
@@ -275,6 +275,10 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
                                 if (menuItem.main_menu_id === 6) {
                                   if (a.menu_item_id === 14) return -1;
                                   if (b.menu_item_id === 14) return 1;
+                                }
+                                if (menuItem.main_menu_id === 7) {
+                                  if (a.menu_item_id === 19) return -1;
+                                  if (b.menu_item_id === 19) return 1;
                                 }
                                 return 0;
                               })

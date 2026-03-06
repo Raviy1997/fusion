@@ -28,6 +28,8 @@ const defaultProvider = {
     filteredRegionalUser: {},
     setFilteredRegionalUsers: {},
     setFilteredDashboard: {},
+    filteredDivisions: {},
+    setFilteredDivisions: {},
     fetchDashboardAnalytics: () => Promise.resolve(),
     fetchFilteredProductCategoryDashboard: () => Promise.resolve(),
     fetchFilteredViewSalesBy: () => Promise.resolve(),
@@ -41,6 +43,7 @@ const defaultProvider = {
     fetchFilteredDashboardExpenseReport: () => Promise.resolve(),
     fetchedUpdatedFilteredDashboard: () => Promise.resolve(),
     filteredRegionalUsers: () => Promise.resolve(),
+    fetchFilteredDivisions: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -58,6 +61,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
     const [filteredExpenseReport, setFilteredExpenseReport] = useState(null)
     const [filteredDashboard, setFilteredDashboard] = useState(null)
     const [filteredRegionalUser, setFilteredRegionalUsers] = useState(null)
+    const [filteredDivisions, setFilteredDivisions] = useState(null)
 
     const { setDashboardLoading } = useDashboardLoading();
 
@@ -477,19 +481,19 @@ const DashboardAnalyticsProvider = ({ children }) => {
         setLoading(true)
 
         const formData = new URLSearchParams()
-        if (regionalUsersArray) {
-            formData.append('regional_users', regionalUsersArray)
-        }
-        if (locationGroupArray) {
-            formData.append('location_group', locationGroupArray)
-        }
-        if (salespersonArray) {
-            formData.append('salesperson', salespersonArray)
-        }
+        // if (regionalUsersArray) {
+        formData.append('regional_users', regionalUsersArray)
+        // }
+        // if (locationGroupArray) {
+        formData.append('location_group', locationGroupArray)
+        // }
+        // if (salespersonArray) {
+        formData.append('salesperson', salespersonArray)
+        // }
 
-        if (divisionIds) {
-            formData.append('division_id', divisionIds)
-        }
+        // if (divisionIds) {
+        formData.append('division_id', divisionIds)
+        // }
 
         formData.append('dist_arr_len', lengthOfDistributorIds)
         formData.append('sp_arr_len', lengthOfSalesPersonIds)
@@ -519,11 +523,12 @@ const DashboardAnalyticsProvider = ({ children }) => {
         }
     }
 
-    const filteredRegionalUsers = async (regionalUser) => {
+    const filteredRegionalUsers = async (regionalUser, divisionIdsToSend = '') => {
         setLoading(true)
 
         const formData = new URLSearchParams()
         formData.append('selected_regional_user', regionalUser)
+        formData.append('division_id', divisionIdsToSend)
 
         try {
             const response = await apiRequest({
@@ -548,6 +553,36 @@ const DashboardAnalyticsProvider = ({ children }) => {
         }
     }
 
+
+    const fetchFilteredDivisions = async (divisionIds) => {
+        setLoading(true)
+
+        const formData = new URLSearchParams()
+        formData.append('division_id', divisionIds)
+
+        try {
+            const response = await apiRequest({
+                url: dashboardsConfig.fetchFilteredDivision,
+                method: 'POST',
+                data: formData.toString(),
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    Authorization: `Bearer ${token}`
+                }
+            })
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setFilteredDivisions(response?.data)
+            } else {
+                toast.error(response.message)
+            }
+            return response
+        } catch (error) {
+            console.error(':', error)
+        } finally {
+            setLoading(false)
+        }
+    }
+
     const values = {
         loading,
         nationalAccData,
@@ -561,8 +596,10 @@ const DashboardAnalyticsProvider = ({ children }) => {
         filteredExpenseReport,
         filteredDashboard,
         filteredRegionalUser,
+        filteredDivisions,
         setFilteredRegionalUsers,
         setFilteredDashboard,
+        setFilteredDivisions,
         fetchDashboardAnalytics,
         fetchFilteredProductCategoryDashboard,
         fetchFilteredViewSalesBy,
@@ -576,6 +613,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
         fetchFilteredDashboardExpenseReport,
         fetchedUpdatedFilteredDashboard,
         filteredRegionalUsers,
+        fetchFilteredDivisions,
         setLoading
     }
 

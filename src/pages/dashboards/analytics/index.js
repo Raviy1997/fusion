@@ -78,6 +78,8 @@ const index = () => {
   const prevIdsRef = useRef([]);
   const prevRegionalIdRef = useRef(null);
 
+  const didMountDivisionRef = useRef(false);
+  const prevDivisionIdRef = useRef(null);
 
   const route = useRouter()
   const reports = useSalesReports()
@@ -134,6 +136,7 @@ const index = () => {
   const isSalesRep = myRole === 3
   const isDistributor = myRole === 2
   const isNational = myRole === 13
+  const isSalesNational = myRole === 28
   const filteredShippingEvaluationData = productCategory?.filteredShippingEvaluation || null
   const filteredExpenseReportData = productCategory?.filteredExpenseReport || null
   const filteredDistributorData = nationalaccDash?.filteredSalesDistributor || null
@@ -1043,7 +1046,7 @@ const index = () => {
   const productCategories = rawCategories.length > 0 ? ['All', ...rawCategories] : []
   const allProductCategories = dashboardData?.all_product_categories || []
 
-  const isDisabled = productCategories.length === 0
+  // const isDisabled = productCategories.length === 0
 
   const filteredViewSalesByData = productCategory?.viewSalesBy?.my_top_sales || null
   const topDoctorsSales = dashboardData?.my_top_doctors || null
@@ -1121,6 +1124,9 @@ const index = () => {
   const [hasFetchedFilteredData, setHasFetchedFilteredData] = useState(false);
   const [hasFetchedRegionalFilteredData, setHasFetchedRegionalFilteredData] = useState(false);
   const [dynamicSalesPersonOptions, setDynamicSalesPersonOptions] = useState([]);
+  const [dynamicRegionalOptions, setDynamicRegionalOptions] = useState([]);
+  const [hasFetchedDivisionFilteredData, setHasFetchedDivisionFilteredData] = useState(false);
+  const [isDisabled, setIsDisabled] = useState(false);
 
   const [openSetGoalModal, setOpenSetGoalModal] = useState(false)
 
@@ -1219,6 +1225,15 @@ const index = () => {
     allRegionalUsers?.length === 1 ? allRegionalUsers[0] : updatedRegionlUsersOptions[0];
 
 
+  const memoUpdatedRegionalOptions = useMemo(() => {
+    return updatedRegionlUsersOptions;
+  }, [JSON.stringify(updatedRegionlUsersOptions)]);
+
+  useEffect(() => {
+    if (!dynamicRegionalOptions.length) {
+      setDynamicRegionalOptions(memoUpdatedRegionalOptions);
+    }
+  }, [memoUpdatedRegionalOptions]);
 
   const locationGroupsData = updatedDistriSalesPersonOptions?.location_groups || []
   const selectedLgId = dashboardData?.selected_lg_id
@@ -1257,34 +1272,64 @@ const index = () => {
   }
 
   useEffect(() => {
-    setUpdatedLocationGroupsData([defaultOption, ...locationGroupsData]);
+    if (!locationGroupsData) return;
+
+    setUpdatedLocationGroupsData(() => {
+      if (locationGroupsData.length === 1) {
+        return locationGroupsData;
+      }
+
+      return [defaultOption, ...locationGroupsData];
+    });
+
   }, [locationGroupsData]);
 
   const updatedDivisionsData = [defaultDivisionOption, ...divisionsData]
 
   const hasDivisionFilter = divisionsData?.length > 1;
+  const hasRegionalFilter = dynamicRegionalOptions?.length > 1;
+  const hasDistributorFilter = updatedLocationGroupsData?.length > 1 ? updatedLocationGroupsData?.length > 1 : locationGroupsData?.length === 1;
+
+  // const gridConfig = useMemo(() => {
+  //   if (!hasDivisionFilter || !hasRegionalFilter || !hasDistributorFilter) {
+  //     return {
+  //       division: null,
+  //       regional: { xs: 12, sm: 4, md: 3, lg: 3 },
+  //       distributor: { xs: 12, sm: 4, md: 3, lg: 3 },
+  //       salesperson: { xs: 12, sm: 4, md: 3, lg: 3 },
+  //       apply: { xs: 12, sm: 4, md: 3, lg: 2 },
+  //     };
+  //   }
+
+  //   return {
+  //     division: { xs: 12, sm: 4, md: 2, lg: 2 },
+  //     regional: { xs: 12, sm: 4, md: 2, lg: 2 },
+  //     distributor: { xs: 12, sm: 4, md: 2, lg: 2 },
+  //     salesperson: { xs: 12, sm: 4, md: 2, lg: 2 },
+  //     apply: { xs: 12, sm: 4, md: 2, lg: 2 },
+  //   };
+  // }, [hasDivisionFilter, hasRegionalFilter, hasDistributorFilter]);
 
   const gridConfig = useMemo(() => {
-    if (!hasDivisionFilter) {
-      return {
-        division: null,
-        regional: { xs: 12, sm: 4, md: 3, lg: 3 },
-        distributor: { xs: 12, sm: 4, md: 3, lg: 3 },
-        salesperson: { xs: 12, sm: 4, md: 3, lg: 3 },
-        apply: { xs: 12, sm: 4, md: 3, lg: 2 },
-      };
-    }
+    const filters = {
+      division: hasDivisionFilter,
+      regional: hasRegionalFilter,
+      distributor: hasDistributorFilter,
+      salesperson: true,
+    };
+
+    const visibleFilters = Object.values(filters).filter(Boolean).length + 1;
+
+    const mdSize = Math.floor(12 / visibleFilters);
 
     return {
-      division: { xs: 12, sm: 4, md: 2, lg: 2 },
-      regional: { xs: 12, sm: 4, md: 2, lg: 2 },
-      distributor: { xs: 12, sm: 4, md: 2, lg: 2 },
-      salesperson: { xs: 12, sm: 4, md: 2, lg: 2 },
-      apply: { xs: 12, sm: 4, md: 2, lg: 2 },
+      division: hasDivisionFilter ? { xs: 12, sm: 4, md: mdSize, lg: mdSize } : null,
+      regional: hasRegionalFilter ? { xs: 12, sm: 4, md: mdSize, lg: mdSize } : null,
+      distributor: hasDistributorFilter ? { xs: 12, sm: 4, md: mdSize, lg: mdSize } : null,
+      salesperson: { xs: 12, sm: 4, md: mdSize, lg: mdSize },
+      apply: { xs: 12, sm: 4, md: mdSize, lg: mdSize },
     };
-  }, [hasDivisionFilter]);
-
-
+  }, [hasDivisionFilter, hasRegionalFilter, hasDistributorFilter]);
 
   const {
     control,
@@ -1523,6 +1568,7 @@ const index = () => {
     ];
   }, [selectedProductCategory, updatedMyTopDoctorsOptions]);
 
+  const watchedDivision = useWatch({ control, name: 'divisions' }) || [];
   const watchedRegional = useWatch({ control, name: 'regional' }) || [];
   const watchedDistributors = useWatch({ control, name: 'distributors' }) || [];
   const watchedSalesPerson = useWatch({ control, name: 'salesPerson' }) || [];
@@ -1554,8 +1600,15 @@ const index = () => {
       const idsToSend = String(currentId) === '0'
         ? locationGroupsData?.map((item) => item.lg_id)
         : [currentId];
-      reports.fetchSalesPerson(idsToSend).then(() => {
+
+      const divisionIdsToSend =
+        divisionId === 0
+          ? divisionsData?.map((item) => item.division_id).join(';')
+          : [divisionId];
+
+      reports.fetchSalesPerson(idsToSend, divisionIdsToSend).then(() => {
         setHasFetchedFilteredData(true);
+        setHasFetchedDivisionFilteredData(false)
       });
     }
   }, [watchedDistributors, locationGroupsData]);
@@ -1565,8 +1618,11 @@ const index = () => {
     arr1.length === arr2.length && arr1.every((item, idx) => String(item.id) === String(arr2[idx].id));
 
   useEffect(() => {
+    // setHasFetchedDivisionFilteredData(false)
     const isDefaultSelected = watchedDistributors?.lg_id;
     const hasDistributorSelected = Boolean(watchedDistributors?.lg_id);
+    if (hasFetchedDivisionFilteredData) return;
+
     const sortedSalesData =
       hasDistributorSelected && hasFetchedFilteredData
         ? [...filteredSalesPersonData]
@@ -1622,8 +1678,84 @@ const index = () => {
   ]);
 
 
+  const divisionId = watchedDivision?.division_id;
+
+  useEffect(() => {
+    if (isSalesNational) {
+      if (!didMountDivisionRef.current) {
+        didMountDivisionRef.current = true;
+        prevDivisionIdRef.current = divisionId;
+        return;
+      }
+      if (prevDivisionIdRef.current === divisionId) return;
+
+      if (divisionId == null) return;
+
+      prevDivisionIdRef.current = divisionId;
+
+      const idsToSend =
+        divisionId === 0
+          ? divisionsData?.map((item) => item.division_id).join(';')
+          : [divisionId];
+
+      setValue("regional", defaultRegionalsOption, { shouldValidate: false });
+      setValue("distributors", defaultOption, { shouldValidate: false });
+      setValue("salesPerson", [defaultSalesPersonOption], { shouldValidate: false });
+
+      productCategory.fetchFilteredDivisions(idsToSend).then((res) => {
+        setDynamicSalesPersonOptions([])
+        setUpdatedLocationGroupsData([])
+        setDynamicRegionalOptions([])
+
+        if (!res) return;
+
+        const sortedDistributors = res?.data?.location_groups?.sort((a, b) =>
+          a.lg_name.localeCompare(b.lg_name)
+        );
+
+        const finalDistributors = [defaultOption, ...sortedDistributors];
+
+        const sortedSales = res?.data?.sales_persons?.sort((a, b) =>
+          a.name.localeCompare(b.name)
+        );
+
+        const sortedRegionalUsers = res?.data?.regional_users?.sort((a, b) =>
+          a.name.localeCompare(b.username)
+        );
+
+        const finalSalespersons = [defaultSalesPersonOption, ...sortedSales];
+        const finalRegionalUsers = [defaultRegionalsOption, ...sortedRegionalUsers]
+
+        if (sortedRegionalUsers.length === 1) {
+          setDynamicRegionalOptions(sortedRegionalUsers)
+        } else {
+          setDynamicRegionalOptions(finalRegionalUsers)
+        }
+
+        if (sortedDistributors.length === 1) {
+          setUpdatedLocationGroupsData(sortedDistributors)
+        } else {
+          setUpdatedLocationGroupsData(finalDistributors)
+        }
+        setDynamicSalesPersonOptions(finalSalespersons);
+
+        if (sortedDistributors.length === 0 && sortedRegionalUsers.length === 0 && sortedSales.length === 0) {
+          setIsDisabled(true);
+        } else {
+          setIsDisabled(false);
+        }
+
+        setValue("regional", defaultRegionalsOption, { shouldValidate: false });
+        setValue("distributors", defaultOption, { shouldValidate: false });
+        setValue("salesPerson", [defaultSalesPersonOption], { shouldValidate: false });
+        setHasFetchedDivisionFilteredData(true);
+      });
+    }
+  }, [isSalesNational, divisionId]);
+
   const regionalUserId = watchedRegional?.userid;
   useEffect(() => {
+    setHasFetchedDivisionFilteredData(false)
     if (!didMountRegionalRef.current) {
       didMountRegionalRef.current = true;
       prevRegionalIdRef.current = regionalUserId;
@@ -1641,7 +1773,12 @@ const index = () => {
         ? allRegionalUsers?.map((item) => item.userid).join(';')
         : [regionalUserId];
 
-    productCategory.filteredRegionalUsers(idsToSend).then((res) => {
+    const divisionIdsToSend =
+      divisionId === 0
+        ? divisionsData?.map((item) => item.division_id).join(';')
+        : [divisionId];
+
+    productCategory.filteredRegionalUsers(idsToSend, divisionIdsToSend).then((res) => {
       setDynamicSalesPersonOptions([])
       if (!res) return;
 
@@ -1655,7 +1792,11 @@ const index = () => {
       );
       const finalSalespersons = [defaultSalesPersonOption, ...sortedSales];
 
-      setUpdatedLocationGroupsData(finalDistributors)
+      if (sortedDistributors.length === 1) {
+        setUpdatedLocationGroupsData(sortedDistributors)
+      } else {
+        setUpdatedLocationGroupsData(finalDistributors)
+      }
       setDynamicSalesPersonOptions(finalSalespersons);
 
       setValue("distributors", defaultOption, { shouldValidate: false });
@@ -2686,7 +2827,10 @@ const index = () => {
       : selectedRegional?.userid === '0';
 
     regionalIds = isDefaultRegionalSelected
-      ? allRegionalUsers.map(s => s.userid).join(';')
+      ? dynamicRegionalOptions
+        .filter(s => s.userid !== '0' && !s.isDefault)
+        .map(s => s.userid)
+        .join(';')
       : isRegionalArray
         ? selectedRegional.map(s => s.userid).join(';')
         : selectedRegional?.userid || '';
@@ -2694,10 +2838,11 @@ const index = () => {
     const isDistributorArray = Array.isArray(selectedDistributor);
     const isSalesPersonArray = Array.isArray(selectedSalesPerson);
 
-    const availableSalesPersonData =
-      filteredSalesPersonData?.length > 0
+    const availableSalesPersonData = hasFetchedDivisionFilteredData
+      ? dynamicSalesPersonOptions
+      : (filteredSalesPersonData?.length > 0
         ? filteredSalesPersonData
-        : salesPersonData;
+        : salesPersonData);
 
     const divisionIds = isDefaultDivisionSelected
       ? divisionsData.map(d => d.division_id).join(';')
@@ -2714,13 +2859,19 @@ const index = () => {
       : selectedSalesPerson?.id === '0';
 
     distributorIds = isDefaultDistributorSelected
-      ? locationGroupsData.map(d => d.lg_id).join(';')
+      ? updatedLocationGroupsData
+        .filter(d => d.lg_id !== '0' && !d.isDefault)
+        .map(d => d.lg_id)
+        .join(';')
       : isDistributorArray
         ? selectedDistributor.map(d => d.lg_id).join(';')
         : selectedDistributor?.lg_id || '';
 
     salesPersonIds = isDefaultSalespersonSelected
-      ? availableSalesPersonData.map(s => s.id).join(';')
+      ? availableSalesPersonData
+        .filter(s => s.id !== '0' && !s.isDefault)
+        .map(s => s.id)
+        .join(';')
       : isSalesPersonArray
         ? selectedSalesPerson.map(s => s.id).join(';')
         : selectedSalesPerson?.id || '';
@@ -2731,7 +2882,7 @@ const index = () => {
       productCategoryFamilies = selectedProductCategoryFamily.product_family;
     }
 
-    if (isNational) {
+    if ((isNational || isSalesNational)) {
       productCategory.fetchFilteredMyDoctor(finalDoctorNpis.join(";"), productCategoryFamilies, {
         regionalIds,
         distributorIds,
@@ -2740,7 +2891,7 @@ const index = () => {
       });
     } else if (disabledRoles.includes(myRole)) {
       productCategory.fetchFilteredMyDoctor(finalDoctorNpis.join(";"), productCategoryFamilies, {
-        distributorIds: locationGroupsData[0]?.lg_id || '',
+        distributorIds: updatedLocationGroupsData[0]?.lg_id || '',
         salesPersonIds,
         divisionIds
       });
@@ -2897,10 +3048,11 @@ const index = () => {
       ? selectedRegional.some(d => d.userid === '0')
       : selectedRegional?.userid === '0';
 
-    const availableSalesPersonData =
-      filteredSalesPersonData?.length > 0
+    const availableSalesPersonData = hasFetchedDivisionFilteredData
+      ? dynamicSalesPersonOptions
+      : (filteredSalesPersonData?.length > 0
         ? filteredSalesPersonData
-        : salesPersonData;
+        : salesPersonData);
 
     const isDefaultDistributorSelected = isDistributorArray
       ? selectedDistributor.some(d => d.lg_id === '0')
@@ -2917,13 +3069,16 @@ const index = () => {
         : selectedDivision?.division_id || '';
 
     const distributorIds = isDefaultDistributorSelected
-      ? locationGroupsData.map(d => d.lg_id).join(';')
+      ? updatedLocationGroupsData
+        .filter(d => d.lg_id !== '0' && !d.isDefault)
+        .map(d => d.lg_id)
+        .join(';')
       : isDistributorArray
         ? selectedDistributor.map(d => d.lg_id).join(';')
         : selectedDistributor?.lg_id || '';
 
     const salesPersonIds = isDefaultSalespersonSelected
-      ? availableSalesPersonData.map(s => s.id).join(';')
+      ? availableSalesPersonData.filter(s => s.id !== '0' && !s.isDefault).map(s => s.id).join(';')
       : isSalesPersonArray
         ? selectedSalesPerson.map(s => s.id).join(';')
         : selectedSalesPerson?.id || '';
@@ -2972,10 +3127,11 @@ const index = () => {
       ? selectedRegional.some(d => d.userid === '0')
       : selectedRegional?.userid === '0';
 
-    const availableSalesPersonData =
-      filteredSalesPersonData?.length > 0
+    const availableSalesPersonData = hasFetchedDivisionFilteredData
+      ? dynamicSalesPersonOptions
+      : (filteredSalesPersonData?.length > 0
         ? filteredSalesPersonData
-        : salesPersonData;
+        : salesPersonData);
 
     const isDefaultDistributorSelected = isDistributorArray
       ? selectedDistributor.some(d => d.lg_id === '0')
@@ -2992,13 +3148,16 @@ const index = () => {
         : selectedDivision?.division_id || '';
 
     const distributorIds = isDefaultDistributorSelected
-      ? locationGroupsData.map(d => d.lg_id).join(';')
+      ? updatedLocationGroupsData
+        .filter(d => d.lg_id !== '0' && !d.isDefault)
+        .map(d => d.lg_id)
+        .join(';')
       : isDistributorArray
         ? selectedDistributor.map(d => d.lg_id).join(';')
         : selectedDistributor?.lg_id || '';
 
     const salesPersonIds = isDefaultSalespersonSelected
-      ? availableSalesPersonData.map(s => s.id).join(';')
+      ? availableSalesPersonData.filter(s => s.id !== '0' && !s.isDefault).map(s => s.id).join(';')
       : isSalesPersonArray
         ? selectedSalesPerson.map(s => s.id).join(';')
         : selectedSalesPerson?.id || '';
@@ -3049,10 +3208,11 @@ const index = () => {
       ? selectedRegional.some(d => d.userid === '0')
       : selectedRegional?.userid === '0';
 
-    const availableSalesPersonData =
-      filteredSalesPersonData?.length > 0
+    const availableSalesPersonData = hasFetchedDivisionFilteredData
+      ? dynamicSalesPersonOptions
+      : (filteredSalesPersonData?.length > 0
         ? filteredSalesPersonData
-        : salesPersonData;
+        : salesPersonData);
 
     const isDefaultDistributorSelected = isDistributorArray
       ? selectedDistributor.some(d => d.lg_id === '0')
@@ -3069,13 +3229,16 @@ const index = () => {
         : selectedDivision?.division_id || '';
 
     const distributorIds = isDefaultDistributorSelected
-      ? locationGroupsData.map(d => d.lg_id).join(';')
+      ? updatedLocationGroupsData
+        .filter(d => d.lg_id !== '0' && !d.isDefault)
+        .map(d => d.lg_id)
+        .join(';')
       : isDistributorArray
         ? selectedDistributor.map(d => d.lg_id).join(';')
         : selectedDistributor?.lg_id || '';
 
     const salesPersonIds = isDefaultSalespersonSelected
-      ? availableSalesPersonData.map(s => s.id).join(';')
+      ? availableSalesPersonData.filter(s => s.id !== '0' && !s.isDefault).map(s => s.id).join(';')
       : isSalesPersonArray
         ? selectedSalesPerson.map(s => s.id).join(';')
         : selectedSalesPerson?.id || '';
@@ -3126,10 +3289,11 @@ const index = () => {
       ? selectedRegional.some(d => d.userid === '0')
       : selectedRegional?.userid === '0';
 
-    const availableSalesPersonData =
-      filteredSalesPersonData?.length > 0
+    const availableSalesPersonData = hasFetchedDivisionFilteredData
+      ? dynamicSalesPersonOptions
+      : (filteredSalesPersonData?.length > 0
         ? filteredSalesPersonData
-        : salesPersonData;
+        : salesPersonData);
 
     const isDefaultDistributorSelected = isDistributorArray
       ? selectedDistributor.some(d => d.lg_id === '0')
@@ -3146,13 +3310,16 @@ const index = () => {
         : selectedDivision?.division_id || '';
 
     const distributorIds = isDefaultDistributorSelected
-      ? locationGroupsData.map(d => d.lg_id).join(';')
+      ? updatedLocationGroupsData
+        .filter(d => d.lg_id !== '0' && !d.isDefault)
+        .map(d => d.lg_id)
+        .join(';')
       : isDistributorArray
         ? selectedDistributor.map(d => d.lg_id).join(';')
         : selectedDistributor?.lg_id || '';
 
     const salesPersonIds = isDefaultSalespersonSelected
-      ? availableSalesPersonData.map(s => s.id).join(';')
+      ? availableSalesPersonData.filter(s => s.id !== '0' && !s.isDefault).map(s => s.id).join(';')
       : isSalesPersonArray
         ? selectedSalesPerson.map(s => s.id).join(';')
         : selectedSalesPerson?.id || '';
@@ -3299,10 +3466,11 @@ const index = () => {
     const isDistributorArray = Array.isArray(selectedDistributor);
     const isSalesPersonArray = Array.isArray(selectedSalesPerson);
 
-    const availableSalesPersonData =
-      filteredSalesPersonData?.length > 0
+    const availableSalesPersonData = hasFetchedDivisionFilteredData
+      ? dynamicSalesPersonOptions
+      : (filteredSalesPersonData?.length > 0
         ? filteredSalesPersonData
-        : salesPersonData;
+        : salesPersonData);
 
     const isDefaultDistributorSelected = isDistributorArray
       ? selectedDistributor.some(d => d.lg_id === '0')
@@ -3319,18 +3487,21 @@ const index = () => {
         : selectedDivision?.division_id || '';
 
     distributorIds = isDefaultDistributorSelected
-      ? locationGroupsData.map(d => d.lg_id).join(';')
+      ? updatedLocationGroupsData
+        .filter(d => d.lg_id !== '0' && !d.isDefault)
+        .map(d => d.lg_id)
+        .join(';')
       : isDistributorArray
         ? selectedDistributor.map(d => d.lg_id).join(';')
         : selectedDistributor?.lg_id || '';
 
     salesPersonIds = isDefaultSalespersonSelected
-      ? availableSalesPersonData.map(s => s.id).join(';')
+      ? availableSalesPersonData.filter(s => s.id !== '0' && !s.isDefault).map(s => s.id).join(';')
       : isSalesPersonArray
         ? selectedSalesPerson.map(s => s.id).join(';')
         : selectedSalesPerson?.id || '';
 
-    if (isNational) {
+    if ((isNational || isSalesNational)) {
       productCategory.fetchMyTopDoctors(myDistriArray, days, {
         regionalIds,
         distributorIds,
@@ -3339,7 +3510,7 @@ const index = () => {
       });
     } else if (disabledRoles.includes(myRole)) {
       productCategory.fetchMyTopDoctors(myDistriArray, days, {
-        distributorIds: locationGroupsData[0]?.lg_id || '',
+        distributorIds: updatedLocationGroupsData[0]?.lg_id || '',
         salesPersonIds,
         divisionIds
       });
@@ -3394,10 +3565,11 @@ const index = () => {
     const isDistributorArray = Array.isArray(selectedDistributor);
     const isSalesPersonArray = Array.isArray(selectedSalesPerson);
 
-    const availableSalesPersonData =
-      filteredSalesPersonData?.length > 0
+    const availableSalesPersonData = hasFetchedDivisionFilteredData
+      ? dynamicSalesPersonOptions
+      : (filteredSalesPersonData?.length > 0
         ? filteredSalesPersonData
-        : salesPersonData;
+        : salesPersonData);
 
     const divisionIds = isDefaultDivisionSelected
       ? divisionsData.map(d => d.division_id).join(';')
@@ -3414,19 +3586,22 @@ const index = () => {
       : selectedSalesPerson?.id === '0';
 
     distributorIds = isDefaultDistributorSelected
-      ? locationGroupsData.map(d => d.lg_id).join(';')
+      ? updatedLocationGroupsData
+        .filter(d => d.lg_id !== '0' && !d.isDefault)
+        .map(d => d.lg_id)
+        .join(';')
       : isDistributorArray
         ? selectedDistributor.map(d => d.lg_id).join(';')
         : selectedDistributor?.lg_id || '';
 
     salesPersonIds = isDefaultSalespersonSelected
-      ? availableSalesPersonData.map(s => s.id).join(';')
+      ? availableSalesPersonData.filter(s => s.id !== '0' && !s.isDefault).map(s => s.id).join(';')
       : isSalesPersonArray
         ? selectedSalesPerson.map(s => s.id).join(';')
         : selectedSalesPerson?.id || '';
 
 
-    if (isNational) {
+    if ((isNational || isSalesNational)) {
       productCategory.fetchFilteredDoctorTopProducts(finalDoctor, selectedDays, {
         regionalIds,
         distributorIds,
@@ -3435,7 +3610,7 @@ const index = () => {
       });
     } else if (disabledRoles.includes(myRole)) {
       productCategory.fetchFilteredDoctorTopProducts(finalDoctor, selectedDays, {
-        distributorIds: locationGroupsData[0]?.lg_id || '',
+        distributorIds: updatedLocationGroupsData[0]?.lg_id || '',
         salesPersonIds,
         divisionIds
       });
@@ -3490,10 +3665,11 @@ const index = () => {
       ? selectedRegional.some(d => d.userid === '0')
       : selectedRegional?.userid === '0';
 
-    const availableSalesPersonData =
-      filteredSalesPersonData?.length > 0
+    const availableSalesPersonData = hasFetchedDivisionFilteredData
+      ? dynamicSalesPersonOptions
+      : (filteredSalesPersonData?.length > 0
         ? filteredSalesPersonData
-        : salesPersonData;
+        : salesPersonData);
 
     const isDefaultDistributorSelected = isDistributorArray
       ? selectedDistributor.some(d => d.lg_id === '0')
@@ -3510,30 +3686,47 @@ const index = () => {
         : selectedDivision?.division_id || '';
 
     const distributorIds = isDefaultDistributorSelected
-      ? locationGroupsData.map(d => d.lg_id).join(';')
+      ? updatedLocationGroupsData
+        .filter(d => d.lg_id !== '0' && !d.isDefault)
+        .map(d => d.lg_id)
+        .join(';')
       : isDistributorArray
         ? selectedDistributor.map(d => d.lg_id).join(';')
         : selectedDistributor?.lg_id || '';
 
     const salesPersonIds = isDefaultSalespersonSelected
-      ? availableSalesPersonData.map(s => s.id).join(';')
+      ? availableSalesPersonData
+        .filter(s => s.id !== '0' && !s.isDefault)
+        .map(s => s.id)
+        .join(';')
       : isSalesPersonArray
         ? selectedSalesPerson.map(s => s.id).join(';')
         : selectedSalesPerson?.id || '';
 
     const regionalUsersIds = isDefaultRegionalSelected
-      ? allRegionalUsers.map(s => s.userid).join(';')
+      ? dynamicRegionalOptions
+        .filter(s => s.userid !== '0' && !s.isDefault)
+        .map(s => s.userid)
+        .join(';')
       : isRegionalArray
         ? selectedRegional.map(s => s.userid).join(';')
         : selectedRegional?.userid || '';
+
+    const realDistributorData = updatedLocationGroupsData.filter(
+      d => d.lg_id !== '0' && !d.isDefault
+    );
+
+    const realSalesPersonData = availableSalesPersonData.filter(
+      s => s.id !== '0' && !s.isDefault
+    );
 
     if (disabledRoles.includes(myRole)) {
       productCategory.fetchedUpdatedFilteredDashboard(
         null,
         distributorIds,
         salesPersonIds,
-        locationGroupsData.length,
-        availableSalesPersonData.length,
+        realDistributorData.length,
+        realSalesPersonData.length,
         divisionIds
       );
     } else {
@@ -3541,8 +3734,8 @@ const index = () => {
         regionalUsersIds,
         distributorIds,
         salesPersonIds,
-        locationGroupsData.length,
-        availableSalesPersonData.length,
+        realDistributorData.length,
+        realSalesPersonData.length,
         divisionIds
       );
     }
@@ -3581,7 +3774,7 @@ const index = () => {
         <title>{`MyAccount - Fusion Orthopedics`}</title>
 
         <meta
-          name="requestRestock"
+          name="dashboard"
           content={`MyAccount - Fusion Orthopedics`}
         />
       </Head>
@@ -3664,7 +3857,8 @@ const index = () => {
                   />
                 </Grid>
               )}
-              {isNational && (
+
+              {(isNational || (isSalesNational && hasRegionalFilter)) && (
                 <>
                   <Grid item {...gridConfig.regional}>
                     <Controller
@@ -3675,10 +3869,10 @@ const index = () => {
 
                         const filteredRegionals = useMemo(
                           () =>
-                            updatedRegionlUsersOptions.filter((r) =>
+                            dynamicRegionalOptions.filter((r) =>
                               r.name.toLowerCase().includes(regionalSearchTerm.toLowerCase())
                             ),
-                          [updatedRegionlUsersOptions, regionalSearchTerm]
+                          [dynamicRegionalOptions, regionalSearchTerm]
                         );
 
                         const [menuOpen, setMenuOpen] = useState(false);
@@ -3735,7 +3929,7 @@ const index = () => {
                             onChange={(e) => {
                               const val = e.target.value;
                               const selectedRegional =
-                                updatedRegionlUsersOptions.find((r) => String(r.userid) === String(val)) ||
+                                dynamicRegionalOptions.find((r) => String(r.userid) === String(val)) ||
                                 defaultRegionalsOption;
                               field.onChange(selectedRegional);
                               setRegionalSearchTerm('');
@@ -3745,7 +3939,7 @@ const index = () => {
                               displayEmpty: true,
                               renderValue: (selected) =>
                                 selected
-                                  ? updatedRegionlUsersOptions.find((r) => r.userid === selected)?.name ||
+                                  ? dynamicRegionalOptions.find((r) => r.userid === selected)?.name ||
                                   defaultRegionalsOption.name
                                   : defaultRegionalsOption.name,
                               MenuProps: {
@@ -3798,212 +3992,228 @@ const index = () => {
                   </Grid>
                 </>
               )}
-              <Grid item {...gridConfig.distributor}>
-                <Controller
-                  name="distributors"
-                  control={control}
-                  render={({ field }) => {
-                    const sortedDistributors = useMemo(() => {
-                      const others = updatedLocationGroupsData
-                        .filter(d => !d.isDefault)
-                        .sort((a, b) => a.lg_name.localeCompare(b.lg_name));
-                      return [defaultOption, ...others];
-                    }, [updatedLocationGroupsData]);
+              {
+                (hasDistributorFilter) &&
+                <Grid item {...gridConfig.distributor}>
+                  <Controller
+                    name="distributors"
+                    control={control}
+                    render={({ field }) => {
+                      const sortedDistributors = useMemo(() => {
+                        if (!updatedLocationGroupsData?.length) return [];
 
-                    const filteredDistributors = useMemo(
-                      () =>
-                        sortedDistributors.filter((d) =>
-                          d.lg_name.toLowerCase().includes(distributorSearchTerm.toLowerCase())
-                        ),
-                      [sortedDistributors, distributorSearchTerm]
-                    );
-
-                    const sortedFilteredDistributors = useMemo(() => {
-                      if (!Array.isArray(filteredDistributors)) return [];
-
-                      const defaultItem = filteredDistributors.find(d => d.isDefault);
-                      const rest = filteredDistributors.filter(d => !d.isDefault);
-
-                      const active = [];
-                      const inactive = [];
-
-                      rest.forEach(d => {
-                        if (d.lg_name?.includes('- Inactive')) {
-                          inactive.push(d);
-                        } else {
-                          active.push(d);
+                        if (updatedLocationGroupsData.length === 1) {
+                          return updatedLocationGroupsData;
                         }
-                      });
 
-                      const sortByName = (a, b) =>
-                        a.lg_name
-                          .replace(' - Inactive', '')
-                          .localeCompare(b.lg_name.replace(' - Inactive', ''), undefined, {
-                            sensitivity: 'base',
-                          });
+                        const others = updatedLocationGroupsData
+                          .filter(d => !d.isDefault)
+                          .sort((a, b) => a.lg_name.localeCompare(b.lg_name));
+                        return [defaultOption, ...others];
+                      }, [updatedLocationGroupsData]);
 
-                      active.sort(sortByName);
-                      inactive.sort(sortByName);
+                      const filteredDistributors = useMemo(
+                        () =>
+                          sortedDistributors.filter((d) =>
+                            d.lg_name.toLowerCase().includes(distributorSearchTerm.toLowerCase())
+                          ),
+                        [sortedDistributors, distributorSearchTerm]
+                      );
 
-                      return defaultItem
-                        ? [defaultItem, ...active, ...inactive]
-                        : [...active, ...inactive];
-                    }, [filteredDistributors]);
+                      const sortedFilteredDistributors = useMemo(() => {
+                        if (!Array.isArray(filteredDistributors)) return [];
 
-                    const [menuOpen, setMenuOpen] = useState(false);
-                    const [highlightIndex, setHighlightIndex] = useState(-1);
-                    const menuItemRefs = useRef([]);
+                        const defaultItem = filteredDistributors.find(d => d.isDefault);
+                        const rest = filteredDistributors.filter(d => !d.isDefault);
 
-                    const chooseItem = (dist) => {
-                      if (!dist) return;
-                      field.onChange(dist);
-                      setDistributorSearchTerm('');
-                      setMenuOpen(false);
-                      setHighlightIndex(-1);
-                    };
+                        const active = [];
+                        const inactive = [];
 
-                    const handleInputChange = (e) => {
-                      setDistributorSearchTerm(e.target.value);
-                      setMenuOpen(true);
-                    };
-
-                    const handleSearchKeyDown = (e) => {
-                      e.stopPropagation();
-                      const max = sortedFilteredDistributors.length - 1;
-                      if (e.key === 'ArrowDown') {
-                        e.preventDefault();
-                        setMenuOpen(true);
-                        setHighlightIndex((prev) => (prev < max ? prev + 1 : max));
-                      } else if (e.key === 'ArrowUp') {
-                        e.preventDefault();
-                        setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
-                      } else if (e.key === 'Enter') {
-                        e.preventDefault();
-                        if (highlightIndex >= 0 && sortedFilteredDistributors[highlightIndex]) {
-                          chooseItem(sortedFilteredDistributors[highlightIndex]);
-                        }
-                      } else if (e.key === 'Escape') {
-                        e.preventDefault();
-                        setMenuOpen(false);
-                      }
-                    };
-
-                    const handleSelectOpen = () => setMenuOpen(true);
-                    const handleSelectClose = () => {
-                      setMenuOpen(false);
-                      setHighlightIndex(-1);
-                      setDistributorSearchTerm('');
-                    };
-
-                    return (
-                      <CustomTextField
-                        select
-                        fullWidth
-                        label="Distributors"
-                        value={field.value?.lg_id || ''}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          const selectedDist = updatedLocationGroupsData.find((d) => String(d.lg_id) === String(val));
-                          field.onChange(selectedDist);
-                          setDistributorSearchTerm('');
-                          setMenuOpen(false);
-                          setDistributorChanged(true)
-                        }}
-                        disabled={isSalesRep || isDistributor}
-                        InputProps={{
-                          ...field.InputProps,
-                          readOnly: isSalesRep || isDistributor,
-                          style: {
-                            backgroundColor: isSalesRep || isDistributor ? '#f5f5f5' : 'inherit',
-                            pointerEvents: isSalesRep || isDistributor ? 'none' : 'auto'
+                        rest.forEach(d => {
+                          if (d.lg_name?.includes('- Inactive')) {
+                            inactive.push(d);
+                          } else {
+                            active.push(d);
                           }
-                        }}
-                        SelectProps={{
-                          displayEmpty: true,
-                          renderValue: (selected) =>
-                            selected
-                              ? updatedLocationGroupsData.find((d) => d.lg_id === selected)?.lg_name || ''
-                              : '-- Select Distributor --',
-                          MenuProps: {
-                            PaperProps: { sx: { maxHeight: 300 } },
-                            MenuListProps: {
-                              onKeyDown: (e) => e.stopPropagation(),
-                              subheader: (
-                                <ListSubheader disableSticky>
-                                  <TextField
-                                    placeholder="Search distributor..."
-                                    size="small"
-                                    fullWidth
-                                    value={distributorSearchTerm}
-                                    onChange={handleInputChange}
-                                    onKeyDown={handleSearchKeyDown}
-                                    inputProps={{ autoComplete: 'off' }}
-                                    inputRef={(input) => {
-                                      if (input) setTimeout(() => input.focus(), 0);
-                                    }}
-                                    disabled={isSalesRep || isDistributor}
-                                  />
-                                </ListSubheader>
-                              ),
+                        });
+
+                        const sortByName = (a, b) =>
+                          a.lg_name
+                            .replace(' - Inactive', '')
+                            .localeCompare(b.lg_name.replace(' - Inactive', ''), undefined, {
+                              sensitivity: 'base',
+                            });
+
+                        active.sort(sortByName);
+                        inactive.sort(sortByName);
+
+                        return defaultItem
+                          ? [defaultItem, ...active, ...inactive]
+                          : [...active, ...inactive];
+                      }, [filteredDistributors]);
+
+                      const [menuOpen, setMenuOpen] = useState(false);
+                      const [highlightIndex, setHighlightIndex] = useState(-1);
+                      const menuItemRefs = useRef([]);
+
+                      const chooseItem = (dist) => {
+                        if (!dist) return;
+                        field.onChange(dist);
+                        setDistributorSearchTerm('');
+                        setMenuOpen(false);
+                        setHighlightIndex(-1);
+                      };
+
+                      const handleInputChange = (e) => {
+                        setDistributorSearchTerm(e.target.value);
+                        setMenuOpen(true);
+                      };
+
+                      const handleSearchKeyDown = (e) => {
+                        e.stopPropagation();
+                        const max = sortedFilteredDistributors.length - 1;
+                        if (e.key === 'ArrowDown') {
+                          e.preventDefault();
+                          setMenuOpen(true);
+                          setHighlightIndex((prev) => (prev < max ? prev + 1 : max));
+                        } else if (e.key === 'ArrowUp') {
+                          e.preventDefault();
+                          setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
+                        } else if (e.key === 'Enter') {
+                          e.preventDefault();
+                          if (highlightIndex >= 0 && sortedFilteredDistributors[highlightIndex]) {
+                            chooseItem(sortedFilteredDistributors[highlightIndex]);
+                          }
+                        } else if (e.key === 'Escape') {
+                          e.preventDefault();
+                          setMenuOpen(false);
+                        }
+                      };
+
+                      const handleSelectOpen = () => setMenuOpen(true);
+                      const handleSelectClose = () => {
+                        setMenuOpen(false);
+                        setHighlightIndex(-1);
+                        setDistributorSearchTerm('');
+                      };
+
+                      useEffect(() => {
+                        if (updatedLocationGroupsData?.length === 1) {
+                          setValue("distributors", updatedLocationGroupsData[0], {
+                            shouldValidate: true,
+                          });
+                        }
+                      }, [updatedLocationGroupsData, setValue]);
+
+                      return (
+                        <CustomTextField
+                          select
+                          fullWidth
+                          label="Distributors"
+                          value={field.value?.lg_id || ''}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            const selectedDist = updatedLocationGroupsData.find((d) => String(d.lg_id) === String(val));
+                            field.onChange(selectedDist);
+                            setDistributorSearchTerm('');
+                            setMenuOpen(false);
+                            setDistributorChanged(true)
+                          }}
+                          disabled={isSalesRep || isDistributor}
+                          InputProps={{
+                            ...field.InputProps,
+                            readOnly: isSalesRep || isDistributor,
+                            style: {
+                              backgroundColor: isSalesRep || isDistributor ? '#f5f5f5' : 'inherit',
+                              pointerEvents: isSalesRep || isDistributor ? 'none' : 'auto'
+                            }
+                          }}
+                          SelectProps={{
+                            displayEmpty: true,
+                            renderValue: (selected) =>
+                              selected
+                                ? updatedLocationGroupsData.find((d) => d.lg_id === selected)?.lg_name || ''
+                                : '-- Select Distributor --',
+                            MenuProps: {
+                              PaperProps: { sx: { maxHeight: 300 } },
+                              MenuListProps: {
+                                onKeyDown: (e) => e.stopPropagation(),
+                                subheader: (
+                                  <ListSubheader disableSticky>
+                                    <TextField
+                                      placeholder="Search distributor..."
+                                      size="small"
+                                      fullWidth
+                                      value={distributorSearchTerm}
+                                      onChange={handleInputChange}
+                                      onKeyDown={handleSearchKeyDown}
+                                      inputProps={{ autoComplete: 'off' }}
+                                      inputRef={(input) => {
+                                        if (input) setTimeout(() => input.focus(), 0);
+                                      }}
+                                      disabled={isSalesRep || isDistributor}
+                                    />
+                                  </ListSubheader>
+                                ),
+                              },
+                              disableAutoFocusItem: true,
+                              onClose: handleSelectClose,
                             },
-                            disableAutoFocusItem: true,
+                            open: menuOpen,
+                            onOpen: handleSelectOpen,
                             onClose: handleSelectClose,
-                          },
-                          open: menuOpen,
-                          onOpen: handleSelectOpen,
-                          onClose: handleSelectClose,
-                        }}
-                        sx={{ mb: 6 }}
-                      >
-                        {sortedFilteredDistributors.map((dist, index) => {
-                          const isInactive = dist.lg_name?.includes('- Inactive');
-                          const isHighlighted = index === highlightIndex;
+                          }}
+                          sx={{ mb: 6 }}
+                        >
+                          {sortedFilteredDistributors.map((dist, index) => {
+                            const isInactive = dist.lg_name?.includes('- Inactive');
+                            const isHighlighted = index === highlightIndex;
 
-                          const displayName = isInactive
-                            ? dist.lg_name.replace(' - Inactive', '')
-                            : dist.lg_name;
+                            const displayName = isInactive
+                              ? dist.lg_name.replace(' - Inactive', '')
+                              : dist.lg_name;
 
-                          return (
-                            <MenuItem
-                              key={dist.lg_id}
-                              value={dist.lg_id}
-                              ref={(el) => (menuItemRefs.current[index] = el)}
-                              selected={isHighlighted}
-                              onMouseEnter={() => setHighlightIndex(index)}
-                              onClick={() => !isInactive && chooseItem(dist)}
-                              sx={{
-                                display: 'flex',
-                                justifyContent: 'space-between',
-                                alignItems: 'center',
+                            return (
+                              <MenuItem
+                                key={dist.lg_id}
+                                value={dist.lg_id}
+                                ref={(el) => (menuItemRefs.current[index] = el)}
+                                selected={isHighlighted}
+                                onMouseEnter={() => setHighlightIndex(index)}
+                                onClick={() => !isInactive && chooseItem(dist)}
+                                sx={{
+                                  display: 'flex',
+                                  justifyContent: 'space-between',
+                                  alignItems: 'center',
 
-                                ...(isInactive && {
-                                  opacity: 0.85,
-                                }),
-                              }}
-                            >
-                              <span>{displayName}</span>
+                                  ...(isInactive && {
+                                    opacity: 0.85,
+                                  }),
+                                }}
+                              >
+                                <span>{displayName}</span>
 
-                              {isInactive && (
-                                <Chip
-                                  label="Inactive"
-                                  size="small"
-                                  color="error"
-                                  sx={{
-                                    height: 20,
-                                    fontSize: '0.7rem',
-                                    fontWeight: 600,
-                                  }}
-                                />
-                              )}
-                            </MenuItem>
-                          );
-                        })}
-                      </CustomTextField>
-                    );
-                  }}
-                />
-              </Grid>
-
+                                {isInactive && (
+                                  <Chip
+                                    label="Inactive"
+                                    size="small"
+                                    color="error"
+                                    sx={{
+                                      height: 20,
+                                      fontSize: '0.7rem',
+                                      fontWeight: 600,
+                                    }}
+                                  />
+                                )}
+                              </MenuItem>
+                            );
+                          })}
+                        </CustomTextField>
+                      );
+                    }}
+                  />
+                </Grid>
+              }
               <Grid item {...gridConfig.salesperson}>
                 <Controller
                   name="salesPerson"
@@ -4215,7 +4425,7 @@ const index = () => {
               </Grid>
 
               <Grid item {...gridConfig.apply}>
-                <Button sx={{ width: '100%', minWidth: '100%' }} className="left-btn" variant='contained' disabled={isSalesRep && divisionsData?.length <= 1} onClick={handleApplyFunction}>
+                <Button sx={{ width: '100%', minWidth: '100%' }} className="left-btn" variant='contained' disabled={isSalesRep && divisionsData?.length <= 1 || isDisabled} onClick={handleApplyFunction}>
                   Apply
                 </Button>
               </Grid>

@@ -803,7 +803,8 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
         const res = await productsArray.fetchLapiLockProductDetails({
             productNumber: partNumber,
             customerName: customerName,
-            itemLine: invoiceFormat
+            itemLine: invoiceFormat,
+            fusionFacilityId: selectedCustomer?.fusion_facility_id
         });
 
 
@@ -1702,6 +1703,7 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
                         products: productNumbers,
                         customerName: selectedFacilityName,
                         itemLine: invoiceFormat,
+                        fusionFacilityId: selectedCustomer?.fusion_facility_id
                     });
 
                     if (res?.messageCode === 200 && res?.message === 'success') {

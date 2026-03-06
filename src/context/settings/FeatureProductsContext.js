@@ -139,13 +139,14 @@ const FeaturedProductsProvider = ({ children }) => {
         }
     }
 
-    const fetchProductInformation = async (partNumber, selectedCustomer) => {
+    const fetchProductInformation = async (partNumber, selectedCustomer, selectedFusionFacilityId) => {
 
         setLoading(true);
         try {
             const urlEncodedData = new URLSearchParams();
             urlEncodedData.append('product_number', partNumber);
             urlEncodedData.append('customer_name', selectedCustomer || null);
+            urlEncodedData.append('fusion_facility_id', selectedFusionFacilityId || null);
 
             const response = await apiRequest({
                 url: settingsConfig.getProductInfo,
@@ -157,7 +158,11 @@ const FeaturedProductsProvider = ({ children }) => {
                 data: urlEncodedData.toString()
             });
 
-            setProductInfo(response);
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                setProductInfo(response);
+            } else {
+                toast.error(response?.message)
+            }
             setLoading(false);
             return response;
         } catch (error) {
@@ -300,12 +305,12 @@ const FeaturedProductsProvider = ({ children }) => {
         setLoading(true);
 
         try {
-            let productNumber, customerName, itemLine = 'No', products = null;
+            let productNumber, customerName, itemLine = 'No', products = null, fusionFacilityId;
 
             if (typeof args[0] === 'object') {
-                ({ productNumber, customerName, itemLine = 'No', products = null } = args[0]);
+                ({ productNumber, customerName, itemLine = 'No', products = null, fusionFacilityId } = args[0]);
             } else {
-                [productNumber, customerName, itemLine = 'No', products = null] = args;
+                [productNumber, customerName, itemLine = 'No', products = null, fusionFacilityId] = args;
             }
 
             let response;
@@ -314,7 +319,8 @@ const FeaturedProductsProvider = ({ children }) => {
                 const params = new URLSearchParams({
                     product_number: productNumber,
                     customer_name: customerName || '- Select Facility -',
-                    item_line: itemLine || 'No'
+                    item_line: itemLine || 'No',
+                    fusion_facility_id: fusionFacilityId
                 });
 
                 response = await apiRequest({
@@ -328,6 +334,7 @@ const FeaturedProductsProvider = ({ children }) => {
                 formData.append('itemLine', itemLine || 'Yes');
                 formData.append('customer_name', customerName || '- Select Facility -');
                 formData.append('products', JSON.stringify(products));
+                formData.append('fusion_facility_id', fusionFacilityId);
 
                 response = await apiRequest({
                     url: settingsConfig.getLapiLockProductDetails,
@@ -450,14 +457,15 @@ const FeaturedProductsProvider = ({ children }) => {
         }
     }
 
-    const fetchCapCodeProductInformation = async (partNumber, selectedCustomer, selectedDivision) => {
+    const fetchCapCodeProductInformation = async (partNumber, selectedCustomer, selectedDivision, selectedFusionFacilityId) => {
         setLoading(true)
 
         try {
             const queryParams = new URLSearchParams({
                 sku: partNumber,
                 customer_name: selectedCustomer || null,
-                division_id: selectedDivision
+                division_id: selectedDivision,
+                fusion_facility_id: selectedFusionFacilityId || null
             });
 
             const response = await apiRequest({

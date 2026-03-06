@@ -318,22 +318,26 @@ const submittedOrders = () => {
     const watchedDistributors = useWatch({ control, name: 'distributors' }) || [];
     const watchedSalesPerson = useWatch({ control, name: 'salesPerson' }) || [];
 
-    useEffect(() => {
-        if (!didMountRef.current) {
-            didMountRef.current = true;
-            return;
-        }
+    const prevDistributorId = useRef(null);
 
+    useEffect(() => {
         const currentId = watchedDistributors?.lg_id;
+
         if (!currentId) return;
         if (locationGroupsData.length === 0) return;
 
-        if (prevIdsRef.current !== currentId) {
-            prevIdsRef.current = currentId;
+        if (prevDistributorId.current === null) {
+            prevDistributorId.current = currentId;
+            return;
+        }
 
-            const idsToSend = String(currentId) === '0'
-                ? locationGroupsData?.map((item) => item.lg_id) || []
-                : [currentId];
+        if (prevDistributorId.current !== currentId) {
+            prevDistributorId.current = currentId;
+
+            const idsToSend =
+                String(currentId) === '0'
+                    ? locationGroupsData?.map(item => item.lg_id) || []
+                    : [currentId];
 
             reports.fetchSalesPerson(idsToSend).then(() => {
                 setHasFetchedFilteredData(true);
@@ -358,17 +362,14 @@ const submittedOrders = () => {
                 ? [...filteredSalesPersonData]
                 : [...salesPersonData];
 
-        // Alphabetically sort
         const sorted = sortedSalesData.sort((a, b) => a.name.localeCompare(b.name));
 
         const shouldAddDefault = sorted.length > 0 || isSalesRep;
 
-        // Add default option to the beginning
         const finalOptions = shouldAddDefault
             ? [defaultSalesPersonOption, ...sorted]
             : [];
 
-        // Set updated options to state only if changed
         setDynamicSalesPersonOptions(prev => {
             const optionsEqual =
                 prev.length === finalOptions.length &&
@@ -376,7 +377,6 @@ const submittedOrders = () => {
             return optionsEqual ? prev : finalOptions;
         });
 
-        // Check if all currently selected salesPersons still exist in finalOptions
         const allSelectedValid = watchedSalesPerson.every(sel =>
             finalOptions.some(opt => String(opt.id) === String(sel.id))
         );
@@ -384,10 +384,8 @@ const submittedOrders = () => {
         let intended = [];
 
         if (allSelectedValid && watchedSalesPerson.length > 0) {
-            // Keep current selection
             intended = watchedSalesPerson;
         } else {
-            // Fallback to assigned sales rep or default
             const fallback =
                 isSalesRep && selectedSalesPersonIds.length > 0
                     ? finalOptions.filter(opt => selectedSalesPersonIds.includes(String(opt.id)))
@@ -403,7 +401,6 @@ const submittedOrders = () => {
             }
         }
 
-        // Only update if changed
         if (!arraysAreEqual(watchedSalesPerson, intended)) {
             setValue('salesPerson', intended, {
                 shouldValidate: false,

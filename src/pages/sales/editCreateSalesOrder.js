@@ -72,7 +72,7 @@ const editCreateSalesOrder = () => {
     const { so_num } = router.query
 
     useEffect(() => {
-        // billFacility.fetchBillFacilities()
+        billFacility.fetchBillFacilities()
         // billFacility.fetchSalesWithoutPo()
     }, [])
 
@@ -305,53 +305,94 @@ const editCreateSalesOrder = () => {
     const hasUserChangedFacility = useRef(false);
     const specialOptionSelectedRef = useRef(false);
 
+    const activeFacility = selectedFacility || initialFacility;
+    // useEffect(() => {
+    //     if (!activeFacility || customers.length === 0) return;
+
+    //     const selectedCustomer = customers.find(customer =>
+    //         String(customer?.number) === String(activeFacility) ||
+    //         String(customer?.name) === String(activeFacility) ||
+    //         String(customer?.fusion_facility_id) === String(activeFacility)
+    //     );
+
+    //     if (!selectedCustomer) return;
+    //     const sameFacility = lastFacility.current === selectedCustomer?.name;
+    //     const sameCart = JSON.stringify(cartProducts) === JSON.stringify(lastCartProducts.current);
+
+    //     if (sameFacility && sameCart) return;
+
+    //     const productNumbers = cartProducts.map(p => p.product_number).filter(Boolean);
+    //     const payload = {
+    //         customerName: selectedCustomer?.name,
+    //         productNumbers,
+    //         fusionFacilityId: selectedCustomer.fusion_facility_id,
+    //     };
+
+    //     if (isFirstRender.current) {
+    //         initialCartWasEmpty.current = cartProducts?.length === 0;
+
+    //         if (initialCartWasEmpty.current) {
+    //             billFacility.fetchFacilityPricingStatus(selectedCustomer?.name, selectedCustomer?.fusion_facility_id);
+    //         }
+    //         isFirstRender.current = false;
+    //     } else {
+    //         if (hasUserChangedFacility.current) {
+    //             if (cartProducts?.length > 0) {
+    //                 billFacility.fetchProductBestPrice(payload);
+    //             } else {
+    //                 billFacility.fetchFacilityPricingStatus(selectedCustomer?.name, selectedCustomer?.fusion_facility_id);
+    //             }
+    //         }
+    //     }
+
+    //     lastFacility.current = selectedCustomer?.name;
+    //     lastCartProducts.current = cartProducts;
+    //     hasUserChangedFacility.current = false;
+    // }, [selectedFacility, initialFacility, customers]);
+
     useEffect(() => {
-        const activeFacility = selectedFacility || initialFacility;
+        const activeFacility = selectedFacility;
         if (!activeFacility || customers.length === 0) return;
 
         const selectedCustomer = customers.find(customer =>
-            String(customer?.number) === String(activeFacility) ||
-            String(customer?.name) === String(activeFacility)
+            String(customer.number) === String(activeFacility) ||
+            String(customer.name) === String(activeFacility) ||
+            String(customer.fusion_facility_id) === String(activeFacility)
         );
 
         if (!selectedCustomer) return;
 
-        const sameFacility = lastFacility.current === selectedCustomer?.name;
-        const sameCart = JSON.stringify(cartProducts) === JSON.stringify(lastCartProducts.current);
+        const facilityChanged = lastFacility.current !== selectedCustomer.name;
 
-        if (sameFacility && sameCart) return;
+        if (!facilityChanged) return;
 
         const productNumbers = cartProducts.map(p => p.product_number).filter(Boolean);
+
         const payload = {
-            customerName: selectedCustomer?.name,
+            customerName: selectedCustomer.name,
             productNumbers,
+            fusionFacilityId: selectedCustomer.fusion_facility_id,
         };
 
         if (isFirstRender.current) {
-            initialCartWasEmpty.current = cartProducts?.length === 0;
-
-            if (initialCartWasEmpty.current) {
-                billFacility.fetchFacilityPricingStatus(selectedCustomer?.name);
-            }
-
             isFirstRender.current = false;
+
+            if (cartProducts.length === 0) {
+                billFacility.fetchFacilityPricingStatus(
+                    selectedCustomer?.name,
+                    selectedCustomer?.fusion_facility_id
+                );
+            }
         } else {
-            if (hasUserChangedFacility.current) {
-                if (cartProducts?.length > 0) {
-                    billFacility.fetchProductBestPrice(payload);
-                } else {
-                    billFacility.fetchFacilityPricingStatus(selectedCustomer?.name);
-                }
+            if (hasUserChangedFacility.current && cartProducts.length > 0) {
+                billFacility.fetchProductBestPrice(payload);
             }
         }
 
-        lastFacility.current = selectedCustomer?.name;
-        lastCartProducts.current = cartProducts;
+        lastFacility.current = selectedCustomer.name;
         hasUserChangedFacility.current = false;
-    }, [selectedFacility, initialFacility, customers]);
 
-
-
+    }, [selectedFacility]);
 
     const isInitialRender = useRef(true)
 
@@ -375,7 +416,8 @@ const editCreateSalesOrder = () => {
 
         const payload = {
             customerName: selectedCustomer?.name,
-            productNumbers
+            productNumbers,
+            fusionFacilityId: selectedCustomer.fusion_facility_id,
         }
 
         billFacility.fetchProductBestPrice(payload)
@@ -402,9 +444,12 @@ const editCreateSalesOrder = () => {
         const prodNumber = String(product?.product_number);
         const isLapiLock = lapiLockProducts.map(String).includes(prodNumber);
         const isCapCode = capCodeProducts.map(String).includes(String(prodNumber));
-        const selectedCustomer = customers.find(
-            (customer) => String(customer.number) === String(selectedFacility) || String(initialFacility) === String(customer.number)
-        ) || String(customer.fusion_facility_id) === String(selectedFacility) || String(initialFacility) === String(customer.fusion_facility_id);
+        const selectedCustomer = customers.find(customer =>
+            String(customer?.number) === String(activeFacility) ||
+            String(customer?.name) === String(activeFacility) ||
+            String(customer?.fusion_facility_id) === String(activeFacility)
+        );
+
         let divisionIdToSend = selectedDivision;
 
         if (divisions?.length === 1) {
@@ -417,7 +462,7 @@ const editCreateSalesOrder = () => {
             setProductDetails(updatedCartProducts)
             // }
         } else if (isCapCode) {
-            const res = await productsArray.fetchCapCodeProductInformation(prodNumber, selectedCustomer?.name, divisionIdToSend)
+            const res = await productsArray.fetchCapCodeProductInformation(prodNumber, selectedCustomer?.name, divisionIdToSend, selectedCustomer?.fusion_facility_id)
             if (res?.messageCode === 200 && res?.messageType === 'success') {
                 setProductDetails(res?.data);
                 handleClickEditOpenCapCode()
@@ -563,7 +608,8 @@ const editCreateSalesOrder = () => {
             const matchedCustomer = customers.find(
                 customer =>
                     String(customer.number) === String(activeFacility) ||
-                    String(customer.name) === String(activeFacility)
+                    String(customer.name) === String(activeFacility) ||
+                    String(customer.number) === String(selectedFacilityId)
             );
 
             if (matchedCustomer) {
@@ -617,7 +663,6 @@ const editCreateSalesOrder = () => {
             (customer) => String(customer.fusion_facility_id) === String(selectedFacility) || String(initialFacility) === String(customer.fusion_facility_id) || String(customer.number) === String(selectedFacility) || String(initialFacility) === String(customer.number)
         );
 
-        console.log(selectedCustomer, selectedFacility, initialFacility, customers, 'selectedFacilityselectedFacility')
         const cartPartNumbers = cartProducts.map(product => product.product_number);
         if (cartPartNumbers.includes(partNumber)) {
             toast.error(
@@ -676,9 +721,9 @@ const editCreateSalesOrder = () => {
             divisionIdToSend = divisions[0]?.division_id;
         }
         if (capCodeProducts.includes(partNumber)) {
-            res = await productsArray.fetchCapCodeProductInformation(partNumber, selectedCustomer?.name, divisionIdToSend)
+            res = await productsArray.fetchCapCodeProductInformation(partNumber, selectedCustomer?.name, divisionIdToSend, selectedCustomer?.fusion_facility_id)
         } else {
-            res = await productsArray.fetchProductInformation(partNumber, selectedCustomer?.name);
+            res = await productsArray.fetchProductInformation(partNumber, selectedCustomer?.name, selectedCustomer?.fusion_facility_id);
         }
 
         if (res?.messageCode === 200 && res?.messageType === 'success') {
@@ -823,6 +868,7 @@ const editCreateSalesOrder = () => {
             soSalesRepUsername: selectedSalesRep?.username || '',
             items: updatedCartProducts,
             divisionID: selectedDivision || 1,
+            fusionFacilityId: selectedCustomer?.fusion_facility_id || '',
         })
 
 
@@ -1558,10 +1604,10 @@ const editCreateSalesOrder = () => {
 
                                                 if (
                                                     newValue &&
+                                                    newValue.id &&
                                                     newValue.isFusionFacility === false
                                                 ) {
                                                     specialOptionSelectedRef.current = true;
-
                                                     field.onChange(newValue);
                                                     setSearchInput(newValue.fullName);
                                                     setSelectedFacility(newValue.id);
@@ -1585,26 +1631,32 @@ const editCreateSalesOrder = () => {
                                             };
 
 
-
+                                            const [facilityError, setFacilityError] = useState(null);
                                             const fetchFacilities = async (query, pageNum = 1) => {
                                                 if (pageNum > 1) setLoadingMore(true);
                                                 else setLoadingFacilities(true);
 
+                                                let errorMessage = null;
+
                                                 try {
-                                                    const data = await billFacility.fetchSearchMyFacilities(
+                                                    const res = await billFacility.fetchSearchMyFacilities(
                                                         selectedSalesRepId || loggedInUserId,
                                                         query,
                                                         pageNum
                                                     );
-                                                    const facilities = data?.data?.searched_facilities ?? [];
 
-                                                    if (facilities.length > 0) {
+                                                    if (res?.messageType === "error") {
+                                                        errorMessage = res?.message || "Failed to load facilities";
+                                                        setFacilityError(errorMessage);
+                                                        setMyFacilities([]);
+                                                    } else {
+                                                        setFacilityError(null);
                                                         setMyFacilities(prev => {
                                                             if (pageNum === 1) {
-                                                                return groupMyFacilitiesData(data?.data?.searched_facilities || []);
+                                                                return groupMyFacilitiesData(res?.data?.searched_facilities || []);
                                                             } else {
                                                                 const updated = [...prev];
-                                                                const newGrouped = groupMyFacilitiesData(data?.data?.searched_facilities || []);
+                                                                const newGrouped = groupMyFacilitiesData(res?.data?.searched_facilities || []);
 
                                                                 newGrouped.forEach(group => {
                                                                     const existing = updated.find(g => g.group === group.group);
@@ -1614,14 +1666,17 @@ const editCreateSalesOrder = () => {
                                                                         updated.push(group);
                                                                     }
                                                                 });
+
                                                                 return updated;
                                                             }
                                                         });
+                                                        setHasMore(res?.data?.hasMore ?? false);
+                                                        tryRestoreWithRetries();
                                                     }
-
-                                                    setHasMore(data?.data?.hasMore ?? false);
-                                                    tryRestoreWithRetries();
                                                 } finally {
+                                                    if (errorMessage) {
+                                                        setFacilityError(errorMessage);
+                                                    }
                                                     setLoadingFacilities(false);
                                                     setLoadingMore(false);
                                                 }
@@ -1760,6 +1815,13 @@ const editCreateSalesOrder = () => {
                                                         if (reason === "input") {
                                                             setSearchInput(newInputValue);
 
+                                                            if (newInputValue === "") {
+                                                                defaultFacilityRef.current = null;
+                                                                setPage(1);
+                                                                fetchFacilities("", 1);
+                                                                return;
+                                                            }
+
                                                             if (debounceRef.current) clearTimeout(debounceRef.current);
 
                                                             debounceRef.current = setTimeout(() => {
@@ -1772,27 +1834,36 @@ const editCreateSalesOrder = () => {
                                                             setSearchInput('');
                                                             setPage(1);
                                                             fetchFacilities('', 1);
+                                                            defaultFacilityRef.current = null;
                                                         }
                                                     }}
+                                                    // noOptionsText={
+                                                    //     loadingFacilities
+                                                    //         ? 'Loading Facilities...'
+                                                    //         : !hasMore && myFacilities.length === 0
+                                                    //             ? 'No recent facilities'
+                                                    //             : 'Type to search'
+                                                    // }
                                                     noOptionsText={
                                                         loadingFacilities
                                                             ? 'Loading Facilities...'
-                                                            : !hasMore && myFacilities.length === 0
-                                                                ? 'No Facility found'
-                                                                : 'Type to search'
+                                                            : facilityError
+                                                                ? facilityError
+                                                                : !hasMore && myFacilities.length === 0
+                                                                    ? 'No recent facilities'
+                                                                    : 'Type to search'
                                                     }
                                                     isOptionEqualToValue={(option, value) => {
                                                         if (!option || !value) return false;
 
                                                         return String(option.id) === String(value.id);
                                                     }}
-
                                                     renderInput={(params) => (
                                                         <CustomTextField
                                                             {...params}
                                                             label=""
-                                                            error={!!errors.doctor}
-                                                            helperText={errors.doctor?.message}
+                                                            error={!!errors.facility}
+                                                            helperText={errors.facility?.message}
                                                             InputProps={{
                                                                 ...params.InputProps,
                                                                 endAdornment: (
