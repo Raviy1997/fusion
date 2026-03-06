@@ -94,6 +94,7 @@
     "rsuite": "^5.80.1",
     "stylis": "4.1.4",
     "stylis-plugin-rtl": "2.1.1",
+    "xlsx-js-style": "^1.2.0",
     "yup": "1.1.1"
   },
   "devDependencies": {

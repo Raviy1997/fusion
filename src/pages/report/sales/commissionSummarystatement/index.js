@@ -1,4 +1,5 @@
 import React, { forwardRef, useEffect, useRef, useState } from 'react'
+import XLSX from 'xlsx-js-style'
 import { Box, Button, Card, Typography, CircularProgress, IconButton, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material'
 import { styled } from '@mui/material/styles'
 import { Icon } from '@iconify/react'
@@ -29,26 +30,33 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
 
 const MultiplierTooltip = ({ children }) => {
     const [show, setShow] = useState(false)
-    const tooltipText = "Commission Adjustment Notice: This case’s total sales are below the full commission threshold, so the full rate does not apply. Your commission has been adjusted proportionally based on the shortfall."
+    const [pos, setPos] = useState({ x: 0, y: 0 })
+    const tipRef = useRef(null)
+    const tooltipText = "Commission Adjustment Notice: This case's total sales are below the full commission threshold, so the full rate does not apply. Your commission has been adjusted proportionally based on the shortfall."
+
+    const handleEnter = () => {
+        if (tipRef.current) {
+            const rect = tipRef.current.getBoundingClientRect()
+            setPos({ x: rect.left + rect.width / 2, y: rect.top })
+        }
+        setShow(true)
+    }
 
     return (
         <span
+            ref={tipRef}
             style={{ position: 'relative', display: 'inline-block', cursor: 'help' }}
-            onMouseEnter={() => setShow(true)}
+            onMouseEnter={handleEnter}
             onMouseLeave={() => setShow(false)}
         >
             {children}
             {show && (
                 <span style={{
-                    position: 'absolute', bottom: 28, left: '50%', transform: 'translateX(-50%)',
+                    position: 'fixed', top: pos.y - 80, left: pos.x, transform: 'translateX(-50%)',
                     background: '#333', color: 'white', padding: '10px 14px', borderRadius: 6,
-                    fontSize: 11, width: 300, whiteSpace: 'normal', lineHeight: 1.4, zIndex: 10, fontWeight: 400
+                    fontSize: 11, width: 220, whiteSpace: 'normal', lineHeight: 1.4, zIndex: 9999, fontWeight: 400
                 }}>
                     {tooltipText}
-                    <span style={{
-                        position: 'absolute', top: '100%', left: '50%', transform: 'translateX(-50%)',
-                        border: '5px solid transparent', borderTopColor: '#333'
-                    }} />
                 </span>
             )}
         </span>
@@ -120,6 +128,35 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
 
         if (!responseData) fetchReport()
     }, [responseData])
+
+   useEffect(() => {
+    const styleId = 'commission-responsive-styles'
+    if (!document.getElementById(styleId)) {
+        const style = document.createElement('style')
+        style.id = styleId
+        style.textContent = `
+            @media (max-width: 768px) {
+                .breakdown-grid { grid-template-columns: 1fr !important; }
+                .breakdown-left { border-right: none !important; border-bottom: 1px solid #eee; }
+                .order-header { grid-template-columns: repeat(2, 1fr) !important; }
+                .line-items-table th, .line-items-table td { padding: 8px 6px !important; font-size: 11px !important; }
+                .bar-row { gap: 8px !important; }
+                .bar-label-name { min-width: 100px !important; font-size: 11px !important; }
+                .bar-commission { min-width: 60px !important; font-size: 11px !important; }
+                .order-footer-expanded { padding: 8px 6px !important; }
+                .order-footer-expanded > div { text-align: center !important; }
+                .order-footer-expanded > div > label { font-size: 8px !important; margin-bottom: 1px !important; }
+                .order-footer-expanded > div > div { font-size: 12px !important; }
+                .order-footer-expanded .footer-arrow { font-size: 12px !important; padding: 0 1px !important; }
+            }
+        `
+        document.head.appendChild(style)
+    }
+    return () => {
+        const el = document.getElementById(styleId)
+        if (el) el.remove()
+    }
+}, [])
 
     const reports = responseData?.reports || []
     const commissionSummary = responseData?.commission_summary || {}
@@ -197,6 +234,118 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
         document.body.removeChild(link)
     }
 
+    const handleExcelExport = (e) => {
+        e.preventDefault()
+        const ORANGE = 'F5A623', WHITE = 'FFFFFF', LIGHT_GRAY = 'F5F5F5', MED_GRAY = '888888', DARK_GRAY = '333333', GREEN = '2ECC71'
+        const orangeBg = { fill: { fgColor: { rgb: ORANGE } } }
+        const grayBg = { fill: { fgColor: { rgb: LIGHT_GRAY } } }
+        const COLS = 7, xlRows = [], xlMerges = []
+        const xlAdd = (cells) => { xlRows.push(cells); return xlRows.length - 1 }
+        const blankRow = () => Array(COLS).fill({ v: '' })
+        const oRow = () => Array(COLS).fill({ v: '', s: orangeBg })
+        //      cell style defis for aligment, numbers, font, fill
+        const st = {
+            title: { font: { name: 'Arial', sz: 18, bold: true, color: { rgb: WHITE } }, fill: { fgColor: { rgb: ORANGE } }, alignment: { horizontal: 'left', vertical: 'center' } },
+            subtitle: { font: { name: 'Arial', sz: 11, color: { rgb: WHITE } }, fill: { fgColor: { rgb: ORANGE } }, alignment: { horizontal: 'left', vertical: 'center' } },
+            sumLabel: { font: { name: 'Arial', sz: 9, color: { rgb: MED_GRAY } }, fill: { fgColor: { rgb: LIGHT_GRAY } }, alignment: { horizontal: 'left' } },
+            sumVal: { font: { name: 'Arial', sz: 14, bold: true, color: { rgb: DARK_GRAY } }, fill: { fgColor: { rgb: LIGHT_GRAY } }, alignment: { horizontal: 'left' } },
+            sumMoney: { font: { name: 'Arial', sz: 14, bold: true, color: { rgb: DARK_GRAY } }, fill: { fgColor: { rgb: LIGHT_GRAY } }, alignment: { horizontal: 'left' }, numFmt: '$#,##0.00' },
+            sumGreen: { font: { name: 'Arial', sz: 14, bold: true, color: { rgb: GREEN } }, fill: { fgColor: { rgb: LIGHT_GRAY } }, alignment: { horizontal: 'left' }, numFmt: '$#,##0.00' },
+            section: { font: { name: 'Arial', sz: 11, bold: true, color: { rgb: MED_GRAY } }, alignment: { horizontal: 'left' } },
+            brkLabel: { font: { name: 'Arial', sz: 10, color: { rgb: DARK_GRAY } }, alignment: { horizontal: 'left' } },
+            brkSales: { font: { name: 'Arial', sz: 10, bold: true, color: { rgb: DARK_GRAY } }, alignment: { horizontal: 'right' }, numFmt: '$#,##0.00' },
+            brkComm: { font: { name: 'Arial', sz: 10, bold: true, color: { rgb: GREEN } }, alignment: { horizontal: 'right' }, numFmt: '$#,##0.00' },
+            caseNum: { font: { name: 'Arial', sz: 12, bold: true, color: { rgb: ORANGE } }, alignment: { horizontal: 'left' } },
+            fLabel: { font: { name: 'Arial', sz: 8, color: { rgb: MED_GRAY } }, alignment: { horizontal: 'left' } },
+            fVal: { font: { name: 'Arial', sz: 10, color: { rgb: DARK_GRAY } }, alignment: { horizontal: 'left' } },
+            ruleBadge: { font: { name: 'Arial', sz: 9, color: { rgb: '2E7D32' } }, fill: { fgColor: { rgb: 'E8F5E9' } }, alignment: { horizontal: 'left' } },
+            prodHdr: { font: { name: 'Arial', sz: 9, bold: true, color: { rgb: WHITE } }, fill: { fgColor: { rgb: MED_GRAY } }, alignment: { horizontal: 'left' } },
+            prodHdrR: { font: { name: 'Arial', sz: 9, bold: true, color: { rgb: WHITE } }, fill: { fgColor: { rgb: MED_GRAY } }, alignment: { horizontal: 'right' } },
+            prodCell: { font: { name: 'Arial', sz: 9, color: { rgb: DARK_GRAY } }, alignment: { horizontal: 'left' }, border: { bottom: { style: 'thin', color: { rgb: 'EEEEEE' } } } },
+            prodCellR: { font: { name: 'Arial', sz: 9, color: { rgb: DARK_GRAY } }, alignment: { horizontal: 'right' }, numFmt: '$#,##0.00', border: { bottom: { style: 'thin', color: { rgb: 'EEEEEE' } } } },
+            prodQty: { font: { name: 'Arial', sz: 9, color: { rgb: DARK_GRAY } }, alignment: { horizontal: 'right' }, numFmt: '0', border: { bottom: { style: 'thin', color: { rgb: 'EEEEEE' } } } },
+            caseBar: { font: { name: 'Arial', sz: 10, bold: true, color: { rgb: WHITE } }, fill: { fgColor: { rgb: ORANGE } }, alignment: { horizontal: 'right' } },
+            caseBarL: { font: { name: 'Arial', sz: 10, bold: true, color: { rgb: WHITE } }, fill: { fgColor: { rgb: ORANGE } }, alignment: { horizontal: 'left' } },
+            caseBarInfo: { font: { name: 'Arial', sz: 9, color: { rgb: WHITE } }, fill: { fgColor: { rgb: ORANGE } }, alignment: { horizontal: 'left' } },
+            grandBar: { font: { name: 'Arial', sz: 12, bold: true, color: { rgb: WHITE } }, fill: { fgColor: { rgb: ORANGE } }, alignment: { horizontal: 'right' } },
+            grandBarL: { font: { name: 'Arial', sz: 12, bold: true, color: { rgb: WHITE } }, fill: { fgColor: { rgb: ORANGE } }, alignment: { horizontal: 'left' } }
+        }
+        xlAdd([{ v: 'Commission Statement', s: st.title }, ...Array(COLS - 1).fill({ v: '', s: orangeBg })])
+        xlMerges.push({ s: { r: 0, c: 0 }, e: { r: 1, c: COLS - 1 } })
+        xlAdd(oRow())
+        const distName = reports[0]?.distributor || ''
+        const dateRange = responseData?.daterange || ''
+        xlAdd([{ v: `${distName}  |  ${dateRange}`, s: st.subtitle }, ...Array(COLS - 1).fill({ v: '', s: orangeBg })])
+        xlMerges.push({ s: { r: 2, c: 0 }, e: { r: 2, c: COLS - 1 } })
+        xlAdd(blankRow())
+        const rateText = ruleSummaryData.length === 1 ? (ruleSummaryData[0].rule.match(/(\d+)%/)?.[1] + '%' || 'N/A') : 'Multiple'
+        xlAdd([{ v: 'Total Cases', s: st.sumLabel }, { v: '', s: grayBg }, { v: 'Total Sales', s: st.sumLabel }, { v: '', s: grayBg }, { v: 'Total Commission', s: st.sumLabel }, { v: '', s: grayBg }, { v: 'Rate', s: st.sumLabel }])
+        xlAdd([{ v: totalOrders, s: st.sumVal }, { v: '', s: grayBg }, { v: grandTotalSales, s: st.sumMoney }, { v: '', s: grayBg }, { v: grandTotalCommission, s: st.sumGreen }, { v: '', s: grayBg }, { v: rateText, s: st.sumVal }])
+        xlAdd(blankRow())
+        if (ruleSummaryData.length > 0) {
+            xlAdd([{ v: 'COMMISSION BY DISTRIBUTOR', s: st.section }, ...Array(COLS - 1).fill({ v: '' })])
+            ruleSummaryData.forEach(item => { xlAdd([{ v: item.rule, s: st.brkLabel }, { v: '' }, { v: '' }, { v: '' }, { v: item.sales, s: st.brkSales }, { v: '' }, { v: item.commission, s: st.brkComm }]) })
+            xlAdd(blankRow())
+        }
+         // keeping condtions of if > 1 salesperson itll show commission per sales rep
+        if (salespersonData.length > 1) {
+            xlAdd([{ v: 'COMMISSION BY SALESPERSON', s: st.section }, ...Array(COLS - 1).fill({ v: '' })])
+            salespersonData.forEach(sp => { xlAdd([{ v: sp.name, s: st.brkLabel }, { v: '' }, { v: '' }, { v: '' }, { v: sp.sales, s: st.brkSales }, { v: '' }, { v: sp.commission, s: st.brkComm }]) })
+            xlAdd(blankRow())
+        }
+        xlAdd([{ v: 'CASE DETAILS', s: st.section }, ...Array(COLS - 1).fill({ v: '' })])
+        xlAdd(blankRow())
+        const xlSorted = [...reports].sort((a, b) => (b.dateCompleted || '').localeCompare(a.dateCompleted || ''))
+        xlSorted.forEach((order) => {
+            const xMult = parseFloat(order.multiplier) || 1.0
+            const xOrig = parseFloat(order.original_rate) || 0
+            const xAdj = parseFloat(order.adjusted_rate) || xOrig
+            const xSub = parseFloat(order.subtotal || 0)
+            const xComm = parseFloat(String(order.dist).replace(/,/g, '')) || 0
+            const xIsAdj = xMult < 1.0
+            const cr = xlAdd([{ v: `Case # ${order.so_num}`, s: st.caseNum }, ...Array(COLS - 1).fill({ v: '' })])
+            xlMerges.push({ s: { r: cr, c: 0 }, e: { r: cr, c: COLS - 1 } })
+            // case info grid
+            xlAdd([{ v: 'Doctor', s: st.fLabel }, { v: '' }, { v: 'Customer', s: st.fLabel }, { v: '' }, { v: 'Date', s: st.fLabel }, { v: '' }, { v: 'Rule', s: st.fLabel }])
+            xlAdd([{ v: order.doctor || '', s: st.fVal }, { v: '' }, { v: order.customer || '', s: st.fVal }, { v: '' }, { v: order.dateCompleted || '', s: st.fVal }, { v: '' }, { v: order.rule_applied || '', s: st.ruleBadge }])
+            xlAdd([{ v: 'Salesman', s: st.fLabel }, { v: '' }, { v: 'Distributor', s: st.fLabel }, ...Array(COLS - 3).fill({ v: '' })])
+            xlAdd([{ v: order.salesman || '', s: st.fVal }, { v: '' }, { v: order.distributor || '', s: st.fVal }, ...Array(COLS - 3).fill({ v: '' })])
+            const phR = xlAdd([{ v: 'Part Number', s: st.prodHdr }, { v: 'Description', s: st.prodHdr }, { v: '', s: { fill: { fgColor: { rgb: MED_GRAY } } } }, { v: '', s: { fill: { fgColor: { rgb: MED_GRAY } } } }, { v: 'Qty', s: st.prodHdrR }, { v: 'Unit Price', s: st.prodHdrR }, { v: 'Total', s: st.prodHdrR }])
+            xlMerges.push({ s: { r: phR, c: 1 }, e: { r: phR, c: 3 } })
+            ;(order.products || []).forEach(p => {
+                const desc = p.description || ''
+                const pts = desc.split(' - ')
+                const pn = pts[0] || ''
+                const pd = pts.slice(1).join(' - ') || ''
+                const up = parseFloat(String(p.unit_price).replace(/,/g, '')) || 0
+                const q = parseInt(p.qty) || 0
+                const lt = up * q
+                const pr = xlAdd([{ v: pn, s: st.prodCell }, { v: pd, s: st.prodCell }, { v: '', s: st.prodCell }, { v: '', s: st.prodCell }, { v: q, s: st.prodQty }, { v: up, s: st.prodCellR }, { v: lt, s: st.prodCellR }])
+                xlMerges.push({ s: { r: pr, c: 1 }, e: { r: pr, c: 3 } })
+            })
+            if (xIsAdj) {
+                xlAdd([{ v: 'Case Total', s: st.caseBarL }, { v: `Rate: ${xOrig}% → ${xAdj.toFixed(2)}% (×${xMult.toFixed(2)})`, s: st.caseBarInfo }, { v: '', s: orangeBg }, { v: '', s: orangeBg }, { v: xSub, s: { ...st.caseBar, numFmt: '$#,##0.00' } }, { v: '', s: orangeBg }, { v: xComm, s: { ...st.caseBar, numFmt: '$#,##0.00' } }])
+            } else {
+                xlAdd([{ v: 'Case Total', s: st.caseBarL }, { v: '', s: orangeBg }, { v: '', s: orangeBg }, { v: '', s: orangeBg }, { v: xSub, s: { ...st.caseBar, numFmt: '$#,##0.00' } }, { v: '', s: orangeBg }, { v: xComm, s: { ...st.caseBar, numFmt: '$#,##0.00' } }])
+            }
+            xlAdd(blankRow())
+        })
+        xlAdd([{ v: 'GRAND TOTAL', s: st.grandBarL }, { v: '', s: orangeBg }, { v: '', s: orangeBg }, { v: '', s: orangeBg }, { v: grandTotalSales, s: { ...st.grandBar, numFmt: '$#,##0.00' } }, { v: '', s: orangeBg }, { v: grandTotalCommission, s: { ...st.grandBar, numFmt: '$#,##0.00' } }])
+       // convert row data to sheet then applys styles
+        const ws = XLSX.utils.aoa_to_sheet(xlRows.map(row => row.map(cell => cell.v)))
+        xlRows.forEach((row, r) => { row.forEach((cell, c) => { const addr = XLSX.utils.encode_cell({ r, c }); if (!ws[addr]) ws[addr] = { v: '', t: 's' }; ws[addr].s = cell.s || {}; if (cell.s?.numFmt) ws[addr].z = cell.s.numFmt }) })
+        ws['!merges'] = xlMerges
+        ws['!cols'] = [{ wch: 18 }, { wch: 28 }, { wch: 22 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }]
+        ws['!rows'] = [{ hpt: 30 }, { hpt: 20 }, { hpt: 22 }]
+        //  creates xlsx and trigger DL
+        const wb = XLSX.utils.book_new()
+        XLSX.utils.book_append_sheet(wb, ws, 'Commission Statement')
+        const safeDist = distName.replace(/[^a-zA-Z0-9]/g, '_')
+        const safeDate = dateRange.replace(/\s/g, '')
+        XLSX.writeFile(wb, `CommissionStatement_${safeDist}_${safeDate}.xlsx`)
+    }
+
+    
     const handlePdfExport = (isTriggeredFromEmail = false) => {
         setPdfLoading(true)
         try {
@@ -213,7 +362,6 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
                 { text: 'COMMISSION', style: 'tableHeader' },
             ]
             const tableBody = [headers]
-
             for (const r of reports) {
                 const multiplier = parseFloat(r.multiplier) || 1.0
                 tableBody.push([
@@ -230,6 +378,7 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
                 ])
             }
 
+    
             const grandRow = Array(headers.length).fill({ text: '', style: 'tableFooter' })
             grandRow[0] = { text: 'Grand Total:', style: 'tableFooter', alignment: 'left' }
             grandRow[8] = { text: `$${grandTotalSales.toFixed(2)}`, style: 'tableFooter' }
@@ -242,7 +391,7 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
                     pageOrientation: 'landscape',
                     pageMargins: [30, 30, 30, 20],
                     content: [
-                        { text: 'Custom Commission Report', style: 'header' },
+                        { text: 'Custom Statement', style: 'header' },
                         { text: responseData?.daterange || '', style: 'daterange' },
                         {
                             style: 'tableStyle',
@@ -315,7 +464,7 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
         }
     }
 
-    const container = { maxWidth: 1200, margin: '0 auto', fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" }
+    const container = { maxWidth: 1200, margin: '0 auto', fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif", padding: '0 10px', overflowX: 'hidden' }
     const headerStyle = { background: 'linear-gradient(135deg, #f5a623 0%, #f7931e 100%)', color: 'white', padding: '25px 30px', borderRadius: '10px 10px 0 0' }
     const summaryCardsContainer = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 15, padding: 20, background: 'white', borderBottom: '1px solid #eee' }
     const summaryCard = { background: '#f9f9f9', padding: '15px 20px', borderRadius: 8, borderLeft: '4px solid #f5a623' }
@@ -327,11 +476,12 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
     const barFill = (pct, color) => ({ height: '100%', background: color, borderRadius: 4, width: `${Math.max(pct, 3)}%`, transition: 'width 0.3s ease' })
     const barLabel = { position: 'absolute', right: 8, top: 0, height: '100%', display: 'flex', alignItems: 'center', fontSize: 12, fontWeight: 600, color: '#333' }
     const orderCardStyle = { border: '1px solid #e0e0e0', borderRadius: 8, marginBottom: 20, overflow: 'hidden' }
-    const orderHeaderStyle = { background: '#fafafa', padding: '15px 20px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 15, borderBottom: '1px solid #e0e0e0' }
+    const orderHeaderStyle = { background: '#fafafa', padding: '15px 20px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10, borderBottom: '1px solid #e0e0e0' }
     const fieldLabel = { color: '#888', fontSize: 11, textTransform: 'uppercase', display: 'block', marginBottom: 3 }
     const fieldValue = { color: '#333', fontWeight: 500, fontSize: 13 }
     const orderNumValue = { ...fieldValue, color: '#f5a623', fontWeight: 600 }
-    const ruleBadge = { display: 'inline-block', background: '#e8f5e9', color: '#2e7d32', padding: '4px 10px', borderRadius: 20, fontSize: 11, fontWeight: 500, whiteSpace: 'nowrap' }    const tableStyleCSS = { width: '100%', borderCollapse: 'collapse', fontSize: 13 }
+    const ruleBadge = { display: 'inline-block', background: '#e8f5e9', color: '#2e7d32', padding: '4px 10px', borderRadius: 20, fontSize: 11, fontWeight: 500, whiteSpace: 'nowrap' }
+    const tableStyleCSS = { width: '100%', borderCollapse: 'collapse', fontSize: 13 }
     const thStyle = { background: '#f5f5f5', padding: '12px 15px', textAlign: 'left', fontWeight: 600, color: '#555', fontSize: 11, textTransform: 'uppercase' }
     const thRight = { ...thStyle, textAlign: 'right' }
     const tdStyle = { padding: '12px 15px', borderBottom: '1px solid #f0f0f0', color: '#444' }
@@ -339,9 +489,9 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
     const Icons = { color: 'inherit', marginLeft: 20, cursor: 'pointer' }
 
     const orderFooterSimple = { background: '#f9f9f9', padding: '15px 20px', display: 'flex', justifyContent: 'flex-end', gap: 40, borderTop: '2px solid #e0e0e0' }
-    const orderFooterExpanded = { background: '#f9f9f9', padding: '15px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderTop: '2px solid #e0e0e0' }
+    const orderFooterExpanded = { background: '#f9f9f9', padding: '15px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderTop: '2px solid #e0e0e0', overflowX: 'auto' }
     const footerLabel = { fontSize: 11, color: '#888', textTransform: 'uppercase', display: 'block', marginBottom: 3 }
-    const footerValue = { fontSize: 18, fontWeight: 600 }
+    const footerValue = { fontSize: 16, fontWeight: 600 }
     const footerArrow = { color: '#ccc', fontSize: 18, display: 'flex', alignItems: 'center', padding: '0 5px' }
     const infoIcon = {
         display: 'inline-block', width: 14, height: 14, background: '#999', color: 'white',
@@ -364,7 +514,7 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
                             <Icon icon="mdi:file-pdf-box" width={20} height={20} />
                         </a>
                         <a style={{ ...Icons, opacity: isDisabled ? 0.5 : 1, pointerEvents: isDisabled ? 'none' : 'auto' }}
-                            onClick={isDisabled ? undefined : handleExport}>
+                            onClick={isDisabled ? undefined : handleExcelExport}>
                             <Icon icon="mdi:file-excel" width={20} height={20} />
                         </a>
                         <a style={{ ...Icons, opacity: isDisabled ? 0.5 : 1, pointerEvents: isDisabled ? 'none' : 'auto' }}
@@ -374,8 +524,10 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
                     </div>
 
                     <div style={headerStyle}>
-                        <h1 style={{ fontSize: 24, marginBottom: 5, fontWeight: 600 }}>Custom Commission Report</h1>
-                        <p style={{ opacity: 0.9, fontSize: 14, margin: 0 }}>{responseData?.daterange || ''}</p>
+                        <h1 style={{ fontSize: 24, marginBottom: 5, fontWeight: 600 }}>Commission Statement</h1>
+                        <p style={{ opacity: 0.9, fontSize: 14, margin: 0 }}>
+                            {reports[0]?.distributor ? `${reports[0].distributor} | ` : ''}{responseData?.daterange || ''}
+                        </p>
                     </div>
 
                     <div style={summaryCardsContainer}>
@@ -397,22 +549,22 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
                         </div>
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: salespersonData.length > 1 ? '1fr 1fr' : '1fr', background: 'white', borderBottom: '1px solid #eee' }}>
-                        <div style={{ padding: 20, borderRight: salespersonData.length > 1 ? '1px solid #eee' : 'none' }}>
-                            <h3 style={sectionHeader}>Commission Breakdown by Rule</h3>
+                    <div className="breakdown-grid" style={{ display: 'grid', gridTemplateColumns: salespersonData.length > 1 ? '1fr 1fr' : '1fr', background: 'white', borderBottom: '1px solid #eee' }}>
+                        <div className="breakdown-left" style={{ padding: 20, borderRight: salespersonData.length > 1 ? '1px solid #eee' : 'none' }}>
+                            <h3 style={sectionHeader}>Commission by Distributor</h3>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                                 {(() => {
                                     const maxSales = Math.max(...ruleSummaryData.map(i => i.sales), 1)
                                     return ruleSummaryData.map((item, idx) => {
                                         const pct = (item.sales / maxSales) * 100
                                         return (
-                                            <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 15 }}>
-                                                <span style={{ width: 200, fontSize: 13, color: '#555' }}>{item.rule}</span>
+                                            <div key={idx} className="bar-row" style={{ display: 'flex', alignItems: 'center', gap: 15 }}>
+                                                <span className="bar-label-name" style={{ minWidth: 150, fontSize: 12, color: '#555' }}>{item.rule}</span>
                                                 <div style={barContainer}>
                                                     <div style={barFill(pct, 'linear-gradient(90deg, #f7931e)')} />
                                                     <span style={barLabel}>${item.sales.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
                                                 </div>
-                                                <span style={{ width: 100, textAlign: 'right', fontSize: 13, fontWeight: 600, color: '#2ecc71' }}>
+                                                <span className="bar-commission" style={{ minWidth: 80, textAlign: 'right', fontSize: 12, fontWeight: 600, color: '#2ecc71' }}>
                                                     ${item.commission.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                                                 </span>
                                             </div>
@@ -424,20 +576,20 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
 
                         {salespersonData.length > 1 && (
                             <div style={{ padding: 20 }}>
-                                <h3 style={sectionHeader}>Sales by Salesperson</h3>
+                                <h3 style={sectionHeader}>Commission by Salesperson</h3>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                                     {(() => {
                                         const maxSales = Math.max(...salespersonData.map(s => s.sales), 1)
                                         return salespersonData.map((sp, idx) => {
                                             const pct = (sp.sales / maxSales) * 100
                                             return (
-                                                <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: 15 }}>
-                                                    <span style={{ width: 200, fontSize: 13, color: '#555' }}>{sp.name}</span>
+                                                <div key={idx} className="bar-row" style={{ display: 'flex', alignItems: 'center', gap: 15 }}>
+                                                    <span className="bar-label-name" style={{ minWidth: 150, fontSize: 12, color: '#555' }}>{sp.name}</span>
                                                     <div style={barContainer}>
                                                         <div style={barFill(pct, 'linear-gradient(90deg, #f7931e)')} />
                                                         <span style={barLabel}>${sp.sales.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
                                                     </div>
-                                                    <span style={{ width: 100, textAlign: 'right', fontSize: 13, fontWeight: 600, color: '#2ecc71' }}>
+                                                    <span className="bar-commission" style={{ minWidth: 80, textAlign: 'right', fontSize: 12, fontWeight: 600, color: '#2ecc71' }}>
                                                         ${sp.commission.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                                                     </span>
                                                 </div>
@@ -465,7 +617,7 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
 
                                     return (
                                         <div key={idx} style={orderCardStyle}>
-                                            <div style={orderHeaderStyle}>
+                                            <div className="order-header" style={orderHeaderStyle}>
                                                 <div>
                                                     <label style={fieldLabel}>Case #</label>
                                                     <div style={orderNumValue}>{order.so_num}</div>
@@ -496,8 +648,8 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
                                                 </div>
                                             </div>
 
-                                            <div>
-                                                <table style={tableStyleCSS}>
+                                            <div style={{ overflowX: 'auto' }}>
+                                                <table className="line-items-table" style={tableStyleCSS}>
                                                     <thead>
                                                         <tr>
                                                             <th style={thStyle}>Part Number</th>
@@ -531,19 +683,19 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
                                             </div>
 
                                             {isAdjusted ? (
-                                                <div style={orderFooterExpanded}>
+                                                <div className="order-footer-expanded" style={orderFooterExpanded}>
                                                     <div style={{ textAlign: 'left' }}>
                                                         <label style={footerLabel}>Case Subtotal</label>
                                                         <div style={footerValue}>
                                                             ${orderSubtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                                                         </div>
                                                     </div>
-                                                    <div style={footerArrow}>→</div>
+                                                    <div className="footer-arrow" style={footerArrow}>→</div>
                                                     <div style={{ textAlign: 'center' }}>
                                                         <label style={footerLabel}>Original Commission</label>
-                                                        <div style={{ ...footerValue, color: '#999', fontSize: 16 }}>{originalRate}%</div>
+                                                        <div style={{ ...footerValue, color: '#999' }}>{originalRate}%</div>
                                                     </div>
-                                                    <div style={footerArrow}>−</div>
+                                                    <div className="footer-arrow" style={footerArrow}>−</div>
                                                     <div style={{ textAlign: 'center' }}>
                                                         <label style={footerLabel}>
                                                             Reduction{' '}
@@ -551,14 +703,14 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
                                                                 <span style={infoIcon}>?</span>
                                                             </MultiplierTooltip>
                                                         </label>
-                                                        <div style={{ ...footerValue, color: '#e65100', fontSize: 16 }}>{(originalRate - adjustedRate).toFixed(2)}%</div>
+                                                        <div style={{ ...footerValue, color: '#e65100' }}>{(originalRate - adjustedRate).toFixed(2)}%</div>
                                                     </div>
-                                                    <div style={footerArrow}>=</div>
+                                                    <div className="footer-arrow" style={footerArrow}>=</div>
                                                     <div style={{ textAlign: 'center' }}>
                                                         <label style={footerLabel}>Adjusted Commission</label>
-                                                        <div style={{ ...footerValue, color: '#e65100', fontSize: 16 }}>{adjustedRate.toFixed(2)}%</div>
+                                                        <div style={{ ...footerValue, color: '#e65100' }}>{adjustedRate.toFixed(2)}%</div>
                                                     </div>
-                                                    <div style={footerArrow}>→</div>
+                                                    <div className="footer-arrow" style={footerArrow}>→</div>
                                                     <div style={{ textAlign: 'right' }}>
                                                         <label style={footerLabel}>Case Commission</label>
                                                         <div style={{ ...footerValue, ...commissionColor }}>
@@ -603,7 +755,7 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
                     </CustomCloseButton>
                 </DialogTitle>
                 <DialogContent>
-                    <Typography variant='h4' component='span'>Custom Commission Report</Typography>
+                    <Typography variant='h4' component='span'>Commission Statement</Typography>
                     <form>
                         <CustomTextField fullWidth label="To" sx={{ mb: 6, mt: 4 }} name="to" value={formData.to} onChange={handleChange} />
                         <CustomTextField fullWidth label="CC" sx={{ mb: 6 }} name="cc" value={formData.cc} onChange={handleChange} />
