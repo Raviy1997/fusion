@@ -39,7 +39,7 @@ const salesCommissionSummary = () => {
     const { setLoading } = useSpinner()
     const router = useRouter()
     const containerRef = useRef(null)
-    const prevIdsRef = useRef([]);
+    const prevIdsRef = useRef(null);
     const didMountRef = useRef(false);
 
     const monthOptions = useMemo(() => generateMonthOptions(), [])
@@ -62,12 +62,6 @@ const salesCommissionSummary = () => {
     const salesPersonData = reports?.reportsInfo?.sales_persons || [];
     const divisionsData = reports?.reportsInfo?.user_divisions || [];
 
-    const defaultOption = {
-        lg_id: "0",
-        lg_name: "All distributors, select one from the list",
-        isDefault: true,
-    };
-
     const defaultSalesPersonOption = {
         id: "0",
         name: "All Salespersons, or select one from the list...",
@@ -80,19 +74,22 @@ const salesCommissionSummary = () => {
         isDefault: true,
     }
 
-    const updatedLocationGroupsData = [defaultOption, ...locationGroupsData];
     const updatedDivisionsData = [defaultDivisionOption, ...divisionsData]
 
     const isSalesRep = reports?.reportsInfo?.my_role_id === 3;
     const selectedLgId = reports?.reportsInfo?.selected_lg_id
     const selectedSalesPersonId = reports?.reportsInfo?.selected_sales_person
+    const isSingleSelectMode = locationGroupsData.length > 12;
 
-    const selectedLocation = updatedLocationGroupsData.find(
+    const selectedLocation = locationGroupsData.find(
         loc => String(loc?.lg_id) === String(selectedLgId)
     );
 
-
-
+    const multiSelectDefaultOption = {
+        lg_id: "0",
+        lg_name: "All distributors, select one from the list",
+        isDefault: true,
+    };
 
     const {
         control,
@@ -103,10 +100,9 @@ const salesCommissionSummary = () => {
         watch
     } = useForm({
         defaultValues: {
-            distributors:
-                isSalesRep && selectedLocation
-                    ? [selectedLocation]
-                    : [defaultOption],
+            distributors: isSalesRep && selectedLocation
+                ? (isSingleSelectMode ? selectedLocation : [selectedLocation])
+                : (isSingleSelectMode ? null : [multiSelectDefaultOption]),
             salesPerson: [],
             divisions: [defaultDivisionOption]
         }
@@ -114,7 +110,7 @@ const salesCommissionSummary = () => {
 
     useEffect(() => {
         if (isSalesRep && selectedLocation) {
-            setValue('distributors', [selectedLocation]);
+            setValue('distributors', isSingleSelectMode ? selectedLocation : [selectedLocation]);
         }
     }, [locationGroupsData, selectedLgId]);
 
@@ -127,18 +123,15 @@ const salesCommissionSummary = () => {
         let locationGroup = []
         let salesPerson = []
         let isAllDivisions = true
-        let isAllLocationGroups = true
+        let isAllLocationGroups = false
         let isAllSalesPersons = true
 
-        const isAllDivisionsSelected = data.divisions.some(d => d.division_id === "0")
-        const isAllDistributorsSelected = data.distributors.some(d => d.lg_id === "0")
         const isAllSalesPersonSelected = data.salesPerson.some(sp => sp.id === "0")
 
         if (divisionsData.length === 1) {
             division = divisionsData[0].division_id;
             isAllDivisions = true;
-        }
-        else {
+        } else {
             const isAllDivisionsSelected = data.divisions?.some(
                 d => String(d.division_id) === "0"
             );
@@ -155,12 +148,18 @@ const salesCommissionSummary = () => {
             }
         }
 
-        if (isAllDistributorsSelected) {
-            locationGroup = locationGroupsData.map(d => d.lg_id).filter(Boolean)
-            isAllLocationGroups = true
-        } else {
-            locationGroup = data.distributors.map(d => d.lg_id).filter(Boolean).join('|')
+        if (isSingleSelectMode) {
+            locationGroup = data.distributors?.lg_id ? [data.distributors.lg_id] : []
             isAllLocationGroups = false
+        } else {
+            const isAllDistributorsSelected = data.distributors.some(d => d.lg_id === "0")
+            if (isAllDistributorsSelected) {
+                locationGroup = locationGroupsData.map(d => d.lg_id).filter(Boolean)
+                isAllLocationGroups = true
+            } else {
+                locationGroup = data.distributors.map(d => d.lg_id).filter(Boolean).join('|')
+                isAllLocationGroups = false
+            }
         }
 
         if (isAllSalesPersonSelected) {
@@ -195,7 +194,7 @@ const salesCommissionSummary = () => {
     }
 
 
-    const watchedDistributors = useWatch({ control, name: 'distributors' }) || [];
+    const watchedDistributor = useWatch({ control, name: 'distributors' });
     const watchedSalesPerson = useWatch({ control, name: 'salesPerson' }) || [];
 
     useEffect(() => {
@@ -204,24 +203,25 @@ const salesCommissionSummary = () => {
             return;
         }
 
-        const currentIds = watchedDistributors.map(d => d.lg_id).sort();
-        const prevIds = prevIdsRef.current;
+        // normalize to a comparable key regardless of single vs multi mode
+        const currentKey = isSingleSelectMode
+            ? (watchedDistributor?.lg_id || null)
+            : (Array.isArray(watchedDistributor) ? watchedDistributor.map(d => d.lg_id).sort().join(',') : '');
 
-        const areSame =
-            currentIds.length === prevIds.length &&
-            currentIds.every((id, idx) => id === prevIds[idx]);
+        const prevKey = prevIdsRef.current;
 
-        if (!areSame) {
-            prevIdsRef.current = currentIds;
-
-            const isDefaultSelected = currentIds.includes("0");
-            const idsToSend = isDefaultSelected ? [] : currentIds;
-
+        if (currentKey !== prevKey) {
+            prevIdsRef.current = currentKey;
+            const idsToSend = isSingleSelectMode
+                ? (watchedDistributor?.lg_id ? [watchedDistributor.lg_id] : [])
+                : (Array.isArray(watchedDistributor)
+                    ? watchedDistributor.filter(d => d.lg_id !== '0').map(d => d.lg_id)
+                    : []);
             reports.fetchSalesPerson(idsToSend).then(() => {
                 setHasFetchedFilteredData(true);
             });
         }
-    }, [watchedDistributors]);
+    }, [watchedDistributor]);
 
 
     const arraysAreEqual = (arr1 = [], arr2 = []) =>
@@ -229,10 +229,12 @@ const salesCommissionSummary = () => {
 
 
     useEffect(() => {
-        const isDefaultSelected = watchedDistributors.some(d => d.lg_id === "0");
+        const noDistributorSelected = isSingleSelectMode
+            ? !watchedDistributor?.lg_id
+            : !watchedDistributor || watchedDistributor.some(d => d.lg_id === '0');
 
         const sortedSalesData =
-            isDefaultSelected || !hasFetchedFilteredData
+            noDistributorSelected || !hasFetchedFilteredData
                 ? [...salesPersonData]
                 : [...filteredSalesPersonData];
 
@@ -282,7 +284,7 @@ const salesCommissionSummary = () => {
         hasFetchedFilteredData,
         selectedSalesPersonId,
         isSalesRep,
-        watchedDistributors.map(d => d.lg_id).join(','),
+        isSingleSelectMode ? watchedDistributor?.lg_id : (Array.isArray(watchedDistributor) ? watchedDistributor.map(d => d.lg_id).join(',') : ''),
     ]);
 
     return (
@@ -397,51 +399,30 @@ const salesCommissionSummary = () => {
                                 <Controller
                                     name="distributors"
                                     control={control}
+                                    rules={isSingleSelectMode ? { required: 'Please select a distributor' } : {}}
                                     render={({ field }) => {
-                                        const handleChange = (_, newValue = []) => {
-                                            const justSelected = newValue.at(-1);
+                                        const sortedOptionsSingle = useMemo(() => {
+                                            return [...locationGroupsData].sort((a, b) =>
+                                                a.lg_name.localeCompare(b.lg_name)
+                                            );
+                                        }, [locationGroupsData]);
 
-                                            if (newValue.length === 0) {
-                                                field.onChange([defaultOption]);
-                                                return;
-                                            }
+                                        const sortedOptionsMulti = useMemo(() => {
+                                            const others = [...locationGroupsData].sort((a, b) =>
+                                                a.lg_name.localeCompare(b.lg_name)
+                                            );
+                                            return [multiSelectDefaultOption, ...others];
+                                        }, [locationGroupsData]);
 
-                                            if (justSelected?.isDefault) {
-                                                field.onChange([defaultOption]);
-                                                return;
-                                            }
-
-                                            const filtered = newValue.filter(opt => !opt?.isDefault);
-                                            field.onChange(filtered);
-                                        };
-
-                                        const value =
-                                            field.value?.length > 0
-                                                ? field.value
-                                                : isSalesRep && selectedLocation
-                                                    ? [selectedLocation]
-                                                    : [defaultOption];
-
-                                        const sortedOptions = useMemo(() => {
-                                            const defaultOption = updatedLocationGroupsData.find(opt => opt.isDefault);
-                                            const others = updatedLocationGroupsData
-                                                .filter(opt => !opt.isDefault)
-                                                .sort((a, b) => a.lg_name.localeCompare(b.lg_name));
-
-                                            return defaultOption ? [defaultOption, ...others] : others;
-                                        }, [updatedLocationGroupsData]);
-
-                                        return (
-                                            <>
+                                        if (isSingleSelectMode) {
+                                            return (
                                                 <CustomAutocomplete
-                                                    multiple
-                                                    options={sortedOptions}
-                                                    filterSelectedOptions={false}
+                                                    options={sortedOptionsSingle}
                                                     sx={{ width: '100%', mb: 6 }}
                                                     disabled={isSalesRep}
-                                                    getOptionLabel={(option) => option?.lg_name || option.label || ''}
-                                                    value={value}
-                                                    onChange={handleChange}
+                                                    getOptionLabel={(option) => option?.lg_name || ''}
+                                                    value={field.value || null}
+                                                    onChange={(_, newValue) => field.onChange(newValue)}
                                                     isOptionEqualToValue={(option, value) => option.lg_id === value.lg_id}
                                                     disableClearable
                                                     openOnFocus={!isSalesRep}
@@ -449,45 +430,109 @@ const salesCommissionSummary = () => {
                                                     onOpen={(event) => {
                                                         if (isSalesRep) event.preventDefault();
                                                     }}
-                                                    renderInput={(params) => (
-                                                        <CustomTextField
-                                                            {...params}
-                                                            label="Distributors"
-                                                            error={!!errors.distributors}
-                                                            helperText={errors.distributors?.message}
-                                                            InputProps={{
-                                                                ...params.InputProps,
-                                                                readOnly: isSalesRep,
-                                                                style: {
-                                                                    backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
-                                                                    pointerEvents: isSalesRep ? 'none' : 'auto'
-                                                                }
-                                                            }}
-                                                        />
-                                                    )}
-                                                    renderTags={(value, getTagProps) =>
-                                                        value.map((option, index) => {
-                                                            const isDefault = option?.isDefault;
+                                                    renderInput={(params) => {
+                                                        const hasValue = !!field.value?.lg_name;
+                                                        return (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label="Distributor"
+                                                                placeholder={hasValue ? '' : 'Select a Distributor...'}
+                                                                error={!!errors.distributors}
+                                                                helperText={errors.distributors?.message}
+                                                                InputProps={{
+                                                                    ...params.InputProps,
+                                                                    readOnly: isSalesRep,
+                                                                    startAdornment: hasValue && !params.inputProps['aria-expanded'] ? (
+                                                                        <Chip
+                                                                            label={field.value.lg_name}
+                                                                            sx={{ backgroundColor: '#fdb615', color: 'white', fontWeight: 'bold', mr: 0.5, maxWidth: '90%' }}
+                                                                        />
+                                                                    ) : null,
+                                                                    style: {
+                                                                        backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
+                                                                        pointerEvents: isSalesRep ? 'none' : 'auto'
+                                                                    }
+                                                                }}
+                                                                inputProps={{
+                                                                    ...params.inputProps,
+                                                                    style: {
+                                                                        ...(params.inputProps?.style || {}),
+                                                                        opacity: hasValue && !params.inputProps['aria-expanded'] ? 0 : 1,
+                                                                        width: hasValue && !params.inputProps['aria-expanded'] ? 0 : undefined,
+                                                                    }
+                                                                }}
+                                                            />
+                                                        );
+                                                    }}
 
-                                                            return (
-                                                                <Chip
-                                                                    label={option.lg_name}
-                                                                    {...getTagProps({ index })}
-                                                                    onDelete={isDefault || isSalesRep ? undefined : getTagProps({ index }).onDelete}
-                                                                    sx={{
-                                                                        backgroundColor: '#fdb615',
-                                                                        color: 'white',
-                                                                        fontWeight: 'bold',
-                                                                        '& .MuiChip-deleteIcon': {
-                                                                            display: isDefault || isSalesRep ? 'none' : 'inline'
-                                                                        }
-                                                                    }}
-                                                                />
-                                                            );
-                                                        })
-                                                    }
                                                 />
-                                            </>
+                                            );
+                                        }
+
+                                        // multi-select mode (<=12 distributors)
+                                        const handleChangeMulti = (_, newValue = []) => {
+                                            const justSelected = newValue.at(-1);
+                                            if (newValue.length === 0) { field.onChange([multiSelectDefaultOption]); return; }
+                                            if (justSelected?.isDefault) { field.onChange([multiSelectDefaultOption]); return; }
+                                            field.onChange(newValue.filter(opt => !opt?.isDefault));
+                                        };
+
+                                        const multiValue = Array.isArray(field.value) && field.value.length > 0
+                                            ? field.value
+                                            : isSalesRep && selectedLocation ? [selectedLocation] : [multiSelectDefaultOption];
+
+                                        return (
+                                            <CustomAutocomplete
+                                                multiple
+                                                options={sortedOptionsMulti}
+                                                filterSelectedOptions={false}
+                                                sx={{ width: '100%', mb: 6 }}
+                                                disabled={isSalesRep}
+                                                getOptionLabel={(option) => option?.lg_name || option.label || ''}
+                                                value={multiValue}
+                                                onChange={handleChangeMulti}
+                                                isOptionEqualToValue={(option, value) => option.lg_id === value.lg_id}
+                                                disableClearable
+                                                openOnFocus={!isSalesRep}
+                                                readOnly={isSalesRep}
+                                                onOpen={(event) => { if (isSalesRep) event.preventDefault(); }}
+                                                renderInput={(params) => (
+                                                    <CustomTextField
+                                                        {...params}
+                                                        label="Distributors"
+                                                        error={!!errors.distributors}
+                                                        helperText={errors.distributors?.message}
+                                                        InputProps={{
+                                                            ...params.InputProps,
+                                                            readOnly: isSalesRep,
+                                                            style: {
+                                                                backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
+                                                                pointerEvents: isSalesRep ? 'none' : 'auto'
+                                                            }
+                                                        }}
+                                                    />
+                                                )}
+                                                renderTags={(value, getTagProps) =>
+                                                    value.map((option, index) => {
+                                                        const isDefault = option?.isDefault;
+                                                        return (
+                                                            <Chip
+                                                                label={option.lg_name}
+                                                                {...getTagProps({ index })}
+                                                                onDelete={isDefault || isSalesRep ? undefined : getTagProps({ index }).onDelete}
+                                                                sx={{
+                                                                    backgroundColor: '#fdb615',
+                                                                    color: 'white',
+                                                                    fontWeight: 'bold',
+                                                                    '& .MuiChip-deleteIcon': {
+                                                                        display: isDefault || isSalesRep ? 'none' : 'inline'
+                                                                    }
+                                                                }}
+                                                            />
+                                                        );
+                                                    })
+                                                }
+                                            />
                                         );
                                     }}
                                 />
