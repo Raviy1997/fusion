@@ -1394,7 +1394,7 @@ const overrideRequest = () => {
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
-                <DialogContent >
+                <DialogContent>
                     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, mb: 5 }}>
                         <Typography variant='div' component='p'>
                             <b>Facility Name : </b>{overrideRequestOrderDetails?.facility_name} </Typography>
@@ -1428,15 +1428,17 @@ const overrideRequest = () => {
                                     <td>{Number(item?.original_price).toFixed(2)}</td>
                                     <td>{item?.requested_price}</td>
                                     <td>
-                                        <div class="input-group">
-                                            <div class="input-group-prepend"><span class="input-group-text">$</span></div>
-                                            <CustomTextField
-                                                fullWidth
-                                                sx={{ mb: 6 }}
-                                                value={approvedPrices[item?.productNumber] || ''}
-                                                onChange={(e) => handlePriceChange(item?.productNumber, e.target.value)}
-                                            />
-                                        </div>
+                                        {item?.is_text_field_visible === 1 &&
+                                            <div class="input-group">
+                                                <div class="input-group-prepend"><span class="input-group-text">$</span></div>
+                                                <CustomTextField
+                                                    fullWidth
+                                                    sx={{ mb: 6 }}
+                                                    value={approvedPrices[item?.productNumber] || ''}
+                                                    onChange={(e) => handlePriceChange(item?.productNumber, e.target.value)}
+                                                />
+                                            </div>
+                                        }
                                     </td>
                                 </tr>
                             ))}

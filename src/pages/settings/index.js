@@ -91,7 +91,7 @@ const SettingPage = () => {
 
   const menuItems = [
     { id: 'announcement', label: 'Announcement', icon: 'mdi:volume-high' },
-    { id: 'capCodes', label: 'CAP Codes', icon: 'mdi:school' },
+    // { id: 'capCodes', label: 'CAP Codes', icon: 'mdi:school' },
     { id: 'divisions', label: 'Divisions', icon: 'mdi:school' },
     // { id: 'distributors', label: 'Distributors', icon: 'mdi:school' },
     { id: 'featuredProducts', label: 'Featured Products', icon: 'mdi:view-grid-outline' },

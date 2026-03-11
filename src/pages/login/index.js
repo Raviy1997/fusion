@@ -213,7 +213,7 @@ const LoginPage = () => {
                       fullWidth
                       autoFocus
                       label='Email'
-                      value={value}
+                      value={value || ""}
                       onBlur={onBlur}
                       onChange={onChange}
                       // placeholder='admin@vuexy.com'

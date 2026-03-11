@@ -327,7 +327,6 @@ const restockRequestInventoryConfirmation = () => {
     // const partsData = responseData?.parts || []
     // const carrier = responseData?.carrier_list || []
     // const addressList = responseData?.address || []
-    console.log(responseData, "Responsedata")
 
     const inventoryPartsData = orderData?.parts || responseData?.parts || [];
     const carrier = orderData?.carrier_list || responseData?.carrier_list || [];

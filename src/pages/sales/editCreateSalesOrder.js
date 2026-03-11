@@ -29,6 +29,8 @@ import EditLapiLockItemModal from './components/EditLapiLockItemModal'
 import AddCapCodesModal from './components/AddCapCodesModal'
 import EditCapCodesModal from './components/EditCapCodesModal'
 import NewAddFacility from '../myteam/components/myFacilities/NewAddFacility'
+import EditCapCodesModalV2 from './components/EditCapCodesModalV2'
+import AddCapCodesModalV2 from './components/AddCapCodesModalV2'
 
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
@@ -210,10 +212,6 @@ const editCreateSalesOrder = () => {
         setCartProducts(cartProductsArray)
     }, [cartProductsArray])
 
-    // const handleUpdateProduct = (updatedProduct) => {
-    //     setProductDetails(updatedProduct);
-    // };
-
     const handleUpdateProduct = (updatedProduct) => {
         setProductDetails(prev => ({ ...prev, ...updatedProduct }));
         setCartProducts(prevProducts => {
@@ -234,11 +232,6 @@ const editCreateSalesOrder = () => {
 
     };
 
-    // useEffect(() => {
-    //     if (facilityRefreshState) {
-    //         billFacility.fetchBillFacilities();
-    //     }
-    // }, [facilityRefreshState]);
 
     const [removedPartIds, setRemovedPartIds] = useState([]);
 
@@ -306,49 +299,6 @@ const editCreateSalesOrder = () => {
     const specialOptionSelectedRef = useRef(false);
 
     const activeFacility = selectedFacility || initialFacility;
-    // useEffect(() => {
-    //     if (!activeFacility || customers.length === 0) return;
-
-    //     const selectedCustomer = customers.find(customer =>
-    //         String(customer?.number) === String(activeFacility) ||
-    //         String(customer?.name) === String(activeFacility) ||
-    //         String(customer?.fusion_facility_id) === String(activeFacility)
-    //     );
-
-    //     if (!selectedCustomer) return;
-    //     const sameFacility = lastFacility.current === selectedCustomer?.name;
-    //     const sameCart = JSON.stringify(cartProducts) === JSON.stringify(lastCartProducts.current);
-
-    //     if (sameFacility && sameCart) return;
-
-    //     const productNumbers = cartProducts.map(p => p.product_number).filter(Boolean);
-    //     const payload = {
-    //         customerName: selectedCustomer?.name,
-    //         productNumbers,
-    //         fusionFacilityId: selectedCustomer.fusion_facility_id,
-    //     };
-
-    //     if (isFirstRender.current) {
-    //         initialCartWasEmpty.current = cartProducts?.length === 0;
-
-    //         if (initialCartWasEmpty.current) {
-    //             billFacility.fetchFacilityPricingStatus(selectedCustomer?.name, selectedCustomer?.fusion_facility_id);
-    //         }
-    //         isFirstRender.current = false;
-    //     } else {
-    //         if (hasUserChangedFacility.current) {
-    //             if (cartProducts?.length > 0) {
-    //                 billFacility.fetchProductBestPrice(payload);
-    //             } else {
-    //                 billFacility.fetchFacilityPricingStatus(selectedCustomer?.name, selectedCustomer?.fusion_facility_id);
-    //             }
-    //         }
-    //     }
-
-    //     lastFacility.current = selectedCustomer?.name;
-    //     lastCartProducts.current = cartProducts;
-    //     hasUserChangedFacility.current = false;
-    // }, [selectedFacility, initialFacility, customers]);
 
     useEffect(() => {
         const activeFacility = selectedFacility;
@@ -426,19 +376,12 @@ const editCreateSalesOrder = () => {
     }, [watch('facility')])
 
 
-    // const handleOpenAddFacilityModal = () => setopenAddFacilityModal(true)
-
     const handleCloseAddFacilityModal = () => {
         setopenAddFacilityModal(false)
         setHideFields(false)
     }
 
     const [openEditItem, setOpenEditItem] = useState(false)
-    // const handleClickOpenEditItem = (product) => {
-    //     setProductDetails(product)
-    //     setOpenEditItem(true)
-    // }
-
 
     const handleClickOpenEditItem = async (product) => {
         const prodNumber = String(product?.product_number);
@@ -462,11 +405,11 @@ const editCreateSalesOrder = () => {
             setProductDetails(updatedCartProducts)
             // }
         } else if (isCapCode) {
-            const res = await productsArray.fetchCapCodeProductInformation(prodNumber, selectedCustomer?.name, divisionIdToSend, selectedCustomer?.fusion_facility_id)
-            if (res?.messageCode === 200 && res?.messageType === 'success') {
-                setProductDetails(res?.data);
-                handleClickEditOpenCapCode()
-            }
+            // const res = await productsArray.fetchCapCodeProductInformation(prodNumber, selectedCustomer?.name, divisionIdToSend, selectedCustomer?.fusion_facility_id)
+            // if (res?.messageCode === 200 && res?.messageType === 'success') {
+            setProductDetails(product);
+            handleClickEditOpenCapCode()
+            // }
 
             const parentItem = updatedCartProducts.find(
                 (p) =>
@@ -626,7 +569,7 @@ const editCreateSalesOrder = () => {
     }, [customers, setValue, initialFacility, selectedFacility, selectedFacilityId]);
 
     useEffect(() => {
-        if (hasUserChangeFacility.current) return;
+        if (hasUserChangedFacility.current) return;
 
         if (!selectedFacilityId || !customers?.length) {
             setValue('facility', null);
@@ -720,11 +663,11 @@ const editCreateSalesOrder = () => {
         if (divisions?.length === 1) {
             divisionIdToSend = divisions[0]?.division_id;
         }
-        if (capCodeProducts.includes(partNumber)) {
-            res = await productsArray.fetchCapCodeProductInformation(partNumber, selectedCustomer?.name, divisionIdToSend, selectedCustomer?.fusion_facility_id)
-        } else {
-            res = await productsArray.fetchProductInformation(partNumber, selectedCustomer?.name, selectedCustomer?.fusion_facility_id);
-        }
+        // if (capCodeProducts.includes(partNumber)) {
+        //     res = await productsArray.fetchCapCodeProductInformation(partNumber, selectedCustomer?.name, divisionIdToSend, selectedCustomer?.fusion_facility_id)
+        // } else {
+        res = await productsArray.fetchProductInformation(partNumber, selectedCustomer?.name, selectedCustomer?.fusion_facility_id);
+        // }
 
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             const productNum = res?.data?.product?.num;
@@ -1238,7 +1181,6 @@ const editCreateSalesOrder = () => {
                                                     [sortedReps, salesRepSearchTerm]
                                                 );
 
-                                                // keyboard navigation state
                                                 const menuItemRefs = React.useRef([]);
                                                 const [highlightIndex, setHighlightIndex] = React.useState(-1);
                                                 const [menuOpen, setMenuOpen] = React.useState(false);
@@ -1384,9 +1326,12 @@ const editCreateSalesOrder = () => {
                                     </Box>
 
 
-                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap' }}>
-                                        <Typography variant='h4' sx={{ pb: 1 }}>
+                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', flexDirection: 'column', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                                        <Typography variant='h4' sx={{ m: '0 !important' }}>
                                             Select Facility
+                                        </Typography>
+                                        <Typography variant="body2" sx={{ color: '#717273', fontStyle: 'italic' }}>
+                                            If you can't find a facility by name, try searching by its address.
                                         </Typography>
                                         {/* <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }} onClick={() => handleOpenAddFacilityModal(true)}>
                                             <IconButton sx={{ padding: 0, marginRight: 1 }}>
@@ -2707,9 +2652,11 @@ const editCreateSalesOrder = () => {
             <EditLapiLockItemModal open={openEditLapiLockItem} handleClose={handleClickCloseEditLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={getIsPriceLocked || isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} submission={submissionType} cartProducts={cartProducts} onItemUpdated={handleUpdateProduct} notHitApi={false} soNum={soNum} />
 
             {openStepAdd &&
-                <AddCapCodesModal open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} soNum={soNum} />
+                // <AddCapCodesModal open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} soNum={soNum} />
+                <AddCapCodesModalV2 open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} soNum={soNum} searchProductList={implantsProducts} />
             }
-            <EditCapCodesModal open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} soNum={soNum} />
+            {/* <EditCapCodesModal open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} soNum={soNum} /> */}
+            <EditCapCodesModalV2 open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} soNum={soNum} searchProductList={implantsProducts} />
 
         </div >
     )

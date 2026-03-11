@@ -31,6 +31,8 @@ import EditCapCodesModal from './components/EditCapCodesModal'
 import { logUserActivity } from 'src/@core/layouts/utils'
 import NewAddFacility from '../myteam/components/myFacilities/NewAddFacility'
 import { useMyFacilities } from 'src/hooks/myTeam/myFacilities'
+import AddCapCodesModalV2 from './components/AddCapCodesModalV2'
+import EditCapCodesModalV2 from './components/EditCapCodesModalV2'
 
 const CustomListbox = React.forwardRef(function CustomListbox(props, ref) {
     const {
@@ -360,53 +362,6 @@ const createSalesOrder = () => {
     const hasUserChangedFacility = useRef(false);
     const specialOptionSelectedRef = useRef(false);
 
-    // useEffect(() => {
-    //     const activeFacility = selectedFacility;
-    //     if (!activeFacility || customers.length === 0) return;
-
-    //     const selectedCustomer = customers.find(customer =>
-    //         String(customer.number) === String(activeFacility) ||
-    //         String(customer.name) === String(activeFacility) ||
-    //         String(customer.fusion_facility_id) === String(activeFacility)
-    //     );
-
-    //     if (!selectedCustomer) return;
-
-    //     const sameFacility = lastFacility.current === selectedCustomer.name;
-    //     const sameCart = JSON.stringify(cartProducts) === JSON.stringify(lastCartProducts.current);
-
-    //     if (sameFacility && sameCart) return;
-
-    //     const productNumbers = cartProducts.map(p => p.product_number).filter(Boolean);
-    //     const payload = {
-    //         customerName: selectedCustomer.name,
-    //         productNumbers,
-    //         fusionFacilityId: selectedCustomer.fusion_facility_id,
-    //     };
-
-    //     if (isFirstRender.current) {
-    //         initialCartWasEmpty.current = cartProducts.length === 0;
-
-    //         if (initialCartWasEmpty.current) {
-    //             billFacility.fetchFacilityPricingStatus(selectedCustomer?.name, selectedCustomer?.fusion_facility_id);
-    //         }
-
-    //         isFirstRender.current = false;
-    //     } else {
-    //         if (hasUserChangedFacility.current) {
-    //             if (cartProducts.length > 0) {
-    //                 billFacility.fetchProductBestPrice(payload);
-    //             } else {
-    //                 billFacility.fetchFacilityPricingStatus(selectedCustomer?.name, selectedCustomer?.fusion_facility_id);
-    //             }
-    //         }
-    //     }
-
-    //     lastFacility.current = selectedCustomer.name;
-    //     lastCartProducts.current = cartProducts;
-    //     hasUserChangedFacility.current = false;
-    // }, [selectedFacility, customers, cartProducts]);
-
     useEffect(() => {
         const activeFacility = selectedFacility;
         if (!activeFacility || customers.length === 0) return;
@@ -478,11 +433,11 @@ const createSalesOrder = () => {
             handleClickOpenEditLapiLockItem();
             setProductDetails(updatedCartProducts)
         } else if (isCapCode) {
-            const res = await productsArray.fetchCapCodeProductInformation(prodNumber, selectedCustomer?.name, divisionIdToSend, selectedCustomer?.fusion_facility_id)
-            if (res?.messageCode === 200 && res?.messageType === 'success') {
-                setProductDetails(res?.data);
-                handleClickEditOpenCapCode()
-            }
+            // const res = await productsArray.fetchCapCodeProductInformation(prodNumber, selectedCustomer?.name, divisionIdToSend, selectedCustomer?.fusion_facility_id)
+            // if (res?.messageCode === 200 && res?.messageType === 'success') {
+            setProductDetails(product);
+            handleClickEditOpenCapCode()
+            // }
             const parentItem = updatedCartProducts.find(
                 (p) =>
                     p.product_number === prodNumber &&
@@ -660,11 +615,11 @@ const createSalesOrder = () => {
             divisionIdToSend = divisions[0]?.division_id;
         }
 
-        if (capCodeProducts.includes(partNumber)) {
-            res = await productsArray.fetchCapCodeProductInformation(partNumber, selectedCustomer?.name, divisionIdToSend, selectedCustomer?.fusion_facility_id);
-        } else {
-            res = await productsArray.fetchProductInformation(partNumber, selectedCustomer?.name, selectedCustomer?.fusion_facility_id);
-        }
+        // if (capCodeProducts.includes(partNumber)) {
+        //     res = await productsArray.fetchCapCodeProductInformation(partNumber, selectedCustomer?.name, divisionIdToSend, selectedCustomer?.fusion_facility_id);
+        // } else {
+        res = await productsArray.fetchProductInformation(partNumber, selectedCustomer?.name, selectedCustomer?.fusion_facility_id);
+        // }
 
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             const productNum = res?.data?.product?.num;
@@ -896,7 +851,9 @@ const createSalesOrder = () => {
                                         divisions?.length > 1
                                             ? 'block'
                                             : 'none'
-                                }}>
+                                }}>￼
+                                    Facility
+
                                     <Box
                                         sx={{
                                             display: 'flex',
@@ -1305,9 +1262,12 @@ const createSalesOrder = () => {
 
                                     </Box>
 
-                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap' }}>
-                                        <Typography variant='h4' sx={{ pb: 1 }}>
+                                    <Box sx={{ display: 'flex', justifyContent: 'space-between', flexDirection: 'column', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                                        <Typography variant='h4' sx={{ m: '0 !important' }}>
                                             Select Facility
+                                        </Typography>
+                                        <Typography variant="body2" sx={{ color: '#717273', fontStyle: 'italic' }}>
+                                            If you can't find a facility by name, try searching by its address.
                                         </Typography>
                                         {/* {billFacility?.billFacilities?.is_facility_user === 'No' &&
                                             <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }} onClick={() => handleOpenAddFacilityModal(true)}>
@@ -2628,9 +2588,11 @@ const createSalesOrder = () => {
 
             {
                 openStepAdd &&
-                <AddCapCodesModal open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} soNum='' />
+                // <AddCapCodesModal open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} soNum='' />
+                <AddCapCodesModalV2 open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} soNum='' searchProductList={implantsProducts} selectedFacilityDetails={selectedFacilityDetails} />
             }
-            <EditCapCodesModal open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} />
+            {/* <EditCapCodesModal open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} searchProductList={searchProductList} /> */}
+            <EditCapCodesModalV2 open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} searchProductList={implantsProducts} selectedFacilityDetails={selectedFacilityDetails} />
 
         </div >
     )

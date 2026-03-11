@@ -491,12 +491,13 @@ const FeaturedProductsProvider = ({ children }) => {
         }
     };
 
-    const fetchCapCodeImplantInfo = async (partNumber) => {
+    const fetchCapCodeImplantInfo = async (partNumber, facilityId) => {
         setLoading(true);
 
         try {
             const queryParams = new URLSearchParams({
-                product_number: partNumber
+                product_number: partNumber,
+                fusion_facility_id: facilityId
             });
 
             const response = await apiRequest({
