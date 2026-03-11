@@ -7,10 +7,6 @@ import { useSpinner } from 'src/context/SpinnerContext'
 import Spinner from 'src/@core/components/spinner'
 import apiClient from 'src/store/apiHelper/apiClient'
 import CustomTextField from 'src/@core/components/mui/text-field'
-import * as pdfMake from "pdfmake/build/pdfmake"
-import * as pdfFonts from "pdfmake/build/vfs_fonts"
-
-pdfMake.vfs = pdfFonts.vfs
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
@@ -63,14 +59,20 @@ const MultiplierTooltip = ({ children }) => {
     )
 }
 
+// Extracts just the percentage string from a rule label, e.g. "Distributor 10% Rule" -> "10%"
+const extractRulePercent = (ruleStr) => {
+    if (!ruleStr) return 'No rule'
+    const match = ruleStr.match(/(\d+(?:\.\d+)?%)/);
+    return match ? match[1] : ruleStr
+}
+
 const CustomCommissionReport = forwardRef(({ }, ref) => {
     const [responseData, setResponseData] = useState(null)
     const [reportLoading, setReportLoading] = useState(true)
-    const [pdfLoading, setPdfLoading] = useState(false)
-    const [pdfFile, setPdfFile] = useState(null)
     const [openEmailModal, setOpenEmailModal] = useState(false)
     const [emailSending, setEmailSending] = useState(false)
     const { setLoading } = useSpinner()
+    const reportRef = useRef(null)
 
     const [formData, setFormData] = useState({
         to: '', cc: '', subject: '', messageBody: ''
@@ -135,6 +137,16 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
             const style = document.createElement('style')
             style.id = styleId
             style.textContent = `
+            @media print {
+                .commission-toolbar { display: none !important; }
+                body * { visibility: hidden; }
+                .commission-report-body, .commission-report-body * { visibility: visible; }
+                .commission-report-body { position: absolute; left: 0; top: 0; width: 100%; }
+                .commission-case-card { page-break-inside: avoid; break-inside: avoid; }
+                .commission-case-card table { page-break-inside: avoid; break-inside: avoid; }
+                .commission-summary-cards { page-break-inside: avoid; break-inside: avoid; }
+                .commission-breakdown { page-break-inside: avoid; break-inside: avoid; }
+            }
             @media (max-width: 768px) {
                 .breakdown-grid { grid-template-columns: 1fr !important; }
                 .breakdown-left { border-right: none !important; border-bottom: 1px solid #eee; }
@@ -243,7 +255,6 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
         const xlAdd = (cells) => { xlRows.push(cells); return xlRows.length - 1 }
         const blankRow = () => Array(COLS).fill({ v: '' })
         const oRow = () => Array(COLS).fill({ v: '', s: orangeBg })
-        //      cell style defis for aligment, numbers, font, fill
         const st = {
             title: { font: { name: 'Arial', sz: 18, bold: true, color: { rgb: WHITE } }, fill: { fgColor: { rgb: ORANGE } }, alignment: { horizontal: 'left', vertical: 'center' } },
             subtitle: { font: { name: 'Arial', sz: 11, color: { rgb: WHITE } }, fill: { fgColor: { rgb: ORANGE } }, alignment: { horizontal: 'left', vertical: 'center' } },
@@ -287,7 +298,6 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
             ruleSummaryData.forEach(item => { xlAdd([{ v: item.rule, s: st.brkLabel }, { v: '' }, { v: '' }, { v: '' }, { v: item.sales, s: st.brkSales }, { v: '' }, { v: item.commission, s: st.brkComm }]) })
             xlAdd(blankRow())
         }
-        // keeping condtions of if > 1 salesperson itll show commission per sales rep
         if (salespersonData.length > 1) {
             xlAdd([{ v: 'COMMISSION BY SALESPERSON', s: st.section }, ...Array(COLS - 1).fill({ v: '' })])
             salespersonData.forEach(sp => { xlAdd([{ v: sp.name, s: st.brkLabel }, { v: '' }, { v: '' }, { v: '' }, { v: sp.sales, s: st.brkSales }, { v: '' }, { v: sp.commission, s: st.brkComm }]) })
@@ -305,7 +315,6 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
             const xIsAdj = xMult < 1.0
             const cr = xlAdd([{ v: `Case # ${order.so_num}`, s: st.caseNum }, ...Array(COLS - 1).fill({ v: '' })])
             xlMerges.push({ s: { r: cr, c: 0 }, e: { r: cr, c: COLS - 1 } })
-            // case info grid
             xlAdd([{ v: 'Doctor', s: st.fLabel }, { v: '' }, { v: 'Customer', s: st.fLabel }, { v: '' }, { v: 'Date', s: st.fLabel }, { v: '' }, { v: 'Rule', s: st.fLabel }])
             xlAdd([{ v: order.doctor || '', s: st.fVal }, { v: '' }, { v: order.customer || '', s: st.fVal }, { v: '' }, { v: order.dateCompleted || '', s: st.fVal }, { v: '' }, { v: order.rule_applied || '', s: st.ruleBadge }])
             xlAdd([{ v: 'Salesman', s: st.fLabel }, { v: '' }, { v: 'Distributor', s: st.fLabel }, ...Array(COLS - 3).fill({ v: '' })])
@@ -331,13 +340,11 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
             xlAdd(blankRow())
         })
         xlAdd([{ v: 'GRAND TOTAL', s: st.grandBarL }, { v: '', s: orangeBg }, { v: '', s: orangeBg }, { v: '', s: orangeBg }, { v: grandTotalSales, s: { ...st.grandBar, numFmt: '$#,##0.00' } }, { v: '', s: orangeBg }, { v: grandTotalCommission, s: { ...st.grandBar, numFmt: '$#,##0.00' } }])
-        // convert row data to sheet then applys styles
         const ws = XLSX.utils.aoa_to_sheet(xlRows.map(row => row.map(cell => cell.v)))
         xlRows.forEach((row, r) => { row.forEach((cell, c) => { const addr = XLSX.utils.encode_cell({ r, c }); if (!ws[addr]) ws[addr] = { v: '', t: 's' }; ws[addr].s = cell.s || {}; if (cell.s?.numFmt) ws[addr].z = cell.s.numFmt }) })
         ws['!merges'] = xlMerges
         ws['!cols'] = [{ wch: 18 }, { wch: 28 }, { wch: 22 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }]
         ws['!rows'] = [{ hpt: 30 }, { hpt: 20 }, { hpt: 22 }]
-        //  creates xlsx and trigger DL
         const wb = XLSX.utils.book_new()
         XLSX.utils.book_append_sheet(wb, ws, 'Commission Statement')
         const safeDist = distName.replace(/[^a-zA-Z0-9]/g, '_')
@@ -345,93 +352,15 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
         XLSX.writeFile(wb, `CommissionStatement_${safeDist}_${safeDate}.xlsx`)
     }
 
+    // Print and PDF both use the browser's viz.
+    const handlePrint = () => window.print()
 
     const handlePdfExport = (isTriggeredFromEmail = false) => {
-        setPdfLoading(true)
-        try {
-            const headers = [
-                { text: 'SO#', style: 'tableHeader' },
-                { text: 'DOCTOR', style: 'tableHeader' },
-                { text: 'CUSTOMER', style: 'tableHeader' },
-                { text: 'DISTRIBUTOR', style: 'tableHeader' },
-                { text: 'SALES', style: 'tableHeader' },
-                { text: 'DATE', style: 'tableHeader' },
-                { text: 'RULE', style: 'tableHeader' },
-                { text: 'MULTIPLIER', style: 'tableHeader' },
-                { text: 'TOTAL', style: 'tableHeader' },
-                { text: 'COMMISSION', style: 'tableHeader' },
-            ]
-            const tableBody = [headers]
-            for (const r of reports) {
-                const multiplier = parseFloat(r.multiplier) || 1.0
-                tableBody.push([
-                    { text: r.so_num || '-', style: 'tableCell' },
-                    { text: r.doctor || '-', style: 'tableCell' },
-                    { text: r.customer || '-', style: 'tableCell' },
-                    { text: r.distributor || '-', style: 'tableCell' },
-                    { stack: [{ text: r.salesman || '-', style: 'tableCell' }, ...(r.products || []).map(p => ({ text: p.description || '-', style: 'tableSubCell' }))] },
-                    { text: r.dateCompleted || '-', style: 'tableCell' },
-                    { text: r.rule_applied || '-', style: 'tableCell' },
-                    { text: multiplier < 1.0 ? multiplier.toFixed(2) : '-', style: 'tableCell' },
-                    { stack: [{ text: `$${parseFloat(r.subtotal || 0).toFixed(2)}`, style: 'tableCell' }, ...(r.products || []).map(p => ({ text: `$${p.unit_price}`, style: 'tableSubCell' }))] },
-                    { text: `$${r.dist || '0.00'}`, style: 'tableCell' },
-                ])
-            }
-
-
-            const grandRow = Array(headers.length).fill({ text: '', style: 'tableFooter' })
-            grandRow[0] = { text: 'Grand Total:', style: 'tableFooter', alignment: 'left' }
-            grandRow[8] = { text: `$${grandTotalSales.toFixed(2)}`, style: 'tableFooter' }
-            grandRow[9] = { text: `$${grandTotalCommission.toFixed(2)}`, style: 'tableFooter' }
-            tableBody.push(grandRow)
-
-            setTimeout(() => {
-                const docDefinition = {
-                    pageSize: 'A4',
-                    pageOrientation: 'landscape',
-                    pageMargins: [30, 30, 30, 20],
-                    content: [
-                        { text: 'Custom Statement', style: 'header' },
-                        { text: responseData?.daterange || '', style: 'daterange' },
-                        {
-                            style: 'tableStyle',
-                            table: { headerRows: 1, widths: ['auto', 55, 60, 60, 80, 50, 70, 40, 55, 55], body: tableBody },
-                            layout: {
-                                fillColor: (i) => (i === 0 ? '#f5a623' : null),
-                                hLineColor: () => '#ccc', vLineColor: () => '#ccc',
-                                hLineWidth: () => 0.5, vLineWidth: () => 0.5,
-                                paddingLeft: () => 5, paddingRight: () => 5,
-                                paddingTop: () => 3, paddingBottom: () => 3
-                            }
-                        }
-                    ],
-                    styles: {
-                        header: { fontSize: 20, bold: true, alignment: 'center', margin: [0, 0, 0, 5] },
-                        daterange: { fontSize: 11, alignment: 'center', margin: [0, 0, 0, 12] },
-                        tableHeader: { fontSize: 9, bold: true, color: '#fff' },
-                        tableCell: { fontSize: 8, color: '#333' },
-                        tableSubCell: { fontSize: 7, color: '#666', margin: [0, 1, 0, 0] },
-                        tableFooter: { fontSize: 9, bold: true, color: '#f5a623' },
-                        tableStyle: { margin: [0, 5, 0, 0] }
-                    }
-                }
-                const randomId = Math.floor(100000 + Math.random() * 900000)
-                pdfMake.createPdf(docDefinition).getBlob((blob) => {
-                    const blobUrl = URL.createObjectURL(blob)
-                    const file = new File([blob], `custom-commission-${randomId}.pdf`, { type: 'application/pdf' })
-                    setPdfFile(file)
-                    if (isTriggeredFromEmail) {
-                        setOpenEmailModal(true)
-                    } else {
-                        window.open(blobUrl, '_blank')
-                    }
-                    setPdfLoading(false)
-                })
-            }, 0)
-        } catch (error) {
-            console.error('PDF Export Failed:', error)
-            setPdfLoading(false)
+        if (isTriggeredFromEmail) {
+            setOpenEmailModal(true)
+            return
         }
+        window.print()
     }
 
     const handleClickOpenEmailModal = () => handlePdfExport(true)
@@ -449,7 +378,6 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
             emailData.append('cc', formData.cc)
             emailData.append('subject', formData.subject)
             emailData.append('message', formData.messageBody)
-            emailData.append('attachment', pdfFile)
 
             const res = await apiClient.post('/report/sales-commission-summary/email-report/', emailData, {
                 headers: { 'Content-Type': 'multipart/form-data' }
@@ -501,12 +429,13 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
 
     return (
         <>
-            {(reportLoading || pdfLoading) && <Spinner />}
+            {reportLoading && <Spinner />}
             <div ref={ref}>
+                {/* reportRef wraps only the visual report */}
                 <div style={container}>
-                    <div style={{ textAlign: 'right', padding: '10px 0' }}>
+                    <div className="commission-toolbar" style={{ textAlign: 'right', padding: '10px 0' }}>
                         <a style={{ ...Icons, opacity: isDisabled ? 0.5 : 1, pointerEvents: isDisabled ? 'none' : 'auto' }}
-                            onClick={isDisabled ? undefined : () => handlePdfExport(false)}>
+                            onClick={isDisabled ? undefined : handlePrint}>
                             <Icon icon="mdi:printer-outline" width={20} height={20} />
                         </a>
                         <a style={{ ...Icons, opacity: isDisabled ? 0.5 : 1, pointerEvents: isDisabled ? 'none' : 'auto' }}
@@ -523,74 +452,51 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
                         </a>
                     </div>
 
-                    <div style={headerStyle}>
-                        <h1 style={{ fontSize: 24, marginBottom: 5, fontWeight: 600 }}>Commission Statement</h1>
-                        <p style={{ opacity: 0.9, fontSize: 14, margin: 0 }}>
-                            {reports[0]?.distributor ? `${reports[0].distributor} | ` : ''}{responseData?.daterange || ''}
-                        </p>
-                    </div>
+                    {/* commission-report-body is done by @media print to isolate the report */}
+                    <div ref={reportRef} className="commission-report-body">
+                        <div style={headerStyle}>
+                            <h1 style={{ fontSize: 24, marginBottom: 5, fontWeight: 600 }}>Commission Statement</h1>
+                            <p style={{ opacity: 0.9, fontSize: 14, margin: 0 }}>
+                                {reports[0]?.distributor ? `${reports[0].distributor} | ` : ''}{responseData?.daterange || ''}
+                            </p>
+                        </div>
 
-                    <div style={summaryCardsContainer}>
-                        <div style={summaryCard}>
-                            <p style={summaryLabel}>Total Cases</p>
-                            <div style={summaryValue}>{totalOrders}</div>
-                        </div>
-                        <div style={summaryCard}>
-                            <p style={summaryLabel}>Line Items</p>
-                            <div style={summaryValue}>{totalLineItems}</div>
-                        </div>
-                        <div style={summaryCard}>
-                            <p style={summaryLabel}>Total Sales</p>
-                            <div style={summaryValue}>${grandTotalSales.toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
-                        </div>
-                        <div style={summaryCard}>
-                            <p style={summaryLabel}>Total Commission</p>
-                            <div style={{ ...summaryValue, ...commissionColor }}>${grandTotalCommission.toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
-                        </div>
-                    </div>
-
-                    <div className="breakdown-grid" style={{ display: 'grid', gridTemplateColumns: salespersonData.length > 1 ? '1fr 1fr' : '1fr', background: 'white', borderBottom: '1px solid #eee' }}>
-                        <div className="breakdown-left" style={{ padding: 20, borderRight: salespersonData.length > 1 ? '1px solid #eee' : 'none' }}>
-                            <h3 style={sectionHeader}>Commission by Distributor</h3>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                                {(() => {
-                                    const maxSales = Math.max(...ruleSummaryData.map(i => i.sales), 1)
-                                    return ruleSummaryData.map((item, idx) => {
-                                        const pct = (item.sales / maxSales) * 100
-                                        return (
-                                            <div key={idx} className="bar-row" style={{ display: 'flex', alignItems: 'center', gap: 15 }}>
-                                                <span className="bar-label-name" style={{ minWidth: 150, fontSize: 12, color: '#555' }}>{item.rule}</span>
-                                                <div style={barContainer}>
-                                                    <div style={barFill(pct, 'linear-gradient(90deg, #f7931e)')} />
-                                                    <span style={barLabel}>${item.sales.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
-                                                </div>
-                                                <span className="bar-commission" style={{ minWidth: 80, textAlign: 'right', fontSize: 12, fontWeight: 600, color: '#2ecc71' }}>
-                                                    ${item.commission.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                                                </span>
-                                            </div>
-                                        )
-                                    })
-                                })()}
+                        <div className="commission-summary-cards" style={summaryCardsContainer}>
+                            <div style={summaryCard}>
+                                <p style={summaryLabel}>Total Cases</p>
+                                <div style={summaryValue}>{totalOrders}</div>
+                            </div>
+                            <div style={summaryCard}>
+                                <p style={summaryLabel}>Line Items</p>
+                                <div style={summaryValue}>{totalLineItems}</div>
+                            </div>
+                            <div style={summaryCard}>
+                                <p style={summaryLabel}>Total Sales</p>
+                                <div style={summaryValue}>${grandTotalSales.toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
+                            </div>
+                            <div style={summaryCard}>
+                                <p style={summaryLabel}>Total Commission</p>
+                                <div style={{ ...summaryValue, ...commissionColor }}>${grandTotalCommission.toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
                             </div>
                         </div>
 
-                        {salespersonData.length > 1 && (
-                            <div style={{ padding: 20 }}>
-                                <h3 style={sectionHeader}>Commission by Salesperson</h3>
+                        <div className="commission-breakdown breakdown-grid" style={{ display: 'grid', gridTemplateColumns: salespersonData.length > 1 ? '1fr 1fr' : '1fr', background: 'white', borderBottom: '1px solid #eee' }}>
+                            <div className="breakdown-left" style={{ padding: 20, borderRight: salespersonData.length > 1 ? '1px solid #eee' : 'none' }}>
+                                <h3 style={sectionHeader}>Commission by Distributor</h3>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                                     {(() => {
-                                        const maxSales = Math.max(...salespersonData.map(s => s.sales), 1)
-                                        return salespersonData.map((sp, idx) => {
-                                            const pct = (sp.sales / maxSales) * 100
+                                        const maxSales = Math.max(...ruleSummaryData.map(i => i.sales), 1)
+                                        return ruleSummaryData.map((item, idx) => {
+                                            const pct = (item.sales / maxSales) * 100
                                             return (
                                                 <div key={idx} className="bar-row" style={{ display: 'flex', alignItems: 'center', gap: 15 }}>
-                                                    <span className="bar-label-name" style={{ minWidth: 150, fontSize: 12, color: '#555' }}>{sp.name}</span>
+                                                    <span className="bar-label-name" style={{ minWidth: 150, fontSize: 12, color: '#555' }}>{item.rule}</span>
                                                     <div style={barContainer}>
                                                         <div style={barFill(pct, 'linear-gradient(90deg, #f7931e)')} />
-                                                        <span style={barLabel}>${sp.sales.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+                                                        <span style={barLabel}>${item.sales.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
                                                     </div>
                                                     <span className="bar-commission" style={{ minWidth: 80, textAlign: 'right', fontSize: 12, fontWeight: 600, color: '#2ecc71' }}>
-                                                        ${sp.commission.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                        ${item.commission.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                                                     </span>
                                                 </div>
                                             )
@@ -598,151 +504,177 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
                                     })()}
                                 </div>
                             </div>
-                        )}
-                    </div>
 
-                    <div style={{ background: 'white', padding: 20, borderRadius: '0 0 10px 10px' }}>
-                        <h3 style={{ ...sectionHeader, marginBottom: 20 }}>Case Details</h3>
+                            {salespersonData.length > 1 && (
+                                <div style={{ padding: 20 }}>
+                                    <h3 style={sectionHeader}>Commission by Salesperson</h3>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                                        {(() => {
+                                            const maxSales = Math.max(...salespersonData.map(s => s.sales), 1)
+                                            return salespersonData.map((sp, idx) => {
+                                                const pct = (sp.sales / maxSales) * 100
+                                                return (
+                                                    <div key={idx} className="bar-row" style={{ display: 'flex', alignItems: 'center', gap: 15 }}>
+                                                        <span className="bar-label-name" style={{ minWidth: 150, fontSize: 12, color: '#555' }}>{sp.name}</span>
+                                                        <div style={barContainer}>
+                                                            <div style={barFill(pct, 'linear-gradient(90deg, #f7931e)')} />
+                                                            <span style={barLabel}>${sp.sales.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+                                                        </div>
+                                                        <span className="bar-commission" style={{ minWidth: 80, textAlign: 'right', fontSize: 12, fontWeight: 600, color: '#2ecc71' }}>
+                                                            ${sp.commission.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                        </span>
+                                                    </div>
+                                                )
+                                            })
+                                        })()}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
 
-                        {reports.length > 0 ? (
-                            [...reports]
-                                .sort((a, b) => (b.dateCompleted || '').localeCompare(a.dateCompleted || ''))
-                                .map((order, idx) => {
-                                    const multiplier = parseFloat(order.multiplier) || 1.0
-                                    const originalRate = parseFloat(order.original_rate) || 0
-                                    const adjustedRate = parseFloat(order.adjusted_rate) || originalRate
-                                    const orderSubtotal = parseFloat(order.subtotal || 0)
-                                    const orderCommission = parseFloat(String(order.dist).replace(/,/g, '')) || 0
-                                    const isAdjusted = multiplier < 1.0
+                        <div style={{ background: 'white', padding: 20, borderRadius: '0 0 10px 10px' }}>
+                            <h3 style={{ ...sectionHeader, marginBottom: 20 }}>Case Details</h3>
 
-                                    return (
-                                        <div key={idx} style={orderCardStyle}>
-                                            <div className="order-header" style={orderHeaderStyle}>
-                                                <div>
-                                                    <label style={fieldLabel}>Case #</label>
-                                                    <div style={orderNumValue}>{order.so_num}</div>
-                                                </div>
-                                                <div>
-                                                    <label style={fieldLabel}>Doctor</label>
-                                                    <div style={fieldValue}>{order.doctor}</div>
-                                                </div>
-                                                <div>
-                                                    <label style={fieldLabel}>Customer</label>
-                                                    <div style={fieldValue}>{order.customer}</div>
-                                                </div>
-                                                <div>
-                                                    <label style={fieldLabel}>Distributor</label>
-                                                    <div style={fieldValue}>{order.distributor || '-'}</div>
-                                                </div>
-                                                <div>
-                                                    <label style={fieldLabel}>Salesman</label>
-                                                    <div style={fieldValue}>{order.salesman}</div>
-                                                </div>
-                                                <div>
-                                                    <label style={fieldLabel}>Date</label>
-                                                    <div style={fieldValue}>{order.dateCompleted}</div>
-                                                </div>
-                                                <div>
+                            {reports.length > 0 ? (
+                                [...reports]
+                                    .sort((a, b) => (b.dateCompleted || '').localeCompare(a.dateCompleted || ''))
+                                    .map((order, idx) => {
+                                        const multiplier = parseFloat(order.multiplier) || 1.0
+                                        const originalRate = parseFloat(order.original_rate) || 0
+                                        const adjustedRate = parseFloat(order.adjusted_rate) || originalRate
+                                        const orderSubtotal = parseFloat(order.subtotal || 0)
+                                        const orderCommission = parseFloat(String(order.dist).replace(/,/g, '')) || 0
+                                        const isAdjusted = multiplier < 1.0
+
+                                        return (
+                                            <div key={idx} className="commission-case-card" style={orderCardStyle}>
+                                                <div className="order-header" style={orderHeaderStyle}>
+                                                    <div>
+                                                        <label style={fieldLabel}>Case #</label>
+                                                        <div style={orderNumValue}>{order.so_num}</div>
+                                                    </div>
+                                                    <div>
+                                                        <label style={fieldLabel}>Doctor</label>
+                                                        <div style={fieldValue}>{order.doctor}</div>
+                                                    </div>
+                                                    <div>
+                                                        <label style={fieldLabel}>Customer</label>
+                                                        <div style={fieldValue}>{order.customer}</div>
+                                                    </div>
+                                                    <div>
+                                                        <label style={fieldLabel}>Distributor</label>
+                                                        <div style={fieldValue}>{order.distributor || '-'}</div>
+                                                    </div>
+                                                    <div>
+                                                        <label style={fieldLabel}>Salesman</label>
+                                                        <div style={fieldValue}>{order.salesman}</div>
+                                                    </div>
+                                                    <div>
+                                                        <label style={fieldLabel}>Date</label>
+                                                        <div style={fieldValue}>{order.dateCompleted}</div>
+                                                    </div>
+                                                 <div style={{ textAlign: 'center' }}>
                                                     <label style={fieldLabel}>Commission Rule</label>
-                                                    <div><span style={ruleBadge}>{order.rule_applied || 'No rule matched'}</span></div>
+                                                    <div><span style={ruleBadge}>{extractRulePercent(order.rule_applied)}</span></div>
                                                 </div>
+                                                </div>
+
+                                                <div style={{ overflowX: 'auto' }}>
+                                                    <table className="line-items-table" style={tableStyleCSS}>
+                                                        <thead>
+                                                            <tr>
+                                                                <th style={thStyle}>Part Number</th>
+                                                                <th style={thStyle}>Description</th>
+                                                                <th style={thRight}>Qty</th>
+                                                                <th style={thRight}>Unit Price</th>
+                                                                <th style={thRight}>Total</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            {(order.products || []).map((p, pIdx) => {
+                                                                const desc = p.description || ''
+                                                                const parts = desc.split(' - ')
+                                                                const partNum = parts[0] || ''
+                                                                const description = parts.slice(1).join(' - ') || ''
+                                                                const unitPrice = parseFloat(String(p.unit_price).replace(/,/g, '')) || 0
+                                                                const lineTotal = (parseFloat(String(p.unit_price).replace(/,/g, '')) || 0) * (parseInt(p.qty) || 0)
+
+                                                                return (
+                                                                    <tr key={pIdx}>
+                                                                        <td style={{ ...tdStyle, fontWeight: 500, color: '#333' }}>{partNum}</td>
+                                                                        <td style={{ ...tdStyle, color: '#666', fontSize: 12 }}>{description}</td>
+                                                                        <td style={tdRight}>{p.qty}</td>
+                                                                        <td style={tdRight}>${unitPrice.toFixed(2)}</td>
+                                                                        <td style={tdRight}>${lineTotal.toFixed(2)}</td>
+                                                                    </tr>
+                                                                )
+                                                            })}
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+
+                                                {isAdjusted ? (
+                                                    <div className="order-footer-expanded" style={orderFooterExpanded}>
+                                                        <div style={{ textAlign: 'left' }}>
+                                                            <label style={footerLabel}>Case Subtotal</label>
+                                                            <div style={footerValue}>
+                                                                ${orderSubtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                            </div>
+                                                        </div>
+                                                        <div className="footer-arrow" style={footerArrow}>→</div>
+                                                        <div style={{ textAlign: 'center' }}>
+                                                            <label style={footerLabel}>Original Commission</label>
+                                                            <div style={{ ...footerValue, color: '#999' }}>{originalRate}%</div>
+                                                        </div>
+                                                        <div className="footer-arrow" style={footerArrow}>−</div>
+                                                        <div style={{ textAlign: 'center' }}>
+                                                            <label style={footerLabel}>
+                                                                Reduction{' '}
+                                                                <MultiplierTooltip>
+                                                                    <span style={infoIcon}>?</span>
+                                                                </MultiplierTooltip>
+                                                            </label>
+                                                            <div style={{ ...footerValue, color: '#e65100' }}>{(originalRate - adjustedRate).toFixed(2)}%</div>
+                                                        </div>
+                                                        <div className="footer-arrow" style={footerArrow}>=</div>
+                                                        <div style={{ textAlign: 'center' }}>
+                                                            <label style={footerLabel}>Adjusted Commission</label>
+                                                            <div style={{ ...footerValue, color: '#e65100' }}>{adjustedRate.toFixed(2)}%</div>
+                                                        </div>
+                                                        <div className="footer-arrow" style={footerArrow}>→</div>
+                                                        <div style={{ textAlign: 'right' }}>
+                                                            <label style={footerLabel}>Case Commission</label>
+                                                            <div style={{ ...footerValue, ...commissionColor }}>
+                                                                ${orderCommission.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                ) : (
+                                                    <div style={orderFooterSimple}>
+                                                        <div style={{ textAlign: 'right' }}>
+                                                            <label style={footerLabel}>Case Subtotal</label>
+                                                            <div style={footerValue}>
+                                                                ${orderSubtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                            </div>
+                                                        </div>
+                                                        <div style={{ textAlign: 'right' }}>
+                                                            <label style={footerLabel}>Case Commission</label>
+                                                            <div style={{ ...footerValue, ...commissionColor }}>
+                                                                ${orderCommission.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                )}
                                             </div>
-
-                                            <div style={{ overflowX: 'auto' }}>
-                                                <table className="line-items-table" style={tableStyleCSS}>
-                                                    <thead>
-                                                        <tr>
-                                                            <th style={thStyle}>Part Number</th>
-                                                            <th style={thStyle}>Description</th>
-                                                            <th style={thRight}>Qty</th>
-                                                            <th style={thRight}>Unit Price</th>
-                                                            <th style={thRight}>Total</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        {(order.products || []).map((p, pIdx) => {
-                                                            const desc = p.description || ''
-                                                            const parts = desc.split(' - ')
-                                                            const partNum = parts[0] || ''
-                                                            const description = parts.slice(1).join(' - ') || ''
-                                                            const unitPrice = parseFloat(String(p.unit_price).replace(/,/g, '')) || 0
-                                                            const lineTotal = (parseFloat(String(p.unit_price).replace(/,/g, '')) || 0) * (parseInt(p.qty) || 0)
-
-                                                            return (
-                                                                <tr key={pIdx}>
-                                                                    <td style={{ ...tdStyle, fontWeight: 500, color: '#333' }}>{partNum}</td>
-                                                                    <td style={{ ...tdStyle, color: '#666', fontSize: 12 }}>{description}</td>
-                                                                    <td style={tdRight}>{p.qty}</td>
-                                                                    <td style={tdRight}>${unitPrice.toFixed(2)}</td>
-                                                                    <td style={tdRight}>${lineTotal.toFixed(2)}</td>
-                                                                </tr>
-                                                            )
-                                                        })}
-                                                    </tbody>
-                                                </table>
-                                            </div>
-
-                                            {isAdjusted ? (
-                                                <div className="order-footer-expanded" style={orderFooterExpanded}>
-                                                    <div style={{ textAlign: 'left' }}>
-                                                        <label style={footerLabel}>Case Subtotal</label>
-                                                        <div style={footerValue}>
-                                                            ${orderSubtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                                                        </div>
-                                                    </div>
-                                                    <div className="footer-arrow" style={footerArrow}>→</div>
-                                                    <div style={{ textAlign: 'center' }}>
-                                                        <label style={footerLabel}>Original Commission</label>
-                                                        <div style={{ ...footerValue, color: '#999' }}>{originalRate}%</div>
-                                                    </div>
-                                                    <div className="footer-arrow" style={footerArrow}>−</div>
-                                                    <div style={{ textAlign: 'center' }}>
-                                                        <label style={footerLabel}>
-                                                            Reduction{' '}
-                                                            <MultiplierTooltip>
-                                                                <span style={infoIcon}>?</span>
-                                                            </MultiplierTooltip>
-                                                        </label>
-                                                        <div style={{ ...footerValue, color: '#e65100' }}>{(originalRate - adjustedRate).toFixed(2)}%</div>
-                                                    </div>
-                                                    <div className="footer-arrow" style={footerArrow}>=</div>
-                                                    <div style={{ textAlign: 'center' }}>
-                                                        <label style={footerLabel}>Adjusted Commission</label>
-                                                        <div style={{ ...footerValue, color: '#e65100' }}>{adjustedRate.toFixed(2)}%</div>
-                                                    </div>
-                                                    <div className="footer-arrow" style={footerArrow}>→</div>
-                                                    <div style={{ textAlign: 'right' }}>
-                                                        <label style={footerLabel}>Case Commission</label>
-                                                        <div style={{ ...footerValue, ...commissionColor }}>
-                                                            ${orderCommission.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            ) : (
-                                                <div style={orderFooterSimple}>
-                                                    <div style={{ textAlign: 'right' }}>
-                                                        <label style={footerLabel}>Case Subtotal</label>
-                                                        <div style={footerValue}>
-                                                            ${orderSubtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                                                        </div>
-                                                    </div>
-                                                    <div style={{ textAlign: 'right' }}>
-                                                        <label style={footerLabel}>Case Commission</label>
-                                                        <div style={{ ...footerValue, ...commissionColor }}>
-                                                            ${orderCommission.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </div>
-                                    )
-                                })
-                        ) : (
-                            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: 200 }}>
-                                <h4>No order available.</h4>
-                            </Box>
-                        )}
-                    </div>
+                                        )
+                                    })
+                            ) : (
+                                <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: 200 }}>
+                                    <h4>No order available.</h4>
+                                </Box>
+                            )}
+                        </div>
+                    </div>{/* end reportRef */}
                 </div>
             </div>
 
