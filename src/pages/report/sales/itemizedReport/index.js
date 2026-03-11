@@ -277,6 +277,7 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
 
             // Define headers
             const headers = [
+                'Region',
                 'State',
                 ...(showZip ? ['Zip'] : []),
                 'Facility',
@@ -301,6 +302,7 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
             if (reports.length > 0) {
                 reports.forEach(report => {
                     tableBody.push([
+                        { text: report?.na_region || '-', style: 'tableCell' },
                         { text: report.state || '-', style: 'tableCell' },
                         ...(showZip ? [{ text: report.zipcode || '-', style: 'tableCell' }] : []),
                         { text: report.facility || '-', style: 'tableCell' },
@@ -331,6 +333,7 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
             // ];
 
             const widths = [
+                45,
                 45,
                 ...(showZip ? [30] : []),
                 75,
@@ -641,6 +644,7 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                                         <thead style={headerbg}>
                                             <tr>
 
+                                                <th style={th}>Region</th>
                                                 <th style={th}>State</th>
                                                 {zipCodes &&
                                                     <th style={th}>Zip</th>
@@ -662,6 +666,7 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                                         <tbody>
                                             {reports?.map((item, index) => (
                                                 <tr key={index}>
+                                                    <td style={border}><p style={textOrg}>{item?.na_region}</p></td>
                                                     <td style={border}><p style={textOrg}>{item?.state}</p></td>
                                                     {zipCodes &&
                                                         <td style={border}><p style={textOrg}>{item?.zipcode}</p></td>
