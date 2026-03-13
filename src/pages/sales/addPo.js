@@ -1750,7 +1750,7 @@ const addPo = () => {
                                                     setSaveProgressClicked(false)
                                                 }}
                                             >
-                                                Submit Override Request
+                                                Send Override Request
                                             </SubmitOrderButton>
                                         )
                                         :
@@ -1943,8 +1943,13 @@ const addPo = () => {
                 <DialogContent>
 
                     <Typography>
-                        This Case will remain pending until the pricing override request is reviewed
-                        by Fusion's Pricing Team. No further action is required from you at this time.
+                        This Case will remain in your Saved Cases while Fusion’s Pricing Team reviews your pricing override request.
+                        <br />
+                        <br />
+                        If the request is approved, you will receive a notification email and the Case will remain in your Saved Cases. You can then provide the PO number and submit it.
+                        <br />
+                        <br />
+                        If the request is denied, the Case will remain in your Saved Cases and you will receive an email explaining why it was denied. After making the required updates, you can resubmit the request.
                     </Typography>
                 </DialogContent>
 

@@ -58,7 +58,7 @@ const salesOrderSummary = () => {
     };
 
     const defaultFacilityOption = {
-        id: "0",
+        number: "0",
         name: "All Facilities, or select one from the list...",
         isDefault: true,
     }
@@ -88,7 +88,7 @@ const salesOrderSummary = () => {
     const selectedLocation = updatedLocationGroupsData.find(
         loc => String(loc.lg_id) === String(selectedLgId)
     );
-
+    console.log(facilitiesData, "facilitiesData")
     const {
         control,
         handleSubmit,
@@ -714,7 +714,7 @@ const salesOrderSummary = () => {
                                                 getOptionLabel={(option) => option?.name || option.label || ''}
                                                 value={value}
                                                 onChange={handleChange}
-                                                isOptionEqualToValue={(option, value) => option.id === value.id}
+                                                isOptionEqualToValue={(option, value) => option.number === value.number}
                                                 renderInput={(params) => (
                                                     <CustomTextField
                                                         {...params}

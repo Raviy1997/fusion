@@ -851,8 +851,7 @@ const createSalesOrder = () => {
                                         divisions?.length > 1
                                             ? 'block'
                                             : 'none'
-                                }}>￼
-                                    Facility
+                                }}>
 
                                     <Box
                                         sx={{

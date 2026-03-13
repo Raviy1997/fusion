@@ -61,7 +61,7 @@ const salesCommissionSummary = () => {
     };
 
     const defaultFacilityOption = {
-        id: "0",
+        number: "0",
         name: "All Facilities, or select one from the list...",
         isDefault: true,
     }
@@ -831,7 +831,7 @@ const salesCommissionSummary = () => {
                                                 getOptionLabel={(option) => option?.name || option.label || ''}
                                                 value={value}
                                                 onChange={handleChange}
-                                                isOptionEqualToValue={(option, value) => option.id === value.id}
+                                                isOptionEqualToValue={(option, value) => option.number === value.number}
                                                 renderInput={(params) => (
                                                     <CustomTextField
                                                         {...params}
