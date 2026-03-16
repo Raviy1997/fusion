@@ -5262,6 +5262,13 @@ const index = () => {
                           isOptionEqualToValue={(option, value) =>
                             option?.product_family === value?.product_family
                           }
+                          slotProps={{
+                            popper: {
+                              sx: {
+                                zIndex: 1
+                              }
+                            }
+                          }}
                           disableClearable
                           renderInput={(params) => (
                             <CustomTextField

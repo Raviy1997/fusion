@@ -1162,6 +1162,13 @@ const addPo = () => {
                                                 getOptionLabel={(option) => option}
                                                 value={value}
                                                 onChange={handleChange}
+                                                slotProps={{
+                                                    popper: {
+                                                        sx: {
+                                                            zIndex: 1
+                                                        }
+                                                    }
+                                                }}
                                                 isOptionEqualToValue={(option, value) => option === value}
                                                 renderInput={(params) => (
                                                     <CustomTextField
@@ -1315,6 +1322,13 @@ const addPo = () => {
                                                                             group: group.group
                                                                         }))
                                                                     )}
+                                                                    slotProps={{
+                                                                        popper: {
+                                                                            sx: {
+                                                                                zIndex: 1
+                                                                            }
+                                                                        }
+                                                                    }}
                                                                     groupBy={(option) => option.group || null}
                                                                     getOptionLabel={(option) => option.full_name}
                                                                     filterSelectedOptions={false}
@@ -1459,6 +1473,13 @@ const addPo = () => {
                                                                     getOptionLabel={(option) => option?.name || ''}
                                                                     value={value}
                                                                     onChange={handleChange}
+                                                                    slotProps={{
+                                                                        popper: {
+                                                                            sx: {
+                                                                                zIndex: 1
+                                                                            }
+                                                                        }
+                                                                    }}
                                                                     isOptionEqualToValue={(option, value) => option.id === value.id}
                                                                     renderInput={(params) => (
                                                                         <CustomTextField
