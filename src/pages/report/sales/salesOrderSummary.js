@@ -181,7 +181,7 @@ const salesOrderSummary = () => {
         const isAllDivisionsSelected = data.divisions.some(d => d.division_id === "0")
         const isAllDistributorsSelected = data.distributors.some(d => d.lg_id === "0")
         const isAllSalesPersonSelected = data.salesPerson.some(sp => sp.id === "0")
-        const isAllFacilitiesSelected = data.facilities.some(f => f.id === "0")
+        const isAllFacilitiesSelected = data.facilities.some(f => f.number === "0")
         const isAllPhysiciansSelected = data.physicians.some(p => p.full_name === 'All Physicians, or select one from the list...')
 
         if (divisionsData.length === 1) {
