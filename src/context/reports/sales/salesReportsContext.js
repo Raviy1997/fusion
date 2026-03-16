@@ -152,15 +152,15 @@ const SalesReportProvider = ({ children }) => {
             }
 
             if (isAllSalesPersons) {
-                appendParam('my_facility', myFacility);
+                appendParam('salesperson', salesPerson);
             } else {
-                appendParam('my_facility', myFacility);
+                appendParam('salesperson', salesPerson);
             }
 
             if (isAllFacilities) {
-                appendParam('salesperson', salesPerson);
+                appendParam('my_facility', myFacility);
             } else {
-                appendParam('salesperson', salesPerson);
+                appendParam('my_facility', myFacility);
             }
 
             if (isAllPhysicians) {
