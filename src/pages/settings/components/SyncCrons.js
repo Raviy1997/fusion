@@ -121,7 +121,6 @@ const SyncCrons = () => {
                 return (
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
 
-                        {/* Parent Expand Arrow */}
                         {showParentArrow && (
                             <Icon
                                 icon={
@@ -136,7 +135,6 @@ const SyncCrons = () => {
                             />
                         )}
 
-                        {/* Child Arrow */}
                         {isChild && (
                             <Icon
                                 icon="mdi:subdirectory-arrow-right"
@@ -272,7 +270,7 @@ const SyncCrons = () => {
             Cell: ({ row }) => {
                 const isChild = row.depth > 0;
 
-                if (!isChild) return null; // 👈 parent me kuch nahi
+                if (!isChild) return null;
 
                 const value = row.original.time_difference;
 
