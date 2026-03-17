@@ -1262,12 +1262,12 @@ const createSalesOrder = () => {
                                     </Box>
 
                                     <Box sx={{ display: 'flex', justifyContent: 'space-between', flexDirection: 'column', alignItems: 'flex-start', flexWrap: 'wrap' }}>
-                                        <Typography variant='h4' sx={{ m: '0 !important' }}>
+                                        <Typography variant='h4' sx={{ m: '0 !important', pb: 1 }}>
                                             Select Facility
                                         </Typography>
-                                        <Typography variant="body2" sx={{ color: '#717273', fontStyle: 'italic' }}>
+                                        {/* <Typography variant="body2" sx={{ color: '#717273', fontStyle: 'italic' }}>
                                             If you can't find a facility by name, try searching by its address.
-                                        </Typography>
+                                        </Typography> */}
                                         {/* {billFacility?.billFacilities?.is_facility_user === 'No' &&
                                             <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }} onClick={() => handleOpenAddFacilityModal(true)}>
                                                 <IconButton sx={{ padding: 0, marginRight: 1 }}>
@@ -1746,6 +1746,7 @@ const createSalesOrder = () => {
                                                             label=""
                                                             error={!!errors.facility}
                                                             helperText={errors.facility?.message}
+                                                            placeholder='Search by name or address'
                                                             InputProps={{
                                                                 ...params.InputProps,
                                                                 endAdornment: (
