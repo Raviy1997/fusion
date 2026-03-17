@@ -1,5 +1,5 @@
 // ** React Imports
-import { useEffect, useMemo, useState } from 'react'
+import { act, useEffect, useMemo, useState } from 'react'
 
 // ** MUI Imports
 import TabPanel from '@mui/lab/TabPanel'
@@ -33,8 +33,11 @@ import {
     InputLabel,
     Select,
     InputAdornment,
-    Menu
+    Menu,
+    Autocomplete
 } from '@mui/material'
+import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
+import CheckBoxIcon from '@mui/icons-material/CheckBox';
 
 import * as source from 'src/views/forms/form-elements/autocomplete/AutocompleteSourceCode'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
@@ -156,8 +159,29 @@ const UserRoles = () => {
     const [deleteRole, setDeleteRole] = useState(false)
     const [updatedUserRolesData, setUpdatedUserRolesData] = useState([])
     const [selectedRole, setSelectedRole] = useState(null);
+    const [permissionsOptions, setPermissionsOptions] = useState({});
+    const [loadingPermissions, setLoadingPermissions] = useState({});
+    const getKey = (mainId, itemId = 0) => `${mainId}_${itemId}`;
+    const handleFetchPermissions = async (menu, item = null) => {
+        const mainId = menu.main_menu_id;
 
+        const itemId = item?.menu_item_id ?? 0;
 
+        const key = getKey(mainId, itemId);
+
+        if (permissionsOptions[key]) return;
+
+        setLoadingPermissions(prev => ({ ...prev, [key]: true }));
+
+        const res = await roles.getWidgetPermissions(mainId, itemId);
+
+        setPermissionsOptions(prev => ({
+            ...prev,
+            [key]: res?.permissions_widgets || []
+        }));
+
+        setLoadingPermissions(prev => ({ ...prev, [key]: false }));
+    };
     // const handleAddRoleClickOpen = () => setOpenAddRole(true)
     const handleCloseAddRole = () => {
         setFormData({
@@ -186,6 +210,7 @@ const UserRoles = () => {
 
     const handleEditClose = () => {
         // reset();
+        setActiveAutocomplete(null)
         setOpenEditRole(false);
     };
     const handleCloseDeleteRole = () => setDeleteRole(false)
@@ -289,25 +314,219 @@ const UserRoles = () => {
         }
     }
 
-    const onSubmitEditRole = async ({ role, description }) => {
-        const payload = {
-            roleID: selectedRole.roleID,
-            roleName: role,
-            description,
-            accessibility: updatedUserRolesData
-        }
+    // const onSubmitEditRole = async (data) => {
+    //     const formattedPermissions = [];
 
-        const res = await roles.updateRole(payload)
-        if (res.messageCode === 200) {
+    //     updatedUserRolesData.forEach(section => {
+    //         section.menu.forEach(menu => {
+
+    //             const mainMenuId = menu.main_menu_id;
+
+    //             if (!menu.menu_items || menu.menu_items.length === 0) {
+
+    //                 const selectedOptions =
+    //                     data.permissions?.[mainMenuId] || [];
+
+    //                 selectedOptions.forEach(option => {
+    //                     formattedPermissions.push({
+    //                         widgetName: option.title,
+    //                         foMainMenuID: mainMenuId,
+    //                         foMainMenuItemsID: 0,
+    //                         pageName: section.menuSection.trim(),
+    //                         isActive: menu.isActive === 1 ? 1 : 0
+    //                     });
+    //                 });
+    //             }
+
+    //             else {
+    //                 menu.menu_items.forEach(item => {
+
+    //                     const selectedOptions =
+    //                         data.permissions?.[mainMenuId]?.[item.menu_item_id] || [];
+    //                     console.log(item, "itemm")
+    //                     selectedOptions.forEach(option => {
+    //                         formattedPermissions.push({
+    //                             widgetName: option.title,
+    //                             foMainMenuID: mainMenuId,
+    //                             foMainMenuItemsID: item.menu_item_id,
+    //                             pageName: item.menu_item_name.trim(),
+    //                             isActive: item.isActive === 1 ? 1 : 0
+    //                         });
+    //                     });
+    //                 });
+    //             }
+    //         });
+    //     });
+
+    //     console.log("Final Permissions: itemm", formattedPermissions);
+    //     const payload = {
+    //         roleID: selectedRole.roleID,
+    //         roleName: data.role,
+    //         description: data.description,
+    //         accessibility: updatedUserRolesData,
+    //         permissions: formattedPermissions
+    //     };
+
+    //     console.log("Payload to submit:", payload);
+    //     // const res = await roles.updateRole(payload);
+
+    //     // if (res.messageCode === 200) {
+    //     //     setOpenEditRole(false);
+    //     //     setSelectedRole(null);
+
+    //     //     setTimeout(() => {
+    //     //         reset();
+    //     //     }, 300);
+    //     // }
+    // };
+    // const onSubmitEditRole = async ({ role, description, permissions }) => {
+
+    //     try {
+    //         const payload = {
+    //             roleID: selectedRole.roleID,
+    //             roleName: role,
+    //             description,
+    //             accessibility: updatedUserRolesData
+    //         };
+
+    //         const res = await roles.updateRole(payload);
+
+    //         if (res?.messageCode !== 200) return;
+    //         const formattedPermissions = [];
+
+    //         updatedUserRolesData.forEach(section => {
+    //             section.menu.forEach(menu => {
+
+    //                 const mainMenuId = menu.main_menu_id;
+
+    //                 if (!menu.menu_items || menu.menu_items.length === 0) {
+    //                     const selectedOptions = permissions?.[mainMenuId] || [];
+
+    //                     selectedOptions.forEach(option => {
+    //                         formattedPermissions.push({
+    //                             widgetName: option.widgetName,
+    //                             foMainMenuID: mainMenuId,
+    //                             foMainMenuItemsID: 0,
+    //                             pageName: option.pageName,
+    //                             isActive: 1
+    //                         });
+    //                     });
+    //                 }
+
+    //                 else {
+    //                     menu.menu_items.forEach(item => {
+    //                         const selectedOptions =
+    //                             permissions?.[mainMenuId]?.[item.menu_item_id] || [];
+
+    //                         selectedOptions.forEach(option => {
+    //                             formattedPermissions.push({
+    //                                 widgetName: option.widgetName,
+    //                                 foMainMenuID: mainMenuId,
+    //                                 foMainMenuItemsID: item.menu_item_id,
+    //                                 pageName: option.pageName,
+    //                                 isActive: 1
+    //                             });
+    //                         });
+    //                     });
+    //                 }
+    //             });
+    //         });
+
+    //         const body = new URLSearchParams();
+    //         body.append('roleID', selectedRole.roleID);
+    //         body.append('widget_permissions', JSON.stringify(formattedPermissions));
+
+    //         await apiRequest({
+    //             url: 'https://dev-myaccount-api.fusionorthopedics.com/role-page-permissions/',
+    //             method: 'POST',
+    //             token: localStorage.getItem('accessToken'),
+    //             data: body,
+    //             headers: {
+    //                 'Content-Type': 'application/x-www-form-urlencoded'
+    //             }
+    //         });
+
+    //         setOpenEditRole(false);
+    //         setSelectedRole(null);
+
+    //         setTimeout(() => {
+    //             reset();
+    //         }, 300);
+
+    //     } catch (error) {
+    //         console.error("Error:", error);
+    //     }
+    // };
+    const onSubmitEditRole = async ({ role, description, permissions }) => {
+
+        try {
+            const payload = {
+                roleID: selectedRole.roleID,
+                roleName: role,
+                description,
+                accessibility: updatedUserRolesData
+            };
+
+            const res = await roles.updateRole(payload);
+
+            if (res?.messageCode !== 200) return;
+
+            const formattedPermissions = [];
+
+            updatedUserRolesData.forEach(section => {
+                section.menu.forEach(menu => {
+
+                    const mainMenuId = menu.main_menu_id;
+
+                    if (!menu.menu_items || menu.menu_items.length === 0) {
+                        const selectedOptions = permissions?.[mainMenuId] || [];
+
+                        selectedOptions.forEach(option => {
+                            formattedPermissions.push({
+                                widgetName: option.widgetName,
+                                foMainMenuID: mainMenuId,
+                                foMainMenuItemsID: 0,
+                                pageName: option.pageName,
+                                isActive: 1
+                            });
+                        });
+                    }
+
+                    else {
+                        menu.menu_items.forEach(item => {
+                            const selectedOptions =
+                                permissions?.[mainMenuId]?.[item.menu_item_id] || [];
+
+                            selectedOptions.forEach(option => {
+                                formattedPermissions.push({
+                                    widgetName: option.widgetName,
+                                    foMainMenuID: mainMenuId,
+                                    foMainMenuItemsID: item.menu_item_id,
+                                    pageName: option.pageName,
+                                    isActive: 1
+                                });
+                            });
+                        });
+                    }
+                });
+            });
+
+            await roles.saveRolePagePermissions({
+                roleID: selectedRole.roleID,
+                widgetPermissions: formattedPermissions
+            });
+
             setOpenEditRole(false);
             setSelectedRole(null);
 
             setTimeout(() => {
                 reset();
             }, 300);
-        }
-    }
 
+        } catch (error) {
+            console.error("Error:", error);
+        }
+    };
     const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
 
     const memoizedColumns = useMemo(() => columns || [], [columns])
@@ -394,8 +613,57 @@ const UserRoles = () => {
         return sortedData.slice(start, start + pagination.pageSize);
     }, [sortedData, pagination]);
 
+    const [activeAutocomplete, setActiveAutocomplete] = useState(null);
 
-
+    const top100Films = [
+        { title: 'The Shawshank Redemption', year: 1994 },
+        { title: 'The Godfather', year: 1972 },
+        { title: 'The Godfather: Part II', year: 1974 },
+        { title: 'The Dark Knight', year: 2008 },
+        { title: '12 Angry Men', year: 1957 },
+        { title: "Schindler's List", year: 1993 },
+        { title: 'Pulp Fiction', year: 1994 },
+        {
+            title: 'The Lord of the Rings: The Return of the King',
+            year: 2003,
+        },
+        { title: 'The Good, the Bad and the Ugly', year: 1966 },
+        { title: 'Fight Club', year: 1999 },
+        {
+            title: 'The Lord of the Rings: The Fellowship of the Ring',
+            year: 2001,
+        },
+        {
+            title: 'Star Wars: Episode V - The Empire Strikes Back',
+            year: 1980,
+        },
+        { title: 'Forrest Gump', year: 1994 },
+        { title: 'Inception', year: 2010 },
+        {
+            title: 'The Lord of the Rings: The Two Towers',
+            year: 2002,
+        },
+        { title: "One Flew Over the Cuckoo's Nest", year: 1975 },
+        { title: 'Goodfellas', year: 1990 },
+        { title: 'The Matrix', year: 1999 },
+        { title: 'Seven Samurai', year: 1954 },
+        {
+            title: 'Star Wars: Episode IV - A New Hope',
+            year: 1977,
+        },
+        { title: 'City of God', year: 2002 },
+        { title: 'Se7en', year: 1995 },
+        { title: 'The Silence of the Lambs', year: 1991 },
+        { title: "It's a Wonderful Life", year: 1946 },
+        { title: 'Life Is Beautiful', year: 1997 },
+        { title: 'The Usual Suspects', year: 1995 },
+        { title: 'Léon: The Professional', year: 1994 },
+        { title: 'Spirited Away', year: 2001 },
+        { title: 'Saving Private Ryan', year: 1998 },
+        { title: 'Once Upon a Time in the West', year: 1968 },
+        { title: 'American History X', year: 1998 },
+        { title: 'Interstellar', year: 2014 },
+    ];
     return (
         <>
             <Card sx={{ padding: 0, width: 'auto' }}>
@@ -657,7 +925,7 @@ const UserRoles = () => {
 
 
                         <FormGroup>
-
+                            {console.log(updatedUserRolesData, "updatedUserRolesData")}
                             {updatedUserRolesData.sort((a, b) => a.sortID - b.sortID).map((section, sectionIndex) => (
                                 <Box key={section.sectionID} sx={{ mb: 2 }}>
                                     {(section.menuSection === 'Orders' || section.menuSection === 'Reports' || section.menuSection === 'Other' || section.menuSection === 'Training Portal') && (
@@ -762,7 +1030,6 @@ const UserRoles = () => {
                             )}
                         />
 
-                        {/* Description Field */}
                         <Controller
                             name="description"
                             control={control}
@@ -784,58 +1051,301 @@ const UserRoles = () => {
                         </Typography>
 
                         <FormGroup>
-                            {updatedUserRolesData.sort((a, b) => a.sortID - b.sortID).map((section, sectionIndex) => (
-                                <Box key={section.sectionID} sx={{ mb: 2 }}>
-                                    {(section.menuSection === 'Orders' || section.menuSection === 'Reports' || section.menuSection === 'Other' || section.menuSection === 'Training Portal') && (
-                                        <Typography color="orange" gutterBottom sx={{ marginBottom: 0 }}>
-                                            {section.menuSection}
-                                        </Typography>
-                                    )}
+                            {updatedUserRolesData
+                                .sort((a, b) => a.sortID - b.sortID)
+                                .map((section, sectionIndex) => (
+                                    <Box key={section.sectionID} sx={{}}>
 
-                                    <FormGroup>
-                                        {section.menu
-                                            .filter(mainMenu => mainMenu.main_menu_name !== 'Submissions' && mainMenu.main_menu_name !== 'Documentation')
-                                            .map((menu, menuIndex) => (
-                                                <Box key={menu.main_menu_id}>
-                                                    <FormControlLabel
-                                                        label={menu.main_menu_name}
-                                                        control={
-                                                            <Checkbox
-                                                                checked={menu.isActive === 1}
-                                                                onChange={() => handleChange(sectionIndex, menuIndex, null, "mainMenu")}
-                                                                sx={{
-                                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                                    '& svg': { height: 20, width: 20 }
-                                                                }}
-                                                            />
-                                                        }
-                                                    />
+                                        {(section.menuSection === 'Orders' ||
+                                            section.menuSection === 'Reports' ||
+                                            section.menuSection === 'Other' ||
+                                            section.menuSection === 'Training Portal') && (
+                                                <Typography color="orange" gutterBottom sx={{ marginBottom: 0 }}>
+                                                    {section.menuSection}
+                                                </Typography>
+                                            )}
 
-                                                    {menu.menu_items.length > 0 && (
-                                                        <Box sx={{ display: 'flex', flexDirection: 'column', pl: 6 }}>
-                                                            {menu.menu_items.map((item, itemIndex) => (
+                                        <FormGroup>
+                                            {section.menu
+                                                .filter(
+                                                    mainMenu =>
+                                                        mainMenu.main_menu_name !== 'Submissions' &&
+                                                        mainMenu.main_menu_name !== 'Documentation'
+                                                )
+                                                .map((menu, menuIndex) => {
+
+                                                    const hasMenuItems = menu.menu_items?.length > 0;
+
+                                                    const isMainOpen =
+                                                        activeAutocomplete?.type === "mainMenu" &&
+                                                        activeAutocomplete?.sectionIndex === sectionIndex &&
+                                                        activeAutocomplete?.menuIndex === menuIndex;
+
+                                                    return (
+                                                        <Box key={menu.main_menu_id} sx={{ mb: 1 }}>
+                                                            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                                                                 <FormControlLabel
-                                                                    key={item.menu_item_id}
-                                                                    label={item.menu_item_name}
+                                                                    label={menu.main_menu_name}
                                                                     control={
                                                                         <Checkbox
-                                                                            checked={item.isActive === 1}
-                                                                            onChange={() => handleChange(sectionIndex, menuIndex, itemIndex, "menuItem")}
+                                                                            checked={menu.isActive === 1}
+                                                                            onChange={() =>
+                                                                                handleChange(sectionIndex, menuIndex, null, "mainMenu")
+                                                                            }
                                                                             sx={{
-                                                                                '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
+                                                                                '& .MuiSvgIcon-root': {
+                                                                                    color: 'black',
+                                                                                    borderColor: 'black'
+                                                                                },
                                                                                 '& svg': { height: 20, width: 20 }
                                                                             }}
                                                                         />
                                                                     }
                                                                 />
-                                                            ))}
+
+                                                                {!hasMenuItems && (
+                                                                    <Box
+                                                                        onClick={async () => {
+                                                                            if (menu.isActive !== 1) return;
+
+                                                                            const hasMenuItems = menu.menu_items?.length > 0;
+
+                                                                            if (!hasMenuItems && !isMainOpen) {
+                                                                                await handleFetchPermissions(menu, null);
+                                                                            }
+
+                                                                            setActiveAutocomplete(
+                                                                                isMainOpen
+                                                                                    ? null
+                                                                                    : {
+                                                                                        type: "mainMenu",
+                                                                                        sectionIndex,
+                                                                                        menuIndex
+                                                                                    }
+                                                                            );
+                                                                        }}
+                                                                    >
+                                                                        <IconButton
+                                                                            disabled={menu.isActive !== 1}
+                                                                            sx={{
+                                                                                color: menu.isActive === 1 ? 'orange' : 'grey',
+                                                                                '&:hover': {
+                                                                                    backgroundColor: menu.isActive === 1
+                                                                                        ? 'rgba(255, 165, 0, 0.2)'
+                                                                                        : 'transparent',
+                                                                                },
+                                                                            }}
+                                                                        >
+                                                                            <Icon
+                                                                                icon={isMainOpen ? "mdi:minus-circle-outline" : "mdi:plus-circle-outline"}
+                                                                                fontSize={18}
+                                                                            />
+                                                                        </IconButton>
+                                                                    </Box>
+                                                                )}
+                                                            </Box>
+
+                                                            {isMainOpen && (
+                                                                <Box sx={{ width: 400 }}>
+                                                                    <Controller
+                                                                        name={`permissions.${menu.main_menu_id}`}
+                                                                        control={control}
+                                                                        defaultValue={[]}
+                                                                        render={({ field }) => {
+                                                                            const key = getKey(menu.main_menu_id, 0);
+
+                                                                            return (
+                                                                                <Autocomplete
+                                                                                    {...field}
+                                                                                    multiple
+                                                                                    options={permissionsOptions[key] || []}
+                                                                                    loading={loadingPermissions[key]}
+                                                                                    disableCloseOnSelect
+                                                                                    getOptionLabel={(option) => option.pageName || ''}
+                                                                                    value={field.value || []}
+                                                                                    onChange={(_, data) => field.onChange(data)}
+                                                                                    isOptionEqualToValue={(option, value) =>
+                                                                                        option.widgetID === value.widgetID
+                                                                                    }
+                                                                                    renderOption={(props, option, { selected }) => {
+                                                                                        const { key, ...optionProps } = props;
+                                                                                        const SelectionIcon = selected
+                                                                                            ? CheckBoxIcon
+                                                                                            : CheckBoxOutlineBlankIcon;
+
+                                                                                        return (
+                                                                                            <li key={key} {...optionProps}>
+                                                                                                <SelectionIcon
+                                                                                                    fontSize="small"
+                                                                                                    style={{ marginRight: 8 }}
+                                                                                                />
+                                                                                                {option.pageName || "-"}
+                                                                                            </li>
+                                                                                        );
+                                                                                    }}
+                                                                                    renderInput={(params) => (
+                                                                                        <TextField
+                                                                                            {...params}
+                                                                                            placeholder={loadingPermissions[key] ? "Loading..." : ""}
+                                                                                        />
+                                                                                    )}
+                                                                                    sx={{ width: 500 }}
+                                                                                />
+                                                                            );
+                                                                        }}
+                                                                    />
+                                                                </Box>
+                                                            )}
+                                                            {hasMenuItems && (
+                                                                <Box sx={{ display: 'flex', flexDirection: 'column', pl: 6 }}>
+                                                                    {menu.menu_items.map((item, itemIndex) => {
+
+                                                                        const isItemOpen =
+                                                                            activeAutocomplete?.type === "menuItem" &&
+                                                                            activeAutocomplete?.sectionIndex === sectionIndex &&
+                                                                            activeAutocomplete?.menuIndex === menuIndex &&
+                                                                            activeAutocomplete?.itemIndex === itemIndex;
+
+                                                                        return (
+                                                                            <Box key={item.menu_item_id} sx={{ mb: 1 }}>
+
+                                                                                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                                                                                    <FormControlLabel
+                                                                                        label={item.menu_item_name}
+                                                                                        control={
+                                                                                            <Checkbox
+                                                                                                checked={item.isActive === 1}
+                                                                                                onChange={() =>
+                                                                                                    handleChange(
+                                                                                                        sectionIndex,
+                                                                                                        menuIndex,
+                                                                                                        itemIndex,
+                                                                                                        "menuItem"
+                                                                                                    )
+                                                                                                }
+                                                                                                sx={{
+                                                                                                    '& .MuiSvgIcon-root': {
+                                                                                                        color: 'black',
+                                                                                                        borderColor: 'black'
+                                                                                                    },
+                                                                                                    '& svg': { height: 20, width: 20 }
+                                                                                                }}
+                                                                                            />
+                                                                                        }
+                                                                                    />
+
+
+                                                                                    <Box
+                                                                                        onClick={async () => {
+                                                                                            if (menu.isActive !== 1 || item.isActive !== 1) return;
+                                                                                            if (!isItemOpen) {
+                                                                                                await handleFetchPermissions(menu, item);
+                                                                                            }
+
+                                                                                            setActiveAutocomplete(
+                                                                                                isItemOpen
+                                                                                                    ? null
+                                                                                                    : {
+                                                                                                        type: "menuItem",
+                                                                                                        sectionIndex,
+                                                                                                        menuIndex,
+                                                                                                        itemIndex
+                                                                                                    }
+                                                                                            );
+                                                                                        }}
+                                                                                        sx={{
+                                                                                            display: "flex",
+                                                                                            alignItems: "center",
+                                                                                            cursor: "pointer",
+                                                                                            ml: 1
+                                                                                        }}
+                                                                                    >
+                                                                                        <IconButton
+                                                                                            disabled={menu.isActive !== 1 || item.isActive !== 1}
+                                                                                            sx={{
+                                                                                                color:
+                                                                                                    menu.isActive === 1 && item.isActive === 1
+                                                                                                        ? 'orange'
+                                                                                                        : 'grey',
+                                                                                                '&:hover': {
+                                                                                                    backgroundColor:
+                                                                                                        menu.isActive === 1 && item.isActive === 1
+                                                                                                            ? 'rgba(255, 165, 0, 0.2)'
+                                                                                                            : 'transparent',
+                                                                                                },
+                                                                                            }}
+                                                                                        >
+                                                                                            <Icon
+                                                                                                icon={isItemOpen ? "mdi:minus-circle-outline" : "mdi:plus-circle-outline"}
+                                                                                                fontSize={18}
+                                                                                            />
+                                                                                        </IconButton>
+                                                                                    </Box>
+                                                                                </Box>
+
+                                                                                {isItemOpen && (
+                                                                                    <Box sx={{ width: 400 }}>
+                                                                                        <Controller
+                                                                                            name={`permissions.${menu.main_menu_id}.${item.menu_item_id}`}
+                                                                                            control={control}
+                                                                                            defaultValue={[]}
+                                                                                            render={({ field }) => {
+                                                                                                const key = getKey(menu.main_menu_id, item.menu_item_id);
+
+                                                                                                return (
+                                                                                                    <Autocomplete
+                                                                                                        {...field}
+                                                                                                        multiple
+                                                                                                        options={permissionsOptions[key] || []}
+                                                                                                        loading={loadingPermissions[key]}
+                                                                                                        disableCloseOnSelect
+                                                                                                        getOptionLabel={(option) =>
+                                                                                                            option.pageName || option.title || ''
+                                                                                                        }
+                                                                                                        value={field.value || []}
+                                                                                                        onChange={(_, data) => field.onChange(data)}
+                                                                                                        isOptionEqualToValue={(option, value) =>
+                                                                                                            option.widgetID === value.widgetID
+                                                                                                        }
+                                                                                                        renderOption={(props, option, { selected }) => {
+                                                                                                            const { key: optionKey, ...optionProps } = props;
+                                                                                                            const SelectionIcon = selected
+                                                                                                                ? CheckBoxIcon
+                                                                                                                : CheckBoxOutlineBlankIcon;
+
+                                                                                                            return (
+                                                                                                                <li key={optionKey} {...optionProps}>
+                                                                                                                    <SelectionIcon
+                                                                                                                        fontSize="small"
+                                                                                                                        style={{ marginRight: 8 }}
+                                                                                                                    />
+                                                                                                                    {option.pageName}
+                                                                                                                </li>
+                                                                                                            );
+                                                                                                        }}
+                                                                                                        renderInput={(params) => (
+                                                                                                            <TextField
+                                                                                                                {...params}
+                                                                                                                placeholder={loadingPermissions[key] ? "Loading..." : ""}
+                                                                                                            />
+                                                                                                        )}
+                                                                                                    />
+                                                                                                );
+                                                                                            }}
+                                                                                        />
+                                                                                    </Box>
+                                                                                )}
+                                                                            </Box>
+                                                                        );
+                                                                    })}
+                                                                </Box>
+                                                            )}
                                                         </Box>
-                                                    )}
-                                                </Box>
-                                            ))}
-                                    </FormGroup>
-                                </Box>
-                            ))}
+                                                    );
+                                                })}
+                                        </FormGroup>
+                                    </Box>
+                                ))}
                         </FormGroup>
 
                     </DialogContent>

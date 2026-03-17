@@ -105,8 +105,9 @@ export default {
     // User Role URLs
     getRoles: '/settings/add-role/',
     getRoleMenu: '/settings/role-menu/',
+    widgetPermissions: '/widget-permissions/',
     saveAndUpdateRole: '/settings/add-role/',
-
+    rolePagePermissions: '/role-page-permissions/',
 
     // User URLs
     getUsersForApproval: '/settings/user-approval/',
