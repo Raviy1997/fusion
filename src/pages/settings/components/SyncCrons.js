@@ -99,7 +99,6 @@ const SyncCrons = () => {
             .replace(',', '');
     };
 
-
     const columns = useMemo(() => [
         {
             accessorKey: 'groupName',
@@ -107,13 +106,107 @@ const SyncCrons = () => {
             enableSorting: true,
             size: 100,
             accessorFn: (row) => row.groupName,
-            Cell: ({ row }) => (
-                <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                    <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
-                        {row.original.groupName}
-                    </Typography>
-                </Box>
-            ),
+
+            Cell: ({ row }) => {
+                const isChild = row.depth > 0;
+
+                const hasChildren =
+                    row.original.sub_cron_information?.length > 0;
+
+                const showParentArrow =
+                    !isChild &&
+                    row.original.buttonStatus === 0 &&
+                    hasChildren;
+
+                return (
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+
+                        {/* Parent Expand Arrow */}
+                        {showParentArrow && (
+                            <Icon
+                                icon={
+                                    row.getIsExpanded()
+                                        ? 'mdi:chevron-down'
+                                        : 'mdi:chevron-right'
+                                }
+                                width={18}
+                                // color="#6B7280"
+                                style={{ cursor: 'pointer' }}
+                                onClick={row.getToggleExpandedHandler()}
+                            />
+                        )}
+
+                        {/* Child Arrow */}
+                        {isChild && (
+                            <Icon
+                                icon="mdi:subdirectory-arrow-right"
+                                width={18}
+                                color="#6B7280"
+                            />
+                        )}
+
+                        <Typography
+                            noWrap
+                            variant="body2"
+                            sx={{
+                                color: 'text.primary',
+                                fontWeight: 600,
+                                pl: isChild ? 1 : 0
+                            }}
+                        >
+                            {isChild
+                                ? row.original.url
+                                : row.original.groupName}
+                        </Typography>
+
+                    </Box>
+                );
+            },
+        },
+        {
+            accessorKey: 'status',
+            header: 'Status',
+            enableSorting: false,
+            size: 150,
+
+            Cell: ({ row }) => {
+                const isChild = row.depth > 0;
+                const status = isChild
+                    ? row.original.status
+                    : row.original.buttonStatus === 0
+                        ? row.original.status
+                        : '';
+                const color =
+                    status === 'success'
+                        ? '#22C55E'
+                        : status === 'failed'
+                            ? '#EF4444'
+                            : '#6B7280';
+                const backgroundColor = status === 'success'
+                    ? 'rgba(34,197,94,0.12)'
+                    : status === 'failed'
+                        ? 'rgba(239,68,68,0.12)'
+                        : 'transparent';
+                return (
+                    <Typography
+                        variant="body2"
+                        sx={{
+                            fontWeight: 600,
+                            color: color,
+                            width: "100px",
+                            justifyContent: "center",
+                            borderRadius: "100px",
+                            display: "flex",
+                            width: "80px",
+                            backgroundColor: backgroundColor,
+                            textTransform: 'capitalize'
+                        }
+                        }
+                    >
+                        {status}
+                    </Typography >
+                );
+            },
         },
         {
             accessorKey: 'syncedBy',
@@ -121,29 +214,140 @@ const SyncCrons = () => {
             enableSorting: true,
             size: 290,
             accessorFn: (row) => row.syncedBy,
-            Cell: ({ row }) => (
-                <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                    <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
-                        {row.original.syncedBy}
-                    </Typography>
-                </Box>
-            ),
+
+            Cell: ({ row }) => {
+                const isChild = row.depth > 0;
+                const value = isChild
+                    ? row.parent?.original?.syncedBy
+                    : row.original.syncedBy;
+
+                return (
+                    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                        <Typography
+                            noWrap
+                            variant="body2"
+                            sx={{
+                                color: 'text.primary',
+                                fontWeight: 600,
+                            }}
+                        >
+                            {row.original.syncedBy}
+                        </Typography>
+                    </Box>
+                );
+            },
         },
         {
             accessorKey: 'lastTimeSynced',
             header: 'Last Activity',
             enableSorting: false,
             size: 250,
-            accessorFn: (row) =>
-                convertToTimezone(row.lastTimeSynced),
 
-            Cell: ({ row }) => (
-                <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
-                    {convertToTimezone(row.original.lastTimeSynced)}
-                </Typography>
-            ),
+            accessorFn: (row) =>
+                convertToTimezone(
+                    row.updatedOn || row.lastTimeSynced
+                ),
+
+            Cell: ({ row }) => {
+                const value =
+                    row.original.updatedOn || row.original.lastTimeSynced;
+
+                return (
+                    <Typography
+                        noWrap
+                        variant="body2"
+                        sx={{ color: 'text.primary', fontWeight: 600 }}
+                    >
+                        {convertToTimezone(value)}
+                    </Typography>
+                );
+            },
         },
+        {
+            accessorKey: 'duration',
+            header: 'Duration',
+            enableSorting: false,
+            size: 120,
+
+            Cell: ({ row }) => {
+                const isChild = row.depth > 0;
+
+                if (!isChild) return null; // 👈 parent me kuch nahi
+
+                const value = row.original.time_difference;
+
+                return (
+                    <Typography
+                        variant="body2"
+                        sx={{
+                            fontWeight: 600,
+                            // color: '#6B7280'
+                        }}
+                    >
+                        {value ? `${value}s` : '-'}
+                    </Typography>
+                );
+            },
+        }
+        // {
+        //     accessorKey: 'lastTimeSynced',
+        //     header: 'Last Activity',
+        //     enableSorting: false,
+        //     size: 250,
+        //     accessorFn: (row) =>
+        //         convertToTimezone(row.lastTimeSynced),
+
+        //     Cell: ({ row }) => (
+        //         <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+        //             {convertToTimezone(row.original.lastTimeSynced)}
+        //         </Typography>
+        //     ),
+        // },
     ], []);
+    // const columns = useMemo(() => [
+    //     {
+    //         accessorKey: 'groupName',
+    //         header: 'Group Name',
+    //         enableSorting: true,
+    //         size: 100,
+    //         accessorFn: (row) => row.groupName,
+    //         Cell: ({ row }) => (
+    //             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+    //                 <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+    //                     {row.original.groupName}
+    //                 </Typography>
+    //             </Box>
+    //         ),
+    //     },
+    //     {
+    //         accessorKey: 'syncedBy',
+    //         header: 'Synced By',
+    //         enableSorting: true,
+    //         size: 290,
+    //         accessorFn: (row) => row.syncedBy,
+    //         Cell: ({ row }) => (
+    //             <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+    //                 <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+    //                     {row.original.syncedBy}
+    //                 </Typography>
+    //             </Box>
+    //         ),
+    //     },
+    //     {
+    //         accessorKey: 'lastTimeSynced',
+    //         header: 'Last Activity',
+    //         enableSorting: false,
+    //         size: 250,
+    //         accessorFn: (row) =>
+    //             convertToTimezone(row.lastTimeSynced),
+
+    //         Cell: ({ row }) => (
+    //             <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+    //                 {convertToTimezone(row.original.lastTimeSynced)}
+    //             </Typography>
+    //         ),
+    //     },
+    // ], []);
 
 
     const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
@@ -226,11 +430,27 @@ const SyncCrons = () => {
     }, [filteredData, sorting, columns]);
 
 
+    // const paginatedData = useMemo(() => {
+    //     const start = pagination.pageIndex * pagination.pageSize;
+    //     return sortedData.slice(start, start + pagination.pageSize);
+    // }, [sortedData, pagination]);
     const paginatedData = useMemo(() => {
         const start = pagination.pageIndex * pagination.pageSize;
-        return sortedData.slice(start, start + pagination.pageSize);
-    }, [sortedData, pagination]);
 
+        const pageData = sortedData.slice(start, start + pagination.pageSize);
+
+        return pageData.map((item) => ({
+            ...item,
+
+            // 👇 child data me parent fields inject
+            sub_cron_information: item.sub_cron_information?.map((child) => ({
+                ...child,
+                syncedBy: item.syncedBy,
+                buttonStatus: item.buttonStatus,
+                groupID: item.groupID,
+            })),
+        }));
+    }, [sortedData, pagination]);
 
     const handleTriggerSyncCrons = async (groupID) => {
         const userData = JSON.parse(localStorage.getItem('userData'))
@@ -283,12 +503,23 @@ const SyncCrons = () => {
                             Reset Crons
                         </Button>
                     </Box>
+
                     <Box className="cus-tabel-data cus-fus-table">
                         {paginatedData &&
                             <MaterialReactTable
                                 columns={memoizedColumns}
                                 data={paginatedData}
+                                displayColumnDefOptions={{
+                                    'mrt-row-expand': {
+                                        size: 0,
+                                        header: '',
+                                        muiTableHeadCellProps: { sx: { display: 'none' } },
+                                        muiTableBodyCellProps: { sx: { display: 'none' } },
+                                    },
+                                }}
                                 enableSorting
+                                enableExpanding
+                                getSubRows={(row) => row.sub_cron_information || []}
                                 enableMultiSort={false}
                                 initialState={memoizedInitialState}
                                 state={{
@@ -320,7 +551,8 @@ const SyncCrons = () => {
                                 rowCount={filteredData.length}
                                 renderRowActions={({ row }) => {
                                     const isSynced = row.original.buttonStatus === 1;
-
+                                    const isChild = row.depth > 0;
+                                    if (isChild) return null;
                                     return (
                                         <Box className="actions-btn" sx={{ display: 'flex', gap: 2 }}>
                                             {isSynced ? (
