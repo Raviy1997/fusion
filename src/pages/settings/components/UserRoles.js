@@ -164,23 +164,90 @@ const UserRoles = () => {
     const getKey = (mainId, itemId = 0) => `${mainId}_${itemId}`;
     const handleFetchPermissions = async (menu, item = null) => {
         const mainId = menu.main_menu_id;
-
         const itemId = item?.menu_item_id ?? 0;
+
+        const roleId = selectedRole?.roleID || 0;
 
         const key = getKey(mainId, itemId);
 
-        if (permissionsOptions[key]) return;
-
         setLoadingPermissions(prev => ({ ...prev, [key]: true }));
 
-        const res = await roles.getWidgetPermissions(mainId, itemId);
+        const res = await roles.getWidgetPermissions(mainId, itemId, roleId);
+
+        const widgets = res?.permissions_widgets || [];
+
+        const flatList = widgets.flat();
+
+        const selectedItems = flatList.filter(item => item.isActive === 1);
+
+        const uniqueMap = new Map();
+
+        flatList.forEach(item => {
+            const uniqueKey = item.widgetID || item.pageName;
+
+            if (!uniqueMap.has(uniqueKey)) {
+                uniqueMap.set(uniqueKey, item);
+            }
+        });
+
+        const finalList = Array.from(uniqueMap.values());
 
         setPermissionsOptions(prev => ({
             ...prev,
-            [key]: res?.permissions_widgets || []
+            [key]: finalList
         }));
 
+        if (selectedItems.length > 0) {
+            if (itemId === 0) {
+                setValue(`permissions.${mainId}`, selectedItems);
+            } else {
+                setValue(`permissions.${mainId}.${itemId}`, selectedItems);
+            }
+        }
+
         setLoadingPermissions(prev => ({ ...prev, [key]: false }));
+    };
+    const handleAutoSavePermissions = async () => {
+        const formValues = getValues();
+
+        const permissions = [];
+
+        Object.keys(formValues.permissions || {}).forEach(mainId => {
+            const mainData = formValues.permissions[mainId];
+
+            if (Array.isArray(mainData)) {
+                mainData.forEach(item => {
+                    permissions.push({
+                        widgetName: item.widgetName,
+                        foMainMenuID: Number(mainId),
+                        foMainMenuItemsID: 0,
+                        pageName: item.pageName,
+                        isActive: 1
+                    });
+                });
+            }
+
+            else {
+                Object.keys(mainData || {}).forEach(itemId => {
+                    mainData[itemId]?.forEach(item => {
+                        permissions.push({
+                            widgetName: item.widgetName,
+                            foMainMenuID: Number(mainId),
+                            foMainMenuItemsID: Number(itemId),
+                            pageName: item.pageName,
+                            isActive: 1
+                        });
+                    });
+                });
+            }
+        });
+
+        const payload = {
+            roleID: selectedRole?.roleID,
+            widget_permissions: permissions
+        };
+
+        await roles.saveRolePagePermissions(payload);
     };
     // const handleAddRoleClickOpen = () => setOpenAddRole(true)
     const handleCloseAddRole = () => {
@@ -210,6 +277,7 @@ const UserRoles = () => {
 
     const handleEditClose = () => {
         // reset();
+        setPermissionsOptions({});
         setActiveAutocomplete(null)
         setOpenEditRole(false);
     };
@@ -238,6 +306,8 @@ const UserRoles = () => {
         control,
         handleSubmit,
         reset,
+        setValue,
+        getValues,
         formState: { errors }
     } = useForm({
         resolver: yupResolver(schema),
@@ -313,72 +383,6 @@ const UserRoles = () => {
             handleCloseAddRole()
         }
     }
-
-    // const onSubmitEditRole = async (data) => {
-    //     const formattedPermissions = [];
-
-    //     updatedUserRolesData.forEach(section => {
-    //         section.menu.forEach(menu => {
-
-    //             const mainMenuId = menu.main_menu_id;
-
-    //             if (!menu.menu_items || menu.menu_items.length === 0) {
-
-    //                 const selectedOptions =
-    //                     data.permissions?.[mainMenuId] || [];
-
-    //                 selectedOptions.forEach(option => {
-    //                     formattedPermissions.push({
-    //                         widgetName: option.title,
-    //                         foMainMenuID: mainMenuId,
-    //                         foMainMenuItemsID: 0,
-    //                         pageName: section.menuSection.trim(),
-    //                         isActive: menu.isActive === 1 ? 1 : 0
-    //                     });
-    //                 });
-    //             }
-
-    //             else {
-    //                 menu.menu_items.forEach(item => {
-
-    //                     const selectedOptions =
-    //                         data.permissions?.[mainMenuId]?.[item.menu_item_id] || [];
-    //                     console.log(item, "itemm")
-    //                     selectedOptions.forEach(option => {
-    //                         formattedPermissions.push({
-    //                             widgetName: option.title,
-    //                             foMainMenuID: mainMenuId,
-    //                             foMainMenuItemsID: item.menu_item_id,
-    //                             pageName: item.menu_item_name.trim(),
-    //                             isActive: item.isActive === 1 ? 1 : 0
-    //                         });
-    //                     });
-    //                 });
-    //             }
-    //         });
-    //     });
-
-    //     console.log("Final Permissions: itemm", formattedPermissions);
-    //     const payload = {
-    //         roleID: selectedRole.roleID,
-    //         roleName: data.role,
-    //         description: data.description,
-    //         accessibility: updatedUserRolesData,
-    //         permissions: formattedPermissions
-    //     };
-
-    //     console.log("Payload to submit:", payload);
-    //     // const res = await roles.updateRole(payload);
-
-    //     // if (res.messageCode === 200) {
-    //     //     setOpenEditRole(false);
-    //     //     setSelectedRole(null);
-
-    //     //     setTimeout(() => {
-    //     //         reset();
-    //     //     }, 300);
-    //     // }
-    // };
     // const onSubmitEditRole = async ({ role, description, permissions }) => {
 
     //     try {
@@ -511,11 +515,11 @@ const UserRoles = () => {
                 });
             });
 
-            await roles.saveRolePagePermissions({
-                roleID: selectedRole.roleID,
-                widgetPermissions: formattedPermissions
-            });
-
+            // await roles.saveRolePagePermissions({
+            //     roleID: selectedRole.roleID,
+            //     widgetPermissions: formattedPermissions
+            // });
+            setPermissionsOptions({});
             setOpenEditRole(false);
             setSelectedRole(null);
 
@@ -525,6 +529,71 @@ const UserRoles = () => {
 
         } catch (error) {
             console.error("Error:", error);
+        }
+    };
+    const handleAutoSaveFromDropdown = async () => {
+        const values = getValues();
+
+        const { role, description, permissions } = values;
+
+        if (!permissions) return;
+
+        try {
+            const payload = {
+                roleID: selectedRole.roleID,
+                roleName: role,
+                description,
+                accessibility: updatedUserRolesData
+            };
+
+            const res = await roles.updateRole(payload);
+
+            if (res?.messageCode !== 200) return;
+
+            const formattedPermissions = [];
+
+            updatedUserRolesData.forEach(section => {
+                section.menu.forEach(menu => {
+                    const mainMenuId = menu.main_menu_id;
+
+                    if (!menu.menu_items || menu.menu_items.length === 0) {
+                        const selectedOptions = permissions?.[mainMenuId] || [];
+
+                        selectedOptions.forEach(option => {
+                            formattedPermissions.push({
+                                widgetName: option.widgetName,
+                                foMainMenuID: mainMenuId,
+                                foMainMenuItemsID: 0,
+                                pageName: option.pageName,
+                                isActive: 1
+                            });
+                        });
+                    } else {
+                        menu.menu_items.forEach(item => {
+                            const selectedOptions =
+                                permissions?.[mainMenuId]?.[item.menu_item_id] || [];
+
+                            selectedOptions.forEach(option => {
+                                formattedPermissions.push({
+                                    widgetName: option.widgetName,
+                                    foMainMenuID: mainMenuId,
+                                    foMainMenuItemsID: item.menu_item_id,
+                                    pageName: option.pageName,
+                                    isActive: 1
+                                });
+                            });
+                        });
+                    }
+                });
+            });
+
+            await roles.saveRolePagePermissions({
+                roleID: selectedRole.roleID,
+                widgetPermissions: formattedPermissions
+            });
+
+        } catch (error) {
+            console.error(error);
         }
     };
     const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
@@ -614,56 +683,58 @@ const UserRoles = () => {
     }, [sortedData, pagination]);
 
     const [activeAutocomplete, setActiveAutocomplete] = useState(null);
-
-    const top100Films = [
-        { title: 'The Shawshank Redemption', year: 1994 },
-        { title: 'The Godfather', year: 1972 },
-        { title: 'The Godfather: Part II', year: 1974 },
-        { title: 'The Dark Knight', year: 2008 },
-        { title: '12 Angry Men', year: 1957 },
-        { title: "Schindler's List", year: 1993 },
-        { title: 'Pulp Fiction', year: 1994 },
-        {
-            title: 'The Lord of the Rings: The Return of the King',
-            year: 2003,
-        },
-        { title: 'The Good, the Bad and the Ugly', year: 1966 },
-        { title: 'Fight Club', year: 1999 },
-        {
-            title: 'The Lord of the Rings: The Fellowship of the Ring',
-            year: 2001,
-        },
-        {
-            title: 'Star Wars: Episode V - The Empire Strikes Back',
-            year: 1980,
-        },
-        { title: 'Forrest Gump', year: 1994 },
-        { title: 'Inception', year: 2010 },
-        {
-            title: 'The Lord of the Rings: The Two Towers',
-            year: 2002,
-        },
-        { title: "One Flew Over the Cuckoo's Nest", year: 1975 },
-        { title: 'Goodfellas', year: 1990 },
-        { title: 'The Matrix', year: 1999 },
-        { title: 'Seven Samurai', year: 1954 },
-        {
-            title: 'Star Wars: Episode IV - A New Hope',
-            year: 1977,
-        },
-        { title: 'City of God', year: 2002 },
-        { title: 'Se7en', year: 1995 },
-        { title: 'The Silence of the Lambs', year: 1991 },
-        { title: "It's a Wonderful Life", year: 1946 },
-        { title: 'Life Is Beautiful', year: 1997 },
-        { title: 'The Usual Suspects', year: 1995 },
-        { title: 'Léon: The Professional', year: 1994 },
-        { title: 'Spirited Away', year: 2001 },
-        { title: 'Saving Private Ryan', year: 1998 },
-        { title: 'Once Upon a Time in the West', year: 1968 },
-        { title: 'American History X', year: 1998 },
-        { title: 'Interstellar', year: 2014 },
-    ];
+    useEffect(() => {
+        setPermissionsOptions({});
+    }, [selectedRole]);
+    // const top100Films = [
+    //     { title: 'The Shawshank Redemption', year: 1994 },
+    //     { title: 'The Godfather', year: 1972 },
+    //     { title: 'The Godfather: Part II', year: 1974 },
+    //     { title: 'The Dark Knight', year: 2008 },
+    //     { title: '12 Angry Men', year: 1957 },
+    //     { title: "Schindler's List", year: 1993 },
+    //     { title: 'Pulp Fiction', year: 1994 },
+    //     {
+    //         title: 'The Lord of the Rings: The Return of the King',
+    //         year: 2003,
+    //     },
+    //     { title: 'The Good, the Bad and the Ugly', year: 1966 },
+    //     { title: 'Fight Club', year: 1999 },
+    //     {
+    //         title: 'The Lord of the Rings: The Fellowship of the Ring',
+    //         year: 2001,
+    //     },
+    //     {
+    //         title: 'Star Wars: Episode V - The Empire Strikes Back',
+    //         year: 1980,
+    //     },
+    //     { title: 'Forrest Gump', year: 1994 },
+    //     { title: 'Inception', year: 2010 },
+    //     {
+    //         title: 'The Lord of the Rings: The Two Towers',
+    //         year: 2002,
+    //     },
+    //     { title: "One Flew Over the Cuckoo's Nest", year: 1975 },
+    //     { title: 'Goodfellas', year: 1990 },
+    //     { title: 'The Matrix', year: 1999 },
+    //     { title: 'Seven Samurai', year: 1954 },
+    //     {
+    //         title: 'Star Wars: Episode IV - A New Hope',
+    //         year: 1977,
+    //     },
+    //     { title: 'City of God', year: 2002 },
+    //     { title: 'Se7en', year: 1995 },
+    //     { title: 'The Silence of the Lambs', year: 1991 },
+    //     { title: "It's a Wonderful Life", year: 1946 },
+    //     { title: 'Life Is Beautiful', year: 1997 },
+    //     { title: 'The Usual Suspects', year: 1995 },
+    //     { title: 'Léon: The Professional', year: 1994 },
+    //     { title: 'Spirited Away', year: 2001 },
+    //     { title: 'Saving Private Ryan', year: 1998 },
+    //     { title: 'Once Upon a Time in the West', year: 1968 },
+    //     { title: 'American History X', year: 1998 },
+    //     { title: 'Interstellar', year: 2014 },
+    // ];
     return (
         <>
             <Card sx={{ padding: 0, width: 'auto' }}>
@@ -1164,6 +1235,9 @@ const UserRoles = () => {
                                                                                     getOptionLabel={(option) => option.pageName || ''}
                                                                                     value={field.value || []}
                                                                                     onChange={(_, data) => field.onChange(data)}
+                                                                                    onClose={() => {
+                                                                                        handleAutoSaveFromDropdown();
+                                                                                    }}
                                                                                     isOptionEqualToValue={(option, value) =>
                                                                                         option.widgetID === value.widgetID
                                                                                     }
@@ -1302,6 +1376,9 @@ const UserRoles = () => {
                                                                                                         getOptionLabel={(option) =>
                                                                                                             option.pageName || option.title || ''
                                                                                                         }
+                                                                                                        onClose={() => {
+                                                                                                            handleAutoSaveFromDropdown();
+                                                                                                        }}
                                                                                                         value={field.value || []}
                                                                                                         onChange={(_, data) => field.onChange(data)}
                                                                                                         isOptionEqualToValue={(option, value) =>

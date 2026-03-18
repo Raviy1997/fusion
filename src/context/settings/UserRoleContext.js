@@ -105,10 +105,10 @@ const UserRoleProvider = ({ children }) => {
             setLoading(false)
         }
     }
-    const getWidgetPermissions = async (mainId, itemId = 0) => {
+    const getWidgetPermissions = async (mainId, itemId = 0, roleId = 0) => {
         try {
             const response = await apiRequest({
-                url: `${settingsConfig.widgetPermissions}?foMainMenuID=${mainId}&foMainMenuItemsID=${itemId}`,
+                url: `${settingsConfig.widgetPermissions}?foMainMenuID=${mainId}&foMainMenuItemsID=${itemId}&roleID=${roleId}`,
                 method: 'GET',
                 token
             });
