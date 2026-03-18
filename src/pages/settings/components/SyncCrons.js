@@ -129,7 +129,6 @@ const SyncCrons = () => {
                                         : 'mdi:chevron-right'
                                 }
                                 width={18}
-                                // color="#6B7280"
                                 style={{ cursor: 'pointer' }}
                                 onClick={row.getToggleExpandedHandler()}
                             />
@@ -279,7 +278,6 @@ const SyncCrons = () => {
                         variant="body2"
                         sx={{
                             fontWeight: 600,
-                            // color: '#6B7280'
                         }}
                     >
                         {value ? `${value}s` : '-'}
@@ -287,20 +285,10 @@ const SyncCrons = () => {
                 );
             },
         }
-        // {
-        //     accessorKey: 'lastTimeSynced',
-        //     header: 'Last Activity',
-        //     enableSorting: false,
-        //     size: 250,
-        //     accessorFn: (row) =>
-        //         convertToTimezone(row.lastTimeSynced),
 
         //     Cell: ({ row }) => (
         //         <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
-        //             {convertToTimezone(row.original.lastTimeSynced)}
-        //         </Typography>
-        //     ),
-        // },
+
     ], []);
     // const columns = useMemo(() => [
     //     {

@@ -1,6 +1,6 @@
 // ** React Imports
 import { act, useEffect, useMemo, useState } from 'react'
-
+import { useRef } from 'react';
 // ** MUI Imports
 import TabPanel from '@mui/lab/TabPanel'
 import TabContext from '@mui/lab/TabContext'
@@ -144,7 +144,7 @@ const UserRoles = () => {
         },
     ], []);
 
-
+    const isPermissionChangedRef = useRef(false);
 
 
     const roles = userRoles()
@@ -424,43 +424,7 @@ const UserRoles = () => {
 
     //                         selectedOptions.forEach(option => {
     //                             formattedPermissions.push({
-    //                                 widgetName: option.widgetName,
-    //                                 foMainMenuID: mainMenuId,
-    //                                 foMainMenuItemsID: item.menu_item_id,
-    //                                 pageName: option.pageName,
-    //                                 isActive: 1
-    //                             });
-    //                         });
-    //                     });
-    //                 }
-    //             });
-    //         });
 
-    //         const body = new URLSearchParams();
-    //         body.append('roleID', selectedRole.roleID);
-    //         body.append('widget_permissions', JSON.stringify(formattedPermissions));
-
-    //         await apiRequest({
-    //             url: 'https://dev-myaccount-api.fusionorthopedics.com/role-page-permissions/',
-    //             method: 'POST',
-    //             token: localStorage.getItem('accessToken'),
-    //             data: body,
-    //             headers: {
-    //                 'Content-Type': 'application/x-www-form-urlencoded'
-    //             }
-    //         });
-
-    //         setOpenEditRole(false);
-    //         setSelectedRole(null);
-
-    //         setTimeout(() => {
-    //             reset();
-    //         }, 300);
-
-    //     } catch (error) {
-    //         console.error("Error:", error);
-    //     }
-    // };
     const onSubmitEditRole = async ({ role, description, permissions }) => {
 
         try {
@@ -491,7 +455,7 @@ const UserRoles = () => {
                                 foMainMenuID: mainMenuId,
                                 foMainMenuItemsID: 0,
                                 pageName: option.pageName,
-                                isActive: 1
+                                isActive: 1,
                             });
                         });
                     }
@@ -533,11 +497,8 @@ const UserRoles = () => {
     };
     const handleAutoSaveFromDropdown = async () => {
         const values = getValues();
-
         const { role, description, permissions } = values;
-
         if (!permissions) return;
-
         try {
             const payload = {
                 roleID: selectedRole.roleID,
@@ -545,20 +506,14 @@ const UserRoles = () => {
                 description,
                 accessibility: updatedUserRolesData
             };
-
             const res = await roles.updateRole(payload);
-
             if (res?.messageCode !== 200) return;
-
             const formattedPermissions = [];
-
             updatedUserRolesData.forEach(section => {
                 section.menu.forEach(menu => {
                     const mainMenuId = menu.main_menu_id;
-
                     if (!menu.menu_items || menu.menu_items.length === 0) {
                         const selectedOptions = permissions?.[mainMenuId] || [];
-
                         selectedOptions.forEach(option => {
                             formattedPermissions.push({
                                 widgetName: option.widgetName,
@@ -1234,9 +1189,18 @@ const UserRoles = () => {
                                                                                     disableCloseOnSelect
                                                                                     getOptionLabel={(option) => option.pageName || ''}
                                                                                     value={field.value || []}
-                                                                                    onChange={(_, data) => field.onChange(data)}
+                                                                                    // onChange={(_, data) => field.onChange(data)}
+                                                                                    onChange={(_, data) => {
+                                                                                        field.onChange(data);
+                                                                                        isPermissionChangedRef.current = true;
+                                                                                    }}
+                                                                                    // onClose={() => {
+                                                                                    //     handleAutoSaveFromDropdown();
+                                                                                    // }}
                                                                                     onClose={() => {
+                                                                                        if (!isPermissionChangedRef.current) return;
                                                                                         handleAutoSaveFromDropdown();
+                                                                                        isPermissionChangedRef.current = false;
                                                                                     }}
                                                                                     isOptionEqualToValue={(option, value) =>
                                                                                         option.widgetID === value.widgetID
@@ -1376,11 +1340,20 @@ const UserRoles = () => {
                                                                                                         getOptionLabel={(option) =>
                                                                                                             option.pageName || option.title || ''
                                                                                                         }
+                                                                                                        // onClose={() => {
+                                                                                                        //     handleAutoSaveFromDropdown();
+                                                                                                        // }}
                                                                                                         onClose={() => {
+                                                                                                            if (!isPermissionChangedRef.current) return;
                                                                                                             handleAutoSaveFromDropdown();
+                                                                                                            isPermissionChangedRef.current = false;
                                                                                                         }}
                                                                                                         value={field.value || []}
-                                                                                                        onChange={(_, data) => field.onChange(data)}
+                                                                                                        // onChange={(_, data) => field.onChange(data)}
+                                                                                                        onChange={(_, data) => {
+                                                                                                            field.onChange(data);
+                                                                                                            isPermissionChangedRef.current = true;
+                                                                                                        }}
                                                                                                         isOptionEqualToValue={(option, value) =>
                                                                                                             option.widgetID === value.widgetID
                                                                                                         }
