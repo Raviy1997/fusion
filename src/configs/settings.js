@@ -137,6 +137,7 @@ export default {
     getLocationGroups: '/settings/location-groups/',
 
 
+
     // MY TEAM URLs
     getMyFacilities: '/myteam/myfacilities/',
     saveFacility: '/myteam/myfacilities/',
@@ -145,6 +146,7 @@ export default {
     getMyFacilitiesByQbClass: '/myteam/filter-facility/',
     closedLocationRepor: '/myteam/close-facility/',
     getFacility: '/myteam/edit-facilities/',
+    getFacilityLive: '/myteam/fb-facility-live/',
     updateFacility: '/myteam/edit-facilities/',
     getMyDoctors: '/my-doctors/',
     saveDoctorNotes: '/my-doctors/notes/',

@@ -1,11 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, ListItemText, TextField, FormControl, InputLabel, Select, TablePagination, InputAdornment, ListSubheader } from '@mui/material'
+import React, { useEffect, useMemo, useState } from 'react'
+import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, ListItemText, FormControl, InputLabel, Select, TablePagination, InputAdornment } from '@mui/material'
 import { rows } from 'src/@fake-db/table/static-data'
 import { DataGrid } from '@mui/x-data-grid'
 import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
 import { Icon } from '@iconify/react'
 import { styled } from '@mui/material/styles'
-import CustomTextField from 'src/@core/components/mui/text-field'
 import ReportLocation from './components/myFacilities/ReportLocation'
 import EditFacility from './components/myFacilities/EditFacility'
 import AddFacility from './components/myFacilities/AddFacility'
@@ -14,712 +13,578 @@ import { useMyFacilities } from 'src/hooks/myTeam/myFacilities'
 import { CustomFooter } from 'src/@core/layouts/utils'
 import { useSpinner } from 'src/context/SpinnerContext'
 import { MaterialReactTable } from 'material-react-table'
-import { Controller, useForm } from 'react-hook-form'
+import toast from 'react-hot-toast'
 
+// import React, { useRef } from 'react'
+// import { TextField, ListSubheader } from '@mui/material'
+// import CustomTextField from 'src/@core/components/mui/text-field'
+// import { Controller, useForm } from 'react-hook-form'
+
+//import { Icon } from '@iconify/react'
 
 const Myfacilities = () => {
-    const facilities = useMyFacilities()
-    const { setLoading } = useSpinner()
+  const facilities = useMyFacilities()
+  const { setLoading } = useSpinner()
 
 
 
-    const facilitiesData = facilities?.myFacilities?.facilities || []
-    const qbClassListData = facilities?.myFacilities?.qbclass_list || []
-    const stateListData = facilities?.myFacilities?.states || []
-    const facilitiesFilteredData = facilities?.filteredMyFacilities?.facilities || []
-    // const finalFacilitiesData = facilitiesFilteredData.length > 0 ? facilitiesFilteredData : facilitiesData
+  const facilitiesData = facilities?.myFacilities?.facilities || []
 
-    const myRoleId = localStorage.getItem('userData') ? JSON.parse(localStorage.getItem('userData'))?.my_role_id : null
+  // const finalFacilitiesData = facilitiesFilteredData.length > 0 ? facilitiesFilteredData : facilitiesData
 
-    const myRole = facilities?.myFacilities?.my_role_id
-    const [useFiltered, setUseFiltered] = useState(false);
-    const [anchorEl, setAnchorEl] = useState(null)
-    const [searchText, setSearchText] = useState('')
-    // const [filteredData, setFilteredData] = useState([])
-    const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
+  const myRoleId = localStorage.getItem('userData') ? JSON.parse(localStorage.getItem('userData'))?.my_role_id : null
 
-    const [selectedQbClassId, setSelectedQbClassId] = useState('')
-    const [selectedFacility, setSelectedFacility] = useState(null)
-    const [editSelectedFacility, setEditSelectedFacility] = useState(null)
+  const [anchorEl, setAnchorEl] = useState(null)
+  const [searchText, setSearchText] = useState('')
 
-    const [openReportModal, setOpenReportModal] = useState(false)
-    const [openEditFacilityModal, setOpenEditFacilityModal] = useState(false)
-    const [openAddFacilityModal, setOpenAddFacilityModal] = useState(false)
+  // const [filteredData, setFilteredData] = useState([])
+  const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
 
-    const [facilityRefreshState, setFacilityRefreshState] = useState(false)
+  const [selectedFacility, setSelectedFacility] = useState(null)
+  const [editSelectedFacility, setEditSelectedFacility] = useState(null)
 
-    const finalFacilitiesData = useMemo(() => {
-        const dataToUse =
-            useFiltered && facilitiesFilteredData
-                ? facilitiesFilteredData
-                : facilitiesData;
+  const [openReportModal, setOpenReportModal] = useState(false)
+  const [openEditFacilityModal, setOpenEditFacilityModal] = useState(false)
+  const [openAddFacilityModal, setOpenAddFacilityModal] = useState(false)
 
-        return [...dataToUse].sort((a, b) => a.name.localeCompare(b.name));
-    }, [useFiltered, facilitiesFilteredData, facilitiesData]);
+  const [facilityRefreshState, setFacilityRefreshState] = useState(false)
+
+  const finalFacilitiesData = useMemo(() => {
+    return [...facilitiesData].sort((a, b) => a.name.localeCompare(b.name));
+  }, [facilitiesData]);
 
 
-    const handleOpenReportModal = (row) => {
-        setAnchorEl(null)
-        setSelectedFacility(row)
-        setOpenReportModal(true)
+  const handleOpenReportModal = (row) => {
+    setAnchorEl(null)
+    setSelectedFacility(row)
+    setOpenReportModal(true)
+  }
+
+  const handleCloseReportModal = () => {
+    setSelectedFacility(null)
+    setOpenReportModal(false)
+  }
+
+  useEffect(() => {
+    if (myRoleId === 17) {
+      facilities.fetchFilteredContractRegionalFacilities()
+    } else if (myRoleId === 22) {
+      facilities.fetchContractNationalFacilities()
+    } else {
+      facilities.fetchMyFacilities()
     }
+  }, [myRoleId, facilityRefreshState])
 
-    const handleCloseReportModal = () => {
-        setSelectedFacility(null)
-        setOpenReportModal(false)
-    }
+  const handleOpenEditFacilityModal = React.useCallback(async (facility) => {
+    setAnchorEl(null)
+    const res = await facilities.getEditFacilityLive(facility.number)
 
-    useEffect(() => {
-        if (myRoleId === 17) {
-            facilities.fetchFilteredContractRegionalFacilities()
-        } else if (myRoleId === 22) {
-            facilities.fetchContractNationalFacilities()
-        } else {
-            facilities.fetchMyFacilities()
-        }
-    }, [myRoleId, facilityRefreshState])
+    const liveFacilities = res?.data?.facilities
 
-    const handleOpenEditFacilityModal = async (facility) => {
-        setAnchorEl(null)
-        const res = await facilities.getEditFacility(facility.number)
-
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            setEditSelectedFacility(res?.data)
-            setOpenEditFacilityModal(true)
-        }
-    }
-    const handleCloseEditFacilityModal = () => setOpenEditFacilityModal(false)
-
-
-    const handleOpenAddFacilityModal = () => setOpenAddFacilityModal(true)
-    const handleCloseAddFacilityModal = () => setOpenAddFacilityModal(false)
-
-    useEffect(() => {
-        setLoading(facilities.loading)
-    }, [facilities.loading])
-
-    const handleClick = (event, row) => {
-        setSelectedFacility(row)
-        setAnchorEl(event.currentTarget)
-    }
-
-    const handleClose = () => {
-        setAnchorEl(null)
-    }
-
-    // useEffect(() => {
-    //     if (qbClassListData.length > 1) {
-    //         const allIds = qbClassListData.map((qb) => qb.id).join(';')
-    //         setSelectedQbClassId(allIds)
-    //     } else if (qbClassListData.length === 1) {
-    //         setSelectedQbClassId(qbClassListData[0].id)
-    //     }
-    // }, [qbClassListData])
-
-
-    useEffect(() => {
-        const myRole = facilities?.myFacilities?.my_role_id
-        const qbClassList = qbClassListData || []
-        const stateList = stateListData || []
-
-        const effectiveList = myRoleId === 17 || myRoleId === 22 ? stateList : qbClassList
-
-        if (effectiveList.length > 1) {
-            const allIds = effectiveList.map(item => item.id).join(';')
-            setSelectedQbClassId(allIds)
-        } else if (effectiveList.length === 1) {
-            setSelectedQbClassId(effectiveList[0].id)
-        } else {
-            setSelectedQbClassId('')
-        }
-    }, [qbClassListData, facilities])
-
-
-    const columns = useMemo(
-        () => [
-            {
-                accessorKey: 'name', // instead of field
-                header: 'Name', // instead of headerName
-                Cell: ({ row }) => (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                            <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
-                                {row.original.name}
-                            </Typography>
-                        </Box>
-                    </Box>
-                ),
-                size: 290, // instead of minWidth
-            },
-            {
-                accessorFn: (row) => `${row.street} ${row.city} ${row.state} ${row.zipcode} ${row.country}`,
-                id: 'address',
-                header: 'Address',
-                Cell: ({ row }) => (
-                    <Typography variant="body2" sx={{ color: 'text.primary' }}>
-                        {row.original.street} {row.original.city} {row.original.state} {row.original.zipcode} {row.original.country}
-                    </Typography>
-                ),
-                size: 120,
-            },
-            {
-                accessorKey: 'phone',
-                header: 'Phone #',
-                Cell: ({ row }) => (
-                    <Typography variant="body2" sx={{ color: 'text.primary' }}>
-                        {row.original.phone}
-                    </Typography>
-                ),
-                size: 110,
-            },
-            // {
-            //     id: 'actions',
-            //     header: '',
-            //     enableSorting: false,
-            //     Cell: ({ row }) => (
-            //         <Box
-            //             sx={{
-            //                 width: '100%',
-            //                 display: 'flex',
-            //                 alignItems: 'center',
-            //                 justifyContent: 'center',
-            //                 py: 1,
-            //             }}
-            //         >
-            //             <Button
-            //                 variant="outlined"
-            //                 aria-haspopup="true"
-            //                 onClick={(e) => handleClick(e, row.original)}
-            //                 aria-controls="customized-menu"
-            //                 endIcon={<Icon icon="mdi:chevron-down" fontSize={20} />}
-            //             >
-            //                 Actions
-            //             </Button>
-
-            //             <Menu
-            //                 keepMounted
-            //                 elevation={0}
-            //                 anchorEl={anchorEl}
-            //                 onClose={handleClose}
-            //                 id="customized-menu"
-            //                 open={Boolean(anchorEl)}
-            //                 anchorOrigin={{
-            //                     vertical: 'bottom',
-            //                     horizontal: 'center',
-            //                 }}
-            //                 transformOrigin={{
-            //                     vertical: 'top',
-            //                     horizontal: 'center',
-            //                 }}
-            //             >
-            //                 <MenuItem onClick={handleOpenEditFacilityModal}>
-            //                     <ListItemIcon>
-            //                         <Icon icon="mdi:pencil-outline" fontSize={20} />
-            //                     </ListItemIcon>
-            //                     <ListItemText primary="View / Edit" />
-            //                 </MenuItem>
-            //                 <MenuItem onClick={handleOpenReportModal}>
-            //                     <ListItemIcon>
-            //                         <Icon icon="mdi:trash-can-outline" fontSize={20} />
-            //                     </ListItemIcon>
-            //                     <ListItemText primary="Report Location Closed" />
-            //                 </MenuItem>
-            //             </Menu>
-            //         </Box>
-            //     ),
-            //     size: 200,
-            // },
-        ],
-        [anchorEl, handleClick, handleClose, handleOpenEditFacilityModal, handleOpenReportModal],
-    );
-
-    const {
-        control,
-        handleSubmit,
-        setValue,
-        register,
-        formState: { errors },
-        watch
-    } = useForm({
-        defaultValues: {},
-    })
-
-    const selectedQbClassOption = watch("qbclassID");
-
-    useEffect(() => {
-        if (!selectedQbClassOption) return
-
-        if (myRoleId === 17) {
-            facilities.fetchFilteredContractRegionalMyFacilities(selectedQbClassOption)
-        } else if (myRoleId === 22) {
-            facilities.fetchFilteredContractNationalMyFacilities(selectedQbClassOption)
-        }
-        else {
-            facilities.fetchFilteredMyFacilities(selectedQbClassOption)
-        }
-    }, [selectedQbClassOption, myRoleId])
-
-
-    const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
-
-    const memoizedColumns = useMemo(() => columns || [], [columns])
-
-    const memoizedData = useMemo(
-        () => (Array.isArray(finalFacilitiesData) ? finalFacilitiesData : []),
-        [finalFacilitiesData]
+    const hasLiveData = Boolean(
+      liveFacilities?.customerInfo?.customer_name &&
+      Array.isArray(liveFacilities?.address) &&
+      liveFacilities.address.length > 0
     )
 
-    const [globalFilter, setGlobalFilter] = useState('');
+    if (res?.messageCode === 200 && res?.messageType === 'success' && hasLiveData) {
+      setEditSelectedFacility(res?.data)
+      setOpenEditFacilityModal(true)
 
-    const filteredData = useMemo(() => {
-        if (!globalFilter) return memoizedData;
-        const lowercasedFilter = globalFilter.toLowerCase();
+      return
+    }
 
-        return memoizedData.filter((row) =>
-            Object.values(row).some(
-                (value) =>
-                    value &&
-                    value.toString().toLowerCase().includes(lowercasedFilter)
-            )
-        );
-    }, [memoizedData, globalFilter]);
-
-    const paginatedData = useMemo(() => {
-        const start = pagination.pageIndex * pagination.pageSize;
-        const end = start + pagination.pageSize;
-        return filteredData.slice(start, end);
-    }, [filteredData, pagination]);
-
-    // Calculate page count based on filtered data
-    const pageCount = Math.ceil(filteredData.length / pagination.pageSize);
-
-    const memoizedInitialState = useMemo(
-        () => ({
-            showGlobalFilter: true,
-        }),
-        []
+    setEditSelectedFacility(null)
+    setOpenEditFacilityModal(false)
+    toast.error(
+      res?.message || `Unable to load live Fishbowl data for facility #${facility.number}.`
     )
-
-    useEffect(() => {
-        const maxPageIndex = Math.max(0, Math.ceil(memoizedData.length / pagination.pageSize) - 1);
-        if (pagination.pageIndex > maxPageIndex) {
-            setPagination((p) => ({ ...p, pageIndex: maxPageIndex }));
-        }
-    }, [memoizedData.length, pagination.pageSize]);
+  }, [facilities])
+  const handleCloseEditFacilityModal = () => setOpenEditFacilityModal(false)
 
 
+  const handleOpenAddFacilityModal = () => setOpenAddFacilityModal(true)
+  const handleCloseAddFacilityModal = () => setOpenAddFacilityModal(false)
 
-    useEffect(() => {
-        const maxPageIndex = Math.max(
-            0,
-            Math.ceil(memoizedData.length / pagination.pageSize) - 1
-        );
-        if (pagination.pageIndex > maxPageIndex) {
-            setPagination((prev) => ({ ...prev, pageIndex: maxPageIndex }));
-        }
-    }, [memoizedData.length, pagination.pageIndex, pagination.pageSize]);
+  useEffect(() => {
+    setLoading(facilities.loading)
+  }, [facilities.loading])
 
-    return (
-        <div>
+  const handleClick = (event, row) => {
+    setSelectedFacility(row)
+    setAnchorEl(event.currentTarget)
+  }
 
-            <Head>
-                <title>{`My Facilities - Fusion Orthopedics`}</title>
+  const handleClose = () => {
+    setAnchorEl(null)
+  }
 
-                <meta
-                    name="myFacilities"
-                    content={`My Facilities - Fusion Orthopedics`}
-                />
-            </Head>
-            <Box className="general-header-title">
-                <Typography className="content-header-title" variant='h2' sx={{ pb: 2 }}>
-                    My Facilities <small>Add & Edit Facilities From Here</small>
-                </Typography>
+  // useEffect(() => {
+  //     if (qbClassListData.length > 1) {
+  //         const allIds = qbClassListData.map((qb) => qb.id).join(';')
+  //         setSelectedQbClassId(allIds)
+  //     } else if (qbClassListData.length === 1) {
+  //         setSelectedQbClassId(qbClassListData[0].id)
+  //     }
+  // }, [qbClassListData])
+  const columns = useMemo(
+    () => [
+      {
+        accessorKey: 'name', // instead of field
+        header: 'Name', // instead of headerName
+        Cell: ({ row }) => (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+
+            <Box
+              sx={{
+                width: 34,
+                height: 34,
+                borderRadius: '50%',
+                backgroundColor: '#FFF8E1',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}
+            >
+              <Icon
+                icon="mdi:hospital-building"
+                style={{ color: '#FFB400', fontSize: 18 }}
+              />
             </Box>
 
-            <Card sx={{ padding: 5 }}>
-                <Box className="general-tabel-header" display="flex" alignItems="center" justifyContent="space-between" sx={{ mb: 7 }}>
-                    <Controller
-                        name="qbclassID"
-                        control={control}
-                        render={({ field }) => {
-                            // const myRole = facilities?.myFacilities?.my_role_id;
-                            const isRegionalOrNational = myRoleId === 17 || myRoleId === 22;
+            <Typography
+              noWrap
+              variant="body2"
+              sx={{ color: 'text.primary', fontWeight: 600 }}
+            >
+              {row.original.name}
+            </Typography>
+            {/* Roles allowed to edit facilities */}
+            {[1, 22, 17].includes(myRoleId) && (
+              <Icon
+                className="edit-pencil"
+                icon="mdi:pencil-outline"
+                style={{ fontSize: 18, cursor: 'pointer', color: '#9e9e9e', flexShrink: 0 }}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  handleOpenEditFacilityModal(row.original)
+                }}
+              />
+            )}
 
-                            const stateListData = facilities?.myFacilities?.states || [];
-                            const qbListData = qbClassListData || [];
+          </Box>
+        ),
+        size: 290,
+      },
 
-                            const activeList = isRegionalOrNational
-                                ? stateListData.map((name, index) => ({ id: name, name }))
-                                : qbListData;
-                            const viewAllValue = activeList.map(item => item.id).join(';');
+      {
+        accessorFn: (row) => `${row.city}, ${row.state} ${row.zipcode} YTD`,
+        id: 'address',
+        header: 'Address',
+        Cell: ({ row }) => (
+          <Typography variant="body2" sx={{ color: 'text.primary' }}>
+            {row.original.street}          </Typography>
+        ),
+        size: 120,
+      },
 
-                            const sortedList = useMemo(() => {
-                                const others = activeList
-                                    .filter(item => item.id !== viewAllValue)
-                                    .sort((a, b) => a.name.localeCompare(b.name));
-                                return [{ id: viewAllValue, name: 'View All' }, ...others];
-                            }, [activeList, viewAllValue]);
+      {
+        accessorKey: 'city',
+        header: 'City',
+        Cell: ({ row }) => (
+          <Typography variant="body2" sx={{ color: 'text.primary' }}>
+            {row.original.city}
+          </Typography>
+        ),
+        size: 110,
+      },
+      {
+        accessorKey: 'state',
+        header: 'State',
+        Cell: ({ row }) => (
+          <Typography variant="body2" sx={{ color: 'text.primary' }}>
+            {row.original.state}
+          </Typography>
+        ),
+        size: 110,
+      },
+      {
+        accessorKey: 'zipcode',
+        header: 'Zip',
+        Cell: ({ row }) => (
+          <Typography variant="body2" sx={{ color: 'text.primary' }}>
+            {row.original.zipcode}
+          </Typography>
+        ),
+        size: 10,
+      },
 
-                            const [searchTerm, setSearchTerm] = useState('');
-                            const filteredList = useMemo(
-                                () =>
-                                    sortedList.filter(item =>
-                                        item.name.toLowerCase().includes(searchTerm.toLowerCase())
-                                    ),
-                                [sortedList, searchTerm]
-                            );
 
-                            const [menuOpen, setMenuOpen] = useState(false);
-                            const [highlightIndex, setHighlightIndex] = useState(-1);
-                            const menuItemRefs = useRef([]);
+      // {
+      //     id: 'actions',
+      //     header: '',
+      //     enableSorting: false,
+      //     Cell: ({ row }) => (
+      //         <Box
+      //             sx={{
+      //                 width: '100%',
+      //                 display: 'flex',
+      //                 alignItems: 'center',
+      //                 justifyContent: 'center',
+      //                 py: 1,
+      //             }}
+      //         >
+      //             <Button
+      //                 variant="outlined"
+      //                 aria-haspopup="true"
+      //                 onClick={(e) => handleClick(e, row.original)}
+      //                 aria-controls="customized-menu"
+      //                 endIcon={<Icon icon="mdi:chevron-down" fontSize={20} />}
+      //             >
+      //                 Actions
+      //             </Button>
 
-                            const chooseItem = item => {
-                                if (!item) return;
-                                field.onChange(item.id);
-                                setSearchTerm('');
-                                setMenuOpen(false);
-                                setHighlightIndex(-1);
-                                setUseFiltered(true);
-                            };
+      //             <Menu
+      //                 keepMounted
+      //                 elevation={0}
+      //                 anchorEl={anchorEl}
+      //                 onClose={handleClose}
+      //                 id="customized-menu"
+      //                 open={Boolean(anchorEl)}
+      //                 anchorOrigin={{
+      //                     vertical: 'bottom',
+      //                     horizontal: 'center',
+      //                 }}
+      //                 transformOrigin={{
+      //                     vertical: 'top',
+      //                     horizontal: 'center',
+      //                 }}
+      //             >
+      //                 <MenuItem onClick={handleOpenEditFacilityModal}>
+      //                     <ListItemIcon>
+      //                         <Icon icon="mdi:pencil-outline" fontSize={20} />
+      //                     </ListItemIcon>
+      //                     <ListItemText primary="View / Edit" />
+      //                 </MenuItem>
+      //                 <MenuItem onClick={handleOpenReportModal}>
+      //                     <ListItemIcon>
+      //                         <Icon icon="mdi:trash-can-outline" fontSize={20} />
+      //                     </ListItemIcon>
+      //                     <ListItemText primary="Report Location Closed" />
+      //                 </MenuItem>
+      //             </Menu>
+      //         </Box>
+      //     ),
+      //     size: 200,
+      // },
+    ],
+    [handleOpenEditFacilityModal, myRoleId],
+  );
 
-                            const handleInputChange = e => {
-                                setSearchTerm(e.target.value);
-                                setMenuOpen(true);
-                            };
+  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
 
-                            const handleSearchKeyDown = e => {
-                                e.stopPropagation();
-                                const max = filteredList.length - 1;
+  const memoizedColumns = useMemo(() => columns || [], [columns])
 
-                                if (e.key === 'ArrowDown') {
-                                    e.preventDefault();
-                                    setMenuOpen(true);
-                                    setHighlightIndex(prev => (prev < max ? prev + 1 : max));
-                                } else if (e.key === 'ArrowUp') {
-                                    e.preventDefault();
-                                    setHighlightIndex(prev => (prev > 0 ? prev - 1 : 0));
-                                } else if (e.key === 'Enter') {
-                                    e.preventDefault();
-                                    if (highlightIndex >= 0 && filteredList[highlightIndex]) {
-                                        chooseItem(filteredList[highlightIndex]);
-                                    }
-                                } else if (e.key === 'Escape') {
-                                    e.preventDefault();
-                                    setMenuOpen(false);
-                                }
-                            };
+  const memoizedData = useMemo(
+    () => (Array.isArray(finalFacilitiesData) ? finalFacilitiesData : []),
+    [finalFacilitiesData]
+  )
 
-                            const handleSelectOpen = () => setMenuOpen(true);
-                            const handleSelectClose = () => {
-                                setMenuOpen(false);
-                                setHighlightIndex(-1);
-                                setSearchTerm('');
-                            };
+  const [globalFilter, setGlobalFilter] = useState('');
 
-                            return (
-                                <CustomTextField
-                                    select
-                                    fullWidth
-                                    label=""
-                                    value={field.value || viewAllValue}
-                                    onChange={e => {
-                                        const val = e.target.value;
-                                        const selectedItem =
-                                            activeList.find(item => String(item.id) === String(val)) ||
-                                            { id: viewAllValue };
-                                        field.onChange(selectedItem.id);
-                                        setSearchTerm('');
-                                        setMenuOpen(false);
-                                        setUseFiltered(true);
-                                    }}
-                                    SelectProps={{
-                                        displayEmpty: true,
-                                        open: menuOpen,
-                                        onOpen: handleSelectOpen,
-                                        onClose: handleSelectClose,
-                                        MenuProps: {
-                                            PaperProps: { sx: { maxHeight: 300 } },
-                                            MenuListProps: {
-                                                onKeyDown: e => e.stopPropagation(),
-                                                subheader: (
-                                                    <ListSubheader disableSticky>
-                                                        <TextField
-                                                            placeholder={
-                                                                isRegionalOrNational
-                                                                    ? 'Search State...'
-                                                                    : 'Search QB Class...'
-                                                            }
-                                                            size="small"
-                                                            fullWidth
-                                                            value={searchTerm}
-                                                            onChange={handleInputChange}
-                                                            onKeyDown={handleSearchKeyDown}
-                                                            inputProps={{ autoComplete: 'off' }}
-                                                            inputRef={input =>
-                                                                input && setTimeout(() => input.focus(), 0)
-                                                            }
-                                                        />
-                                                    </ListSubheader>
-                                                ),
-                                            },
-                                            disableAutoFocusItem: true,
-                                        },
-                                    }}
-                                    sx={{ maxWidth: 300 }}
-                                >
-                                    {filteredList.map((item, index) => (
-                                        <MenuItem
-                                            key={item.id}
-                                            value={item.id}
-                                            ref={el => (menuItemRefs.current[index] = el)}
-                                            selected={index === highlightIndex || field.value === item.id}
-                                            onMouseEnter={() => setHighlightIndex(index)}
-                                            onClick={() => chooseItem(item)}
-                                            sx={
-                                                index === highlightIndex
-                                                    ? { backgroundColor: 'action.selected' }
-                                                    : {}
-                                            }
-                                        >
-                                            {item.name}
-                                        </MenuItem>
-                                    ))}
-                                </CustomTextField>
-                            );
+  const filteredData = useMemo(() => {
+    if (!globalFilter) return memoizedData;
+    const lowercasedFilter = globalFilter.toLowerCase();
+
+    return memoizedData.filter((row) =>
+      Object.values(row).some(
+        (value) =>
+          value &&
+          value.toString().toLowerCase().includes(lowercasedFilter)
+      )
+    );
+  }, [memoizedData, globalFilter]);
+
+  const paginatedData = useMemo(() => {
+    const start = pagination.pageIndex * pagination.pageSize;
+    const end = start + pagination.pageSize;
+
+    return filteredData.slice(start, end);
+  }, [filteredData, pagination]);
+
+  // Calculate page count based on filtered data
+  const pageCount = Math.ceil(filteredData.length / pagination.pageSize);
+
+  const memoizedInitialState = useMemo(
+    () => ({
+      showGlobalFilter: true,
+    }),
+    []
+  )
+
+  useEffect(() => {
+    const maxPageIndex = Math.max(0, Math.ceil(memoizedData.length / pagination.pageSize) - 1);
+    if (pagination.pageIndex > maxPageIndex) {
+      setPagination((p) => ({ ...p, pageIndex: maxPageIndex }));
+    }
+  }, [memoizedData.length, pagination.pageSize]);
+
+
+
+  useEffect(() => {
+    const maxPageIndex = Math.max(
+      0,
+      Math.ceil(memoizedData.length / pagination.pageSize) - 1
+    );
+    if (pagination.pageIndex > maxPageIndex) {
+      setPagination((prev) => ({ ...prev, pageIndex: maxPageIndex }));
+    }
+  }, [memoizedData.length, pagination.pageIndex, pagination.pageSize]);
+
+  return (
+    <div>
+
+      <Head>
+        <title>{`My Facilities - Fusion Orthopedics`}</title>
+
+        <meta
+          name="myFacilities"
+          content={`My Facilities - Fusion Orthopedics`}
+        />
+      </Head>
+      <Box className="general-header-title">
+        <Typography className="content-header-title" variant='h2' sx={{ pb: 2 }}>
+          My Facilities <small>Add & Edit Facilities From Here</small>
+        </Typography>
+      </Box>
+
+      <Card sx={{ padding: 5 }}>
+        <Box className="cus-tabel-data cus-fus-table">
+          <MaterialReactTable
+            columns={memoizedColumns}
+            data={paginatedData}
+            initialState={memoizedInitialState}
+            positionActionsColumn="last"
+            enableSorting
+            enablePagination={false}
+            manualPagination
+            enableGlobalFilter
+            enableToolbarInternalActions
+            enableColumnActions={false}
+            enableDensityToggle={false}
+            enableFullScreenToggle={false}
+            enableColumnFilters={false}
+            enableRowActions={true}
+            state={{ pagination, globalFilter }}
+            onGlobalFilterChange={setGlobalFilter}
+
+            rowCount={filteredData.length}
+            onPaginationChange={setPagination}
+            displayColumnDefOptions={{
+              'mrt-row-actions': {
+                header: '',
+                size: 80,
+              },
+            }}
+
+            // renderRowActions={({ row }) => {
+            //   const [anchorEl, setAnchorEl] = React.useState(null);
+            //   const open = Boolean(anchorEl);
+
+            //   const handleClick = (event) => setAnchorEl(event.currentTarget);
+            //   const handleClose = () => setAnchorEl(null);
+
+            //   return (
+            //     <Box>
+            //       <Button
+            //         variant="contained"
+            //         size="small"
+            //         endIcon={<Icon icon="mdi:chevron-down" width={18} height={18} />}
+            //         onClick={handleClick}
+            //       >
+            //         Actions
+            //       </Button>
+
+            //       <Menu anchorEl={anchorEl} open={open} onClose={handleClose}>
+            //         <MenuItem
+            //           onClick={() => {
+            //             handleOpenEditFacilityModal(row.original);
+            //             handleClose();
+            //           }}
+            //         >
+            //           <ListItemIcon>
+            //             <Icon icon="mdi:pencil-outline" fontSize={20} />
+            //           </ListItemIcon>
+            //           <ListItemText primary="View / Edit" />
+            //         </MenuItem>
+            //         <MenuItem
+            //           onClick={() => {
+            //             handleOpenReportModal(row.original);
+            //             handleClose();
+            //           }}
+            //         >
+            //           <ListItemIcon>
+            //             <Icon icon="mdi:trash-can-outline" fontSize={20} />
+            //           </ListItemIcon>
+            //           <ListItemText primary="Report Location Closed" />
+            //         </MenuItem>
+            //       </Menu>
+            //     </Box>
+            //   );
+            // }}
+            positionGlobalFilter="left"
+            globalFilterFn="includesString"
+            muiSearchTextFieldProps={{
+              size: 'small',
+              sx: { width: '400px', minWidth: '300px' },
+              value: globalFilter,
+              onChange: (e) => {
+                setGlobalFilter(e.target.value);
+                setPagination((p) => ({ ...p, pageIndex: 0 }));
+              },
+              InputProps: {
+                endAdornment: (
+                  <InputAdornment position="end">
+                    {globalFilter ? (
+                      <IconButton
+                        onClick={() => {
+                          setGlobalFilter('');
+                          setPagination((p) => ({ ...p, pageIndex: 0 }));
                         }}
+                        edge="end"
+                      >
+                        <Icon icon="mdi:close" fontSize={18} />
+                      </IconButton>
+                    ) : null}
+                  </InputAdornment>
+                ),
+              },
+
+
+            }}
+            renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
+            muiTablePaperProps={{
+              sx: { backgroundColor: 'transparent', boxShadow: 'none' },
+            }}
+            muiTableContainerProps={{
+              sx: { backgroundColor: 'transparent' },
+            }}
+            muiPaperProps={{
+              elevation: 0,
+              sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 },
+            }}
+            muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
+            muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
+            muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
+            muiTableHeadCellProps={{
+              sx: { backgroundColor: 'transparent', borderBottom: 'none' },
+            }}
+            muiTableBodyProps={{
+              sx: {
+                backgroundColor: 'transparent',
+                '& tr': { backgroundColor: 'transparent' },
+                '& tr:hover': { backgroundColor: 'transparent' },
+                '& td': {
+                  textAlign: 'left',
+                  backgroundColor: 'transparent',
+                  borderBottom: 'none',
+                },
+              },
+            }}
+            muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
+            muiTableRowProps={{
+              sx: { backgroundColor: 'transparent' },
+            }}
+            muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+            muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+            renderTopToolbarCustomActions={() => (
+              <Box
+                className="custom_row_page_wrrpr"
+                sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}
+              >
+                <FormControl size="small" sx={{ minWidth: 120 }}>
+                  <InputLabel>Show</InputLabel>
+                  <Select
+                    value={pagination.pageSize}
+                    label=""
+                    onChange={(e) =>
+                      setPagination((prev) => ({
+                        ...prev,
+                        pageSize: Number(e.target.value),
+                        pageIndex: 0,
+                      }))
+                    }
+                  >
+                    {[10, 25, 50, 100].map((pageSize) => (
+                      <MenuItem key={pageSize} value={pageSize}>
+                        {pageSize}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Box>
+            )}
+            muiTablePaginationProps={{
+              rowsPerPageOptions: [],
+              showFirstButton: true,
+              showLastButton: true,
+            }}
+
+            renderBottomToolbarCustomActions={() => {
+              const totalRecords = filteredData.length;
+
+              return (
+                <Box
+                  className="custom_row_pagination_wrrpr"
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    p: 1,
+                    width: '100%'
+                  }}
+                >
+                  <Typography variant="body2">
+                    Total Records: {totalRecords}
+                  </Typography>
+
+                  <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexGrow: 1 }}>
+                    <TablePagination
+                      component="div"
+                      count={filteredData.length}
+                      page={pagination.pageIndex}
+                      onPageChange={(_, newPage) =>
+                        setPagination((prev) => ({ ...prev, pageIndex: newPage }))
+                      }
+                      rowsPerPage={pagination.pageSize}
+                      rowsPerPageOptions={[]}
+                      onRowsPerPageChange={undefined}
+                      showFirstButton
+                      showLastButton
                     />
-
-
-
-                    <Button variant="outlined" sx={{ height: 40, ml: 2 }} onClick={handleOpenAddFacilityModal}>
-                        <Icon icon='mdi:plus'></Icon> Add New Facility
-                    </Button>
+                  </Box>
                 </Box>
+              );
+            }}
 
-                <Box className="cus-tabel-data cus-fus-table">
-                    <MaterialReactTable
-                        columns={memoizedColumns}
-                        data={paginatedData}
-                        initialState={memoizedInitialState}
-                        positionActionsColumn="last"
-                        enableSorting
-                        enablePagination={false}
-                        manualPagination
-                        enableGlobalFilter
-                        enableToolbarInternalActions
-                        enableColumnActions={false}
-                        enableDensityToggle={false}
-                        enableFullScreenToggle={false}
-                        enableColumnFilters={false}
-                        enableRowActions={true}
-                        state={{ pagination, globalFilter }}
-                        onGlobalFilterChange={setGlobalFilter}
-
-                        rowCount={filteredData.length}
-                        onPaginationChange={setPagination}
-                        displayColumnDefOptions={{
-                            'mrt-row-actions': {
-                                header: '',
-                                size: 80,
-                            },
-                        }}
-                        renderRowActions={({ row }) => {
-                            const [anchorEl, setAnchorEl] = React.useState(null);
-                            const open = Boolean(anchorEl);
-
-                            const handleClick = (event) => setAnchorEl(event.currentTarget);
-                            const handleClose = () => setAnchorEl(null);
-
-                            return (
-                                <Box>
-                                    <Button
-                                        variant="contained"
-                                        size="small"
-                                        endIcon={<Icon icon="mdi:chevron-down" width={18} height={18} />}
-                                        onClick={handleClick}
-                                    >
-                                        Actions
-                                    </Button>
-
-                                    <Menu anchorEl={anchorEl} open={open} onClose={handleClose}>
-                                        <MenuItem
-                                            onClick={() => {
-                                                handleOpenEditFacilityModal(row.original);
-                                                handleClose();
-                                            }}
-                                        >
-                                            <ListItemIcon>
-                                                <Icon icon="mdi:pencil-outline" fontSize={20} />
-                                            </ListItemIcon>
-                                            <ListItemText primary="View / Edit" />
-                                        </MenuItem>
-                                        <MenuItem
-                                            onClick={() => {
-                                                handleOpenReportModal(row.original);
-                                                handleClose();
-                                            }}
-                                        >
-                                            <ListItemIcon>
-                                                <Icon icon="mdi:trash-can-outline" fontSize={20} />
-                                            </ListItemIcon>
-                                            <ListItemText primary="Report Location Closed" />
-                                        </MenuItem>
-                                    </Menu>
-                                </Box>
-                            );
-                        }}
-                        positionGlobalFilter="left"
-                        globalFilterFn="includesString"
-                        muiSearchTextFieldProps={{
-                            size: 'small',
-                            sx: { width: '400px', minWidth: '300px' },
-                            value: globalFilter,
-                            onChange: (e) => {
-                                setGlobalFilter(e.target.value);
-                                setPagination((p) => ({ ...p, pageIndex: 0 }));
-                            },
-                            InputProps: {
-                                endAdornment: (
-                                    <InputAdornment position="end">
-                                        {globalFilter ? (
-                                            <IconButton
-                                                onClick={() => {
-                                                    setGlobalFilter('');
-                                                    setPagination((p) => ({ ...p, pageIndex: 0 }));
-                                                }}
-                                                edge="end"
-                                            >
-                                                <Icon icon="mdi:close" fontSize={18} />
-                                            </IconButton>
-                                        ) : null}
-                                    </InputAdornment>
-                                ),
-                            },
+            renderEmptyRowsFallback={() => (
+              <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                <Typography className="no-data-table">No data available</Typography>
+              </Box>
+            )}
+          />
+        </Box>
+      </Card>
 
 
-                        }}
-                        renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
-                        muiTablePaperProps={{
-                            sx: { backgroundColor: 'transparent', boxShadow: 'none' },
-                        }}
-                        muiTableContainerProps={{
-                            sx: { backgroundColor: 'transparent' },
-                        }}
-                        muiPaperProps={{
-                            elevation: 0,
-                            sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 },
-                        }}
-                        muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
-                        muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
-                        muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
-                        muiTableHeadCellProps={{
-                            sx: { backgroundColor: 'transparent', borderBottom: 'none' },
-                        }}
-                        muiTableBodyProps={{
-                            sx: {
-                                backgroundColor: 'transparent',
-                                '& tr': { backgroundColor: 'transparent' },
-                                '& tr:hover': { backgroundColor: 'transparent' },
-                                '& td': {
-                                    textAlign: 'left',
-                                    backgroundColor: 'transparent',
-                                    borderBottom: 'none',
-                                },
-                            },
-                        }}
-                        muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
-                        muiTableRowProps={{
-                            sx: { backgroundColor: 'transparent' },
-                        }}
-                        muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
-                        muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
-                        renderTopToolbarCustomActions={() => (
-                            <Box
-                                className="custom_row_page_wrrpr"
-                                sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}
-                            >
-                                <FormControl size="small" sx={{ minWidth: 120 }}>
-                                    <InputLabel>Show</InputLabel>
-                                    <Select
-                                        value={pagination.pageSize}
-                                        label=""
-                                        onChange={(e) =>
-                                            setPagination((prev) => ({
-                                                ...prev,
-                                                pageSize: Number(e.target.value),
-                                                pageIndex: 0,
-                                            }))
-                                        }
-                                    >
-                                        {[10, 25, 50, 100].map((pageSize) => (
-                                            <MenuItem key={pageSize} value={pageSize}>
-                                                {pageSize}
-                                            </MenuItem>
-                                        ))}
-                                    </Select>
-                                </FormControl>
-                            </Box>
-                        )}
-                        muiTablePaginationProps={{
-                            rowsPerPageOptions: [],
-                            showFirstButton: true,
-                            showLastButton: true,
-                        }}
+      <ReportLocation open={openReportModal} handleOpen={handleOpenReportModal} handleClose={handleCloseReportModal} facility={selectedFacility} />
 
-                        renderBottomToolbarCustomActions={() => {
-                            const totalRecords = filteredData.length;
+      <EditFacility open={openEditFacilityModal} handleOpen={handleOpenEditFacilityModal} handleClose={handleCloseEditFacilityModal} facility={editSelectedFacility} />
 
-                            return (
-                                <Box
-                                    className="custom_row_pagination_wrrpr"
-                                    sx={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'space-between',
-                                        p: 1,
-                                        width: '100%'
-                                    }}
-                                >
-                                    <Typography variant="body2">
-                                        Total Records: {totalRecords}
-                                    </Typography>
-
-                                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexGrow: 1 }}>
-                                        <TablePagination
-                                            component="div"
-                                            count={filteredData.length}
-                                            page={pagination.pageIndex}
-                                            onPageChange={(_, newPage) =>
-                                                setPagination((prev) => ({ ...prev, pageIndex: newPage }))
-                                            }
-                                            rowsPerPage={pagination.pageSize}
-                                            rowsPerPageOptions={[]}
-                                            onRowsPerPageChange={undefined}
-                                            showFirstButton
-                                            showLastButton
-                                        />
-                                    </Box>
-                                </Box>
-                            );
-                        }}
-
-                        renderEmptyRowsFallback={() => (
-                            <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                <Typography className="no-data-table">No data available</Typography>
-                            </Box>
-                        )}
-                    />
-                </Box>
-            </Card>
-
-
-            <ReportLocation open={openReportModal} handleOpen={handleOpenReportModal} handleClose={handleCloseReportModal} facility={selectedFacility} />
-
-            <EditFacility open={openEditFacilityModal} handleOpen={handleOpenEditFacilityModal} handleClose={handleCloseEditFacilityModal} facility={editSelectedFacility} />
-
-            <AddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} setFacilityRefreshState={setFacilityRefreshState} facilityRefreshState={facilityRefreshState} />
-        </div >
-    )
+      <AddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} setFacilityRefreshState={setFacilityRefreshState} facilityRefreshState={facilityRefreshState} />
+    </div >
+  )
 }
 
 export default Myfacilities
