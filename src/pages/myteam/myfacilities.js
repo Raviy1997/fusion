@@ -165,7 +165,6 @@ const Myfacilities = () => {
               <Icon
                 className="edit-pencil"
                 icon="mdi:pencil-outline"
-                style={{ fontSize: 18, cursor: 'pointer', color: '#9e9e9e', flexShrink: 0 }}
                 onClick={(event) => {
                   event.stopPropagation()
                   handleOpenEditFacilityModal(row.original)
