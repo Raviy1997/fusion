@@ -515,7 +515,7 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
           <DialogContent>
 
             <Box sx={{ mb: 6 }}>
-              <Typography variant='h5' sx={{ mb: 3, fontWeight: 400 }}>Facility Name</Typography>
+              <Typography variant='h6' sx={{ mb: 2 }}>Facility Name</Typography>
               {/* <CustomTextField fullWidth label="Name" name="name" value={facility?.facilities?.customerInfo?.customer_name} sx={{ mb: 4 }} /> */}
               <Controller
                 name="name"
@@ -536,7 +536,7 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
 
             </Box>
             <Box sx={{ mb: 6 }}>
-              <Typography variant='h5' sx={{ mb: 3, fontWeight: 400 }}>Facility Contact</Typography>
+              <Typography variant='h6' sx={{ mt: 5, mb: 2 }}>Facility Contact</Typography>
               <Grid container rowSpacing={2} columnSpacing={{ xs: 1, sm: 2, md: 3 }}>
                 <Grid item xs={12} sm={6} mb={2}>
                   <CustomTextField
@@ -685,6 +685,8 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
               </Grid>
             </Box>
 */}
+            <Typography variant='h6' sx={{ mt: 5, mb: 2 }}>Facility Address</Typography>
+
             {allAddresses.length > 0 && (
               <Box sx={{ mb: 4, width: '50%' }}>
                 <CustomAutocomplete
@@ -717,7 +719,6 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
                     : 'none'
               }}
             >
-              <Typography variant='h5' sx={{ mb: 3, fontWeight: 400 }}>Facility Address </Typography>
               <Grid container spacing={2}>
                 {/* Address Name */}
                 <Grid item xs={12} sm={6} mb={2}>
@@ -1056,7 +1057,7 @@ const EditFacility = ({ open, handleOpen, handleClose, facility }) => {
               </Grid>
             </Box>
 
-            <Typography variant="h5" sx={{ mt: 5, mb: 2 }}>
+            <Typography variant="h6" sx={{ mt: 5, mb: 2 }}>
               Facility Pricing
             </Typography>
 
