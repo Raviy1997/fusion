@@ -15,6 +15,8 @@ const defaultProvider = {
     fetchRoleMenu: () => Promise.resolve(),
     saveRole: () => Promise.resolve(),
     getRoleMenuDetails: () => Promise.resolve(),
+    getWidgetPermissions: () => Promise.resolve(),
+    saveRolePagePermissions: () => Promise.resolve(),
     updateRole: () => Promise.resolve(),
     setLoading: () => { }
 }
@@ -103,7 +105,21 @@ const UserRoleProvider = ({ children }) => {
             setLoading(false)
         }
     }
+    const getWidgetPermissions = async (mainId, itemId = 0, roleId = 0) => {
+        try {
+            const response = await apiRequest({
+                url: `${settingsConfig.widgetPermissions}?foMainMenuID=${mainId}&foMainMenuItemsID=${itemId}&roleID=${roleId}`,
+                method: 'GET',
+                token
+            });
 
+            return response?.data || [];
+        } catch (error) {
+            console.error('Error fetching widget permissions:', error);
+            toast.error(error?.response?.data?.message || 'Failed to fetch permissions');
+            return [];
+        }
+    };
     const getRoleMenuDetails = async (roleId) => {
         setLoading(true)
         try {
@@ -128,7 +144,32 @@ const UserRoleProvider = ({ children }) => {
             setLoading(false)
         }
     }
+    const saveRolePagePermissions = async ({ roleID, widgetPermissions }) => {
+        setLoading(true);
 
+        try {
+            const body = new URLSearchParams();
+            body.append('roleID', roleID);
+            body.append('widget_permissions', JSON.stringify(widgetPermissions));
+
+            const response = await apiRequest({
+                url: settingsConfig.rolePagePermissions,
+                method: 'POST',
+                token,
+                data: body,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            });
+
+            return response;
+        } catch (error) {
+            console.error('Error saving widget permissions:', error);
+            toast.error(error?.response?.data?.message || 'Failed to save permissions');
+        } finally {
+            setLoading(false);
+        }
+    };
     const updateRole = async ({ roleID, roleName, description, accessibility }) => {
         setLoading(true)
         try {
@@ -168,6 +209,8 @@ const UserRoleProvider = ({ children }) => {
         fetchRoleMenu,
         saveRole,
         getRoleMenuDetails,
+        saveRolePagePermissions,
+        getWidgetPermissions,
         updateRole,
         setLoading
     }

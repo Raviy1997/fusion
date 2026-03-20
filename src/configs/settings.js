@@ -1,208 +1,209 @@
 
 export default {
-  // Announcement URLs
-  getAnnouncement: '/settings/announcement/',
-  updateAnnouncement: '/settings/announcement/',
-  getGeneralInfo: '/general-info/',
+    // Announcement URLs
+    getAnnouncement: '/settings/announcement/',
+    updateAnnouncement: '/settings/announcement/',
+    getGeneralInfo: '/general-info/',
 
 
-  // Fusion Address URLs
-  getFusionAddress: '/settings/fusion-address/',
-  saveFusionAddress: '/settings/fusion-address/',
+    // Fusion Address URLs
+    getFusionAddress: '/settings/fusion-address/',
+    saveFusionAddress: '/settings/fusion-address/',
 
 
-  // Notification URLs
-  getNotification: '/settings/notifications/',
-  saveNotification: '/settings/notifications/',
+    // Notification URLs
+    getNotification: '/settings/notifications/',
+    saveNotification: '/settings/notifications/',
 
 
-  // Featured Products URLs
-  getFeaturedProducts: '/settings/featured-products/',
-  saveFeaturedProducts: '/settings/featured-products/',
-  // syncProductTree: '/settings/products-sync/',
-  syncProductTree: '/sync-product-tree/',
+    // Featured Products URLs
+    getFeaturedProducts: '/settings/featured-products/',
+    saveFeaturedProducts: '/settings/featured-products/',
+    // syncProductTree: '/settings/products-sync/',
+    syncProductTree: '/sync-product-tree/',
 
-  getProducts: '/products/',
-  getProductsWithPartNumbers: '/products/',
-  getProductInfo: '/products/info/',
-  getCapCodeProductInfo: '/bill-facility/cap-code-rule/',
-  getCapCodeImplantInfo: '/bill-facility/cap-code-rule/implant-info/',
+    getProducts: '/products/',
+    getProductsWithPartNumbers: '/products/',
+    getProductInfo: '/products/info/',
+    getCapCodeProductInfo: '/bill-facility/cap-code-rule/',
+    getCapCodeImplantInfo: '/bill-facility/cap-code-rule/implant-info/',
 
-  addToCartProduct: '/add-to-cart/',
-  addToCartLapiLockProduct: '/bill-facility/update-lapilock-items/',
-  addToCartCapCodeProduct: '/bill-facility/update-capcode-items/',
-
-
-  // Pricing Rule URLs
-  getHospitalGroups: '/settings/hospital-group/',
-  saveHospitalGroup: '/settings/hospital-group/',
-  updateHospitalGroup: '/settings/hospital-group/',
-  uploadPricingRule: '/settings/pricing-rule/',
-  deleteHospitalGroup: '/settings/hospital-group/',
+    addToCartProduct: '/add-to-cart/',
+    addToCartLapiLockProduct: '/bill-facility/update-lapilock-items/',
+    addToCartCapCodeProduct: '/bill-facility/update-capcode-items/',
 
 
-  // Royalty Report URLs
-  royaltyReport: '/settings/update-royalty-report/',
+    // Pricing Rule URLs
+    getHospitalGroups: '/settings/hospital-group/',
+    saveHospitalGroup: '/settings/hospital-group/',
+    updateHospitalGroup: '/settings/hospital-group/',
+    uploadPricingRule: '/settings/pricing-rule/',
+    deleteHospitalGroup: '/settings/hospital-group/',
 
 
-  // Tray Minder URLs
-  trayMinderList: '/settings/tray-minders/',
-  trayMinderSerialDetails: '/tray-minder/serial-details/',
-  saveTrayMinderImage: '/tray-minder/tray-details/add-image/',
-  saveTrayMinderNote: '/tray-minder/tray-details/add-sn-note/',
-  deleteTrayMinderNote: '/tray-minder/tray-details/add-sn-note/',
-  deleteTrayMinderImage: '/tray-minder/tray-details/add-image/',
+    // Royalty Report URLs
+    royaltyReport: '/settings/update-royalty-report/',
 
 
-  // Region URLs
-  getRegion: '/settings/add-region/',
-  addRegion: '/settings/add-region/',
-  updateRegion: '/settings/add-region/',
-  deleteRegion: '/settings/add-region/',
-  validateRegionLocationGroup: '/settings/region/validate-region-location-group/',
+    // Tray Minder URLs
+    trayMinderList: '/settings/tray-minders/',
+    trayMinderSerialDetails: '/tray-minder/serial-details/',
+    saveTrayMinderImage: '/tray-minder/tray-details/add-image/',
+    saveTrayMinderNote: '/tray-minder/tray-details/add-sn-note/',
+    deleteTrayMinderNote: '/tray-minder/tray-details/add-sn-note/',
+    deleteTrayMinderImage: '/tray-minder/tray-details/add-image/',
 
 
-  // Division URLS
-  getDivision: '/divisions/',
+    // Region URLs
+    getRegion: '/settings/add-region/',
+    addRegion: '/settings/add-region/',
+    updateRegion: '/settings/add-region/',
+    deleteRegion: '/settings/add-region/',
+    validateRegionLocationGroup: '/settings/region/validate-region-location-group/',
 
 
-  // ResourceCenter URLs
-  getRoleAndIndividual: '/settings/roles-individual-list/',
-  getResourceCenterFolders: '/settings/add-dcumentation-folder/',
-  saveResourceCenterFolder: '/settings/add-dcumentation-folder/',
-  updateResourceCenterFolder: '/settings/add-dcumentation-folder/',
-  deleteFolder: '/settings/add-dcumentation-folder/',
-
-  getDocuments: '/settings/add-document/',
-  saveAndUpdateDocument: '/settings/add-document/',
-  deleteDocument: '/settings/add-document/',
+    // Division URLS
+    getDivision: '/divisions/',
 
 
-  // SMS URLs
-  fetchSms: '/settings/sms/',
-  sendSms: '/settings/sms/',
+    // ResourceCenter URLs
+    getRoleAndIndividual: '/settings/roles-individual-list/',
+    getResourceCenterFolders: '/settings/add-dcumentation-folder/',
+    saveResourceCenterFolder: '/settings/add-dcumentation-folder/',
+    updateResourceCenterFolder: '/settings/add-dcumentation-folder/',
+    deleteFolder: '/settings/add-dcumentation-folder/',
+
+    getDocuments: '/settings/add-document/',
+    saveAndUpdateDocument: '/settings/add-document/',
+    deleteDocument: '/settings/add-document/',
 
 
-  // Forms URLs
-  getFormCategoryRolesAndIndividuals: '/settings/roles-individual-forms-list/',
-  getFormCategory: '/settings/add-form-category/',
-  saveFormCategory: '/settings/add-form-category/',
-  updateFormCategory: '/settings/add-form-category/',
-  deleteFormCategory: '/settings/add-form-category/',
-
-  getForms: '/settings/add-form/',
-  saveAndUpdateForm: '/settings/add-form/',
-  deleteForm: '/settings/add-form/',
-  getMyForms: '/my-forms/',
+    // SMS URLs
+    fetchSms: '/settings/sms/',
+    sendSms: '/settings/sms/',
 
 
-  // LMR Feedback URLs
-  getLmrFeedback: '/settings/lmr-feedback/',
-  deleteLMRFeedback: '/settings/lmr-feedback/',
-  exportLMRFeedback: '/settings/export-lmr-feedback/',
+    // Forms URLs
+    getFormCategoryRolesAndIndividuals: '/settings/roles-individual-forms-list/',
+    getFormCategory: '/settings/add-form-category/',
+    saveFormCategory: '/settings/add-form-category/',
+    updateFormCategory: '/settings/add-form-category/',
+    deleteFormCategory: '/settings/add-form-category/',
+
+    getForms: '/settings/add-form/',
+    saveAndUpdateForm: '/settings/add-form/',
+    deleteForm: '/settings/add-form/',
+    getMyForms: '/my-forms/',
 
 
-  // User Role URLs
-  getRoles: '/settings/add-role/',
-  getRoleMenu: '/settings/role-menu/',
-  saveAndUpdateRole: '/settings/add-role/',
+    // LMR Feedback URLs
+    getLmrFeedback: '/settings/lmr-feedback/',
+    deleteLMRFeedback: '/settings/lmr-feedback/',
+    exportLMRFeedback: '/settings/export-lmr-feedback/',
 
 
-  // User URLs
-  getUsersForApproval: '/settings/user-approval/',
-  submiteUserApproval: '/settings/user-approval/',
+    // User Role URLs
+    getRoles: '/settings/add-role/',
+    getRoleMenu: '/settings/role-menu/',
+    widgetPermissions: '/role-page-permissions/',
+    // widgetPermissions: '/widget-permissions/',
+    saveAndUpdateRole: '/settings/add-role/',
+    getUserRolePermissions: '/user-role-page-permissions/',
+    // User URLs
+    getUsersForApproval: '/settings/user-approval/',
+    submiteUserApproval: '/settings/user-approval/',
 
-  getApprovedUsers: '/settings/approved-user-list/',
-  inviteUser: '/settings/check-user-invitation/',
+    getApprovedUsers: '/settings/approved-user-list/',
+    inviteUser: '/settings/check-user-invitation/',
 
-  resetPassword: '/settings/reset-password/',
-  activeAndDeactivate: '/settings/user-action/',
-  loginAsUser: '/settings/user-action/login-as/',
-  updateUser: '/settings/user-action/edit-user/',
-  downloadUserActivity: '/settings/user-action/edit-user/download-user-activity/',
-  exportAllUsers: '/settings/users/export-all-user/',
-  syncLocationGroups: '/sync-user-location-group/',
+    resetPassword: '/settings/reset-password/',
+    activeAndDeactivate: '/settings/user-action/',
+    loginAsUser: '/settings/user-action/login-as/',
+    updateUser: '/settings/user-action/edit-user/',
+    downloadUserActivity: '/settings/user-action/edit-user/download-user-activity/',
+    exportAllUsers: '/settings/users/export-all-user/',
+    syncLocationGroups: '/sync-user-location-group/',
 
-  // National Map
-  saveMapRegions: '/settings/national-account-region/',
-
-
-  // CAP CODE URLs
-  updateCapCodes: '/settings/update-cap-code-rules/',
-  getCapCodes: '/settings/cap-code-sheet/',
-
-
-  // Distributors/LocationGroups URLs
-  getLocationGroups: '/settings/location-groups/',
+    // National Map
+    saveMapRegions: '/settings/national-account-region/',
 
 
-
-  // MY TEAM URLs
-  getMyFacilities: '/myteam/myfacilities/',
-  saveFacility: '/myteam/myfacilities/',
-  getMyDistributors: '/myteam/mydistributors/',
-  deleteDistributor: '/myteam/mydistributors/',
-  getMyFacilitiesByQbClass: '/myteam/filter-facility/',
-  closedLocationRepor: '/myteam/close-facility/',
-  getFacility: '/myteam/edit-facilities/',
-  getFacilityLive: '/myteam/fb-facility-live/',
-  updateFacility: '/myteam/edit-facilities/',
-  getMyDoctors: '/my-doctors/',
-  saveDoctorNotes: '/my-doctors/notes/',
-  lockUnlockPricing: '/myteam/edit-facility/lock-unlock-pricing/',
-  getFacilityAddress: '/request-inventory-confirmation/facility-shipTo-address/',
-  getContractRegionalFacilities: '/myteam/myfacilities/contracts-regional/',
-  getContractNationalFacilities: '/myteam/myfacilities/contracts-national/',
+    // CAP CODE URLs
+    updateCapCodes: '/settings/update-cap-code-rules/',
+    getCapCodes: '/settings/cap-code-sheet/',
 
 
-  // BILL FACILITY URLs
-  getBillFacility: '/bill-facility/',
-  getSalesWithoutPo: '/orders-without-po/',
-  getSalesWithPo: '/orders-with-po/',
-  deleteSalesOrderWithoutPo: '/orders-without-po/delete-order/',
-  billFacilityConfirm: '/bill-facility-confirm/',
-  saveOrderInBillFacilityConfirm: '/bill-facility-confirm/save-progress/',
-  createOrderInBillFacilityConfirm: '/create-order/',
-  getProductBestPrice: '/bill-facility/product-best-price/',
-  getOrderPreview: '/order-preview/',
-  createDuplicateOrder: '/orders-with-po/duplicate-order/',
-  getSingleProductPdf: '/fusion-so-estimate',
-  getMetalogixProductPdf: '/metalogix-so-estimate',
-  getLapilockProductPdf: '/lapilock-so-estimate',
-  getacuityDoctors: '/bill-facility-confirm/search-acuity-doctors/',
-  updateCartItem: '/updatecartitem/',
-  sendEmailOrder: '/email-order/',
-  getAddPO: '/orders-without-po/add-po/',
-  exportCsv: '/orders-with-po/export-sales-order/',
-  getOverrideRequest: '/override-requests/',
-  getOverrideRequestDetails: '/override-requests/order-info/',
-  approvedOverrideRequest: '/override-requests/approve-pending-order/',
-  deniedOverrideRequest: '/override-requests/denied-pending-order/',
-  getLapiLockProductDetails: '/lapilock-products-details/',
-  getFacilityPricingStatus: 'bill-facility/facility-pricing-status/',
-  getFacilityAlternateEmail: '/orders-without-po/alternate-email/',
-  getProductsByDivision: '/filter-products-by-division/',
-  getRequestRestockSalesOrder: '/request-restock-sales-order/',
-  getSearchMyFacilities: '/bill-facility/search-facility/',
+    // Distributors/LocationGroups URLs
+    getLocationGroups: '/settings/location-groups/',
 
 
-  // Inventory Orders URLs
-  getSavedOrders: '/inventory/saved-orders/',
-  getSubmittedOrders: '/inventory/submitted-orders/',
-  getRequestInventory: '/request-inventory/',
-  saveProgress: '/request-inventory/save-progress/',
-  requestInventoryConfirmation: '/request-inventory-confirmation/',
-  placeInventoryOrder: '/request-inventory-confirmation/place-order/',
-  saveProgressInventoryOrder: '/request-inventory-confirmation/save-progress/',
-  getShipTracking: '/inventory/submitted-orders/ship-tracking/',
-  deleteInventorySavedOrder: '/inventory/saved-orders/delete/',
-  getEditOrderID: '/inventory/edit-order/',
-  getRestockRequestInfo: '/restock-request-inventory/',
-  restockRequestInventoryNotNeeded: '/restock-request-inventory/restock-not-needed/',
-  restockRequestInventoryPlaceOrder: '/restock-request-inventory/place-order/',
+
+    // MY TEAM URLs
+    getMyFacilities: '/myteam/myfacilities/',
+    saveFacility: '/myteam/myfacilities/',
+    getMyDistributors: '/myteam/mydistributors/',
+    deleteDistributor: '/myteam/mydistributors/',
+    getMyFacilitiesByQbClass: '/myteam/filter-facility/',
+    closedLocationRepor: '/myteam/close-facility/',
+    getFacility: '/myteam/edit-facilities/',
+    getFacilityLive: '/myteam/fb-facility-live/',
+    updateFacility: '/myteam/edit-facilities/',
+    getMyDoctors: '/my-doctors/',
+    saveDoctorNotes: '/my-doctors/notes/',
+    lockUnlockPricing: '/myteam/edit-facility/lock-unlock-pricing/',
+    getFacilityAddress: '/request-inventory-confirmation/facility-shipTo-address/',
+    getContractRegionalFacilities: '/myteam/myfacilities/contracts-regional/',
+    getContractNationalFacilities: '/myteam/myfacilities/contracts-national/',
 
 
-  // Sync Crons URLS
-  getSyncCrons: '/fishbowl-to-local-sync/',
-  resetSyncCrons: '/reset-cron-sync-group/'
+    // BILL FACILITY URLs
+    getBillFacility: '/bill-facility/',
+    getSalesWithoutPo: '/orders-without-po/',
+    getSalesWithPo: '/orders-with-po/',
+    deleteSalesOrderWithoutPo: '/orders-without-po/delete-order/',
+    billFacilityConfirm: '/bill-facility-confirm/',
+    saveOrderInBillFacilityConfirm: '/bill-facility-confirm/save-progress/',
+    createOrderInBillFacilityConfirm: '/create-order/',
+    getProductBestPrice: '/bill-facility/product-best-price/',
+    getOrderPreview: '/order-preview/',
+    createDuplicateOrder: '/orders-with-po/duplicate-order/',
+    getSingleProductPdf: '/fusion-so-estimate',
+    getMetalogixProductPdf: '/metalogix-so-estimate',
+    getLapilockProductPdf: '/lapilock-so-estimate',
+    getacuityDoctors: '/bill-facility-confirm/search-acuity-doctors/',
+    updateCartItem: '/updatecartitem/',
+    sendEmailOrder: '/email-order/',
+    getAddPO: '/orders-without-po/add-po/',
+    exportCsv: '/orders-with-po/export-sales-order/',
+    getOverrideRequest: '/override-requests/',
+    getOverrideRequestDetails: '/override-requests/order-info/',
+    approvedOverrideRequest: '/override-requests/approve-pending-order/',
+    deniedOverrideRequest: '/override-requests/denied-pending-order/',
+    getLapiLockProductDetails: '/lapilock-products-details/',
+    getFacilityPricingStatus: 'bill-facility/facility-pricing-status/',
+    getFacilityAlternateEmail: '/orders-without-po/alternate-email/',
+    getProductsByDivision: '/filter-products-by-division/',
+    getRequestRestockSalesOrder: '/request-restock-sales-order/',
+    getSearchMyFacilities: '/bill-facility/search-facility/',
+
+
+    // Inventory Orders URLs
+    getSavedOrders: '/inventory/saved-orders/',
+    getSubmittedOrders: '/inventory/submitted-orders/',
+    getRequestInventory: '/request-inventory/',
+    saveProgress: '/request-inventory/save-progress/',
+    requestInventoryConfirmation: '/request-inventory-confirmation/',
+    placeInventoryOrder: '/request-inventory-confirmation/place-order/',
+    saveProgressInventoryOrder: '/request-inventory-confirmation/save-progress/',
+    getShipTracking: '/inventory/submitted-orders/ship-tracking/',
+    deleteInventorySavedOrder: '/inventory/saved-orders/delete/',
+    getEditOrderID: '/inventory/edit-order/',
+    getRestockRequestInfo: '/restock-request-inventory/',
+    restockRequestInventoryNotNeeded: '/restock-request-inventory/restock-not-needed/',
+    restockRequestInventoryPlaceOrder: '/restock-request-inventory/place-order/',
+
+
+    // Sync Crons URLS
+    getSyncCrons: '/fishbowl-to-local-sync/',
+    resetSyncCrons: '/reset-cron-sync-group/'
 }
