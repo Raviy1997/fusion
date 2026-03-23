@@ -723,103 +723,6 @@ const index = () => {
     strokeColor,
   ]);
 
-
-
-  // useEffect(() => {
-  //   try {
-  //     const array_physician_sales = Array.isArray(doctorSource?.doctor_sales)
-  //       ? doctorSource.doctor_sales
-  //       : [];
-
-  //     const array_physician_name = Array.isArray(doctorSource?.doctor_names)
-  //       ? doctorSource.doctor_names
-  //       : [];
-
-  //     physicianNamesRef.current = array_physician_name;
-
-  //     const map = {};
-  //     (allPhysicians || []).forEach((p) => {
-  //       const key = (p?.name || p?.full_name || "")
-  //         .trim()
-  //         .toLowerCase();
-  //       if (key) map[key] = p;
-  //     });
-  //     doctorMapRef.current = map;
-
-  //     setTopDoctorsSeries([
-  //       { name: "Year-to-date", data: array_physician_sales },
-  //     ]);
-
-  //     settopDoctorsOptions({
-  //       chart: {
-  //         height: 400,
-  //         toolbar: { show: false },
-  //         type: "bar",
-  //         events: {
-  //           dataPointSelection: (e, ctx, config) => {
-  //             if (config?.dataPointIndex >= 0) {
-  //               handleDoctorClick(config.dataPointIndex);
-  //             }
-  //           },
-  //           click: (e, ctx, config) => {
-  //             if (config?.dataPointIndex >= 0) {
-  //               handleDoctorClick(config.dataPointIndex);
-  //             }
-  //           },
-  //         },
-  //       },
-  //       colors: ["#FFB020"],
-  //       plotOptions: {
-  //         bar: {
-  //           horizontal: true,
-  //           dataLabels: { position: "top" },
-  //         },
-  //       },
-  //       dataLabels: {
-  //         enabled: true,
-  //         formatter: (val) => d3.format("$,")(val),
-  //         offsetX: 40,
-  //         style: {
-  //           fontSize: "12px",
-  //           colors: [primary],
-  //         },
-  //       },
-  //       xaxis: {
-  //         categories: array_physician_name,
-  //         labels: {
-  //           style: { colors: strokeColor },
-  //           formatter: (value) => d3.format("$,")(value),
-  //         },
-  //         title: {
-  //           text: "Sales ($)",
-  //           style: {
-  //             color: primary,
-  //             fontSize: "15px",
-  //             fontWeight: 600,
-  //           },
-  //         },
-  //       },
-  //       grid: { xaxis: { lines: { show: true } } },
-  //       yaxis: {
-  //         axisTicks: { show: true },
-  //         title: {
-  //           text: "Doctor Name",
-  //           style: {
-  //             color: "#1976d2",
-  //             fontSize: "15px",
-  //             fontWeight: 600,
-  //           },
-  //         },
-  //       },
-  //       tooltip: {
-  //         shared: false,
-  //         x: { show: true },
-  //         y: { formatter: (value) => d3.format("$,")(value) },
-  //       },
-  //     });
-  //   } catch (error) { }
-  // }, [doctorSource, allPhysicians]);
-
   useEffect(() => {
     const source = isFilteredGraph
       ? filteredSalesTrendGraphData
@@ -1187,12 +1090,6 @@ const index = () => {
   }, [dashboardData, filteredDashboardData, filteredDistributorData, filteredDashboard]);
 
 
-  // const renderCount = useRef(0);
-  // useEffect(() => {
-  //   renderCount.current += 1;
-  //   console.log("Render count:", renderCount.current);
-  // });
-
   const defaultMyTopDoctorsOption = {
     npi: "-1",
     full_name: "All doctors",
@@ -1289,26 +1186,6 @@ const index = () => {
   const hasDivisionFilter = divisionsData?.length > 1;
   const hasRegionalFilter = dynamicRegionalOptions?.length > 1;
   const hasDistributorFilter = updatedLocationGroupsData?.length > 1 ? updatedLocationGroupsData?.length > 1 : locationGroupsData?.length === 1;
-
-  // const gridConfig = useMemo(() => {
-  //   if (!hasDivisionFilter || !hasRegionalFilter || !hasDistributorFilter) {
-  //     return {
-  //       division: null,
-  //       regional: { xs: 12, sm: 4, md: 3, lg: 3 },
-  //       distributor: { xs: 12, sm: 4, md: 3, lg: 3 },
-  //       salesperson: { xs: 12, sm: 4, md: 3, lg: 3 },
-  //       apply: { xs: 12, sm: 4, md: 3, lg: 2 },
-  //     };
-  //   }
-
-  //   return {
-  //     division: { xs: 12, sm: 4, md: 2, lg: 2 },
-  //     regional: { xs: 12, sm: 4, md: 2, lg: 2 },
-  //     distributor: { xs: 12, sm: 4, md: 2, lg: 2 },
-  //     salesperson: { xs: 12, sm: 4, md: 2, lg: 2 },
-  //     apply: { xs: 12, sm: 4, md: 2, lg: 2 },
-  //   };
-  // }, [hasDivisionFilter, hasRegionalFilter, hasDistributorFilter]);
 
   const gridConfig = useMemo(() => {
     const filters = {
@@ -1411,36 +1288,6 @@ const index = () => {
   useEffect(() => {
     setValue("productUsageEntity", ALL_OPTIONS[view].value);
   }, [view, setValue]);
-
-  // const { topPerformersCategories, topPerformersSeries } = useMemo(() => {
-  //   const { view, entity, dateRange } = appliedFilters;
-
-  //   const dateKey = DATE_KEY_MAP[dateRange];
-  //   const rawData = topPerformers[`product_usage_by_${view}`] || [];
-
-  //   const isAll = entity === ALL_OPTIONS[view].value;
-  //   const filtered = isAll
-  //     ? rawData
-  //     : rawData.filter(item => item.id === entity);
-
-  //   const finalData = isAll
-  //     ? [...filtered].slice(0, 10)
-  //     : filtered;
-
-  //   const categories = finalData.map(item => item.name);
-  //   const series = products.map(product => ({
-  //     name: product.name,
-  //     data: finalData.map(item => {
-  //       const value = item.products?.[product.name]?.[dateKey];
-  //       return value || 0;
-  //     }),
-  //   }));
-
-  //   return {
-  //     topPerformersCategories: categories,
-  //     topPerformersSeries: series,
-  //   };
-  // }, [appliedFilters, topPerformers, products]);
   const { topPerformersCategories, topPerformersSeries } = useMemo(() => {
     const { view, entity, dateRange } = appliedFilters;
 
@@ -4956,6 +4803,12 @@ const index = () => {
               <Box className='cus-tabel-data '>
                 <DataGrid
                   autoHeight
+                  sx={{
+                    '& .MuiTablePagination-select': {
+                      minWidth: '0rem !important',
+                      minHeight: '0rem !important'
+                    }
+                  }}
                   columns={yoySalesTrendDownColumns}
                   pageSizeOptions={[5, 10, 25, 50]}
                   paginationModel={yoyTrendDownPaginationModel}
@@ -5033,6 +4886,12 @@ const index = () => {
               <Box className='cus-tabel-data '>
                 <DataGrid
                   autoHeight
+                  sx={{
+                    '& .MuiTablePagination-select': {
+                      minWidth: '0rem !important',
+                      minHeight: '0rem'
+                    }
+                  }}
                   columns={yoySalesTrendUpColumns}
                   pageSizeOptions={[5, 10, 25, 50]}
                   paginationModel={yoyTrendUpPaginationModel}
@@ -5059,7 +4918,6 @@ const index = () => {
                   onPaginationModelChange={setYoyTrendUpPaginationModel}
                   rows={filteredYoyUpRows}
                   getRowId={(row) => row?.npi}
-
                   slotProps={{
                     baseButton: {
                       variant: 'outlined'
@@ -5107,6 +4965,12 @@ const index = () => {
               <Box className='cus-tabel-data '>
                 <DataGrid
                   autoHeight
+                  sx={{
+                    '& .MuiTablePagination-select': {
+                      minWidth: '0rem !important',
+                      minHeight: '0rem !important'
+                    }
+                  }}
                   columns={momSalesTrendDownColumns}
                   pageSizeOptions={[5, 10, 25, 50]}
                   paginationModel={momTrendDownPaginationModel}
@@ -5179,6 +5043,12 @@ const index = () => {
               <Box className='cus-tabel-data '>
                 <DataGrid
                   autoHeight
+                  sx={{
+                    '& .MuiTablePagination-select': {
+                      minWidth: '0rem !important',
+                      minHeight: '0rem !important'
+                    }
+                  }}
                   columns={momSalesTrendUpColumns}
                   pageSizeOptions={[5, 10, 25, 50]}
                   paginationModel={momTrendUpPaginationModel}
@@ -5565,6 +5435,55 @@ const index = () => {
             <Grid item xs={12} md={12} >
               <Box className="trends-graph show-markers" sx={{ mt: 8 }}>
                 <Box className="fus-graph" sx={{ mb: 4 }}>
+                  {(() => {
+                    const seriesData =
+                      filteredDashboard?.used_num_of_products ||
+                      productCategory?.filteredDoctorTopProducts?.used_num_of_products ||
+                      dashboardData?.used_num_of_products || [];
+
+                    const categoriesData =
+                      filteredDashboard?.product_categories ||
+                      productCategory?.filteredDoctorTopProducts?.product_categories ||
+                      dashboardData?.product_categories || [];
+
+                    const hasData =
+                      Array.isArray(seriesData) &&
+                      seriesData.length > 0 &&
+                      Array.isArray(categoriesData) &&
+                      categoriesData.length > 0;
+
+                    return hasData ? (
+                      <ReactApexChart
+                        options={topProductsChartOptions}
+                        series={seriesData}
+                        type="pie"
+                        height={390}
+                      />
+                    ) : (
+                      <Box
+                        sx={{
+                          height: 390,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexDirection: 'column',
+                          border: '1px dashed #E0E0E0',
+                          borderRadius: 2,
+                          backgroundColor: '#fafafa'
+                        }}
+                      >
+                        <Typography variant="h6" sx={{ fontWeight: 500, mb: 1 }}>
+                          No Data Found
+                        </Typography>
+
+                        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                          No product usage available for selected doctor or days
+                        </Typography>
+                      </Box>
+                    );
+                  })()}
+                </Box>
+                {/* <Box className="fus-graph" sx={{ mb: 4 }}>
                   {(
                     (
                       filteredDashboard?.used_num_of_products?.length > 0 &&
@@ -5591,7 +5510,7 @@ const index = () => {
                       />
                     )}
 
-                </Box>
+                </Box> */}
               </Box>
 
             </Grid>
@@ -5635,6 +5554,12 @@ const index = () => {
                     <Box className='cus-tabel-data '>
                       <DataGrid
                         autoHeight
+                        sx={{
+                          '& .MuiTablePagination-select': {
+                            minWidth: '0rem !important',
+                            minHeight: '0rem !important'
+                          }
+                        }}
                         columns={yoyDistTrendDownColumns}
                         pageSizeOptions={[5, 10, 25, 50]}
                         paginationModel={yoyTrendDownPaginationModel}
@@ -5712,6 +5637,12 @@ const index = () => {
                     <Box className='cus-tabel-data '>
                       <DataGrid
                         autoHeight
+                        sx={{
+                          '& .MuiTablePagination-select': {
+                            minWidth: '0rem !important',
+                            minHeight: '0rem !important'
+                          }
+                        }}
                         columns={yoyDistTrendUpColumns}
                         pageSizeOptions={[5, 10, 25, 50]}
                         paginationModel={yoyTrendUpPaginationModel}
@@ -5786,6 +5717,12 @@ const index = () => {
                     <Box className='cus-tabel-data '>
                       <DataGrid
                         autoHeight
+                        sx={{
+                          '& .MuiTablePagination-select': {
+                            minWidth: '0rem !important',
+                            minHeight: '0rem !important'
+                          }
+                        }}
                         columns={momDistTrendDownColumns}
                         pageSizeOptions={[5, 10, 25, 50]}
                         paginationModel={momTrendDownPaginationModel}
@@ -5858,6 +5795,12 @@ const index = () => {
                     <Box className='cus-tabel-data '>
                       <DataGrid
                         autoHeight
+                        sx={{
+                          '& .MuiTablePagination-select': {
+                            minWidth: '0rem !important',
+                            minHeight: '0rem !important'
+                          }
+                        }}
                         columns={momDistTrendUpColumns}
                         pageSizeOptions={[5, 10, 25, 50]}
                         paginationModel={momTrendUpPaginationModel}

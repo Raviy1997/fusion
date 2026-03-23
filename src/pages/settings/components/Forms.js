@@ -557,18 +557,26 @@ const Forms = () => {
     };
 
     useEffect(() => {
-        const activeRolesArray = (editingFormCategory?.activeRoles || "")
-            .split(",")
-            .map(r => r.trim().toLowerCase());
-
+        // const activeRolesArray = (editingFormCategory?.activeRoles || "")
+        //     .split(",")
+        //     .map(r => r.trim().toLowerCase());
+        const activeRolesArray = Array.isArray(editingFormCategory?.activeRoles)
+            ? editingFormCategory.activeRoles.map(r => r.roleName?.toLowerCase())
+            : String(editingFormCategory?.activeRoles || "")
+                .split(",")
+                .map(r => r.trim().toLowerCase());
         const matchedRoles = updatedVisibilityRole.filter(opt =>
             activeRolesArray.includes(opt.roleName.toLowerCase())
         );
 
-        const activeIndividualsArray = (editingFormCategory?.activeIndividual || "")
-            .split(",")
-            .map(i => i.trim().toLowerCase());
-
+        // const activeIndividualsArray = (editingFormCategory?.activeIndividual || "")
+        //     .split(",")
+        //     .map(i => i.trim().toLowerCase());
+        const activeIndividualsArray = Array.isArray(editingFormCategory?.activeIndividual)
+            ? editingFormCategory.activeIndividual.map(i => i.salesPeopleName?.toLowerCase())
+            : String(editingFormCategory?.activeIndividual || "")
+                .split(",")
+                .map(i => i.trim().toLowerCase());
         const matchedIndividuals = includeIndividuals.filter(opt =>
             activeIndividualsArray.includes(opt.salesPeopleName.toLowerCase())
         );

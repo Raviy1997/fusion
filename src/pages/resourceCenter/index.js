@@ -236,12 +236,24 @@ const index = () => {
                         ))}
 
                     {/* EMBED VIEW */}
-                    {isEmbedView && (
+                    {/* {isEmbedView && (
                         <Grid item xs={12}>
                             <div dangerouslySetInnerHTML={{ __html: selectedDocument.embed_code }} />
                         </Grid>
+                    )} */}
+                    {isEmbedView && (
+                        <Grid item xs={12}>
+                            <iframe
+                                srcDoc={selectedDocument.embed_code}
+                                style={{
+                                    width: '100%',
+                                    height: '80vh',
+                                    border: 'none'
+                                }}
+                                sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+                            />
+                        </Grid>
                     )}
-
                 </Grid>
 
             </div >
