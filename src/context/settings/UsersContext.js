@@ -43,10 +43,11 @@ const defaultProvider = {
 const UsersContext = createContext(defaultProvider)
 
 const UsersProvider = ({ children }) => {
-
+    const getPermissionKey = (mainId, itemId = 0) => `${mainId}_${itemId}`
     const router = useRouter()
     const { user, setUser } = useAuth()
-
+    const [permissionsOptions, setPermissionsOptions] = useState({})
+    const [loadingPermissions, setLoadingPermissions] = useState({})
     const [loading, setLoading] = useState(false)
     const [usersForApproval, setUsersForApproval] = useState(false)
     const [approvedUsers, setApprovedUsers] = useState(false)
@@ -202,6 +203,73 @@ const UsersProvider = ({ children }) => {
         } catch (error) {
             toast.error(error.response?.data?.message || 'Password reset failed')
             throw error
+        } finally {
+            setLoading(false)
+        }
+    }
+    const fetchRolePermissions = async (userID, mainId, itemId = 0) => {
+        const key = getPermissionKey(mainId, itemId)
+
+        if (permissionsOptions[key]) return
+
+        setLoadingPermissions(prev => ({ ...prev, [key]: true }))
+
+        try {
+            const response = await apiRequest({
+                url: `${settingsConfig.getUserRolePermissions}?userID=${userID}&foMainMenuID=${mainId}&foMainMenuItemsID=${itemId}`,
+                method: 'GET',
+                token
+            })
+
+            const data = response?.data?.permissions_widgets || []
+
+            setPermissionsOptions(prev => ({
+                ...prev,
+                [key]: data
+            }))
+
+        } catch (error) {
+            console.error("Permission fetch error", error)
+        } finally {
+            setLoadingPermissions(prev => ({ ...prev, [key]: false }))
+        }
+    }
+    const saveRolePermissions = async (userID, allPermissions) => {
+        setLoading(true)
+
+        try {
+            const activePermissions = Object.values(allPermissions)
+                .flat()
+                .filter(item => item.isActive === 1)
+                .map(item => ({
+                    widgetName: item.widgetName,
+                    foMainMenuID: item.foMainMenuID,
+                    foMainMenuItemsID: item.foMainMenuItemsID || 0,
+                    pageName: item.pageName,
+                    isActive: 1
+                }))
+
+            const payload = new URLSearchParams()
+            payload.append('userID', userID)
+            payload.append('widget_permissions', JSON.stringify(activePermissions))
+
+            const response = await apiRequest({
+                url: settingsConfig.getUserRolePermissions,
+                method: 'POST',
+                data: payload,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                token
+            })
+
+            toast.success("Permissions updated successfully")
+
+            return response
+
+        } catch (error) {
+            console.error("Save permission error", error)
+            toast.error("Failed to save permissions")
         } finally {
             setLoading(false)
         }
@@ -572,6 +640,11 @@ const UsersProvider = ({ children }) => {
         loading,
         usersForApproval,
         approvedUsers,
+        permissionsOptions,
+        loadingPermissions,
+        setPermissionsOptions,
+        saveRolePermissions,
+        fetchRolePermissions,
         fetchUsersForApproval,
         submitUserApproval,
         fetchApprovedUsers,
