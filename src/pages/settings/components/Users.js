@@ -3316,6 +3316,7 @@ const Users = () => {
                                                                                     />
 
                                                                                     <IconButton
+                                                                                        disabled={menu.isActive !== 1 || item.isActive !== 1}
                                                                                         onClick={() => {
                                                                                             if (menu.isActive !== 1 || item.isActive !== 1) return
 
@@ -3340,7 +3341,13 @@ const Users = () => {
                                                                                             color:
                                                                                                 menu.isActive === 1 && item.isActive === 1
                                                                                                     ? "orange"
-                                                                                                    : "grey",
+                                                                                                    : "#bdbdbd",
+
+                                                                                            '&.Mui-disabled': {
+                                                                                                color: "#bdbdbd",
+                                                                                                opacity: 1
+                                                                                            },
+
                                                                                             '&:hover': {
                                                                                                 backgroundColor:
                                                                                                     menu.isActive === 1 && item.isActive === 1
@@ -3359,35 +3366,7 @@ const Users = () => {
                                                                                         />
                                                                                     </IconButton>
                                                                                 </Box>
-                                                                                {/* {isItemOpen && (
-                                                                                    <Box sx={{ pl: 4, mt: 1 }}>
-                                                                                        <Autocomplete
-                                                                                            multiple
-                                                                                            options={dummyOptions}
-                                                                                            disableCloseOnSelect
-                                                                                            getOptionLabel={(option) => option.label}
 
-                                                                                            renderOption={(props, option, { selected }) => {
-                                                                                                const { key, ...optionProps } = props
-
-                                                                                                return (
-                                                                                                    <li key={key} {...optionProps}>
-                                                                                                        {selected ? (
-                                                                                                            <CheckBoxIcon fontSize="small" style={{ marginRight: 8 }} />
-                                                                                                        ) : (
-                                                                                                            <CheckBoxOutlineBlankIcon fontSize="small" style={{ marginRight: 8 }} />
-                                                                                                        )}
-                                                                                                        {option.label}
-                                                                                                    </li>
-                                                                                                )
-                                                                                            }}
-
-                                                                                            renderInput={(params) => (
-                                                                                                <TextField {...params} />
-                                                                                            )}
-                                                                                        />
-                                                                                    </Box>
-                                                                                )} */}
                                                                                 {isItemOpen && (() => {
                                                                                     const key = getKey(menu.main_menu_id, item.menu_item_id)
 

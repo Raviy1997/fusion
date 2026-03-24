@@ -146,14 +146,14 @@ const UserRoleProvider = ({ children }) => {
     }
     const saveRolePagePermissions = async ({ roleID, widgetPermissions }) => {
         setLoading(true);
-
+        console.log("API URL:", settingsConfig.widgetPermissions)
         try {
             const body = new URLSearchParams();
             body.append('roleID', roleID);
             body.append('widget_permissions', JSON.stringify(widgetPermissions));
 
             const response = await apiRequest({
-                url: settingsConfig.rolePagePermissions,
+                url: settingsConfig.widgetPermissions,
                 method: 'POST',
                 token,
                 data: body,

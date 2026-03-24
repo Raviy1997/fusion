@@ -17,6 +17,10 @@ main.layout-page-content {
 body header .MuiToolbar-root {
   max-width: 100%;
 }
+.custom-option {
+  background-color: transparent;
+  color: #000;
+}
 
 
 #__next h1,
@@ -2425,6 +2429,41 @@ body .fo-box-shadow {
 .division_selection_box .MuiInputBase-root.MuiFilledInput-root.MuiFilledInput-underline.MuiInputBase-colorPrimary.Mui-disabled{
   background-color: #f5f5f5 !important;
 }
+
+
+
+
+
+.custom-option{padding: 5px 12px;display: flex;align-items: center;}
+
+/* 🔴 Hover */
+.custom-option:hover {
+  background-color:rgba(253, 182, 21, 0.08);
+  color: #fdb615;
+}
+
+/* 🟡 Selected */
+.custom-option.selected {
+  background-color: #fdb615;
+  color: #fff;
+}
+
+/* 🟡 Selected + Hover */
+.custom-option.selected:hover {
+  background-color: #fdb615;
+  color: #fff;
+}
+.cusMenu_option .MuiFormControl-fullWidth .MuiInputBase-fullWidth {
+    padding-top: 5px;
+    padding-bottom: 5px;
+}
+.cusMenu_option .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color:#ffa500 ;
+}
+.cusMenu_option .MuiInputBase-root.Mui-focused{border:0px;}
+
+
+
 /***************************************************************************media*****************************************************************************/
 
 @media (min-width: 0px) and (max-width: 567px) {
