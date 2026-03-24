@@ -151,7 +151,7 @@ const UserRoles = () => {
     const roles = userRoles()
 
     const { setLoading } = useSpinner()
-
+    const latestPermissionsRef = useRef(permissionsOptions)
     const [searchText, setSearchText] = useState('')
     // const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
@@ -1095,14 +1095,40 @@ const UserRoles = () => {
                                                                                     disableCloseOnSelect
                                                                                     getOptionLabel={(option) => option.pageName || ''}
                                                                                     value={field.value || []}
-                                                                                    onChange={(_, data) => {
-                                                                                        field.onChange(data);
-                                                                                        isPermissionChangedRef.current = true;
+                                                                                    // onChange={(_, data) => {
+                                                                                    //     field.onChange(data);
+                                                                                    //     isPermissionChangedRef.current = true;
+                                                                                    // }}
+                                                                                    onChange={(_, selectedOptions) => {
+                                                                                        setPermissionsOptions(prev => {
+                                                                                            const updated = (prev[key] || []).map(item => ({
+                                                                                                ...item,
+                                                                                                isActive: selectedOptions.some(sel => sel.widgetID === item.widgetID) ? 1 : 0
+                                                                                            }))
+
+                                                                                            const newState = {
+                                                                                                ...prev,
+                                                                                                [key]: updated
+                                                                                            }
+
+                                                                                            latestPermissionsRef.current = newState
+
+                                                                                            return newState
+                                                                                        })
+
+                                                                                        isPermissionChangedRef.current = true
                                                                                     }}
+                                                                                    // onClose={() => {
+                                                                                    //     if (!isPermissionChangedRef.current) return;
+                                                                                    //     handleAutoSaveFromDropdown();
+                                                                                    //     isPermissionChangedRef.current = false;
+                                                                                    // }}
                                                                                     onClose={() => {
-                                                                                        if (!isPermissionChangedRef.current) return;
-                                                                                        handleAutoSaveFromDropdown();
-                                                                                        isPermissionChangedRef.current = false;
+                                                                                        if (!isPermissionChangedRef.current) return
+
+                                                                                        saveRolePermissions(selectedUser?.userID, latestPermissionsRef.current)
+
+                                                                                        isPermissionChangedRef.current = false
                                                                                     }}
                                                                                     isOptionEqualToValue={(option, value) =>
                                                                                         option.widgetID === value.widgetID
@@ -1242,16 +1268,42 @@ const UserRoles = () => {
                                                                                                         getOptionLabel={(option) =>
                                                                                                             option.pageName || option.title || ''
                                                                                                         }
+                                                                                                        // onClose={() => {
+                                                                                                        //     if (!isPermissionChangedRef.current) return;
+                                                                                                        //     handleAutoSaveFromDropdown();
+                                                                                                        //     isPermissionChangedRef.current = false;
+                                                                                                        // }}
                                                                                                         onClose={() => {
-                                                                                                            if (!isPermissionChangedRef.current) return;
-                                                                                                            handleAutoSaveFromDropdown();
-                                                                                                            isPermissionChangedRef.current = false;
+                                                                                                            if (!isPermissionChangedRef.current) return
+
+                                                                                                            saveRolePermissions(selectedUser?.userID, latestPermissionsRef.current)
+
+                                                                                                            isPermissionChangedRef.current = false
                                                                                                         }}
                                                                                                         value={field.value || []}
                                                                                                         // onChange={(_, data) => field.onChange(data)}
-                                                                                                        onChange={(_, data) => {
-                                                                                                            field.onChange(data);
-                                                                                                            isPermissionChangedRef.current = true;
+                                                                                                        // onChange={(_, data) => {
+                                                                                                        //     field.onChange(data);
+                                                                                                        //     isPermissionChangedRef.current = true;
+                                                                                                        // }}
+                                                                                                        onChange={(_, selectedOptions) => {
+                                                                                                            setPermissionsOptions(prev => {
+                                                                                                                const updated = (prev[key] || []).map(item => ({
+                                                                                                                    ...item,
+                                                                                                                    isActive: selectedOptions.some(sel => sel.widgetID === item.widgetID) ? 1 : 0
+                                                                                                                }))
+
+                                                                                                                const newState = {
+                                                                                                                    ...prev,
+                                                                                                                    [key]: updated
+                                                                                                                }
+
+                                                                                                                latestPermissionsRef.current = newState
+
+                                                                                                                return newState
+                                                                                                            })
+
+                                                                                                            isPermissionChangedRef.current = true
                                                                                                         }}
                                                                                                         isOptionEqualToValue={(option, value) =>
                                                                                                             option.widgetID === value.widgetID
