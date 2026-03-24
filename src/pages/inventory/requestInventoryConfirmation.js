@@ -143,16 +143,40 @@ const requestInventoryConfirmation = () => {
 
     ]
 
-    const handleRemoveCartItem = async (productNumber, partId, numOfItem) => {
-        const res = await productsArray.removeCartItem(productNumber, partId, numOfItem, 'cart')
-        if (res.messageCode === 200) {
-            removeFromCart(partId, numOfItem)
-            inventory.fetchRequestInventory()
-        }
+    // const handleRemoveCartItem = async (productNumber, partId, numOfItem) => {
+    //     const res = await productsArray.removeCartItem(productNumber, partId, numOfItem, 'cart')
+    //     if (res.messageCode === 200) {
+    //         removeFromCart(partId, numOfItem)
+    //         inventory.fetchRequestInventory()
+    //     }
+    // }
+    // const handleRemoveCartItem = async (productNumber, partId, numOfItem) => {
+    //     const orderId = route?.query?.orderId || orderData?.orderId || responseData?.orderId
+
+    //     const res = await productsArray.removeCartItem(
+    //         productNumber,
+    //         partId,
+    //         numOfItem,
+    //         'cart',
+    //         orderId
+    //     )
+
+    //     if (res.messageCode === 200) {
+    //         removeFromCart(partId, numOfItem)
+    //         inventory.fetchRequestInventory()
+    //     }
+    // }
+    const handleRemoveCartItem = (productNumber, partId) => {
+        setLocalPartsData(prev =>
+            prev.filter(item => item.partId !== partId)
+        )
+
+        setFilteredData(prev =>
+            prev.filter(item => item.partId !== partId)
+        )
     }
-
     const [anchorEl, setAnchorEl] = useState(null)
-
+    const [localPartsData, setLocalPartsData] = useState([]);
     const handleClick = event => {
         setAnchorEl(event.currentTarget)
     }
@@ -215,7 +239,10 @@ const requestInventoryConfirmation = () => {
     const inventoryData = responseData?.inventory || orderData?.inventory
 
     const activeInventory = responseData?.inventory || orderData?.inventory
-
+    useEffect(() => {
+        const data = orderData?.parts || responseData?.parts || [];
+        setLocalPartsData(data);
+    }, [orderData, responseData]);
     // const defaultFacility = facilities.find(
     //     (cust) => cust.number === inventory?.customer_number
     // ) || null;
@@ -1087,7 +1114,8 @@ const requestInventoryConfirmation = () => {
                                 )
                             }}
                             onPaginationModelChange={setPaginationModel}
-                            rows={searchText ? filteredData : partsData}
+                            // rows={searchText ? filteredData : partsData}
+                            rows={searchText ? filteredData : localPartsData}
                             getRowId={(row, index) =>
                                 row.partId ||
                                 row.part_number ||

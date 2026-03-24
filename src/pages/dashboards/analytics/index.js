@@ -6223,7 +6223,7 @@ const index = () => {
         <form onSubmit={handleSubmitSetGoal(onSubmitSetGoal)}>
           <DialogContent>
             <Box className='unitPrice'>
-              <Controller
+              {/* <Controller
                 name="target"
                 control={controlSetGoal}
                 rules={{ required: "Target is required" }}
@@ -6248,8 +6248,53 @@ const index = () => {
                     }}
                   />
                 )}
-              />
+              /> */}
+              <Controller
+                name="target"
+                control={controlSetGoal}
+                rules={{
+                  required: "Target is required",
+                  min: {
+                    value: 0,
+                    message: "Value cannot be less than 0"
+                  }
+                }}
+                render={({ field }) => (
+                  <CustomTextField
+                    {...field}
+                    type="number"
+                    id="unit-price"
+                    fullWidth
+                    label="Target"
+                    error={!!errorsSetGoal.target}
+                    helperText={errorsSetGoal.target?.message}
+                    className='national-dash'
 
+                    onKeyDown={(e) => {
+                      if (e.key === '-' || e.key === 'Minus') {
+                        e.preventDefault()
+                      }
+                    }}
+
+                    onChange={(e) => {
+                      const value = e.target.value
+                      if (Number(value) < 0) return
+                      field.onChange(value)
+                    }}
+
+                    InputProps={{
+                      startAdornment: (
+                        <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
+                          <Icon icon="mdi:currency-usd" fontSize={20} color="#673ab7" />
+                        </InputAdornment>
+                      ),
+                      inputMode: 'decimal',
+                      step: '0.01',
+                      min: '0',
+                    }}
+                  />
+                )}
+              />
             </Box>
           </DialogContent>
           <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
