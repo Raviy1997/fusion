@@ -3195,7 +3195,7 @@ const Users = () => {
                                     {updatedUserRolesData
                                         .sort((a, b) => a.sortID - b.sortID)
                                         .map((section, sectionIndex) => (
-                                            <Box key={section.sectionID} sx={{ mb: 2 }}>
+                                            <Box key={section.sectionID} sx={{ mb: 2 }} className="cusMenu_option" >
 
                                                 {/* ✅ HEADING BACK */}
                                                 {(section.menuSection === 'Orders' ||
@@ -3316,6 +3316,7 @@ const Users = () => {
                                                                                     />
 
                                                                                     <IconButton
+                                                                                        disabled={menu.isActive !== 1 || item.isActive !== 1}   // ✅ ADD THIS
                                                                                         onClick={() => {
                                                                                             if (menu.isActive !== 1 || item.isActive !== 1) return
 
@@ -3340,7 +3341,13 @@ const Users = () => {
                                                                                             color:
                                                                                                 menu.isActive === 1 && item.isActive === 1
                                                                                                     ? "orange"
-                                                                                                    : "grey",
+                                                                                                    : "#bdbdbd",
+
+                                                                                            '&.Mui-disabled': {
+                                                                                                color: "#bdbdbd",
+                                                                                                opacity: 1
+                                                                                            },
+
                                                                                             '&:hover': {
                                                                                                 backgroundColor:
                                                                                                     menu.isActive === 1 && item.isActive === 1
@@ -3433,7 +3440,9 @@ const Users = () => {
                                                                                                     const { key: optionKey, ...optionProps } = props
 
                                                                                                     return (
-                                                                                                        <li key={optionKey} {...optionProps}>
+                                                                                                        <li key={optionKey} {...optionProps}
+                                                                                                            className={`custom-option ${selected ? 'selected' : ''}`}
+                                                                                                        >
                                                                                                             {selected ? (
                                                                                                                 <CheckBoxIcon fontSize="small" style={{ marginRight: 8 }} />
                                                                                                             ) : (
@@ -3515,7 +3524,7 @@ const Users = () => {
                                                                             isOptionEqualToValue={(o, v) => o.widgetID === v.widgetID}
 
                                                                             renderOption={(props, option, { selected }) => (
-                                                                                <li {...props}>
+                                                                                <li {...props} className={`custom-option ${selected ? 'selected' : ''}`} >
                                                                                     {selected ? (
                                                                                         <CheckBoxIcon fontSize="small" style={{ marginRight: 8 }} />
                                                                                     ) : (

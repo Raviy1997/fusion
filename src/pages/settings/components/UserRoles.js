@@ -597,6 +597,7 @@ const UserRoles = () => {
     }, [selectedRole]);
 
     return (
+
         <>
             <Card sx={{ padding: 0, width: 'auto' }}>
                 <CardContent>
@@ -986,7 +987,7 @@ const UserRoles = () => {
                             {updatedUserRolesData
                                 .sort((a, b) => a.sortID - b.sortID)
                                 .map((section, sectionIndex) => (
-                                    <Box key={section.sectionID} sx={{}}>
+                                    <Box key={section.sectionID} sx={{}} className="cusMenu_option">
 
                                         {(section.menuSection === 'Orders' ||
                                             section.menuSection === 'Reports' ||
@@ -1037,14 +1038,10 @@ const UserRoles = () => {
 
                                                                 {!hasMenuItems && (
                                                                     <Box
-                                                                        onClick={async () => {
+                                                                        onClick={() => {
                                                                             if (menu.isActive !== 1) return;
 
                                                                             const hasMenuItems = menu.menu_items?.length > 0;
-
-                                                                            if (!hasMenuItems && !isMainOpen) {
-                                                                                await handleFetchPermissions(menu, null);
-                                                                            }
 
                                                                             setActiveAutocomplete(
                                                                                 isMainOpen
@@ -1055,6 +1052,10 @@ const UserRoles = () => {
                                                                                         menuIndex
                                                                                     }
                                                                             );
+
+                                                                            if (!hasMenuItems && !isMainOpen) {
+                                                                                handleFetchPermissions(menu, null);
+                                                                            }
                                                                         }}
                                                                     >
                                                                         <IconButton
@@ -1078,7 +1079,7 @@ const UserRoles = () => {
                                                             </Box>
 
                                                             {isMainOpen && (
-                                                                <Box sx={{ width: 400 }}>
+                                                                <Box sx={{ width: 400, p: '5px' }}>
                                                                     <Controller
                                                                         name={`permissions.${menu.main_menu_id}`}
                                                                         control={control}
@@ -1114,7 +1115,11 @@ const UserRoles = () => {
                                                                                             : CheckBoxOutlineBlankIcon;
 
                                                                                         return (
-                                                                                            <li key={key} {...optionProps}>
+                                                                                            <li
+                                                                                                key={key}
+                                                                                                {...optionProps}
+                                                                                                className={`custom-option ${selected ? 'selected' : ''}`}
+                                                                                            >
                                                                                                 <SelectionIcon
                                                                                                     fontSize="small"
                                                                                                     style={{ marginRight: 8 }}
@@ -1126,10 +1131,24 @@ const UserRoles = () => {
                                                                                     renderInput={(params) => (
                                                                                         <TextField
                                                                                             {...params}
-                                                                                            placeholder={loadingPermissions[key] ? "Loading..." : ""}
+                                                                                            placeholder={loadingPermissions[key] ? "Loading..." : "Select"}
+                                                                                            InputProps={{
+                                                                                                ...params.InputProps,
+                                                                                                endAdornment: (
+                                                                                                    <>
+                                                                                                        {loadingPermissions[key] && (
+                                                                                                            <CircularProgress size={18} sx={{ mr: 1 }} />
+                                                                                                        )}
+                                                                                                        {params.InputProps.endAdornment}
+                                                                                                    </>
+                                                                                                )
+                                                                                            }}
                                                                                         />
                                                                                     )}
-                                                                                    sx={{ width: 500 }}
+                                                                                    sx={{
+                                                                                        width: 500
+
+                                                                                    }}
                                                                                 />
                                                                             );
                                                                         }}
@@ -1176,11 +1195,31 @@ const UserRoles = () => {
 
 
                                                                                     <Box
-                                                                                        onClick={async () => {
+                                                                                        // onClick={async () => {
+                                                                                        //     if (menu.isActive !== 1 || item.isActive !== 1) return;
+                                                                                        //     if (!isItemOpen) {
+                                                                                        //         await handleFetchPermissions(menu, item);
+                                                                                        //     }
+
+                                                                                        //     setActiveAutocomplete(
+                                                                                        //         isItemOpen
+                                                                                        //             ? null
+                                                                                        //             : {
+                                                                                        //                 type: "menuItem",
+                                                                                        //                 sectionIndex,
+                                                                                        //                 menuIndex,
+                                                                                        //                 itemIndex
+                                                                                        //             }
+                                                                                        //     );
+                                                                                        // }}
+                                                                                        // sx={{
+                                                                                        //     display: "flex",
+                                                                                        //     alignItems: "center",
+                                                                                        //     cursor: "pointer",
+                                                                                        //     ml: 1
+                                                                                        // }}
+                                                                                        onClick={() => {
                                                                                             if (menu.isActive !== 1 || item.isActive !== 1) return;
-                                                                                            if (!isItemOpen) {
-                                                                                                await handleFetchPermissions(menu, item);
-                                                                                            }
 
                                                                                             setActiveAutocomplete(
                                                                                                 isItemOpen
@@ -1192,12 +1231,10 @@ const UserRoles = () => {
                                                                                                         itemIndex
                                                                                                     }
                                                                                             );
-                                                                                        }}
-                                                                                        sx={{
-                                                                                            display: "flex",
-                                                                                            alignItems: "center",
-                                                                                            cursor: "pointer",
-                                                                                            ml: 1
+
+                                                                                            if (!isItemOpen) {
+                                                                                                handleFetchPermissions(menu, item);
+                                                                                            }
                                                                                         }}
                                                                                     >
                                                                                         <IconButton
@@ -1263,7 +1300,7 @@ const UserRoles = () => {
                                                                                                                 : CheckBoxOutlineBlankIcon;
 
                                                                                                             return (
-                                                                                                                <li key={optionKey} {...optionProps}>
+                                                                                                                <li key={optionKey} {...optionProps} className={`custom-option ${selected ? 'selected' : ''}`} >
                                                                                                                     <SelectionIcon
                                                                                                                         fontSize="small"
                                                                                                                         style={{ marginRight: 8 }}
@@ -1272,10 +1309,27 @@ const UserRoles = () => {
                                                                                                                 </li>
                                                                                                             );
                                                                                                         }}
+                                                                                                        // renderInput={(params) => (
+                                                                                                        //     <TextField
+                                                                                                        //         {...params}
+                                                                                                        //         placeholder={loadingPermissions[key] ? "Loading..." : ""}
+                                                                                                        //     />
+                                                                                                        // )}
                                                                                                         renderInput={(params) => (
                                                                                                             <TextField
                                                                                                                 {...params}
-                                                                                                                placeholder={loadingPermissions[key] ? "Loading..." : ""}
+                                                                                                                placeholder={loadingPermissions[key] ? "Loading..." : "Select"}
+                                                                                                                InputProps={{
+                                                                                                                    ...params.InputProps,
+                                                                                                                    endAdornment: (
+                                                                                                                        <>
+                                                                                                                            {loadingPermissions[key] && (
+                                                                                                                                <CircularProgress size={18} sx={{ mr: 1 }} />
+                                                                                                                            )}
+                                                                                                                            {params.InputProps.endAdornment}
+                                                                                                                        </>
+                                                                                                                    )
+                                                                                                                }}
                                                                                                             />
                                                                                                         )}
                                                                                                     />
@@ -1337,6 +1391,7 @@ const UserRoles = () => {
                     </Button>
                 </DialogActions >
             </Dialog >
+
         </>
     )
 }
