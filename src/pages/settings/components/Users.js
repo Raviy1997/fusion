@@ -3195,7 +3195,7 @@ const Users = () => {
                                     {updatedUserRolesData
                                         .sort((a, b) => a.sortID - b.sortID)
                                         .map((section, sectionIndex) => (
-                                            <Box key={section.sectionID} sx={{ mb: 2 }}>
+                                            <Box key={section.sectionID} sx={{ mb: 2 }} className="cusMenu_option" >
 
                                                 {/* ✅ HEADING BACK */}
                                                 {(section.menuSection === 'Orders' ||
@@ -3316,7 +3316,7 @@ const Users = () => {
                                                                                     />
 
                                                                                     <IconButton
-                                                                                        disabled={menu.isActive !== 1 || item.isActive !== 1}
+                                                                                        disabled={menu.isActive !== 1 || item.isActive !== 1}   // ✅ ADD THIS
                                                                                         onClick={() => {
                                                                                             if (menu.isActive !== 1 || item.isActive !== 1) return
 
@@ -3366,7 +3366,35 @@ const Users = () => {
                                                                                         />
                                                                                     </IconButton>
                                                                                 </Box>
+                                                                                {/* {isItemOpen && (
+                                                                                    <Box sx={{ pl: 4, mt: 1 }}>
+                                                                                        <Autocomplete
+                                                                                            multiple
+                                                                                            options={dummyOptions}
+                                                                                            disableCloseOnSelect
+                                                                                            getOptionLabel={(option) => option.label}
 
+                                                                                            renderOption={(props, option, { selected }) => {
+                                                                                                const { key, ...optionProps } = props
+
+                                                                                                return (
+                                                                                                    <li key={key} {...optionProps}>
+                                                                                                        {selected ? (
+                                                                                                            <CheckBoxIcon fontSize="small" style={{ marginRight: 8 }} />
+                                                                                                        ) : (
+                                                                                                            <CheckBoxOutlineBlankIcon fontSize="small" style={{ marginRight: 8 }} />
+                                                                                                        )}
+                                                                                                        {option.label}
+                                                                                                    </li>
+                                                                                                )
+                                                                                            }}
+
+                                                                                            renderInput={(params) => (
+                                                                                                <TextField {...params} />
+                                                                                            )}
+                                                                                        />
+                                                                                    </Box>
+                                                                                )} */}
                                                                                 {isItemOpen && (() => {
                                                                                     const key = getKey(menu.main_menu_id, item.menu_item_id)
 
@@ -3412,7 +3440,9 @@ const Users = () => {
                                                                                                     const { key: optionKey, ...optionProps } = props
 
                                                                                                     return (
-                                                                                                        <li key={optionKey} {...optionProps}>
+                                                                                                        <li key={optionKey} {...optionProps}
+                                                                                                            className={`custom-option ${selected ? 'selected' : ''}`}
+                                                                                                        >
                                                                                                             {selected ? (
                                                                                                                 <CheckBoxIcon fontSize="small" style={{ marginRight: 8 }} />
                                                                                                             ) : (
@@ -3494,7 +3524,7 @@ const Users = () => {
                                                                             isOptionEqualToValue={(o, v) => o.widgetID === v.widgetID}
 
                                                                             renderOption={(props, option, { selected }) => (
-                                                                                <li {...props}>
+                                                                                <li {...props} className={`custom-option ${selected ? 'selected' : ''}`} >
                                                                                     {selected ? (
                                                                                         <CheckBoxIcon fontSize="small" style={{ marginRight: 8 }} />
                                                                                     ) : (

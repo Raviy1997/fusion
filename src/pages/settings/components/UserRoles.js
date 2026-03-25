@@ -1038,25 +1038,6 @@ const UserRoles = () => {
 
                                                                 {!hasMenuItems && (
                                                                     <Box
-                                                                        // onClick={async () => {
-                                                                        //     if (menu.isActive !== 1) return;
-
-                                                                        //     const hasMenuItems = menu.menu_items?.length > 0;
-
-                                                                        //     if (!hasMenuItems && !isMainOpen) {
-                                                                        //         await handleFetchPermissions(menu, null);
-                                                                        //     }
-
-                                                                        //     setActiveAutocomplete(
-                                                                        //         isMainOpen
-                                                                        //             ? null
-                                                                        //             : {
-                                                                        //                 type: "mainMenu",
-                                                                        //                 sectionIndex,
-                                                                        //                 menuIndex
-                                                                        //             }
-                                                                        //     );
-                                                                        // }}
                                                                         onClick={() => {
                                                                             if (menu.isActive !== 1) return;
 
@@ -1147,12 +1128,6 @@ const UserRoles = () => {
                                                                                             </li>
                                                                                         );
                                                                                     }}
-                                                                                    // renderInput={(params) => (
-                                                                                    //     <TextField
-                                                                                    //         {...params}
-                                                                                    //         placeholder={loadingPermissions[key] ? "Loading..." : ""}
-                                                                                    //     />
-                                                                                    // )}
                                                                                     renderInput={(params) => (
                                                                                         <TextField
                                                                                             {...params}
@@ -1246,7 +1221,6 @@ const UserRoles = () => {
                                                                                         onClick={() => {
                                                                                             if (menu.isActive !== 1 || item.isActive !== 1) return;
 
-                                                                                            // ✅ pehle dropdown open
                                                                                             setActiveAutocomplete(
                                                                                                 isItemOpen
                                                                                                     ? null
@@ -1258,7 +1232,6 @@ const UserRoles = () => {
                                                                                                     }
                                                                                             );
 
-                                                                                            // ✅ API background me call (NO await)
                                                                                             if (!isItemOpen) {
                                                                                                 handleFetchPermissions(menu, item);
                                                                                             }
