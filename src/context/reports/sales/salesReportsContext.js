@@ -20,6 +20,7 @@ const defaultProvider = {
     salesPersonByDist: [],
     coursesByCatId: [],
     filteredZips: [],
+    filteredNetworkByFacility: [],
     fetchSalesCommissionSummaryReportsInformation: () => Promise.resolve(),
     fetchSalesPerson: () => Promise.resolve(),
     fetchFilteredSalesCommissionSummaryReportInfo: () => Promise.resolve(),
@@ -39,6 +40,7 @@ const defaultProvider = {
     fetchSalesPersonByDist: () => Promise.resolve(),
     fetchCoursesByCatId: () => Promise.resolve(),
     fetchFilteredItemizedSalesDocuments: () => Promise.resolve(),
+    fetchFilteredNetworkByFacility: () => Promise.resolve(),
     setLoading: () => { }
 }
 
@@ -58,6 +60,7 @@ const SalesReportProvider = ({ children }) => {
     const [filteredTrainingInfo, setFilteredTrainingInfo] = useState([])
     const [coursesByCatId, setCoursesByCatId] = useState([])
     const [filteredZips, setFilteredZips] = useState([])
+    const [filteredNetworkByFacility, setFilteredNetworkByFacility] = useState([])
 
     const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
 
@@ -329,6 +332,8 @@ const SalesReportProvider = ({ children }) => {
         myZips = [],
         myFacility = [],
         myProductItemNumbers = [],
+        idns = [],
+        gpos = [],
         daterange = '',
         page = 1
     }) => {
@@ -369,6 +374,16 @@ const SalesReportProvider = ({ children }) => {
             if (myProductItemNumbers.length > 0) {
                 const productItemNumbersStr = myProductItemNumbers.join(';')
                 formData.append('item_numbers', productItemNumbersStr)
+            }
+
+            if (idns.length > 0) {
+                const idnsStr = idns.join(';')
+                formData.append('idns', idnsStr)
+            }
+
+            if (gpos.length > 0) {
+                const gposStr = gpos.join(';')
+                formData.append('gpos', gposStr)
             }
 
             if (daterange) {
@@ -770,6 +785,8 @@ const SalesReportProvider = ({ children }) => {
         myFacility = [],
         myProductItemNumbers = [],
         daterange = '',
+        idns = [],
+        gpos = [],
         docType = 'excel',
     }) => {
         setLoading(true)
@@ -803,6 +820,17 @@ const SalesReportProvider = ({ children }) => {
             if (myProductItemNumbers.length > 0) {
                 const productItemNumbersStr = myProductItemNumbers.join(';')
                 formData.append('item_numbers', productItemNumbersStr)
+            }
+
+
+            if (idns.length > 0) {
+                const idnsStr = idns.join(';')
+                formData.append('idns', idnsStr)
+            }
+
+            if (gpos.length > 0) {
+                const gposStr = gpos.join(';')
+                formData.append('gpos', gposStr)
             }
 
             if (daterange) {
@@ -867,6 +895,36 @@ const SalesReportProvider = ({ children }) => {
         }
     }
 
+    const fetchFilteredNetworkByFacility = async (facilityIds) => {
+        setLoading(true)
+
+        try {
+            const formData = new URLSearchParams()
+            formData.append('fusion_facility_id', facilityIds)
+
+            const response = await apiRequest({
+                url: reportConfig.getFilteredNetworkByFacility,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            })
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setFilteredNetworkByFacility(response?.data || [])
+            } else {
+                toast.error(response.message)
+            }
+            return response
+        } catch (error) {
+            console.error('Error fetching bill facilities:', error)
+            toast.error(error?.response?.data?.message || 'Failed to fetch bill facilities')
+        } finally {
+            setLoading(false)
+        }
+    }
+
     const values = {
         loading,
         reportsInfo,
@@ -880,6 +938,7 @@ const SalesReportProvider = ({ children }) => {
         salesPersonByDist,
         coursesByCatId,
         filteredZips,
+        filteredNetworkByFacility,
         fetchSalesCommissionSummaryReportsInformation,
         fetchSalesOrderSummaryReportsInformation,
         fetchSalesPerson,
@@ -900,6 +959,7 @@ const SalesReportProvider = ({ children }) => {
         fetchCoursesByCatId,
         fetchFilteredItemizedSalesDocuments,
         fetchFilteredZipsByRegions,
+        fetchFilteredNetworkByFacility,
         setLoading
     }
 

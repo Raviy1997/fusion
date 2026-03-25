@@ -1,11 +1,11 @@
-import React, { useState, forwardRef, useEffect, useMemo } from 'react'
+import React, { useState, forwardRef, useEffect, useMemo, useRef } from 'react'
 import { Box, Button, Card, Grid, Checkbox, FormControlLabel, FormGroup, MenuItem, Typography, Chip } from '@mui/material'
 import Head from 'next/head'
 import CustomTextField from 'src/@core/components/mui/text-field'
 import { useRouter } from 'next/router'
 import { useSpinner } from 'src/context/SpinnerContext'
 import { useSalesReports } from 'src/hooks/reports/sales/useSales'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 import { DateRangePicker } from 'rsuite'
 import { format, startOfMonth, startOfWeek, endOfMonth, endOfWeek, subDays, addMonths } from 'date-fns'
@@ -33,6 +33,8 @@ const salesOrderSummary = () => {
     const { setLoading } = useSpinner()
     const router = useRouter()
     const billFacility = useBillFacility()
+    const didMountRef = useRef(false);
+    const prevIdsRef = useRef([]);
 
     useEffect(() => {
         reports.fetchItemizedSales()
@@ -51,6 +53,8 @@ const salesOrderSummary = () => {
     const zipControllerShow = reports?.filteredItemizedSales?.is_zip_field_visible
     const divisionsData = reports?.filteredItemizedSales?.user_divisions || [];
     const allRegions = reports?.filteredItemizedSales?.na_regions || []
+    const idnsData = (reports?.filteredNetworkByFacility?.idns ?? reports?.filteredItemizedSales?.idns) || []
+    const gposData = (reports?.filteredNetworkByFacility?.gpos ?? reports?.filteredItemizedSales?.gpos) || []
 
     const defaultStateOption = {
         number: "0",
@@ -88,12 +92,26 @@ const salesOrderSummary = () => {
         isDefault: true,
     };
 
+    const defaultIDNOption = {
+        fo_fusion_facility_id: "0",
+        network_id: "All IDNs, or select one from the list...",
+        isDefault: true,
+    };
+
+    const defaultGPOOption = {
+        fo_fusion_facility_id: "0",
+        network_id: "All GPOs, or select one from the list...",
+        isDefault: true,
+    };
+
     const updatedStateData = [defaultStateOption, ...stateData]
     const updatedFacilitiesData = [defaultFacilityOption, ...facilitiesData]
     // const productItemNumbersData = [defaultProductNumber, ...productNumbersData]
     const updatedZipData = [defaultZipOption, ...zipData]
     // const productItemNumbersData = [defaultProductNumber, ...productNumbersData]
     const updatedDivisionsData = [defaultDivisionOption, ...divisionsData]
+    const updatedIDNSData = [defaultIDNOption, ...idnsData]
+    const updatedGPOSData = [defaultGPOOption, ...gposData]
 
     const defaultSelectedRegion = useMemo(() => {
         if (allRegions?.length === 1) {
@@ -126,9 +144,41 @@ const salesOrderSummary = () => {
             productItemNumbers: [defaultProductNumber],
             divisions: [defaultDivisionOption],
             regions: [defaultRegionOption],
+            idn: [defaultIDNOption],
+            gpo: [defaultGPOOption]
         }
     })
 
+    const watchedFacilities = useWatch({ control, name: 'facilities' }) || [];
+
+    useEffect(() => {
+        if (!didMountRef.current) {
+            didMountRef.current = true;
+            return;
+        }
+
+        const currentIds = watchedFacilities
+            ?.map(d => String(d.fusion_facility_id || d.number))
+            .sort();
+
+        const prevIds = prevIdsRef.current;
+
+        const areSame =
+            currentIds.length === prevIds.length &&
+            currentIds.every((id, idx) => id === prevIds[idx]);
+
+        if (!areSame) {
+            prevIdsRef.current = currentIds;
+
+            const isDefaultSelected = currentIds.includes("0");
+
+            const idsToSend = isDefaultSelected
+                ? facilitiesData.map(f => String(f.fusion_facility_id)).join(';')
+                : currentIds.join(';');
+
+            reports.fetchFilteredNetworkByFacility(idsToSend);
+        }
+    }, [watchedFacilities]);
 
     const [personName, setPersonName] = useState([])
     const [personNameNative, setPersonNameNative] = useState([])
@@ -225,6 +275,8 @@ const salesOrderSummary = () => {
         let myRegions = []
         let myFacility = []
         let myProductItemNumbers = []
+        let idns = []
+        let gpos = []
 
         const isAllDivisionsSelected = data.divisions.some(d => d.division_id === "0")
         const isAllStateSelected = data.state.some(f => f.number === "0")
@@ -232,6 +284,8 @@ const salesOrderSummary = () => {
         const isAllRegionsSelected = data.regions.some(f => f.id === "0")
         const isAllFacilitiesSelected = data.facilities.some(f => f.number === "0")
         const isAllProductItemNumbersSelected = data.productItemNumbers.some(f => f.num === "All items, select one from the list")
+        const isAllIDNsSelected = data.idn.some(f => f.fo_fusion_facility_id === "0")
+        const isAllGPOsSelected = data.gpo.some(f => f.fo_fusion_facility_id === "0")
 
         if (divisionsData.length === 1) {
             myDivision = divisionsData[0].division_id;
@@ -275,15 +329,27 @@ const salesOrderSummary = () => {
         }
 
         if (isAllFacilitiesSelected) {
-            myFacility = facilitiesData.map(f => f.name).filter(Boolean)
+            myFacility = facilitiesData.map(f => f.fusion_facility_id).filter(Boolean)
         } else {
-            myFacility = data.facilities.map(f => f.name).filter(Boolean)
+            myFacility = data.facilities.map(f => f.fusion_facility_id).filter(Boolean)
         }
 
         if (isAllProductItemNumbersSelected) {
             myProductItemNumbers = productNumbersData.map(f => f.num).filter(Boolean)
         } else {
             myProductItemNumbers = data.productItemNumbers.map(f => f.num).filter(Boolean)
+        }
+
+        if (isAllIDNsSelected) {
+            idns = idnsData.map(f => f.fo_fusion_facility_id).filter(Boolean)
+        } else {
+            idns = data.idn.map(f => f.fo_fusion_facility_id).filter(Boolean)
+        }
+
+        if (isAllGPOsSelected) {
+            gpos = gposData.map(f => f.fo_fusion_facility_id).filter(Boolean)
+        } else {
+            gpos = data.gpo.map(f => f.fo_fusion_facility_id).filter(Boolean)
         }
 
         const daterange = `${format(new Date(startDateRange), 'MM-dd-yyyy')} to ${format(new Date(endDateRange), 'MM-dd-yyyy')}`
@@ -295,6 +361,8 @@ const salesOrderSummary = () => {
             myRegions,
             myFacility,
             myProductItemNumbers,
+            idns,
+            gpos,
             daterange,
         }
 
@@ -521,26 +589,6 @@ const salesOrderSummary = () => {
                                             name="regions"
                                             control={control}
                                             render={({ field }) => {
-
-                                                // const handleChange = (_, newValue = []) => {
-                                                //     if (!Array.isArray(newValue)) newValue = [];
-
-                                                //     const justSelected = newValue.at(-1);
-
-                                                //     if (newValue.length === 0) {
-                                                //         field.onChange([defaultSelectedRegion]);
-                                                //         return;
-                                                //     }
-
-                                                //     if (justSelected?.isDefault) {
-                                                //         field.onChange([defaultSelectedRegion]);
-                                                //         return;
-                                                //     }
-
-                                                //     const filtered = newValue.filter(opt => !opt?.isDefault);
-                                                //     field.onChange(filtered);
-                                                // };
-
                                                 const handleChange = async (_, newValue = []) => {
                                                     const justSelected = newValue.at(-1);
 
@@ -926,7 +974,146 @@ const salesOrderSummary = () => {
                                     }}
                                 />
 
+                                {zipControllerShow && (
+                                    <>
+                                        <Controller
+                                            name="idn"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue = []) => {
+                                                    const defaultOption = updatedIDNSData.find(opt => opt.isDefault);
 
+                                                    if (newValue.length === 0) {
+                                                        field.onChange([defaultOption]);
+                                                        return;
+                                                    }
+
+                                                    const justSelected = newValue.at(-1);
+                                                    if (justSelected?.isDefault) {
+                                                        field.onChange([defaultOption]);
+                                                        return;
+                                                    }
+
+                                                    const filtered = newValue.filter(opt => !opt?.isDefault);
+                                                    field.onChange(filtered);
+                                                };
+
+                                                const value = field.value || [];
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        multiple
+                                                        options={updatedIDNSData}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 6 }}
+                                                        getOptionLabel={(option) => String(option?.network_id || '')}
+                                                        value={value}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) => option.network_id === value.network_id}
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label="Select IDN"
+                                                                error={!!errors.idn}
+                                                                helperText={errors.idn?.message}
+                                                            />
+                                                        )}
+                                                        renderTags={(value, getTagProps) =>
+                                                            value.map((option, index) => {
+                                                                const isDefault = option?.isDefault;
+
+                                                                return (
+                                                                    <Chip
+                                                                        label={option.network_id}
+                                                                        {...getTagProps({ index })}
+                                                                        onDelete={isDefault ? undefined : getTagProps({ index }).onDelete}
+                                                                        sx={{
+                                                                            backgroundColor: '#fdb615',
+                                                                            color: 'white',
+                                                                            fontWeight: 'bold',
+                                                                            '& .MuiChip-deleteIcon': {
+                                                                                display: isDefault ? 'none' : 'inline',
+                                                                            },
+                                                                        }}
+                                                                    />
+                                                                );
+                                                            })
+                                                        }
+                                                    />
+                                                );
+                                            }}
+                                        />
+
+                                        <Controller
+                                            name="gpo"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const handleChange = (_, newValue = []) => {
+                                                    const defaultOption = updatedGPOSData.find(opt => opt.isDefault);
+
+                                                    if (newValue.length === 0) {
+                                                        field.onChange([defaultOption]);
+                                                        return;
+                                                    }
+
+                                                    const justSelected = newValue.at(-1);
+                                                    if (justSelected?.isDefault) {
+                                                        field.onChange([defaultOption]);
+                                                        return;
+                                                    }
+
+                                                    const filtered = newValue.filter(opt => !opt?.isDefault);
+                                                    field.onChange(filtered);
+                                                };
+
+                                                const value = field.value || [];
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        multiple
+                                                        options={updatedGPOSData}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 6 }}
+                                                        getOptionLabel={(option) => String(option?.network_id || '')}
+                                                        value={value}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) => option.network_id === value.network_id}
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label="Select GPO"
+                                                                error={!!errors.gpo}
+                                                                helperText={errors.gpo?.message}
+                                                            />
+                                                        )}
+                                                        renderTags={(value, getTagProps) =>
+                                                            value.map((option, index) => {
+                                                                const isDefault = option?.isDefault;
+
+                                                                return (
+                                                                    <Chip
+                                                                        label={option.network_id}
+                                                                        {...getTagProps({ index })}
+                                                                        onDelete={isDefault ? undefined : getTagProps({ index }).onDelete}
+                                                                        sx={{
+                                                                            backgroundColor: '#fdb615',
+                                                                            color: 'white',
+                                                                            fontWeight: 'bold',
+                                                                            '& .MuiChip-deleteIcon': {
+                                                                                display: isDefault ? 'none' : 'inline',
+                                                                            },
+                                                                        }}
+                                                                    />
+                                                                );
+                                                            })
+                                                        }
+                                                    />
+                                                );
+                                            }}
+                                        />
+                                    </>
+                                )
+                                }
                                 <Typography variant='div' sx={{ pb: 2, fontSize: 18 }}>Date Range</Typography>
                                 <DateRangePicker
                                     format="MM-dd-yyyy"
@@ -950,7 +1137,7 @@ const salesOrderSummary = () => {
                     </Card>
                 </Grid>
             </Grid>
-        </div>
+        </div >
     )
 }
 
