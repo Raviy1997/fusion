@@ -271,15 +271,15 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
         const updatedFilters = { ...filters, docType: 'pdf' };
         const res = await report.fetchFilteredItemizedSalesDocuments(updatedFilters);
         try {
-            const { daterange = '', reports = [] } = res?.data || {};
+            const { daterange = '', reports = [], zipcodes = '' } = res?.data || {};
+            const hasZipcodes = Boolean(zipcodes);
 
             const tableBody = [];
 
-            // Define headers
             const headers = [
                 'Region',
                 'State',
-                ...(showZip ? ['Zip'] : []),
+                ...(hasZipcodes ? ['Zip'] : []),
                 'Facility',
                 'Facility PO #',
                 'Type',
@@ -291,7 +291,9 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                 'Unit Price',
                 'Total',
                 'Sales Rep',
-                'Physician'
+                'Physician',
+                ...(hasZipcodes ? ['IDN'] : []),
+                ...(hasZipcodes ? ['GPO'] : []),
             ];
 
             tableBody.push(headers.map(header => ({
@@ -304,7 +306,7 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                     tableBody.push([
                         { text: report?.na_region || '-', style: 'tableCell' },
                         { text: report.state || '-', style: 'tableCell' },
-                        ...(showZip ? [{ text: report.zipcode || '-', style: 'tableCell' }] : []),
+                        ...(hasZipcodes ? [{ text: report.zipcode || '-', style: 'tableCell' }] : []),
                         { text: report.facility || '-', style: 'tableCell' },
                         { text: report.facility_po || '-', style: 'tableCell' },
                         { text: report.type || '-', style: 'tableCell' },
@@ -316,7 +318,9 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                         { text: report.unit_price?.toString() || '-', style: 'tableCell' },
                         { text: report.total?.toString() || '-', style: 'tableCell' },
                         { text: report.sales_rep || '-', style: 'tableCell' },
-                        { text: report.physician || '-', style: 'tableCell' }
+                        { text: report.physician || '-', style: 'tableCell' },
+                        ...(hasZipcodes ? [{ text: report.idn || '-', style: 'tableCell' }] : []),
+                        ...(hasZipcodes ? [{ text: report.gpo || '-', style: 'tableCell' }] : []),
                     ]);
                 });
             } else {
@@ -326,28 +330,24 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                 ]);
             }
 
-            // const widths = [
-            //     50,
-            //     ...(showZip ? [20] : []),
-            //     80, 50, 40, 20, 65, 90, 55, 20, 50, 40, 60, 60
-            // ];
-
             const widths = [
-                45,
-                45,
-                ...(showZip ? [30] : []),
-                75,
-                50,
                 35,
-                20,
-                60,
-                85,
-                50,
-                20,
-                45,
                 35,
-                55,
-                55
+                ...(hasZipcodes ? [25] : []),
+                65,
+                45,
+                30,
+                20,
+                50,
+                70,
+                45,
+                20,
+                40,
+                30,
+                45,
+                45,
+                ...(hasZipcodes ? [25] : []),
+                ...(hasZipcodes ? [25] : []),
             ];
 
 
@@ -372,7 +372,6 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                         style: 'tableWrapper',
                         table: {
                             headerRows: 0,
-                            // widths: Array(headers.length).fill('*'),
                             widths: widths,
                             body: tableBody
                         },
@@ -386,7 +385,8 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                             paddingRight: () => 5,
                             paddingTop: () => 6,
                             paddingBottom: () => 6
-                        }
+                        },
+                        dontBreakRows: true
                     }
                 ],
                 styles: {
@@ -418,7 +418,7 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                         alignment: 'left'
                     },
                     tableCell: {
-                        fontSize: 9,
+                        fontSize: 8,
                         color: '#fcb63a'
                     },
                     noData: {
@@ -476,69 +476,6 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
         link.click();
         link.remove();
         setPdfLoading(false);
-        // const csvRows = [];
-
-        // const csvSafe = (text) => {
-        //     if (text == null) return '';
-        //     const str = text.toString();
-        //     if (str.includes(',') || str.includes('"') || str.includes('\n')) {
-        //         return `"${str.replace(/"/g, '""')}"`;
-        //     }
-        //     return str;
-        // };
-
-        // const headerRow = [
-        //     'State',
-        //     ...(showZip ? ['Zip'] : []),
-        //     'Facility',
-        //     'Facility PO #',
-        //     'Type',
-        //     'SO #',
-        //     'Item Number',
-        //     'Description',
-        //     'Date',
-        //     'Qty',
-        //     'Unit Price',
-        //     'Total',
-        //     'Sales Rep',
-        //     'Physician',
-        // ];
-        // csvRows.push(headerRow);
-
-        // csvRows.push([]);
-
-        // reports.forEach((item) => {
-        //     const row = [
-        //         csvSafe(item?.state),
-        //         ...(showZip ? [csvSafe(item?.zipcode)] : []),
-        //         csvSafe(item?.facility),
-        //         csvSafe(item?.facility_po),
-        //         csvSafe(item?.type),
-        //         csvSafe(item?.so_num),
-        //         csvSafe(item?.part_number),
-        //         csvSafe(item?.part_description),
-        //         csvSafe(item?.invoice_date),
-        //         csvSafe(item?.qty),
-        //         csvSafe(item?.unit_price),
-        //         csvSafe(item?.total),
-        //         csvSafe(item?.sales_rep),
-        //         csvSafe(item?.physician),
-        //     ];
-        //     csvRows.push(row);
-        //     csvRows.push([]);
-
-        // });
-
-        // const csvContent = csvRows.map(row => row.join(',')).join('\n');
-        // const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        // const url = URL.createObjectURL(blob);
-
-        // const link = document.createElement('a');
-        // link.href = url;
-        // link.setAttribute('download', 'ItemizedSalesReport.csv');
-        // document.body.appendChild(link);
-        // link.click();
-        // document.body.removeChild(link);
     };
 
 
@@ -661,6 +598,12 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                                                 <th style={th}>TOTAL</th>
                                                 <th style={th}>Sales Rep</th>
                                                 <th style={th}>Physician</th>
+                                                {zipCodes &&
+                                                    <>
+                                                        <th style={th}>IDN</th>
+                                                        <th style={th}>GPO</th>
+                                                    </>
+                                                }
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -683,6 +626,11 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                                                     <td style={border}><p style={textOrg}>{item?.total}</p></td>
                                                     <td style={border}><p style={textOrg}>{item?.sales_rep}</p></td>
                                                     <td style={border}><p style={textOrg}>{item?.physician}</p></td>
+                                                    {zipCodes &&
+                                                        <>
+                                                            <td style={border}><p style={textOrg}>{item?.idn}</p></td>
+                                                            <td style={border}><p style={textOrg}>{item?.gpo}</p></td>
+                                                        </>}
                                                 </tr>
                                             ))}
 

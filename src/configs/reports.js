@@ -6,6 +6,7 @@ export default {
     getItemizedSalesReport: '/report/itemized-sales/',
     getPaginationItemizedSalesReport: '/report/itemized-sales/infinite-scroll/',
     getFilteredZipsByRegions: '/report/itemized-sales/filter-na-region-zips/',
+    getFilteredNetworkByFacility: '/report/itemized-sales/filter-network-by-facility/',
 
     // INVENTORY REPORT URLS
     getInventoryAvailableForSaleReport: '/report/inventory/available-for-sales/',
