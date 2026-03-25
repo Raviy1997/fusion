@@ -99,8 +99,11 @@ const FormsProvider = ({ children }) => {
                     'Content-Type': 'application/x-www-form-urlencoded'
                 }
             })
-
-            toast.success(response?.message || 'Folder created successfully!')
+            if (response?.message == "This Form category is already added, Please add another.") {
+                toast.error(response?.message)
+            } else {
+                toast.success(response?.message || 'Folder created successfully!')
+            }
             fetchFormsCategory()
             return response
         } catch (error) {

@@ -262,7 +262,6 @@ const UsersProvider = ({ children }) => {
                 },
                 token
             })
-
             toast.success("Permissions updated successfully")
 
             return response
