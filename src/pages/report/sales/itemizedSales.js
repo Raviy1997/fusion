@@ -471,6 +471,13 @@ const salesOrderSummary = () => {
                                                         getOptionLabel={(option) => option?.division_name || option.label || ''}
                                                         value={value}
                                                         onChange={handleChange}
+                                                        slotProps={{
+                                                            popper: {
+                                                                sx: {
+                                                                    zIndex: 1
+                                                                }
+                                                            }
+                                                        }}
                                                         isOptionEqualToValue={(option, value) => option.division_id === value.division_id}
                                                         disableClearable
                                                         renderInput={(params) => (
@@ -547,6 +554,13 @@ const salesOrderSummary = () => {
                                                 value={value}
                                                 onChange={handleChange}
                                                 isOptionEqualToValue={(option, value) => option.name === value.name}
+                                                slotProps={{
+                                                    popper: {
+                                                        sx: {
+                                                            zIndex: 1
+                                                        }
+                                                    }
+                                                }}
                                                 renderInput={(params) => (
                                                     <CustomTextField
                                                         {...params}
@@ -663,6 +677,13 @@ const salesOrderSummary = () => {
                                                         onChange={handleChange}
                                                         isOptionEqualToValue={(option, value) => option.id === value.id}
                                                         disableClearable
+                                                        slotProps={{
+                                                            popper: {
+                                                                sx: {
+                                                                    zIndex: 1
+                                                                }
+                                                            }
+                                                        }}
                                                         renderInput={(params) => (
                                                             <CustomTextField
                                                                 {...params}
@@ -780,6 +801,13 @@ const salesOrderSummary = () => {
                                                         isOptionEqualToValue={(option, value) =>
                                                             typeof option === "string" ? option === value : option.num === value.num
                                                         }
+                                                        slotProps={{
+                                                            popper: {
+                                                                sx: {
+                                                                    zIndex: 1
+                                                                }
+                                                            }
+                                                        }}
                                                         renderInput={(params) => (
                                                             <CustomTextField
                                                                 {...params}
@@ -871,6 +899,13 @@ const salesOrderSummary = () => {
                                                 value={value}
                                                 onChange={handleChange}
                                                 isOptionEqualToValue={(option, value) => option.number === value.number}
+                                                slotProps={{
+                                                    popper: {
+                                                        sx: {
+                                                            zIndex: 1
+                                                        }
+                                                    }
+                                                }}
                                                 renderInput={(params) => (
                                                     <CustomTextField
                                                         {...params}
@@ -940,6 +975,13 @@ const salesOrderSummary = () => {
                                                 value={value}
                                                 onChange={handleChange}
                                                 isOptionEqualToValue={(option, value) => option.num === value.num}
+                                                slotProps={{
+                                                    popper: {
+                                                        sx: {
+                                                            zIndex: 1
+                                                        }
+                                                    }
+                                                }}
                                                 renderInput={(params) => (
                                                     <CustomTextField
                                                         {...params}
@@ -1010,6 +1052,13 @@ const salesOrderSummary = () => {
                                                         value={value}
                                                         onChange={handleChange}
                                                         isOptionEqualToValue={(option, value) => option.network_id === value.network_id}
+                                                        slotProps={{
+                                                            popper: {
+                                                                sx: {
+                                                                    zIndex: 1
+                                                                }
+                                                            }
+                                                        }}
                                                         renderInput={(params) => (
                                                             <CustomTextField
                                                                 {...params}
@@ -1078,6 +1127,13 @@ const salesOrderSummary = () => {
                                                         value={value}
                                                         onChange={handleChange}
                                                         isOptionEqualToValue={(option, value) => option.network_id === value.network_id}
+                                                        slotProps={{
+                                                            popper: {
+                                                                sx: {
+                                                                    zIndex: 1
+                                                                }
+                                                            }
+                                                        }}
                                                         renderInput={(params) => (
                                                             <CustomTextField
                                                                 {...params}
