@@ -3247,6 +3247,8 @@ const Users = () => {
                                                                 />
 
                                                                 <IconButton
+                                                                    disabled={menu.isActive !== 1}
+
                                                                     onClick={() => {
                                                                         if (menu.isActive !== 1) return
 
@@ -3262,8 +3264,18 @@ const Users = () => {
                                                                                 : { type: "main", sectionIndex, menuIndex }
                                                                         )
                                                                     }}
+
                                                                     sx={{
-                                                                        color: menu.isActive === 1 ? "orange" : "grey",
+                                                                        color: menu.isActive === 1 ? "orange" : "#bdbdbd",
+
+                                                                        cursor: menu.isActive === 1 ? "pointer" : "not-allowed",
+
+                                                                        '&.Mui-disabled': {
+                                                                            color: "#bdbdbd",
+                                                                            opacity: 1,
+                                                                            cursor: "not-allowed"
+                                                                        },
+
                                                                         '&:hover': {
                                                                             backgroundColor:
                                                                                 menu.isActive === 1
@@ -3278,6 +3290,10 @@ const Users = () => {
                                                                                 ? "mdi:minus-circle-outline"
                                                                                 : "mdi:plus-circle-outline"
                                                                         }
+                                                                        fontSize={18}
+                                                                        style={{
+                                                                            color: menu.isActive === 1 ? "orange" : "#bdbdbd" // ✅ icon bhi grey
+                                                                        }}
                                                                     />
                                                                 </IconButton>
                                                             </Box>
@@ -3344,17 +3360,23 @@ const Users = () => {
                                                                                                     ? "orange"
                                                                                                     : "#bdbdbd",
 
+                                                                                            cursor:
+                                                                                                menu.isActive === 1 && item.isActive === 1
+                                                                                                    ? "pointer"
+                                                                                                    : "not-allowed",
+
                                                                                             '&.Mui-disabled': {
                                                                                                 color: "#bdbdbd",
-                                                                                                opacity: 1
+                                                                                                opacity: 1,
+                                                                                                cursor: "not-allowed"
                                                                                             },
 
                                                                                             '&:hover': {
                                                                                                 backgroundColor:
                                                                                                     menu.isActive === 1 && item.isActive === 1
                                                                                                         ? "rgba(255,165,0,0.2)"
-                                                                                                        : "transparent",
-                                                                                            },
+                                                                                                        : "transparent"
+                                                                                            }
                                                                                         }}
                                                                                     >
                                                                                         <Icon
