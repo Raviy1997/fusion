@@ -11,7 +11,7 @@ import CustomTextField from 'src/@core/components/mui/text-field';
 import { DataGrid } from '@mui/x-data-grid';
 import Paper from '@mui/material/Paper';
 import { useProductCategoryDashboards } from 'src/hooks/dashboards/productCategoryDashbords';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSpinner } from 'src/context/SpinnerContext';
 import { Controller, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -257,7 +257,8 @@ const index = () => {
         };
     }, [appliedFilters, topPerformers, products]);
 
-
+    const topPerformersTotalsRef = useRef(topPerformersTotals);
+    useEffect(() => { topPerformersTotalsRef.current = topPerformersTotals; }, [topPerformersTotals]);
 
     const topPerformersChartOptions = useMemo(() => {
         const addTotalLabels = (chartCtx) => {
@@ -266,7 +267,8 @@ const index = () => {
 
             el.querySelectorAll('.apex-bar-total').forEach(n => n.remove());
 
-            if (!topPerformersTotals?.length) return;
+            const totals = topPerformersTotalsRef.current;
+            if (!totals?.length) return;
 
             const svg = el.querySelector('svg');
             if (!svg) return;
@@ -294,21 +296,21 @@ const index = () => {
                 g.plotHeight ??
                 0;
 
-            const nBars = topPerformersTotals.length;
+            const nBars = totals.length;
             if (!gridWidth || !gridHeight || !nBars) return;
 
             const maxVal =
                 g.maxY ??
                 g.maxValsInArrayIndex ??
                 g.stackedSeriesTotals?.[0] ??
-                Math.max(...topPerformersTotals) * 1.15;
+                Math.max(...totals) * 1.15;
 
             if (!maxVal) return;
 
             const rowH = gridHeight / nBars;
             const svgNS = 'http://www.w3.org/2000/svg';
 
-            topPerformersTotals.forEach((total, i) => {
+            totals.forEach((total, i) => {
                 const x = translateX + (total / maxVal) * gridWidth + 8;
                 const y = translateY + rowH * i + rowH / 2 + 4.5;
 
@@ -383,7 +385,7 @@ const index = () => {
                 active: { filter: { type: 'none' } }
             }
         };
-    }, [topPerformersCategories, topPerformersTotals, isMobile, products]);
+    }, [topPerformersCategories, isMobile, products]);
 
 
     // const filteredYoyDownRows = searchText
