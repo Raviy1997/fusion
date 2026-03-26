@@ -407,6 +407,7 @@ const salesCommissionSummary = () => {
                                             );
                                         }, [locationGroupsData]);
 
+
                                         const sortedOptionsMulti = useMemo(() => {
                                             const others = [...locationGroupsData].sort((a, b) =>
                                                 a.lg_name.localeCompare(b.lg_name)

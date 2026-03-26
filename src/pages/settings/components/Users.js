@@ -1020,6 +1020,7 @@ const Users = () => {
     const handleClickCloseEditUser = () => {
         resetEdit(null)
         setOpenEditUser(false)
+        setActiveDropdown(null)
     }
 
 
@@ -3366,35 +3367,7 @@ const Users = () => {
                                                                                         />
                                                                                     </IconButton>
                                                                                 </Box>
-                                                                                {/* {isItemOpen && (
-                                                                                    <Box sx={{ pl: 4, mt: 1 }}>
-                                                                                        <Autocomplete
-                                                                                            multiple
-                                                                                            options={dummyOptions}
-                                                                                            disableCloseOnSelect
-                                                                                            getOptionLabel={(option) => option.label}
 
-                                                                                            renderOption={(props, option, { selected }) => {
-                                                                                                const { key, ...optionProps } = props
-
-                                                                                                return (
-                                                                                                    <li key={key} {...optionProps}>
-                                                                                                        {selected ? (
-                                                                                                            <CheckBoxIcon fontSize="small" style={{ marginRight: 8 }} />
-                                                                                                        ) : (
-                                                                                                            <CheckBoxOutlineBlankIcon fontSize="small" style={{ marginRight: 8 }} />
-                                                                                                        )}
-                                                                                                        {option.label}
-                                                                                                    </li>
-                                                                                                )
-                                                                                            }}
-
-                                                                                            renderInput={(params) => (
-                                                                                                <TextField {...params} />
-                                                                                            )}
-                                                                                        />
-                                                                                    </Box>
-                                                                                )} */}
                                                                                 {isItemOpen && (() => {
                                                                                     const key = getKey(menu.main_menu_id, item.menu_item_id)
 

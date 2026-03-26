@@ -411,6 +411,7 @@ const UserRoles = () => {
 
                         selectedOptions.forEach(option => {
                             formattedPermissions.push({
+                                widgetID: option.widgetID,
                                 widgetName: option.widgetName,
                                 foMainMenuID: mainMenuId,
                                 foMainMenuItemsID: 0,
@@ -470,6 +471,7 @@ const UserRoles = () => {
                         const selectedOptions = permissions?.[mainMenuId] || [];
                         selectedOptions.forEach(option => {
                             formattedPermissions.push({
+                                widgetID: option.widgetID,
                                 widgetName: option.widgetName,
                                 foMainMenuID: mainMenuId,
                                 foMainMenuItemsID: 0,
@@ -484,6 +486,7 @@ const UserRoles = () => {
 
                             selectedOptions.forEach(option => {
                                 formattedPermissions.push({
+                                    widgetID: option.widgetID,
                                     widgetName: option.widgetName,
                                     foMainMenuID: mainMenuId,
                                     foMainMenuItemsID: item.menu_item_id,

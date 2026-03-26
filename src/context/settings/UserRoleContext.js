@@ -161,6 +161,9 @@ const UserRoleProvider = ({ children }) => {
                     'Content-Type': 'application/x-www-form-urlencoded'
                 }
             });
+            if (response?.message == "success" || response?.success) {
+                toast.success("Permissions saved successfully")
+            }
 
             return response;
         } catch (error) {
