@@ -355,21 +355,61 @@ const UserRoles = () => {
     }, [openEditRole, reset]);
 
 
+    // const handleChange = (sectionIndex, menuIndex, menuItemIndex, type) => {
+    //     setUpdatedUserRolesData(prevData => {
+    //         const updatedData = [...prevData];
+
+    //         if (type === "mainMenu") {
+    //             updatedData[sectionIndex].menu[menuIndex].isActive = updatedData[sectionIndex].menu[menuIndex].isActive ? 0 : 1;
+    //         } else if (type === "menuItem") {
+    //             updatedData[sectionIndex].menu[menuIndex].menu_items[menuItemIndex].isActive =
+    //                 updatedData[sectionIndex].menu[menuIndex].menu_items[menuItemIndex].isActive ? 0 : 1;
+    //         }
+
+    //         return updatedData;
+    //     });
+    // };
     const handleChange = (sectionIndex, menuIndex, menuItemIndex, type) => {
         setUpdatedUserRolesData(prevData => {
             const updatedData = [...prevData];
 
             if (type === "mainMenu") {
-                updatedData[sectionIndex].menu[menuIndex].isActive = updatedData[sectionIndex].menu[menuIndex].isActive ? 0 : 1;
-            } else if (type === "menuItem") {
-                updatedData[sectionIndex].menu[menuIndex].menu_items[menuItemIndex].isActive =
-                    updatedData[sectionIndex].menu[menuIndex].menu_items[menuItemIndex].isActive ? 0 : 1;
+                const menu = updatedData[sectionIndex].menu[menuIndex];
+
+                const newValue = menu.isActive ? 0 : 1;
+
+                updatedData[sectionIndex].menu[menuIndex] = {
+                    ...menu,
+                    isActive: newValue,
+                    menu_items: menu.menu_items.map(item => ({
+                        ...item,
+                        isActive: newValue === 0 ? 0 : item.isActive
+                    }))
+                };
+            }
+
+            else if (type === "menuItem") {
+                const menu = updatedData[sectionIndex].menu[menuIndex];
+
+                const updatedItems = menu.menu_items.map((item, idx) => {
+                    if (idx === menuItemIndex) {
+                        return {
+                            ...item,
+                            isActive: item.isActive ? 0 : 1
+                        };
+                    }
+                    return item;
+                });
+
+                updatedData[sectionIndex].menu[menuIndex] = {
+                    ...menu,
+                    menu_items: updatedItems
+                };
             }
 
             return updatedData;
         });
     };
-
 
     const onSubmit = async ({ role, description }) => {
         const payload = {

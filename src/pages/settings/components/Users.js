@@ -1245,37 +1245,78 @@ const Users = () => {
         setFilteredData(filtered);
     };
 
-    const handleChangeUserRoles = (sectionIndex, menuIndex, menuItemIndex, type) => {
-        setUpdatedUserRolesData(prevData => {
-            const updatedData = prevData.map((section, sIndex) => {
-                if (sIndex !== sectionIndex) return section;
+    // const handleChangeUserRoles = (sectionIndex, menuIndex, menuItemIndex, type) => {
+    //     setUpdatedUserRolesData(prevData => {
+    //         const updatedData = prevData.map((section, sIndex) => {
+    //             if (sIndex !== sectionIndex) return section;
 
-                const updatedSection = {
-                    ...section, menu: section.menu.map((menu, mIndex) => {
-                        if (mIndex !== menuIndex) return menu;
+    //             const updatedSection = {
+    //                 ...section, menu: section.menu.map((menu, mIndex) => {
+    //                     if (mIndex !== menuIndex) return menu;
 
-                        if (type === "mainMenu") {
-                            return { ...menu, isActive: menu.isActive ? 0 : 1 };
-                        } else if (type === "menuItem") {
-                            return {
-                                ...menu,
-                                menu_items: menu.menu_items.map((item, iIndex) => {
-                                    if (iIndex !== menuItemIndex) return item;
-                                    return { ...item, isActive: item.isActive ? 0 : 1 };
-                                })
-                            };
+    //                     if (type === "mainMenu") {
+    //                         return { ...menu, isActive: menu.isActive ? 0 : 1 };
+    //                     } else if (type === "menuItem") {
+    //                         return {
+    //                             ...menu,
+    //                             menu_items: menu.menu_items.map((item, iIndex) => {
+    //                                 if (iIndex !== menuItemIndex) return item;
+    //                                 return { ...item, isActive: item.isActive ? 0 : 1 };
+    //                             })
+    //                         };
+    //                     }
+    //                     return menu;
+    //                 })
+    //             };
+
+    //             return updatedSection;
+    //         });
+
+    //         return updatedData;
+    //     });
+    // };
+    const handleChangeUserRoles = (sectionIndex, menuIndex, itemIndex, type) => {
+        setUpdatedUserRolesData(prev => {
+            const updated = [...prev]
+
+            if (type === "mainMenu") {
+                const menu = updated[sectionIndex].menu[menuIndex]
+
+                const newValue = menu.isActive === 1 ? 0 : 1
+
+                updated[sectionIndex].menu[menuIndex] = {
+                    ...menu,
+                    isActive: newValue,
+
+                    menu_items: menu.menu_items?.map(item => ({
+                        ...item,
+                        isActive: newValue === 0 ? 0 : item.isActive
+                    }))
+                }
+            }
+
+            if (type === "menuItem") {
+                const menu = updated[sectionIndex].menu[menuIndex]
+
+                const updatedItems = menu.menu_items.map((item, idx) => {
+                    if (idx === itemIndex) {
+                        return {
+                            ...item,
+                            isActive: item.isActive === 1 ? 0 : 1
                         }
-                        return menu;
-                    })
-                };
+                    }
+                    return item
+                })
 
-                return updatedSection;
-            });
+                updated[sectionIndex].menu[menuIndex] = {
+                    ...menu,
+                    menu_items: updatedItems
+                }
+            }
 
-            return updatedData;
-        });
-    };
-
+            return updated
+        })
+    }
     const isRolesChanged = JSON.stringify(updatedUserRolesData) !== JSON.stringify(initialUserRolesData);
 
     const checkboxOptions = [
