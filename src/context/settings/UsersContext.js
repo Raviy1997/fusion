@@ -242,6 +242,7 @@ const UsersProvider = ({ children }) => {
                 .flat()
                 .filter(item => item.isActive === 1)
                 .map(item => ({
+                    widgetID: item.widgetID,
                     widgetName: item.widgetName,
                     foMainMenuID: item.foMainMenuID,
                     foMainMenuItemsID: item.foMainMenuItemsID || 0,
