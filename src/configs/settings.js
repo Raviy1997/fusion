@@ -133,6 +133,10 @@ export default {
     getCapCodes: '/settings/cap-code-sheet/',
 
 
+    // Sterile Kits URLs
+    getSterileKit: '/sterile-rules-sheet/',
+
+
     // Distributors/LocationGroups URLs
     getLocationGroups: '/settings/location-groups/',
 

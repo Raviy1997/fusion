@@ -33,6 +33,7 @@ import { DashboardAnalyticsProvider } from './dashboards/dashboardAnalyticsConte
 import { DashboardLoadingProvider } from './DashboardLoadingContext'
 import { DivisionProvider } from './settings/DivisionContext'
 import { SyncCronsProvider } from './settings/SyncCronsContext'
+import { SterileKitsProvider } from './settings/SterileKitsContext'
 
 const AppProvider = ({ children }) => {
     return (
@@ -68,7 +69,9 @@ const AppProvider = ({ children }) => {
                                                                                                                             <DashboardAnalyticsProvider>
                                                                                                                                 <DivisionProvider>
                                                                                                                                     <SyncCronsProvider>
-                                                                                                                                        {children}
+                                                                                                                                        <SterileKitsProvider>
+                                                                                                                                            {children}
+                                                                                                                                        </SterileKitsProvider>
                                                                                                                                     </SyncCronsProvider>
                                                                                                                                 </DivisionProvider>
                                                                                                                             </DashboardAnalyticsProvider>

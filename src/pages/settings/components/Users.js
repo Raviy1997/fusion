@@ -1279,6 +1279,7 @@ const Users = () => {
 
     const checkboxOptions = [
         'Announcement',
+        'Sterile Kits',
         'CAP Codes',
         'Divisions',
         'Distributors',
