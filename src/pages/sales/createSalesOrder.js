@@ -33,6 +33,7 @@ import NewAddFacility from '../myteam/components/myFacilities/NewAddFacility'
 import { useMyFacilities } from 'src/hooks/myTeam/myFacilities'
 import AddCapCodesModalV2 from './components/AddCapCodesModalV2'
 import EditCapCodesModalV2 from './components/EditCapCodesModalV2'
+import AddItemSterileModal from './components/AddItemSterileModal'
 
 const CustomListbox = React.forwardRef(function CustomListbox(props, ref) {
     const {
@@ -2575,7 +2576,7 @@ const createSalesOrder = () => {
                 setFacilityRefreshState={setFacilityRefreshState} facilityRefreshState={facilityRefreshState} selectedFacilityDetails={selectedFacilityDetails} />
 
 
-            <AddItemModal open={openAddItem} handleOpen={handleClickOpenAddItem} handleClose={handleClickCloseAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} allograftProducts={allograftProducts} isPriceLocked={isPriceLocked} myRole={myRole} />
+            {/* <AddItemModal open={openAddItem} handleOpen={handleClickOpenAddItem} handleClose={handleClickCloseAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} allograftProducts={allograftProducts} isPriceLocked={isPriceLocked} myRole={myRole} /> */}
 
 
             <EditItemModal open={openEditItem} handleOpen={handleClickOpenEditItem} handleClose={handleClickCloseEditItem} productDetails={productDetails} onItemAdded={handleItemAdded} allograftProducts={allograftProducts} isPriceLocked={isPriceLocked} myRole={myRole} />
@@ -2593,6 +2594,8 @@ const createSalesOrder = () => {
             }
             {/* <EditCapCodesModal open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} searchProductList={searchProductList} /> */}
             <EditCapCodesModalV2 open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} searchProductList={implantsProducts} selectedFacilityDetails={selectedFacilityDetails} />
+
+            <AddItemSterileModal open={openAddItem} handleOpen={handleClickOpenAddItem} handleClose={handleClickCloseAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} allograftProducts={allograftProducts} isPriceLocked={isPriceLocked} myRole={myRole} />
 
         </div >
     )
