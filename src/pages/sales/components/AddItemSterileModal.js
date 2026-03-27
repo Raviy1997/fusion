@@ -140,10 +140,17 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
             const productData = product?.product || {};
             const isSelected = selectedProductIndex === index;
 
+            const isAssociated = productData?.is_associated_product;
+
+            const dynamicType = isSelected
+                ? 'Normal'
+                : 'Sterile';
+
             return {
                 cart_type: 'invoice',
-                product_type: 'Normal',
-                item_type: 'Normal',
+
+                product_type: dynamicType,
+                item_type: dynamicType,
 
                 partId: productData?.partId,
                 product_number: productData?.num,
@@ -169,25 +176,25 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
 
         console.log(updatedData, "FINAL ARRAY DATA");
 
-        const res = await product.addToCartSterileProduct(updatedData);
+        // const res = await product.addToCartSterileProduct(updatedData);
 
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            handleCloseModal();
-            setLots({});
-            setShowValidation(false);
-            setPrices({});
-            setQuantity(1);
-            setSelectedProductIndex(null);
+        // if (res?.messageCode === 200 && res?.messageType === 'success') {
+        //     handleCloseModal();
+        //     setLots({});
+        //     setShowValidation(false);
+        //     setPrices({});
+        //     setQuantity(1);
+        //     setSelectedProductIndex(null);
 
-            if (setFlag) setFlag(true);
+        //     if (setFlag) setFlag(true);
 
-            if (soNum) {
-                billFacility.fetchEditItem(soNum);
-            } else if (typeof onItemAdded === 'function') {
-                onItemAdded();
-                billFacility.fetchBillFacilities();
-            }
-        }
+        //     if (soNum) {
+        //         billFacility.fetchEditItem(soNum);
+        //     } else if (typeof onItemAdded === 'function') {
+        //         onItemAdded();
+        //         billFacility.fetchBillFacilities();
+        //     }
+        // }
     };
 
     const hasNoSelection = selectedProductIndex === null;
