@@ -14,7 +14,7 @@ module.exports = {
   },
   compiler: {
     // Remove ALL console.* (log, warn, error, info, debug, etc.)
-    // removeConsole: true  
+    removeConsole: true
   },
   // output: 'export',
   webpack: config => {
