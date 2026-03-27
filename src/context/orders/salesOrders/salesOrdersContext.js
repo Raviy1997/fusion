@@ -361,6 +361,9 @@ const SalesOrdersProvider = ({ children }) => {
             formData.append('doctor-satisfaction', formDataValues.doctor_satisfaction || '')
             formData.append('lmr-comments', formDataValues.lmr_comments || '')
             formData.append('btn-type', formDataValues.btn_type || 'Save-Progress')
+            if (formDataValues.floor_override_reason) {
+                formData.append('floor_override_reason', formDataValues.floor_override_reason)
+            }
             formDataValues.surgeryTypes?.forEach(item => {
                 formData.append('surgery-type', item.id)
             })
@@ -948,7 +951,7 @@ const SalesOrdersProvider = ({ children }) => {
         }
     }
 
-    const approvedOverrideRequestOrder = async (soNum, approvedPricesObj) => {
+    const approvedOverrideRequestOrder = async (soNum, approvedPricesObj, multiplierOption = null) => {
         setLoading(true)
 
         try {
@@ -961,6 +964,10 @@ const SalesOrdersProvider = ({ children }) => {
             })
 
             formData.append('approved-prices', JSON.stringify(approvedPricesObj))
+
+        if (multiplierOption) {
+            formData.append('multiplier_option', multiplierOption)
+        }
 
             const response = await apiRequest({
                 url: settingsConfig.approvedOverrideRequest,

@@ -215,6 +215,43 @@ const overrideRequest = () => {
                     </Typography>
                 ),
             },
+            {
+                accessorKey: 'override_type',
+                header: 'Type',
+                size: 80,
+                Cell: ({ row }) => {
+                    const type = row.original.override_type || 'Normal'
+                    const chipColors = {
+                        Locked:  { bg: '#e8f5e9', color: '#2e7d32', border: '#81c784' },
+                        Capcode: { bg: '#e3f2fd', color: '#1565c0', border: '#90caf9' },
+                        Floor:   { bg: '#ffebee', color: '#c62828', border: '#ef9a9a' },
+                        Normal:  { bg: '#fff3e0', color: '#e65100', border: '#ffb74d' },
+                    }
+                    const c = chipColors[type] || chipColors.Normal
+                    return (
+                        <Box
+                            component='span'
+                            sx={{
+                                display: 'inline-block',
+                                width: '72px',
+                                textAlign: 'center',
+                                px: '10px',
+                                py: '4px',
+                                borderRadius: '20px',
+                                fontSize: '11px',
+                                fontWeight: 600,
+                                backgroundColor: c.bg,
+                                color: c.color,
+                                border: `1px solid ${c.border}`,
+                                whiteSpace: 'nowrap',
+                                boxSizing: 'border-box',
+                            }}
+                        >
+                            {type}
+                        </Box>
+                    )
+                },
+            },
         ],
         []
     )
@@ -754,6 +791,24 @@ const overrideRequest = () => {
 
     const handleApprove = async () => {
         const res = await billFacility.approvedOverrideRequestOrder(selectedRow?.so_num, approvedPrices)
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
+            handleClickCloseSalesReview()
+            setApprovedPrices({})
+            billFacility.fetchOverrideRequestOrders()
+        }
+    }
+
+    const handleFloorApproveWithReduction = async () => {
+        const res = await billFacility.approvedOverrideRequestOrder(selectedRow?.so_num, approvedPrices, 'floor_with_reduction')
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
+            handleClickCloseSalesReview()
+            setApprovedPrices({})
+            billFacility.fetchOverrideRequestOrders()
+        }
+    }
+
+    const handleFloorApproveNoReduction = async () => {
+        const res = await billFacility.approvedOverrideRequestOrder(selectedRow?.so_num, approvedPrices, 'floor_no_reduction')
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleClickCloseSalesReview()
             setApprovedPrices({})
@@ -1384,75 +1439,156 @@ const overrideRequest = () => {
                 open={openSalesReview}
                 onClose={handleClickCloseSalesReview}
                 aria-labelledby='customized-dialog-title'
-                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+                sx={{
+                    '& .MuiDialog-paper': {
+                        overflow: 'visible',
+                        maxHeight: '92vh',
+                        borderRadius: '12px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        boxShadow: '0 8px 32px rgba(0,0,0,0.18)',
+                    }
+                }}
             >
-                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#1F9D57" }}>
-                    <Typography variant='h6' component='span' color="white">
-                        Override Price Request for {overrideRequestOrderDetails?.facility_name}
-                    </Typography>
+                <DialogTitle id='customized-dialog-title' sx={{
+                    p: '16px 24px',
+                    background: '#f5a623',
+                    borderRadius: '12px 12px 0 0',
+                    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                    position: 'relative', overflow: 'visible'
+                }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                        <Icon icon='mdi:alert-circle-outline' fontSize={22} color="white" />
+                        <Typography variant='h6' component='span' color="white" sx={{ fontWeight: 600 }}>
+                            Override Price Request for {overrideRequestOrderDetails?.facility_name}
+                            {selectedRow?.override_type && (() => {
+                                const badgeColors = {
+                                    Locked:  { bg: '#e8f5e9', color: '#2e7d32', border: '#81c784' },
+                                    Capcode: { bg: '#e3f2fd', color: '#1565c0', border: '#90caf9' },
+                                    Floor:   { bg: '#ffebee', color: '#c62828', border: '#ef9a9a' },
+                                    Normal:  { bg: 'rgba(255,255,255,0.2)', color: '#fff', border: 'rgba(255,255,255,0.4)' },
+                                }
+                                const bc = badgeColors[selectedRow.override_type] || badgeColors.Normal
+                                return (
+                                    <Box component='span' sx={{ ml: 2, px: 1.5, py: 0.3, borderRadius: '4px', fontSize: '11px', fontWeight: 700, backgroundColor: bc.bg, color: bc.color, border: `1px solid ${bc.border}` }}>
+                                        {selectedRow.override_type}
+                                    </Box>
+                                )
+                            })()}
+                        </Typography>
+                    </Box>
                     <CustomCloseButton className="cus-secondary-greenclose" aria-label='close' onClick={handleClickCloseSalesReview}>
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
-                <DialogContent>
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, mb: 5 }}>
-                        <Typography variant='div' component='p'>
-                            <b>Facility Name : </b>{overrideRequestOrderDetails?.facility_name} </Typography>
-                        <Typography variant='div' component='p'>
-                            <b>Rep Name : </b>{overrideRequestOrderDetails?.rep_name}  </Typography>
-                    </Box>
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, mb: 5 }}>
-                        <Typography variant='div' component='p'>
-                            <b>Distributor: </b> {overrideRequestOrderDetails?.distributor}</Typography>
-                        <Typography variant='div' component='p'>
-                            <b>Rep Phone:</b> {overrideRequestOrderDetails?.rep_phone}</Typography>
-                    </Box>
 
-                    <table class="table overrideRequest">
-                        <thead>
-                            <tr>
-                                <th>Part Number </th>
-                                <th>Product Description</th>
-                                <th>QTY</th>
-                                <th>Original Price</th>
-                                <th>Requested Price</th>
-                                <th>Approved Price</th>
-                            </tr>
-                        </thead>
-                        <tbody id="products-info">
-                            {overrideRequestOrderDetails?.products?.map((item, index) => (
-                                <tr key={index}>
-                                    <td>{item?.productNumber}</td>
-                                    <td>{item?.productDescription}</td>
-                                    <td>{item?.qty}</td>
-                                    <td>{Number(item?.original_price).toFixed(2)}</td>
-                                    <td>{item?.requested_price}</td>
-                                    <td>
-                                        {item?.is_text_field_visible === 1 &&
-                                            <div class="input-group">
-                                                <div class="input-group-prepend"><span class="input-group-text">$</span></div>
-                                                <CustomTextField
-                                                    fullWidth
-                                                    sx={{ mb: 6 }}
-                                                    value={approvedPrices[item?.productNumber] || ''}
-                                                    onChange={(e) => handlePriceChange(item?.productNumber, e.target.value)}
-                                                />
-                                            </div>
-                                        }
-                                    </td>
+                <DialogContent sx={{ pt: 2.5, pb: 2, px: 3, display: 'flex', flexDirection: 'column', overflow: 'auto', flex: 1 }}>
+                    {(() => {
+                        const cardStyle = { background: '#f9f9f9', padding: '12px 16px', borderRadius: 8, borderLeft: '4px solid #f5a623' }
+                        const labelStyle = { fontSize: 11, color: '#666', textTransform: 'uppercase', margin: 0, letterSpacing: '0.4px' }
+                        const valueStyle = { fontSize: 14, fontWeight: 600, color: '#333', marginTop: 4, lineHeight: 1.3 }
+                        return (
+                            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px', mb: 2, flexShrink: 0 }}>
+                                <div style={cardStyle}>
+                                    <p style={labelStyle}>Facility</p>
+                                    <div style={valueStyle}>{overrideRequestOrderDetails?.facility_name || '—'}</div>
+                                </div>
+                                <div style={cardStyle}>
+                                    <p style={labelStyle}>Rep</p>
+                                    <div style={valueStyle}>{overrideRequestOrderDetails?.rep_name || '—'}</div>
+                                </div>
+                                <div style={cardStyle}>
+                                    <p style={labelStyle}>Distributor</p>
+                                    <div style={valueStyle}>{overrideRequestOrderDetails?.distributor || '—'}</div>
+                                </div>
+                                <div style={cardStyle}>
+                                    <p style={labelStyle}>Phone</p>
+                                    <div style={valueStyle}>{overrideRequestOrderDetails?.rep_phone || '—'}</div>
+                                </div>
+                            </Box>
+                        )
+                    })()}
+
+                    {selectedRow?.override_type === 'Floor' && (
+                        <Box sx={{ mb: 2, p: 2, backgroundColor: '#fff8f0', border: '1px solid #ffc107', borderRadius: '8px', flexShrink: 0 }}>
+                            <Typography variant='body2' sx={{ fontWeight: 600, mb: 0.5, color: '#856404' }}>
+                                <Icon icon="mdi:information-outline" fontSize={14} style={{ verticalAlign: 'middle', marginRight: 4 }} />
+                                Rep's Reason for Override:
+                            </Typography>
+                            <Typography variant='body2' sx={{ color: overrideRequestOrderDetails?.floor_override_reason ? '#555' : '#999', fontStyle: overrideRequestOrderDetails?.floor_override_reason ? 'normal' : 'italic' }}>
+                                {overrideRequestOrderDetails?.floor_override_reason || 'No reason provided'}
+                            </Typography>
+                        </Box>
+                    )}
+
+                    <Box sx={{ overflowY: 'auto', flex: 1, minHeight: 0, border: '1px solid #e0e0e0', borderRadius: '8px', overflowX: 'auto' }}>
+                        {(() => {
+                            const showApprovedPrice = !['Locked', 'Capcode'].includes(selectedRow?.override_type)
+                            const showFloorPrice = selectedRow?.override_type === 'Floor'
+                            const thBase = { padding: '10px 12px', borderBottom: '2px solid #e0e0e0', fontSize: 11, fontWeight: 600, color: '#666', textTransform: 'uppercase', letterSpacing: '0.4px', position: 'sticky', top: 0, background: '#f5f5f5' }
+                            return (
+                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+                            <thead>
+                                <tr style={{ backgroundColor: '#f5f5f5' }}>
+                                    <th style={{ ...thBase, textAlign: 'left' }}>Part Number</th>
+                                    <th style={{ ...thBase, textAlign: 'left' }}>Description</th>
+                                    <th style={{ ...thBase, textAlign: 'center' }}>QTY</th>
+                                    {showFloorPrice && <th style={{ ...thBase, textAlign: 'right' }}>Floor Price</th>}
+                                    <th style={{ ...thBase, textAlign: 'right' }}>Original</th>
+                                    <th style={{ ...thBase, textAlign: 'right' }}>Requested</th>
+                                    {showApprovedPrice && <th style={{ ...thBase, textAlign: 'right' }}>Approved Price</th>}
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
-
-
+                            </thead>
+                            <tbody>
+                                {overrideRequestOrderDetails?.products?.map((item, index) => (
+                                    <tr key={index} style={{ backgroundColor: index % 2 === 0 ? '#fff' : '#fafafa' }}>
+                                        <td style={{ padding: '10px 12px', borderBottom: '1px solid #eee', fontWeight: 500, color: '#333', fontSize: 12 }}>{item?.productNumber}</td>
+                                        <td style={{ padding: '10px 12px', borderBottom: '1px solid #eee', color: '#555', fontSize: 12 }}>{item?.productDescription}</td>
+                                        <td style={{ padding: '10px 12px', borderBottom: '1px solid #eee', textAlign: 'center', fontSize: 12 }}>{item?.productQuantity ?? item?.qty ?? '-'}</td>
+                                        {showFloorPrice && <td style={{ padding: '10px 12px', borderBottom: '1px solid #eee', textAlign: 'right', fontSize: 12, color: '#555', fontWeight: 500 }}>{item?.full_commission_price ? `$${Number(item.full_commission_price).toFixed(2)}` : '-'}</td>}
+                                        <td style={{ padding: '10px 12px', borderBottom: '1px solid #eee', textAlign: 'right', fontSize: 12 }}>${Number(item?.original_price).toFixed(2)}</td>
+                                        <td style={{ padding: '10px 12px', borderBottom: '1px solid #eee', textAlign: 'right', fontSize: 12, color: '#f5a623', fontWeight: 600 }}>${item?.requested_price}</td>
+                                        {showApprovedPrice && (
+                                            <td style={{ padding: '10px 12px', borderBottom: '1px solid #eee', textAlign: 'right' }}>
+                                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 0.5 }}>
+                                                    <Typography variant='body2' sx={{ fontSize: 12, color: '#333' }}>$</Typography>
+                                                    <CustomTextField
+                                                        sx={{ mb: 0, width: '90px', '& .MuiInputBase-input': { padding: '4px 6px', fontSize: 12, textAlign: 'right' } }}
+                                                        value={approvedPrices[item?.productNumber] || ''}
+                                                        onChange={(e) => handlePriceChange(item?.productNumber, e.target.value)}
+                                                    />
+                                                </Box>
+                                            </td>
+                                        )}
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                            )
+                        })()}
+                    </Box>
                 </DialogContent>
-
-                <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5, display: 'flex', justifyContent: 'center' }}>
-                    <Button variant='contained' type='submit' onClick={handleApprove}>Approve</Button>
-                    <Button variant='outlined' className='custom-danger-btn' onClick={handleClickOpenDeniedOverrideRequest}>Deny</Button>
-                </DialogActions >
-            </Dialog >
+                                                
+                <DialogActions sx={{ border: '1px solid rgba(0,0,0,0.05)', pt: 2, pb: 2, px: 4, display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
+                    {selectedRow?.override_type === 'Floor' ? (
+                        <>
+                            <Button variant='contained' type='submit' onClick={handleFloorApproveWithReduction} sx={{ background: '#c62828', '&:hover': { background: '#b71c1c' } }}>Approve with Reduction</Button>
+                            <Button variant='outlined' type='submit' onClick={handleFloorApproveNoReduction} sx={{ color: '#888', borderColor: '#ccc', fontSize: '12px', '&:hover': { borderColor: '#aaa', background: '#f5f5f5' } }}>Approve W/O Reduction</Button>
+                            <Button variant='outlined' sx={{ color: '#EA5455', borderColor: '#EA5455', '&:hover': { borderColor: '#c0392b', color: '#c0392b' } }} onClick={handleClickOpenDeniedOverrideRequest}>Deny</Button>
+                        </>
+                    ) : ['Locked', 'Capcode'].includes(selectedRow?.override_type) ? (
+                        <>
+                            <Button variant='contained' type='submit' onClick={handleApprove} sx={{ background: '#f5a623', '&:hover': { background: '#e09000' } }}>Approve</Button>
+                            <Button variant='outlined' sx={{ color: '#EA5455', borderColor: '#EA5455', '&:hover': { borderColor: '#c0392b', color: '#c0392b' } }} onClick={handleClickOpenDeniedOverrideRequest}>Deny</Button>
+                        </>
+                    ) : (
+                        <>
+                            <Button variant='contained' type='submit' onClick={handleApprove} sx={{ background: '#f5a623', '&:hover': { background: '#e09000' } }}>Approve</Button>
+                            <Button variant='outlined' sx={{ color: '#EA5455', borderColor: '#EA5455', '&:hover': { borderColor: '#c0392b', color: '#c0392b' } }} onClick={handleClickOpenDeniedOverrideRequest}>Deny</Button>
+                        </>
+                    )}
+                </DialogActions>
+            </Dialog>
 
 
             {/* ORDER PREVIEW */}
