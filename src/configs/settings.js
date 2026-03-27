@@ -27,10 +27,12 @@ export default {
     getProductInfo: '/products/info/',
     getCapCodeProductInfo: '/bill-facility/cap-code-rule/',
     getCapCodeImplantInfo: '/bill-facility/cap-code-rule/implant-info/',
+    getSterileProductInfo: '/sterile-rules/',
 
     addToCartProduct: '/add-to-cart/',
     addToCartLapiLockProduct: '/bill-facility/update-lapilock-items/',
     addToCartCapCodeProduct: '/bill-facility/update-capcode-items/',
+    addToCartSterileProduct: '/sterile-items-to-cart/',
 
 
     // Pricing Rule URLs

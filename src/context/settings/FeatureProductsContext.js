@@ -35,6 +35,8 @@ const defaultProvider = {
     fetchCapCodeImplantInfo: () => Promise.resolve(),
     addToCartCapCodeProduct: () => Promise.resolve(),
     removeCapCodeCartItem: () => Promise.resolve(),
+    fetchSterileProductInformation: () => Promise.resolve(),
+    addToCartSterileProduct: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -184,7 +186,6 @@ const FeaturedProductsProvider = ({ children }) => {
 
             if (cart_type === 'cart') {
                 formData.append('product_number', product_number);
-                // Send rest of the fields empty
                 formData.append('product_type', '');
                 formData.append('item_type', '');
                 formData.append('partId', partId);
@@ -598,6 +599,80 @@ const FeaturedProductsProvider = ({ children }) => {
         }
     };
 
+
+    const fetchSterileProductInformation = async (partNumber, selectedCustomer, selectedFusionFacilityId) => {
+        setLoading(true);
+        try {
+            const urlEncodedData = new URLSearchParams();
+            urlEncodedData.append('sterile_sku', partNumber);
+            // urlEncodedData.append('customer_name', selectedCustomer || null);
+            urlEncodedData.append('fusion_facility_id', selectedFusionFacilityId || null);
+
+            const response = await apiRequest({
+                url: settingsConfig.getSterileProductInfo,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: urlEncodedData.toString()
+            });
+
+            if (response.messageCode === 200 && response.messageType === 'success') {
+                setProductInfo(response);
+            } else {
+                toast.error(response?.message)
+            }
+            return response;
+        } catch (error) {
+            console.error('Error fetching products by part numbers:', error);
+            toast.error(error.response?.data?.message || 'Something went wrong');
+            throw error;
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const addToCartSterileProduct = async (productData) => {
+        setLoading(true);
+        try {
+            const formData = new URLSearchParams();
+
+            formData.append('sterile_items', JSON.stringify(productData));
+            // formData.append('order_id', productData?.order_id || productData?.so_num || '');
+
+
+            const response = await apiRequest({
+                url: settingsConfig.addToCartSterileProduct,
+                method: 'POST',
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                },
+                data: formData.toString()
+            });
+
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                setProductInfo(response);
+                setLoading(false);
+                toast.success(response?.message || 'Product added to cart successfully');
+                return response;
+            } else {
+                setLoading(false);
+                toast.error(response?.message || 'Failed to add product to cart');
+            }
+
+        } catch (error) {
+            console.error('Error adding product to cart:', error);
+            setLoading(false);
+            toast.error(error.response?.data?.message || 'Something went wrong');
+            throw error;
+        } finally {
+            setLoading(false);
+        }
+    };
+
+
     const values = {
         featuredProducts,
         products,
@@ -620,6 +695,8 @@ const FeaturedProductsProvider = ({ children }) => {
         fetchCapCodeImplantInfo,
         addToCartCapCodeProduct,
         removeCapCodeCartItem,
+        fetchSterileProductInformation,
+        addToCartSterileProduct,
         setLoading
     }
 

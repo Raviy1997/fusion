@@ -5,7 +5,9 @@ import {
     DialogTitle,
     Grid,
     DialogContent,
-    DialogActions, TextField, Typography
+    DialogActions, TextField, Typography,
+    Checkbox,
+    FormControlLabel
 } from '@mui/material'
 import { Icon } from '@iconify/react'
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -33,26 +35,29 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     }
 }))
 
-const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, allograftProducts, isPriceLocked, myRole, flag, setFlag }) => {
+const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, isPriceLocked, myRole, flag, setFlag }) => {
     const product = featuredProducts()
     const billFacility = useBillFacility()
     const router = useRouter()
 
     const { handleAddToCartWithTracking, updateCartCounts } = useCart();
+    const products = productDetails?.products
 
-
-    const [price, setPrice] = useState('0.00')
+    const [prices, setPrices] = useState({});
     const [quantity, setQuantity] = useState(1)
-    const [lot, setLot] = useState('')
+    const [lots, setLots] = useState({});
     const [isOverrideRequested, setIsOverrideRequested] = useState(false);
     const [openMetalogix, setOpenMetalogix] = useState(false);
     const [pendingQuantity, setPendingQuantity] = useState(null);
     const [showValidation, setShowValidation] = useState(false);
+    const [selectedProductIndex, setSelectedProductIndex] = useState(0);
 
     const allograftRequriedFieldProducts = billFacility?.billFacilities?.fb_specific_allograft_subbranches_products || []
-    const isLotRequired = allograftRequriedFieldProducts.includes(productDetails?.product?.num);
     const soNum = router?.query?.so_num
 
+    const isLotInvalid = (index) => {
+        return !lots[index]?.trim();
+    };
     const handleOpenMetalogixModal = (newQty) => {
         setPendingQuantity(newQty);
         setOpenMetalogix(true);
@@ -67,55 +72,22 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, a
         }, 100);
     };
 
-
-    const isAllograft = Array.isArray(allograftProducts) &&
-        allograftProducts.includes(productDetails?.product?.num);
-
-    const maxAvailable = Number(productDetails?.total?.avl_for_sale) || 0;
-
-    // const handleIncrement = () => {
-    //     if (newQuantity % 2 !== 0) {
-    //         handleOpenMetalogixModal();
-    //     }
-    //     setQuantity(prev => {
-    //         if (isAllograft) {
-    //             return prev < maxAvailable ? prev + 1 : prev;
-    //         }
-    //         return prev + 1;
-    //     });
-    // };
-
-
-    // useEffect(() => {
-    //     if (productDetails?.product?.num === '100540' && quantity === 1 && open) {
-    //         handleOpenMetalogixModal(quantity);
-    //     }
-    // }, [quantity, productDetails?.product?.num, open]);
+    const handleLotChange = (index, value) => {
+        setLots(prev => ({
+            ...prev,
+            [index]: value
+        }));
+    };
 
     const handleIncrement = () => {
-        const newQuantity = isAllograft
-            ? quantity < maxAvailable
-                ? quantity + 1
-                : quantity
-            : quantity + 1;
+        const newQuantity = quantity + 1;
 
-
-        // if (productDetails?.product?.num === '100540' && newQuantity % 2 !== 0) {
-        //     handleOpenMetalogixModal(newQuantity);
-        // }
         setQuantity(newQuantity);
-
-        // setQuantity(newQuantity);
     };
 
     const handleDecrement = () => {
         if (quantity > 1) {
             const newQuantity = quantity - 1;
-
-            // if (productDetails?.product?.num === '100540' && newQuantity % 2 !== 0) {
-            //     handleOpenMetalogixModal();
-            // }
-
             setQuantity(newQuantity);
         }
     };
@@ -140,82 +112,91 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, a
 
 
     useEffect(() => {
-        if (productDetails?.product?.best_price) {
-            setPrice(Number(productDetails?.product?.best_price).toFixed(2))
-        }
-    }, [productDetails])
+        if (!products?.length) return;
+
+        const initialPrices = {};
+
+        products.forEach((product, index) => {
+            const isChecked = selectedProductIndex === index;
+            initialPrices[index] = getPriceByRule(product, isChecked);
+        });
+
+        setPrices(initialPrices);
+    }, [products, selectedProductIndex]);
 
 
-    const handleAdd = async (manualQty = null, skipCheck = false) => {
-        if (manualQty && manualQty.nativeEvent) {
-            manualQty = null;
-        }
-
-        const productData = productDetails?.product;
-        const availability = productDetails?.total?.avl_for_sale
-        const currentQty = manualQty ?? quantity
-
-        const isLotRequired =
-            allograftRequriedFieldProducts.includes(productData?.num) &&
-            Number(availability) > 0;
-
+    const handleAdd = async () => {
         setShowValidation(true);
 
-        if (isLotRequired && !lot.trim()) {
-            return;
-        }
+        const hasSelectedProduct = selectedProductIndex !== null;
 
+        const hasInvalidLot = products?.some((_, index) =>
+            selectedProductIndex === index && !lots[index]?.trim()
+        );
 
-        if (!skipCheck && productData?.num === '100540' && currentQty % 2 !== 0) {
-            handleOpenMetalogixModal(currentQty);
-            return;
-        }
+        if (!hasSelectedProduct || hasInvalidLot) return;
 
-        const updatedData = {
-            cart_type: 'invoice',
-            product_type: 'Normal',
-            item_type: 'Normal',
-            partId: productData?.partId,
-            product_number: productData?.num,
-            product_name: productData?.description,
-            upc: productData?.upc,
-            qty: currentQty || 1,
-            unit_price: price,
-            availability: availability || '',
-            uom: productData?.uom || '',
-            lot_num: lot || '',
-            note: '',
-            total_price: price * quantity,
-            default_unit_price: Number(productData?.best_price).toFixed(2),
-            product_image: productData?.image || '',
-            so_num: soNum
-        }
+        const updatedData = products.map((product, index) => {
+            const productData = product?.product || {};
+            const isSelected = selectedProductIndex === index;
 
-        const res = await product.addToCartProduct(updatedData)
+            return {
+                cart_type: 'invoice',
+                product_type: 'Normal',
+                item_type: 'Normal',
+
+                partId: productData?.partId,
+                product_number: productData?.num,
+                product_name: productData?.description,
+                upc: productData?.upc,
+
+                qty: quantity || 1,
+                unit_price: Number(prices[index] || 0),
+                total_price: Number(prices[index] || 0) * (quantity || 1),
+
+                availability: product?.total?.avl_for_sale || '',
+                uom: productData?.uom || '',
+
+                lot_num: isSelected ? lots[index] || '' : '',
+                note: '',
+                default_unit_price: Number(productData?.best_price || 0).toFixed(2),
+                product_image: productData?.image || '',
+                so_num: soNum || '',
+
+                is_included_on_facility_invoice: isSelected
+            };
+        });
+
+        console.log(updatedData, "FINAL ARRAY DATA");
+
+        const res = await product.addToCartSterileProduct(updatedData);
+
         if (res?.messageCode === 200 && res?.messageType === 'success') {
-            handleCloseModal()
-            setLot('')
-            setShowValidation(false)
-            setPrice('0.00')
-            setQuantity(1)
-            // handleAddToCartWithTracking(updatedData);
+            handleCloseModal();
+            setLots({});
+            setShowValidation(false);
+            setPrices({});
+            setQuantity(1);
+            setSelectedProductIndex(null);
+
             if (setFlag) setFlag(true);
+
             if (soNum) {
-                billFacility.fetchEditItem(soNum)
+                billFacility.fetchEditItem(soNum);
             } else if (typeof onItemAdded === 'function') {
                 onItemAdded();
-                billFacility.fetchBillFacilities()
+                billFacility.fetchBillFacilities();
             }
         }
     };
 
-    const isAvailable = Number(productDetails?.total?.avl_for_sale) > 0;
+    const hasNoSelection = selectedProductIndex === null;
 
-    const isAddDisabled = isAllograft && !isAvailable;
+    const hasInvalidLot = products?.some((_, index) =>
+        !lots[index]?.trim()
+    );
 
-    // const handleRequestPriceOverride = () => {
-    //     setIsOverrideRequested(prev => !prev);
-    // };
+    const isAddDisabled = hasNoSelection || hasInvalidLot;
 
 
     const handleRequestPriceOverride = () => {
@@ -257,13 +238,63 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, a
 
     const handleCloseModal = () => {
         setQuantity(1)
-        setPrice('0.00')
+        setPrices({})
         setIsOverrideRequested(false)
         handleClose()
         setOpenMetalogix(false)
         setPendingQuantity(null);
         setShowValidation(false)
+        setSelectedProductIndex(0)
     }
+
+    const handleProductSelect = (index) => {
+        setSelectedProductIndex(prev => {
+            const newIndex = prev === index ? null : index;
+
+            setPrices(prevPrices => {
+                const updated = { ...prevPrices };
+
+                products.forEach((product, i) => {
+                    updated[i] = getPriceByRule(product);
+                });
+
+                return updated;
+            });
+
+            return newIndex;
+        });
+    };
+
+    const getPriceByRule = (product, isChecked) => {
+        return isChecked
+            ? Number(product?.product?.best_price || 0).toFixed(2)
+            : Number(product?.product?.static_price || 0).toFixed(2);
+    };
+
+
+    const isPriceReadOnly = (index) => {
+        const isChecked = selectedProductIndex === index;
+        if (!isChecked) return true;
+
+        if (isPriceLocked === 1) {
+            const isPrivilegedUser = [1, 13, 16].includes(myRole);
+
+            if (isPrivilegedUser) return false;
+
+            return !isOverrideRequested;
+        }
+
+        return false;
+    };
+
+    const getDisplayPrice = (product, index) => {
+        const isChecked = selectedProductIndex === index;
+
+        return isChecked
+            ? Number(product.product.best_price || 0)
+            : Number(product.product.static_price || 0);
+
+    };
 
     return (
         <div>
@@ -289,399 +320,166 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, a
                 </DialogTitle>
 
                 <DialogContent className='p-30' sx={{ width: '95%', my: '20px', mx: 'auto' }}>
-                    <Grid container spacing={5} className="productInfoSec" sx={{ flexWrap: 'wrap' }}>
-                        <Grid item className='productInfo'>
-                            <Typography variant='h4' sx={{ color: '#fdb615', mb: 2 }}>{productDetails?.product?.description}  </Typography>
-                            <Typography variant='h6' sx={{ opacity: 0.4, mb: 2 }}>{productDetails?.product?.num}</Typography>
+                    {products?.map((product, index) =>
+                        <Grid container spacing={5} className="productInfoSec" sx={{ flexWrap: 'wrap' }}>
+                            <Grid item className='productInfo'>
+                                <Typography variant='h4' sx={{ color: '#fdb615', mb: 2 }}>{product?.product?.description}  </Typography>
+                                <Typography variant='h6' sx={{ opacity: 0.4, mb: 2 }}>{product?.product?.num}</Typography>
 
-                            {productDetails?.product?.price_type !== 'List' &&
-                                (
-                                    <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: 'red', mb: 2, textDecoration: 'line-through' }}>${Number(productDetails?.product?.list_price).toFixed(2)}</Typography>
-                                )}
-
-                            <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: '#fdb615', mb: 2 }}>&nbsp; ${Number(productDetails?.product?.best_price).toFixed(2)}</Typography>
-
-                            <Box className="product-image" sx={{ width: '80%', display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around', gap: 4, pt: 5, pb: 5 }}>
-                                <img src={
-                                    productDetails?.product?.image
-                                        ? productDetails?.product?.image
-                                        : '/images/products/image-placeholder-icon.png'
-                                }
-                                    alt="Product"
-                                    width="100%"
-                                    loading="lazy"
-                                />
-                            </Box>
-                        </Grid>
-                        <Grid item className='productInfo'>
-                            <Typography variant='h4' sx={{ mb: 2 }}>UPC:{productDetails?.product?.upc}</Typography>
-                            <Typography variant='h6' sx={{ mb: 7, color: '#28C76F' }}>  Availability: {Object.keys(productDetails?.total || {}).length > 0 ? productDetails.total.avl_for_sale : 0}
-                            </Typography>
-                            {/* <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                Unit Price
-                                {(myRole == 'Admin' || myRole == 'Price Specialist') &&
-                                    <Typography component="span" sx={{ cursor: 'pointer' }} onClick={handleRequestPriceOverride}>
-                                        <Icon icon="mdi:cash" fontSize={20} />Request Pricing Override
-                                    </Typography>
-                                }
-                            </Typography>
-                            <Box className="unitPrice" sx={{ mb: 5 }}>
-                                <CustomTextField
-                                    fullWidth
-                                    value={price}
-                                    onChange={(e) => {
-                                        const val = e.target.value
-                                        if (!isNaN(Number(val))) {
-                                            setPrice(val)
-                                        }
-                                    }}
-                                    InputProps={{
-                                        ...{
-                                            startAdornment: (
-                                                <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
-                                                    <Icon icon='mdi:currency-usd' fontSize={20} color="#673ab7" />
-                                                </InputAdornment>
-                                            ),
-                                            inputMode: 'decimal'
-                                        },
-                                        readOnly: isPriceLocked === 1 && !isOverrideRequested,
-                                        step: '0.01',
-                                        min: '0',
-                                    }}
-                                />
-                            </Box> */}
-
-                            <Typography
-                                variant="body2"
-                                sx={{
-                                    fontSize: '22px',
-                                    mb: 2,
-                                    mt: 3,
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'space-between'
-                                }}
-                            >
-                                Unit Price
-
-                                {/* {isPriceLocked === 1 &&
-                                    !(myRole === 'Admin' || myRole === 'Price Specialist') && (
-                                        <Typography
-                                            component="span"
-                                            sx={{ cursor: 'pointer' }}
-                                            onClick={handleRequestPriceOverride}
-                                        >
-                                            <Icon icon="mdi:cash" fontSize={20} /> Request Pricing Override
-                                        </Typography>
-                                    )} */}
-                                {isPriceLocked === 1 &&
-                                    !(myRole === 1 || myRole === 16 || myRole === 13) && (
-                                        <Typography
-                                            variant="body2"
-                                            sx={{ cursor: 'pointer', display: 'flex', gap: 3 }}
-                                            onClick={handleRequestPriceOverride}
-                                        >
-                                            <Icon icon="mdi:cash" fontSize={20} /> Request Pricing Override
-                                        </Typography>
+                                {product?.product?.price_type !== 'List' &&
+                                    (
+                                        <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: 'red', mb: 2, textDecoration: 'line-through' }}>${Number(product?.product?.list_price).toFixed(2)}</Typography>
                                     )}
 
-                            </Typography>
-
-                            <Box className="unitPrice" sx={{ mb: 5 }}>
-                                <CustomTextField
-                                    id="unit-price"
-                                    fullWidth
-                                    value={price}
-                                    onChange={(e) => {
-                                        const val = e.target.value;
-                                        if (!isNaN(Number(val))) {
-                                            setPrice(val);
-                                        }
-                                    }}
-                                    InputProps={{
-                                        startAdornment: (
-                                            <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
-                                                <Icon icon="mdi:currency-usd" fontSize={20} color="#673ab7" />
-                                            </InputAdornment>
-                                        ),
-                                        inputMode: 'decimal',
-                                        readOnly: (() => {
-                                            if (isPriceLocked === 1) {
-                                                if (myRole === 1 || myRole === 16 || myRole === 13) return false;
-                                                return !isOverrideRequested;
-                                            } else {
-                                                return false;
-                                            }
-                                        })(),
-                                        step: '0.01',
-                                        min: '0',
-                                    }}
-                                />
-                            </Box>
-
-
-                            <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
-                                Quantity
-                            </Typography>
-                            <Box className="incremen-decrement-block" sx={{ display: 'flex', alignItems: 'center', mt: 1 }}>
-                                <IconButton
-                                    className="increment-sign"
-                                    size="small"
-                                    onClick={handleDecrement}
-                                    disabled={quantity === 1}
-                                    sx={{ color: quantity === 1 ? 'grey.400' : 'error.main' }}
-                                >
-                                    <Icon icon="mdi:minus-thick" />
-                                </IconButton>
-                                <Typography className="inc-dec-valu" variant="body1" sx={{ mx: 1 }}>
-                                    {quantity}
+                                <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: '#fdb615', mb: 2 }}>&nbsp;
+                                    ${getDisplayPrice(product, index).toFixed(2)}
                                 </Typography>
-                                <IconButton
-                                    className="decrement-sign"
-                                    size="small"
-                                    onClick={handleIncrement}
-                                    color="primary"
-                                    disabled={isAddDisabled}
-                                >
-                                    <Icon icon="mdi:plus-thick" />
-                                </IconButton>
-                            </Box>
-                            <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
-                                Lot #
-                            </Typography>
-                            <Box className="lot" sx={{ mb: 3 }} >
-                                <CustomTextField
-                                    value={lot}
-                                    onChange={(e) => setLot(e.target.value)}
-                                    fullWidth
-                                    InputProps={{
-                                        startAdornment: (
-                                            <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
-                                                <Icon icon='mdi:truck' fontSize={20} color="#673ab7" />
-                                            </InputAdornment>
-                                        ),
-                                    }}
-                                    required={isLotRequired}
-                                    error={showValidation && isLotRequired && !lot.trim()}
-                                    helperText={
-                                        showValidation && isLotRequired && !lot.trim()
-                                            ? 'Lot number is required'
-                                            : ''
+
+                                <Box className="product-image" sx={{ width: '80%', display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around', gap: 4, pt: 5, pb: 5 }}>
+                                    <img src={
+                                        product?.product?.image
+                                            ? product?.product?.image
+                                            : '/images/products/image-placeholder-icon.png'
                                     }
-                                    inputProps={{
-                                        min: '0',
-                                        style: { paddingLeft: '20px' }
-                                    }}
-                                    disabled={isAddDisabled}
-                                />
-                            </Box>
-                            <Typography variant="body2" sx={{ fontSize: '14px !important', }}>
-                                For multiple quantities, enter lot #'s in a comma-separated list
-                            </Typography>
-                            {isAddDisabled && (
-                                <Typography sx={{ mt: 2 }}>
-                                    This item's availability is 0 for your distributorship, so it cannot be added to your Sales Order.
+                                        alt="Product"
+                                        width="100%"
+                                        loading="lazy"
+                                    />
+                                </Box>
+                            </Grid>
+                            <Grid item className='productInfo'>
+                                <Typography variant='h4' sx={{ mb: 2 }}>UPC:{product?.product?.upc}</Typography>
+                                <Typography variant='h6' sx={{ mb: 7, color: '#28C76F' }}>  Availability: {Object.keys(product?.total || {}).length > 0 ? product?.total?.avl_for_sale : 0}
                                 </Typography>
-                            )}
-                        </Grid>
-                    </Grid>
-                    <Grid container spacing={5} className="productInfoSec" sx={{ flexWrap: 'wrap' }}>
-                        <Grid item className='productInfo'>
-                            <Typography variant='h4' sx={{ color: '#fdb615', mb: 2 }}>{productDetails?.product?.description}  </Typography>
-                            <Typography variant='h6' sx={{ opacity: 0.4, mb: 2 }}>{productDetails?.product?.num}</Typography>
 
-                            {productDetails?.product?.price_type !== 'List' &&
-                                (
-                                    <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: 'red', mb: 2, textDecoration: 'line-through' }}>${Number(productDetails?.product?.list_price).toFixed(2)}</Typography>
-                                )}
-
-                            <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: '#fdb615', mb: 2 }}>&nbsp; ${Number(productDetails?.product?.best_price).toFixed(2)}</Typography>
-
-                            <Box className="product-image" sx={{ width: '80%', display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around', gap: 4, pt: 5, pb: 5 }}>
-                                <img src={
-                                    productDetails?.product?.image
-                                        ? productDetails?.product?.image
-                                        : '/images/products/image-placeholder-icon.png'
-                                }
-                                    alt="Product"
-                                    width="100%"
-                                    loading="lazy"
-                                />
-                            </Box>
-                        </Grid>
-                        <Grid item className='productInfo'>
-                            <Typography variant='h4' sx={{ mb: 2 }}>UPC:{productDetails?.product?.upc}</Typography>
-                            <Typography variant='h6' sx={{ mb: 7, color: '#28C76F' }}>  Availability: {Object.keys(productDetails?.total || {}).length > 0 ? productDetails.total.avl_for_sale : 0}
-                            </Typography>
-                            {/* <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                Unit Price
-                                {(myRole == 'Admin' || myRole == 'Price Specialist') &&
-                                    <Typography component="span" sx={{ cursor: 'pointer' }} onClick={handleRequestPriceOverride}>
-                                        <Icon icon="mdi:cash" fontSize={20} />Request Pricing Override
-                                    </Typography>
-                                }
-                            </Typography>
-                            <Box className="unitPrice" sx={{ mb: 5 }}>
-                                <CustomTextField
-                                    fullWidth
-                                    value={price}
-                                    onChange={(e) => {
-                                        const val = e.target.value
-                                        if (!isNaN(Number(val))) {
-                                            setPrice(val)
-                                        }
+                                <Typography
+                                    variant="body2"
+                                    sx={{
+                                        fontSize: '22px',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'space-between'
                                     }}
-                                    InputProps={{
-                                        ...{
+                                >  Unit Price  </Typography>
+
+
+                                <Box sx={{
+                                    display: "flex",
+                                    justifyContent: "space-between",
+                                    alignItems: "center", gap: 2, flexWrap: 'wrap', mb: 2,
+                                    width: "100%"
+                                }}>
+                                    <FormControlLabel
+                                        label="Include on Facility Invoice"
+                                        control={
+                                            <Checkbox
+                                                checked={selectedProductIndex === index}
+                                                onChange={() => handleProductSelect(index)}
+                                            />
+                                        }
+                                    />
+
+                                    {isPriceLocked === 1 &&
+                                        !(myRole === 1 || myRole === 16 || myRole === 13) && (
+                                            <Typography
+                                                variant="body2"
+                                                sx={{ cursor: 'pointer', display: 'flex', gap: 3 }}
+                                                onClick={handleRequestPriceOverride}
+                                            >
+                                                <Icon icon="mdi:cash" fontSize={20} /> Request Pricing Override
+                                            </Typography>
+                                        )}
+                                </Box>
+
+                                <Box className="unitPrice" sx={{ mb: 5 }}>
+                                    <CustomTextField
+                                        id="unit-price"
+                                        fullWidth
+                                        value={prices[index] || ''}
+                                        onChange={(e) => {
+                                            const val = e.target.value;
+                                            if (!isNaN(Number(val))) {
+                                                setPrices(prev => ({
+                                                    ...prev,
+                                                    [index]: val
+                                                }));
+                                            }
+                                        }}
+                                        InputProps={{
                                             startAdornment: (
                                                 <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
-                                                    <Icon icon='mdi:currency-usd' fontSize={20} color="#673ab7" />
+                                                    <Icon icon="mdi:currency-usd" fontSize={20} color="#673ab7" />
                                                 </InputAdornment>
                                             ),
-                                            inputMode: 'decimal'
-                                        },
-                                        readOnly: isPriceLocked === 1 && !isOverrideRequested,
-                                        step: '0.01',
-                                        min: '0',
-                                    }}
-                                />
-                            </Box> */}
+                                            inputMode: 'decimal',
+                                            readOnly: isPriceReadOnly(index),
+                                            step: '0.01',
+                                            min: '0',
+                                        }}
+                                    />
+                                </Box>
 
-                            <Typography
-                                variant="body2"
-                                sx={{
-                                    fontSize: '22px',
-                                    mb: 2,
-                                    mt: 3,
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'space-between'
-                                }}
-                            >
-                                Unit Price
 
-                                {/* {isPriceLocked === 1 &&
-                                    !(myRole === 'Admin' || myRole === 'Price Specialist') && (
-                                        <Typography
-                                            component="span"
-                                            sx={{ cursor: 'pointer' }}
-                                            onClick={handleRequestPriceOverride}
-                                        >
-                                            <Icon icon="mdi:cash" fontSize={20} /> Request Pricing Override
-                                        </Typography>
-                                    )} */}
-                                {isPriceLocked === 1 &&
-                                    !(myRole === 1 || myRole === 16 || myRole === 13) && (
-                                        <Typography
-                                            variant="body2"
-                                            sx={{ cursor: 'pointer', display: 'flex', gap: 3 }}
-                                            onClick={handleRequestPriceOverride}
-                                        >
-                                            <Icon icon="mdi:cash" fontSize={20} /> Request Pricing Override
-                                        </Typography>
-                                    )}
-
-                            </Typography>
-
-                            <Box className="unitPrice" sx={{ mb: 5 }}>
-                                <CustomTextField
-                                    id="unit-price"
-                                    fullWidth
-                                    value={price}
-                                    onChange={(e) => {
-                                        const val = e.target.value;
-                                        if (!isNaN(Number(val))) {
-                                            setPrice(val);
+                                <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
+                                    Quantity
+                                </Typography>
+                                <Box className="incremen-decrement-block" sx={{ display: 'flex', alignItems: 'center', mt: 1 }}>
+                                    <IconButton
+                                        className="increment-sign"
+                                        size="small"
+                                        onClick={handleDecrement}
+                                        disabled={quantity === 1}
+                                        sx={{ color: quantity === 1 ? 'grey.400' : 'error.main' }}
+                                    >
+                                        <Icon icon="mdi:minus-thick" />
+                                    </IconButton>
+                                    <Typography className="inc-dec-valu" variant="body1" sx={{ mx: 1 }}>
+                                        {quantity}
+                                    </Typography>
+                                    <IconButton
+                                        className="decrement-sign"
+                                        size="small"
+                                        onClick={handleIncrement}
+                                        color="primary"
+                                    >
+                                        <Icon icon="mdi:plus-thick" />
+                                    </IconButton>
+                                </Box>
+                                <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
+                                    Lot # <span className='astrick-sign'>*</span>
+                                </Typography>
+                                <Box className="lot" sx={{ mb: 3 }} >
+                                    <CustomTextField
+                                        value={lots[index] || ''}
+                                        onChange={(e) => handleLotChange(index, e.target.value)}
+                                        fullWidth
+                                        InputProps={{
+                                            startAdornment: (
+                                                <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
+                                                    <Icon icon='mdi:truck' fontSize={20} color="#673ab7" />
+                                                </InputAdornment>
+                                            ),
+                                        }}
+                                        error={showValidation && isLotInvalid(index)}
+                                        helperText={
+                                            showValidation && isLotInvalid(index)
+                                                ? 'Lot number is required'
+                                                : ''
                                         }
-                                    }}
-                                    InputProps={{
-                                        startAdornment: (
-                                            <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
-                                                <Icon icon="mdi:currency-usd" fontSize={20} color="#673ab7" />
-                                            </InputAdornment>
-                                        ),
-                                        inputMode: 'decimal',
-                                        readOnly: (() => {
-                                            if (isPriceLocked === 1) {
-                                                if (myRole === 1 || myRole === 16 || myRole === 13) return false;
-                                                return !isOverrideRequested;
-                                            } else {
-                                                return false;
-                                            }
-                                        })(),
-                                        step: '0.01',
-                                        min: '0',
-                                    }}
-                                />
-                            </Box>
-
-
-                            <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
-                                Quantity
-                            </Typography>
-                            <Box className="incremen-decrement-block" sx={{ display: 'flex', alignItems: 'center', mt: 1 }}>
-                                <IconButton
-                                    className="increment-sign"
-                                    size="small"
-                                    onClick={handleDecrement}
-                                    disabled={quantity === 1}
-                                    sx={{ color: quantity === 1 ? 'grey.400' : 'error.main' }}
-                                >
-                                    <Icon icon="mdi:minus-thick" />
-                                </IconButton>
-                                <Typography className="inc-dec-valu" variant="body1" sx={{ mx: 1 }}>
-                                    {quantity}
+                                        inputProps={{
+                                            min: '0',
+                                            style: { paddingLeft: '20px' }
+                                        }}
+                                    />
+                                </Box>
+                                <Typography variant="body2" sx={{ fontSize: '14px !important', }}>
+                                    For multiple quantities, enter lot #'s in a comma-separated list
                                 </Typography>
-                                <IconButton
-                                    className="decrement-sign"
-                                    size="small"
-                                    onClick={handleIncrement}
-                                    color="primary"
-                                    disabled={isAddDisabled}
-                                >
-                                    <Icon icon="mdi:plus-thick" />
-                                </IconButton>
-                            </Box>
-                            <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
-                                Lot #
-                            </Typography>
-                            <Box className="lot" sx={{ mb: 3 }} >
-                                <CustomTextField
-                                    value={lot}
-                                    onChange={(e) => setLot(e.target.value)}
-                                    fullWidth
-                                    InputProps={{
-                                        startAdornment: (
-                                            <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
-                                                <Icon icon='mdi:truck' fontSize={20} color="#673ab7" />
-                                            </InputAdornment>
-                                        ),
-                                    }}
-                                    required={isLotRequired}
-                                    error={showValidation && isLotRequired && !lot.trim()}
-                                    helperText={
-                                        showValidation && isLotRequired && !lot.trim()
-                                            ? 'Lot number is required'
-                                            : ''
-                                    }
-                                    inputProps={{
-                                        min: '0',
-                                        style: { paddingLeft: '20px' }
-                                    }}
-                                    disabled={isAddDisabled}
-                                />
-                            </Box>
-                            {isAddDisabled && (
-                                <Typography sx={{ mt: 2 }}>
-                                    This item's availability is 0 for your distributorship, so it cannot be added to your Sales Order.
-                                </Typography>
-                            )}
-                            <Typography variant="body2" sx={{ fontSize: '14px !important', }}>
-                                For multiple quantities, enter lot #'s in a comma-separated list
-                            </Typography>
+                            </Grid>
                         </Grid>
-                    </Grid>
-                </DialogContent>
+                    )}
+
+                </DialogContent >
                 <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }} >
                     <Button variant='contained' color='warning' type='submit' onClick={() => handleAdd()} disabled={isAddDisabled}> Add </Button>
                 </DialogActions >

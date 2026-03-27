@@ -31,6 +31,7 @@ import EditCapCodesModal from './components/EditCapCodesModal'
 import NewAddFacility from '../myteam/components/myFacilities/NewAddFacility'
 import EditCapCodesModalV2 from './components/EditCapCodesModalV2'
 import AddCapCodesModalV2 from './components/AddCapCodesModalV2'
+import AddItemSterileModal from './components/AddItemSterileModal'
 
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
@@ -447,6 +448,9 @@ const editCreateSalesOrder = () => {
     const handleClickOpenAddItem = () => setOpenAddItem(true)
     const handleClickCloseAddItem = () => setOpenAddItem(false)
 
+    const [openSterileAddItem, setOpenSterileAddItem] = useState(false)
+    const handleClickOpenSterileAddItem = () => setOpenSterileAddItem(true)
+    const handleClickCloseSterileAddItem = () => setOpenSterileAddItem(false)
 
     const [openAddLapiLockItem, setOpenAddLapiLockItem] = useState(false)
     const handleClickOpenAddLapiLockItem = () => setOpenAddLapiLockItem(true)
@@ -2660,6 +2664,7 @@ const editCreateSalesOrder = () => {
             {/* <EditCapCodesModal open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} soNum={soNum} /> */}
             <EditCapCodesModalV2 open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} soNum={soNum} searchProductList={implantsProducts} />
 
+            <AddItemSterileModal open={openSterileAddItem} handleOpen={handleClickOpenSterileAddItem} handleClose={handleClickCloseSterileAddItem} productDetails={productDetails} onItemAdded={handleUpdateProduct} isPriceLocked={getIsPriceLocked || isPriceLocked} myRole={myRole} />
         </div >
     )
 }

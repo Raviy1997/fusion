@@ -159,6 +159,7 @@ const createSalesOrder = () => {
     const allograftProducts = billFacility?.billFacilities?.fb_allograft_products || []
     // const isPriceLocked = productBestPrice?.is_price_locked || 0
     const lapiLockProducts = billFacility?.billFacilities?.ll_products || []
+    const sterileKitProducts = billFacility?.billFacilities?.sterile_skus || []
     const implantsProducts = useMemo(() => {
         const list = billFacility?.billFacilities?.implants || [];
 
@@ -474,6 +475,11 @@ const createSalesOrder = () => {
     const handleClickOpenAddItem = () => setOpenAddItem(true)
     const handleClickCloseAddItem = () => setOpenAddItem(false)
 
+    const [openSterileAddItem, setOpenSterileAddItem] = useState(false)
+    const handleClickOpenSterileAddItem = () => setOpenSterileAddItem(true)
+    const handleClickCloseSterileAddItem = () => setOpenSterileAddItem(false)
+
+
     const [openAddLapiLockItem, setOpenAddLapiLockItem] = useState(false)
     const handleClickOpenAddLapiLockItem = () => setOpenAddLapiLockItem(true)
     const handleClickCloseAddLapiLockItem = () => setOpenAddLapiLockItem(false)
@@ -618,9 +624,13 @@ const createSalesOrder = () => {
 
         // if (capCodeProducts.includes(partNumber)) {
         //     res = await productsArray.fetchCapCodeProductInformation(partNumber, selectedCustomer?.name, divisionIdToSend, selectedCustomer?.fusion_facility_id);
-        // } else {
-        res = await productsArray.fetchProductInformation(partNumber, selectedCustomer?.name, selectedCustomer?.fusion_facility_id);
-        // }
+
+        if (sterileKitProducts.includes(partNumber)) {
+            res = await productsArray.fetchSterileProductInformation(partNumber, selectedCustomer?.name, selectedCustomer?.fusion_facility_id);
+        }
+        else {
+            res = await productsArray.fetchProductInformation(partNumber, selectedCustomer?.name, selectedCustomer?.fusion_facility_id);
+        }
 
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             const productNum = res?.data?.product?.num;
@@ -629,6 +639,8 @@ const createSalesOrder = () => {
                 handleClickOpenAddLapiLockItem();
             } else if (capCodeProducts.includes(partNumber)) {
                 handleClickStepAdd()
+            } else if (sterileKitProducts.includes(partNumber)) {
+                handleClickOpenSterileAddItem()
             }
             else {
                 handleClickOpenAddItem();
@@ -2576,7 +2588,7 @@ const createSalesOrder = () => {
                 setFacilityRefreshState={setFacilityRefreshState} facilityRefreshState={facilityRefreshState} selectedFacilityDetails={selectedFacilityDetails} />
 
 
-            {/* <AddItemModal open={openAddItem} handleOpen={handleClickOpenAddItem} handleClose={handleClickCloseAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} allograftProducts={allograftProducts} isPriceLocked={isPriceLocked} myRole={myRole} /> */}
+            <AddItemModal open={openAddItem} handleOpen={handleClickOpenAddItem} handleClose={handleClickCloseAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} allograftProducts={allograftProducts} isPriceLocked={isPriceLocked} myRole={myRole} />
 
 
             <EditItemModal open={openEditItem} handleOpen={handleClickOpenEditItem} handleClose={handleClickCloseEditItem} productDetails={productDetails} onItemAdded={handleItemAdded} allograftProducts={allograftProducts} isPriceLocked={isPriceLocked} myRole={myRole} />
@@ -2595,7 +2607,7 @@ const createSalesOrder = () => {
             {/* <EditCapCodesModal open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} searchProductList={searchProductList} /> */}
             <EditCapCodesModalV2 open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} searchProductList={implantsProducts} selectedFacilityDetails={selectedFacilityDetails} />
 
-            <AddItemSterileModal open={openAddItem} handleOpen={handleClickOpenAddItem} handleClose={handleClickCloseAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} allograftProducts={allograftProducts} isPriceLocked={isPriceLocked} myRole={myRole} />
+            <AddItemSterileModal open={openSterileAddItem} handleOpen={handleClickOpenSterileAddItem} handleClose={handleClickCloseSterileAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} isPriceLocked={isPriceLocked} myRole={myRole} />
 
         </div >
     )
