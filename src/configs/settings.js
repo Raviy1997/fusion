@@ -109,6 +109,7 @@ export default {
     // widgetPermissions: '/widget-permissions/',
     saveAndUpdateRole: '/settings/add-role/',
     getUserRolePermissions: '/user-role-page-permissions/',
+    uncheckedPermissions: '/role-unchecked-permissions/',
     // User URLs
     getUsersForApproval: '/settings/user-approval/',
     submiteUserApproval: '/settings/user-approval/',

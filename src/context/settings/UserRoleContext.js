@@ -173,6 +173,39 @@ const UserRoleProvider = ({ children }) => {
             setLoading(false);
         }
     };
+    const saveUncheckedPermissions = async ({ roleID, uncheckedPermissions }) => {
+        try {
+            // ✅ remove duplicates
+            const cleanedPermissions = Array.from(
+                new Map(
+                    uncheckedPermissions.map(i => [
+                        `${i.foMainMenuID}_${i.foMainMenuItemsID}`,
+                        i
+                    ])
+                ).values()
+            );
+
+            const body = new URLSearchParams();
+            body.append('roleID', roleID);
+            body.append('widget_permissions', JSON.stringify(cleanedPermissions));
+
+            const response = await apiRequest({
+                url: 'https://dev-myaccount-api.fusionorthopedics.com/role-page-permissions/',
+                method: 'DELETE',
+                token,
+                data: body,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            });
+
+            console.log("FINAL API DATA:", cleanedPermissions);
+
+            return response;
+        } catch (error) {
+            console.error(error);
+        }
+    };
     const updateRole = async ({ roleID, roleName, description, accessibility }) => {
         setLoading(true)
         try {
@@ -213,6 +246,7 @@ const UserRoleProvider = ({ children }) => {
         saveRole,
         getRoleMenuDetails,
         saveRolePagePermissions,
+        saveUncheckedPermissions,
         getWidgetPermissions,
         updateRole,
         setLoading
