@@ -274,7 +274,40 @@ const UsersProvider = ({ children }) => {
             setLoading(false)
         }
     }
+    const deleteUncheckedPermissions = async ({ userID, roleID, uncheckedPermissions }) => {
+        try {
+            const cleanedPermissions = Array.from(
+                new Map(
+                    uncheckedPermissions.map(i => [
+                        `${i.foMainMenuID}_${i.foMainMenuItemsID}`,
+                        i
+                    ])
+                ).values()
+            );
 
+            const body = new URLSearchParams();
+            body.append('userID', userID);
+            body.append('roleID', roleID);
+            body.append('widget_permissions', JSON.stringify(cleanedPermissions));
+
+            const response = await apiRequest({
+                url: settingsConfig.widgetPermissions,
+                method: 'DELETE',
+                data: body,
+                token,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            });
+
+            console.log("DELETE USER PERMISSIONS:", cleanedPermissions);
+
+            return response;
+        } catch (error) {
+            console.error(error);
+            toast.error("Failed to delete permissions");
+        }
+    };
     const userAction = async (username, action) => {
         setLoading(true)
         const payload = new URLSearchParams()
@@ -322,7 +355,6 @@ const UsersProvider = ({ children }) => {
                 token,
             })
 
-            // toast.success(response?.message || 'Login as user successful')
             const newToken = response?.data?.access_token
 
 
@@ -646,6 +678,7 @@ const UsersProvider = ({ children }) => {
         saveRolePermissions,
         fetchRolePermissions,
         fetchUsersForApproval,
+        deleteUncheckedPermissions,
         submitUserApproval,
         fetchApprovedUsers,
         inviteUser,

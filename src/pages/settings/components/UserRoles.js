@@ -147,7 +147,7 @@ const UserRoles = () => {
 
     const isPermissionChangedRef = useRef(false);
 
-
+    const [uncheckedPermissions, setUncheckedPermissions] = useState([]);
     const roles = userRoles()
 
     const { setLoading } = useSpinner()
@@ -360,10 +360,39 @@ const UserRoles = () => {
     //         const updatedData = [...prevData];
 
     //         if (type === "mainMenu") {
-    //             updatedData[sectionIndex].menu[menuIndex].isActive = updatedData[sectionIndex].menu[menuIndex].isActive ? 0 : 1;
-    //         } else if (type === "menuItem") {
-    //             updatedData[sectionIndex].menu[menuIndex].menu_items[menuItemIndex].isActive =
-    //                 updatedData[sectionIndex].menu[menuIndex].menu_items[menuItemIndex].isActive ? 0 : 1;
+    //             const menu = updatedData[sectionIndex].menu[menuIndex];
+
+    //             const newValue = menu.isActive ? 0 : 1;
+
+    //             updatedData[sectionIndex].menu[menuIndex] = {
+    //                 ...menu,
+    //                 isActive: newValue,
+    //                 menu_items: menu.menu_items.map(item => ({
+    //                     ...item,
+    //                     isActive: newValue === 0 ? 0 : item.isActive
+    //                 }))
+    //             };
+
+    //         }
+
+    //         else if (type === "menuItem") {
+    //             const menu = updatedData[sectionIndex].menu[menuIndex];
+    //             const newValue = menu.isActive ? 0 : 1;
+    //             const updatedItems = menu.menu_items.map((item, idx) => {
+    //                 if (idx === menuItemIndex) {
+    //                     return {
+    //                         ...item,
+    //                         isActive: item.isActive ? 0 : 1
+    //                     };
+    //                 }
+    //                 return item;
+    //             });
+
+    //             updatedData[sectionIndex].menu[menuIndex] = {
+    //                 ...menu,
+    //                 menu_items: updatedItems
+    //             };
+
     //         }
 
     //         return updatedData;
@@ -373,9 +402,9 @@ const UserRoles = () => {
         setUpdatedUserRolesData(prevData => {
             const updatedData = [...prevData];
 
+            //  MAIN MENU
             if (type === "mainMenu") {
                 const menu = updatedData[sectionIndex].menu[menuIndex];
-
                 const newValue = menu.isActive ? 0 : 1;
 
                 updatedData[sectionIndex].menu[menuIndex] = {
@@ -386,31 +415,51 @@ const UserRoles = () => {
                         isActive: newValue === 0 ? 0 : item.isActive
                     }))
                 };
+
+                if (newValue === 0 && menu.menu_items?.length > 0) {
+                    setUncheckedPermissions(prev => [
+                        ...prev,
+                        ...menu.menu_items.map(item => ({
+                            foMainMenuID: menu.main_menu_id,
+                            foMainMenuItemsID: item.menu_item_id
+                        }))
+                    ]);
+                }
             }
 
+            //  CHILD
             else if (type === "menuItem") {
                 const menu = updatedData[sectionIndex].menu[menuIndex];
+                const item = menu.menu_items[menuItemIndex];
 
-                const updatedItems = menu.menu_items.map((item, idx) => {
+                const newValue = item.isActive ? 0 : 1;
+
+                const updatedItems = menu.menu_items.map((itm, idx) => {
                     if (idx === menuItemIndex) {
-                        return {
-                            ...item,
-                            isActive: item.isActive ? 0 : 1
-                        };
+                        return { ...itm, isActive: newValue };
                     }
-                    return item;
+                    return itm;
                 });
 
                 updatedData[sectionIndex].menu[menuIndex] = {
                     ...menu,
                     menu_items: updatedItems
                 };
+
+                if (newValue === 0) {
+                    setUncheckedPermissions(prev => [
+                        ...prev,
+                        {
+                            foMainMenuID: menu.main_menu_id,
+                            foMainMenuItemsID: item.menu_item_id
+                        }
+                    ]);
+                }
             }
 
             return updatedData;
         });
     };
-
     const onSubmit = async ({ role, description }) => {
         const payload = {
             roleName: role,
@@ -426,7 +475,7 @@ const UserRoles = () => {
 
 
     const onSubmitEditRole = async ({ role, description, permissions }) => {
-
+        console.log("cdjcnk")
         try {
             const payload = {
                 roleID: selectedRole.roleID,
@@ -438,7 +487,12 @@ const UserRoles = () => {
             const res = await roles.updateRole(payload);
 
             if (res?.messageCode !== 200) return;
-
+            if (uncheckedPermissions.length > 0) {
+                await roles.saveUncheckedPermissions({
+                    roleID: selectedRole.roleID,
+                    uncheckedPermissions
+                });
+            }
             const formattedPermissions = [];
 
             updatedUserRolesData.forEach(section => {
@@ -483,7 +537,7 @@ const UserRoles = () => {
             setPermissionsOptions({});
             setOpenEditRole(false);
             setSelectedRole(null);
-
+            setActiveAutocomplete(null);
             setTimeout(() => {
                 reset();
             }, 300);
@@ -901,7 +955,6 @@ const UserRoles = () => {
 
 
                         <FormGroup>
-                            {console.log(updatedUserRolesData, "updatedUserRolesData")}
                             {updatedUserRolesData.sort((a, b) => a.sortID - b.sortID).map((section, sectionIndex) => (
                                 <Box key={section.sectionID} sx={{ mb: 2 }}>
                                     {(section.menuSection === 'Orders' || section.menuSection === 'Reports' || section.menuSection === 'Other' || section.menuSection === 'Training Portal') && (
@@ -1238,29 +1291,6 @@ const UserRoles = () => {
 
 
                                                                                     <Box
-                                                                                        // onClick={async () => {
-                                                                                        //     if (menu.isActive !== 1 || item.isActive !== 1) return;
-                                                                                        //     if (!isItemOpen) {
-                                                                                        //         await handleFetchPermissions(menu, item);
-                                                                                        //     }
-
-                                                                                        //     setActiveAutocomplete(
-                                                                                        //         isItemOpen
-                                                                                        //             ? null
-                                                                                        //             : {
-                                                                                        //                 type: "menuItem",
-                                                                                        //                 sectionIndex,
-                                                                                        //                 menuIndex,
-                                                                                        //                 itemIndex
-                                                                                        //             }
-                                                                                        //     );
-                                                                                        // }}
-                                                                                        // sx={{
-                                                                                        //     display: "flex",
-                                                                                        //     alignItems: "center",
-                                                                                        //     cursor: "pointer",
-                                                                                        //     ml: 1
-                                                                                        // }}
                                                                                         onClick={() => {
                                                                                             if (menu.isActive !== 1 || item.isActive !== 1) return;
 
