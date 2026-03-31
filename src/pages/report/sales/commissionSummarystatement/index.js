@@ -636,7 +636,7 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
                                                 <line x1="0" y1="9" x2="14" y2="9" stroke={tableView ? '#f5a623' : '#aaa'} strokeWidth="1.2" />
                                                 <line x1="4" y1="0" x2="4" y2="14" stroke={tableView ? '#f5a623' : '#aaa'} strokeWidth="1.2" />
                                             </svg>
-                                            Table View
+                                            Summary View
                                         </button>
                                         {!tableView && (
                                             <button
