@@ -1,5 +1,5 @@
 // ** React Imports
-import { useEffect, useCallback, useRef, useState } from 'react'
+import { useEffect, useCallback, useMemo, useRef, useState } from 'react'
 
 // ** Next Imports
 import Link from 'next/link'
@@ -7,7 +7,6 @@ import { useRouter } from 'next/router'
 
 // ** MUI Imports
 import Box from '@mui/material/Box'
-import Grid from '@mui/material/Grid'
 import List from '@mui/material/List'
 import MuiDialog from '@mui/material/Dialog'
 import ListItem from '@mui/material/ListItem'
@@ -15,12 +14,9 @@ import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import IconButton from '@mui/material/IconButton'
 import useMediaQuery from '@mui/material/useMediaQuery'
-import { styled, useTheme } from '@mui/material/styles'
+import { styled, useTheme, alpha } from '@mui/material/styles'
 import ListItemButton from '@mui/material/ListItemButton'
 import InputAdornment from '@mui/material/InputAdornment'
-
-// ** Third Party Imports
-import axios from 'axios'
 
 // ** Icon Imports
 import Icon from 'src/@core/components/icon'
@@ -30,117 +26,17 @@ import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 
 // ** Configs Imports
 import themeConfig from 'src/configs/themeConfig'
-
-const defaultSuggestionsData = [
-  {
-    category: 'Popular Searches',
-    suggestions: [
-      {
-        icon: 'tabler:chart-pie-2',
-        suggestion: 'Analytics',
-        link: '/dashboards/analytics'
-      },
-      {
-        icon: 'tabler:device-analytics',
-        suggestion: 'CRM',
-        link: '/dashboards/crm'
-      },
-      {
-        icon: 'tabler:shopping-cart',
-        suggestion: 'eCommerce',
-        link: '/dashboards/ecommerce'
-      },
-      {
-        icon: 'tabler:users',
-        suggestion: 'User List',
-        link: '/apps/user/list'
-      }
-    ]
-  },
-  {
-    category: 'Apps & Pages',
-    suggestions: [
-      {
-        icon: 'tabler:calendar',
-        suggestion: 'Calendar',
-        link: '/apps/calendar'
-      },
-      {
-        icon: 'tabler:list-numbers',
-        suggestion: 'Invoice List',
-        link: '/apps/invoice/list'
-      },
-      {
-        icon: 'tabler:currency-dollar',
-        suggestion: 'Pricing',
-        link: '/pages/pricing'
-      },
-      {
-        icon: 'tabler:settings',
-        suggestion: 'Account Settings',
-        link: '/pages/account-settings/account'
-      }
-    ]
-  },
-  {
-    category: 'User Interface',
-    suggestions: [
-      {
-        icon: 'tabler:typography',
-        suggestion: 'Typography',
-        link: '/ui/typography'
-      },
-      {
-        icon: 'tabler:browser',
-        suggestion: 'Tabs',
-        link: '/components/tabs'
-      },
-      {
-        icon: 'tabler:hand-click',
-        suggestion: 'Buttons',
-        link: '/components/buttons'
-      },
-      {
-        icon: 'tabler:id',
-        suggestion: 'Advanced Cards',
-        link: '/ui/cards/advanced'
-      }
-    ]
-  },
-  {
-    category: 'Forms & Tables',
-    suggestions: [
-      {
-        icon: 'tabler:list-check',
-        suggestion: 'Select',
-        link: '/forms/form-elements/select'
-      },
-      {
-        icon: 'tabler:space',
-        suggestion: 'Autocomplete',
-        link: '/forms/form-elements/autocomplete'
-      },
-      {
-        icon: 'tabler:layout-grid',
-        suggestion: 'Table',
-        link: '/tables/mui'
-      },
-      {
-        icon: 'tabler:calendar-event',
-        suggestion: 'Date Pickers',
-        link: '/forms/form-elements/pickers'
-      }
-    ]
-  }
-]
+import { useAuth } from 'src/hooks/authentication/useAuth'
+import { customSearchData } from 'src/@fake-db/app-bar-search'
+import { forms } from 'src/hooks/settings/forms'
+import { resourceCenter } from 'src/hooks/settings/resourceCenter'
+import { useBillFacility } from 'src/hooks/orders/salesOrders/salesOrder'
+import { useinventory } from 'src/hooks/orders/inventoryOrders/inventoryOrders'
 
 const categoryTitle = {
-  dashboards: 'Dashboards',
-  appsPages: 'Apps & Pages',
-  userInterface: 'User Interface',
-  formsTables: 'Forms & Tables',
-  chartsMisc: 'Charts & Misc'
+  appsPages: 'Accessible Items'
 }
+const MAX_ORDER_SEARCH_RESULTS = 12
 
 // ** Styled Autocomplete component
 const Autocomplete = styled(CustomAutocomplete)(({ theme }) => ({
@@ -172,17 +68,26 @@ const Autocomplete = styled(CustomAutocomplete)(({ theme }) => ({
       '& .MuiListItemSecondaryAction-root': {
         display: 'flex'
       },
-      '& .MuiListItemButton-root: hover': {
+      '& .MuiListItemButton-root:hover': {
         backgroundColor: 'transparent'
+      },
+      '&:hover': {
+        backgroundColor: alpha(theme.palette.primary.main, 0.08),
+        '& .MuiTypography-root': { color: `${theme.palette.primary.main} !important` },
+        '& svg': { color: `${theme.palette.primary.main} !important` }
       },
       '&:not(:hover)': {
         '& .MuiListItemSecondaryAction-root': {
           display: 'none'
         },
         '&.Mui-focused, &.Mui-focused.Mui-focusVisible:not(:hover)': {
+          backgroundColor: alpha(theme.palette.primary.main, 0.08),
           '& .MuiListItemSecondaryAction-root': {
-            display: 'flex'
-          }
+            display: 'flex',
+            '& svg': { color: `${theme.palette.primary.main} !important` }
+          },
+          '& .MuiTypography-root': { color: `${theme.palette.primary.main} !important` },
+          '& svg': { color: `${theme.palette.primary.main} !important` }
         },
         [theme.breakpoints.down('sm')]: {
           '&.Mui-focused:not(.Mui-focusVisible) .MuiListItemSecondaryAction-root': {
@@ -216,7 +121,9 @@ const Dialog = styled(MuiDialog)({
   }
 })
 
-const NoResult = ({ value, setOpenDialog }) => {
+const NoResult = ({ value, setOpenDialog, suggestions = [] }) => {
+  const fallbackSuggestions = suggestions.slice(0, 3)
+
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', flexDirection: 'column', justifyContent: 'center' }}>
       <Box sx={{ mb: 2.5, color: 'text.primary' }}>
@@ -233,99 +140,93 @@ const NoResult = ({ value, setOpenDialog }) => {
         Try searching for
       </Typography>
       <List sx={{ py: 0 }}>
-        <ListItem sx={{ py: 2 }} disablePadding onClick={() => setOpenDialog(false)}>
-          <Box
-            component={Link}
-            href='/dashboards/ecommerce'
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              textDecoration: 'none',
-              '&:hover > *': { color: 'primary.main' }
-            }}
-          >
-            <Box sx={{ mr: 2.5, display: 'flex', color: 'text.primary' }}>
-              <Icon icon='tabler:shopping-cart' />
+        {fallbackSuggestions.map(suggestion => (
+          <ListItem key={suggestion.id} sx={{ py: 2 }} disablePadding onClick={() => setOpenDialog(false)}>
+            <Box
+              component={Link}
+              href={suggestion.query ? { pathname: suggestion.url, query: suggestion.query } : suggestion.url}
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                textDecoration: 'none',
+                '&:hover > *': { color: 'primary.main' }
+              }}
+            >
+              <Box sx={{ mr: 2.5, display: 'flex', color: 'text.primary' }}>
+                <Icon icon={suggestion.icon || themeConfig.navSubItemIcon} />
+              </Box>
+              <Typography>{suggestion.title}</Typography>
             </Box>
-            <Typography>eCommerce Dashboard</Typography>
-          </Box>
-        </ListItem>
-        <ListItem sx={{ py: 2 }} disablePadding onClick={() => setOpenDialog(false)}>
-          <Box
-            component={Link}
-            href='/pages/user-profile/profile'
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              textDecoration: 'none',
-              '&:hover > *': { color: 'primary.main' }
-            }}
-          >
-            <Box sx={{ mr: 2.5, display: 'flex', color: 'text.primary' }}>
-              <Icon icon='tabler:user' />
-            </Box>
-            <Typography>User Profile</Typography>
-          </Box>
-        </ListItem>
-        <ListItem sx={{ py: 2 }} disablePadding onClick={() => setOpenDialog(false)}>
-          <Box
-            component={Link}
-            href='/pages/account-settings/account'
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              textDecoration: 'none',
-              '&:hover > *': { color: 'primary.main' }
-            }}
-          >
-            <Box sx={{ mr: 2.5, display: 'flex', color: 'text.primary' }}>
-              <Icon icon='tabler:settings' />
-            </Box>
-            <Typography>Account Settings</Typography>
-          </Box>
-        </ListItem>
+          </ListItem>
+        ))}
       </List>
     </Box>
   )
 }
 
-const DefaultSuggestions = ({ setOpenDialog }) => {
+const DefaultSuggestions = ({ setOpenDialog, suggestions = [] }) => {
+  const groupedSuggestions = suggestions
+
   return (
-    <Grid container spacing={6} sx={{ ml: 0 }}>
-      {defaultSuggestionsData.map((item, index) => (
-        <Grid item xs={12} sm={6} key={index}>
-          <Typography component='p' variant='overline' sx={{ lineHeight: 1.25, color: 'text.disabled' }}>
-            {item.category}
-          </Typography>
-          <List sx={{ py: 2.5 }}>
-            {item.suggestions.map((suggestionItem, index2) => (
-              <ListItem key={index2} sx={{ py: 2 }} disablePadding>
-                <Box
-                  component={Link}
-                  href={suggestionItem.link}
-                  onClick={() => setOpenDialog(false)}
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    '& svg': { mr: 2.5 },
-                    color: 'text.primary',
-                    textDecoration: 'none',
-                    '&:hover > *': { color: 'primary.main' }
-                  }}
-                >
-                  <Icon icon={suggestionItem.icon} />
-                  <Typography>{suggestionItem.suggestion}</Typography>
-                </Box>
-              </ListItem>
-            ))}
-          </List>
-        </Grid>
+    <List
+      sx={{ py: 0 }}
+      subheader={
+        <Typography
+          component='li'
+          variant='overline'
+          sx={{
+            display: 'block',
+            fontWeight: 400,
+            lineHeight: '15px',
+            fontSize: '0.75rem',
+            letterSpacing: '1px',
+            color: 'text.disabled',
+            p: theme => theme.spacing(3.75, 6, 1.75)
+          }}
+        >
+          Accessible Items
+        </Typography>
+      }
+    >
+      {groupedSuggestions.map(suggestionItem => (
+        <ListItem
+          key={suggestionItem.id}
+          disablePadding
+          sx={theme => ({
+            '&:hover': {
+              backgroundColor: alpha(theme.palette.primary.main, 0.08),
+              '& .MuiTypography-root': { color: `${theme.palette.primary.main} !important` },
+              '& svg': { color: `${theme.palette.primary.main} !important` }
+            }
+          })}
+        >
+          <ListItemButton
+            component={Link}
+            href={suggestionItem.query ? { pathname: suggestionItem.url, query: suggestionItem.query } : suggestionItem.url}
+            onClick={() => setOpenDialog(false)}
+            sx={theme => ({
+              py: 2,
+              px: `${theme.spacing(6)} !important`,
+              '& svg': { mr: 2.5, color: 'text.primary' }
+            })}
+          >
+            <Icon icon={suggestionItem.icon || themeConfig.navSubItemIcon} />
+            <Typography>{suggestionItem.title}</Typography>
+          </ListItemButton>
+        </ListItem>
       ))}
-    </Grid>
+      {groupedSuggestions.length === 0 ? (
+        <ListItem disablePadding>
+          <Box sx={{ display: 'flex', alignItems: 'center', color: 'text.disabled', px: 6, py: 2 }}>
+            <Typography>No accessible items available</Typography>
+          </Box>
+        </ListItem>
+      ) : null}
+    </List>
   )
 }
 
-const AutocompleteComponent = ({ hidden, settings }) => {
+const AutocompleteComponent = ({ hidden, settings, variant = 'default' }) => {
   // ** States
   const [isMounted, setIsMounted] = useState(false)
   const [searchValue, setSearchValue] = useState('')
@@ -333,26 +234,278 @@ const AutocompleteComponent = ({ hidden, settings }) => {
   const [options, setOptions] = useState([])
 
   // ** Hooks & Vars
+  const auth = useAuth()
+  const formsData = forms()
+  const resources = resourceCenter()
+  const billFacility = useBillFacility()
+  const inventory = useinventory()
   const theme = useTheme()
   const router = useRouter()
   const { layout } = settings
   const wrapper = useRef(null)
   const fullScreenDialog = useMediaQuery(theme.breakpoints.down('sm'))
+  const sourceMenu = auth?.user?.custom_menu_accessibility ?? auth?.user?.roleMenu ?? []
+  const userData = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('userData') || 'null') : null
+  const userRole = userData?.my_role_id
+  const userId = userData?.userid
 
-  // Get all data using API
   useEffect(() => {
-    axios
-      .get('/app-bar/search', {
-        params: { q: searchValue }
-      })
-      .then(response => {
-        if (response.data && response.data.length) {
-          setOptions(response.data)
-        } else {
-          setOptions([])
+    const hasFormsAccess = sourceMenu.some(section =>
+      (section.menu || []).some(menu => String(menu.main_menu_id) === '11' && menu.isActive === 1)
+    )
+    const hasResourceAccess = sourceMenu.some(section =>
+      (section.menu || []).some(menu => String(menu.main_menu_id) === '12' && menu.isActive === 1)
+    )
+
+    if (hasFormsAccess && !formsData?.myforms?.data?.activeFolders) formsData.fetchMyForms()
+    if (hasResourceAccess) {
+      if (!resources?.folders?.data?.activeFolders) resources.fetchFolders()
+      if (!resources?.documents?.data?.documentList) resources.fetchDocumemts()
+    }
+  }, [sourceMenu])
+
+  const accessibleOptions = useMemo(() => {
+    const allowedKeys = new Set()
+
+    sourceMenu.forEach(section => {
+      if (section?.isActive !== 1) return
+
+      ;(section.menu || []).forEach(menu => {
+        const childItems = menu.menu_items || []
+
+        if (menu?.isActive === 1) {
+          allowedKeys.add(`${menu.main_menu_id}:${menu.main_menu_id}`)
         }
+
+        childItems
+          .filter(item => item?.isActive === 1)
+          .forEach(item => {
+            allowedKeys.add(`${menu.main_menu_id}:${item.menu_item_id}`)
+          })
       })
-  }, [searchValue])
+    })
+
+    const baseOptions = customSearchData.filter(option => allowedKeys.has(`${option.mainMenuId}:${option.menuItemId}`))
+
+    const formFolderOptions = allowedKeys.has('11:11')
+      ? Array.from(
+          new Map(
+            ((formsData?.myforms?.data?.activeFolders || []).filter(folder => folder?.formName).map(folder => [
+              folder.formName.toLowerCase(),
+              {
+                id: `forms-folder-${folder.formID || folder.formName}`,
+                url: '/forms',
+                icon: 'mdi:cloud-arrow-up-outline',
+                title: folder.formName,
+                category: 'appsPages',
+                keywords: ['forms', 'form', 'submission', folder.formName]
+              }
+            ]))
+          ).values()
+        )
+      : []
+
+    const allFolders = resources?.folders?.data?.activeFolders || []
+    const allDocuments = resources?.documents?.data?.documentList || []
+
+    const validResourceFolders = allowedKeys.has('12:12')
+      ? allFolders.filter(folder => {
+          const folderRoleMatch = folder.activeRoles?.some(role => role.roleID === userRole)
+          const folderUserMatch = folder.activeIndividual?.some(ind => ind.userID === userId)
+
+          if (folderRoleMatch || folderUserMatch) return true
+
+          return allDocuments.some(doc => {
+            if (doc.folderName !== folder.folderName) return false
+
+            const docRoleMatch = doc.activeRoles?.some(role => role.roleID === userRole)
+            const docUserMatch = doc.activeIndividual?.some(ind => ind.userID === userId)
+
+            return docRoleMatch || docUserMatch
+          })
+        })
+      : []
+
+    const resourceFolderOptions = validResourceFolders.map(folder => ({
+      id: `resource-folder-${folder.doc_cat_id || folder.folderName}`,
+      url: '/resourceCenter',
+      query: { folder: folder.folderName },
+      icon: 'mdi:file-outline',
+      title: folder.folderName,
+      category: 'appsPages',
+      keywords: ['resource', 'resources', 'documents', 'folder', folder.folderName]
+    }))
+
+    return [...baseOptions, ...formFolderOptions, ...resourceFolderOptions]
+  }, [sourceMenu, formsData?.myforms, resources?.folders, resources?.documents, userRole, userId])
+
+  const numericQuery = searchValue.trim()
+  const normalizedOrderQuery = numericQuery.toLowerCase()
+  const looksLikeOrderNumber = normalizedOrderQuery.startsWith('p-') || /[a-z]*-?\d+/i.test(numericQuery)
+  const accessibleOrderOptions = useMemo(
+    () => accessibleOptions.filter(option => option.mainMenuId === 5 || option.mainMenuId === 6),
+    [accessibleOptions]
+  )
+
+  useEffect(() => {
+    const hasSalesSubmittedAccess = accessibleOrderOptions.some(
+      option => option.mainMenuId === 5 && option.menuItemId === 2
+    )
+    const hasInventorySubmittedAccess = accessibleOrderOptions.some(
+      option => option.mainMenuId === 6 && option.menuItemId === 4
+    )
+
+    if (hasSalesSubmittedAccess && !billFacility?.salesWithPo?.data?.orders) billFacility.fetchSalesWithPo()
+    if (hasInventorySubmittedAccess && !inventory?.submittedOrders?.data?.orders) inventory.fetchSubmittedOrders()
+  }, [accessibleOrderOptions, billFacility?.salesWithPo, inventory?.submittedOrders])
+
+  const orderLookupOptions = useMemo(() => {
+    if (!looksLikeOrderNumber) return []
+
+    const normalize = value => String(value || '').trim().toLowerCase()
+    const compact = value => normalize(value).replace(/[^a-z0-9]/g, '')
+    const query = normalize(numericQuery)
+    const compactQuery = compact(numericQuery)
+
+    if (!query) return []
+
+    const exactCategoriesByKey = new Map()
+    const partialCategoriesByKey = new Map()
+
+    const addMatch = (targetMap, order, categoryLabel, url, icon) => {
+      const preferredIdentifiers = [
+        order?.order_id,
+        order?.custom_so,
+        order?.custom_toNum,
+        order?.so_num,
+        order?.toNum,
+        order?.custom_order_id
+      ]
+      const fallbackIdentifiers = Object.values(order || {})
+        .filter(value => ['string', 'number'].includes(typeof value))
+        .map(value => String(value))
+      const identifiers = [...preferredIdentifiers, ...fallbackIdentifiers].map(normalize).filter(Boolean)
+      const matchedIdentifier = identifiers.find(
+        identifier => identifier.includes(query) || compact(identifier).includes(compactQuery)
+      )
+
+      if (!matchedIdentifier) return
+
+      const displayNumber =
+        order?.order_id ||
+        order?.custom_so ||
+        order?.custom_toNum ||
+        order?.so_num ||
+        order?.toNum ||
+        order?.custom_order_id ||
+        fallbackIdentifiers.find(value => normalize(value).includes(query) || compact(value).includes(compactQuery))
+
+      const key = normalize(displayNumber)
+      if (!key) return
+
+      if (!targetMap.has(key)) {
+        targetMap.set(key, {
+          id: `order-${key}`,
+          url,
+          icon,
+          title: String(displayNumber),
+          subtitle: [],
+          category: 'appsPages',
+          orderSearch: String(displayNumber)
+        })
+      }
+
+      const item = targetMap.get(key)
+      if (!item.subtitle.includes(categoryLabel)) item.subtitle.push(categoryLabel)
+    }
+
+    const matchOrder = (order, categoryLabel, url, icon) => {
+      const exactIdentifiers = [
+        order?.order_id,
+        order?.custom_so,
+        order?.custom_toNum,
+        order?.so_num,
+        order?.toNum,
+        order?.custom_order_id
+      ]
+        .map(normalize)
+        .filter(Boolean)
+
+      const hasExactMatch = exactIdentifiers.some(
+        identifier => identifier === query || compact(identifier) === compactQuery
+      )
+
+      if (hasExactMatch) {
+        addMatch(exactCategoriesByKey, order, categoryLabel, url, icon)
+
+        return
+      }
+
+      const allIdentifiers = [
+        ...exactIdentifiers,
+        ...Object.values(order || {})
+          .filter(value => ['string', 'number'].includes(typeof value))
+          .map(normalize)
+          .filter(Boolean)
+      ]
+
+      const hasPartialMatch = allIdentifiers.some(
+        identifier => identifier.includes(query) || compact(identifier).includes(compactQuery)
+      )
+      if (hasPartialMatch) addMatch(partialCategoriesByKey, order, categoryLabel, url, icon)
+    }
+
+    const salesSubmittedOrders = billFacility?.salesWithPo?.data?.orders || []
+    const inventorySubmittedOrders = inventory?.submittedOrders?.data?.orders || []
+
+    if (accessibleOrderOptions.some(option => option.mainMenuId === 5 && option.menuItemId === 2)) {
+      salesSubmittedOrders.forEach(order =>
+        matchOrder(order, 'Submitted Cases', '/sales/submittedOrders', 'mdi:cash-check')
+      )
+    }
+
+    if (accessibleOrderOptions.some(option => option.mainMenuId === 6 && option.menuItemId === 4)) {
+      inventorySubmittedOrders.forEach(order =>
+        matchOrder(order, 'Inventory Submitted Orders', '/inventory/submittedOrders', 'mdi:cart-plus')
+      )
+    }
+
+    const finalResults = exactCategoriesByKey.size > 0 ? exactCategoriesByKey : partialCategoriesByKey
+
+    return Array.from(finalResults.values())
+      .sort((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: 'base' }))
+      .slice(0, MAX_ORDER_SEARCH_RESULTS)
+      .map(item => ({ ...item, subtitle: `Found in: ${item.subtitle.join(', ')}` }))
+  }, [looksLikeOrderNumber, numericQuery, accessibleOrderOptions, billFacility?.salesWithPo, inventory?.submittedOrders])
+
+  useEffect(() => {
+    const query = searchValue.trim().toLowerCase()
+
+    if (!query) {
+      setOptions(
+        accessibleOptions.filter(
+          option =>
+            !String(option.id).startsWith('forms-folder-') && !String(option.id).startsWith('resource-folder-')
+        )
+      )
+
+      return
+    }
+
+    if (looksLikeOrderNumber) {
+      setOptions(orderLookupOptions)
+
+      return
+    }
+
+    const filteredOptions = accessibleOptions.filter(option => {
+      const searchableText = [option.title, ...(option.keywords || [])].join(' ').toLowerCase()
+
+      return searchableText.includes(query)
+    })
+
+    setOptions(filteredOptions)
+  }, [searchValue, accessibleOptions, looksLikeOrderNumber, orderLookupOptions])
   useEffect(() => {
     if (!openDialog) {
       setSearchValue('')
@@ -369,7 +522,13 @@ const AutocompleteComponent = ({ hidden, settings }) => {
     setSearchValue('')
     setOpenDialog(false)
     if (obj.url) {
-      router.push(obj.url)
+      if (obj.orderSearch) {
+        router.push({ pathname: obj.url, query: { orderSearch: obj.orderSearch } })
+      } else if (obj.query) {
+        router.push({ pathname: obj.url, query: obj.query })
+      } else {
+        router.push(obj.url)
+      }
     }
   }
 
@@ -412,12 +571,20 @@ const AutocompleteComponent = ({ hidden, settings }) => {
         onClick={() => !openDialog && setOpenDialog(true)}
         sx={{ display: 'flex', cursor: 'pointer', alignItems: 'center' }}
       >
-        <IconButton color='inherit' sx={!hidden && layout === 'vertical' ? { mr: 0.5, ml: -2.75 } : {}}>
-          <Icon fontSize='1.625rem' icon='tabler:search' />
-        </IconButton>
-        {!hidden && layout === 'vertical' ? (
-          <Typography sx={{ userSelect: 'none', color: 'text.disabled' }}>Search (Ctrl+/)</Typography>
-        ) : null}
+        {variant === 'icon' ? (
+          <IconButton color='inherit' aria-label='Open search'>
+            <Icon fontSize='1.625rem' icon='tabler:search' />
+          </IconButton>
+        ) : (
+          <>
+            <IconButton color='inherit' sx={!hidden && layout === 'vertical' ? { mr: 0.5, ml: -2.75 } : {}}>
+              <Icon fontSize='1.625rem' icon='tabler:search' />
+            </IconButton>
+            {!hidden && layout === 'vertical' ? (
+              <Typography sx={{ userSelect: 'none', color: 'text.disabled' }}>Search (Ctrl+/)</Typography>
+            ) : null}
+          </>
+        )}
         {openDialog && (
           <Dialog fullWidth open={openDialog} fullScreen={fullScreenDialog} onClose={() => setOpenDialog(false)}>
             <Box sx={{ top: 0, width: '100%', position: 'sticky' }}>
@@ -429,7 +596,9 @@ const AutocompleteComponent = ({ hidden, settings }) => {
                 isOptionEqualToValue={() => true}
                 onInputChange={(event, value) => setSearchValue(value)}
                 onChange={(event, obj) => handleOptionClick(obj)}
-                noOptionsText={<NoResult value={searchValue} setOpenDialog={setOpenDialog} />}
+                noOptionsText={
+                  <NoResult value={searchValue} setOpenDialog={setOpenDialog} suggestions={accessibleOptions} />
+                }
                 getOptionLabel={option => option.title || ''}
                 groupBy={option => (searchValue.length ? categoryTitle[option.category] : '')}
                 sx={{
@@ -490,7 +659,7 @@ const AutocompleteComponent = ({ hidden, settings }) => {
                   return searchValue.length ? (
                     <ListItem
                       {...props}
-                      key={option.title}
+                      key={option.id}
                       className={`suggestion ${props.className}`}
                       onClick={() => handleOptionClick(option)}
                       secondaryAction={<Icon icon='tabler:corner-down-left' fontSize='1.25rem' />}
@@ -511,7 +680,14 @@ const AutocompleteComponent = ({ hidden, settings }) => {
                         }}
                       >
                         <Icon icon={option.icon || themeConfig.navSubItemIcon} />
-                        <Typography>{option.title}</Typography>
+                        <Box>
+                          <Typography>{option.title}</Typography>
+                          {option.subtitle ? (
+                            <Typography variant='caption' sx={{ color: 'text.disabled', display: 'block' }}>
+                              {option.subtitle}
+                            </Typography>
+                          ) : null}
+                        </Box>
                       </ListItemButton>
                     </ListItem>
                   ) : null
@@ -521,16 +697,12 @@ const AutocompleteComponent = ({ hidden, settings }) => {
             {searchValue.length === 0 ? (
               <Box
                 sx={{
-                  p: 10,
-                  display: 'grid',
                   overflow: 'auto',
-                  alignItems: 'center',
-                  justifyContent: 'center',
                   borderTop: `1px solid ${theme.palette.divider}`,
                   height: fullScreenDialog ? 'calc(100vh - 69px)' : '100%'
                 }}
               >
-                <DefaultSuggestions setOpenDialog={setOpenDialog} />
+                <DefaultSuggestions setOpenDialog={setOpenDialog} suggestions={options} />
               </Box>
             ) : null}
           </Dialog>
