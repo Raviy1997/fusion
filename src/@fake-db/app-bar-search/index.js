@@ -718,10 +718,104 @@ const searchData = [
   }
 ]
 
+export const customSearchData = [
+  {
+    id: 1001,
+    url: '/sales/savedOrders',
+    icon: 'mdi:cash-check',
+    title: 'Cases: Saved Cases',
+    category: 'appsPages',
+    mainMenuId: 5,
+    menuItemId: 1,
+    keywords: ['orders', 'cases', 'saved', 'saved cases', 'main menu cases', 'orders section']
+  },
+  {
+    id: 1002,
+    url: '/sales/submittedOrders',
+    icon: 'mdi:cash-check',
+    title: 'Cases: Submitted Orders',
+    category: 'appsPages',
+    mainMenuId: 5,
+    menuItemId: 2,
+    keywords: ['orders', 'cases', 'submitted', 'submitted cases', 'submitted orders', 'main menu cases']
+  },
+  {
+    id: 1003,
+    url: '/sales/createSalesOrder',
+    icon: 'mdi:cash-check',
+    title: 'Create New Order',
+    category: 'appsPages',
+    mainMenuId: 5,
+    menuItemId: 13,
+    keywords: ['orders', 'cases', 'new order', 'create order', 'sales order', 'main menu cases']
+  },
+  {
+    id: 1004,
+    url: '/sales/overrideRequests',
+    icon: 'mdi:cash-check',
+    title: 'Override Requests',
+    category: 'appsPages',
+    mainMenuId: 5,
+    menuItemId: 17,
+    keywords: ['orders', 'cases', 'override', 'request', 'pricing override', 'main menu cases']
+  },
+  {
+    id: 1005,
+    url: '/inventory/savedOrders',
+    icon: 'mdi:cart-plus',
+    title: 'Inventory: Saved Orders',
+    category: 'appsPages',
+    mainMenuId: 6,
+    menuItemId: 3,
+    keywords: ['orders', 'inventory', 'saved', 'saved orders', 'inventory orders']
+  },
+  {
+    id: 1006,
+    url: '/inventory/submittedOrders',
+    icon: 'mdi:cart-plus',
+    title: 'Inventory: Submitted Orders',
+    category: 'appsPages',
+    mainMenuId: 6,
+    menuItemId: 4,
+    keywords: ['orders', 'inventory', 'submitted', 'submitted orders', 'inventory orders']
+  },
+  {
+    id: 1007,
+    url: '/inventory/createInventoryOrder',
+    icon: 'mdi:cart-plus',
+    title: 'Inventory: Create New Order',
+    category: 'appsPages',
+    mainMenuId: 6,
+    menuItemId: 14,
+    keywords: ['orders', 'inventory', 'new order', 'create order', 'inventory order', 'inventory orders']
+  },
+  {
+    id: 1008,
+    url: '/forms',
+    icon: 'mdi:cloud-arrow-up-outline',
+    title: 'Forms',
+    category: 'appsPages',
+    mainMenuId: 11,
+    menuItemId: 11,
+    keywords: ['forms', 'submissions', 'requests', 'other']
+  },
+  {
+    id: 1009,
+    url: '/resourceCenter',
+    icon: 'mdi:file-outline',
+    title: 'Resource Center',
+    category: 'appsPages',
+    mainMenuId: 12,
+    menuItemId: 12,
+    keywords: ['resource', 'resources', 'documents', 'files', 'other']
+  }
+]
+const searchableData = customSearchData
+
 // ** GET Search Data
 mock.onGet('/app-bar/search').reply(config => {
   const { q = '' } = config.params
-  const queryLowered = q.toLowerCase()
+  const queryLowered = q.toLowerCase().trim()
 
   const exactData = {
     dashboards: [],
@@ -738,15 +832,16 @@ mock.onGet('/app-bar/search').reply(config => {
     formsTables: [],
     chartsMisc: []
   }
-  searchData.forEach(obj => {
-    const isMatched = obj.title.toLowerCase().startsWith(queryLowered)
+  searchableData.forEach(obj => {
+    const searchableText = [obj.title, ...(obj.keywords || [])].join(' ').toLowerCase()
+    const isMatched = searchableText.startsWith(queryLowered)
     if (isMatched && exactData[obj.category].length < 5) {
       exactData[obj.category].push(obj)
     }
   })
-  searchData.forEach(obj => {
-    const isMatched =
-      !obj.title.toLowerCase().startsWith(queryLowered) && obj.title.toLowerCase().includes(queryLowered)
+  searchableData.forEach(obj => {
+    const searchableText = [obj.title, ...(obj.keywords || [])].join(' ').toLowerCase()
+    const isMatched = !searchableText.startsWith(queryLowered) && searchableText.includes(queryLowered)
     if (isMatched && includeData[obj.category].length < 5) {
       includeData[obj.category].push(obj)
     }
