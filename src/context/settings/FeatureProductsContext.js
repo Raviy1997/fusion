@@ -37,6 +37,7 @@ const defaultProvider = {
     removeCapCodeCartItem: () => Promise.resolve(),
     fetchSterileProductInformation: () => Promise.resolve(),
     addToCartSterileProduct: () => Promise.resolve(),
+    removeSterileCartItem: () => Promise.resolve(),
     setLoading: () => Boolean
 }
 
@@ -600,6 +601,43 @@ const FeaturedProductsProvider = ({ children }) => {
     };
 
 
+    const removeSterileCartItem = async ({
+        productNumbers = [],
+        submissionType = '',
+        soNum = ''
+    }) => {
+        setLoading(true);
+
+        try {
+            const formData = new FormData();
+            formData.append('submission_type', submissionType);
+            formData.append('so_num', soNum);
+
+            formData.append('product_numbers', JSON.stringify(productNumbers));
+
+            const response = await apiRequest({
+                url: settingsConfig.addToCartSterileProduct,
+                method: 'DELETE',
+                data: formData,
+                token,
+            });
+
+            if (response?.messageCode === 200 && response?.message === 'success') {
+                toast.success(response?.message);
+            } else {
+                toast.error(response?.message)
+            }
+            return response;
+        } catch (error) {
+            console.error('Error updating LapiLock items:', error);
+            toast.error(error.response?.data?.message || 'Failed to update items');
+            throw error;
+        } finally {
+            setLoading(false);
+        }
+    };
+
+
     const fetchSterileProductInformation = async (partNumber, selectedCustomer, selectedFusionFacilityId) => {
         setLoading(true);
         try {
@@ -633,12 +671,14 @@ const FeaturedProductsProvider = ({ children }) => {
         }
     };
 
-    const addToCartSterileProduct = async (productData) => {
+    const addToCartSterileProduct = async (productData, submissionType, soNum) => {
         setLoading(true);
         try {
             const formData = new URLSearchParams();
 
             formData.append('sterile_items', JSON.stringify(productData));
+            formData.append('submission_type', submissionType);
+            formData.append('so_num', soNum || '');
             // formData.append('order_id', productData?.order_id || productData?.so_num || '');
 
 
@@ -654,14 +694,11 @@ const FeaturedProductsProvider = ({ children }) => {
 
             if (response?.messageCode === 200 && response?.messageType === 'success') {
                 setProductInfo(response);
-                setLoading(false);
                 toast.success(response?.message || 'Product added to cart successfully');
-                return response;
             } else {
-                setLoading(false);
                 toast.error(response?.message || 'Failed to add product to cart');
             }
-
+            return response;
         } catch (error) {
             console.error('Error adding product to cart:', error);
             setLoading(false);
@@ -697,6 +734,7 @@ const FeaturedProductsProvider = ({ children }) => {
         removeCapCodeCartItem,
         fetchSterileProductInformation,
         addToCartSterileProduct,
+        removeSterileCartItem,
         setLoading
     }
 

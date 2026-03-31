@@ -41,7 +41,7 @@ const EditItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, 
     const router = useRouter()
 
     const { handleAddToCartWithTracking, updateCartCounts } = useCart();
-    const products = productDetails?.products
+    const products = productDetails
 
     const [prices, setPrices] = useState({});
     const [quantity, setQuantity] = useState(1)
@@ -50,7 +50,8 @@ const EditItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, 
     const [openMetalogix, setOpenMetalogix] = useState(false);
     const [pendingQuantity, setPendingQuantity] = useState(null);
     const [showValidation, setShowValidation] = useState(false);
-    const [selectedProductIndex, setSelectedProductIndex] = useState(0);
+    const [selectedProducts, setSelectedProducts] = useState({});
+    const [editedPrices, setEditedPrices] = useState({});
 
     const allograftRequriedFieldProducts = billFacility?.billFacilities?.fb_specific_allograft_subbranches_products || []
     const soNum = router?.query?.so_num
@@ -73,6 +74,8 @@ const EditItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, 
     };
 
     const handleLotChange = (index, value) => {
+        if (value.length > 50) return;
+
         setLots(prev => ({
             ...prev,
             [index]: value
@@ -114,62 +117,99 @@ const EditItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, 
     useEffect(() => {
         if (!products?.length) return;
 
-        const initialPrices = {};
+        const initialSelectedProducts = {};
 
         products.forEach((product, index) => {
-            const isChecked = selectedProductIndex === index;
-            initialPrices[index] = getPriceByRule(product, isChecked);
+            if (product?.is_included_on_facility_invoice) {
+                initialSelectedProducts[index] = true;
+            }
         });
 
-        setPrices(initialPrices);
-    }, [products, selectedProductIndex]);
+        setSelectedProducts(initialSelectedProducts);
+    }, [products]);
+
+
+    useEffect(() => {
+        if (!products?.length) return;
+        if (Object.keys(selectedProducts).length === 0) return;
+
+        setPrices(prev => {
+            if (Object.keys(prev).length > 0) return prev;
+
+            const initialPrices = {};
+
+            products.forEach((product, index) => {
+                const isChecked = !!selectedProducts[index];
+
+                initialPrices[index] = getPriceByRule(product, isChecked);
+            });
+
+            return initialPrices;
+        });
+    }, [products, selectedProducts]);
+
+
+    useEffect(() => {
+        if (!productDetails?.length) return;
+        const initialLots = {};
+        productDetails.forEach((product, index) => {
+            initialLots[index] = product?.lot_num || '';
+        });
+
+        setLots(initialLots);
+    }, [productDetails]);
 
 
     const handleAdd = async () => {
         setShowValidation(true);
 
-        const hasSelectedProduct = selectedProductIndex !== null;
+        const hasSelectedProduct = Object.values(selectedProducts).some(Boolean);
 
         const hasInvalidLot = products?.some((_, index) =>
-            selectedProductIndex === index && !lots[index]?.trim()
+            !lots[index]?.trim()
         );
 
         if (!hasSelectedProduct || hasInvalidLot) return;
 
         const updatedData = products.map((product, index) => {
-            const productData = product?.product || {};
-            const isSelected = selectedProductIndex === index;
+            const productData = product || {};
+            const isSelected = !!selectedProducts[index];
+
+            const dynamicType = isSelected
+                ? 'Normal'
+                : 'Sterile';
+
+            const dynamicImplantType = isSelected
+                ? 'Normal'
+                : 'Implant';
 
             return {
-                cart_type: 'invoice',
-                product_type: 'Normal',
-                item_type: 'Normal',
+                product_type: dynamicType,
+
+                item_type: dynamicImplantType,
 
                 partId: productData?.partId,
-                product_number: productData?.num,
-                product_name: productData?.description,
+                product_number: productData?.product_number,
+                product_name: productData?.product_name,
                 upc: productData?.upc,
 
                 qty: quantity || 1,
                 unit_price: Number(prices[index] || 0),
                 total_price: Number(prices[index] || 0) * (quantity || 1),
 
-                availability: product?.total?.avl_for_sale || '',
+                availability: product?.availability || '',
                 uom: productData?.uom || '',
 
-                lot_num: isSelected ? lots[index] || '' : '',
+                lot_num: lots[index] || '',
                 note: '',
-                default_unit_price: Number(productData?.best_price || 0).toFixed(2),
+                default_unit_price: isSelected ? Number(productData?.unit_price || 0).toFixed(2) : Number(productData?.static_price || 0).toFixed(2),
                 product_image: productData?.image || '',
-                so_num: soNum || '',
 
                 is_included_on_facility_invoice: isSelected
             };
         });
 
-        console.log(updatedData, "FINAL ARRAY DATA");
-
-        const res = await product.addToCartProduct(updatedData);
+        const res = await product.addToCartSterileProduct(updatedData, 'sterile', soNum);
 
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleCloseModal();
@@ -177,7 +217,7 @@ const EditItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, 
             setShowValidation(false);
             setPrices({});
             setQuantity(1);
-            setSelectedProductIndex(null);
+            setSelectedProducts({})
 
             if (setFlag) setFlag(true);
 
@@ -190,7 +230,7 @@ const EditItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, 
         }
     };
 
-    const hasNoSelection = selectedProductIndex === null;
+    const hasNoSelection = !Object.values(selectedProducts).some(Boolean);
 
     const hasInvalidLot = products?.some((_, index) =>
         !lots[index]?.trim()
@@ -244,36 +284,52 @@ const EditItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, 
         setOpenMetalogix(false)
         setPendingQuantity(null);
         setShowValidation(false)
-        setSelectedProductIndex(0)
+        setSelectedProducts({})
     }
 
+    // useEffect(() => {
+    //     if (!products?.length) return;
+
+    //     setSelectedProducts(prev => {
+    //         if (Object.keys(prev).length > 0) return prev;
+
+    //         return { 0: true };
+    //     });
+    // }, [products]);
+
     const handleProductSelect = (index) => {
-        setSelectedProductIndex(prev => {
-            const newIndex = prev === index ? null : index;
+        setSelectedProducts(prev => {
+            const updated = {
+                ...prev,
+                [index]: !prev[index]
+            };
 
             setPrices(prevPrices => {
-                const updated = { ...prevPrices };
+                const updatedPrices = { ...prevPrices };
 
-                products.forEach((product, i) => {
-                    updated[i] = getPriceByRule(product);
-                });
+                const isNowChecked = updated[index];
 
-                return updated;
+                updatedPrices[index] = getPriceByRule(
+                    products[index],
+                    isNowChecked
+                );
+
+                return updatedPrices;
             });
 
-            return newIndex;
+            return updated;
         });
     };
 
     const getPriceByRule = (product, isChecked) => {
         return isChecked
-            ? Number(product?.product?.best_price || 0).toFixed(2)
-            : Number(product?.product?.static_price || 0).toFixed(2);
+            ? Number(product?.unit_price || 0).toFixed(2)
+            : Number(product?.static_price || 0).toFixed(2);
     };
 
 
     const isPriceReadOnly = (index) => {
-        const isChecked = selectedProductIndex === index;
+        const isChecked = !!selectedProducts[index];
         if (!isChecked) return true;
 
         if (isPriceLocked === 1) {
@@ -288,12 +344,11 @@ const EditItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, 
     };
 
     const getDisplayPrice = (product, index) => {
-        const isChecked = selectedProductIndex === index;
+        const isChecked = !!selectedProducts[index];
 
         return isChecked
-            ? Number(product.product.best_price || 0)
-            : Number(product.product.static_price || 0);
-
+            ? Number(product?.unit_price || 0)
+            : Number(product?.static_price || 0);
     };
 
     return (
@@ -312,7 +367,7 @@ const EditItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, 
             >
                 <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "#1f9d57", }}>
                     <Typography variant='h6' component='span' color="white">
-                        Add Item
+                        Edit Item
                     </Typography>
                     <CustomCloseButton className="cus-secondary-greenclose" aria-label='close' onClick={handleCloseModal}>
                         <Icon icon='tabler:x' fontSize='1.25rem' />
@@ -320,25 +375,20 @@ const EditItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, 
                 </DialogTitle>
 
                 <DialogContent className='p-30' sx={{ width: '95%', my: '20px', mx: 'auto' }}>
-                    {products?.map((product, index) =>
+                    {productDetails?.map((product, index) =>
                         <Grid container spacing={5} className="productInfoSec" sx={{ flexWrap: 'wrap' }}>
                             <Grid item className='productInfo'>
-                                <Typography variant='h4' sx={{ color: '#fdb615', mb: 2 }}>{product?.product?.description}  </Typography>
-                                <Typography variant='h6' sx={{ opacity: 0.4, mb: 2 }}>{product?.product?.num}</Typography>
+                                <Typography variant='h4' sx={{ color: '#fdb615', mb: 2 }}>{product?.product_name}  </Typography>
+                                <Typography variant='h6' sx={{ opacity: 0.4, mb: 2 }}>{product?.product_number}</Typography>
 
-                                {product?.product?.price_type !== 'List' &&
-                                    (
-                                        <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: 'red', mb: 2, textDecoration: 'line-through' }}>${Number(product?.product?.list_price).toFixed(2)}</Typography>
-                                    )}
-
-                                <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: '#fdb615', mb: 2 }}>&nbsp;
+                                <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: '#fdb615', mb: 2 }}>
                                     ${getDisplayPrice(product, index).toFixed(2)}
                                 </Typography>
 
                                 <Box className="product-image" sx={{ width: '80%', display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around', gap: 4, pt: 5, pb: 5 }}>
                                     <img src={
-                                        product?.product?.image
-                                            ? product?.product?.image
+                                        product?.image
+                                            ? product?.image
                                             : '/images/products/image-placeholder-icon.png'
                                     }
                                         alt="Product"
@@ -348,8 +398,8 @@ const EditItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, 
                                 </Box>
                             </Grid>
                             <Grid item className='productInfo'>
-                                <Typography variant='h4' sx={{ mb: 2 }}>UPC:{product?.product?.upc}</Typography>
-                                <Typography variant='h6' sx={{ mb: 7, color: '#28C76F' }}>  Availability: {Object.keys(product?.total || {}).length > 0 ? product?.total?.avl_for_sale : 0}
+                                <Typography variant='h4' sx={{ mb: 2 }}>UPC:{product?.upc}</Typography>
+                                <Typography variant='h6' sx={{ mb: 7, color: '#28C76F' }}>  Availability: {product?.availability}
                                 </Typography>
 
                                 <Typography
@@ -373,14 +423,14 @@ const EditItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, 
                                         label="Include on Facility Invoice"
                                         control={
                                             <Checkbox
-                                                checked={selectedProductIndex === index}
+                                                checked={!!selectedProducts[index]}
                                                 onChange={() => handleProductSelect(index)}
                                             />
                                         }
                                     />
 
                                     {isPriceLocked === 1 &&
-                                        !(myRole === 1 || myRole === 16 || myRole === 13) && (
+                                        !(myRole === 1 || myRole === 16 || myRole === 13) && !!selectedProducts[index] && (
                                             <Typography
                                                 variant="body2"
                                                 sx={{ cursor: 'pointer', display: 'flex', gap: 3 }}
@@ -396,12 +446,29 @@ const EditItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, 
                                         id="unit-price"
                                         fullWidth
                                         value={prices[index] || ''}
+                                        onFocus={(e) => e.target.select()}
                                         onChange={(e) => {
                                             const val = e.target.value;
-                                            if (!isNaN(Number(val))) {
+
+                                            if (/^\d*\.?\d*$/.test(val) && val.length <= 10) {
                                                 setPrices(prev => ({
                                                     ...prev,
                                                     [index]: val
+                                                }));
+
+                                                setEditedPrices(prev => ({
+                                                    ...prev,
+                                                    [index]: true
+                                                }));
+                                            }
+                                        }}
+                                        onBlur={() => {
+                                            const value = prices[index];
+
+                                            if (value !== '' && !isNaN(Number(value))) {
+                                                setPrices(prev => ({
+                                                    ...prev,
+                                                    [index]: Number(value).toFixed(2)
                                                 }));
                                             }
                                         }}
@@ -413,8 +480,7 @@ const EditItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, 
                                             ),
                                             inputMode: 'decimal',
                                             readOnly: isPriceReadOnly(index),
-                                            step: '0.01',
-                                            min: '0',
+                                            maxLength: 10
                                         }}
                                     />
                                 </Box>
@@ -468,6 +534,7 @@ const EditItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, 
                                         }
                                         inputProps={{
                                             min: '0',
+                                            maxLength: 50,
                                             style: { paddingLeft: '20px' }
                                         }}
                                     />
