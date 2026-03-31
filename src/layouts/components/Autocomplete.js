@@ -244,7 +244,12 @@ const AutocompleteComponent = ({ hidden, settings, variant = 'default' }) => {
   const { layout } = settings
   const wrapper = useRef(null)
   const fullScreenDialog = useMediaQuery(theme.breakpoints.down('sm'))
-  const sourceMenu = auth?.user?.custom_menu_accessibility ?? auth?.user?.roleMenu ?? []
+
+  const sourceMenu = useMemo(
+    () => auth?.user?.custom_menu_accessibility ?? auth?.user?.roleMenu ?? [],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [auth?.user?.custom_menu_accessibility, auth?.user?.roleMenu]
+  )
   const userData = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('userData') || 'null') : null
   const userRole = userData?.my_role_id
   const userId = userData?.userid
@@ -342,10 +347,21 @@ const AutocompleteComponent = ({ hidden, settings, variant = 'default' }) => {
   const numericQuery = searchValue.trim()
   const normalizedOrderQuery = numericQuery.toLowerCase()
   const looksLikeOrderNumber = normalizedOrderQuery.startsWith('p-') || /[a-z]*-?\d+/i.test(numericQuery)
-  const accessibleOrderOptions = useMemo(
-    () => accessibleOptions.filter(option => option.mainMenuId === 5 || option.mainMenuId === 6),
-    [accessibleOptions]
-  )
+  const accessibleOrderOptions = useMemo(() => {
+    const allowedKeys = new Set()
+    sourceMenu.forEach(section => {
+      if (section?.isActive !== 1) return
+      ;(section.menu || []).forEach(menu => {
+        if (menu?.isActive === 1) allowedKeys.add(`${menu.main_menu_id}:${menu.main_menu_id}`)
+        ;(menu.menu_items || []).filter(item => item?.isActive === 1).forEach(item => {
+          allowedKeys.add(`${menu.main_menu_id}:${item.menu_item_id}`)
+        })
+      })
+    })
+    return customSearchData.filter(
+      option => (option.mainMenuId === 5 || option.mainMenuId === 6) && allowedKeys.has(`${option.mainMenuId}:${option.menuItemId}`)
+    )
+  }, [sourceMenu])
 
   useEffect(() => {
     const hasSalesSubmittedAccess = accessibleOrderOptions.some(
@@ -357,7 +373,8 @@ const AutocompleteComponent = ({ hidden, settings, variant = 'default' }) => {
 
     if (hasSalesSubmittedAccess && !billFacility?.salesWithPo?.data?.orders) billFacility.fetchSalesWithPo()
     if (hasInventorySubmittedAccess && !inventory?.submittedOrders?.data?.orders) inventory.fetchSubmittedOrders()
-  }, [accessibleOrderOptions, billFacility?.salesWithPo, inventory?.submittedOrders])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [accessibleOrderOptions])
 
   const orderLookupOptions = useMemo(() => {
     if (!looksLikeOrderNumber) return []
