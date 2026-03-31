@@ -35,7 +35,8 @@ import {
     Select,
     InputAdornment,
     Menu,
-    Autocomplete
+    Autocomplete,
+    Chip
 } from '@mui/material'
 import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
 import CheckBoxIcon from '@mui/icons-material/CheckBox';
@@ -398,6 +399,7 @@ const UserRoles = () => {
     //         return updatedData;
     //     });
     // };
+    const prevSelectedRef = useRef({});
     const handleChange = (sectionIndex, menuIndex, menuItemIndex, type) => {
         setUpdatedUserRolesData(prevData => {
             const updatedData = [...prevData];
@@ -428,6 +430,34 @@ const UserRoles = () => {
             }
 
             //  CHILD
+            // else if (type === "menuItem") {
+            //     const menu = updatedData[sectionIndex].menu[menuIndex];
+            //     const item = menu.menu_items[menuItemIndex];
+
+            //     const newValue = item.isActive ? 0 : 1;
+
+            //     const updatedItems = menu.menu_items.map((itm, idx) => {
+            //         if (idx === menuItemIndex) {
+            //             return { ...itm, isActive: newValue };
+            //         }
+            //         return itm;
+            //     });
+
+            //     updatedData[sectionIndex].menu[menuIndex] = {
+            //         ...menu,
+            //         menu_items: updatedItems
+            //     };
+
+            //     if (newValue === 0) {
+            //         setUncheckedPermissions(prev => [
+            //             ...prev,
+            //             {
+            //                 foMainMenuID: menu.main_menu_id,
+            //                 foMainMenuItemsID: item.menu_item_id
+            //             }
+            //         ]);
+            //     }
+            // }
             else if (type === "menuItem") {
                 const menu = updatedData[sectionIndex].menu[menuIndex];
                 const item = menu.menu_items[menuItemIndex];
@@ -443,6 +473,7 @@ const UserRoles = () => {
 
                 updatedData[sectionIndex].menu[menuIndex] = {
                     ...menu,
+                    isActive: newValue === 1 ? 1 : menu.isActive,
                     menu_items: updatedItems
                 };
 
@@ -456,7 +487,6 @@ const UserRoles = () => {
                     ]);
                 }
             }
-
             return updatedData;
         });
     };
@@ -1195,6 +1225,7 @@ const UserRoles = () => {
                                                                                     onChange={(_, data) => {
                                                                                         field.onChange(data);
                                                                                         isPermissionChangedRef.current = true;
+
                                                                                     }}
                                                                                     onClose={() => {
                                                                                         if (!isPermissionChangedRef.current) return;
@@ -1203,6 +1234,29 @@ const UserRoles = () => {
                                                                                     }}
                                                                                     isOptionEqualToValue={(option, value) =>
                                                                                         option.widgetID === value.widgetID
+                                                                                    }
+                                                                                    renderTags={(value, getTagProps) =>
+                                                                                        value.map((option, index) => {
+                                                                                            const tagProps = getTagProps({ index });
+
+                                                                                            return (
+                                                                                                <Chip
+                                                                                                    {...tagProps}
+                                                                                                    label={option.pageName}
+
+                                                                                                    // 🔥 MAIN FIX
+                                                                                                    onDelete={() => {
+                                                                                                        const newValue = value.filter((_, i) => i !== index);
+
+                                                                                                        // update form
+                                                                                                        field.onChange(newValue);
+
+                                                                                                        // 🔥 DIRECT API CALL
+                                                                                                        handleAutoSaveFromDropdown();
+                                                                                                    }}
+                                                                                                />
+                                                                                            );
+                                                                                        })
                                                                                     }
                                                                                     renderOption={(props, option, { selected }) => {
                                                                                         const { key, ...optionProps } = props;
@@ -1365,6 +1419,26 @@ const UserRoles = () => {
                                                                                                         }}
                                                                                                         isOptionEqualToValue={(option, value) =>
                                                                                                             option.widgetID === value.widgetID
+                                                                                                        }
+                                                                                                        renderTags={(value, getTagProps) =>
+                                                                                                            value.map((option, index) => {
+                                                                                                                const tagProps = getTagProps({ index });
+
+                                                                                                                return (
+                                                                                                                    <Chip
+                                                                                                                        {...tagProps}
+                                                                                                                        label={option.pageName}
+
+                                                                                                                        onDelete={() => {
+                                                                                                                            const newValue = value.filter((_, i) => i !== index);
+
+                                                                                                                            field.onChange(newValue);
+
+                                                                                                                            handleAutoSaveFromDropdown();
+                                                                                                                        }}
+                                                                                                                    />
+                                                                                                                );
+                                                                                                            })
                                                                                                         }
                                                                                                         renderOption={(props, option, { selected }) => {
                                                                                                             const { key: optionKey, ...optionProps } = props;

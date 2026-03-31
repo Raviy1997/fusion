@@ -4866,6 +4866,11 @@ const index = () => {
                       {...field}
                       select
                       label=""
+                      sx={{
+                        '& .MuiInputBase-input': {
+                          width: '56px'
+                        }
+                      }}
                       size="small"
                       onChange={(event) => docTrendingDownYoY(event, field)}
                     >
@@ -4947,6 +4952,11 @@ const index = () => {
                     <CustomTextField
                       {...field}
                       select
+                      sx={{
+                        '& .MuiInputBase-input': {
+                          width: '56px'
+                        }
+                      }}
                       label=""
                       size="small"
                       onChange={(event) => docTrendingUpYoY(event, field)}
@@ -5028,6 +5038,11 @@ const index = () => {
                     <CustomTextField
                       {...field}
                       select
+                      sx={{
+                        '& .MuiInputBase-input': {
+                          width: '56px'
+                        }
+                      }}
                       label=""
                       size="small"
                       onChange={(event) => docTrendingDownMoM(event, field)}
@@ -5107,6 +5122,11 @@ const index = () => {
                       {...field}
                       select
                       label=""
+                      sx={{
+                        '& .MuiInputBase-input': {
+                          width: '56px'
+                        }
+                      }}
                       size="small"
                       onChange={(event) => docTrendingUpMoM(event, field)}
                     >
@@ -5494,8 +5514,13 @@ const index = () => {
                         select
                         label="Days"
                         size="small"
+                        sx={{
+                          width: '100%', mb: 2,
+                          '& .MuiInputBase-input': {
+                            width: '56px'
+                          }
+                        }}
                         className='natdaysfilter'
-                        sx={{ width: '100%', mb: 2 }}
                       >
                         <MenuItem value="0">All Days</MenuItem>
                         <MenuItem value="7">7 Days</MenuItem>
@@ -5615,6 +5640,11 @@ const index = () => {
                           <CustomTextField
                             {...field}
                             select
+                            sx={{
+                              '& .MuiInputBase-input': {
+                                width: '56px'
+                              }
+                            }}
                             label=""
                             onChange={(event) => distributorTrendingDownYoY(event, field)}
                           >
@@ -5698,6 +5728,11 @@ const index = () => {
                             {...field}
                             select
                             label=""
+                            sx={{
+                              '& .MuiInputBase-input': {
+                                width: '56px'
+                              }
+                            }}
                             size="small"
                             onChange={(event) => distributorTrendingUpYoY(event, field)}
                           >
@@ -5779,6 +5814,11 @@ const index = () => {
                             {...field}
                             select
                             label=""
+                            sx={{
+                              '& .MuiInputBase-input': {
+                                width: '56px'
+                              }
+                            }}
                             size="small"
                             onChange={(event) => distributorTrendingDownMoM(event, field)}
                           >
@@ -5857,6 +5897,11 @@ const index = () => {
                             {...field}
                             select
                             label=""
+                            sx={{
+                              '& .MuiInputBase-input': {
+                                width: '56px'
+                              }
+                            }}
                             size="small"
                             onChange={(event) => distributorTrendingUpMoM(event, field)}
                           >

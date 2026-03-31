@@ -1333,6 +1333,7 @@ const Users = () => {
 
                 updated[sectionIndex].menu[menuIndex] = {
                     ...menu,
+                    isActive: newValue === 1 ? 1 : menu.isActive,
                     menu_items: updatedItems
                 }
 
@@ -3483,7 +3484,23 @@ const Users = () => {
                                                                                                 options={permissionsOptions[key] || []}
                                                                                                 loading={loadingPermissions[key]}
                                                                                                 disableCloseOnSelect
+                                                                                                renderTags={(value, getTagProps) =>
+                                                                                                    value.map((option, index) => {
+                                                                                                        const tagProps = getTagProps({ index });
 
+                                                                                                        return (
+                                                                                                            <Chip
+                                                                                                                {...tagProps}
+                                                                                                                label={option.pageName || option.label}
+
+                                                                                                                onDelete={() => {
+                                                                                                                    tagProps.onDelete(event);
+                                                                                                                    saveRolePermissions(selectedUser?.userID, permissionsOptions);
+                                                                                                                }}
+                                                                                                            />
+                                                                                                        );
+                                                                                                    })
+                                                                                                }
                                                                                                 getOptionLabel={(o) => o.pageName || ""}
 
                                                                                                 value={(permissionsOptions[key] || []).filter(item => item.isActive === 1)}
@@ -3568,7 +3585,23 @@ const Users = () => {
                                                                             options={permissionsOptions[key] || []}
                                                                             loading={loadingPermissions[key]}
                                                                             disableCloseOnSelect
+                                                                            renderTags={(value, getTagProps) =>
+                                                                                value.map((option, index) => {
+                                                                                    const tagProps = getTagProps({ index });
 
+                                                                                    return (
+                                                                                        <Chip
+                                                                                            {...tagProps}
+                                                                                            label={option.pageName || option.label}
+
+                                                                                            onDelete={() => {
+                                                                                                tagProps.onDelete(event);
+                                                                                                saveRolePermissions(selectedUser?.userID, permissionsOptions);
+                                                                                            }}
+                                                                                        />
+                                                                                    );
+                                                                                })
+                                                                            }
                                                                             getOptionLabel={(o) => o.pageName || ""}
 
                                                                             value={
