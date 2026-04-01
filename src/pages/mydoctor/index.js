@@ -740,7 +740,22 @@ const myDoctor = () => {
               <Box sx={{ width: '100%' }}>
                 <TabContext value={tabValue}>
                   <Box sx={{ mt: 5 }}>
-                    <TabList onChange={handleTabChange} aria-label='tabs'>
+                    <TabList
+                      // sx={{
+                      //   '& .MuiTab-root': {
+                      //     color: 'black !important',
+                      //     fontWeight: 500,
+                      //   }
+                      // }}
+                      sx={{
+                        '& .MuiTab-root': {
+                          color: '#000'
+                        },
+                        '& .Mui-selected': {
+                          color: 'white !important',
+                        },
+                      }}
+                      onChange={handleTabChange} aria-label='tabs'>
                       <Tab label='Opportunity' value='opportunity' />
                       <Tab label='Trends' value='trends' />
                     </TabList>

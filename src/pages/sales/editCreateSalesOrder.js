@@ -1699,22 +1699,6 @@ const editCreateSalesOrder = () => {
                                                         setPage(1);
                                                         fetchFacilities('', 1);
                                                     }}
-
-                                                    // onClose={(event, reason) => {
-                                                    //     if (reason === "toggleInput") return;
-
-                                                    //     if (field.value) {
-                                                    //         // Normal case
-                                                    //         setSearchInput(field.value.fullName);
-                                                    //     } else if (defaultFacilityRef.current) {
-                                                    //         // Restore default if nothing selected
-                                                    //         field.onChange(defaultFacilityRef.current);
-                                                    //         setSearchInput(defaultFacilityRef.current.fullName);
-                                                    //         setSelectedFacility(defaultFacilityRef.current.id);
-                                                    //     }
-
-                                                    //     setOpen(false);
-                                                    // }}
                                                     onClose={(event, reason) => {
                                                         if (reason === "toggleInput") return;
 

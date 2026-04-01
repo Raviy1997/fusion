@@ -2743,7 +2743,7 @@ const index = () => {
                                             muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
                                             muiTableHeadCellProps={{
                                                 sx: { backgroundColor: 'transparent', borderBottom: 'none' },
-                                            }}
+                                            }} mui
                                             muiTableBodyProps={{
                                                 sx: {
                                                     backgroundColor: 'transparent',
