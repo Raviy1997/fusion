@@ -103,7 +103,7 @@ const VerticalNavHeader = props => {
             <img src='/images/pages/logo-Fusion-CMYK_Ball-100x100.png' width={'40px'} />
           </HeaderTitle>
           <HeaderTitle className="fo-logo-full" variant='div' sx={{ ...menuCollapsedStyles, ...(navCollapsed && !navHover ? {} : { ml: 2.5 }) }}>
-            <img src={`/images/pages/fusion-orth.png`} width={'120px'} />
+            {settings.mode === 'dark' ? <img src={`/images/pages/Fusion-Logo-White.svg`} width={'120px'} /> : <img src={`/images/pages/fusion-orth.png`} width={'120px'} />}
           </HeaderTitle>
         </LinkStyled>
       )}

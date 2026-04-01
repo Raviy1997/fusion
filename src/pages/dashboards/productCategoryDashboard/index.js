@@ -1285,6 +1285,11 @@ const index = () => {
                                                     select
                                                     label="Days"
                                                     size="small"
+                                                    sx={{
+                                                        '& .MuiInputBase-input': {
+                                                            width: '56px'
+                                                        }
+                                                    }}
                                                     onChange={(event) => docTrendingDownYoY(event, field)}
                                                 >
                                                     <MenuItem value="7">7 Days</MenuItem>
@@ -1299,6 +1304,12 @@ const index = () => {
                                     <Box className='cus-tabel-data '>
                                         <DataGrid
                                             autoHeight
+                                            sx={{
+                                                '& .MuiTablePagination-select': {
+                                                    minWidth: '0rem !important',
+                                                    minHeight: '0rem !important'
+                                                }
+                                            }}
                                             columns={yoySalesTrendDownColumns}
                                             pageSizeOptions={[5, 10, 25, 50]}
                                             paginationModel={yoyTrendDownPaginationModel}
@@ -1361,6 +1372,11 @@ const index = () => {
                                                     {...field}
                                                     select
                                                     label="Days"
+                                                    sx={{
+                                                        '& .MuiInputBase-input': {
+                                                            width: '56px'
+                                                        }
+                                                    }}
                                                     size="small"
                                                     onChange={(event) => docTrendingUpYoY(event, field)}
                                                 >
@@ -1377,6 +1393,12 @@ const index = () => {
                                     <Box className='cus-tabel-data '>
                                         <DataGrid
                                             autoHeight
+                                            sx={{
+                                                '& .MuiTablePagination-select': {
+                                                    minWidth: '0rem !important',
+                                                    minHeight: '0rem !important'
+                                                }
+                                            }}
                                             columns={yoySalesTrendUpColumns}
                                             pageSizeOptions={[5, 10, 25, 50]}
                                             disableColumnMenu
@@ -1437,6 +1459,11 @@ const index = () => {
                                                     {...field}
                                                     select
                                                     label="Days"
+                                                    sx={{
+                                                        '& .MuiInputBase-input': {
+                                                            width: '56px'
+                                                        }
+                                                    }}
                                                     size="small"
                                                     onChange={(event) => docTrendingDownMoM(event, field)}
                                                 >
@@ -1452,6 +1479,12 @@ const index = () => {
                                     <Box className='cus-tabel-data '>
                                         <DataGrid
                                             autoHeight
+                                            sx={{
+                                                '& .MuiTablePagination-select': {
+                                                    minWidth: '0rem !important',
+                                                    minHeight: '0rem !important'
+                                                }
+                                            }}
                                             columns={momSalesTrendDownColumns}
                                             pageSizeOptions={[5, 10, 25, 50]}
                                             disableColumnMenu
@@ -1511,6 +1544,11 @@ const index = () => {
                                                     select
                                                     label="Days"
                                                     size="small"
+                                                    sx={{
+                                                        '& .MuiInputBase-input': {
+                                                            width: '56px'
+                                                        }
+                                                    }}
                                                     onChange={(event) => docTrendingUpMoM(event, field)}
                                                 >
                                                     <MenuItem value="7">7 Days</MenuItem>
@@ -1525,6 +1563,12 @@ const index = () => {
                                     <Box className='cus-tabel-data '>
                                         <DataGrid
                                             autoHeight
+                                            sx={{
+                                                '& .MuiTablePagination-select': {
+                                                    minWidth: '0rem !important',
+                                                    minHeight: '0rem !important'
+                                                }
+                                            }}
                                             columns={momSalesTrendUpColumns}
                                             pageSizeOptions={[5, 10, 25, 50]}
                                             disableColumnMenu

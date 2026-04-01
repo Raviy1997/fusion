@@ -2000,7 +2000,7 @@ const index = () => {
   const yoySalesTrendDownColumns = [
     {
       flex: 0.175,
-      field: 'doctor',
+      field: 'doctor_name',
       headerName: 'Doctor',
       renderCell: params => {
         const { row } = params
@@ -2018,7 +2018,7 @@ const index = () => {
     },
     {
       flex: 0.175,
-      field: 'lyDateRange',
+      field: 'last_year_sales',
       headerName: yoyDownHeaders.ly || 'Loading...',
       renderCell: params => {
         const { row } = params
@@ -2036,7 +2036,7 @@ const index = () => {
     },
     {
       flex: 0.175,
-      field: 'cyDateRange',
+      field: 'current_year_sales',
       headerName: yoyDownHeaders.cy || 'Loading...',
 
       renderCell: params => {
@@ -2084,7 +2084,7 @@ const index = () => {
   const yoySalesTrendUpColumns = [
     {
       flex: 0.175,
-      field: 'doctor',
+      field: 'doctor_name',
       headerName: 'Doctor',
       renderCell: params => {
         const { row } = params
@@ -2102,7 +2102,7 @@ const index = () => {
     },
     {
       flex: 0.175,
-      field: 'lyDateRange',
+      field: 'last_year_sales',
       headerName: yoyUpHeaders.ly || 'Loading...',
 
       renderCell: params => {
@@ -2121,7 +2121,7 @@ const index = () => {
     },
     {
       flex: 0.175,
-      field: 'cyDateRange',
+      field: 'current_year_sales',
       headerName: yoyUpHeaders.cy || 'Loading...',
 
       renderCell: params => {
@@ -2165,7 +2165,7 @@ const index = () => {
   const momSalesTrendDownColumns = [
     {
       flex: 0.175,
-      field: 'doctor',
+      field: 'doctor_name',
       headerName: 'Doctor',
       renderCell: params => {
         const { row } = params
@@ -2183,7 +2183,7 @@ const index = () => {
     },
     {
       flex: 0.175,
-      field: 'lmDateRange',
+      field: 'lm_month_sales',
       headerName: momDownHeaders.lm || 'Loading...',
       renderCell: params => {
         const { row } = params
@@ -2201,7 +2201,7 @@ const index = () => {
     },
     {
       flex: 0.175,
-      field: 'cmDateRange',
+      field: 'cm_month_sales',
       headerName: momDownHeaders.lm || 'Loading...',
 
       renderCell: params => {
@@ -2245,7 +2245,7 @@ const index = () => {
   const momSalesTrendUpColumns = [
     {
       flex: 0.175,
-      field: 'doctor',
+      field: 'doctor_name',
       headerName: 'Doctor',
       renderCell: params => {
         const { row } = params
@@ -2263,7 +2263,7 @@ const index = () => {
     },
     {
       flex: 0.175,
-      field: 'lmDateRange',
+      field: 'lm_month_sales',
       headerName: momUpHeaders.lm || 'Loading...',
       renderCell: params => {
         const { row } = params
@@ -2281,7 +2281,7 @@ const index = () => {
     },
     {
       flex: 0.175,
-      field: 'cmDateRange',
+      field: 'cm_month_sales',
       headerName: momUpHeaders.cm || 'Loading...',
       renderCell: params => {
         const { row } = params
@@ -2320,7 +2320,6 @@ const index = () => {
     },
 
   ]
-
 
   const yoyDistTrendDownColumns = [
     {
