@@ -1244,14 +1244,11 @@ const UserRoles = () => {
                                                                                                     {...tagProps}
                                                                                                     label={option.pageName}
 
-                                                                                                    // 🔥 MAIN FIX
                                                                                                     onDelete={() => {
                                                                                                         const newValue = value.filter((_, i) => i !== index);
 
-                                                                                                        // update form
                                                                                                         field.onChange(newValue);
 
-                                                                                                        // 🔥 DIRECT API CALL
                                                                                                         handleAutoSaveFromDropdown();
                                                                                                     }}
                                                                                                 />

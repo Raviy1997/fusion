@@ -535,7 +535,7 @@ const createInventoryOrder = () => {
                                                 >
                                                     <Icon icon="mdi:minus-thick" />
                                                 </IconButton>
-                                                <Typography className="inc-dec-valu" variant="body1" sx={{ mx: 1 }}>
+                                                <Typography className="inc-dec-valu" variant="body1" sx={{ color: "black", mx: 1 }}>
                                                     {product?.qty}
                                                 </Typography>
 
