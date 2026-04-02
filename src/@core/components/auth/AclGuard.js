@@ -119,6 +119,7 @@ const AclGuard = props => {
   const rolesData = roles?.roleMenu?.data
 
   const [token, setToken] = useState(null);
+  const [isActivityLoading, setIsActivityLoading] = useState(true);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -138,24 +139,49 @@ const AclGuard = props => {
     }
   }, [token])
 
-  useEffect(() => {
-    if (token) {
+  // useEffect(() => {
+  //   if (token) {
 
-      if (!auth?.user) return
+  //     if (!auth?.user) return
+
+  //     const path = router.asPath.split('?')[0]
+
+  //     const url_name = getUrlName(path)
+  //     if (!url_name || url_name === 'Unknown') return
+
+  //     logUserActivity({
+  //       url_name,
+  //       visited_url: path,
+  //       token
+  //     })
+  //   }
+  // }, [router.asPath, auth?.user, token])
+  useEffect(() => {
+    if (token && auth?.user) {
 
       const path = router.asPath.split('?')[0]
-
       const url_name = getUrlName(path)
-      if (!url_name || url_name === 'Unknown') return
+
+      if (!url_name || url_name === 'Unknown') {
+        setIsActivityLoading(false)
+        return
+      }
+
+      setIsActivityLoading(true)
 
       logUserActivity({
         url_name,
         visited_url: path,
         token
       })
+        .then(() => {
+          setIsActivityLoading(false)
+        })
+        .catch(() => {
+          setIsActivityLoading(false)
+        })
     }
   }, [router.asPath, auth?.user, token])
-
   useEffect(() => {
     if (!auth?.user) return;
 
@@ -200,7 +226,11 @@ const AclGuard = props => {
       return <>{children}</>
     }
   }
-
+  // new
+  if (isActivityLoading) {
+    return <Spinner />;
+  }
+  // 
   if (ability && auth?.user && ability.can(aclAbilities.action, aclAbilities.subject)) {
 
     const rawMenuAccess =
@@ -210,7 +240,6 @@ const AclGuard = props => {
 
     const allowedPaths = getAllowedPaths(rawMenuAccess)
     const restrictedPaths = Object.values(menuPath).flat().map(item => item.path.replace(/\/$/, ''))
-
     const allowedPathsNormalized = allowedPaths.flatMap(p => {
       const cleanPath = p.replace(/\/$/, "")
       switch (cleanPath) {
@@ -310,12 +339,6 @@ const AclGuard = props => {
 
         const targetPath = dashboardRoute || (allowedPathsNormalized.length > 0 ? allowedPathsNormalized[0] : '/');
         router.replace(targetPath);
-
-        // const firstAllowedPath = allowedPathsNormalized.length > 0 ? allowedPathsNormalized[0] : '/';
-        // router.replace(firstAllowedPath);
-        // setTimeout(() => {
-        //   router.replace('/')
-        // }, 2000)
       }
       return (
         <BlankLayout>
