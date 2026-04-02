@@ -72,6 +72,14 @@ const submittedOrders = () => {
         // billFacility.fetchBillFacilities()
     }, [])
 
+    useEffect(() => {
+        if (!route.isReady) return;
+        const initialOrderSearch = route.query?.orderSearch;
+        if (typeof initialOrderSearch === 'string' && initialOrderSearch.trim()) {
+            setGlobalFilter(initialOrderSearch.trim());
+        }
+    }, [route.isReady, route.query?.orderSearch]);
+
     const defaultOrders = [...(billFacility?.salesWithPo?.data?.orders || [])].sort(
         (a, b) => Number(b.so_num) - Number(a.so_num)
     )
@@ -2514,4 +2522,3 @@ const submittedOrders = () => {
 }
 
 export default submittedOrders
-

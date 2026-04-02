@@ -1380,6 +1380,7 @@ const Users = () => {
 
     const checkboxOptions = [
         'Announcement',
+        'Sterile Kits',
         'CAP Codes',
         'Divisions',
         'Distributors',
@@ -3732,7 +3733,12 @@ const Users = () => {
                                                                                         getOptionLabel={(option) => option?.region_name || ''}
                                                                                         disableCloseOnSelect
                                                                                         renderInput={(params) => (
-                                                                                            <CustomTextField {...params} label="National Account Regions" />
+                                                                                            <CustomTextField
+                                                                                                {...params}
+                                                                                                label="National Account Regions"
+                                                                                                error={!!errorsEdit.nationalAccountRegions}
+                                                                                                helperText={errorsEdit.nationalAccountRegions?.message}
+                                                                                            />
                                                                                         )}
                                                                                     />
                                                                                 )}
@@ -3755,7 +3761,12 @@ const Users = () => {
                                                                                         getOptionLabel={(option) => option || ''}
                                                                                         disableCloseOnSelect
                                                                                         renderInput={(params) => (
-                                                                                            <CustomTextField {...params} label="Product Categories" />
+                                                                                            <CustomTextField
+                                                                                                {...params}
+                                                                                                label="Product Categories"
+                                                                                                error={!!errorsEdit.productCategories}
+                                                                                                helperText={errorsEdit.productCategories?.message}
+                                                                                            />
                                                                                         )}
                                                                                     />
                                                                                 )}

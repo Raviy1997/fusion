@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import { useRouter } from 'next/router';
 
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
@@ -18,6 +19,7 @@ import { CiFileOn, CiVideoOn } from "react-icons/ci";
 const index = () => {
 
     const resources = resourceCenter()
+    const router = useRouter()
     const { setLoading } = useSpinner()
     const [selectedFolder, setSelectedFolder] = useState(null)
     const [selectedDocument, setSelectedDocument] = useState(null)
@@ -77,6 +79,18 @@ const index = () => {
 
         return folders.sort((a, b) => a.folderName.localeCompare(b.folderName));
     }, [allFolders, allDocuments, userRole, userId]);
+
+    useEffect(() => {
+        if (!router.isReady) return;
+        const folderQuery = router.query?.folder;
+        if (typeof folderQuery !== 'string' || !folderQuery.trim()) return;
+
+        const matchedFolder = validFolders.find(folder => folder.folderName === folderQuery);
+        if (matchedFolder) {
+            setSelectedDocument(null);
+            setSelectedFolder(matchedFolder.folderName);
+        }
+    }, [router.isReady, router.query?.folder, validFolders]);
 
 
     const selectedDocuments = useMemo(() => {

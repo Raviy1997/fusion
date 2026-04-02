@@ -2307,7 +2307,9 @@ body .fo-box-shadow {
     border: 0px;
     outline: 0;
 }
-
+.productInfo label.MuiFormControlLabel-root {
+    margin-left: -7px;
+}
  
 .rs-picker-daterange .rs-input-group-addon .rs-btn-close svg.rs-icon {
     width: 15px;

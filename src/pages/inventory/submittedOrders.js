@@ -33,6 +33,7 @@ import { useSalesReports } from 'src/hooks/reports/sales/useSales'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 import { MaterialReactTable, MRT_TablePagination } from 'material-react-table'
+import { useRouter } from 'next/router'
 
 
 
@@ -46,6 +47,7 @@ import { MaterialReactTable, MRT_TablePagination } from 'material-react-table'
 
 const submittedOrders = () => {
     const inventory = useinventory()
+    const router = useRouter()
     const containerRef = useRef(null)
     const reports = useSalesReports()
     const prevIdsRef = useRef([]);
@@ -68,6 +70,14 @@ const submittedOrders = () => {
     useEffect(() => {
         inventory.fetchSubmittedOrders()
     }, [])
+
+    useEffect(() => {
+        if (!router.isReady) return;
+        const initialOrderSearch = router.query?.orderSearch;
+        if (typeof initialOrderSearch === 'string' && initialOrderSearch.trim()) {
+            setGlobalFilter(initialOrderSearch.trim());
+        }
+    }, [router.isReady, router.query?.orderSearch]);
 
     useEffect(() => {
         setLoading(inventory.loading || reports.loading)

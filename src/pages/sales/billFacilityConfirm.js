@@ -1764,6 +1764,37 @@ const billFacilityConfirm = () => {
                                                         )}
                                                     </tr>
                                                 );
+                                            } else if (submissionType === 'sterile') {
+                                                if (item.product_type === "Normal") {
+                                                    return (
+                                                        <tr key={index}>
+                                                            <td>
+                                                                <p>
+                                                                    {item.product_name}
+                                                                </p>
+                                                                <span className="text-muted">{item.product_number}</span>
+                                                            </td>
+                                                            {!isSwitchOn && (
+                                                                <td>
+                                                                    <strong>
+                                                                        {isItemHasOverridePriceRequest === 'Yes' &&
+                                                                            item.unit_price !== item.default_unit_price && (
+                                                                                <>
+                                                                                    <s>${parseFloat(item.default_unit_price).toFixed(2)}</s>{' '}
+                                                                                </>
+                                                                            )}
+                                                                        ${parseFloat(item.unit_price).toFixed(2)}
+                                                                    </strong>
+                                                                </td>
+                                                            )}
+                                                            <td><strong>{item.qnt}</strong></td>
+                                                            {!isSwitchOn && (
+                                                                <td><strong>${parseFloat(item.total_price).toFixed(2)}</strong></td>
+                                                            )}
+                                                        </tr>
+                                                    );
+                                                }
+
                                             } else if (!isLapiLocked) {
                                                 return (
                                                     <tr key={index}>

@@ -94,13 +94,13 @@ const salesOrderSummary = () => {
 
     const defaultIDNOption = {
         fo_fusion_facility_id: "0",
-        network_id: "All IDNs, or select one from the list...",
+        network_name: "All IDNs, or select one from the list...",
         isDefault: true,
     };
 
     const defaultGPOOption = {
         fo_fusion_facility_id: "0",
-        network_id: "All GPOs, or select one from the list...",
+        network_name: "All GPOs, or select one from the list...",
         isDefault: true,
     };
 
@@ -1048,10 +1048,10 @@ const salesOrderSummary = () => {
                                                         options={updatedIDNSData}
                                                         filterSelectedOptions={false}
                                                         sx={{ width: '100%', mb: 6 }}
-                                                        getOptionLabel={(option) => String(option?.network_id || '')}
+                                                        getOptionLabel={(option) => String(option?.network_name || '')}
                                                         value={value}
                                                         onChange={handleChange}
-                                                        isOptionEqualToValue={(option, value) => option.network_id === value.network_id}
+                                                        isOptionEqualToValue={(option, value) => option.network_name === value.network_name}
                                                         slotProps={{
                                                             popper: {
                                                                 sx: {
@@ -1062,7 +1062,7 @@ const salesOrderSummary = () => {
                                                         renderInput={(params) => (
                                                             <CustomTextField
                                                                 {...params}
-                                                                label="Select IDN"
+                                                                label="Select IDN/MOS"
                                                                 error={!!errors.idn}
                                                                 helperText={errors.idn?.message}
                                                             />
@@ -1073,7 +1073,7 @@ const salesOrderSummary = () => {
 
                                                                 return (
                                                                     <Chip
-                                                                        label={option.network_id}
+                                                                        label={option.network_name}
                                                                         {...getTagProps({ index })}
                                                                         onDelete={isDefault ? undefined : getTagProps({ index }).onDelete}
                                                                         sx={{
@@ -1123,10 +1123,10 @@ const salesOrderSummary = () => {
                                                         options={updatedGPOSData}
                                                         filterSelectedOptions={false}
                                                         sx={{ width: '100%', mb: 6 }}
-                                                        getOptionLabel={(option) => String(option?.network_id || '')}
+                                                        getOptionLabel={(option) => String(option?.network_name || '')}
                                                         value={value}
                                                         onChange={handleChange}
-                                                        isOptionEqualToValue={(option, value) => option.network_id === value.network_id}
+                                                        isOptionEqualToValue={(option, value) => option.network_name === value.network_name}
                                                         slotProps={{
                                                             popper: {
                                                                 sx: {
@@ -1137,7 +1137,7 @@ const salesOrderSummary = () => {
                                                         renderInput={(params) => (
                                                             <CustomTextField
                                                                 {...params}
-                                                                label="Select GPO"
+                                                                label="Select GPO/RPC"
                                                                 error={!!errors.gpo}
                                                                 helperText={errors.gpo?.message}
                                                             />
@@ -1148,7 +1148,7 @@ const salesOrderSummary = () => {
 
                                                                 return (
                                                                     <Chip
-                                                                        label={option.network_id}
+                                                                        label={option.network_name}
                                                                         {...getTagProps({ index })}
                                                                         onDelete={isDefault ? undefined : getTagProps({ index }).onDelete}
                                                                         sx={{

@@ -292,8 +292,8 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                 'Total',
                 'Sales Rep',
                 'Physician',
-                ...(hasZipcodes ? ['IDN'] : []),
-                ...(hasZipcodes ? ['GPO'] : []),
+                ...(hasZipcodes ? ['IDN/MOS'] : []),
+                ...(hasZipcodes ? ['GPO/RPC'] : []),
             ];
 
             tableBody.push(headers.map(header => ({
@@ -600,8 +600,8 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                                                 <th style={th}>Physician</th>
                                                 {zipCodes &&
                                                     <>
-                                                        <th style={th}>IDN</th>
-                                                        <th style={th}>GPO</th>
+                                                        <th style={th}>IDN/MOS</th>
+                                                        <th style={th}>GPO/RPC</th>
                                                     </>
                                                 }
                                             </tr>

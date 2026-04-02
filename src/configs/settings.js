@@ -27,10 +27,12 @@ export default {
     getProductInfo: '/products/info/',
     getCapCodeProductInfo: '/bill-facility/cap-code-rule/',
     getCapCodeImplantInfo: '/bill-facility/cap-code-rule/implant-info/',
+    getSterileProductInfo: '/sterile-rules/',
 
     addToCartProduct: '/add-to-cart/',
     addToCartLapiLockProduct: '/bill-facility/update-lapilock-items/',
     addToCartCapCodeProduct: '/bill-facility/update-capcode-items/',
+    addToCartSterileProduct: '/sterile-items-to-cart/',
 
 
     // Pricing Rule URLs
@@ -132,6 +134,10 @@ export default {
     // CAP CODE URLs
     updateCapCodes: '/settings/update-cap-code-rules/',
     getCapCodes: '/settings/cap-code-sheet/',
+
+
+    // Sterile Kits URLs
+    getSterileKit: '/sterile-rules-sheet/',
 
 
     // Distributors/LocationGroups URLs

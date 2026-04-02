@@ -155,14 +155,13 @@ const AppBarContent = props => {
   localStorage.setItem('totalCartItems', JSON.stringify(totalCartItems))
 
   return (
-    <Box sx={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-      <Box className='actions-left' sx={{ mr: 2, display: 'flex', alignItems: 'center' }}>
+    <Box sx={{ width: '100%', display: 'flex', alignItems: 'center', gap: 3 }}>
+      <Box className='actions-left' sx={{ display: 'flex', alignItems: 'center', minWidth: 0, flexShrink: 1 }}>
         {hidden && !settings.navHidden ? (
           <IconButton color='inherit' sx={{ ml: -2.75 }} onClick={toggleNavVisibility}>
             <Icon fontSize='1.5rem' icon='tabler:menu-2' />
           </IconButton>
         ) : null}
-        {/* {auth.user && <Autocomplete hidden={hidden} settings={settings} />} */}
         <Box
           className='fo-announcement-text'
           sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4 }}
@@ -195,7 +194,12 @@ const AppBarContent = props => {
           </Typography>
         </Box>
       </Box>
-      <Box className='actions-right' sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+      {auth.user && (
+        <Box sx={{ flex: 1, display: 'flex', justifyContent: 'right', minWidth: 0 }}>
+          <Autocomplete hidden={hidden} settings={settings} variant='icon' />
+        </Box>
+      )}
+      <Box className='actions-right' sx={{ display: 'flex', alignItems: 'center', gap: 2, flexShrink: 0 }}>
         <SupportDialog />
 
         {/* <IconButton
