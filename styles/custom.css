@@ -103,6 +103,7 @@ body .primary {
 #__next .MuiButton-containedWarning,
 #__next .btn-primary {
   border-color: #fdb615;
+  margin-top: 10px;
   background-color: #fdb615;
   color: #ffffff;
   border: 1px solid #fdb615;
@@ -292,6 +293,7 @@ body .Mui-disabled .MuiAutocomplete-tag.Mui-disabled {
 body .MuiFormLabel-root {
   font-size: 12.9px;
   padding-left: 0.2rem;
+  padding-top: 10px;
 }
 .lead {
   font-size: 1.25rem;
