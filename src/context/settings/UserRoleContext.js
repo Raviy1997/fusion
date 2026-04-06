@@ -146,7 +146,7 @@ const UserRoleProvider = ({ children }) => {
     }
     const saveRolePagePermissions = async ({ roleID, widgetPermissions }) => {
         setLoading(true);
-        console.log("API URL:", settingsConfig.widgetPermissions)
+
         try {
             const body = new URLSearchParams();
             body.append('roleID', roleID);

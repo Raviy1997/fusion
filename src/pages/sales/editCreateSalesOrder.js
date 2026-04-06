@@ -241,6 +241,53 @@ const editCreateSalesOrder = () => {
 
     const detailsMapRef = useRef({});
 
+    // const updatedCartProducts = [
+    //     ...(Array.isArray(newlyCartProducts) ? newlyCartProducts : []),
+
+    //     ...cartProducts
+    //         .map((cartProduct, index) => {
+    //             const matchedBestPrice = productBestPrice?.find(
+    //                 (priceItem) => priceItem.product_number === cartProduct.product_number
+    //             );
+
+    //             if (
+    //                 matchedBestPrice &&
+    //                 parseFloat(cartProduct.unit_price) !== parseFloat(matchedBestPrice.price)
+    //             ) {
+    //                 const updatedUnitPrice = parseFloat(matchedBestPrice.price);
+    //                 const quantity = parseInt(cartProduct.qnt);
+    //                 const updatedTotalPrice = updatedUnitPrice * quantity;
+
+    //                 return {
+    //                     ...cartProduct,
+    //                     unit_price: updatedUnitPrice.toFixed(2),
+    //                     total_price: updatedTotalPrice.toFixed(2),
+    //                     _originalIndex: index,
+    //                 };
+    //             }
+
+    //             return { ...cartProduct, _originalIndex: index };
+    //         })
+    //         .sort((a, b) => {
+    //             if (
+    //                 a.product_type === "Normal" &&
+    //                 a.item_type === "Normal" &&
+    //                 !(b.product_type === "Normal" && b.item_type === "Normal")
+    //             ) {
+    //                 return -1;
+    //             }
+    //             if (
+    //                 b.product_type === "Normal" &&
+    //                 b.item_type === "Normal" &&
+    //                 !(a.product_type === "Normal" && a.item_type === "Normal")
+    //             ) {
+    //                 return 1;
+    //             }
+    //             return b._originalIndex - a._originalIndex;
+    //         })
+    //         .map(({ _originalIndex, ...rest }) => rest),
+    // ];
+
     const updatedCartProducts = [
         ...(Array.isArray(newlyCartProducts) ? newlyCartProducts : []),
 
@@ -269,6 +316,16 @@ const editCreateSalesOrder = () => {
                 return { ...cartProduct, _originalIndex: index };
             })
             .sort((a, b) => {
+
+                const isRelated =
+                    a.parent_item_number === b.product_number ||
+                    b.parent_item_number === a.product_number ||
+                    (a.parent_item_number && a.parent_item_number === b.parent_item_number);
+
+                if (isRelated) {
+                    return a._originalIndex - b._originalIndex;
+                }
+
                 if (
                     a.product_type === "Normal" &&
                     a.item_type === "Normal" &&
@@ -276,6 +333,7 @@ const editCreateSalesOrder = () => {
                 ) {
                     return -1;
                 }
+
                 if (
                     b.product_type === "Normal" &&
                     b.item_type === "Normal" &&
@@ -283,7 +341,8 @@ const editCreateSalesOrder = () => {
                 ) {
                     return 1;
                 }
-                return b._originalIndex - a._originalIndex;
+
+                return a._originalIndex - b._originalIndex;
             })
             .map(({ _originalIndex, ...rest }) => rest),
     ];
@@ -739,7 +798,7 @@ const editCreateSalesOrder = () => {
             submissionType: 'Normal',
             soNum: so_num
         });
-        if (res?.messageCode === 200 && res?.message === 'success') {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             billFacility.fetchEditItem(so_num)
         }
     }
@@ -758,7 +817,7 @@ const editCreateSalesOrder = () => {
             submissionType: 'Normal',
             soNum: so_num
         });
-        if (res?.messageCode === 200 && res?.message === 'success') {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             billFacility.fetchEditItem(so_num)
         }
     }
@@ -771,7 +830,7 @@ const editCreateSalesOrder = () => {
             submissionType: 'Normal',
             soNum: so_num
         });
-        if (res?.messageCode === 200 && res?.message === 'success') {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             billFacility.fetchBillFacilities()
         }
     }

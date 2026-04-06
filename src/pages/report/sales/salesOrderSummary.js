@@ -88,7 +88,6 @@ const salesOrderSummary = () => {
     const selectedLocation = updatedLocationGroupsData.find(
         loc => String(loc.lg_id) === String(selectedLgId)
     );
-    console.log(facilitiesData, "facilitiesData")
     const {
         control,
         handleSubmit,

@@ -858,7 +858,6 @@ const UserRoles = () => {
 
 
                         <FormGroup>
-                            {console.log(updatedUserRolesData, "updatedUserRolesData")}
                             {updatedUserRolesData.sort((a, b) => a.sortID - b.sortID).map((section, sectionIndex) => (
                                 <Box key={section.sectionID} sx={{ mb: 2 }}>
                                     {(section.menuSection === 'Orders' || section.menuSection === 'Reports' || section.menuSection === 'Other' || section.menuSection === 'Training Portal') && (
