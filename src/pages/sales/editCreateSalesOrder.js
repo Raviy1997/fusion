@@ -742,9 +742,11 @@ const editCreateSalesOrder = () => {
         }
         // if (capCodeProducts.includes(partNumber)) {
         //     res = await productsArray.fetchCapCodeProductInformation(partNumber, selectedCustomer?.name, divisionIdToSend, selectedCustomer?.fusion_facility_id)
-        // } else {
-        res = await productsArray.fetchProductInformation(partNumber, selectedCustomer?.name, selectedCustomer?.fusion_facility_id);
-        // }
+        if (sterileKitProducts.includes(partNumber)) {
+            res = await productsArray.fetchSterileProductInformation(partNumber, selectedCustomer?.name, selectedCustomer?.fusion_facility_id);
+        } else {
+            res = await productsArray.fetchProductInformation(partNumber, selectedCustomer?.name, selectedCustomer?.fusion_facility_id);
+        }
 
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             const productNum = res?.data?.product?.num;
@@ -753,6 +755,8 @@ const editCreateSalesOrder = () => {
                 handleClickOpenAddLapiLockItem();
             } else if (capCodeProducts.includes(partNumber)) {
                 handleClickStepAdd()
+            } else if (sterileKitProducts.includes(partNumber)) {
+                handleClickOpenSterileAddItem()
             }
             else {
                 handleClickOpenAddItem();

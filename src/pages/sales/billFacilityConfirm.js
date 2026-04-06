@@ -477,9 +477,9 @@ const billFacilityConfirm = () => {
 
 
     useEffect(() => {
-        const isLoading = billFacility.loading
+        const isLoading = billFacility.loading || inventory.loading
         setLoading(isLoading)
-    }, [billFacility.loading, setLoading])
+    }, [billFacility.loading, inventory.loading, setLoading])
 
     useEffect(() => {
         const data = sessionStorage.getItem('billFacilityData')
