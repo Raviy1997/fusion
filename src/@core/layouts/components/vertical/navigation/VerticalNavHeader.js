@@ -90,6 +90,37 @@ const VerticalNavHeader = props => {
   }
   const [isHovered, setIsHovered] = useState(false);
 
+  useEffect(() => {
+    const target = document.querySelector('.layout-vertical-nav');
+
+    if (!target) return;
+
+    const updateBodyClass = () => {
+      if (target.classList.contains('drawer-expanded')) {
+        document.body.classList.add('skelton-loading');
+      } else {
+        document.body.classList.remove('skelton-loading');
+      }
+    };
+
+    // Initial check
+    updateBodyClass();
+
+    // Observe class changes
+    const observer = new MutationObserver(updateBodyClass);
+
+    observer.observe(target, {
+      attributes: true,
+      attributeFilter: ['class']
+    });
+
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+
+
   return (
     <MenuHeaderWrapper className={`nav-header ${navCollapsed ? 'nav-expanded' : ''} ${isHovered ? 'nav-hover' : ''}`}
       onMouseEnter={() => setIsHovered(true)}

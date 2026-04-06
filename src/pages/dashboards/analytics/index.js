@@ -4833,17 +4833,32 @@ const index = () => {
               </Grid>
             </Grid>
             <Grid item xs={12} md={12} >
-              <Box className='doctorTrendsGraph show-markers' sx={{ px: 2, py: 2 }}>
-                {/* {topDoctorsSeries.length > 0 &&
+              <Box
+                className="doctorTrendsGraph show-markers"
+                sx={{
+                  px: 2,
+                  py: 2,
+                  width: '100%',
+                  overflowX: isMobile ? 'auto' : 'hidden',
+                  overflowY: isMobile ? 'auto' : 'hidden'
+                }}
+              >
+                <Box
+                  sx={{
+                    minWidth: isMobile ? 650 : '100%',   // 👈 IMPORTANT (forces scroll)
+                    height: '100%'
+                  }}
+                >
+                  {/* {topDoctorsSeries.length > 0 &&
                   <ReactApexChart options={topDoctorsOptions} series={topDoctorsSeries} type="bar" height={400} />} */}
-                <ReactApexChart
-                  options={topPerformersChartOptions}
-                  series={topPerformersSeries}
-                  type="bar"
-                  height={isMobile ? 520 : 450}
-                />
+                  <ReactApexChart
+                    options={topPerformersChartOptions}
+                    series={topPerformersSeries}
+                    type="bar"
+                    height={isMobile ? 620 : 450}
+                  />
+                </Box>
               </Box>
-
             </Grid>
           </Grid>
         </CardContent>
@@ -5336,8 +5351,22 @@ const index = () => {
                       </span>
                     </Typography>
                   </Box>
-                  <Box className="fus-graph custom_wrrpr_mark" sx={{ mb: 4 }}>
-                    {/* {barChartState?.series?.length > 0 && barChartState.series.every(s => Array.isArray(s.data)) && (
+                  <Box className="fus-graph custom_wrrpr_mark"
+                    sx={{
+                      px: 2,
+                      py: 2, mb: 4,
+                      width: '100%',
+                      overflowX: isMobile ? 'auto' : 'hidden',
+                      overflowY: isMobile ? 'auto' : 'hidden'
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        minWidth: isMobile ? 650 : '100%',   // 👈 IMPORTANT (forces scroll)
+                        height: '100%'
+                      }}
+                    >
+                      {/* {barChartState?.series?.length > 0 && barChartState.series.every(s => Array.isArray(s.data)) && (
                       <ReactApexChart
                         options={barChartState.options}
                         series={barChartState.series}
@@ -5345,14 +5374,14 @@ const index = () => {
                         height={430}
                       />
                     )} */}
-                    <Box
-                      id="fo-sales-trend-graph"
-                      className="fus-graph"
-                      sx={{ mb: 4 }}
-                      ref={chartRef}
-                      style={{ minHeight: 430 }}
-                    />
-
+                      <Box
+                        id="fo-sales-trend-graph"
+                        className="fus-graph"
+                        sx={{ mb: 4 }}
+                        ref={chartRef}
+                        style={{ minHeight: 430 }}
+                      />
+                    </Box>
                   </Box>
                   <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5 }}>
                     <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{Number(filteredDashboard?.previous_year ?? dashboardData?.previous_year) - 1} Total</small>${isFilteredGraph
@@ -6007,16 +6036,33 @@ const index = () => {
                   <Grid item xs={12} md={12} >
                     <Box className="trends-graph" sx={{ mt: 8 }}>
                       <Box className="fus-graph" sx={{ mb: 4 }}>
+                        <Box className="fus-graph custom_wrrpr_mark"
+                          sx={{
+                            px: 2,
+                            py: 2, mb: 4,
+                            width: '100%',
+                            overflowX: isMobile ? 'auto' : 'hidden',
+                            overflowY: isMobile ? 'auto' : 'hidden'
+                          }}
+                        >
+                          <Box
+                            sx={{
+                              minWidth: isMobile ? 650 : '100%',   // 👈 IMPORTANT (forces scroll)
+                              height: '100%'
+                            }}
+                          >
+                            {/* <ReactApexChart options={shippingEvaluationOptions} series={shippingEvaluationOptions.series} type="bar" height={390} /> */}
+                            {shippingEvaluationOptions.series.length > 0 &&
+                              <ReactApexChart
+                                options={shippingEvaluationOptions.options}
+                                series={shippingEvaluationOptions.series}
+                                type="bar"
+                                height={390}
+                              />
+                            }
+                          </Box>
+                        </Box>
 
-                        {/* <ReactApexChart options={shippingEvaluationOptions} series={shippingEvaluationOptions.series} type="bar" height={390} /> */}
-                        {shippingEvaluationOptions.series.length > 0 &&
-                          <ReactApexChart
-                            options={shippingEvaluationOptions.options}
-                            series={shippingEvaluationOptions.series}
-                            type="bar"
-                            height={390}
-                          />
-                        }
                       </Box>
                     </Box>
                   </Grid>
@@ -6305,7 +6351,7 @@ const index = () => {
                                 height={390}
                               />
                             }
-                            <Typography variant='h1' sx={{ textAlign: 'end', paddingRight: '30px' }}>
+                            <Typography variant='h2' sx={{ textAlign: 'end', paddingRight: '30px' }}>
                               Total:
                               <Typography variant='span' sx={{ fontWeight: 600 }}> ${Number(
                                 filteredDashboard?.total_expense ??

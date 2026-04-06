@@ -103,6 +103,7 @@ body .primary {
 #__next .MuiButton-containedWarning,
 #__next .btn-primary {
   border-color: #fdb615;
+  margin-top: 10px;
   background-color: #fdb615;
   color: #ffffff;
   border: 1px solid #fdb615;
@@ -292,6 +293,7 @@ body .Mui-disabled .MuiAutocomplete-tag.Mui-disabled {
 body .MuiFormLabel-root {
   font-size: 12.9px;
   padding-left: 0.2rem;
+  padding-top: 10px;
 }
 .lead {
   font-size: 1.25rem;
@@ -2465,13 +2467,22 @@ body .fo-box-shadow {
 }
 .cusMenu_option .MuiInputBase-root.Mui-focused{border:0px;}
 
-
+.dashboard_skelton {
+    position: fixed;
+    z-index: 9;
+    background: #fff;
+    right: 0;
+width: 100%;bottom: 0px;top:0;height: 100vh;
+}
 
 /***************************************************************************media*****************************************************************************/
 
 @media (min-width: 0px) and (max-width: 567px) {
 body label:empty {
     display: none;
+}
+ #__next .trends-graph h2.MuiTypography-root {
+    font-size: 15px;
 }
 .MuiTablePagination-toolbar, .MuiDataGrid-footerContainer .MuiBox-root {
     justify-content: center;
@@ -2596,7 +2607,10 @@ body .monthlySales .borderLeft {
     border-left: 0px;
     border-top: 1px solid #e7eae5;
 }
-
+#__next .trends-graph .MuiBox-root {
+    justify-content: space-between;
+    gap: 10px;
+}
 }
 
 @media (min-width: 0px) and (max-width: 767px) {
@@ -2758,8 +2772,9 @@ body .NationalMap .NationalMapSidebar{width: 100%;
 body .NationalMapSidebar  .rs-tabs .rs-tab-panel {
     flex-direction:row;
 }
-
-
+ /* #__next .trends-graph h2.MuiTypography-root {
+    font-size: 20px;
+} */
 }
 @media (min-width: 568px) and (max-width: 767px) {
   body .inner-content {
@@ -2777,7 +2792,9 @@ body .NationalMapSidebar  .rs-tabs .rs-tab-panel {
     width: 230px;
     top: 25px;
   }
-
+ #__next .trends-graph h2.MuiTypography-root {
+    font-size: 20px;
+}
   .product-grid-sec .product-grid-block {
     padding-left: 250px;
   }
@@ -2824,6 +2841,7 @@ body .NationalMapSidebar  .rs-tabs .rs-tab-panel {
     max-width: 100%;
     min-width: 100%;
   }
+
 }
 
 @media (min-width: 1025px) and (max-width: 1200px) {
@@ -2840,13 +2858,37 @@ body .NationalMapSidebar  .rs-tabs .rs-tab-panel {
     width: calc(100% - 260px);
         margin-right: 0;
 }
-.dashboard_skelton {
-    position: fixed;
-    z-index: 9;
-    background: #fff;
-    right: 0;
-    width: calc(100% - 260px);bottom: 0px;top:0;height: 100vh;
+body .dashboard_skelton {
+    width: calc(100% - 84px);transition: 0.5s;
 }
+
+body.skelton-loading .dashboard_skelton {
+    width: calc(100% - 260px);transition: 0.5s;
+}
+.layout-vertical-nav .MuiList-root .vertical-sidebar .MuiListItemIcon-root {
+    margin: 0;
+    width: -webkit-fill-available;
+    justify-content: center;
+}
+
+.layout-vertical-nav:hover .MuiList-root .vertical-sidebar .MuiListItemIcon-root,
+.layout-vertical-nav.drawer-expanded .MuiList-root .vertical-sidebar .MuiListItemIcon-root {
+    width: auto;
+}
+
+.layout-vertical-nav .MuiList-root .vertical-sidebar .MuiListItemButton-root {
+    gap: 5px;
+}
+.layout-vertical-nav .MuiList-root .vertical-sidebar .navigation-title{
+    width: 100%;
+    text-align: center;
+}
+.layout-vertical-nav:hover .MuiList-root .vertical-sidebar .navigation-title,
+.layout-vertical-nav.drawer-expanded .MuiList-root .vertical-sidebar .navigation-title{
+    width: 100%;
+    text-align:left;
+}
+
 }
 
 @media (min-width: 1366px) and (max-width: 10000px) {
@@ -2861,6 +2903,7 @@ body .NationalMapSidebar  .rs-tabs .rs-tab-panel {
     width: calc(100% - 260px); 
         margin-right: 0;
 }
+
 }
 
 @media (min-width: 992px) and (max-width: 10000px) {
