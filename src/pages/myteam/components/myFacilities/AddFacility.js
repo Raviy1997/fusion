@@ -98,7 +98,6 @@ const userSchema = yup.object().shape({
     .string()
     .required("Phone is required")
     .matches(/^[0-9]+$/, "Phone must be a number")
-  // .min(10, "Phone must be at least 10 characters long")
 });
 
 

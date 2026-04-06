@@ -43,10 +43,6 @@ const index = () => {
         setDashboardLoading(isLoading);
     }, [productCategory.loading]);
 
-    // useEffect(() => {
-    //     setLoading(productCategory.loading);
-    // }, [productCategory.loading]);
-
 
     const dashboardData = productCategory?.productCategoryDashboards || null
     const filteredDashboardData = productCategory?.filteredProductCategoryDashboards || null
@@ -182,35 +178,6 @@ const index = () => {
         setValue("productUsageEntity", ALL_OPTIONS[view].value);
     }, [view, setValue]);
 
-    // const { topPerformersCategories, topPerformersSeries } = useMemo(() => {
-    //   const { view, entity, dateRange } = appliedFilters;
-
-    //   const dateKey = DATE_KEY_MAP[dateRange];
-    //   const rawData = topPerformers[`product_usage_by_${view}`] || [];
-
-    //   const isAll = entity === ALL_OPTIONS[view].value;
-    //   const filtered = isAll
-    //     ? rawData
-    //     : rawData.filter(item => item.id === entity);
-
-    //   const finalData = isAll
-    //     ? [...filtered].slice(0, 10)
-    //     : filtered;
-
-    //   const categories = finalData.map(item => item.name);
-    //   const series = products.map(product => ({
-    //     name: product.name,
-    //     data: finalData.map(item => {
-    //       const value = item.products?.[product.name]?.[dateKey];
-    //       return value || 0;
-    //     }),
-    //   }));
-
-    //   return {
-    //     topPerformersCategories: categories,
-    //     topPerformersSeries: series,
-    //   };
-    // }, [appliedFilters, topPerformers, products]);
     const { topPerformersCategories, topPerformersSeries, topPerformersTotals } = useMemo(() => {
         const { view, entity, dateRange } = appliedFilters;
 
