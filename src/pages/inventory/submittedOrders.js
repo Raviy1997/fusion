@@ -37,11 +37,6 @@ import { useRouter } from 'next/router'
 
 
 
-// const dataGridStyles = {
-//     '& .MuiDataGrid-columnHeaderTitle': {
-//         textTransform: 'uppercase'
-//     }
-// }
 
 
 
@@ -85,10 +80,6 @@ const submittedOrders = () => {
 
 
 
-    // const submittedOrders = inventory?.submittedOrders?.data?.orders || []
-    // const submittedOrders = [...(inventory?.submittedOrders?.data?.orders || [])].sort(
-    //     (a, b) => Number(b.toNum) - Number(a.toNum)
-    // )
     const defaultOrders = [...(inventory?.submittedOrders?.data?.orders || [])].sort(
         (a, b) => Number(b.toNum) - Number(a.toNum)
     )

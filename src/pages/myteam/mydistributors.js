@@ -277,7 +277,6 @@ const Mydistributors = () => {
             },
         };
 
-        // ✅ Start building
         let finalColumns = [...dataColumns];
 
         // Add distributor if role allows
@@ -285,7 +284,6 @@ const Mydistributors = () => {
             finalColumns.push(distributorColumn);
         }
 
-        // ✅ Ensure actions column is always last
         finalColumns = [
             ...finalColumns.filter((col) => col.accessorKey !== 'actions'),
             actionsColumn,

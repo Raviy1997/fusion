@@ -71,9 +71,6 @@ const index = () => {
     }, [])
 
 
-    // useEffect(() => {
-    //     setLoading(productCategory.loading);
-    // }, [productCategory.loading]);
 
     useEffect(() => {
         const isLoading =
@@ -88,7 +85,6 @@ const index = () => {
     const labelColor = '#e7e7e7'
 
     const dashboardData = productCategory?.nationalAccData || null
-    // const filteredDashboardData = productCategory?.filteredDoctorTopProducts || null
     const filteredSalesTrendGraphData = productCategory?.filteredMySalesTrendGraph || null
     const filteredDistributorData = productCategory?.filteredSalesDistributor || null
     const filteredDoctorTrend = productCategory?.filteredDoctorTrend || null
@@ -145,7 +141,6 @@ const index = () => {
         return [defaultRegionOption, ...(allRegions || [])];
     }, [allRegions]);
 
-    // const updatedRegionsData = [defaultRegionOption, ...allRegions]
 
     const [barChartState, setBarChartState] = useState({
         series: [],
@@ -838,35 +833,6 @@ const index = () => {
         setValue("productUsageEntity", ALL_OPTIONS[view].value);
     }, [view, setValue]);
 
-    // const { topPerformersCategories, topPerformersSeries } = useMemo(() => {
-    //   const { view, entity, dateRange } = appliedFilters;
-
-    //   const dateKey = DATE_KEY_MAP[dateRange];
-    //   const rawData = topPerformers[`product_usage_by_${view}`] || [];
-
-    //   const isAll = entity === ALL_OPTIONS[view].value;
-    //   const filtered = isAll
-    //     ? rawData
-    //     : rawData.filter(item => item.id === entity);
-
-    //   const finalData = isAll
-    //     ? [...filtered].slice(0, 10)
-    //     : filtered;
-
-    //   const categories = finalData.map(item => item.name);
-    //   const series = products.map(product => ({
-    //     name: product.name,
-    //     data: finalData.map(item => {
-    //       const value = item.products?.[product.name]?.[dateKey];
-    //       return value || 0;
-    //     }),
-    //   }));
-
-    //   return {
-    //     topPerformersCategories: categories,
-    //     topPerformersSeries: series,
-    //   };
-    // }, [appliedFilters, topPerformers, products]);
     const { topPerformersCategories, topPerformersSeries, topPerformersTotals } = useMemo(() => {
         const { view, entity, dateRange } = appliedFilters;
 

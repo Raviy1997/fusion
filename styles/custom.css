@@ -12,6 +12,7 @@ html {
 }
 main.layout-page-content {
   max-width: 100%;
+  padding-top: 2.5rem !important;
 }
 
 body header .MuiToolbar-root {

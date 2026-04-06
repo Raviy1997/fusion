@@ -126,17 +126,20 @@ const UserDropdown = props => {
         // }}
         >
           <Box className='cus-user-avatar' sx={{ width: 50, height: 50 }}>
+
             <Avatar
               className='display-none'
               alt='User'
-              src='/images/avatars/avatar-man.svg'
+              src={settings.mode === 'dark' ? '/images/pages/avatar-man-white.gif' : '/images/avatars/avatar-man.svg'}
+              // src='/images/avatars/avatar-man.svg'
               onClick={handleDropdownOpen}
               sx={{ width: 50, height: 50 }}
             />
             <Avatar
               className='display-block'
               alt='User'
-              src='/images/avatars/avatar-man-hover-jumploop.gif'
+              src={settings.mode === 'dark' ? '/images/pages/avatar-man-white.gif' : '/images/avatars/avatar-man-hover-jumploop.gif'}
+              // src='/images/avatars/avatar-man-hover-jumploop.gif'
               onClick={handleDropdownOpen}
               sx={{ width: 50, height: 50, display: 'none', }}
             />
