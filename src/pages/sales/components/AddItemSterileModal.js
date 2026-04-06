@@ -184,7 +184,7 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
             };
         });
 
-        const res = await product.addToCartSterileProduct(updatedData, 'sterile', '');
+        const res = await product.addToCartSterileProduct(updatedData, 'sterile', soNum);
 
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleCloseModal();
