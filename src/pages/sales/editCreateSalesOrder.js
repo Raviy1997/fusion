@@ -2930,7 +2930,7 @@ const editCreateSalesOrder = () => {
                                 </Box>
 
                                 <Box className="full-width-btn" sx={{ display: 'flex', gap: 2, mt: 2, justifyContent: 'space-between' }}>
-                                    <Button variant="outlined" fullWidth startIcon={<Icon icon="mdi:backspace-outline" />} disabled={disableButtons || disabled}
+                                    <Button sx={{ marginTop: '10px !important' }} variant="outlined" fullWidth startIcon={<Icon icon="mdi:backspace-outline" />} disabled={disableButtons || disabled}
                                         onClick={() => handleRemoveCartItem(null, null, 'all')}
                                     >
                                         Clear Cart
