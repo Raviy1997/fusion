@@ -2859,7 +2859,7 @@ body .NationalMapSidebar  .rs-tabs .rs-tab-panel {
         margin-right: 0;
 }
 body .dashboard_skelton {
-    width: calc(100% - 84px);transition: 0.5s;
+    width: calc(100% - 84px);transition: 0.5s; margin-top: 6rem;
 }
 
 body.skelton-loading .dashboard_skelton {

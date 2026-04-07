@@ -164,7 +164,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
     }
 
     const fetchFilteredDoctorTrendYoy = async (myDoctorsArray = [], days = '30', divisionIds, regionalUsersIds, distributorIds, salesPersonIds) => {
-        setLoading(true)
+        // setLoading(true)
 
         const formData = new URLSearchParams()
         formData.append('my_doctors_npis', myDoctorsArray)
@@ -195,7 +195,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
         } catch (error) {
             console.error('Error fetching filtered view sales by:', error)
         } finally {
-            setLoading(false)
+            // setLoading(false)
         }
     }
 

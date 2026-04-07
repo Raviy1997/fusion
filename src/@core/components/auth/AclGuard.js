@@ -203,7 +203,12 @@ const AclGuard = props => {
   }, [auth?.user]);
 
   const [redirecting, setRedirecting] = useState(false)
-
+  const [redirectPath, setRedirectPath] = useState(null);
+  useEffect(() => {
+    if (redirectPath) {
+      router.replace(redirectPath);
+    }
+  }, [redirectPath]);
   let ability
   useEffect(() => {
     if (auth?.user && auth?.user?.my_role_id && !guestGuard && router.route === '/') {
@@ -227,12 +232,18 @@ const AclGuard = props => {
     }
   }
   // new
-  if (isActivityLoading) {
-    return <Spinner />;
-  }
-  // 
+  // if (isActivityLoading) {
+  //   return <Spinner />;
+  // }
   if (ability && auth?.user && ability.can(aclAbilities.action, aclAbilities.subject)) {
+    const isReady =
+      auth?.user &&
+      rolesData &&
+      !isActivityLoading;
 
+    if (!isReady) {
+      return <Spinner />;
+    }
     const rawMenuAccess =
       auth?.user?.custom_menu_accessibility && auth?.user.custom_menu_accessibility.length > 0
         ? auth?.user.custom_menu_accessibility
@@ -329,24 +340,50 @@ const AclGuard = props => {
     const isRestrictedPage = restrictedPaths.some(path => currentPath.startsWith(path))
     const hasAccess = isSettingsRoute ? canAccessSettings : allowedPathsNormalized.some(path => currentPath.startsWith(path))
 
+    // if ((isRestrictedPage && !hasAccess) || restrictSettings) {
+
+    //   if (!redirecting) {
+    //     setRedirecting(true)
+    //     const dashboardRoute = allowedPathsNormalized.find(path =>
+    //       path.toLowerCase().includes('dashboard')
+    //     );
+
+    //     const targetPath = dashboardRoute || (allowedPathsNormalized.length > 0 ? allowedPathsNormalized[0] : '/');
+    //     router.replace(targetPath);
+    //   }
+    //   return (
+    //     <BlankLayout>
+    //       <NotAuthorized />
+    //     </BlankLayout>
+    //   )
+    // }
     if ((isRestrictedPage && !hasAccess) || restrictSettings) {
 
-      if (!redirecting) {
-        setRedirecting(true)
-        const dashboardRoute = allowedPathsNormalized.find(path =>
-          path.toLowerCase().includes('dashboard')
-        );
+      const dashboardRoute = allowedPathsNormalized.find(path =>
+        path.toLowerCase().includes('dashboard')
+      );
 
-        const targetPath = dashboardRoute || (allowedPathsNormalized.length > 0 ? allowedPathsNormalized[0] : '/');
-        router.replace(targetPath);
+      const targetPath =
+        dashboardRoute ||
+        (allowedPathsNormalized.length > 0 ? allowedPathsNormalized[0] : '/');
+
+      if (targetPath && targetPath !== currentPath) {
+        if (!redirecting) {
+          setRedirecting(true);
+          setRedirectPath(targetPath); // ✅ FIX
+        }
+        return <Spinner />;
       }
+
       return (
         <BlankLayout>
           <NotAuthorized />
         </BlankLayout>
-      )
+      );
     }
-
+    console.log('isReady:', isReady)
+    console.log('hasAccess:', hasAccess)
+    console.log('currentPath:', currentPath)
     if (router.route === '/') {
       return <Spinner />
     }
