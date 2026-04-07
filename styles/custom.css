@@ -2850,19 +2850,20 @@ body .NationalMapSidebar  .rs-tabs .rs-tab-panel {
   }
 }
 @media (min-width: 1200px) and (max-width: 10000px) {
-  .global_spinner_loader {
+  /* .global_spinner_loader {
     margin-left: 262px;
 }
 
 .global_spinner_loader .Moduleloader{
     width: calc(100% - 260px);
         margin-right: 0;
-}
-body .dashboard_skelton {
+} */
+body .dashboard_skelton, body .global_spinner_loader .Moduleloader {
     width: calc(100% - 84px);transition: 0.5s;
 }
 
-body.skelton-loading .dashboard_skelton {
+body.skelton-loading .dashboard_skelton, 
+body.skelton-loading .global_spinner_loader .Moduleloader {
     width: calc(100% - 260px);transition: 0.5s;
 }
 .layout-vertical-nav .MuiList-root .vertical-sidebar .MuiListItemIcon-root {
@@ -2895,14 +2896,14 @@ body.skelton-loading .dashboard_skelton {
   body header .MuiToolbar-root {
     padding-left: 5px !important;
   }
-  .global_spinner_loader {
+  /* .global_spinner_loader {
     margin-left: 262px;
 }
 
 .global_spinner_loader .Moduleloader {
     width: calc(100% - 260px); 
         margin-right: 0;
-}
+} */
 
 }
 
