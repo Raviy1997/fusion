@@ -132,16 +132,9 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
 
         const hasSelectedProduct = Object.values(selectedProducts).some(Boolean);
 
-        // const hasInvalidLot = products?.some((_, index) =>
-        //     !lots[index]?.trim()
-        // );
-
-        const hasInvalidLot = products?.some((_, index) => {
-            const isSelected = !!selectedProducts[index];
-            const lotValue = lots[index];
-
-            return isSelected && (!lotValue || !lotValue.trim());
-        });
+        const hasInvalidLot = products?.some((_, index) =>
+            isLotInvalid(index)
+        );
 
         if (!hasSelectedProduct || hasInvalidLot) return;
 
