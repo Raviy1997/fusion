@@ -290,7 +290,7 @@ const editCreateSalesOrder = () => {
     // ];
 
     const updatedCartProducts = [
-        ...(Array.isArray(newlyCartProducts) ? newlyCartProducts : []),
+        // ...(Array.isArray(newlyCartProducts) ? newlyCartProducts : []),
 
         ...cartProducts
             .map((cartProduct, index) => {
