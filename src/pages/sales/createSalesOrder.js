@@ -520,9 +520,13 @@ const createSalesOrder = () => {
         } else if (isSterile) {
             handleClickOpenSterileEditItem()
 
-            const sterileProductsOnly = updatedCartProducts.filter(p =>
-                sterileKitProducts.includes(p.product_number)
+            const parentProduct = product;
+
+            const children = updatedCartProducts.filter(
+                p => p.parentItemId === parentProduct.product_number
             );
+
+            const sterileProductsOnly = [parentProduct, ...children];
 
             setProductDetails(sterileProductsOnly);
         }
@@ -2561,18 +2565,21 @@ const createSalesOrder = () => {
                                                 const children =
                                                     updatedCartProducts.filter(
                                                         child =>
+                                                            child.parentItemId === product.product_number &&
                                                             child.product_type === 'Sterile' &&
                                                             child.item_type === 'Implant'
                                                     )
 
-                                                const firstSterileKitProduct = updatedCartProducts.find(
-                                                    p =>
-                                                        p.product_type === 'Normal' &&
-                                                        sterileKitProducts.includes(p.product_number)
+                                                const isParent =
+                                                    product.product_type === 'Normal' &&
+                                                    product.item_type === 'Normal' &&
+                                                    !product.parentItemId;
+
+                                                const hasChildren = updatedCartProducts.some(
+                                                    p => p.parentItemId === product.product_number
                                                 );
 
-                                                const showActions =
-                                                    product.product_number === firstSterileKitProduct?.product_number;
+                                                const showActions = isParent && hasChildren;
 
                                                 return (
                                                     <React.Fragment key={product.product_number}>
