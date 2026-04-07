@@ -165,6 +165,16 @@ const EditItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, 
 
         const hasSelectedProduct = Object.values(selectedProducts).some(Boolean);
 
+        const hasInvalidLot = products?.some((_, index) => {
+            const isSelected = !!selectedProducts[index];
+            const lotValue = lots[index];
+
+            return isSelected && (!lotValue || !lotValue.trim());
+        });
+
+        if (!hasSelectedProduct || hasInvalidLot) return;
+
+
         const parentProduct = products.find(
             p => !p?.product?.is_associated_product
         );
@@ -175,7 +185,7 @@ const EditItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, 
         //     !lots[index]?.trim()
         // );
 
-        if (!hasSelectedProduct) return;
+        // if (!hasSelectedProduct) return;
 
         const updatedData = products.map((product, index) => {
             const productData = product || {};
@@ -534,12 +544,12 @@ const EditItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, 
                                                     </InputAdornment>
                                                 ),
                                             }}
-                                            // error={showValidation && isLotInvalid(index)}
-                                            // helperText={
-                                            //     showValidation && isLotInvalid(index)
-                                            //         ? 'Lot number is required'
-                                            //         : ''
-                                            // }
+                                            error={showValidation && isLotInvalid(index)}
+                                            helperText={
+                                                showValidation && isLotInvalid(index)
+                                                    ? 'Lot number is required'
+                                                    : ''
+                                            }
                                             inputProps={{
                                                 min: '0',
                                                 maxLength: 50,
