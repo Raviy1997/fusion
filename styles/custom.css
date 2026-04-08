@@ -103,7 +103,6 @@ body .primary {
 #__next .MuiButton-containedWarning,
 #__next .btn-primary {
   border-color: #fdb615;
-  margin-top: 10px;
   background-color: #fdb615;
   color: #ffffff;
   border: 1px solid #fdb615;
@@ -1292,6 +1291,11 @@ body .training-portal {
   justify-content: center;
   gap: 5px;
 }
+body .training-portal p.MuiTypography-root{
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 .layout-vertical-nav:hover .training-portal,
 .layout-vertical-nav.drawer-expanded .training-portal {
   padding-left: 20px;
@@ -1511,6 +1515,10 @@ body .required-title {
 .price-detail-cart .MuiTypography-root {
   font-weight: 700 !important;
   opacity: 0.6;
+}
+
+.create-order-data  .price-detail-cart .MuiTypography-root {
+margin-top:0px;
 }
 body .reports-block.custom-wrrpr .dateRange {
   padding: 0;

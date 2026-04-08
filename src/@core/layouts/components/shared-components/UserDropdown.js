@@ -85,7 +85,14 @@ const UserDropdown = props => {
     logout()
     handleDropdownClose()
   }
+  // const handleLogout = () => {
+  //   const lastRoute = router.asPath;
 
+  //   logout();
+  //   handleDropdownClose();
+
+  //   window.location.href = lastRoute;
+  // };
   return (
     <Fragment>
       <Box className="user-pofile" sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
