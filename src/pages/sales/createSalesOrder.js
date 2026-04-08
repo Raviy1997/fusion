@@ -520,9 +520,13 @@ const createSalesOrder = () => {
         } else if (isSterile) {
             handleClickOpenSterileEditItem()
 
-            const sterileProductsOnly = updatedCartProducts.filter(p =>
-                sterileKitProducts.includes(p.product_number)
+            const parentProduct = product;
+
+            const children = updatedCartProducts.filter(
+                p => p.parentItemId === parentProduct.product_number
             );
+
+            const sterileProductsOnly = [parentProduct, ...children];
 
             setProductDetails(sterileProductsOnly);
         }
@@ -669,6 +673,12 @@ const createSalesOrder = () => {
             product => !capCodeProducts.includes(product.product_number)
         );
 
+
+        const isSterileKit = sterileKitProducts.includes(partNumber);
+        const cartHasOnlySterileKit = cartProducts.some(
+            product => !sterileKitProducts.includes(product.product_number)
+        );
+
         if (isPartNumberLapiLock && cartHasItems && cartHasOnlyNonLapiLock) {
             toast.custom((t) => (
                 <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
@@ -677,6 +687,36 @@ const createSalesOrder = () => {
                         <strong>Conflicting Items Detected</strong>
                         <br />
                         You cannot add a LapiLock item to your Case because it currently contains non-LapiLock items. Please clear your cart, add the LapiLock item first, and then proceed to add other parts.
+                    </Box>
+                </Box>
+            ), { duration: 3000 });
+            return;
+        }
+
+
+        if (isCapCode && cartHasItems && cartHasOnlyCapCode) {
+            toast.custom((t) => (
+                <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
+                    <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
+                    <Box className="warning-content">
+                        <strong>Conflicting Items Detected</strong>
+                        <br />
+                        You cannot add a Cap Code item to your Case because it currently contains non-Cap Code items. Please clear your cart, add the Cap Code item first, and then proceed to add other parts.
+                    </Box>
+                </Box>
+            ), { duration: 3000 });
+            return;
+        }
+
+
+        if (isSterileKit && cartHasItems && cartHasOnlySterileKit) {
+            toast.custom((t) => (
+                <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
+                    <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
+                    <Box className="warning-content">
+                        <strong>Conflicting Items Detected</strong>
+                        <br />
+                        You cannot add a Sterile Kit item to your Case because it currently contains non-Sterile Kit items. Please clear your cart, add the Sterile Kit item first, and then proceed to add other parts.
                     </Box>
                 </Box>
             ), { duration: 3000 });
@@ -2525,18 +2565,21 @@ const createSalesOrder = () => {
                                                 const children =
                                                     updatedCartProducts.filter(
                                                         child =>
+                                                            child.parentItemId === product.product_number &&
                                                             child.product_type === 'Sterile' &&
                                                             child.item_type === 'Implant'
                                                     )
 
-                                                const firstSterileKitProduct = updatedCartProducts.find(
-                                                    p =>
-                                                        p.product_type === 'Normal' &&
-                                                        sterileKitProducts.includes(p.product_number)
+                                                const isParent =
+                                                    product.product_type === 'Normal' &&
+                                                    product.item_type === 'Normal' &&
+                                                    !product.parentItemId;
+
+                                                const hasChildren = updatedCartProducts.some(
+                                                    p => p.parentItemId === product.product_number
                                                 );
 
-                                                const showActions =
-                                                    product.product_number === firstSterileKitProduct?.product_number;
+                                                const showActions = isParent && hasChildren;
 
                                                 return (
                                                     <React.Fragment key={product.product_number}>
@@ -2844,7 +2887,7 @@ const createSalesOrder = () => {
                                 </Box>
 
                                 <Box className="full-width-btn" sx={{ display: 'flex', gap: 2, mt: 2, justifyContent: 'space-between' }}>
-                                    <Button variant="outlined" fullWidth startIcon={<Icon icon="mdi:backspace-outline" />} disabled={disableButtons || disabled}
+                                    <Button variant="outlined" sx={{ marginTop: '10px !important' }} fullWidth startIcon={<Icon icon="mdi:backspace-outline" />} disabled={disableButtons || disabled}
                                         onClick={() => handleRemoveCartItem(null, null, 'all')}
                                     >
                                         Clear Cart

@@ -132,11 +132,14 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
 
         const hasSelectedProduct = Object.values(selectedProducts).some(Boolean);
 
-        // const hasInvalidLot = products?.some((_, index) =>
-        //     !lots[index]?.trim()
-        // );
+        const hasInvalidLot = products?.some((_, index) =>
+            isLotInvalid(index)
+        );
 
-        if (!hasSelectedProduct) return;
+        if (!hasSelectedProduct || hasInvalidLot) return;
+
+
+        // if (!hasSelectedProduct) return;
 
         const parentProduct = products.find(
             p => !p?.product?.is_associated_product
@@ -501,12 +504,12 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
                                                     </InputAdornment>
                                                 ),
                                             }}
-                                            // error={showValidation && isLotInvalid(index)}
-                                            // helperText={
-                                            //     showValidation && isLotInvalid(index)
-                                            //         ? 'Lot number is required'
-                                            //         : ''
-                                            // }
+                                            error={showValidation && isLotInvalid(index)}
+                                            helperText={
+                                                showValidation && isLotInvalid(index)
+                                                    ? 'Lot number is required'
+                                                    : ''
+                                            }
                                             inputProps={{
                                                 min: '0',
                                                 maxLength: 50,
