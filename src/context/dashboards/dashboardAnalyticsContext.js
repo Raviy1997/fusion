@@ -410,7 +410,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
     }
 
     const fetchFilteredDashboardShippingEvaluation = async (days = '0') => {
-        setLoading(true)
+        // setLoading(true)
 
         const formData = new URLSearchParams()
         formData.append('days', days)
@@ -435,13 +435,13 @@ const DashboardAnalyticsProvider = ({ children }) => {
         } catch (error) {
             console.error('Error fetching product category dashboard:', error)
         } finally {
-            setLoading(false)
+            // setLoading(false)
         }
     }
 
 
     const fetchFilteredDashboardExpenseReport = async (regionalUsersArray = [], days = '0') => {
-        setLoading(true)
+        // setLoading(true)
 
         const formData = new URLSearchParams()
         formData.append('days', days)
@@ -467,7 +467,7 @@ const DashboardAnalyticsProvider = ({ children }) => {
         } catch (error) {
             console.error('Error fetching product category dashboard:', error)
         } finally {
-            setLoading(false)
+            // setLoading(false)
         }
     }
 

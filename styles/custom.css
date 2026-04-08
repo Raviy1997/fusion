@@ -103,7 +103,6 @@ body .primary {
 #__next .MuiButton-containedWarning,
 #__next .btn-primary {
   border-color: #fdb615;
-  margin-top: 10px;
   background-color: #fdb615;
   color: #ffffff;
   border: 1px solid #fdb615;
@@ -1292,6 +1291,11 @@ body .training-portal {
   justify-content: center;
   gap: 5px;
 }
+body .training-portal p.MuiTypography-root{
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 .layout-vertical-nav:hover .training-portal,
 .layout-vertical-nav.drawer-expanded .training-portal {
   padding-left: 20px;
@@ -1511,6 +1515,10 @@ body .required-title {
 .price-detail-cart .MuiTypography-root {
   font-weight: 700 !important;
   opacity: 0.6;
+}
+
+.create-order-data  .price-detail-cart .MuiTypography-root {
+margin-top:0px;
 }
 body .reports-block.custom-wrrpr .dateRange {
   padding: 0;
@@ -2850,19 +2858,20 @@ body .NationalMapSidebar  .rs-tabs .rs-tab-panel {
   }
 }
 @media (min-width: 1200px) and (max-width: 10000px) {
-  .global_spinner_loader {
+  /* .global_spinner_loader {
     margin-left: 262px;
 }
 
 .global_spinner_loader .Moduleloader{
     width: calc(100% - 260px);
         margin-right: 0;
-}
-body .dashboard_skelton {
-    width: calc(100% - 84px);transition: 0.5s; margin-top: 6rem;
+} */
+body .dashboard_skelton, body .global_spinner_loader .Moduleloader {
+    width: calc(100% - 84px);transition: 0.5s;
 }
 
-body.skelton-loading .dashboard_skelton {
+body.skelton-loading .dashboard_skelton, 
+body.skelton-loading .global_spinner_loader .Moduleloader {
     width: calc(100% - 260px);transition: 0.5s;
 }
 .layout-vertical-nav .MuiList-root .vertical-sidebar .MuiListItemIcon-root {
@@ -2895,14 +2904,14 @@ body.skelton-loading .dashboard_skelton {
   body header .MuiToolbar-root {
     padding-left: 5px !important;
   }
-  .global_spinner_loader {
+  /* .global_spinner_loader {
     margin-left: 262px;
 }
 
 .global_spinner_loader .Moduleloader {
     width: calc(100% - 260px); 
         margin-right: 0;
-}
+} */
 
 }
 
