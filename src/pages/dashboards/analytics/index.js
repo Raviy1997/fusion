@@ -6973,12 +6973,25 @@ const index = () => {
                   <CustomTextField
                     {...field}
                     type="number"
-                    id="unit-price"
                     fullWidth
                     label="Target"
                     error={!!errorsSetGoal.target}
                     helperText={errorsSetGoal.target?.message}
                     className='national-dash'
+
+                    sx={{
+                      '& input[type=number]': {
+                        MozAppearance: 'textfield',
+                      },
+                      '& input[type=number]::-webkit-outer-spin-button': {
+                        WebkitAppearance: 'none',
+                        margin: 0,
+                      },
+                      '& input[type=number]::-webkit-inner-spin-button': {
+                        WebkitAppearance: 'none',
+                        margin: 0,
+                      }
+                    }}
 
                     onKeyDown={(e) => {
                       if (e.key === '-' || e.key === 'Minus') {
@@ -6994,7 +7007,7 @@ const index = () => {
 
                     InputProps={{
                       startAdornment: (
-                        <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
+                        <InputAdornment position="start">
                           <Icon icon="mdi:currency-usd" fontSize={20} color="#673ab7" />
                         </InputAdornment>
                       ),
