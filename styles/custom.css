@@ -2870,11 +2870,19 @@ body .dashboard_skelton, body .global_spinner_loader .Moduleloader {
     width: calc(100% - 84px);transition: 0.5s;
 }
 
-body.skelton-loading .dashboard_skelton, 
 body.skelton-loading .global_spinner_loader .Moduleloader {
-    width: calc(100% - 260px);transition: 0.5s;margin-top: 5rem;
+    width: calc(100% - 260px);transition: 0.5s;
 }
-.layout-vertical-nav .MuiList-root .vertical-sidebar .MuiListItemIcon-root {
+
+body.skelton-loading .dashboard_skelton{
+    width: calc(100% - 290px);transition: 0.5s;
+}
+
+   body .dashboard_skelton{
+        height: calc(100% - 95px);    bottom: 0px;    width: calc(100% - 110px);transition: 0.5s;
+    top: unset;
+    }
+.layout-vertical-nav .MuiList-root .vertical-sidebar .MuiListItemIcon-root { 
     margin: 0;
     width: -webkit-fill-available;
     justify-content: center;
