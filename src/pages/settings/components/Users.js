@@ -1540,7 +1540,7 @@ const Users = () => {
             )
             return
         }
-
+        localStorage.setItem('previousUserRoute', router.route)
         const res = await usersData.loginAsUser(selectedUser.email)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             router.replace('/')
