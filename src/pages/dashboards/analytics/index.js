@@ -128,7 +128,7 @@ const index = () => {
     graphLoading,
     tableLoadingDownMom,
     tableLoadingUpMom,
-    topProductsLoading   // ✅ added
+    topProductsLoading
   ]);
   // useEffect(() => {
   //   const isLoading =
@@ -3197,7 +3197,7 @@ const index = () => {
   //   }
   // }
   const docTrendingDownYoY = async (event, field) => {
-    setTableLoading(true); // ✅ start loader
+    setTableLoading(true);
 
     try {
       const selectedDivision = watch('divisions');
@@ -3295,11 +3295,11 @@ const index = () => {
     } catch (error) {
       console.error('Error in docTrendingDownYoY:', error);
     } finally {
-      setTableLoading(false); // ✅ stop loader (VERY IMPORTANT)
+      setTableLoading(false);
     }
   };
   const docTrendingUpYoY = async (event, field) => {
-    setTableLoadingUp(true); // ✅ loader start
+    setTableLoadingUp(true);
 
     try {
       const selectedDivision = watch('divisions');
@@ -3397,7 +3397,7 @@ const index = () => {
     } catch (error) {
       console.error('Error in docTrendingUpYoY:', error);
     } finally {
-      setTableLoadingUp(false); // ✅ loader stop
+      setTableLoadingUp(false);
     }
   };
 
@@ -5268,7 +5268,7 @@ const index = () => {
               >
                 <Box
                   sx={{
-                    minWidth: isMobile ? 650 : '100%',   // 👈 IMPORTANT (forces scroll)
+                    minWidth: isMobile ? 650 : '100%',
                     height: '100%'
                   }}
                 >
@@ -5834,7 +5834,7 @@ const index = () => {
                   >
                     <Box
                       sx={{
-                        minWidth: isMobile ? 650 : '100%',   // 👈 IMPORTANT (forces scroll)
+                        minWidth: isMobile ? 650 : '100%',
                         height: '100%'
                       }}
                     >

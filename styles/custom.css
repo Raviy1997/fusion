@@ -2872,7 +2872,7 @@ body .dashboard_skelton, body .global_spinner_loader .Moduleloader {
 
 body.skelton-loading .dashboard_skelton, 
 body.skelton-loading .global_spinner_loader .Moduleloader {
-    width: calc(100% - 260px);transition: 0.5s;margin-top: 6rem;
+    width: calc(100% - 260px);transition: 0.5s;margin-top: 5rem;
 }
 .layout-vertical-nav .MuiList-root .vertical-sidebar .MuiListItemIcon-root {
     margin: 0;
