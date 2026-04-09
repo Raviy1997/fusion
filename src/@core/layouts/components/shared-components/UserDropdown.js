@@ -137,7 +137,7 @@ const UserDropdown = props => {
             <Avatar
               className='display-none'
               alt='User'
-              src={settings.mode === 'dark' ? '/images/pages/avatar-man-white.gif' : '/images/avatars/avatar-man.svg'}
+              src={settings.mode === 'dark' ? '/images/pages/avatar-man.svg' : '/images/avatars/avatar-man.svg'}
               // src='/images/avatars/avatar-man.svg'
               onClick={handleDropdownOpen}
               sx={{ width: 50, height: 50 }}

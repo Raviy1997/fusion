@@ -128,7 +128,7 @@ const index = () => {
     graphLoading,
     tableLoadingDownMom,
     tableLoadingUpMom,
-    topProductsLoading   // ✅ added
+    topProductsLoading
   ]);
   // useEffect(() => {
   //   const isLoading =
@@ -3197,7 +3197,7 @@ const index = () => {
   //   }
   // }
   const docTrendingDownYoY = async (event, field) => {
-    setTableLoading(true); // ✅ start loader
+    setTableLoading(true);
 
     try {
       const selectedDivision = watch('divisions');
@@ -3295,11 +3295,11 @@ const index = () => {
     } catch (error) {
       console.error('Error in docTrendingDownYoY:', error);
     } finally {
-      setTableLoading(false); // ✅ stop loader (VERY IMPORTANT)
+      setTableLoading(false);
     }
   };
   const docTrendingUpYoY = async (event, field) => {
-    setTableLoadingUp(true); // ✅ loader start
+    setTableLoadingUp(true);
 
     try {
       const selectedDivision = watch('divisions');
@@ -3397,7 +3397,7 @@ const index = () => {
     } catch (error) {
       console.error('Error in docTrendingUpYoY:', error);
     } finally {
-      setTableLoadingUp(false); // ✅ loader stop
+      setTableLoadingUp(false);
     }
   };
 
@@ -5268,7 +5268,7 @@ const index = () => {
               >
                 <Box
                   sx={{
-                    minWidth: isMobile ? 650 : '100%',   // 👈 IMPORTANT (forces scroll)
+                    minWidth: isMobile ? 650 : '100%',
                     height: '100%'
                   }}
                 >
@@ -5834,7 +5834,7 @@ const index = () => {
                   >
                     <Box
                       sx={{
-                        minWidth: isMobile ? 650 : '100%',   // 👈 IMPORTANT (forces scroll)
+                        minWidth: isMobile ? 650 : '100%',
                         height: '100%'
                       }}
                     >
@@ -6973,12 +6973,25 @@ const index = () => {
                   <CustomTextField
                     {...field}
                     type="number"
-                    id="unit-price"
                     fullWidth
                     label="Target"
                     error={!!errorsSetGoal.target}
                     helperText={errorsSetGoal.target?.message}
                     className='national-dash'
+
+                    sx={{
+                      '& input[type=number]': {
+                        MozAppearance: 'textfield',
+                      },
+                      '& input[type=number]::-webkit-outer-spin-button': {
+                        WebkitAppearance: 'none',
+                        margin: 0,
+                      },
+                      '& input[type=number]::-webkit-inner-spin-button': {
+                        WebkitAppearance: 'none',
+                        margin: 0,
+                      }
+                    }}
 
                     onKeyDown={(e) => {
                       if (e.key === '-' || e.key === 'Minus') {
@@ -6994,7 +7007,7 @@ const index = () => {
 
                     InputProps={{
                       startAdornment: (
-                        <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
+                        <InputAdornment position="start">
                           <Icon icon="mdi:currency-usd" fontSize={20} color="#673ab7" />
                         </InputAdornment>
                       ),
