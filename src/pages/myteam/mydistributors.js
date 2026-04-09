@@ -343,6 +343,9 @@ const Mydistributors = () => {
             )
             return
         }
+
+        localStorage.setItem('previousUserRoute', route.route)
+
         const res = await usersData.loginAsUser(selectedRow?.email)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             setOpenLogInModal(false)

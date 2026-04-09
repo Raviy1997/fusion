@@ -370,7 +370,7 @@ const AclGuard = props => {
       if (targetPath && targetPath !== currentPath) {
         if (!redirecting) {
           setRedirecting(true);
-          setRedirectPath(targetPath); // ✅ FIX
+          setRedirectPath(targetPath);
         }
         return <Spinner />;
       }
@@ -381,11 +381,9 @@ const AclGuard = props => {
         </BlankLayout>
       );
     }
-    console.log('isReady:', isReady)
-    console.log('hasAccess:', hasAccess)
-    console.log('currentPath:', currentPath)
     if (router.route === '/') {
-      return <Spinner />
+      window.location.reload()
+      // <Spinner />
     }
     const GlobalSpinner = () => {
       const { loading } = useSpinner()

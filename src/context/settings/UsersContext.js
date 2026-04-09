@@ -365,7 +365,7 @@ const UsersProvider = ({ children }) => {
 
             localStorage.setItem('accessToken', newToken)
             localStorage.setItem('isImpersonating', 'true')
-
+            router.replace('/')
             const newUserData = await fetchUserProfile(newToken)
             localStorage.setItem('userData', JSON.stringify(newUserData))
 
@@ -434,16 +434,23 @@ const UsersProvider = ({ children }) => {
             if (isImpersonating) {
                 await revertImpersonation()
 
-                // window.location.reload();
-                router.replace('/').then(() => {
-                    window.location.reload()
-                })
+                const previousUserRoute = localStorage.getItem('previousUserRoute');
+
+                if (previousUserRoute) {
+                    router.replace(previousUserRoute).then(() => {
+                        window.location.reload()
+                    })
+                    localStorage.removeItem('previousUserRoute');
+                } else {
+                    router.replace('/').then(() => {
+                        window.location.reload()
+                    })
+                }
             } else {
                 await logoutClear()
                 localStorage.removeItem('accessToken')
                 localStorage.removeItem('userData')
                 setUser(null)
-                // window.location.reload()
                 localStorage.clear()
                 sessionStorage.clear()
                 router.push('/login')
