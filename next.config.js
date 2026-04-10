@@ -65,6 +65,10 @@ module.exports = {
         destination: '/mydoctor/doctorDetail?id=:id',
       },
       {
+        source: '/myteam/facilities/:id',
+        destination: '/myteam/facilityDetail?id=:id',
+      },
+      {
         source: '/report/sales/sales-order-summary',
         destination: '/report/sales/salesOrderSummary',
       },

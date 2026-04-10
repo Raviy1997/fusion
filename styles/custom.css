@@ -2418,7 +2418,8 @@ body .fo-box-shadow {
 .dashboardwraper svg.iconify {
     cursor: pointer;
 }
-.doctorDetails label {
+.doctorDetails label,
+.facilityDetailsPage label {
     font-weight: 600;
     text-transform: uppercase;
     padding-left: 0px !important;
