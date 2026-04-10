@@ -4129,8 +4129,10 @@ const index = () => {
           <Grid item xs={12} sm={12} md={7} lg={7}>
             <Grid
               container
-              spacing={2}
-              alignItems="center"
+              sx={{
+                gap: { xs: '15px', sm: 2 }
+              }}
+              alignItems="flex-end"
               justifyContent="flex-end"
             >
               {hasDivisionFilter && (
@@ -4167,7 +4169,7 @@ const index = () => {
                       return (
                         <CustomAutocomplete
                           options={sortedOptions}
-                          sx={{ width: '100%', mb: 6 }}
+                          sx={{ width: '100%' }}
                           getOptionLabel={(option) =>
                             option?.division_name || option.label || ''
                           }
@@ -4307,7 +4309,7 @@ const index = () => {
                               onOpen: handleSelectOpen,
                               onClose: handleSelectClose,
                             }}
-                            sx={{ mb: 6 }}
+                          // sx={{ mb: 6 }}
                           >
                             {filteredRegionals.map((regional, index) => (
                               <MenuItem
@@ -4500,7 +4502,7 @@ const index = () => {
                             onOpen: handleSelectOpen,
                             onClose: handleSelectClose,
                           }}
-                          sx={{ mb: 6 }}
+                        // sx={{ mb: 6 }}
                         >
                           {sortedFilteredDistributors.map((dist, index) => {
                             const isInactive = dist.lg_name?.includes('- Inactive');
@@ -4710,7 +4712,7 @@ const index = () => {
                           onOpen: handleSelectOpen,
                           onClose: handleSelectClose,
                         }}
-                        sx={{ mb: 6 }}
+                      // sx={{ mb: 6 }}
                       >
                         {sortedFilteredSalesPersons.map((sp, index) => {
                           const isInactive = sp.name?.includes('- Inactive');
@@ -4762,7 +4764,7 @@ const index = () => {
               </Grid>
 
               <Grid item {...gridConfig.apply}>
-                <Button sx={{ width: '100%', minWidth: '100%', marginTop: "10px" }} className="left-btn" variant='contained' disabled={isSalesRep && divisionsData?.length <= 1 || isDisabled} onClick={handleApplyFunction}>
+                <Button sx={{ width: '100%', minWidth: '100%' }} className="left-btn" variant='contained' disabled={isSalesRep && divisionsData?.length <= 1 || isDisabled} onClick={handleApplyFunction}>
                   Apply
                 </Button>
               </Grid>
