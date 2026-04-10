@@ -1,5 +1,5 @@
 // ** React Imports
-import { useState, Fragment, useEffect } from 'react'
+import { useState, Fragment, useEffect, useMemo } from 'react'
 
 // ** Next Import
 import { useRouter } from 'next/router'
@@ -93,6 +93,15 @@ const UserDropdown = props => {
 
   //   window.location.href = lastRoute;
   // };
+  const avatarSrc = useMemo(() => {
+    return settings.mode === 'dark'
+      ? '/images/pages/avatar-man-white.gif'
+      : '/images/avatars/avatar-man-hover-jumploop.gif';
+  }, [settings.mode]);
+  useEffect(() => {
+    new Image().src = '/images/pages/avatar-man-white.gif';
+    new Image().src = '/images/avatars/avatar-man-hover-jumploop.gif';
+  }, []);
   return (
     <Fragment>
       <Box className="user-pofile" sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
@@ -126,22 +135,52 @@ const UserDropdown = props => {
         <Badge
           onClick={handleDropdownOpen}
           sx={{ ml: 2, cursor: 'pointer' }}
-        // badgeContent={<BadgeContentSpan />}
-        // anchorOrigin={{
-        //   vertical: 'bottom',
-        //   horizontal: 'right'
-        // }}
         >
           <Box className='cus-user-avatar' sx={{ width: 50, height: 50 }}>
+            <Box sx={{ position: 'relative', width: 50, height: 50 }} onClick={handleDropdownOpen}>
 
-            <Avatar
+              {/* Light mode */}
+              <Box
+                component="img"
+                src="/images/avatars/avatar-man-hover-jumploop.gif"
+                sx={{
+                  position: 'absolute',
+                  width: '100%',
+                  height: '100%',
+                  opacity: settings.mode === 'dark' ? 0 : 1,
+                  transition: 'opacity 0.3s ease-in-out'
+                }}
+              />
+
+              {/* Dark mode */}
+              <Box
+                component="img"
+                src="/images/pages/avatar-man-white.gif"
+                sx={{
+                  position: 'absolute',
+                  width: '100%',
+                  height: '100%',
+                  opacity: settings.mode === 'dark' ? 1 : 0,
+                  transition: 'opacity 0.3s ease-in-out'
+                }}
+              />
+
+            </Box>
+            {/* <Avatar
               // className='display-none'
               alt='User'
               src={settings.mode === 'dark' ? '/images/pages/avatar-man-white.gif' : '/images/avatars/avatar-man-hover-jumploop.gif'}
               // src='/images/avatars/avatar-man.svg'/images/avatars/avatar-man.svg
               onClick={handleDropdownOpen}
               sx={{ width: 50, height: 50 }}
-            />
+            /> */}
+            {/* <Avatar
+              alt='User'
+              src={avatarSrc}
+              imgProps={{ loading: 'eager' }}
+              onClick={handleDropdownOpen}
+              sx={{ width: 50, height: 50 }}
+            /> */}
             {/* <Avatar
               className='display-block'
               alt='User'
