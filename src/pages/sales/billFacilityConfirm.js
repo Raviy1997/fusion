@@ -99,6 +99,29 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
 const billFacilityConfirm = () => {
     const route = useRouter()
     const billFacility = useBillFacility()
+    useEffect(() => {
+        const styleId = 'hide-number-spinners'
+        if (!document.getElementById(styleId)) {
+            const style = document.createElement('style')
+            style.id = styleId
+            style.textContent = [
+                'input[type=number]::-webkit-inner-spin-button,',
+                'input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }',
+                'input[type=number] { -moz-appearance: textfield; }',
+                '@media (max-width: 668px) {',
+                '  .fpm-table thead { display: none !important; }',
+                '  .fpm-table tbody tr { display: grid !important; grid-template-columns: 1fr 1fr !important; border: 1px solid #e0e0e0 !important; border-radius: 8px !important; margin-bottom: 10px !important; padding: 10px !important; background: #fff !important; row-gap: 8px !important; }',
+                '  .fpm-table td { display: flex !important; flex-direction: column !important; padding: 0 !important; border: none !important; font-size: 12px !important; white-space: normal !important; }',
+                '  .fpm-table td::before { content: attr(data-label) !important; font-size: 10px !important; color: #888 !important; text-transform: uppercase !important; font-weight: 600 !important; margin-bottom: 3px !important; letter-spacing: 0.3px !important; }',
+                '  .fpm-td-product { grid-column: 1 / -1 !important; border-bottom: 1px solid #f0f0f0 !important; padding-bottom: 8px !important; }',
+                '  .fpm-totals { grid-template-columns: 1fr 1fr !important; }',
+                '  .fpm-content { padding: 12px 14px !important; }',
+                '  .fpm-actions { padding: 10px 14px !important; }',
+                '}'
+            ].join('\n')
+            document.head.appendChild(style)
+        }
+    }, [])
     const { setLoading } = useSpinner()
     const { updateCartCounts } = useCart();
     const inventory = useinventory()
@@ -133,6 +156,15 @@ const billFacilityConfirm = () => {
     const [pendingRes, setPendingRes] = useState(null)
     const [toplockSource, setToplockSource] = useState(null)
 
+    const [openFloorPriceModal, setOpenFloorPriceModal] = useState(false)
+    const [floorOverrideReason, setFloorOverrideReason] = useState('')
+    const [floorOverrideReasonError, setFloorOverrideReasonError] = useState(false)
+    const [showFloorOverrideInput, setShowFloorOverrideInput] = useState(false)
+    const [editedFloorPrices, setEditedFloorPrices] = useState({})
+    const [pendingFloorOverride, setPendingFloorOverride] = useState(false)
+    const [pendingFloorOverrideReason, setPendingFloorOverrideReason] = useState('')
+    const pendingFloorOverrideRef = useRef(false)
+
     const [signatureData, setSignatureData] = useState('');
 
 
@@ -162,6 +194,7 @@ const billFacilityConfirm = () => {
     const isItemHasToplockProduct = responseData?.is_item_has_toplock_product || ''
     const toplockSkus = responseData?.toplock_skus || ''
     const isItemsHasOnlyToplockProduct = responseData?.is_items_has_only_toplock_product || ''
+    const floorPriceItems = responseData?.floor_price_items || []
 
 
     const mappedSurgeryTypes = (selectSurgeryType || []).map(item => ({
@@ -444,9 +477,9 @@ const billFacilityConfirm = () => {
 
 
     useEffect(() => {
-        const isLoading = billFacility.loading
+        const isLoading = billFacility.loading || inventory.loading
         setLoading(isLoading)
-    }, [billFacility.loading, setLoading])
+    }, [billFacility.loading, inventory.loading, setLoading])
 
     useEffect(() => {
         const data = sessionStorage.getItem('billFacilityData')
@@ -537,6 +570,20 @@ const billFacilityConfirm = () => {
     const cartItems = responseData?.items || []
     const trayNumbers = responseData?.serial_numbers || []
     // const physicians = billFacility?.acuityDoctors?.data?.searched_doctors || []
+
+    const floorModalShownRef = useRef(false)
+
+    useEffect(() => {
+        if (responseData && floorPriceItems.length > 0 && !floorModalShownRef.current) {
+            floorModalShownRef.current = true
+            const initialPrices = {}
+            floorPriceItems.forEach(item => {
+                initialPrices[item.product_number] = item.unit_price.toString()
+            })
+            setEditedFloorPrices(initialPrices)
+            // setOpenFloorPriceModal(true)
+        }
+    }, [responseData, floorPriceItems.length])
 
     const handleSwitchChange = (event) => {
         setIsSwitchOn(event.target.checked);
@@ -679,6 +726,53 @@ const billFacilityConfirm = () => {
     }
 
 
+    const handleFloorOverrideConfirm = () => {
+        if (!floorOverrideReason.trim()) { setFloorOverrideReasonError(true); return }
+        setResponseData(prev => {
+            if (!prev) return prev
+            const updatedItems = (prev.items || []).map(item => {
+                const editedPrice = editedFloorPrices[item.product_number]
+                if (editedPrice !== undefined) {
+                    const newUnitPrice = parseFloat(editedPrice) || parseFloat(item.unit_price)
+                    const qty = parseFloat(item.qnt) || 1
+                    return { ...item, unit_price: newUnitPrice, total_price: (newUnitPrice * qty).toFixed(2) }
+                }
+                return item
+            })
+            return { ...prev, items: updatedItems }
+        })
+        sessionStorage.setItem('floorOverrideReason', floorOverrideReason)
+        pendingFloorOverrideRef.current = true
+        setPendingFloorOverride(true)
+        setPendingFloorOverrideReason(floorOverrideReason)
+        setOpenFloorPriceModal(false)
+        setShowFloorOverrideInput(false)
+    }
+
+    const handleFloorAdjustPrice = () => {
+        setResponseData(prev => {
+            if (!prev) return prev
+            const updatedItems = (prev.items || []).map(item => {
+                const editedPrice = editedFloorPrices[item.product_number]
+                if (editedPrice !== undefined) {
+                    const newUnitPrice = parseFloat(editedPrice) || parseFloat(item.unit_price)
+                    const qty = parseFloat(item.qnt) || 1
+                    return { ...item, unit_price: newUnitPrice, total_price: (newUnitPrice * qty).toFixed(2) }
+                }
+                return item
+            })
+            const remainingFloorItems = (prev.floor_price_items || []).filter(fi => {
+                const editedPrice = parseFloat(editedFloorPrices[fi.product_number] || fi.unit_price)
+                return editedPrice < parseFloat(fi.full_commission_price)
+            })
+            return { ...prev, items: updatedItems, floor_price_items: remainingFloorItems }
+        })
+        setOpenFloorPriceModal(false)
+        setShowFloorOverrideInput(false)
+        setFloorOverrideReason('')
+        setFloorOverrideReasonError(false)
+    }
+
     const handleClickSubmit = () => {
         if (responseData.is_so_items_has_LMR_implant === 1) {
             const lmrItem = cartItems.find(item =>
@@ -696,6 +790,11 @@ const billFacilityConfirm = () => {
         if (isItemHasToplockProduct) {
             setToplockSource('saveProgress')
             handleClickOpenTopLockWarningModal()
+            return
+        }
+
+        if (pendingFloorOverride || pendingFloorOverrideRef.current) {
+            setOpenOverrideWarningModal(true)
             return
         }
 
@@ -744,7 +843,12 @@ const billFacilityConfirm = () => {
             doctor_satisfaction: feedback?.satisfaction || '',
             lmr_comments: feedback?.comments || '',
             invoice_facility: formData?.is_this_metalogix_sales_order === 'Yes' ? 'Invoice facility from Metalogix' : 'Invoice facility from Fusion Orthopedics',
-            btn_type: isSaveProgress ? 'Save-Progress' : 'Submit-Override-Request',
+            ...(pendingFloorOverride || pendingFloorOverrideRef.current ? {
+                btn_type: 'Submit-Floor-Override-Request',
+                floor_override_reason: sessionStorage.getItem('floorOverrideReason') || floorOverrideReason || pendingFloorOverrideReason,
+            } : {
+                btn_type: isSaveProgress ? 'Save-Progress' : 'Submit-Override-Request',
+            }),
             surgeryTypes: formData?.surgeryTypes,
             division_id: responseData?.division_id || '',
             fusion_facility_id: responseData?.fusion_facility_id || '',
@@ -781,6 +885,10 @@ const billFacilityConfirm = () => {
     }
 
     const handleSubmitOrder = async (feedback = {}) => {
+        if (pendingFloorOverride || pendingFloorOverrideRef.current) {
+            await handleSaveProgress(feedback, false, false)
+            return
+        }
         const res = await billFacility.createOrderInBillFacilityConfirm({
             customer_number: responseData?.customer_number,
             submission_type: responseData?.submission_type,
@@ -956,6 +1064,26 @@ const billFacilityConfirm = () => {
                 </Box>
             </Box>
 
+            {/* Banner when floor override is pending */}
+            {pendingFloorOverride && (
+                <Box sx={{
+                    backgroundColor: '#fff3cd',
+                    border: '1px solid #ffc107',
+                    borderRadius: '8px',
+                    px: 4,
+                    py: 3,
+                    mb: 4,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 2
+                }}>
+                    <Icon icon="mdi:alert-circle-outline" fontSize={22} color="#FDB615" />
+                    <Typography variant='body2' sx={{ color: '#856404' }}>
+                        <strong>Floor Price Override Pending:</strong> Complete the case details below and submit. Your override request will be sent for review.
+                    </Typography>
+                </Box>
+            )}
+
             <Grid container spacing={5}>
                 <Grid item xs={12} sm={6} md={5} lg={5}>
                     <Card sx={{ padding: 5 }}>
@@ -1102,7 +1230,7 @@ const billFacilityConfirm = () => {
                                 }}
                                 // value={formData?.facilityPoNumber}
                                 value={
-                                    isOverride
+                                    (isOverride || pendingFloorOverride)
                                         ? "PO cannot be provided until pricing is approved. Approval may take upto 48 hours."
                                         : formData?.facilityPoNumber
                                 }
@@ -1117,7 +1245,7 @@ const billFacilityConfirm = () => {
                                         ? "Only letters, numbers, and '-' are allowed"
                                         : ''
                                 }
-                                disabled={isOverride}
+                                disabled={isOverride || pendingFloorOverride}
                             />
                         </Box>
                         {responseData?.my_role_id !== 11 &&
@@ -1636,6 +1764,37 @@ const billFacilityConfirm = () => {
                                                         )}
                                                     </tr>
                                                 );
+                                            } else if (submissionType === 'sterile') {
+                                                if (item.product_type === "Normal") {
+                                                    return (
+                                                        <tr key={index}>
+                                                            <td>
+                                                                <p>
+                                                                    {item.product_name}
+                                                                </p>
+                                                                <span className="text-muted">{item.product_number}</span>
+                                                            </td>
+                                                            {!isSwitchOn && (
+                                                                <td>
+                                                                    <strong>
+                                                                        {isItemHasOverridePriceRequest === 'Yes' &&
+                                                                            item.unit_price !== item.default_unit_price && (
+                                                                                <>
+                                                                                    <s>${parseFloat(item.default_unit_price).toFixed(2)}</s>{' '}
+                                                                                </>
+                                                                            )}
+                                                                        ${parseFloat(item.unit_price).toFixed(2)}
+                                                                    </strong>
+                                                                </td>
+                                                            )}
+                                                            <td><strong>{item.qnt}</strong></td>
+                                                            {!isSwitchOn && (
+                                                                <td><strong>${parseFloat(item.total_price).toFixed(2)}</strong></td>
+                                                            )}
+                                                        </tr>
+                                                    );
+                                                }
+
                                             } else if (!isLapiLocked) {
                                                 return (
                                                     <tr key={index}>
@@ -1750,36 +1909,30 @@ const billFacilityConfirm = () => {
                                     >
                                         Save Progress
                                     </SaveProgressButton>
-                                    {responseData?.is_item_has_override_price_request === 'Yes' && responseData?.my_role_id !== 1 && responseData?.my_role_id != 16 ?
-                                        (
-                                            // <Button variant="contained" disabled={!isFormValid()} onClick={handleClickOpenOverriderRequest}>Submit Override Request</Button>
-                                            <SubmitOrderButton
-                                                className={isFormValid() ? 'after' : 'before'}
-                                                disabled={!isFormValid()}
-                                                onClick={() => {
-                                                    handleClickOpenOverriderRequest()
-                                                    setActionType('submit')
-                                                    setSaveProgressClicked(false)
-                                                }}
-                                            >
-                                                Send Override Request
-                                            </SubmitOrderButton>
-                                        )
-                                        :
-                                        (
-                                            // <Button variant="contained" disabled={!isFormValid()} onClick={handleClickSubmit}>Submit Order</Button>
-                                            <SubmitOrderButton
-                                                className={isFormValid() ? 'after' : 'before'}
-                                                disabled={!isFormValid()}
-                                                onClick={() => {
-                                                    handleClickSubmit()
-                                                    setActionType('submit')
-                                                }}
-                                            >
-                                                Submit Order
-                                            </SubmitOrderButton>
-                                        )
-                                    }
+                                    {responseData?.is_item_has_override_price_request === 'Yes' && !pendingFloorOverride && !pendingFloorOverrideRef.current && responseData?.my_role_id !== 1 && responseData?.my_role_id != 16 ? (
+                                        <SubmitOrderButton
+                                            className={isFormValid() ? 'after' : 'before'}
+                                            disabled={!isFormValid()}
+                                            onClick={() => {
+                                                handleClickOpenOverriderRequest()
+                                                setActionType('submit')
+                                                setSaveProgressClicked(false)
+                                            }}
+                                        >
+                                            Submit Override Request
+                                        </SubmitOrderButton>
+                                    ) : (
+                                        <SubmitOrderButton
+                                            className={isFormValid() ? 'after' : 'before'}
+                                            disabled={!isFormValid()}
+                                            onClick={() => {
+                                                handleClickSubmit()
+                                                setActionType('submit')
+                                            }}
+                                        >
+                                            {pendingFloorOverride ? 'Send for Floor Price Review' : 'Submit Order'}
+                                        </SubmitOrderButton>
+                                    )}
 
                                 </Grid>
                             </Grid>
@@ -1973,8 +2126,12 @@ const billFacilityConfirm = () => {
                     {/* {responseData?.is_so_items_has_LMR_implant === 1 ? ('') : (
                     )} */}
                     <Button variant='contained' color='warning' onClick={() => {
-                        handleClickSaveProgress(true)
                         handleClickCloseOverriderRequest()
+                        if (pendingFloorOverride || pendingFloorOverrideRef.current) {
+                            handleSubmitOrder(lmrFeedback)
+                        } else {
+                            handleClickSaveProgress(true)
+                        }
                     }}>
                         I Understand
                     </Button>
@@ -2010,6 +2167,319 @@ const billFacilityConfirm = () => {
                 </DialogActions>
             </Dialog>
 
+
+
+            {/* floor module */}
+            <Dialog
+                open={openFloorPriceModal}
+                onClose={() => { }}
+                aria-labelledby='floor-price-dialog-title'
+                BackdropProps={{ style: { backgroundColor: 'rgba(255,255,255,0.85)' } }}
+                sx={{
+                    '& .MuiDialog-paper': {
+                        overflow: 'hidden',
+                        minWidth: { xs: '95vw', sm: '720px' },
+                        maxWidth: { xs: '95vw', sm: '820px' },
+                        maxHeight: { xs: '85vh', sm: '92vh' },
+                        boxShadow: '0 8px 32px rgba(0,0,0,0.18)',
+                        borderRadius: '12px',
+                        display: 'flex',
+                        flexDirection: 'column'
+                    }
+                }}
+            >
+                {(() => {
+                    const caseSummary = floorPriceItems[0]?.case_summary || {}
+                    const fullCommissionFloor = parseFloat(caseSummary.full_commission_floor || 0)
+
+                    const floorItemNumbers = new Set(floorPriceItems.map(i => i.product_number))
+                    const nonFloorTotal = (responseData?.items || [])
+                        .filter(i => !floorItemNumbers.has(i.product_number))
+                        .reduce((sum, i) => sum + parseFloat(i.total_price || 0), 0)
+
+                    const floorItemsTotal = floorPriceItems.reduce((sum, item) => {
+                        const editedPrice = parseFloat(editedFloorPrices[item.product_number] ?? item.unit_price) || 0
+                        return sum + editedPrice * parseFloat(item.quantity || 1)
+                    }, 0)
+
+                    const currentTotal = nonFloorTotal + floorItemsTotal
+                    const totalDiff = currentTotal - fullCommissionFloor
+                    const isTotalMet = currentTotal >= fullCommissionFloor
+                    const diffPrefix = totalDiff >= 0 ? '+' : '-'
+                    const diffDisplay = `${diffPrefix}$${Math.abs(totalDiff).toFixed(2)}`
+
+                    return (
+                        <>
+                            <DialogTitle id='floor-price-dialog-title' sx={{ p: 4, background: '#EA5455', borderRadius: '12px 12px 0 0' }}>
+                                <Box display="flex" alignItems="center" gap={2}>
+                                    <Icon icon="mdi:alert-circle" fontSize={22} color="white" />
+                                    <Typography variant='h6' component='span' color='white' fontWeight={600}>
+                                        Floor Price Alert
+                                    </Typography>
+                                </Box>
+                            </DialogTitle>
+
+                            <DialogContent sx={{ pt: 1.5, pb: 1.5, px: 2.5, display: 'flex', flexDirection: 'column', overflow: 'auto', flex: 1 }}>
+                                {isTotalMet ? (
+                                    <Box sx={{ mb: 3, p: 3, backgroundColor: '#f0fdf4', border: '1px solid #86efac', borderRadius: '8px', flexShrink: 0 }}>
+                                        <Typography variant='body2' sx={{ mb: 1, fontWeight: 600, color: '#166534' }}>
+                                            <Icon icon="mdi:check-circle-outline" fontSize={16} style={{ verticalAlign: 'middle', marginRight: 6 }} />
+                                            Floor Price Met
+                                        </Typography>
+                                        <Typography variant='caption' sx={{ color: '#166534', display: 'block' }}>
+                                            The case total meets the required Floor Price. You can proceed with the case.
+                                        </Typography>
+                                    </Box>
+                                ) : (
+                                    <Box sx={{ mb: 1.5, p: '8px 12px', backgroundColor: '#fff8f0', border: '1px solid #ffc107', borderRadius: '8px', flexShrink: 0 }}>
+                                        <Typography variant='body2' sx={{ mb: 1, fontWeight: 600, color: '#856404' }}>
+                                            <Icon icon="mdi:alert-circle-outline" fontSize={16} style={{ verticalAlign: 'middle', marginRight: 6 }} />
+                                            Floor Price Not Met
+                                        </Typography>
+                                        <Typography variant='caption' sx={{ color: '#856404', display: 'block' }}>
+                                            Your Total for this case does not meet the Required Floor total. Raise Your Price(s) below to meet the Required Floor and avoid commission deductions.
+                                        </Typography>
+                                    </Box>
+                                )}
+
+                                {/* Scrollable line items */}
+                                <Box className='floor-items-scroll' sx={{ overflowY: 'scroll', minHeight: 0, maxHeight: { xs: '35vh', sm: '40vh', md: '380px' }, '&::-webkit-scrollbar': { width: '6px' }, '&::-webkit-scrollbar-track': { background: '#f1f1f1', borderRadius: '3px' }, '&::-webkit-scrollbar-thumb': { background: '#ccc', borderRadius: '3px' }, '&::-webkit-scrollbar-thumb:hover': { background: '#aaa' } }}>
+                                    <table className="fpm-table" style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '0', tableLayout: 'fixed' }}>
+                                        <colgroup>
+                                            <col style={{ width: '35%' }} />
+                                            <col style={{ width: '18%' }} />
+                                            <col style={{ width: '22%' }} />
+                                            <col style={{ width: '15%' }} />
+                                        </colgroup>
+                                        <thead style={{ position: 'sticky', top: 0, zIndex: 1 }}>
+                                            <tr style={{ backgroundColor: '#f5f5f5' }}>
+                                                <th style={{ padding: '4px 6px', textAlign: 'left', borderBottom: '2px solid #e0e0e0', fontSize: '9px', fontWeight: 600, color: '#666', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
+                                                    <Tooltip title="Individual items can be priced below the floor as long as Your Total price meets the Required Floor total." placement="top" arrow>
+                                                        <span style={{ cursor: 'help', borderBottom: '1px dashed #999' }}>Product</span>
+                                                    </Tooltip>
+                                                </th>
+                                                <th style={{ padding: '4px 6px', textAlign: 'right', borderBottom: '2px solid #e0e0e0', fontSize: '9px', fontWeight: 600, color: '#666', textTransform: 'uppercase', letterSpacing: '0.3px', textAlign: 'left' }}>Floor Price</th>
+                                                <th style={{ padding: '4px 6px', textAlign: 'right', borderBottom: '2px solid #e0e0e0', fontSize: '9px', fontWeight: 600, color: '#666', textTransform: 'uppercase', letterSpacing: '0.3px', textAlign: 'left' }}>Your Price</th>
+                                                <th style={{ padding: '4px 6px', textAlign: 'right', borderBottom: '2px solid #e0e0e0', fontSize: '9px', fontWeight: 600, color: '#666', textTransform: 'uppercase', letterSpacing: '0.3px', whiteSpace: 'nowrap' }}>Item Total</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {floorPriceItems.map((item, index) => {
+                                                const editedPrice = parseFloat(editedFloorPrices[item.product_number] ?? item.unit_price) || 0
+                                                const qty = parseFloat(item.quantity || 1)
+                                                const lineTotal = editedPrice * qty
+                                                const isBelowFloor = editedPrice < parseFloat(item.full_commission_price)
+
+                                                return (
+                                                    <tr key={index} style={{ backgroundColor: index % 2 === 0 ? '#fff' : '#fafafa' }}>
+                                                        <td style={{ padding: '3px 6px', borderBottom: '1px solid #eee', maxWidth: 0, overflow: 'hidden' }}>
+                                                            <Typography variant='body2' fontWeight={600} sx={{ fontSize: '8px', whiteSpace: 'normal', lineHeight: 1.2, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{item.product_name}</Typography>
+                                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                                                <Typography variant='caption' sx={{ color: '#888', fontSize: '8px', whiteSpace: 'nowrap' }}>{item.product_number}</Typography>
+                                                                {isBelowFloor && (
+                                                                    <Tooltip title="Individual items can be priced below the floor as long as Your Total price meets the Required Floor total." placement="top" arrow>
+                                                                        <Box component='span' sx={{
+                                                                            display: 'inline-flex', alignItems: 'center',
+                                                                            px: 0.5, py: 0, borderRadius: '3px',
+                                                                            backgroundColor: '#fef2f2', border: '1px solid #fca5a5',
+                                                                            fontSize: '8px', fontWeight: 700, color: '#dc2626',
+                                                                            whiteSpace: 'nowrap', lineHeight: '14px', cursor: 'help'
+                                                                        }}>
+                                                                            ↓ Below Floor
+                                                                        </Box>
+                                                                    </Tooltip>
+                                                                )}
+                                                            </Box>
+                                                        </td>
+                                                        <td style={{ padding: '3px 6px', textAlign: 'left', borderBottom: '1px solid #eee', whiteSpace: 'nowrap' }}>
+                                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3 }}><Typography variant='body2' sx={{ fontSize: '10px', fontWeight: 500 }}>${parseFloat(item.full_commission_price).toFixed(2)}</Typography><Typography variant='caption' sx={{ color: '#999', fontSize: '9px' }}>ea</Typography></Box>
+                                                        </td>
+                                                        <td style={{ padding: '3px 6px', textAlign: 'left', borderBottom: '1px solid #eee', whiteSpace: 'nowrap' }}>
+                                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3 }}>
+                                                                <Typography variant='body2' sx={{ fontSize: '10px', color: '#333' }}>$</Typography>
+                                                                <input
+                                                                    type="number"
+                                                                    step="0.01"
+                                                                    min="0"
+                                                                    value={editedFloorPrices[item.product_number] ?? item.unit_price}
+                                                                    onChange={(e) => {
+                                                                        const val = e.target.value
+                                                                        setEditedFloorPrices(prev => ({ ...prev, [item.product_number]: val }))
+                                                                    }}
+                                                                    style={{
+                                                                        width: '55px',
+                                                                        textAlign: 'right',
+                                                                        border: '1px solid #ccc',
+                                                                        borderRadius: '4px',
+                                                                        padding: '2px 3px',
+                                                                        fontSize: '10px',
+                                                                        fontWeight: 500,
+                                                                        outline: 'none',
+                                                                        appearance: 'textfield',
+                                                                        MozAppearance: 'textfield',
+                                                                        WebkitAppearance: 'none',
+                                                                    }}
+                                                                />
+                                                                <Typography variant='caption' sx={{ color: '#999', fontSize: '9px' }}>ea × {qty}</Typography>
+                                                            </Box>
+                                                        </td>
+                                                        <td style={{ padding: '3px 6px', textAlign: 'right', borderBottom: '1px solid #eee', whiteSpace: 'nowrap' }}>
+                                                            <Typography variant='body2' sx={{ fontSize: '10px', fontWeight: 500 }}>${lineTotal.toFixed(2)}</Typography>
+                                                        </td>
+                                                    </tr>
+                                                )
+                                            })}
+                                        </tbody>
+                                    </table>
+                                </Box>
+
+                                {/* Static case total — always visible */}
+                                <table style={{ width: '100%', borderCollapse: 'collapse', flexShrink: 0, tableLayout: 'fixed' }}>
+                                    <colgroup>
+                                        <col style={{ width: '35%' }} />
+                                        <col style={{ width: '18%' }} />
+                                        <col style={{ width: '22%' }} />
+                                        <col style={{ width: '15%' }} />
+                                    </colgroup>
+                                    <tfoot>
+                                        <tr style={{ backgroundColor: isTotalMet ? '#f0fdf4' : '#fff5f5', borderTop: '2px solid #e0e0e0' }}>
+                                            <td style={{ padding: '5px 6px' }}>
+                                                <Typography variant='body2' fontWeight={700} sx={{ fontSize: '11px' }}>Case Totals</Typography>
+                                            </td>
+                                            <td style={{ padding: '5px 6px', textAlign: 'right' }}>
+                                                <Typography variant='body2' fontWeight={700} sx={{ fontSize: '11px' }}>${fullCommissionFloor.toFixed(2)}</Typography>
+                                                <Typography variant='caption' sx={{ color: '#999', fontSize: '9px', display: 'block' }}>Required Floor</Typography>
+                                            </td>
+                                            <td colSpan={1} style={{ padding: '5px 6px', textAlign: 'right' }}>
+                                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 0.5 }}>
+                                                    {isTotalMet && <Icon icon="mdi:check-circle" fontSize={12} color="#4caf50" />}
+                                                    <Typography variant='body2' fontWeight={700} sx={{ fontSize: '11px', color: isTotalMet ? '#4caf50' : '#EA5455' }}>{diffDisplay}</Typography>
+                                                </Box>
+                                                <Tooltip title="The difference between Your Total and the Required Floor. A negative value means you are below the floor and may be subject to a commission deduction." placement="top" arrow>
+                                                    <Typography variant='caption' sx={{ color: '#999', fontSize: '9px', display: 'block', cursor: 'help', borderBottom: '1px dashed #ccc', width: 'fit-content', marginLeft: 'auto' }}>Difference</Typography>
+                                                </Tooltip>
+                                            </td>
+                                            <td style={{ padding: '5px 6px', textAlign: 'right' }}>
+                                                <Typography variant='body2' fontWeight={700} sx={{ fontSize: '11px', color: isTotalMet ? '#4caf50' : '#EA5455' }}>${currentTotal.toFixed(2)}</Typography>
+                                                <Typography variant='caption' sx={{ color: '#999', fontSize: '9px', display: 'block' }}>Your Total</Typography>
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+
+
+                                {/* Commission range slider */}
+                                {(() => {
+                                    const noCommissionFloor = floorPriceItems.reduce((sum, item) => {
+                                        const qty = parseFloat(item.quantity || 1)
+                                        return sum + parseFloat(item.no_commission_price || 0) * qty
+                                    }, 0)
+                                    const range = fullCommissionFloor - noCommissionFloor
+                                    const pct = range > 0 ? Math.min(100, Math.max(0, ((currentTotal - noCommissionFloor) / range) * 100)) : 0
+                                    const isAtFull = currentTotal >= fullCommissionFloor
+                                    const isAtNone = currentTotal <= noCommissionFloor
+                                    const deductionPct = Math.round(100 - pct)
+                                    const deductionLabel = isAtFull ? 'No deduction' : isAtNone ? '100% deduction' : `~${deductionPct}% deduction`
+                                    const clampedPct = Math.min(85, Math.max(15, pct))
+                                    return (
+                                        <Box sx={{ px: 1, pb: 1, pt: 0.5, flexShrink: 0, overflow: 'visible' }}>
+                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 3 }}>
+                                                <Typography sx={{ fontSize: 11, fontWeight: 600, color: '#555' }}>Commission Impact</Typography>
+                                                <Tooltip title="The deduction % applies to your commission rate — not a % of the case total." placement="top" arrow>
+                                                    <Box component='span' sx={{ fontSize: 10, color: '#999', borderBottom: '1px dashed #ccc', cursor: 'help' }}>what does this mean?</Box>
+                                                </Tooltip>
+                                            </Box>
+                                            <Box sx={{ position: 'relative', mb: 1 }}>
+                                                {/* Bubble */}
+                                                <Box sx={{ position: 'absolute', bottom: '16px', left: `${clampedPct}%`, transform: 'translateX(-50%)', zIndex: 2, pointerEvents: 'none', transition: 'left 0.2s ease' }}>
+                                                    <Box sx={{
+                                                        backgroundColor: '#f5a623', color: '#fff', borderRadius: '4px', px: 0.8, py: '1px', whiteSpace: 'nowrap', fontSize: 10, fontWeight: 700, boxShadow: '0 1px 4px rgba(0,0,0,0.2)', position: 'relative',
+                                                        '&::after': { content: '""', position: 'absolute', top: '100%', left: '50%', transform: 'translateX(-50%)', borderWidth: '3px', borderStyle: 'solid', borderColor: '#f5a623 transparent transparent transparent' }
+                                                    }}>
+                                                        ${currentTotal.toFixed(2)} ({deductionLabel})
+                                                    </Box>
+                                                </Box>
+                                                {/* Track */}
+                                                <Box sx={{ height: '7px', borderRadius: '4px', backgroundColor: '#f5a623', position: 'relative', mx: '8px' }}>
+                                                    <Box sx={{ position: 'absolute', top: '50%', left: `${clampedPct}%`, transform: 'translate(-50%, -50%)', width: '13px', height: '13px', borderRadius: '50%', backgroundColor: '#fff', border: '2px solid #f5a623', boxShadow: '0 1px 3px rgba(0,0,0,0.2)', zIndex: 1, transition: 'left 0.2s ease' }} />
+                                                </Box>
+                                            </Box>
+                                            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                                                <Typography sx={{ fontSize: 10, color: '#EA5455', fontWeight: 600 }}>No Payout — Below ${noCommissionFloor.toFixed(2)}</Typography>
+                                                <Typography sx={{ fontSize: 10, color: '#4caf50', fontWeight: 600 }}>Full Payout — Above ${fullCommissionFloor.toFixed(2)}</Typography>
+                                            </Box>
+                                        </Box>
+                                    )
+                                })()}
+
+                                {!isTotalMet && (
+                                    <Box sx={{ mt: 4, p: 3, backgroundColor: '#fff8f0', border: '1px solid #ffc107', borderRadius: '8px' }}>
+                                        <Typography variant='body2' sx={{ mb: 2, fontWeight: 600, color: '#c0392b' }}>
+                                            <Icon icon="mdi:alert-circle-outline" fontSize={16} style={{ verticalAlign: 'middle', marginRight: 6 }} />
+                                            Reason for a Floor Override Request <span style={{ color: '#856404' }}>*</span>
+                                        </Typography>
+
+                                        <CustomTextField
+                                            fullWidth
+                                            multiline
+                                            rows={3}
+                                            placeholder='If an override request is still necessary, explain why here. Approval does not guarantee that your Commission Deduction will be waived.'
+                                            value={floorOverrideReason}
+                                            onChange={(e) => {
+                                                setFloorOverrideReason(e.target.value)
+                                                if (floorOverrideReasonError) setFloorOverrideReasonError(false)
+                                            }}
+                                            error={floorOverrideReasonError}
+                                            helperText={floorOverrideReasonError ? 'Please provide a reason for the override request.' : ''}
+                                        />
+                                    </Box>
+                                )}
+                            </DialogContent>
+
+                            <DialogActions sx={{ borderTop: '1px solid rgba(0,0,0,0.08)', pt: 1.5, pb: 1.5, px: 2.5, justifyContent: 'space-between', display: 'flex' }}>
+                                <Button variant='outlined' size='small' sx={{ color: '#888', borderColor: '#ddd', fontSize: 12 }} onClick={() => { setOpenFloorPriceModal(false); handleBackRoute(); }}><Icon icon='mdi:arrow-left' fontSize={16} style={{ marginRight: 4 }} />Back</Button>
+                                {isTotalMet ? (
+                                    <Button
+                                        variant='contained'
+                                        sx={{ backgroundColor: '#4caf50', color: '#fff', '&:hover': { backgroundColor: '#43a047' } }}
+                                        onClick={() => {
+                                            setResponseData(prev => {
+                                                if (!prev) return prev
+                                                const updatedItems = (prev.items || []).map(item => {
+                                                    const editedPrice = editedFloorPrices[item.product_number]
+                                                    if (editedPrice !== undefined) {
+                                                        const newUnitPrice = parseFloat(editedPrice) || parseFloat(item.unit_price)
+                                                        const qty = parseFloat(item.qnt) || 1
+                                                        return { ...item, unit_price: newUnitPrice, total_price: (newUnitPrice * qty).toFixed(2) }
+                                                    }
+                                                    return item
+                                                })
+                                                return { ...prev, items: updatedItems, floor_price_items: [] }
+                                            })
+                                            setOpenFloorPriceModal(false)
+                                            setFloorOverrideReason('')
+                                            setFloorOverrideReasonError(false)
+                                            //the submit button will show
+                                            // "Submit Override Request" naturally if is_item_has_override_price_request === 'Yes'
+                                        }}
+                                    >
+                                        <Icon icon="mdi:check-circle" fontSize={18} style={{ marginRight: 6 }} />
+                                        Proceed with Case
+                                    </Button>
+                                ) : (
+                                    <Button
+                                        variant='contained'
+                                        sx={{ backgroundColor: '#EA5455', color: '#fff', '&:hover': { backgroundColor: '#d32f2f' } }}
+                                        onClick={handleFloorOverrideConfirm}
+                                    >
+                                        Review Override Request →
+                                    </Button>
+                                )}
+                            </DialogActions>
+                        </>
+                    )
+                })()}
+            </Dialog>
         </div >
     )
 }

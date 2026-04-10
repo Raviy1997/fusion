@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
+import { useRouter } from 'next/router';
 
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
@@ -18,6 +19,7 @@ import { CiFileOn, CiVideoOn } from "react-icons/ci";
 const index = () => {
 
     const resources = resourceCenter()
+    const router = useRouter()
     const { setLoading } = useSpinner()
     const [selectedFolder, setSelectedFolder] = useState(null)
     const [selectedDocument, setSelectedDocument] = useState(null)
@@ -77,6 +79,18 @@ const index = () => {
 
         return folders.sort((a, b) => a.folderName.localeCompare(b.folderName));
     }, [allFolders, allDocuments, userRole, userId]);
+
+    useEffect(() => {
+        if (!router.isReady) return;
+        const folderQuery = router.query?.folder;
+        if (typeof folderQuery !== 'string' || !folderQuery.trim()) return;
+
+        const matchedFolder = validFolders.find(folder => folder.folderName === folderQuery);
+        if (matchedFolder) {
+            setSelectedDocument(null);
+            setSelectedFolder(matchedFolder.folderName);
+        }
+    }, [router.isReady, router.query?.folder, validFolders]);
 
 
     const selectedDocuments = useMemo(() => {
@@ -236,12 +250,24 @@ const index = () => {
                         ))}
 
                     {/* EMBED VIEW */}
-                    {isEmbedView && (
+                    {/* {isEmbedView && (
                         <Grid item xs={12}>
                             <div dangerouslySetInnerHTML={{ __html: selectedDocument.embed_code }} />
                         </Grid>
+                    )} */}
+                    {isEmbedView && (
+                        <Grid item xs={12}>
+                            <iframe
+                                srcDoc={selectedDocument.embed_code}
+                                style={{
+                                    width: '100%',
+                                    height: '80vh',
+                                    border: 'none'
+                                }}
+                                sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+                            />
+                        </Grid>
                     )}
-
                 </Grid>
 
             </div >

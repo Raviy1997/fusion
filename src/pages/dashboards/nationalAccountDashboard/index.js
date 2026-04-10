@@ -71,9 +71,6 @@ const index = () => {
     }, [])
 
 
-    // useEffect(() => {
-    //     setLoading(productCategory.loading);
-    // }, [productCategory.loading]);
 
     useEffect(() => {
         const isLoading =
@@ -88,7 +85,6 @@ const index = () => {
     const labelColor = '#e7e7e7'
 
     const dashboardData = productCategory?.nationalAccData || null
-    // const filteredDashboardData = productCategory?.filteredDoctorTopProducts || null
     const filteredSalesTrendGraphData = productCategory?.filteredMySalesTrendGraph || null
     const filteredDistributorData = productCategory?.filteredSalesDistributor || null
     const filteredDoctorTrend = productCategory?.filteredDoctorTrend || null
@@ -145,7 +141,6 @@ const index = () => {
         return [defaultRegionOption, ...(allRegions || [])];
     }, [allRegions]);
 
-    // const updatedRegionsData = [defaultRegionOption, ...allRegions]
 
     const [barChartState, setBarChartState] = useState({
         series: [],
@@ -838,36 +833,7 @@ const index = () => {
         setValue("productUsageEntity", ALL_OPTIONS[view].value);
     }, [view, setValue]);
 
-    // const { topPerformersCategories, topPerformersSeries } = useMemo(() => {
-    //   const { view, entity, dateRange } = appliedFilters;
-
-    //   const dateKey = DATE_KEY_MAP[dateRange];
-    //   const rawData = topPerformers[`product_usage_by_${view}`] || [];
-
-    //   const isAll = entity === ALL_OPTIONS[view].value;
-    //   const filtered = isAll
-    //     ? rawData
-    //     : rawData.filter(item => item.id === entity);
-
-    //   const finalData = isAll
-    //     ? [...filtered].slice(0, 10)
-    //     : filtered;
-
-    //   const categories = finalData.map(item => item.name);
-    //   const series = products.map(product => ({
-    //     name: product.name,
-    //     data: finalData.map(item => {
-    //       const value = item.products?.[product.name]?.[dateKey];
-    //       return value || 0;
-    //     }),
-    //   }));
-
-    //   return {
-    //     topPerformersCategories: categories,
-    //     topPerformersSeries: series,
-    //   };
-    // }, [appliedFilters, topPerformers, products]);
-    const { topPerformersCategories, topPerformersSeries } = useMemo(() => {
+    const { topPerformersCategories, topPerformersSeries, topPerformersTotals } = useMemo(() => {
         const { view, entity, dateRange } = appliedFilters;
 
         const dateKey = DATE_KEY_MAP[dateRange];
@@ -903,80 +869,145 @@ const index = () => {
             ),
         }));
 
+        // totals for top 10 product usage chart
+        const totals = filtered.map(item => item.total_sales);
+
         return {
             topPerformersCategories: categories,
             topPerformersSeries: series,
+            topPerformersTotals: totals,
         };
     }, [appliedFilters, topPerformers, products]);
 
+    const topPerformersTotalsRef = useRef(topPerformersTotals);
+    useEffect(() => { topPerformersTotalsRef.current = topPerformersTotals; }, [topPerformersTotals]);
 
+    const topPerformersChartOptions = useMemo(() => {
+        const addTotalLabels = (chartCtx) => {
+            const el = chartCtx.el;
+            if (!el) return;
 
-    const topPerformersChartOptions = useMemo(() => ({
-        chart: {
-            type: 'bar',
-            stacked: true,
-            parentHeightOffset: 0,
-            toolbar: { show: false },
-            zoom: { enabled: false }
-        },
-        plotOptions: {
-            bar: {
-                horizontal: true,
-                borderRadius: 4,
-                barHeight: '70%',
-                dataLabels: {
-                    total: {
-                        enabled: true,
-                        offsetX: 8,
-                        style: { fontSize: '13px', fontWeight: 600 },
-                        formatter: val => `$${Math.round(val / 1000)}K`,
-                        dropShadow: { enabled: true, top: 1, left: 1, blur: 2, opacity: 0.4 }
-                    }
-                }
-            }
-        },
-        colors: products.map(p => p.color),
-        dataLabels: {
-            enabled: true,
-            formatter: val => val >= 1000 ? `$${Math.round(val / 1000)}K` : '',
-            style: { fontSize: '11px', fontWeight: 600, colors: ['#fff'], },
-            dropShadow: { enabled: true, top: 1, left: 1, blur: 2, opacity: 0.5 }
-        },
-        xaxis: {
-            categories: topPerformersCategories,
-            labels: {
-                formatter: val => `$${Math.round(val / 1000)}K`,
-                style: { colors: '#9e9e9e', fontSize: '12px' }
+            el.querySelectorAll('.apex-bar-total').forEach(n => n.remove());
+
+            const totals = topPerformersTotalsRef.current;
+            if (!totals?.length) return;
+
+            const svg = el.querySelector('svg');
+            if (!svg) return;
+
+            const g = chartCtx.w.globals;
+
+            const translateX =
+                g.translateX ??
+                g.offsetX ??
+                g.translateXAxisLabelWidth ??
+                0;
+
+            const translateY =
+                g.translateY ??
+                g.offsetY ??
+                0;
+
+            const gridWidth =
+                g.gridWidth ??
+                g.plotWidth ??
+                0;
+
+            const gridHeight =
+                g.gridHeight ??
+                g.plotHeight ??
+                0;
+
+            const nBars = totals.length;
+            if (!gridWidth || !gridHeight || !nBars) return;
+
+            const maxVal =
+                g.maxY ??
+                g.maxValsInArrayIndex ??
+                g.stackedSeriesTotals?.[0] ??
+                Math.max(...totals) * 1.15;
+
+            if (!maxVal) return;
+
+            const rowH = gridHeight / nBars;
+            const svgNS = 'http://www.w3.org/2000/svg';
+
+            totals.forEach((total, i) => {
+                const x = translateX + (total / maxVal) * gridWidth + 8;
+                const y = translateY + rowH * i + rowH / 2 + 4.5;
+
+                const text = document.createElementNS(svgNS, 'text');
+                text.setAttribute('class', 'apex-bar-total');
+                text.setAttribute('x', String(x));
+                text.setAttribute('y', String(y));
+                text.setAttribute('fill', '#000000');
+                text.setAttribute('font-size', '13');
+                text.setAttribute('font-weight', '700');
+                text.setAttribute('font-family', 'Helvetica, Arial, sans-serif');
+                text.textContent = `$${Math.round(total / 1000)}K`;
+                svg.appendChild(text);
+            });
+        };
+
+        return {
+            chart: {
+                type: 'bar',
+                stacked: true,
+                parentHeightOffset: 0,
+                toolbar: { show: false },
+                zoom: { enabled: false },
+                events: { mounted: addTotalLabels, updated: addTotalLabels },
             },
-            title: { text: 'Sales ($)', style: { color: '#666', fontSize: '12px' } },
-            axisBorder: { show: false },
-            axisTicks: { show: false }
-        },
-        yaxis: {
-            labels: { style: { colors: '#666', fontSize: '13px', fontWeight: 500 } }
-        },
-        legend: {
-            position: isMobile ? 'bottom' : 'right',
-            width: isMobile ? undefined : 140,
-            fontSize: '13px',
-            fontWeight: 500,
-            markers: { width: 12, height: 12, radius: 2 },
-            itemMargin: { horizontal: 12, vertical: 8 }
-        },
-        grid: {
-            borderColor: '#e0e0e0',
-            padding: { right: 50 },
-            xaxis: { lines: { show: true } },
-            yaxis: { lines: { show: false } }
-        },
-        tooltip: {
-            y: { formatter: val => `$${val.toLocaleString()}` }
-        },
-        states: {
-            hover: { filter: { type: 'none' } },
-            active: { filter: { type: 'none' } }
-        }
-    }), [topPerformersCategories, isMobile, products]);
+            plotOptions: {
+                bar: {
+                    horizontal: true,
+                    borderRadius: 4,
+                    barHeight: '70%',
+                }
+            },
+            colors: products.map(p => p.color),
+            dataLabels: {
+                enabled: true,
+                formatter: val => val >= 1000 ? `$${Math.round(val / 1000)}K` : '',
+                style: { fontSize: '11px', fontWeight: 600, colors: ['#fff'] },
+                dropShadow: { enabled: true, top: 1, left: 1, blur: 2, opacity: 0.5 }
+            },
+            xaxis: {
+                categories: topPerformersCategories,
+                labels: {
+                    formatter: val => `$${Math.round(val / 1000)}K`,
+                    style: { colors: '#9e9e9e', fontSize: '12px' }
+                },
+                title: { text: 'Sales ($)', style: { color: '#666', fontSize: '12px' } },
+                axisBorder: { show: false },
+                axisTicks: { show: false }
+            },
+            yaxis: {
+                labels: { style: { colors: '#666', fontSize: '13px', fontWeight: 500 } }
+            },
+            legend: {
+                position: isMobile ? 'bottom' : 'right',
+                width: isMobile ? undefined : 140,
+                fontSize: '13px',
+                fontWeight: 500,
+                markers: { width: 12, height: 12, radius: 2 },
+                itemMargin: { horizontal: 12, vertical: 8 }
+            },
+            grid: {
+                borderColor: '#e0e0e0',
+                padding: { right: 70 },
+                xaxis: { lines: { show: true } },
+                yaxis: { lines: { show: false } }
+            },
+            tooltip: {
+                y: { formatter: val => `$${val.toLocaleString()}` }
+            },
+            states: {
+                hover: { filter: { type: 'none' } },
+                active: { filter: { type: 'none' } }
+            }
+        };
+    }, [topPerformersCategories, isMobile, products]);
 
 
     const handleSearchDoctorAlerts = (value) => {
@@ -2805,31 +2836,41 @@ const index = () => {
                                                 )}
                                             />
                                         </Grid>
+                                        {/* doctor field for top 10 product usage */}
                                         <Grid item xs={12} sm={3} md={3} lg={3}>
                                             <Controller
                                                 name="productUsageEntity"
                                                 control={control}
                                                 defaultValue={ALL_OPTIONS[view].value}
-                                                render={({ field }) => (
-                                                    <CustomTextField
-                                                        {...field}
-                                                        select
-                                                        size="small"
-                                                        fullWidth
-                                                        value={field.value || ALL_OPTIONS[view].value}
-                                                        onChange={(event) => field.onChange(event.target.value)}
-                                                    >
-                                                        <MenuItem value={ALL_OPTIONS[view].value}>
-                                                            {ALL_OPTIONS[view].label}
-                                                        </MenuItem>
+                                                render={({ field }) => {
+                                                    const entityOptions = [
+                                                        { id: ALL_OPTIONS[view].value, name: ALL_OPTIONS[view].label },
+                                                        ...usageOptions,
+                                                    ];
+                                                    const matchedValue =
+                                                        entityOptions.find(opt => String(opt.id) === String(field.value)) ||
+                                                        entityOptions[0];
 
-                                                        {usageOptions.map((item) => (
-                                                            <MenuItem key={item.id} value={item.id}>
-                                                                {item.name}
-                                                            </MenuItem>
-                                                        ))}
-                                                    </CustomTextField>
-                                                )}
+                                                    const handleChange = (_, newValue) => {
+                                                        field.onChange(newValue?.id ?? ALL_OPTIONS[view].value);
+                                                    };
+
+                                                    return (
+                                                        <CustomAutocomplete
+                                                            options={entityOptions}
+                                                            sx={{ width: '100%' }}
+                                                            value={matchedValue}
+                                                            onChange={handleChange}
+                                                            getOptionLabel={(option) => option?.name || ''}
+                                                            isOptionEqualToValue={(option, value) => String(option?.id) === String(value?.id)}
+                                                            slotProps={{ popper: { sx: { zIndex: 1 } } }}
+                                                            disableClearable
+                                                            renderInput={(params) => (
+                                                                <CustomTextField {...params} size="small" />
+                                                            )}
+                                                        />
+                                                    );
+                                                }}
                                             />
                                         </Grid>
                                         <Grid item xs={12} sm={3} md={3} lg={3}>

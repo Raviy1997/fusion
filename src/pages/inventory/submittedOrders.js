@@ -33,19 +33,16 @@ import { useSalesReports } from 'src/hooks/reports/sales/useSales'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 import { MaterialReactTable, MRT_TablePagination } from 'material-react-table'
+import { useRouter } from 'next/router'
 
 
 
-// const dataGridStyles = {
-//     '& .MuiDataGrid-columnHeaderTitle': {
-//         textTransform: 'uppercase'
-//     }
-// }
 
 
 
 const submittedOrders = () => {
     const inventory = useinventory()
+    const router = useRouter()
     const containerRef = useRef(null)
     const reports = useSalesReports()
     const prevIdsRef = useRef([]);
@@ -70,15 +67,19 @@ const submittedOrders = () => {
     }, [])
 
     useEffect(() => {
+        if (!router.isReady) return;
+        const initialOrderSearch = router.query?.orderSearch;
+        if (typeof initialOrderSearch === 'string' && initialOrderSearch.trim()) {
+            setGlobalFilter(initialOrderSearch.trim());
+        }
+    }, [router.isReady, router.query?.orderSearch]);
+
+    useEffect(() => {
         setLoading(inventory.loading || reports.loading)
     }, [inventory.loading, reports.loading]);
 
 
 
-    // const submittedOrders = inventory?.submittedOrders?.data?.orders || []
-    // const submittedOrders = [...(inventory?.submittedOrders?.data?.orders || [])].sort(
-    //     (a, b) => Number(b.toNum) - Number(a.toNum)
-    // )
     const defaultOrders = [...(inventory?.submittedOrders?.data?.orders || [])].sort(
         (a, b) => Number(b.toNum) - Number(a.toNum)
     )

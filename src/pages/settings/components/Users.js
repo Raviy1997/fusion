@@ -42,6 +42,7 @@ import { regions } from 'src/hooks/settings/regions'
 import { MaterialReactTable } from 'material-react-table'
 import { Autocomplete } from "@mui/material"
 import { UsersContext } from 'src/context/settings/UsersContext';
+import { useAuth } from 'src/hooks/authentication/useAuth';
 // import Icon from "src/@core/components/icon"
 
 const schema = yup.object().shape({
@@ -199,8 +200,14 @@ const ITEM_PADDING_TOP = 8
 
 const Users = () => {
     const router = useRouter()
+    const auth = useAuth();
     const [selectedRow, setSelectedRow] = useState(null);
     const [anchorEl, setAnchorEl] = useState(null)
+    const storedUser = localStorage.getItem('userData');
+    console.log(storedUser, "storedUser")
+    const [accessType, setAccessType] = useState('default');
+    const parsedUser = storedUser ? JSON.parse(storedUser) : null;
+    const currentUserEmail = parsedUser?.useremail || parsedUser?.email;
     const {
         permissionsOptions,
         saveRolePermissions,
@@ -385,7 +392,7 @@ const Users = () => {
                 enableSorting: false,
                 Cell: ({ row }) => {
                     const isMenuOpen = Boolean(anchorEl) && selectedRow?.userID === row.original.userID
-
+                    const isSameUser = currentUserEmail === row.original.email;
                     return (
                         <Box sx={{ display: 'flex', justifyContent: 'center' }}>
                             <IconButton onClick={(event) => handleClick(event, row.original)}>
@@ -438,7 +445,12 @@ const Users = () => {
                                             <ListItemText primary="Reset Password" />
                                         </MenuItem>
                                         <MenuItem
+                                            disabled={isSameUser}
                                             onClick={() => {
+                                                if (isSameUser) {
+                                                    toast.error("You are already logged in as this user");
+                                                    return;
+                                                }
                                                 handleClickOpenLogin(selectedRow)
                                                 handleCloseMenu()
                                             }}
@@ -861,7 +873,7 @@ const Users = () => {
     const [registeredDate, setRegisteredDate] = useState(null)
     const [lastLoginActivity, setLastLoginActivity] = useState(null)
     const [userId, setUserId] = useState(null)
-
+    const [uncheckedPermissions, setUncheckedPermissions] = useState([]);
     const [openShippingAddress, setOpenShippingAddress] = useState(false)
     const handleClickOpenShippingAddress = () => setOpenShippingAddress(true)
 
@@ -937,13 +949,26 @@ const Users = () => {
                         : null
                 )
                 .filter(Boolean);
+            // const storedCustomMenu = typeof userDetails?.custom_menu_accessibility === 'string'
+            //     ? JSON.parse(userDetails?.custom_menu_accessibility)
+            //     : userDetails?.custom_menu_accessibility || [];
 
+            // const updatedDataToUse = userDetails?.custom_menu_accessibility && userDetails?.custom_menu_accessibility.length > 0
+            //     ? storedCustomMenu
+            //     : res?.data?.role_menu;
             const storedCustomMenu = typeof userDetails?.custom_menu_accessibility === 'string'
                 ? JSON.parse(userDetails?.custom_menu_accessibility)
                 : userDetails?.custom_menu_accessibility || [];
 
-            const updatedDataToUse = userDetails?.custom_menu_accessibility && userDetails?.custom_menu_accessibility.length > 0 ? storedCustomMenu : res?.data?.role_menu;
+            if (storedCustomMenu && storedCustomMenu.length > 0) {
+                setAccessType('custom');
+            } else {
+                setAccessType('default');
+            }
 
+            const updatedDataToUse = userDetails?.custom_menu_accessibility && userDetails?.custom_menu_accessibility.length > 0
+                ? storedCustomMenu
+                : res?.data?.role_menu;
             setUpdatedUserRolesData(updatedDataToUse);
             setCustomMenuData(storedCustomMenu)
             setInitialUserRolesData(updatedDataToUse);
@@ -1020,6 +1045,7 @@ const Users = () => {
     const handleClickCloseEditUser = () => {
         resetEdit(null)
         setOpenEditUser(false)
+        setActiveDropdown(null)
     }
 
 
@@ -1244,41 +1270,117 @@ const Users = () => {
         setFilteredData(filtered);
     };
 
-    const handleChangeUserRoles = (sectionIndex, menuIndex, menuItemIndex, type) => {
-        setUpdatedUserRolesData(prevData => {
-            const updatedData = prevData.map((section, sIndex) => {
-                if (sIndex !== sectionIndex) return section;
+    // const handleChangeUserRoles = (sectionIndex, menuIndex, itemIndex, type) => {
+    //     setUpdatedUserRolesData(prev => {
+    //         const updated = [...prev]
 
-                const updatedSection = {
-                    ...section, menu: section.menu.map((menu, mIndex) => {
-                        if (mIndex !== menuIndex) return menu;
+    //         if (type === "mainMenu") {
+    //             const menu = updated[sectionIndex].menu[menuIndex]
 
-                        if (type === "mainMenu") {
-                            return { ...menu, isActive: menu.isActive ? 0 : 1 };
-                        } else if (type === "menuItem") {
-                            return {
-                                ...menu,
-                                menu_items: menu.menu_items.map((item, iIndex) => {
-                                    if (iIndex !== menuItemIndex) return item;
-                                    return { ...item, isActive: item.isActive ? 0 : 1 };
-                                })
-                            };
+    //             const newValue = menu.isActive === 1 ? 0 : 1
+
+    //             updated[sectionIndex].menu[menuIndex] = {
+    //                 ...menu,
+    //                 isActive: newValue,
+
+    //                 menu_items: menu.menu_items?.map(item => ({
+    //                     ...item,
+    //                     isActive: newValue === 0 ? 0 : item.isActive
+    //                 }))
+    //             }
+    //         }
+
+    //         if (type === "menuItem") {
+    //             const menu = updated[sectionIndex].menu[menuIndex]
+
+    //             const updatedItems = menu.menu_items.map((item, idx) => {
+    //                 if (idx === itemIndex) {
+    //                     return {
+    //                         ...item,
+    //                         isActive: item.isActive === 1 ? 0 : 1
+    //                     }
+    //                 }
+    //                 return item
+    //             })
+
+    //             updated[sectionIndex].menu[menuIndex] = {
+    //                 ...menu,
+    //                 menu_items: updatedItems
+    //             }
+    //         }
+
+    //         return updated
+    //     })
+    // }
+    const handleChangeUserRoles = (sectionIndex, menuIndex, itemIndex, type) => {
+        setUpdatedUserRolesData(prev => {
+            const updated = [...prev]
+
+            //  MAIN MENU
+            if (type === "mainMenu") {
+                const menu = updated[sectionIndex].menu[menuIndex]
+                const newValue = menu.isActive === 1 ? 0 : 1
+
+                updated[sectionIndex].menu[menuIndex] = {
+                    ...menu,
+                    isActive: newValue,
+                    menu_items: menu.menu_items?.map(item => ({
+                        ...item,
+                        isActive: newValue === 0 ? 0 : item.isActive
+                    }))
+                }
+
+                //  ONLY CHILDREN PUSH
+                if (newValue === 0 && menu.menu_items?.length > 0) {
+                    setUncheckedPermissions(prev => [
+                        ...prev,
+                        ...menu.menu_items.map(item => ({
+                            foMainMenuID: menu.main_menu_id,
+                            foMainMenuItemsID: item.menu_item_id
+                        }))
+                    ])
+                }
+            }
+
+            // CHILD
+            if (type === "menuItem") {
+                const menu = updated[sectionIndex].menu[menuIndex]
+                const item = menu.menu_items[itemIndex]
+
+                const newValue = item.isActive === 1 ? 0 : 1
+
+                const updatedItems = menu.menu_items.map((itm, idx) => {
+                    if (idx === itemIndex) {
+                        return { ...itm, isActive: newValue }
+                    }
+                    return itm
+                })
+
+                updated[sectionIndex].menu[menuIndex] = {
+                    ...menu,
+                    isActive: newValue === 1 ? 1 : menu.isActive,
+                    menu_items: updatedItems
+                }
+
+                if (newValue === 0) {
+                    setUncheckedPermissions(prev => [
+                        ...prev,
+                        {
+                            foMainMenuID: menu.main_menu_id,
+                            foMainMenuItemsID: item.menu_item_id
                         }
-                        return menu;
-                    })
-                };
+                    ])
+                }
+            }
 
-                return updatedSection;
-            });
-
-            return updatedData;
-        });
-    };
-
+            return updated
+        })
+    }
     const isRolesChanged = JSON.stringify(updatedUserRolesData) !== JSON.stringify(initialUserRolesData);
 
     const checkboxOptions = [
         'Announcement',
+        'Sterile Kits',
         'CAP Codes',
         'Divisions',
         'Distributors',
@@ -1372,7 +1474,16 @@ const Users = () => {
 
         const res = await usersData.updateUser(updatedData)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
+            if (uncheckedPermissions.length > 0) {
+                await usersData.deleteUncheckedPermissions({
+                    userID: userId,
+                    roleID: data.roles?.roleID,
+                    uncheckedPermissions
+                })
+            }
             setUserId(null)
+
+            setActiveDropdown(null)
             handleClickCloseEditUser()
         }
     };
@@ -1429,10 +1540,11 @@ const Users = () => {
             )
             return
         }
-
+        localStorage.setItem('previousUserRoute', router.route)
         const res = await usersData.loginAsUser(selectedUser.email)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
-            window.location.reload();
+            router.replace('/')
+            // window.location.reload();
             setOpenLogin(false)
         }
     }
@@ -2497,7 +2609,6 @@ const Users = () => {
                                 />
                             </Grid>
 
-
                             <Grid item xs={12} sm={6} md={4}>
                                 <Controller
                                     name="primary_address"
@@ -3186,419 +3297,491 @@ const Users = () => {
 
                             </Grid>
                             <Grid item xs={12} sm={12} md={12}>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 4, mb: 2 }}>
+
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                checked={accessType === 'default'}
+                                                onChange={() => setAccessType('default')}
+                                                icon={<CheckBoxOutlineBlankIcon />}
+                                                checkedIcon={<CheckBoxIcon sx={{ color: '#fdb615' }} />}
+                                            />
+                                        }
+                                        label="Default"
+                                    />
+
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
+                                                checked={accessType === 'custom'}
+                                                onChange={() => setAccessType('custom')}
+                                                icon={<CheckBoxOutlineBlankIcon />}
+                                                checkedIcon={<CheckBoxIcon sx={{ color: '#fdb615' }} />}
+                                            />
+                                        }
+                                        label="Custom"
+                                    />
+
+                                </Box>
                             </Grid>
+                            {accessType === 'custom' && (
+                                <Grid item xs={12} sm={6} md={6}>
+                                    <Typography>Choose User Accessibility</Typography>
 
-                            <Grid item xs={12} sm={6} md={6}>
-                                <Typography>Choose User Accessibility</Typography>
+                                    <FormGroup>
+                                        {updatedUserRolesData
+                                            .sort((a, b) => a.sortID - b.sortID)
+                                            .map((section, sectionIndex) => (
+                                                <Box key={section.sectionID} sx={{ mb: 2 }} className="cusMenu_option" >
 
-                                <FormGroup>
-                                    {updatedUserRolesData
-                                        .sort((a, b) => a.sortID - b.sortID)
-                                        .map((section, sectionIndex) => (
-                                            <Box key={section.sectionID} sx={{ mb: 2 }}>
+                                                    {(section.menuSection === 'Orders' ||
+                                                        section.menuSection === 'Reports' ||
+                                                        section.menuSection === 'Other' ||
+                                                        section.menuSection === 'Training Portal') && (
+                                                            <Typography color="orange" sx={{ mb: 1 }}>
+                                                                {section.menuSection}
+                                                            </Typography>
+                                                        )}
 
-                                                {/* ✅ HEADING BACK */}
-                                                {(section.menuSection === 'Orders' ||
-                                                    section.menuSection === 'Reports' ||
-                                                    section.menuSection === 'Other' ||
-                                                    section.menuSection === 'Training Portal') && (
-                                                        <Typography color="orange" sx={{ mb: 1 }}>
-                                                            {section.menuSection}
-                                                        </Typography>
-                                                    )}
+                                                    {section.menu.map((menu, menuIndex) => {
 
-                                                {section.menu.map((menu, menuIndex) => {
+                                                        const isDropdownOpen =
+                                                            activeDropdown?.type === "main" &&
+                                                            activeDropdown?.sectionIndex === sectionIndex &&
+                                                            activeDropdown?.menuIndex === menuIndex
 
-                                                    const isDropdownOpen =
-                                                        activeDropdown?.type === "main" &&
-                                                        activeDropdown?.sectionIndex === sectionIndex &&
-                                                        activeDropdown?.menuIndex === menuIndex
+                                                        return (
+                                                            <Box key={menu.main_menu_id} sx={{ mb: 1 }}>
 
-                                                    return (
-                                                        <Box key={menu.main_menu_id} sx={{ mb: 1 }}>
+                                                                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
 
-                                                            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                                                                    <FormControlLabel
+                                                                        label={menu.main_menu_name}
+                                                                        control={
+                                                                            <Checkbox
+                                                                                checked={menu.isActive === 1}
+                                                                                onChange={() => {
+                                                                                    handleChangeUserRoles(sectionIndex, menuIndex, null, "mainMenu")
 
-                                                                <FormControlLabel
-                                                                    label={menu.main_menu_name}
-                                                                    control={
-                                                                        <Checkbox
-                                                                            checked={menu.isActive === 1}
-                                                                            onChange={() => {
-                                                                                handleChangeUserRoles(sectionIndex, menuIndex, null, "mainMenu")
-
-                                                                                if (section.sectionID === 10 && menu.main_menu_id === 16) {
-                                                                                    const willBeActive = menu.isActive !== 1;
-                                                                                    setValueEdit('productCategoryDashboardActive', willBeActive);
-                                                                                }
-
-                                                                                if (section.sectionID === 11 && menu.main_menu_id === 17) {
-                                                                                    const willBeActive = menu.isActive !== 1;
-                                                                                    setValueEdit('nationalAccountDashboardActive', willBeActive);
-
-                                                                                    if (!willBeActive) {
-                                                                                        setValueEdit('nationalAccountRegions', []);
+                                                                                    if (section.sectionID === 10 && menu.main_menu_id === 16) {
+                                                                                        const willBeActive = menu.isActive !== 1;
+                                                                                        setValueEdit('productCategoryDashboardActive', willBeActive);
                                                                                     }
-                                                                                }
-                                                                            }}
-                                                                        />
-                                                                    }
-                                                                />
 
-                                                                <IconButton
-                                                                    onClick={() => {
-                                                                        if (menu.isActive !== 1) return
+                                                                                    if (section.sectionID === 11 && menu.main_menu_id === 17) {
+                                                                                        const willBeActive = menu.isActive !== 1;
+                                                                                        setValueEdit('nationalAccountDashboardActive', willBeActive);
 
-                                                                        fetchRolePermissions(
-                                                                            selectedUser?.userID,
-                                                                            menu.main_menu_id,
-                                                                            0
-                                                                        )
-
-                                                                        setActiveDropdown(
-                                                                            isDropdownOpen
-                                                                                ? null
-                                                                                : { type: "main", sectionIndex, menuIndex }
-                                                                        )
-                                                                    }}
-                                                                    sx={{
-                                                                        color: menu.isActive === 1 ? "orange" : "grey",
-                                                                        '&:hover': {
-                                                                            backgroundColor:
-                                                                                menu.isActive === 1
-                                                                                    ? "rgba(255,165,0,0.2)"
-                                                                                    : "transparent",
-                                                                        },
-                                                                    }}
-                                                                >
-                                                                    <Icon
-                                                                        icon={
-                                                                            isDropdownOpen
-                                                                                ? "mdi:minus-circle-outline"
-                                                                                : "mdi:plus-circle-outline"
+                                                                                        if (!willBeActive) {
+                                                                                            setValueEdit('nationalAccountRegions', []);
+                                                                                        }
+                                                                                    }
+                                                                                }}
+                                                                            />
                                                                         }
                                                                     />
-                                                                </IconButton>
-                                                            </Box>
+
+                                                                    <IconButton
+                                                                        disabled={menu.isActive !== 1}
+
+                                                                        onClick={() => {
+                                                                            if (menu.isActive !== 1) return
+
+                                                                            fetchRolePermissions(
+                                                                                selectedUser?.userID,
+                                                                                menu.main_menu_id,
+                                                                                0
+                                                                            )
+
+                                                                            setActiveDropdown(
+                                                                                isDropdownOpen
+                                                                                    ? null
+                                                                                    : { type: "main", sectionIndex, menuIndex }
+                                                                            )
+                                                                        }}
+
+                                                                        sx={{
+                                                                            color: menu.isActive === 1 ? "orange" : "#bdbdbd",
+
+                                                                            cursor: menu.isActive === 1 ? "pointer" : "not-allowed",
+
+                                                                            '&.Mui-disabled': {
+                                                                                color: "#bdbdbd",
+                                                                                opacity: 1,
+                                                                                cursor: "not-allowed"
+                                                                            },
+
+                                                                            '&:hover': {
+                                                                                backgroundColor:
+                                                                                    menu.isActive === 1
+                                                                                        ? "rgba(255,165,0,0.2)"
+                                                                                        : "transparent",
+                                                                            },
+                                                                        }}
+                                                                    >
+                                                                        <Icon
+                                                                            icon={
+                                                                                isDropdownOpen
+                                                                                    ? "mdi:minus-circle-outline"
+                                                                                    : "mdi:plus-circle-outline"
+                                                                            }
+                                                                            fontSize={18}
+                                                                            style={{
+                                                                                color: menu.isActive === 1 ? "orange" : "#bdbdbd"
+                                                                            }}
+                                                                        />
+                                                                    </IconButton>
+                                                                </Box>
 
 
 
-                                                            {menu.menu_items?.length > 0 && (
-                                                                <Box sx={{ pl: 4, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-                                                                    {menu.menu_items.map((item, itemIndex) => {
+                                                                {menu.menu_items?.length > 0 && (
+                                                                    <Box sx={{ pl: 4, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+                                                                        {menu.menu_items.map((item, itemIndex) => {
 
-                                                                        const isItemOpen =
-                                                                            activeDropdown?.type === "item" &&
-                                                                            activeDropdown?.sectionIndex === sectionIndex &&
-                                                                            activeDropdown?.menuIndex === menuIndex &&
-                                                                            activeDropdown?.itemIndex === itemIndex
+                                                                            const isItemOpen =
+                                                                                activeDropdown?.type === "item" &&
+                                                                                activeDropdown?.sectionIndex === sectionIndex &&
+                                                                                activeDropdown?.menuIndex === menuIndex &&
+                                                                                activeDropdown?.itemIndex === itemIndex
 
-                                                                        return (
-                                                                            <Box key={item.menu_item_id}>
+                                                                            return (
+                                                                                <Box key={item.menu_item_id}>
 
-                                                                                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                                                                                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
 
-                                                                                    <FormControlLabel
-                                                                                        label={item.menu_item_name}
-                                                                                        control={
-                                                                                            <Checkbox
-                                                                                                checked={item.isActive === 1}
-                                                                                                onChange={() =>
-                                                                                                    handleChangeUserRoles(
-                                                                                                        sectionIndex,
-                                                                                                        menuIndex,
-                                                                                                        itemIndex,
-                                                                                                        "menuItem"
-                                                                                                    )
-                                                                                                }
-                                                                                            />
-                                                                                        }
-                                                                                    />
-
-                                                                                    <IconButton
-                                                                                        onClick={() => {
-                                                                                            if (menu.isActive !== 1 || item.isActive !== 1) return
-
-                                                                                            fetchRolePermissions(
-                                                                                                selectedUser?.userID,
-                                                                                                menu.main_menu_id,
-                                                                                                item.menu_item_id || 0
-                                                                                            )
-
-                                                                                            setActiveDropdown(
-                                                                                                isItemOpen
-                                                                                                    ? null
-                                                                                                    : {
-                                                                                                        type: "item",
-                                                                                                        sectionIndex,
-                                                                                                        menuIndex,
-                                                                                                        itemIndex
+                                                                                        <FormControlLabel
+                                                                                            label={item.menu_item_name}
+                                                                                            control={
+                                                                                                <Checkbox
+                                                                                                    checked={item.isActive === 1}
+                                                                                                    onChange={() =>
+                                                                                                        handleChangeUserRoles(
+                                                                                                            sectionIndex,
+                                                                                                            menuIndex,
+                                                                                                            itemIndex,
+                                                                                                            "menuItem"
+                                                                                                        )
                                                                                                     }
-                                                                                            )
-                                                                                        }}
-                                                                                        sx={{
-                                                                                            color:
-                                                                                                menu.isActive === 1 && item.isActive === 1
-                                                                                                    ? "orange"
-                                                                                                    : "grey",
-                                                                                            '&:hover': {
-                                                                                                backgroundColor:
-                                                                                                    menu.isActive === 1 && item.isActive === 1
-                                                                                                        ? "rgba(255,165,0,0.2)"
-                                                                                                        : "transparent",
-                                                                                            },
-                                                                                        }}
-                                                                                    >
-                                                                                        <Icon
-                                                                                            icon={
-                                                                                                isItemOpen
-                                                                                                    ? "mdi:minus-circle-outline"
-                                                                                                    : "mdi:plus-circle-outline"
+                                                                                                />
                                                                                             }
-                                                                                            fontSize={18}
                                                                                         />
-                                                                                    </IconButton>
-                                                                                </Box>
-                                                                                {/* {isItemOpen && (
-                                                                                    <Box sx={{ pl: 4, mt: 1 }}>
-                                                                                        <Autocomplete
-                                                                                            multiple
-                                                                                            options={dummyOptions}
-                                                                                            disableCloseOnSelect
-                                                                                            getOptionLabel={(option) => option.label}
 
-                                                                                            renderOption={(props, option, { selected }) => {
-                                                                                                const { key, ...optionProps } = props
+                                                                                        <IconButton
+                                                                                            disabled={menu.isActive !== 1 || item.isActive !== 1}
+                                                                                            onClick={() => {
+                                                                                                if (menu.isActive !== 1 || item.isActive !== 1) return
 
-                                                                                                return (
-                                                                                                    <li key={key} {...optionProps}>
-                                                                                                        {selected ? (
-                                                                                                            <CheckBoxIcon fontSize="small" style={{ marginRight: 8 }} />
-                                                                                                        ) : (
-                                                                                                            <CheckBoxOutlineBlankIcon fontSize="small" style={{ marginRight: 8 }} />
-                                                                                                        )}
-                                                                                                        {option.label}
-                                                                                                    </li>
+                                                                                                fetchRolePermissions(
+                                                                                                    selectedUser?.userID,
+                                                                                                    menu.main_menu_id,
+                                                                                                    item.menu_item_id || 0
+                                                                                                )
+
+                                                                                                setActiveDropdown(
+                                                                                                    isItemOpen
+                                                                                                        ? null
+                                                                                                        : {
+                                                                                                            type: "item",
+                                                                                                            sectionIndex,
+                                                                                                            menuIndex,
+                                                                                                            itemIndex
+                                                                                                        }
                                                                                                 )
                                                                                             }}
+                                                                                            sx={{
+                                                                                                color:
+                                                                                                    menu.isActive === 1 && item.isActive === 1
+                                                                                                        ? "orange"
+                                                                                                        : "#bdbdbd",
 
-                                                                                            renderInput={(params) => (
-                                                                                                <TextField {...params} />
-                                                                                            )}
-                                                                                        />
-                                                                                    </Box>
-                                                                                )} */}
-                                                                                {isItemOpen && (() => {
-                                                                                    const key = getKey(menu.main_menu_id, item.menu_item_id)
+                                                                                                cursor:
+                                                                                                    menu.isActive === 1 && item.isActive === 1
+                                                                                                        ? "pointer"
+                                                                                                        : "not-allowed",
 
-                                                                                    return (
-                                                                                        <Box sx={{ pl: 4, mt: 1 }}>
-                                                                                            <Autocomplete
-                                                                                                multiple
-                                                                                                options={permissionsOptions[key] || []}
-                                                                                                loading={loadingPermissions[key]}
-                                                                                                disableCloseOnSelect
+                                                                                                '&.Mui-disabled': {
+                                                                                                    color: "#bdbdbd",
+                                                                                                    opacity: 1,
+                                                                                                    cursor: "not-allowed"
+                                                                                                },
 
-                                                                                                getOptionLabel={(o) => o.pageName || ""}
-
-                                                                                                value={(permissionsOptions[key] || []).filter(item => item.isActive === 1)}
-
-                                                                                                onChange={(_, selectedOptions) => {
-                                                                                                    setPermissionsOptions(prev => {
-                                                                                                        const updated = (prev[key] || []).map(item => ({
-                                                                                                            ...item,
-                                                                                                            isActive: selectedOptions.some(sel => sel.widgetID === item.widgetID) ? 1 : 0
-                                                                                                        }))
-
-                                                                                                        return {
-                                                                                                            ...prev,
-                                                                                                            [key]: updated
-                                                                                                        }
-                                                                                                    })
-
-                                                                                                    isPermissionChangedRef.current = true
-                                                                                                }}
-
-                                                                                                onClose={() => {
-                                                                                                    if (!isPermissionChangedRef.current) return
-
-                                                                                                    saveRolePermissions(selectedUser?.userID, permissionsOptions)
-
-                                                                                                    isPermissionChangedRef.current = false
-                                                                                                }}
-
-                                                                                                isOptionEqualToValue={(o, v) => o.widgetID === v.widgetID}
-
-                                                                                                renderOption={(props, option, { selected }) => {
-                                                                                                    const { key: optionKey, ...optionProps } = props
-
-                                                                                                    return (
-                                                                                                        <li key={optionKey} {...optionProps}>
-                                                                                                            {selected ? (
-                                                                                                                <CheckBoxIcon fontSize="small" style={{ marginRight: 8 }} />
-                                                                                                            ) : (
-                                                                                                                <CheckBoxOutlineBlankIcon fontSize="small" style={{ marginRight: 8 }} />
-                                                                                                            )}
-                                                                                                            {option.pageName || "-"}
-                                                                                                        </li>
-                                                                                                    )
-                                                                                                }}
-
-                                                                                                renderInput={(params) => (
-                                                                                                    <TextField
-                                                                                                        {...params}
-                                                                                                        placeholder="Select"
-                                                                                                        InputProps={{
-                                                                                                            ...params.InputProps,
-                                                                                                            endAdornment: (
-                                                                                                                <>
-                                                                                                                    {loadingPermissions[key] ? (
-                                                                                                                        <CircularProgress color="inherit" size={20} sx={{ mr: 1 }} />
-                                                                                                                    ) : null}
-                                                                                                                    {params.InputProps.endAdornment}
-                                                                                                                </>
-                                                                                                            )
-                                                                                                        }}
-                                                                                                    />
-                                                                                                )}
+                                                                                                '&:hover': {
+                                                                                                    backgroundColor:
+                                                                                                        menu.isActive === 1 && item.isActive === 1
+                                                                                                            ? "rgba(255,165,0,0.2)"
+                                                                                                            : "transparent"
+                                                                                                }
+                                                                                            }}
+                                                                                        >
+                                                                                            <Icon
+                                                                                                icon={
+                                                                                                    isItemOpen
+                                                                                                        ? "mdi:minus-circle-outline"
+                                                                                                        : "mdi:plus-circle-outline"
+                                                                                                }
+                                                                                                fontSize={18}
                                                                                             />
-                                                                                        </Box>
-                                                                                    )
-                                                                                })()}
-                                                                            </Box>
-                                                                        )
-                                                                    })}
-                                                                </Box>
-                                                            )}
+                                                                                        </IconButton>
+                                                                                    </Box>
 
-                                                            {isDropdownOpen && (() => {
-                                                                const key = getKey(menu.main_menu_id, 0)
+                                                                                    {isItemOpen && (() => {
+                                                                                        const key = getKey(menu.main_menu_id, item.menu_item_id)
 
-                                                                return (
-                                                                    <Box sx={{ pl: 4, mt: 1 }}>
-                                                                        <Autocomplete
-                                                                            multiple
-                                                                            options={permissionsOptions[key] || []}
-                                                                            loading={loadingPermissions[key]}
-                                                                            disableCloseOnSelect
+                                                                                        return (
+                                                                                            <Box sx={{ pl: 4, mt: 1 }}>
+                                                                                                <Autocomplete
+                                                                                                    multiple
+                                                                                                    options={permissionsOptions[key] || []}
+                                                                                                    loading={loadingPermissions[key]}
+                                                                                                    disableCloseOnSelect
+                                                                                                    renderTags={(value, getTagProps) =>
+                                                                                                        value.map((option, index) => {
+                                                                                                            const tagProps = getTagProps({ index });
 
-                                                                            getOptionLabel={(o) => o.pageName || ""}
+                                                                                                            return (
+                                                                                                                <Chip
+                                                                                                                    {...tagProps}
+                                                                                                                    label={option.pageName || option.label}
 
-                                                                            value={
-                                                                                (permissionsOptions[key] || []).filter(item => item.isActive === 1)
-                                                                            }
+                                                                                                                    onDelete={() => {
+                                                                                                                        tagProps.onDelete(event);
+                                                                                                                        saveRolePermissions(selectedUser?.userID, permissionsOptions);
+                                                                                                                    }}
+                                                                                                                />
+                                                                                                            );
+                                                                                                        })
+                                                                                                    }
+                                                                                                    getOptionLabel={(o) => o.pageName || ""}
 
-                                                                            onChange={(_, selectedOptions) => {
-                                                                                setPermissionsOptions(prev => {
-                                                                                    const updated = (prev[key] || []).map(item => ({
-                                                                                        ...item,
-                                                                                        isActive: selectedOptions.some(sel => sel.widgetID === item.widgetID) ? 1 : 0
-                                                                                    }))
+                                                                                                    value={(permissionsOptions[key] || []).filter(item => item.isActive === 1)}
 
-                                                                                    return {
-                                                                                        ...prev,
-                                                                                        [key]: updated
-                                                                                    }
-                                                                                })
+                                                                                                    onChange={(_, selectedOptions) => {
+                                                                                                        setPermissionsOptions(prev => {
+                                                                                                            const updated = (prev[key] || []).map(item => ({
+                                                                                                                ...item,
+                                                                                                                isActive: selectedOptions.some(sel => sel.widgetID === item.widgetID) ? 1 : 0
+                                                                                                            }))
 
-                                                                                isPermissionChangedRef.current = true
-                                                                            }}
+                                                                                                            return {
+                                                                                                                ...prev,
+                                                                                                                [key]: updated
+                                                                                                            }
+                                                                                                        })
 
-                                                                            onClose={() => {
-                                                                                if (!isPermissionChangedRef.current) return
+                                                                                                        isPermissionChangedRef.current = true
+                                                                                                    }}
 
-                                                                                saveRolePermissions(selectedUser?.userID, permissionsOptions)
+                                                                                                    onClose={() => {
+                                                                                                        if (!isPermissionChangedRef.current) return
 
-                                                                                isPermissionChangedRef.current = false
-                                                                            }}
+                                                                                                        saveRolePermissions(selectedUser?.userID, permissionsOptions)
 
-                                                                            isOptionEqualToValue={(o, v) => o.widgetID === v.widgetID}
+                                                                                                        isPermissionChangedRef.current = false
+                                                                                                    }}
 
-                                                                            renderOption={(props, option, { selected }) => (
-                                                                                <li {...props}>
-                                                                                    {selected ? (
-                                                                                        <CheckBoxIcon fontSize="small" style={{ marginRight: 8 }} />
-                                                                                    ) : (
-                                                                                        <CheckBoxOutlineBlankIcon fontSize="small" style={{ marginRight: 8 }} />
-                                                                                    )}
-                                                                                    {option.pageName}
-                                                                                </li>
-                                                                            )}
+                                                                                                    isOptionEqualToValue={(o, v) => o.widgetID === v.widgetID}
 
-                                                                            renderInput={(params) => (
-                                                                                <TextField
-                                                                                    {...params}
-                                                                                    placeholder="Select"
-                                                                                    InputProps={{
-                                                                                        ...params.InputProps,
-                                                                                        endAdornment: (
-                                                                                            <>
-                                                                                                {loadingPermissions[key] ? (
-                                                                                                    <CircularProgress color="inherit" size={20} sx={{ mr: 1 }} />
-                                                                                                ) : null}
-                                                                                                {params.InputProps.endAdornment}
-                                                                                            </>
+                                                                                                    renderOption={(props, option, { selected }) => {
+                                                                                                        const { key: optionKey, ...optionProps } = props
+
+                                                                                                        return (
+                                                                                                            <li key={optionKey} {...optionProps}
+                                                                                                                className={`custom-option ${selected ? 'selected' : ''}`}
+                                                                                                            >
+                                                                                                                {selected ? (
+                                                                                                                    <CheckBoxIcon fontSize="small" style={{ marginRight: 8 }} />
+                                                                                                                ) : (
+                                                                                                                    <CheckBoxOutlineBlankIcon fontSize="small" style={{ marginRight: 8 }} />
+                                                                                                                )}
+                                                                                                                {option.pageName || "-"}
+                                                                                                            </li>
+                                                                                                        )
+                                                                                                    }}
+
+                                                                                                    renderInput={(params) => (
+                                                                                                        <TextField
+                                                                                                            {...params}
+                                                                                                            placeholder="Select"
+                                                                                                            InputProps={{
+                                                                                                                ...params.InputProps,
+                                                                                                                endAdornment: (
+                                                                                                                    <>
+                                                                                                                        {loadingPermissions[key] ? (
+                                                                                                                            <CircularProgress color="inherit" size={20} sx={{ mr: 1 }} />
+                                                                                                                        ) : null}
+                                                                                                                        {params.InputProps.endAdornment}
+                                                                                                                    </>
+                                                                                                                )
+                                                                                                            }}
+                                                                                                        />
+                                                                                                    )}
+                                                                                                />
+                                                                                            </Box>
                                                                                         )
-                                                                                    }}
-                                                                                />
-                                                                            )}
-                                                                        />
+                                                                                    })()}
+                                                                                </Box>
+                                                                            )
+                                                                        })}
                                                                     </Box>
-                                                                )
-                                                            })()}
-                                                            {section.sectionID === 11 &&
-                                                                menu.main_menu_id === 17 &&
-                                                                menu.isActive === 1 && (
-                                                                    <Grid sx={{ pl: 4, mt: 1 }}>
-                                                                        <Controller
-                                                                            name="nationalAccountRegions"
-                                                                            control={controlEdit}
-                                                                            render={({ field }) => (
-                                                                                <CustomAutocomplete
-                                                                                    multiple
-                                                                                    options={nationalAccounts}
-                                                                                    value={field.value ?? []}
-                                                                                    onChange={(_, val) => field.onChange(val)}
-                                                                                    getOptionLabel={(option) => option?.region_name || ''}
-                                                                                    disableCloseOnSelect
-                                                                                    renderInput={(params) => (
-                                                                                        <CustomTextField {...params} label="National Account Regions" />
-                                                                                    )}
-                                                                                />
-                                                                            )}
-                                                                        />
-                                                                    </Grid>
                                                                 )}
-                                                            {section.sectionID === 10 &&
-                                                                menu.main_menu_id === 16 &&
-                                                                menu.isActive === 1 && (
-                                                                    <Grid sx={{ pl: 4, mt: 1 }}>
-                                                                        <Controller
-                                                                            name="productCategories"
-                                                                            control={controlEdit}
-                                                                            render={({ field }) => (
-                                                                                <CustomAutocomplete
-                                                                                    multiple
-                                                                                    options={productCategories}
-                                                                                    value={field.value ?? []}
-                                                                                    onChange={(_, val) => field.onChange(val)}
-                                                                                    getOptionLabel={(option) => option || ''}
-                                                                                    disableCloseOnSelect
-                                                                                    renderInput={(params) => (
-                                                                                        <CustomTextField {...params} label="Product Categories" />
-                                                                                    )}
-                                                                                />
-                                                                            )}
-                                                                        />
-                                                                    </Grid>
-                                                                )}
-                                                        </Box>
-                                                    )
-                                                })}
-                                            </Box>
-                                        ))}
-                                </FormGroup>
-                            </Grid>
+
+                                                                {isDropdownOpen && (() => {
+                                                                    const key = getKey(menu.main_menu_id, 0)
+
+                                                                    return (
+                                                                        <Box sx={{ pl: 4, mt: 1 }}>
+                                                                            <Autocomplete
+                                                                                multiple
+                                                                                options={permissionsOptions[key] || []}
+                                                                                loading={loadingPermissions[key]}
+                                                                                disableCloseOnSelect
+                                                                                renderTags={(value, getTagProps) =>
+                                                                                    value.map((option, index) => {
+                                                                                        const tagProps = getTagProps({ index });
+
+                                                                                        return (
+                                                                                            <Chip
+                                                                                                {...tagProps}
+                                                                                                label={option.pageName || option.label}
+
+                                                                                                onDelete={() => {
+                                                                                                    tagProps.onDelete(event);
+                                                                                                    saveRolePermissions(selectedUser?.userID, permissionsOptions);
+                                                                                                }}
+                                                                                            />
+                                                                                        );
+                                                                                    })
+                                                                                }
+                                                                                getOptionLabel={(o) => o.pageName || ""}
+
+                                                                                value={
+                                                                                    (permissionsOptions[key] || []).filter(item => item.isActive === 1)
+                                                                                }
+
+                                                                                onChange={(_, selectedOptions) => {
+                                                                                    setPermissionsOptions(prev => {
+                                                                                        const updated = (prev[key] || []).map(item => ({
+                                                                                            ...item,
+                                                                                            isActive: selectedOptions.some(sel => sel.widgetID === item.widgetID) ? 1 : 0
+                                                                                        }))
+
+                                                                                        return {
+                                                                                            ...prev,
+                                                                                            [key]: updated
+                                                                                        }
+                                                                                    })
+
+                                                                                    isPermissionChangedRef.current = true
+                                                                                }}
+
+                                                                                onClose={() => {
+                                                                                    if (!isPermissionChangedRef.current) return
+
+                                                                                    saveRolePermissions(selectedUser?.userID, permissionsOptions)
+
+                                                                                    isPermissionChangedRef.current = false
+                                                                                }}
+
+                                                                                isOptionEqualToValue={(o, v) => o.widgetID === v.widgetID}
+
+                                                                                renderOption={(props, option, { selected }) => (
+                                                                                    <li {...props} className={`custom-option ${selected ? 'selected' : ''}`} >
+                                                                                        {selected ? (
+                                                                                            <CheckBoxIcon fontSize="small" style={{ marginRight: 8 }} />
+                                                                                        ) : (
+                                                                                            <CheckBoxOutlineBlankIcon fontSize="small" style={{ marginRight: 8 }} />
+                                                                                        )}
+                                                                                        {option.pageName}
+                                                                                    </li>
+                                                                                )}
+
+                                                                                renderInput={(params) => (
+                                                                                    <TextField
+                                                                                        {...params}
+                                                                                        placeholder="Select"
+                                                                                        InputProps={{
+                                                                                            ...params.InputProps,
+                                                                                            endAdornment: (
+                                                                                                <>
+                                                                                                    {loadingPermissions[key] ? (
+                                                                                                        <CircularProgress color="inherit" size={20} sx={{ mr: 1 }} />
+                                                                                                    ) : null}
+                                                                                                    {params.InputProps.endAdornment}
+                                                                                                </>
+                                                                                            )
+                                                                                        }}
+                                                                                    />
+                                                                                )}
+                                                                            />
+                                                                        </Box>
+                                                                    )
+                                                                })()}
+                                                                {section.sectionID === 11 &&
+                                                                    menu.main_menu_id === 17 &&
+                                                                    menu.isActive === 1 && (
+                                                                        <Grid sx={{ pl: 4, mt: 1 }}>
+                                                                            <Controller
+                                                                                name="nationalAccountRegions"
+                                                                                control={controlEdit}
+                                                                                render={({ field }) => (
+                                                                                    <CustomAutocomplete
+                                                                                        multiple
+                                                                                        options={nationalAccounts}
+                                                                                        value={field.value ?? []}
+                                                                                        onChange={(_, val) => field.onChange(val)}
+                                                                                        getOptionLabel={(option) => option?.region_name || ''}
+                                                                                        disableCloseOnSelect
+                                                                                        renderInput={(params) => (
+                                                                                            <CustomTextField
+                                                                                                {...params}
+                                                                                                label="National Account Regions"
+                                                                                                error={!!errorsEdit.nationalAccountRegions}
+                                                                                                helperText={errorsEdit.nationalAccountRegions?.message}
+                                                                                            />
+                                                                                        )}
+                                                                                    />
+                                                                                )}
+                                                                            />
+                                                                        </Grid>
+                                                                    )}
+                                                                {section.sectionID === 10 &&
+                                                                    menu.main_menu_id === 16 &&
+                                                                    menu.isActive === 1 && (
+                                                                        <Grid sx={{ pl: 4, mt: 1 }}>
+                                                                            <Controller
+                                                                                name="productCategories"
+                                                                                control={controlEdit}
+                                                                                render={({ field }) => (
+                                                                                    <CustomAutocomplete
+                                                                                        multiple
+                                                                                        options={productCategories}
+                                                                                        value={field.value ?? []}
+                                                                                        onChange={(_, val) => field.onChange(val)}
+                                                                                        getOptionLabel={(option) => option || ''}
+                                                                                        disableCloseOnSelect
+                                                                                        renderInput={(params) => (
+                                                                                            <CustomTextField
+                                                                                                {...params}
+                                                                                                label="Product Categories"
+                                                                                                error={!!errorsEdit.productCategories}
+                                                                                                helperText={errorsEdit.productCategories?.message}
+                                                                                            />
+                                                                                        )}
+                                                                                    />
+                                                                                )}
+                                                                            />
+                                                                        </Grid>
+                                                                    )}
+                                                            </Box>
+                                                        )
+                                                    })}
+                                                </Box>
+                                            ))}
+                                    </FormGroup>
+                                </Grid>
+                            )}
                             <Grid item xs={12} sm={6} md={6}>
                                 <Typography>
                                     Choose General Admin Settings

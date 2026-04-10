@@ -153,7 +153,7 @@ const UserRoleProvider = ({ children }) => {
             body.append('widget_permissions', JSON.stringify(widgetPermissions));
 
             const response = await apiRequest({
-                url: settingsConfig.rolePagePermissions,
+                url: settingsConfig.widgetPermissions,
                 method: 'POST',
                 token,
                 data: body,
@@ -161,6 +161,9 @@ const UserRoleProvider = ({ children }) => {
                     'Content-Type': 'application/x-www-form-urlencoded'
                 }
             });
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success("Permissions saved successfully")
+            }
 
             return response;
         } catch (error) {
@@ -168,6 +171,39 @@ const UserRoleProvider = ({ children }) => {
             toast.error(error?.response?.data?.message || 'Failed to save permissions');
         } finally {
             setLoading(false);
+        }
+    };
+    const saveUncheckedPermissions = async ({ roleID, uncheckedPermissions }) => {
+        try {
+            // ✅ remove duplicates
+            const cleanedPermissions = Array.from(
+                new Map(
+                    uncheckedPermissions.map(i => [
+                        `${i.foMainMenuID}_${i.foMainMenuItemsID}`,
+                        i
+                    ])
+                ).values()
+            );
+
+            const body = new URLSearchParams();
+            body.append('roleID', roleID);
+            body.append('widget_permissions', JSON.stringify(cleanedPermissions));
+
+            const response = await apiRequest({
+                url: 'https://dev-myaccount-api.fusionorthopedics.com/role-page-permissions/',
+                method: 'DELETE',
+                token,
+                data: body,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded'
+                }
+            });
+
+            console.log("FINAL API DATA:", cleanedPermissions);
+
+            return response;
+        } catch (error) {
+            console.error(error);
         }
     };
     const updateRole = async ({ roleID, roleName, description, accessibility }) => {
@@ -210,6 +246,7 @@ const UserRoleProvider = ({ children }) => {
         saveRole,
         getRoleMenuDetails,
         saveRolePagePermissions,
+        saveUncheckedPermissions,
         getWidgetPermissions,
         updateRole,
         setLoading

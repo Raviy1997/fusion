@@ -43,6 +43,7 @@ import Distributors from './components/Distributors'
 import NationalAccountsMap from './components/NationalAccountsMap'
 import Divisions from './components/Divisions'
 import SyncCrons from './components/SyncCrons'
+import SterileKits from './components/SterileKits'
 
 
 
@@ -91,6 +92,7 @@ const SettingPage = () => {
 
   const menuItems = [
     { id: 'announcement', label: 'Announcement', icon: 'mdi:volume-high' },
+    { id: 'sterileKits', label: 'Sterile Kits', icon: 'mdi:school' },
     // { id: 'capCodes', label: 'CAP Codes', icon: 'mdi:school' },
     { id: 'divisions', label: 'Divisions', icon: 'mdi:school' },
     // { id: 'distributors', label: 'Distributors', icon: 'mdi:school' },
@@ -134,6 +136,7 @@ const SettingPage = () => {
   const tabContentMap = {
     announcement: (<Announcement />),
     capCodes: (<CapCodes />),
+    sterileKits: (<SterileKits />),
     divisions: (<Divisions />),
     // distributors: (<Distributors />),
     nationalAccountsMap: (<NationalAccountsMap />),

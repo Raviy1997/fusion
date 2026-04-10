@@ -119,6 +119,7 @@ const AclGuard = props => {
   const rolesData = roles?.roleMenu?.data
 
   const [token, setToken] = useState(null);
+  const [isActivityLoading, setIsActivityLoading] = useState(true);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -138,24 +139,49 @@ const AclGuard = props => {
     }
   }, [token])
 
-  useEffect(() => {
-    if (token) {
+  // useEffect(() => {
+  //   if (token) {
 
-      if (!auth?.user) return
+  //     if (!auth?.user) return
+
+  //     const path = router.asPath.split('?')[0]
+
+  //     const url_name = getUrlName(path)
+  //     if (!url_name || url_name === 'Unknown') return
+
+  //     logUserActivity({
+  //       url_name,
+  //       visited_url: path,
+  //       token
+  //     })
+  //   }
+  // }, [router.asPath, auth?.user, token])
+  useEffect(() => {
+    if (token && auth?.user) {
 
       const path = router.asPath.split('?')[0]
-
       const url_name = getUrlName(path)
-      if (!url_name || url_name === 'Unknown') return
+
+      if (!url_name || url_name === 'Unknown') {
+        setIsActivityLoading(false)
+        return
+      }
+
+      setIsActivityLoading(true)
 
       logUserActivity({
         url_name,
         visited_url: path,
         token
       })
+        .then(() => {
+          setIsActivityLoading(false)
+        })
+        .catch(() => {
+          setIsActivityLoading(false)
+        })
     }
   }, [router.asPath, auth?.user, token])
-
   useEffect(() => {
     if (!auth?.user) return;
 
@@ -177,7 +203,12 @@ const AclGuard = props => {
   }, [auth?.user]);
 
   const [redirecting, setRedirecting] = useState(false)
-
+  const [redirectPath, setRedirectPath] = useState(null);
+  useEffect(() => {
+    if (redirectPath) {
+      router.replace(redirectPath);
+    }
+  }, [redirectPath]);
   let ability
   useEffect(() => {
     if (auth?.user && auth?.user?.my_role_id && !guestGuard && router.route === '/') {
@@ -200,9 +231,19 @@ const AclGuard = props => {
       return <>{children}</>
     }
   }
-
+  // new
+  // if (isActivityLoading) {
+  //   return <Spinner />;
+  // }
   if (ability && auth?.user && ability.can(aclAbilities.action, aclAbilities.subject)) {
+    const isReady =
+      auth?.user &&
+      rolesData &&
+      !isActivityLoading;
 
+    if (!isReady) {
+      return <Spinner />;
+    }
     const rawMenuAccess =
       auth?.user?.custom_menu_accessibility && auth?.user.custom_menu_accessibility.length > 0
         ? auth?.user.custom_menu_accessibility
@@ -210,7 +251,6 @@ const AclGuard = props => {
 
     const allowedPaths = getAllowedPaths(rawMenuAccess)
     const restrictedPaths = Object.values(menuPath).flat().map(item => item.path.replace(/\/$/, ''))
-
     const allowedPathsNormalized = allowedPaths.flatMap(p => {
       const cleanPath = p.replace(/\/$/, "")
       switch (cleanPath) {
@@ -300,32 +340,50 @@ const AclGuard = props => {
     const isRestrictedPage = restrictedPaths.some(path => currentPath.startsWith(path))
     const hasAccess = isSettingsRoute ? canAccessSettings : allowedPathsNormalized.some(path => currentPath.startsWith(path))
 
+    // if ((isRestrictedPage && !hasAccess) || restrictSettings) {
+
+    //   if (!redirecting) {
+    //     setRedirecting(true)
+    //     const dashboardRoute = allowedPathsNormalized.find(path =>
+    //       path.toLowerCase().includes('dashboard')
+    //     );
+
+    //     const targetPath = dashboardRoute || (allowedPathsNormalized.length > 0 ? allowedPathsNormalized[0] : '/');
+    //     router.replace(targetPath);
+    //   }
+    //   return (
+    //     <BlankLayout>
+    //       <NotAuthorized />
+    //     </BlankLayout>
+    //   )
+    // }
     if ((isRestrictedPage && !hasAccess) || restrictSettings) {
 
-      if (!redirecting) {
-        setRedirecting(true)
-        const dashboardRoute = allowedPathsNormalized.find(path =>
-          path.toLowerCase().includes('dashboard')
-        );
+      const dashboardRoute = allowedPathsNormalized.find(path =>
+        path.toLowerCase().includes('dashboard')
+      );
 
-        const targetPath = dashboardRoute || (allowedPathsNormalized.length > 0 ? allowedPathsNormalized[0] : '/');
-        router.replace(targetPath);
+      const targetPath =
+        dashboardRoute ||
+        (allowedPathsNormalized.length > 0 ? allowedPathsNormalized[0] : '/');
 
-        // const firstAllowedPath = allowedPathsNormalized.length > 0 ? allowedPathsNormalized[0] : '/';
-        // router.replace(firstAllowedPath);
-        // setTimeout(() => {
-        //   router.replace('/')
-        // }, 2000)
+      if (targetPath && targetPath !== currentPath) {
+        if (!redirecting) {
+          setRedirecting(true);
+          setRedirectPath(targetPath);
+        }
+        return <Spinner />;
       }
+
       return (
         <BlankLayout>
           <NotAuthorized />
         </BlankLayout>
-      )
+      );
     }
-
     if (router.route === '/') {
-      return <Spinner />
+      window.location.reload()
+      // <Spinner />
     }
     const GlobalSpinner = () => {
       const { loading } = useSpinner()
@@ -336,7 +394,7 @@ const AclGuard = props => {
           position: 'fixed',
           top: 0,
           left: 0,
-          width: '100%',
+          // width: '100%',
           height: '100%',
           zIndex: 9999,
           backgroundColor: 'rgba(255, 255, 255, 0.6)',
@@ -350,6 +408,7 @@ const AclGuard = props => {
         </div>
       ) : null
     }
+
     const path = router.asPath.toLowerCase();
 
     const isDashboardRoute =

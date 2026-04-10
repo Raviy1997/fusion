@@ -35,7 +35,8 @@ import {
     Select,
     InputAdornment,
     Menu,
-    Autocomplete
+    Autocomplete,
+    Chip
 } from '@mui/material'
 import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
 import CheckBoxIcon from '@mui/icons-material/CheckBox';
@@ -147,7 +148,7 @@ const UserRoles = () => {
 
     const isPermissionChangedRef = useRef(false);
 
-
+    const [uncheckedPermissions, setUncheckedPermissions] = useState([]);
     const roles = userRoles()
 
     const { setLoading } = useSpinner()
@@ -355,22 +356,140 @@ const UserRoles = () => {
     }, [openEditRole, reset]);
 
 
+    // const handleChange = (sectionIndex, menuIndex, menuItemIndex, type) => {
+    //     setUpdatedUserRolesData(prevData => {
+    //         const updatedData = [...prevData];
+
+    //         if (type === "mainMenu") {
+    //             const menu = updatedData[sectionIndex].menu[menuIndex];
+
+    //             const newValue = menu.isActive ? 0 : 1;
+
+    //             updatedData[sectionIndex].menu[menuIndex] = {
+    //                 ...menu,
+    //                 isActive: newValue,
+    //                 menu_items: menu.menu_items.map(item => ({
+    //                     ...item,
+    //                     isActive: newValue === 0 ? 0 : item.isActive
+    //                 }))
+    //             };
+
+    //         }
+
+    //         else if (type === "menuItem") {
+    //             const menu = updatedData[sectionIndex].menu[menuIndex];
+    //             const newValue = menu.isActive ? 0 : 1;
+    //             const updatedItems = menu.menu_items.map((item, idx) => {
+    //                 if (idx === menuItemIndex) {
+    //                     return {
+    //                         ...item,
+    //                         isActive: item.isActive ? 0 : 1
+    //                     };
+    //                 }
+    //                 return item;
+    //             });
+
+    //             updatedData[sectionIndex].menu[menuIndex] = {
+    //                 ...menu,
+    //                 menu_items: updatedItems
+    //             };
+
+    //         }
+
+    //         return updatedData;
+    //     });
+    // };
+    const prevSelectedRef = useRef({});
     const handleChange = (sectionIndex, menuIndex, menuItemIndex, type) => {
         setUpdatedUserRolesData(prevData => {
             const updatedData = [...prevData];
 
+            //  MAIN MENU
             if (type === "mainMenu") {
-                updatedData[sectionIndex].menu[menuIndex].isActive = updatedData[sectionIndex].menu[menuIndex].isActive ? 0 : 1;
-            } else if (type === "menuItem") {
-                updatedData[sectionIndex].menu[menuIndex].menu_items[menuItemIndex].isActive =
-                    updatedData[sectionIndex].menu[menuIndex].menu_items[menuItemIndex].isActive ? 0 : 1;
+                const menu = updatedData[sectionIndex].menu[menuIndex];
+                const newValue = menu.isActive ? 0 : 1;
+
+                updatedData[sectionIndex].menu[menuIndex] = {
+                    ...menu,
+                    isActive: newValue,
+                    menu_items: menu.menu_items.map(item => ({
+                        ...item,
+                        isActive: newValue === 0 ? 0 : item.isActive
+                    }))
+                };
+
+                if (newValue === 0 && menu.menu_items?.length > 0) {
+                    setUncheckedPermissions(prev => [
+                        ...prev,
+                        ...menu.menu_items.map(item => ({
+                            foMainMenuID: menu.main_menu_id,
+                            foMainMenuItemsID: item.menu_item_id
+                        }))
+                    ]);
+                }
             }
 
+            //  CHILD
+            // else if (type === "menuItem") {
+            //     const menu = updatedData[sectionIndex].menu[menuIndex];
+            //     const item = menu.menu_items[menuItemIndex];
+
+            //     const newValue = item.isActive ? 0 : 1;
+
+            //     const updatedItems = menu.menu_items.map((itm, idx) => {
+            //         if (idx === menuItemIndex) {
+            //             return { ...itm, isActive: newValue };
+            //         }
+            //         return itm;
+            //     });
+
+            //     updatedData[sectionIndex].menu[menuIndex] = {
+            //         ...menu,
+            //         menu_items: updatedItems
+            //     };
+
+            //     if (newValue === 0) {
+            //         setUncheckedPermissions(prev => [
+            //             ...prev,
+            //             {
+            //                 foMainMenuID: menu.main_menu_id,
+            //                 foMainMenuItemsID: item.menu_item_id
+            //             }
+            //         ]);
+            //     }
+            // }
+            else if (type === "menuItem") {
+                const menu = updatedData[sectionIndex].menu[menuIndex];
+                const item = menu.menu_items[menuItemIndex];
+
+                const newValue = item.isActive ? 0 : 1;
+
+                const updatedItems = menu.menu_items.map((itm, idx) => {
+                    if (idx === menuItemIndex) {
+                        return { ...itm, isActive: newValue };
+                    }
+                    return itm;
+                });
+
+                updatedData[sectionIndex].menu[menuIndex] = {
+                    ...menu,
+                    isActive: newValue === 1 ? 1 : menu.isActive,
+                    menu_items: updatedItems
+                };
+
+                if (newValue === 0) {
+                    setUncheckedPermissions(prev => [
+                        ...prev,
+                        {
+                            foMainMenuID: menu.main_menu_id,
+                            foMainMenuItemsID: item.menu_item_id
+                        }
+                    ]);
+                }
+            }
             return updatedData;
         });
     };
-
-
     const onSubmit = async ({ role, description }) => {
         const payload = {
             roleName: role,
@@ -386,7 +505,7 @@ const UserRoles = () => {
 
 
     const onSubmitEditRole = async ({ role, description, permissions }) => {
-
+        console.log("cdjcnk")
         try {
             const payload = {
                 roleID: selectedRole.roleID,
@@ -398,7 +517,12 @@ const UserRoles = () => {
             const res = await roles.updateRole(payload);
 
             if (res?.messageCode !== 200) return;
-
+            if (uncheckedPermissions.length > 0) {
+                await roles.saveUncheckedPermissions({
+                    roleID: selectedRole.roleID,
+                    uncheckedPermissions
+                });
+            }
             const formattedPermissions = [];
 
             updatedUserRolesData.forEach(section => {
@@ -411,6 +535,7 @@ const UserRoles = () => {
 
                         selectedOptions.forEach(option => {
                             formattedPermissions.push({
+                                widgetID: option.widgetID,
                                 widgetName: option.widgetName,
                                 foMainMenuID: mainMenuId,
                                 foMainMenuItemsID: 0,
@@ -442,7 +567,7 @@ const UserRoles = () => {
             setPermissionsOptions({});
             setOpenEditRole(false);
             setSelectedRole(null);
-
+            setActiveAutocomplete(null);
             setTimeout(() => {
                 reset();
             }, 300);
@@ -470,6 +595,7 @@ const UserRoles = () => {
                         const selectedOptions = permissions?.[mainMenuId] || [];
                         selectedOptions.forEach(option => {
                             formattedPermissions.push({
+                                widgetID: option.widgetID,
                                 widgetName: option.widgetName,
                                 foMainMenuID: mainMenuId,
                                 foMainMenuItemsID: 0,
@@ -484,6 +610,7 @@ const UserRoles = () => {
 
                             selectedOptions.forEach(option => {
                                 formattedPermissions.push({
+                                    widgetID: option.widgetID,
                                     widgetName: option.widgetName,
                                     foMainMenuID: mainMenuId,
                                     foMainMenuItemsID: item.menu_item_id,
@@ -597,6 +724,7 @@ const UserRoles = () => {
     }, [selectedRole]);
 
     return (
+
         <>
             <Card sx={{ padding: 0, width: 'auto' }}>
                 <CardContent>
@@ -857,7 +985,6 @@ const UserRoles = () => {
 
 
                         <FormGroup>
-                            {console.log(updatedUserRolesData, "updatedUserRolesData")}
                             {updatedUserRolesData.sort((a, b) => a.sortID - b.sortID).map((section, sectionIndex) => (
                                 <Box key={section.sectionID} sx={{ mb: 2 }}>
                                     {(section.menuSection === 'Orders' || section.menuSection === 'Reports' || section.menuSection === 'Other' || section.menuSection === 'Training Portal') && (
@@ -986,7 +1113,7 @@ const UserRoles = () => {
                             {updatedUserRolesData
                                 .sort((a, b) => a.sortID - b.sortID)
                                 .map((section, sectionIndex) => (
-                                    <Box key={section.sectionID} sx={{}}>
+                                    <Box key={section.sectionID} sx={{}} className="cusMenu_option">
 
                                         {(section.menuSection === 'Orders' ||
                                             section.menuSection === 'Reports' ||
@@ -1037,14 +1164,10 @@ const UserRoles = () => {
 
                                                                 {!hasMenuItems && (
                                                                     <Box
-                                                                        onClick={async () => {
+                                                                        onClick={() => {
                                                                             if (menu.isActive !== 1) return;
 
                                                                             const hasMenuItems = menu.menu_items?.length > 0;
-
-                                                                            if (!hasMenuItems && !isMainOpen) {
-                                                                                await handleFetchPermissions(menu, null);
-                                                                            }
 
                                                                             setActiveAutocomplete(
                                                                                 isMainOpen
@@ -1055,6 +1178,10 @@ const UserRoles = () => {
                                                                                         menuIndex
                                                                                     }
                                                                             );
+
+                                                                            if (!hasMenuItems && !isMainOpen) {
+                                                                                handleFetchPermissions(menu, null);
+                                                                            }
                                                                         }}
                                                                     >
                                                                         <IconButton
@@ -1078,7 +1205,7 @@ const UserRoles = () => {
                                                             </Box>
 
                                                             {isMainOpen && (
-                                                                <Box sx={{ width: 400 }}>
+                                                                <Box sx={{ width: 400, p: '5px' }}>
                                                                     <Controller
                                                                         name={`permissions.${menu.main_menu_id}`}
                                                                         control={control}
@@ -1098,6 +1225,7 @@ const UserRoles = () => {
                                                                                     onChange={(_, data) => {
                                                                                         field.onChange(data);
                                                                                         isPermissionChangedRef.current = true;
+
                                                                                     }}
                                                                                     onClose={() => {
                                                                                         if (!isPermissionChangedRef.current) return;
@@ -1107,6 +1235,26 @@ const UserRoles = () => {
                                                                                     isOptionEqualToValue={(option, value) =>
                                                                                         option.widgetID === value.widgetID
                                                                                     }
+                                                                                    renderTags={(value, getTagProps) =>
+                                                                                        value.map((option, index) => {
+                                                                                            const tagProps = getTagProps({ index });
+
+                                                                                            return (
+                                                                                                <Chip
+                                                                                                    {...tagProps}
+                                                                                                    label={option.pageName}
+
+                                                                                                    onDelete={() => {
+                                                                                                        const newValue = value.filter((_, i) => i !== index);
+
+                                                                                                        field.onChange(newValue);
+
+                                                                                                        handleAutoSaveFromDropdown();
+                                                                                                    }}
+                                                                                                />
+                                                                                            );
+                                                                                        })
+                                                                                    }
                                                                                     renderOption={(props, option, { selected }) => {
                                                                                         const { key, ...optionProps } = props;
                                                                                         const SelectionIcon = selected
@@ -1114,7 +1262,11 @@ const UserRoles = () => {
                                                                                             : CheckBoxOutlineBlankIcon;
 
                                                                                         return (
-                                                                                            <li key={key} {...optionProps}>
+                                                                                            <li
+                                                                                                key={key}
+                                                                                                {...optionProps}
+                                                                                                className={`custom-option ${selected ? 'selected' : ''}`}
+                                                                                            >
                                                                                                 <SelectionIcon
                                                                                                     fontSize="small"
                                                                                                     style={{ marginRight: 8 }}
@@ -1126,10 +1278,24 @@ const UserRoles = () => {
                                                                                     renderInput={(params) => (
                                                                                         <TextField
                                                                                             {...params}
-                                                                                            placeholder={loadingPermissions[key] ? "Loading..." : ""}
+                                                                                            placeholder={loadingPermissions[key] ? "Loading..." : "Select"}
+                                                                                            InputProps={{
+                                                                                                ...params.InputProps,
+                                                                                                endAdornment: (
+                                                                                                    <>
+                                                                                                        {loadingPermissions[key] && (
+                                                                                                            <CircularProgress size={18} sx={{ mr: 1 }} />
+                                                                                                        )}
+                                                                                                        {params.InputProps.endAdornment}
+                                                                                                    </>
+                                                                                                )
+                                                                                            }}
                                                                                         />
                                                                                     )}
-                                                                                    sx={{ width: 500 }}
+                                                                                    sx={{
+                                                                                        width: 500
+
+                                                                                    }}
                                                                                 />
                                                                             );
                                                                         }}
@@ -1176,11 +1342,8 @@ const UserRoles = () => {
 
 
                                                                                     <Box
-                                                                                        onClick={async () => {
+                                                                                        onClick={() => {
                                                                                             if (menu.isActive !== 1 || item.isActive !== 1) return;
-                                                                                            if (!isItemOpen) {
-                                                                                                await handleFetchPermissions(menu, item);
-                                                                                            }
 
                                                                                             setActiveAutocomplete(
                                                                                                 isItemOpen
@@ -1192,12 +1355,10 @@ const UserRoles = () => {
                                                                                                         itemIndex
                                                                                                     }
                                                                                             );
-                                                                                        }}
-                                                                                        sx={{
-                                                                                            display: "flex",
-                                                                                            alignItems: "center",
-                                                                                            cursor: "pointer",
-                                                                                            ml: 1
+
+                                                                                            if (!isItemOpen) {
+                                                                                                handleFetchPermissions(menu, item);
+                                                                                            }
                                                                                         }}
                                                                                     >
                                                                                         <IconButton
@@ -1256,6 +1417,26 @@ const UserRoles = () => {
                                                                                                         isOptionEqualToValue={(option, value) =>
                                                                                                             option.widgetID === value.widgetID
                                                                                                         }
+                                                                                                        renderTags={(value, getTagProps) =>
+                                                                                                            value.map((option, index) => {
+                                                                                                                const tagProps = getTagProps({ index });
+
+                                                                                                                return (
+                                                                                                                    <Chip
+                                                                                                                        {...tagProps}
+                                                                                                                        label={option.pageName}
+
+                                                                                                                        onDelete={() => {
+                                                                                                                            const newValue = value.filter((_, i) => i !== index);
+
+                                                                                                                            field.onChange(newValue);
+
+                                                                                                                            handleAutoSaveFromDropdown();
+                                                                                                                        }}
+                                                                                                                    />
+                                                                                                                );
+                                                                                                            })
+                                                                                                        }
                                                                                                         renderOption={(props, option, { selected }) => {
                                                                                                             const { key: optionKey, ...optionProps } = props;
                                                                                                             const SelectionIcon = selected
@@ -1263,7 +1444,7 @@ const UserRoles = () => {
                                                                                                                 : CheckBoxOutlineBlankIcon;
 
                                                                                                             return (
-                                                                                                                <li key={optionKey} {...optionProps}>
+                                                                                                                <li key={optionKey} {...optionProps} className={`custom-option ${selected ? 'selected' : ''}`} >
                                                                                                                     <SelectionIcon
                                                                                                                         fontSize="small"
                                                                                                                         style={{ marginRight: 8 }}
@@ -1272,10 +1453,27 @@ const UserRoles = () => {
                                                                                                                 </li>
                                                                                                             );
                                                                                                         }}
+                                                                                                        // renderInput={(params) => (
+                                                                                                        //     <TextField
+                                                                                                        //         {...params}
+                                                                                                        //         placeholder={loadingPermissions[key] ? "Loading..." : ""}
+                                                                                                        //     />
+                                                                                                        // )}
                                                                                                         renderInput={(params) => (
                                                                                                             <TextField
                                                                                                                 {...params}
-                                                                                                                placeholder={loadingPermissions[key] ? "Loading..." : ""}
+                                                                                                                placeholder={loadingPermissions[key] ? "Loading..." : "Select"}
+                                                                                                                InputProps={{
+                                                                                                                    ...params.InputProps,
+                                                                                                                    endAdornment: (
+                                                                                                                        <>
+                                                                                                                            {loadingPermissions[key] && (
+                                                                                                                                <CircularProgress size={18} sx={{ mr: 1 }} />
+                                                                                                                            )}
+                                                                                                                            {params.InputProps.endAdornment}
+                                                                                                                        </>
+                                                                                                                    )
+                                                                                                                }}
                                                                                                             />
                                                                                                         )}
                                                                                                     />
@@ -1337,6 +1535,7 @@ const UserRoles = () => {
                     </Button>
                 </DialogActions >
             </Dialog >
+
         </>
     )
 }

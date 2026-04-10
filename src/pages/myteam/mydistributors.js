@@ -69,7 +69,7 @@ const Mydistributors = () => {
     const usersData = useUsers()
     const roles = userRoles()
     const route = useRouter()
-
+    const [hasFocused, setHasFocused] = useState(false);
     const [anchorEl, setAnchorEl] = useState(null)
 
     const handleClick = (event, row) => {
@@ -93,6 +93,7 @@ const Mydistributors = () => {
     const [openInviteNewMemberModal, setOpenInviteNewMemberModal] = useState(false)
     const [openDeleteModal, setOpenDeleteModal] = useState(false)
     const [openLogInModal, setOpenLogInModal] = useState(false)
+    const [searchTerm, setSearchTerm] = useState('');
 
 
     const handleOpenInviteNewMemberModal = () => setOpenInviteNewMemberModal(true)
@@ -276,7 +277,6 @@ const Mydistributors = () => {
             },
         };
 
-        // ✅ Start building
         let finalColumns = [...dataColumns];
 
         // Add distributor if role allows
@@ -284,7 +284,6 @@ const Mydistributors = () => {
             finalColumns.push(distributorColumn);
         }
 
-        // ✅ Ensure actions column is always last
         finalColumns = [
             ...finalColumns.filter((col) => col.accessorKey !== 'actions'),
             actionsColumn,
@@ -344,6 +343,9 @@ const Mydistributors = () => {
             )
             return
         }
+
+        localStorage.setItem('previousUserRoute', route.route)
+
         const res = await usersData.loginAsUser(selectedRow?.email)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             setOpenLogInModal(false)
@@ -588,7 +590,6 @@ const Mydistributors = () => {
 
                                     return sorted;
                                 }, [locationGroupData, allValue]);
-                                const [searchTerm, setSearchTerm] = useState('');
                                 const filteredLocationGroups = useMemo(
                                     () =>
                                         sortedLocationGroups.filter((lg) =>
@@ -596,11 +597,13 @@ const Mydistributors = () => {
                                         ),
                                     [sortedLocationGroups, searchTerm]
                                 );
-
+                                const selectedIndex = filteredLocationGroups.findIndex(
+                                    (lg) => String(lg.LocationGroupID) === String(field.value)
+                                );
                                 const [menuOpen, setMenuOpen] = useState(false);
                                 const [highlightIndex, setHighlightIndex] = useState(-1);
                                 const menuItemRefs = useRef([]);
-
+                                const searchInputRef = useRef(null);
                                 const chooseItem = (lg) => {
                                     if (!lg) return;
                                     field.onChange(lg.LocationGroupID);
@@ -635,7 +638,33 @@ const Mydistributors = () => {
                                     }
                                 };
 
-                                const handleSelectOpen = () => setMenuOpen(true);
+                                // const handleSelectOpen = () => setMenuOpen(true);
+                                // const handleSelectOpen = () => {
+                                //     setMenuOpen(true);
+                                //     setHasFocused(false);
+                                //     setTimeout(() => {
+                                //         if (menuItemRefs.current[selectedIndex]) {
+                                //             menuItemRefs.current[selectedIndex].scrollIntoView({
+                                //                 block: 'nearest'
+                                //             });
+                                //         }
+                                //     }, 100);
+                                // };
+                                const handleSelectOpen = () => {
+                                    setMenuOpen(true);
+
+                                    setTimeout(() => {
+                                        if (searchInputRef.current) {
+                                            searchInputRef.current.focus();
+                                        }
+
+                                        if (menuItemRefs.current[selectedIndex]) {
+                                            menuItemRefs.current[selectedIndex].scrollIntoView({
+                                                block: 'nearest'
+                                            });
+                                        }
+                                    }, 100);
+                                };
                                 const handleSelectClose = () => {
                                     setMenuOpen(false);
                                     setHighlightIndex(-1);
@@ -674,6 +703,8 @@ const Mydistributors = () => {
                                                 PaperProps: { sx: { maxHeight: 300 } },
                                                 MenuListProps: {
                                                     onKeyDown: (e) => e.stopPropagation(),
+                                                    disablePadding: true,
+                                                    autoFocusItem: false,
                                                     subheader: (
                                                         <ListSubheader disableSticky>
                                                             <TextField
@@ -684,9 +715,16 @@ const Mydistributors = () => {
                                                                 onChange={handleInputChange}
                                                                 onKeyDown={handleSearchKeyDown}
                                                                 inputProps={{ autoComplete: 'off' }}
-                                                                inputRef={(input) => {
-                                                                    if (input) setTimeout(() => input.focus(), 0);
-                                                                }}
+                                                                // inputRef={(input) => {
+                                                                //     if (input) setTimeout(() => input.focus(), 0);
+                                                                // }}
+                                                                // inputRef={(input) => {
+                                                                //     if (input && !hasFocused) {
+                                                                //         input.focus();
+                                                                //         setHasFocused(true);
+                                                                //     }
+                                                                // }}
+                                                                inputRef={searchInputRef}
                                                                 disabled={myRole === 3}
                                                             />
                                                         </ListSubheader>
@@ -703,7 +741,7 @@ const Mydistributors = () => {
                                                 key={lg.LocationGroupID}
                                                 value={lg.LocationGroupID}
                                                 ref={(el) => (menuItemRefs.current[index] = el)}
-                                                selected={index === highlightIndex}
+                                                // selected={index === highlightIndex}
                                                 onMouseEnter={() => setHighlightIndex(index)}
                                                 onClick={() => chooseItem(lg)}
                                                 sx={index === highlightIndex ? { backgroundColor: 'action.selected' } : {}}
