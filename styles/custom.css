@@ -12,7 +12,7 @@ html {
 }
 main.layout-page-content {
   max-width: 100%;
-  padding-top: 2rem !important;
+  padding-top: 2.5rem !important;
 }
 
 body header .MuiToolbar-root {
@@ -1124,21 +1124,6 @@ body .MuiDialogContent-root .MuiInputBase-root.Mui-disabled {
 .general-tabel-header #addNote-label {
     color: #000 !important;
 }
-.general-title .MuiGrid-container {
-   align-items: flex-end; 
-}
-
-.general-title  .MuiFormControl-root {
-    margin-bottom: 0;
-}
-
-.general-title {
-    margin-bottom: 20px;
-}
-#__next .general-header-title .MuiFormLabel-root ,
-#__next .general-title .MuiFormLabel-root{
-    padding-top: 5px;
-}
 .addNote {
   max-width: 380px;
   width: 100%;
@@ -1341,9 +1326,8 @@ body .training-portal .MuiIconButton-root {
 }
 
 body #__next  .general-header-title {
-    margin-bottom: 20px;align-items: center;
+    margin-bottom: 25px;
 }
-body #__next .general-header-title .content-header-title {margin-top: 8px;}
 
 body #__next .general-tabel-header .MuiSelect-select {
   line-height: 1.8;
@@ -1752,7 +1736,6 @@ div#__next .register-stepper {
 .register-stepper .MuiFormLabel-root {
   white-space: break-spaces;
 }
-
 
 /*********************************************************login-page***************************************************/
 
@@ -2506,7 +2489,6 @@ width: 100%;bottom: 0px;top:0;height: 100vh;
 body label:empty {
     display: none;
 }
- #__next .general-title .MuiGrid-container{gap:15px;}
  #__next .trends-graph h2.MuiTypography-root {
     font-size: 15px;
 }
@@ -2885,22 +2867,14 @@ body .NationalMapSidebar  .rs-tabs .rs-tab-panel {
         margin-right: 0;
 } */
 body .dashboard_skelton, body .global_spinner_loader .Moduleloader {
-    width: calc(100% - 84px);transition: 0.5s;margin-top: 5rem;
+    width: calc(100% - 84px);transition: 0.5s;
 }
 
+body.skelton-loading .dashboard_skelton, 
 body.skelton-loading .global_spinner_loader .Moduleloader {
-    width: calc(100% - 260px);transition: 0.5s;
+    width: calc(100% - 260px);transition: 0.5s;margin-top: 5rem;
 }
-
-body.skelton-loading .dashboard_skelton{
-    width: calc(100% - 290px);transition: 0.5s;
-}
-
-   body .dashboard_skelton{
-        height: calc(100% - 95px);    bottom: 0px;    width: calc(100% - 110px);transition: 0.5s;
-    top: unset;
-    }
-.layout-vertical-nav .MuiList-root .vertical-sidebar .MuiListItemIcon-root { 
+.layout-vertical-nav .MuiList-root .vertical-sidebar .MuiListItemIcon-root {
     margin: 0;
     width: -webkit-fill-available;
     justify-content: center;
