@@ -210,12 +210,23 @@ const AclGuard = props => {
     }
   }, [redirectPath]);
   let ability
+  // useEffect(() => {
+  //   if (auth?.user && auth?.user?.my_role_id && !guestGuard && router.route === '/') {
+  //     const homeRoute = getHomeRoute(auth?.user?.my_role_id)
+  //     router.replace(homeRoute)
+  //   }
+  // }, [auth?.user, guestGuard, router])
   useEffect(() => {
-    if (auth?.user && auth?.user?.my_role_id && !guestGuard && router.route === '/') {
-      const homeRoute = getHomeRoute(auth?.user?.my_role_id)
-      router.replace(homeRoute)
+    if (!auth?.user || guestGuard) return
+
+    if (router.route === '/') {
+      const homeRoute = getHomeRoute(auth.user.my_role_id)
+
+      if (homeRoute && homeRoute !== router.asPath) {
+        router.replace(homeRoute)
+      }
     }
-  }, [auth?.user, guestGuard, router])
+  }, [auth?.user, guestGuard])
 
   if (auth?.user && !ability) {
     ability = buildAbilityFor(auth?.user?.my_role_id, aclAbilities.subject, rolesData)
@@ -381,10 +392,10 @@ const AclGuard = props => {
         </BlankLayout>
       );
     }
-    if (router.route === '/') {
-      window.location.reload()
-      // <Spinner />
-    }
+    // if (router.route === '/') {
+    //   window.location.reload()
+    //   // <Spinner />
+    // }
     const GlobalSpinner = () => {
       const { loading } = useSpinner()
       if (!loading) return null
