@@ -604,6 +604,12 @@ body .MuiButtonBase-root.MuiMenuItem-root:hover .MuiBox-root svg {
 .nav-expanded .fo-logo-ball {
   display: block;
 }
+
+body.no-scroll {
+  overflow: hidden;
+  height: 100vh;
+}
+
 /***************************************************************Navitems***********************************************************/
 
 /***************************************************************Account-settings***********************************************************/
