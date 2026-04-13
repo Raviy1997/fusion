@@ -42,6 +42,7 @@ import { regions } from 'src/hooks/settings/regions'
 import { MaterialReactTable } from 'material-react-table'
 import { Autocomplete } from "@mui/material"
 import { UsersContext } from 'src/context/settings/UsersContext';
+import { useAuth } from 'src/hooks/authentication/useAuth';
 // import Icon from "src/@core/components/icon"
 
 const schema = yup.object().shape({
@@ -199,9 +200,11 @@ const ITEM_PADDING_TOP = 8
 
 const Users = () => {
     const router = useRouter()
+    const auth = useAuth();
     const [selectedRow, setSelectedRow] = useState(null);
     const [anchorEl, setAnchorEl] = useState(null)
     const storedUser = localStorage.getItem('userData');
+    console.log(storedUser, "storedUser")
     const [accessType, setAccessType] = useState('default');
     const parsedUser = storedUser ? JSON.parse(storedUser) : null;
     const currentUserEmail = parsedUser?.useremail || parsedUser?.email;
@@ -1537,10 +1540,11 @@ const Users = () => {
             )
             return
         }
-
+        localStorage.setItem('previousUserRoute', router.route)
         const res = await usersData.loginAsUser(selectedUser.email)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
-            window.location.reload();
+            router.replace('/')
+            // window.location.reload();
             setOpenLogin(false)
         }
     }

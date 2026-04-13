@@ -568,7 +568,7 @@ const ItemizedSalesReport = forwardRef(({ orderPreview, fusionAddress }, ref) =>
                                 <tbody>
                                     <tr>
                                         <td >
-                                            <h1 style={heading}>Fusion Orthopedddics</h1>
+                                            <h1 style={heading}>Fusion Orthopedics</h1>
                                             <h4 style={headingH4}>Itemized Sales Report</h4>
                                             <h5 style={headingH5}>{dateRange}</h5>
                                         </td>

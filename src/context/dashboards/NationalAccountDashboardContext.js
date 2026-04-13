@@ -172,7 +172,7 @@ const NationalAccountDashboardProvider = ({ children }) => {
 
 
     const fetchFilteredDoctorTrendMom = async (myDoctorsArray = [], days = '30') => {
-        setLoading(true)
+        // setLoading(true)
 
         const formData = new URLSearchParams()
         formData.append('my_doctors', myDoctorsArray)
@@ -189,7 +189,7 @@ const NationalAccountDashboardProvider = ({ children }) => {
                 }
             })
             if (response?.messageCode === 200 && response?.messageType === 'success') {
-                setFilteredDoctorTrend(response.data)
+                // setFilteredDoctorTrend(response.data)
                 return response
             } else {
                 toast.error(response.message)
@@ -197,7 +197,7 @@ const NationalAccountDashboardProvider = ({ children }) => {
         } catch (error) {
             console.error('Error fetching filtered view sales by:', error)
         } finally {
-            setLoading(false)
+            // setLoading(false)
         }
     }
 
@@ -236,7 +236,7 @@ const NationalAccountDashboardProvider = ({ children }) => {
     }
 
     const fetchFilteredMyDoctor = async (npi) => {
-        setLoading(true)
+        // setLoading(true)
 
         const formData = new URLSearchParams()
         formData.append('doctor', npi)
@@ -254,7 +254,7 @@ const NationalAccountDashboardProvider = ({ children }) => {
 
 
             if (response?.messageCode === 200 && response?.messageType === 'success') {
-                setFilteredMySalesTrendGraph(response.data)
+                // setFilteredMySalesTrendGraph(response.data)
                 return response
             } else {
                 toast.error(response.message)
@@ -262,13 +262,13 @@ const NationalAccountDashboardProvider = ({ children }) => {
         } catch (error) {
             console.error('Error fetching filtered view sales by:', error)
         } finally {
-            setLoading(false)
+            // setLoading(false)
         }
     }
 
 
     const fetchFilteredDoctorTopProducts = async (myDoctorsArray = [], days = '0') => {
-        setLoading(true)
+        // setLoading(true)
 
         const formData = new URLSearchParams()
         formData.append('doctor', myDoctorsArray)
@@ -295,13 +295,13 @@ const NationalAccountDashboardProvider = ({ children }) => {
         } catch (error) {
             console.error('Error fetching filtered view sales by:', error)
         } finally {
-            setLoading(false)
+            // setLoading(false)
         }
     }
 
 
     const fetchFilteredSalesDistrTrendYoy = async (myDistArray = [], days = '30') => {
-        setLoading(true)
+        // setLoading(true)
 
         const formData = new URLSearchParams()
         formData.append('dist_ids', myDistArray)
@@ -326,13 +326,13 @@ const NationalAccountDashboardProvider = ({ children }) => {
         } catch (error) {
             console.error('Error fetching filtered view sales by:', error)
         } finally {
-            setLoading(false)
+            // setLoading(false)
         }
     }
 
 
     const fetchFilteredSalesDistrTrendMom = async (myDistArray = [], days = '30') => {
-        setLoading(true)
+        // setLoading(true)
 
         const formData = new URLSearchParams()
         formData.append('dist_ids', myDistArray)
@@ -357,7 +357,7 @@ const NationalAccountDashboardProvider = ({ children }) => {
         } catch (error) {
             console.error('Error fetching filtered view sales by:', error)
         } finally {
-            setLoading(false)
+            // setLoading(false)
         }
     }
 

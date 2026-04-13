@@ -58,7 +58,12 @@ import { useRouter } from 'next/router'
 const stepOneSchema = yup.object().shape({
     firstName: yup.string().required('First Name is required'),
     lastName: yup.string().required('Last Name is required'),
-    email: yup.string().email('Enter a valid email').required('Email is required'),
+    // email: yup.string().email('Enter a valid email').required('Email is required'),
+    email: yup
+        .string()
+        .transform((value) => value?.replace(/\s+/g, '')) // 🔥 remove ALL spaces
+        .email('Enter a valid email')
+        .required('Email is required'),
     password: yup.string().required('Password is required'),
     password2: yup
         .string()
@@ -450,8 +455,14 @@ const RegisterPage = () => {
                                         //         });
                                         //     }
                                         // }}
+                                        // onChange={(e) => {
+                                        //     onChange(e);
+                                        //     setIsEmailValid(false);
+                                        // }}
                                         onChange={(e) => {
-                                            onChange(e);
+                                            let value = e.target.value;
+                                            value = value.replace(/\s+/g, '');
+                                            onChange(value);
                                             setIsEmailValid(false);
                                         }}
                                         onBlur={async (e) => {

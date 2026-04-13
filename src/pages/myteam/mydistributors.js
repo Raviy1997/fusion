@@ -277,7 +277,6 @@ const Mydistributors = () => {
             },
         };
 
-        // ✅ Start building
         let finalColumns = [...dataColumns];
 
         // Add distributor if role allows
@@ -285,7 +284,6 @@ const Mydistributors = () => {
             finalColumns.push(distributorColumn);
         }
 
-        // ✅ Ensure actions column is always last
         finalColumns = [
             ...finalColumns.filter((col) => col.accessorKey !== 'actions'),
             actionsColumn,
@@ -345,6 +343,9 @@ const Mydistributors = () => {
             )
             return
         }
+
+        localStorage.setItem('previousUserRoute', route.route)
+
         const res = await usersData.loginAsUser(selectedRow?.email)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             setOpenLogInModal(false)

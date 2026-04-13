@@ -109,7 +109,7 @@ const FeatureProducts = () => {
             )
         })
     }
-
+    const [openTooltip, setOpenTooltip] = useState(false);
     const handleSyncProducts = async () => {
         // const res = await products.syncProductTree()
 
@@ -138,12 +138,35 @@ const FeatureProducts = () => {
                             Featured Products
                         </Typography>
                         {syncProductTreeStatus ? (
-                            <Tooltip title="Product Tree sync is currently in progress. Please wait until the process is complete." arrow>
+                            // <Tooltip title="Product Tree sync is currently in progress. Please wait until the process is complete." arrow>
+                            //     <span>
+                            //         <Button
+                            //             variant="outlined"
+                            //             disabled
+                            //             sx={{ cursor: 'default', padding: '6px 16px !important' }}
+                            //         >
+                            //             In Progress
+                            //         </Button>
+                            //     </span>
+                            // </Tooltip>
+
+                            <Tooltip
+                                title="Product Tree sync is currently in progress. Please wait until the process is complete."
+                                arrow
+                                open={openTooltip}
+                                enterTouchDelay={0}
+                                onOpen={() => setOpenTooltip(true)}
+                                onClose={() => setOpenTooltip(false)}
+                                disableHoverListener={false}
+                                disableFocusListener
+                                disableTouchListener={false}
+                            >
                                 <span>
                                     <Button
                                         variant="outlined"
                                         disabled
                                         sx={{ cursor: 'default', padding: '6px 16px !important' }}
+                                        onClick={() => setOpenTooltip(prev => !prev)}
                                     >
                                         In Progress
                                     </Button>

@@ -738,7 +738,7 @@ const requestInventoryConfirmation = () => {
             }
         }
     }, [activeInventory?.toAddress_Id, activeInventory?.toAddressName, filteredAddresses, setValue]);
-
+    const isTableEmpty = !localPartsData || localPartsData.length === 0;
     useEffect(() => {
         if (activeInventory) {
             initializedRef.current = true;
@@ -1142,10 +1142,10 @@ const requestInventoryConfirmation = () => {
                         </Grid>
                         <Grid className="rightSide" item xs={12} sm={12} md={6} lg={6} sx={{ display: 'flex', flexWrap: 'wrap', flexDirection: 'row', justifyContent: 'end', gap: 4 }}>
                             <Button variant="outlined" onClick={handleChangeRoute}>Cancel</Button>
-                            <Button variant="outlined" onClick={handleSubmit(handleSaveProgressOrder)}>Save Progress</Button>
+                            <Button variant="outlined" disabled={isTableEmpty} onClick={handleSubmit(handleSaveProgressOrder)}>Save Progress</Button>
                             {isAlloGraftProduct ?
-                                <Button variant="contained" onClick={handleSubmit(handleSubmitAllograftPlaceOrder)} disabled={!isFormAllograftValid}>Request Inventory</Button>
-                                : <Button variant="contained" onClick={handleSubmit(handleSubmitPlaceOrder)} disabled={!isFormValid()}>Request Inventory</Button>
+                                <Button variant="contained" onClick={handleSubmit(handleSubmitAllograftPlaceOrder)} disabled={isTableEmpty || !isFormAllograftValid}>Request Inventory</Button>
+                                : <Button variant="contained" onClick={handleSubmit(handleSubmitPlaceOrder)} disabled={isTableEmpty || !isFormValid()}>Request Inventory</Button>
                             }
                         </Grid>
                     </Grid>

@@ -93,14 +93,14 @@ const salesOrderSummary = () => {
     };
 
     const defaultIDNOption = {
-        fo_fusion_facility_id: "0",
-        network_name: "All IDNs, or select one from the list...",
+        network_id: "0",
+        name: "All IDNs, or select one from the list...",
         isDefault: true,
     };
 
     const defaultGPOOption = {
-        fo_fusion_facility_id: "0",
-        network_name: "All GPOs, or select one from the list...",
+        network_id: "0",
+        name: "All GPOs, or select one from the list...",
         isDefault: true,
     };
 
@@ -284,8 +284,8 @@ const salesOrderSummary = () => {
         const isAllRegionsSelected = data.regions.some(f => f.id === "0")
         const isAllFacilitiesSelected = data.facilities.some(f => f.number === "0")
         const isAllProductItemNumbersSelected = data.productItemNumbers.some(f => f.num === "All items, select one from the list")
-        const isAllIDNsSelected = data.idn.some(f => f.fo_fusion_facility_id === "0")
-        const isAllGPOsSelected = data.gpo.some(f => f.fo_fusion_facility_id === "0")
+        const isAllIDNsSelected = data.idn.some(f => f.network_id === "0")
+        const isAllGPOsSelected = data.gpo.some(f => f.network_id === "0")
 
         if (divisionsData.length === 1) {
             myDivision = divisionsData[0].division_id;
@@ -341,15 +341,15 @@ const salesOrderSummary = () => {
         }
 
         if (isAllIDNsSelected) {
-            idns = idnsData.map(f => f.fo_fusion_facility_id).filter(Boolean)
+            idns = idnsData.map(f => f.network_id).filter(Boolean)
         } else {
-            idns = data.idn.map(f => f.fo_fusion_facility_id).filter(Boolean)
+            idns = data.idn.map(f => f.network_id).filter(Boolean)
         }
 
         if (isAllGPOsSelected) {
-            gpos = gposData.map(f => f.fo_fusion_facility_id).filter(Boolean)
+            gpos = gposData.map(f => f.network_id).filter(Boolean)
         } else {
-            gpos = data.gpo.map(f => f.fo_fusion_facility_id).filter(Boolean)
+            gpos = data.gpo.map(f => f.network_id).filter(Boolean)
         }
 
         const daterange = `${format(new Date(startDateRange), 'MM-dd-yyyy')} to ${format(new Date(endDateRange), 'MM-dd-yyyy')}`
@@ -1048,10 +1048,10 @@ const salesOrderSummary = () => {
                                                         options={updatedIDNSData}
                                                         filterSelectedOptions={false}
                                                         sx={{ width: '100%', mb: 6 }}
-                                                        getOptionLabel={(option) => String(option?.network_name || '')}
+                                                        getOptionLabel={(option) => String(option?.name || '')}
                                                         value={value}
                                                         onChange={handleChange}
-                                                        isOptionEqualToValue={(option, value) => option.network_name === value.network_name}
+                                                        isOptionEqualToValue={(option, value) => option.name === value.name}
                                                         slotProps={{
                                                             popper: {
                                                                 sx: {
@@ -1073,7 +1073,7 @@ const salesOrderSummary = () => {
 
                                                                 return (
                                                                     <Chip
-                                                                        label={option.network_name}
+                                                                        label={option.name}
                                                                         {...getTagProps({ index })}
                                                                         onDelete={isDefault ? undefined : getTagProps({ index }).onDelete}
                                                                         sx={{
@@ -1123,10 +1123,10 @@ const salesOrderSummary = () => {
                                                         options={updatedGPOSData}
                                                         filterSelectedOptions={false}
                                                         sx={{ width: '100%', mb: 6 }}
-                                                        getOptionLabel={(option) => String(option?.network_name || '')}
+                                                        getOptionLabel={(option) => String(option?.name || '')}
                                                         value={value}
                                                         onChange={handleChange}
-                                                        isOptionEqualToValue={(option, value) => option.network_name === value.network_name}
+                                                        isOptionEqualToValue={(option, value) => option.name === value.name}
                                                         slotProps={{
                                                             popper: {
                                                                 sx: {
@@ -1148,7 +1148,7 @@ const salesOrderSummary = () => {
 
                                                                 return (
                                                                     <Chip
-                                                                        label={option.network_name}
+                                                                        label={option.name}
                                                                         {...getTagProps({ index })}
                                                                         onDelete={isDefault ? undefined : getTagProps({ index }).onDelete}
                                                                         sx={{

@@ -1,10 +1,7 @@
-// ** Third Party Imports
 import axios from 'axios'
 
-// ** Layout Import
 import BlankLayout from 'src/@core/layouts/BlankLayout'
 
-// ** Demo Components Imports
 import PrintPage from 'src/views/apps/invoice/print/PrintPage'
 
 const InvoicePrint = ({ id }) => {

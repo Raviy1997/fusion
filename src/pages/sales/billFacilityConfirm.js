@@ -477,9 +477,9 @@ const billFacilityConfirm = () => {
 
 
     useEffect(() => {
-        const isLoading = billFacility.loading
+        const isLoading = billFacility.loading || inventory.loading
         setLoading(isLoading)
-    }, [billFacility.loading, setLoading])
+    }, [billFacility.loading, inventory.loading, setLoading])
 
     useEffect(() => {
         const data = sessionStorage.getItem('billFacilityData')
@@ -581,7 +581,7 @@ const billFacilityConfirm = () => {
                 initialPrices[item.product_number] = item.unit_price.toString()
             })
             setEditedFloorPrices(initialPrices)
-            setOpenFloorPriceModal(true)
+            // setOpenFloorPriceModal(true)
         }
     }, [responseData, floorPriceItems.length])
 
@@ -2172,7 +2172,7 @@ const billFacilityConfirm = () => {
             {/* floor module */}
             <Dialog
                 open={openFloorPriceModal}
-                onClose={() => {}}
+                onClose={() => { }}
                 aria-labelledby='floor-price-dialog-title'
                 BackdropProps={{ style: { backgroundColor: 'rgba(255,255,255,0.85)' } }}
                 sx={{
@@ -2244,93 +2244,93 @@ const billFacilityConfirm = () => {
 
                                 {/* Scrollable line items */}
                                 <Box className='floor-items-scroll' sx={{ overflowY: 'scroll', minHeight: 0, maxHeight: { xs: '35vh', sm: '40vh', md: '380px' }, '&::-webkit-scrollbar': { width: '6px' }, '&::-webkit-scrollbar-track': { background: '#f1f1f1', borderRadius: '3px' }, '&::-webkit-scrollbar-thumb': { background: '#ccc', borderRadius: '3px' }, '&::-webkit-scrollbar-thumb:hover': { background: '#aaa' } }}>
-                                <table className="fpm-table" style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '0', tableLayout: 'fixed' }}>
-                                    <colgroup>
-                                        <col style={{ width: '35%' }} />
-                                        <col style={{ width: '18%' }} />
-                                        <col style={{ width: '22%' }} />
-                                        <col style={{ width: '15%' }} />
-                                    </colgroup>
-                                    <thead style={{ position: 'sticky', top: 0, zIndex: 1 }}>
-                                        <tr style={{ backgroundColor: '#f5f5f5' }}>
-                                            <th style={{ padding: '4px 6px', textAlign: 'left', borderBottom: '2px solid #e0e0e0', fontSize: '9px', fontWeight: 600, color: '#666', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
-                                                <Tooltip title="Individual items can be priced below the floor as long as Your Total price meets the Required Floor total." placement="top" arrow>
-                                                    <span style={{ cursor: 'help', borderBottom: '1px dashed #999' }}>Product</span>
-                                                </Tooltip>
-                                            </th>
-                                            <th style={{ padding: '4px 6px', textAlign: 'right', borderBottom: '2px solid #e0e0e0', fontSize: '9px', fontWeight: 600, color: '#666', textTransform: 'uppercase', letterSpacing: '0.3px', textAlign: 'left' }}>Floor Price</th>
-                                            <th style={{ padding: '4px 6px', textAlign: 'right', borderBottom: '2px solid #e0e0e0', fontSize: '9px', fontWeight: 600, color: '#666', textTransform: 'uppercase', letterSpacing: '0.3px', textAlign: 'left' }}>Your Price</th>
-                                            <th style={{ padding: '4px 6px', textAlign: 'right', borderBottom: '2px solid #e0e0e0', fontSize: '9px', fontWeight: 600, color: '#666', textTransform: 'uppercase', letterSpacing: '0.3px', whiteSpace: 'nowrap' }}>Item Total</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {floorPriceItems.map((item, index) => {
-                                            const editedPrice = parseFloat(editedFloorPrices[item.product_number] ?? item.unit_price) || 0
-                                            const qty = parseFloat(item.quantity || 1)
-                                            const lineTotal = editedPrice * qty
-                                            const isBelowFloor = editedPrice < parseFloat(item.full_commission_price)
+                                    <table className="fpm-table" style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '0', tableLayout: 'fixed' }}>
+                                        <colgroup>
+                                            <col style={{ width: '35%' }} />
+                                            <col style={{ width: '18%' }} />
+                                            <col style={{ width: '22%' }} />
+                                            <col style={{ width: '15%' }} />
+                                        </colgroup>
+                                        <thead style={{ position: 'sticky', top: 0, zIndex: 1 }}>
+                                            <tr style={{ backgroundColor: '#f5f5f5' }}>
+                                                <th style={{ padding: '4px 6px', textAlign: 'left', borderBottom: '2px solid #e0e0e0', fontSize: '9px', fontWeight: 600, color: '#666', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
+                                                    <Tooltip title="Individual items can be priced below the floor as long as Your Total price meets the Required Floor total." placement="top" arrow>
+                                                        <span style={{ cursor: 'help', borderBottom: '1px dashed #999' }}>Product</span>
+                                                    </Tooltip>
+                                                </th>
+                                                <th style={{ padding: '4px 6px', textAlign: 'right', borderBottom: '2px solid #e0e0e0', fontSize: '9px', fontWeight: 600, color: '#666', textTransform: 'uppercase', letterSpacing: '0.3px', textAlign: 'left' }}>Floor Price</th>
+                                                <th style={{ padding: '4px 6px', textAlign: 'right', borderBottom: '2px solid #e0e0e0', fontSize: '9px', fontWeight: 600, color: '#666', textTransform: 'uppercase', letterSpacing: '0.3px', textAlign: 'left' }}>Your Price</th>
+                                                <th style={{ padding: '4px 6px', textAlign: 'right', borderBottom: '2px solid #e0e0e0', fontSize: '9px', fontWeight: 600, color: '#666', textTransform: 'uppercase', letterSpacing: '0.3px', whiteSpace: 'nowrap' }}>Item Total</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {floorPriceItems.map((item, index) => {
+                                                const editedPrice = parseFloat(editedFloorPrices[item.product_number] ?? item.unit_price) || 0
+                                                const qty = parseFloat(item.quantity || 1)
+                                                const lineTotal = editedPrice * qty
+                                                const isBelowFloor = editedPrice < parseFloat(item.full_commission_price)
 
-                                            return (
-                                                <tr key={index} style={{ backgroundColor: index % 2 === 0 ? '#fff' : '#fafafa' }}>
-                                                    <td style={{ padding: '3px 6px', borderBottom: '1px solid #eee', maxWidth: 0, overflow: 'hidden' }}>
-                                                        <Typography variant='body2' fontWeight={600} sx={{ fontSize: '8px', whiteSpace: 'normal', lineHeight: 1.2, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{item.product_name}</Typography>
-                                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                                            <Typography variant='caption' sx={{ color: '#888', fontSize: '8px', whiteSpace: 'nowrap' }}>{item.product_number}</Typography>
-                                                            {isBelowFloor && (
-                                                                <Tooltip title="Individual items can be priced below the floor as long as Your Total price meets the Required Floor total." placement="top" arrow>
-                                                                    <Box component='span' sx={{
-                                                                        display: 'inline-flex', alignItems: 'center',
-                                                                        px: 0.5, py: 0, borderRadius: '3px',
-                                                                        backgroundColor: '#fef2f2', border: '1px solid #fca5a5',
-                                                                        fontSize: '8px', fontWeight: 700, color: '#dc2626',
-                                                                        whiteSpace: 'nowrap', lineHeight: '14px', cursor: 'help'
-                                                                    }}>
-                                                                        ↓ Below Floor
-                                                                    </Box>
-                                                                </Tooltip>
-                                                            )}
-                                                        </Box>
-                                                    </td>
-                                                    <td style={{ padding: '3px 6px', textAlign: 'left', borderBottom: '1px solid #eee', whiteSpace: 'nowrap' }}>
-                                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3 }}><Typography variant='body2' sx={{ fontSize: '10px', fontWeight: 500 }}>${parseFloat(item.full_commission_price).toFixed(2)}</Typography><Typography variant='caption' sx={{ color: '#999', fontSize: '9px' }}>ea</Typography></Box>
-                                                    </td>
-                                                    <td style={{ padding: '3px 6px', textAlign: 'left', borderBottom: '1px solid #eee', whiteSpace: 'nowrap' }}>
-                                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3 }}>
-                                                            <Typography variant='body2' sx={{ fontSize: '10px', color: '#333' }}>$</Typography>
-                                                            <input
-                                                                type="number"
-                                                                step="0.01"
-                                                                min="0"
-                                                                value={editedFloorPrices[item.product_number] ?? item.unit_price}
-                                                                onChange={(e) => {
-                                                                    const val = e.target.value
-                                                                    setEditedFloorPrices(prev => ({ ...prev, [item.product_number]: val }))
-                                                                }}
-                                                                style={{
-                                                                    width: '55px',
-                                                                    textAlign: 'right',
-                                                                    border: '1px solid #ccc',
-                                                                    borderRadius: '4px',
-                                                                    padding: '2px 3px',
-                                                                    fontSize: '10px',
-                                                                    fontWeight: 500,
-                                                                    outline: 'none',
-                                                                    appearance: 'textfield',
-                                                                    MozAppearance: 'textfield',
-                                                                    WebkitAppearance: 'none',
-                                                                }}
-                                                            />
-                                                            <Typography variant='caption' sx={{ color: '#999', fontSize: '9px' }}>ea × {qty}</Typography>
-                                                        </Box>
-                                                    </td>
-                                                    <td style={{ padding: '3px 6px', textAlign: 'right', borderBottom: '1px solid #eee', whiteSpace: 'nowrap' }}>
-                                                        <Typography variant='body2' sx={{ fontSize: '10px', fontWeight: 500 }}>${lineTotal.toFixed(2)}</Typography>
-                                                    </td>
-                                                </tr>
-                                            )
-                                        })}
-                                    </tbody>
-                                </table>
+                                                return (
+                                                    <tr key={index} style={{ backgroundColor: index % 2 === 0 ? '#fff' : '#fafafa' }}>
+                                                        <td style={{ padding: '3px 6px', borderBottom: '1px solid #eee', maxWidth: 0, overflow: 'hidden' }}>
+                                                            <Typography variant='body2' fontWeight={600} sx={{ fontSize: '8px', whiteSpace: 'normal', lineHeight: 1.2, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{item.product_name}</Typography>
+                                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                                                <Typography variant='caption' sx={{ color: '#888', fontSize: '8px', whiteSpace: 'nowrap' }}>{item.product_number}</Typography>
+                                                                {isBelowFloor && (
+                                                                    <Tooltip title="Individual items can be priced below the floor as long as Your Total price meets the Required Floor total." placement="top" arrow>
+                                                                        <Box component='span' sx={{
+                                                                            display: 'inline-flex', alignItems: 'center',
+                                                                            px: 0.5, py: 0, borderRadius: '3px',
+                                                                            backgroundColor: '#fef2f2', border: '1px solid #fca5a5',
+                                                                            fontSize: '8px', fontWeight: 700, color: '#dc2626',
+                                                                            whiteSpace: 'nowrap', lineHeight: '14px', cursor: 'help'
+                                                                        }}>
+                                                                            ↓ Below Floor
+                                                                        </Box>
+                                                                    </Tooltip>
+                                                                )}
+                                                            </Box>
+                                                        </td>
+                                                        <td style={{ padding: '3px 6px', textAlign: 'left', borderBottom: '1px solid #eee', whiteSpace: 'nowrap' }}>
+                                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3 }}><Typography variant='body2' sx={{ fontSize: '10px', fontWeight: 500 }}>${parseFloat(item.full_commission_price).toFixed(2)}</Typography><Typography variant='caption' sx={{ color: '#999', fontSize: '9px' }}>ea</Typography></Box>
+                                                        </td>
+                                                        <td style={{ padding: '3px 6px', textAlign: 'left', borderBottom: '1px solid #eee', whiteSpace: 'nowrap' }}>
+                                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.3 }}>
+                                                                <Typography variant='body2' sx={{ fontSize: '10px', color: '#333' }}>$</Typography>
+                                                                <input
+                                                                    type="number"
+                                                                    step="0.01"
+                                                                    min="0"
+                                                                    value={editedFloorPrices[item.product_number] ?? item.unit_price}
+                                                                    onChange={(e) => {
+                                                                        const val = e.target.value
+                                                                        setEditedFloorPrices(prev => ({ ...prev, [item.product_number]: val }))
+                                                                    }}
+                                                                    style={{
+                                                                        width: '55px',
+                                                                        textAlign: 'right',
+                                                                        border: '1px solid #ccc',
+                                                                        borderRadius: '4px',
+                                                                        padding: '2px 3px',
+                                                                        fontSize: '10px',
+                                                                        fontWeight: 500,
+                                                                        outline: 'none',
+                                                                        appearance: 'textfield',
+                                                                        MozAppearance: 'textfield',
+                                                                        WebkitAppearance: 'none',
+                                                                    }}
+                                                                />
+                                                                <Typography variant='caption' sx={{ color: '#999', fontSize: '9px' }}>ea × {qty}</Typography>
+                                                            </Box>
+                                                        </td>
+                                                        <td style={{ padding: '3px 6px', textAlign: 'right', borderBottom: '1px solid #eee', whiteSpace: 'nowrap' }}>
+                                                            <Typography variant='body2' sx={{ fontSize: '10px', fontWeight: 500 }}>${lineTotal.toFixed(2)}</Typography>
+                                                        </td>
+                                                    </tr>
+                                                )
+                                            })}
+                                        </tbody>
+                                    </table>
                                 </Box>
 
                                 {/* Static case total — always visible */}
@@ -2392,7 +2392,8 @@ const billFacilityConfirm = () => {
                                             <Box sx={{ position: 'relative', mb: 1 }}>
                                                 {/* Bubble */}
                                                 <Box sx={{ position: 'absolute', bottom: '16px', left: `${clampedPct}%`, transform: 'translateX(-50%)', zIndex: 2, pointerEvents: 'none', transition: 'left 0.2s ease' }}>
-                                                    <Box sx={{ backgroundColor: '#f5a623', color: '#fff', borderRadius: '4px', px: 0.8, py: '1px', whiteSpace: 'nowrap', fontSize: 10, fontWeight: 700, boxShadow: '0 1px 4px rgba(0,0,0,0.2)', position: 'relative',
+                                                    <Box sx={{
+                                                        backgroundColor: '#f5a623', color: '#fff', borderRadius: '4px', px: 0.8, py: '1px', whiteSpace: 'nowrap', fontSize: 10, fontWeight: 700, boxShadow: '0 1px 4px rgba(0,0,0,0.2)', position: 'relative',
                                                         '&::after': { content: '""', position: 'absolute', top: '100%', left: '50%', transform: 'translateX(-50%)', borderWidth: '3px', borderStyle: 'solid', borderColor: '#f5a623 transparent transparent transparent' }
                                                     }}>
                                                         ${currentTotal.toFixed(2)} ({deductionLabel})
@@ -2411,13 +2412,13 @@ const billFacilityConfirm = () => {
                                     )
                                 })()}
 
-                                                                {!isTotalMet && (
+                                {!isTotalMet && (
                                     <Box sx={{ mt: 4, p: 3, backgroundColor: '#fff8f0', border: '1px solid #ffc107', borderRadius: '8px' }}>
                                         <Typography variant='body2' sx={{ mb: 2, fontWeight: 600, color: '#c0392b' }}>
                                             <Icon icon="mdi:alert-circle-outline" fontSize={16} style={{ verticalAlign: 'middle', marginRight: 6 }} />
                                             Reason for a Floor Override Request <span style={{ color: '#856404' }}>*</span>
                                         </Typography>
-                            
+
                                         <CustomTextField
                                             fullWidth
                                             multiline
