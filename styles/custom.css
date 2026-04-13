@@ -604,6 +604,12 @@ body .MuiButtonBase-root.MuiMenuItem-root:hover .MuiBox-root svg {
 .nav-expanded .fo-logo-ball {
   display: block;
 }
+
+body.no-scroll {
+  overflow: hidden;
+  height: 100vh;
+}
+
 /***************************************************************Navitems***********************************************************/
 
 /***************************************************************Account-settings***********************************************************/
@@ -2435,7 +2441,8 @@ body .fo-box-shadow {
 .dashboardwraper svg.iconify {
     cursor: pointer;
 }
-.doctorDetails label {
+.doctorDetails label,
+.facilityDetailsPage label {
     font-weight: 600;
     text-transform: uppercase;
     padding-left: 0px !important;

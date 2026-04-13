@@ -1948,6 +1948,7 @@ const Users = () => {
                                     pagination: paginationUserApproval,
                                     sorting: userApprovalSorting,
                                     globalFilter: userApprovalGlobalFilter,
+                                    isLoading: usersData.loading,
                                 }}
                                 onSortingChange={(updater) => {
                                     setUserApprovalSorting((prev) => {
@@ -2099,11 +2100,20 @@ const Users = () => {
                                         </Box>
                                     )
                                 }}
-                                renderEmptyRowsFallback={() => (
-                                    <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                        <Typography className="no-data-table">No data available</Typography>
-                                    </Box>
-                                )}
+                                // renderEmptyRowsFallback={() => (
+                                //     <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                //         <Typography className="no-data-table">No data available</Typography>
+                                //     </Box>
+                                // )}
+                                renderEmptyRowsFallback={() => {
+                                    if (usersData.loading) return null
+
+                                    return (
+                                        <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                            <Typography className="no-data-table">No data available</Typography>
+                                        </Box>
+                                    )
+                                }}
                             />
 
                         }
@@ -2139,6 +2149,8 @@ const Users = () => {
                                 state={{
                                     pagination: paginationUserApproved,
                                     sorting: userApprovedSorting,
+                                    isLoading: usersData.loading,
+                                    // showProgressBars: usersData.loading,
                                     // globalFilter: userApprovedGlobalFilter,
                                 }}
                                 onSortingChange={(updater) => {
@@ -2295,11 +2307,20 @@ const Users = () => {
                                         </Box>
                                     )
                                 }}
-                                renderEmptyRowsFallback={() => (
-                                    <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                        <Typography className="no-data-table">No data available</Typography>
-                                    </Box>
-                                )}
+                                // renderEmptyRowsFallback={() => (
+                                //     <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                //         <Typography className="no-data-table">No data available</Typography>
+                                //     </Box>
+                                // )}
+                                renderEmptyRowsFallback={() => {
+                                    if (usersData.loading) return null
+
+                                    return (
+                                        <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                            <Typography className="no-data-table">No data available</Typography>
+                                        </Box>
+                                    )
+                                }}
                             />
                         }
                     </Box>
