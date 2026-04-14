@@ -791,7 +791,7 @@ const savedOrders = () => {
                             enableFullScreenToggle={false}
                             enableColumnFilters={false}
                             enableRowActions={true}
-                            state={{ pagination, globalFilter }}
+                            state={{ pagination, globalFilter, isLoading: inventory.loading, }}
                             rowCount={filteredData.length}
                             onPaginationChange={setPagination}
                             onGlobalFilterChange={setGlobalFilter}
