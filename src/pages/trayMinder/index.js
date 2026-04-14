@@ -463,6 +463,7 @@ const index = () => {
                     <DataGrid
                         autoHeight
                         columns={columns}
+                        loading={groupData.loading}
                         pageSizeOptions={[10, 25, 50, 100]}
                         paginationModel={paginationModel}
                         slots={{ toolbar: QuickSearchToolbar }}

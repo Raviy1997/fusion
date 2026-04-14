@@ -1,5 +1,5 @@
 import { Box, Card, Grid, Skeleton } from "@mui/material";
-
+import { useEffect } from "react";
 const { useRouter } = require("next/router");
 const { useDashboardLoading } = require("src/context/DashboardLoadingContext");
 
@@ -14,6 +14,34 @@ export const DashboardSkeleton = () => {
         router.asPath.startsWith('/dashboards/productCategoryDashboard');
 
     if (!skeletonLoader || !dashboardLoading) return null;
+
+    useEffect(() => {
+        const toggleScroll = () => {
+            const exists = document.querySelector(".dashboard_skelton");
+            document.body.classList.toggle("no-scroll", !!exists);
+        };
+
+        // Run initially
+        toggleScroll();
+
+        // Watch DOM changes
+        const observer = new MutationObserver(() => {
+            toggleScroll();
+        });
+
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+        });
+
+        return () => {
+            observer.disconnect();
+            document.body.classList.remove("no-scroll");
+        };
+    }, []);
+
+
+
 
     return (
         <Box className="dashboard_skelton" sx={{ p: 5 }} >

@@ -222,10 +222,10 @@ const overrideRequest = () => {
                 Cell: ({ row }) => {
                     const type = row.original.override_type || 'Normal'
                     const chipColors = {
-                        Locked:  { bg: '#e8f5e9', color: '#2e7d32', border: '#81c784' },
+                        Locked: { bg: '#e8f5e9', color: '#2e7d32', border: '#81c784' },
                         Capcode: { bg: '#e3f2fd', color: '#1565c0', border: '#90caf9' },
-                        Floor:   { bg: '#ffebee', color: '#c62828', border: '#ef9a9a' },
-                        Normal:  { bg: '#fff3e0', color: '#e65100', border: '#ffb74d' },
+                        Floor: { bg: '#ffebee', color: '#c62828', border: '#ef9a9a' },
+                        Normal: { bg: '#fff3e0', color: '#e65100', border: '#ffb74d' },
                     }
                     const c = chipColors[type] || chipColors.Normal
                     return (
@@ -1136,6 +1136,7 @@ const overrideRequest = () => {
                                 pagination,
                                 globalFilter,
                                 sorting,
+                                isLoading: billFacility.loading,
                             }}
                             onSortingChange={(updater) => {
                                 setSorting((prev) => {
@@ -1463,10 +1464,10 @@ const overrideRequest = () => {
                             Override Price Request for {overrideRequestOrderDetails?.facility_name}
                             {selectedRow?.override_type && (() => {
                                 const badgeColors = {
-                                    Locked:  { bg: '#e8f5e9', color: '#2e7d32', border: '#81c784' },
+                                    Locked: { bg: '#e8f5e9', color: '#2e7d32', border: '#81c784' },
                                     Capcode: { bg: '#e3f2fd', color: '#1565c0', border: '#90caf9' },
-                                    Floor:   { bg: '#ffebee', color: '#c62828', border: '#ef9a9a' },
-                                    Normal:  { bg: 'rgba(255,255,255,0.2)', color: '#fff', border: 'rgba(255,255,255,0.4)' },
+                                    Floor: { bg: '#ffebee', color: '#c62828', border: '#ef9a9a' },
+                                    Normal: { bg: 'rgba(255,255,255,0.2)', color: '#fff', border: 'rgba(255,255,255,0.4)' },
                                 }
                                 const bc = badgeColors[selectedRow.override_type] || badgeColors.Normal
                                 return (
@@ -1527,48 +1528,48 @@ const overrideRequest = () => {
                             const showFloorPrice = selectedRow?.override_type === 'Floor'
                             const thBase = { padding: '10px 12px', borderBottom: '2px solid #e0e0e0', fontSize: 11, fontWeight: 600, color: '#666', textTransform: 'uppercase', letterSpacing: '0.4px', position: 'sticky', top: 0, background: '#f5f5f5' }
                             return (
-                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-                            <thead>
-                                <tr style={{ backgroundColor: '#f5f5f5' }}>
-                                    <th style={{ ...thBase, textAlign: 'left' }}>Part Number</th>
-                                    <th style={{ ...thBase, textAlign: 'left' }}>Description</th>
-                                    <th style={{ ...thBase, textAlign: 'center' }}>QTY</th>
-                                    {showFloorPrice && <th style={{ ...thBase, textAlign: 'right' }}>Floor Price</th>}
-                                    <th style={{ ...thBase, textAlign: 'right' }}>Original</th>
-                                    <th style={{ ...thBase, textAlign: 'right' }}>Requested</th>
-                                    {showApprovedPrice && <th style={{ ...thBase, textAlign: 'right' }}>Approved Price</th>}
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {overrideRequestOrderDetails?.products?.map((item, index) => (
-                                    <tr key={index} style={{ backgroundColor: index % 2 === 0 ? '#fff' : '#fafafa' }}>
-                                        <td style={{ padding: '10px 12px', borderBottom: '1px solid #eee', fontWeight: 500, color: '#333', fontSize: 12 }}>{item?.productNumber}</td>
-                                        <td style={{ padding: '10px 12px', borderBottom: '1px solid #eee', color: '#555', fontSize: 12 }}>{item?.productDescription}</td>
-                                        <td style={{ padding: '10px 12px', borderBottom: '1px solid #eee', textAlign: 'center', fontSize: 12 }}>{item?.productQuantity ?? item?.qty ?? '-'}</td>
-                                        {showFloorPrice && <td style={{ padding: '10px 12px', borderBottom: '1px solid #eee', textAlign: 'right', fontSize: 12, color: '#555', fontWeight: 500 }}>{item?.full_commission_price ? `$${Number(item.full_commission_price).toFixed(2)}` : '-'}</td>}
-                                        <td style={{ padding: '10px 12px', borderBottom: '1px solid #eee', textAlign: 'right', fontSize: 12 }}>${Number(item?.original_price).toFixed(2)}</td>
-                                        <td style={{ padding: '10px 12px', borderBottom: '1px solid #eee', textAlign: 'right', fontSize: 12, color: '#f5a623', fontWeight: 600 }}>${item?.requested_price}</td>
-                                        {showApprovedPrice && (
-                                            <td style={{ padding: '10px 12px', borderBottom: '1px solid #eee', textAlign: 'right' }}>
-                                                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 0.5 }}>
-                                                    <Typography variant='body2' sx={{ fontSize: 12, color: '#333' }}>$</Typography>
-                                                    <CustomTextField
-                                                        sx={{ mb: 0, width: '90px', '& .MuiInputBase-input': { padding: '4px 6px', fontSize: 12, textAlign: 'right' } }}
-                                                        value={approvedPrices[item?.productNumber] || ''}
-                                                        onChange={(e) => handlePriceChange(item?.productNumber, e.target.value)}
-                                                    />
-                                                </Box>
-                                            </td>
-                                        )}
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+                                    <thead>
+                                        <tr style={{ backgroundColor: '#f5f5f5' }}>
+                                            <th style={{ ...thBase, textAlign: 'left' }}>Part Number</th>
+                                            <th style={{ ...thBase, textAlign: 'left' }}>Description</th>
+                                            <th style={{ ...thBase, textAlign: 'center' }}>QTY</th>
+                                            {showFloorPrice && <th style={{ ...thBase, textAlign: 'right' }}>Floor Price</th>}
+                                            <th style={{ ...thBase, textAlign: 'right' }}>Original</th>
+                                            <th style={{ ...thBase, textAlign: 'right' }}>Requested</th>
+                                            {showApprovedPrice && <th style={{ ...thBase, textAlign: 'right' }}>Approved Price</th>}
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {overrideRequestOrderDetails?.products?.map((item, index) => (
+                                            <tr key={index} style={{ backgroundColor: index % 2 === 0 ? '#fff' : '#fafafa' }}>
+                                                <td style={{ padding: '10px 12px', borderBottom: '1px solid #eee', fontWeight: 500, color: '#333', fontSize: 12 }}>{item?.productNumber}</td>
+                                                <td style={{ padding: '10px 12px', borderBottom: '1px solid #eee', color: '#555', fontSize: 12 }}>{item?.productDescription}</td>
+                                                <td style={{ padding: '10px 12px', borderBottom: '1px solid #eee', textAlign: 'center', fontSize: 12 }}>{item?.productQuantity ?? item?.qty ?? '-'}</td>
+                                                {showFloorPrice && <td style={{ padding: '10px 12px', borderBottom: '1px solid #eee', textAlign: 'right', fontSize: 12, color: '#555', fontWeight: 500 }}>{item?.full_commission_price ? `$${Number(item.full_commission_price).toFixed(2)}` : '-'}</td>}
+                                                <td style={{ padding: '10px 12px', borderBottom: '1px solid #eee', textAlign: 'right', fontSize: 12 }}>${Number(item?.original_price).toFixed(2)}</td>
+                                                <td style={{ padding: '10px 12px', borderBottom: '1px solid #eee', textAlign: 'right', fontSize: 12, color: '#f5a623', fontWeight: 600 }}>${item?.requested_price}</td>
+                                                {showApprovedPrice && (
+                                                    <td style={{ padding: '10px 12px', borderBottom: '1px solid #eee', textAlign: 'right' }}>
+                                                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 0.5 }}>
+                                                            <Typography variant='body2' sx={{ fontSize: 12, color: '#333' }}>$</Typography>
+                                                            <CustomTextField
+                                                                sx={{ mb: 0, width: '90px', '& .MuiInputBase-input': { padding: '4px 6px', fontSize: 12, textAlign: 'right' } }}
+                                                                value={approvedPrices[item?.productNumber] || ''}
+                                                                onChange={(e) => handlePriceChange(item?.productNumber, e.target.value)}
+                                                            />
+                                                        </Box>
+                                                    </td>
+                                                )}
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
                             )
                         })()}
                     </Box>
                 </DialogContent>
-                                                
+
                 <DialogActions sx={{ border: '1px solid rgba(0,0,0,0.05)', pt: 2, pb: 2, px: 4, display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
                     {selectedRow?.override_type === 'Floor' ? (
                         <>
