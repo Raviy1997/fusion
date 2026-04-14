@@ -401,7 +401,7 @@ const FacilityDetail = () => {
   }, [facility])
 
   const handleApplyFilteredFacilityTopProducts = () => {
-    // Static demo data — filter is present for display parity with the doctor page
+    // Static demo data —
   }
 
   const [expandedPhysicians, setExpandedPhysicians] = useState(new Set())
@@ -854,7 +854,7 @@ const FacilityDetail = () => {
         </Grid>
       </Grid>
 
-      {/* Physicians Card */}
+      {/* Doctors Card */}
       <Grid container spacing={8} sx={{ mb: 5, justifyContent: 'center' }}>
         <Grid item xs={12} sm={10} md={10} lg={8}>
           <Card sx={{ padding: 5, minHeight: 120, mb: 5 }}>

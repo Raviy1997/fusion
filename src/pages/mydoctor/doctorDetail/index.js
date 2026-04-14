@@ -278,14 +278,31 @@ const doctorDetails = () => {
         let isMounted = true;
 
         const fetchDoctor = async () => {
-            const storedNpi = localStorage.getItem('myDoctorNpi');
-            setDoctorNpi(storedNpi)
-            if (!storedNpi) {
+            if (!router.isReady) return;
+
+            const rawId = Array.isArray(router.query.id) ? router.query.id[0] : router.query.id;
+            let npi = null;
+            if (rawId) {
+                try {
+                    const decoded = typeof window !== 'undefined' && typeof window.atob === 'function'
+                        ? window.atob(rawId)
+                        : Buffer.from(rawId, 'base64').toString('ascii');
+                    npi = /^\d+$/.test(decoded) ? decoded : rawId;
+                } catch {
+                    npi = rawId;
+                }
+            }
+            if (!npi) {
+                npi = localStorage.getItem('myDoctorNpi');
+            }
+            if (!npi) {
                 router.replace('/my-doctors');
                 return;
             }
+            setDoctorNpi(npi);
+            localStorage.setItem('myDoctorNpi', npi);
 
-            const res = await myDoctors.fetchFilteredDoctorDetails(storedNpi);
+            const res = await myDoctors.fetchFilteredDoctorDetails(npi);
             if (isMounted) {
                 if (res?.data) {
                     setMyDoctor(res.data);
@@ -300,7 +317,7 @@ const doctorDetails = () => {
         return () => {
             isMounted = false;
         };
-    }, []);
+    }, [router.isReady, router.query.id]);
 
     const [topProductsChartOptions, setTopProductsChartOptions] = useState({
         chart: {
