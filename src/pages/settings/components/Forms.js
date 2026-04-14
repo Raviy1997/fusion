@@ -904,6 +904,7 @@ const Forms = () => {
                                 pagination: paginationFormsCategories,
                                 globalFilter: globalFilterFormsCategories,
                                 sorting: sortingFormCategories,
+                                isLoading: formsData.loading
                             }}
                             onSortingChange={(updater) => {
                                 setSortingFormCategories((prev) => {
