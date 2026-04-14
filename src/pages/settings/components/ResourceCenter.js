@@ -891,6 +891,7 @@ const ResourceCenter = () => {
                                     pagination,
                                     globalFilter,
                                     sorting,
+                                    isLoading: resources.loading
                                 }}
                                 onSortingChange={(updater) => {
                                     setSorting((prev) => {
