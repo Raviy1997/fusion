@@ -2457,7 +2457,7 @@ const savedOrders = () => {
                     </CustomCloseButton>
                 </DialogTitle>
                 <DialogContent >
-                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>Are you sure ? This will permanently delete this case!
+                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>Are you sure? This will permanently delete this case!
                     </Typography>
                 </DialogContent>
 
