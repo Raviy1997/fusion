@@ -888,7 +888,7 @@ const createSalesOrder = () => {
     }
 
     const disableButtons = cartProducts.length < 1
-
+    const [showDropdown, setShowDropdown] = useState(false);
     const selectedSalesRepId = getValues('salesRep');
 
     useEffect(() => {
@@ -1793,6 +1793,19 @@ const createSalesOrder = () => {
                                     <Box className="fus-search-sec" sx={{ position: 'relative' }}>
                                         <TextField
                                             fullWidth
+                                            onFocus={() => {
+                                                setShowDropdown(true);
+
+                                                if (searchTerm) {
+                                                    const filtered = searchProductList.filter(item =>
+                                                        item.toLowerCase().includes(searchTerm.toLowerCase())
+                                                    );
+                                                    setFilteredProducts(filtered);
+                                                }
+                                            }}
+                                            // onBlur={() => {
+                                            //     setTimeout(() => setShowDropdown(false), 150);
+                                            // }}
                                             className="fus-search-field"
                                             placeholder="Search by Part # or Description"
                                             variant="outlined"
@@ -1809,7 +1822,8 @@ const createSalesOrder = () => {
                                             }}
                                             sx={{ mb: 6 }}
                                         />
-                                        {filteredProducts.length > 0 && (
+                                        {/* {filteredProducts.length > 0 && ( */}
+                                        {showDropdown && filteredProducts.length > 0 && (
                                             <Box
                                                 sx={{
                                                     position: 'absolute',
@@ -1837,10 +1851,11 @@ const createSalesOrder = () => {
                                                                 backgroundColor: '#e9e9e9',
                                                             },
                                                         }}
-                                                        onClick={() => {
+                                                        onClick={(e) => {
+                                                            e.preventDefault();
                                                             setSearchTerm(item);
                                                             setFilteredProducts([]);
-
+                                                            setShowDropdown(false);
                                                             const partNumber = item.split(' - ')[0]?.trim();
                                                             handleProductDetail(partNumber)
                                                         }}
