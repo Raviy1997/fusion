@@ -1593,7 +1593,8 @@ const createSalesOrder = () => {
                                                     onOpen={() => {
                                                         setOpen(true);
                                                         setPage(1);
-                                                        fetchFacilities('', 1);
+                                                        fetchFacilities(searchInput, 1);
+                                                        // fetchFacilities('', 1);
                                                     }}
 
                                                     onClose={(event, reason) => {
