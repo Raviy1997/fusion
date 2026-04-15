@@ -2350,7 +2350,7 @@ const savedOrders = () => {
                     </CustomCloseButton>
                 </DialogTitle>
                 <DialogContent >
-                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}> Are you sure ? This will re-created this case!
+                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}> Would you like to duplicate this case? The duplicated case will be added to your saved cases.
 
                     </Typography>
                 </DialogContent>
@@ -2457,7 +2457,7 @@ const savedOrders = () => {
                     </CustomCloseButton>
                 </DialogTitle>
                 <DialogContent >
-                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>Are you sure ? This will permanently delete this case!
+                    <Typography variant='div' sx={{ fontSize: '18px', pb: 5, display: 'block' }}>Are you sure? This will permanently delete this case!
                     </Typography>
                 </DialogContent>
 
