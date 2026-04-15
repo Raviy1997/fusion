@@ -254,7 +254,8 @@ const savedOrders = () => {
                                     <Icon
                                         className="edit-pencil"
                                         icon="mdi:pencil-outline"
-                                        onClick={() => handleOpenEditModal(row.original.encrypted_so_num)}
+                                        onClick={() => handleClickEditItem(row.original.encrypted_so_num)}
+                                    // onClick={() => handleOpenEditModal(row.original.encrypted_so_num)}
                                     />
                                 )
                             }
@@ -311,7 +312,8 @@ const savedOrders = () => {
 
                     const handleClick = () => {
                         if (!hasPO && !isPending) {
-                            handleClickOpenSalesReview(row.original);
+                            // handleClickOpenSalesReview(row.original);
+                            handlefetchAddPO(row.original)
                         }
                     };
 
@@ -377,7 +379,8 @@ const savedOrders = () => {
                                 <Icon
                                     className="edit-pencil"
                                     icon="mdi:pencil-outline"
-                                    onClick={() => handleOpenEditModal(row.original.encrypted_so_num)}
+                                    onClick={() => handleClickEditItem(row.original.encrypted_so_num)}
+                                // onClick={() => handleOpenEditModal(row.original.encrypted_so_num)}
                                 />
                             )
                         }
@@ -573,9 +576,14 @@ const savedOrders = () => {
     }
     const handleCloseEditModal = () => setOpenEditModal(false)
 
-    const handleClickEditItem = () => {
-        if (selectedEncryptedSoNumber) {
-            router.push(`/sales/edit-bill-facility/?so_num=${selectedEncryptedSoNumber}`)
+    // const handleClickEditItem = () => {
+    //     if (selectedEncryptedSoNumber) {
+    //         router.push(`/sales/edit-bill-facility/?so_num=${selectedEncryptedSoNumber}`)
+    //     }
+    // }
+    const handleClickEditItem = (encryptedSoNum) => {
+        if (encryptedSoNum) {
+            router.push(`/sales/edit-bill-facility/?so_num=${encryptedSoNum}`)
         }
     }
 
@@ -588,6 +596,9 @@ const savedOrders = () => {
     const handleClickOpenSalesReview = (row) => {
         setSelectedRow(row)
         setOpenSalesReview(true)
+    }
+    const handleReviewClick = () => {
+        router.replace('/sales/orders-without-po/add-po')
     }
     const handleClickCloseSalesReview = () => {
         setSelectedRow(null)
@@ -1038,17 +1049,23 @@ const savedOrders = () => {
         }
     };
 
-    const handlefetchAddPO = async () => {
-        const res = await billFacility.fetchAddPo(selectedRow?.so_num)
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            setOpenSalesReview(false)
+    // const handlefetchAddPO = async () => {
+    //     const res = await billFacility.fetchAddPo(selectedRow?.so_num)
+    //     if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //         setOpenSalesReview(false)
 
+    //         sessionStorage.setItem('addPoData', JSON.stringify(res?.data))
+    //        router.replace('/sales/orders-without-po/add-po');
+    //     }
+    // }
+    const handlefetchAddPO = async (row) => {
+        const res = await billFacility.fetchAddPo(row?.so_num)
+
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             sessionStorage.setItem('addPoData', JSON.stringify(res?.data))
-            // router.push('/sales/orders-without-po/add-po')
-            router.replace('/sales/orders-without-po/add-po');
+            router.replace('/sales/orders-without-po/add-po')
         }
     }
-
     const defaultOption = {
         lg_id: "0",
         lg_name: "All distributors, select one from the list",
@@ -1867,7 +1884,8 @@ const savedOrders = () => {
                                                 <Button
                                                     className="left-btn"
                                                     variant="contained"
-                                                    onClick={() => handleClickOpenSalesReview(row.original)}
+                                                    onClick={handleReviewClick}
+                                                    // onClick={() => handleClickOpenSalesReview(row.original)}
                                                     disabled={['Pending'].includes(row.original.order_status)}
                                                 >
                                                     <Icon icon="mdi:plus-circle-outline" width={20} height={20} />
