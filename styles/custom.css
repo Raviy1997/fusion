@@ -1065,7 +1065,20 @@ nav.MuiList-root.product-sidebar.sidebar-shop-list {
 }
 
 .MuiBox-root textarea {
-  background: transparent;
+  background: transparent;border-radius: 6px;
+    resize: none;
+}
+.custom-textarea {
+  width: 100%;
+  border: 1px solid #d9d9d9;
+  outline: none;
+  padding: 10px;
+  transition: border-color 0.2s ease;
+}
+
+/* focus-visible */
+.custom-textarea:focus-visible {
+  border: 1px solid #000;
 }
 
 /***************************************************************Account settings***********************************************************/
@@ -2506,6 +2519,16 @@ body .fo-box-shadow {
     right: 0;
 width: 100%;bottom: 0px;top:0;height: 100vh;
 }
+
+
+#__next  .fusAddFees label.MuiFormControlLabel-root {
+    padding-top: 0px;
+}
+#__next  .fusAddFees .MuiFormGroup-root {
+    display: flex;
+    align-items: center;
+}
+
 
 /***************************************************************************media*****************************************************************************/
 
