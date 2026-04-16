@@ -351,8 +351,12 @@ const LMRFeedback = () => {
                                 pagination,
                                 globalFilter,
                                 sorting,
+<<<<<<< responsive_css_fixes
                                 // isLoading: lmrFeedback.loading
                                 isLoading: lmrFeedback.loading || firstLoad
+=======
+                                isLoading: lmrFeedback.loading
+>>>>>>> dev
                             }}
                             onSortingChange={(updater) => {
                                 setSorting((prev) => {

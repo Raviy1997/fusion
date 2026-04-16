@@ -461,9 +461,10 @@ const FacilityDetail = () => {
   })
 
   useEffect(() => {
-    const source = filteredTopProducts ?? facility
-    if (!source) return
-    const categories = source.productUsage?.labels || []
+    const categories =
+      filteredTopProducts?.productUsage?.labels ||
+      facility?.productUsage?.labels ||
+      []
 
     setTopProductsChartOptions(prev => ({
       ...prev,
@@ -923,13 +924,29 @@ const FacilityDetail = () => {
             <Grid item xs={12} md={12}>
               <Box className='trends-graph' sx={{ mt: 8 }}>
                 <Box className='fus-graph' sx={{ mb: 4 }}>
-                  {((filteredTopProducts ?? facility).productUsage?.values?.length > 0 && (filteredTopProducts ?? facility).productUsage?.labels?.length > 0) && (
+                  {(
+                    (
+                      filteredTopProducts?.productUsage?.values?.length > 0 &&
+                      filteredTopProducts?.productUsage?.labels?.length > 0
+                    ) ||
+                    (
+                      facility?.productUsage?.values?.length > 0 &&
+                      facility?.productUsage?.labels?.length > 0
+                    )
+                  ) ? (
                     <ReactApexChart
                       options={topProductsChartOptions}
-                      series={(filteredTopProducts ?? facility).productUsage?.values || []}
+                      series={
+                        filteredTopProducts?.productUsage?.values ||
+                        facility?.productUsage?.values
+                      }
                       type='pie'
                       height={390}
                     />
+                  ) : (
+                    <Typography variant='body2' sx={{ textAlign: 'center', color: 'text.secondary', py: 8 }}>
+                      No product usage data found for the selected time period.
+                    </Typography>
                   )}
                 </Box>
               </Box>
