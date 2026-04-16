@@ -2924,7 +2924,7 @@ body .dashboard_skelton, body .global_spinner_loader .Moduleloader {
 }
 
 body.skelton-loading .global_spinner_loader .Moduleloader {
-    width: calc(100% - 260px);transition: 0.5s;margin-top: 5rem;
+    width: calc(100% - 260px);transition: 0.5s;
 }
 
 body.skelton-loading .dashboard_skelton{

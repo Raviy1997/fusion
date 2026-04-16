@@ -146,6 +146,7 @@ export default {
 
 
     // MY TEAM URLs
+    getFacilityDetail: '/myteam/facility-detail/',
     getMyFacilities: '/myteam/myfacilities/',
     saveFacility: '/myteam/myfacilities/',
     getMyDistributors: '/myteam/mydistributors/',

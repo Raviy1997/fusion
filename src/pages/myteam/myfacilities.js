@@ -9,6 +9,7 @@ import ReportLocation from './components/myFacilities/ReportLocation'
 import EditFacility from './components/myFacilities/EditFacility'
 import AddFacility from './components/myFacilities/AddFacility'
 import Head from 'next/head'
+import Link from 'next/link'
 import { useMyFacilities } from 'src/hooks/myTeam/myFacilities'
 import { CustomFooter } from 'src/@core/layouts/utils'
 import { useSpinner } from 'src/context/SpinnerContext'
@@ -22,13 +23,31 @@ import toast from 'react-hot-toast'
 
 //import { Icon } from '@iconify/react'
 
+const encodeFacilityRouteId = value => {
+  if (value === undefined || value === null || value === '') {
+    return ''
+  }
+
+  const normalizedValue = String(value)
+
+  try {
+    if (typeof window !== 'undefined' && typeof window.btoa === 'function') {
+      return window.btoa(normalizedValue)
+    }
+    if (typeof Buffer !== 'undefined') {
+      return Buffer.from(normalizedValue, 'ascii').toString('base64')
+    }
+  } catch (error) {
+  }
+
+  return normalizedValue
+}
+
 const Myfacilities = () => {
   const facilities = useMyFacilities()
   const { setLoading } = useSpinner()
 
-
-
-  const facilitiesData = facilities?.myFacilities?.facilities || []
+  const facilitiesData = useMemo(() => facilities?.myFacilities?.facilities || [], [facilities?.myFacilities?.facilities])
 
   // const finalFacilitiesData = facilitiesFilteredData.length > 0 ? facilitiesFilteredData : facilitiesData
 
@@ -50,8 +69,18 @@ const Myfacilities = () => {
   const [facilityRefreshState, setFacilityRefreshState] = useState(false)
 
   const finalFacilitiesData = useMemo(() => {
-    return [...facilitiesData].sort((a, b) => a.name.localeCompare(b.name));
-  }, [facilitiesData]);
+    return [...facilitiesData].sort((a, b) => (a?.name || '').localeCompare(b?.name || ''))
+  }, [facilitiesData])
+
+  const getFacilityDetailHref = React.useCallback((facility) => {
+    const facilityId = facility?.fusion_facility_id
+
+    if (facilityId === undefined || facilityId === null || facilityId === '') {
+      return null
+    }
+
+    return `/myteam/facilities/${encodeFacilityRouteId(facilityId)}/`
+  }, [])
 
 
   const handleOpenReportModal = (row) => {
@@ -73,6 +102,9 @@ const Myfacilities = () => {
     } else {
       facilities.fetchMyFacilities()
     }
+
+    // The context value object is recreated frequently; depending on it here causes fetch loops.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [myRoleId, facilityRefreshState])
 
   const handleOpenEditFacilityModal = React.useCallback(async (facility) => {
@@ -108,7 +140,7 @@ const Myfacilities = () => {
 
   useEffect(() => {
     setLoading(facilities.loading)
-  }, [facilities.loading])
+  }, [facilities.loading, setLoading])
 
   const handleClick = (event, row) => {
     setSelectedFacility(row)
@@ -132,48 +164,69 @@ const Myfacilities = () => {
       {
         accessorKey: 'name', // instead of field
         header: 'Name', // instead of headerName
-        Cell: ({ row }) => (
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+        Cell: ({ row }) => {
+          const detailHref = getFacilityDetailHref(row.original)
 
-            <Box
-              sx={{
-                width: 34,
-                height: 34,
-                borderRadius: '50%',
-                backgroundColor: '#FFF8E1',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0
-              }}
-            >
-              <Icon
-                icon="mdi:hospital-building"
-                style={{ color: '#FFB400', fontSize: 18 }}
-              />
-            </Box>
-
-            <Typography
-              noWrap
-              variant="body2"
-              sx={{ color: 'text.primary', fontWeight: 600 }}
-            >
-              {row.original.name}
-            </Typography>
-            {/* Roles allowed to edit facilities */}
-            {[1, 22, 17].includes(myRoleId) && (
-              <Icon
-                className="edit-pencil"
-                icon="mdi:pencil-outline"
-                onClick={(event) => {
-                  event.stopPropagation()
-                  handleOpenEditFacilityModal(row.original)
+          return (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+              <Box
+                sx={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: '50%',
+                  backgroundColor: '#FFF8E1',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0
                 }}
-              />
-            )}
+              >
+                <Icon
+                  icon="mdi:hospital-building"
+                  style={{ color: '#FFB400', fontSize: 18 }}
+                />
+              </Box>
 
-          </Box>
-        ),
+              <Box sx={{ minWidth: 0 }}>
+                {detailHref ? (
+                  <Link href={detailHref} style={{ textDecoration: 'none' }}>
+                    <Typography
+                      onClick={(event) => event.stopPropagation()}
+                      noWrap
+                      variant="body2"
+                      sx={{
+                        color: 'text.primary',
+                        fontWeight: 600,
+                        '&:hover': { color: 'warning.main' }
+                      }}
+                    >
+                      {row.original.name}
+                    </Typography>
+                  </Link>
+                ) : (
+                  <Typography
+                    noWrap
+                    variant="body2"
+                    sx={{ color: 'text.primary', fontWeight: 600 }}
+                  >
+                    {row.original.name}
+                  </Typography>
+                )}
+              </Box>
+              {/* Roles allowed to edit facilities */}
+              {[1, 22, 17].includes(myRoleId) && (
+                <Icon
+                  className="edit-pencil"
+                  icon="mdi:pencil-outline"
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    handleOpenEditFacilityModal(row.original)
+                  }}
+                />
+              )}
+            </Box>
+          )
+        },
         size: 290,
       },
 
@@ -278,7 +331,7 @@ const Myfacilities = () => {
       //     size: 200,
       // },
     ],
-    [handleOpenEditFacilityModal, myRoleId],
+    [getFacilityDetailHref, handleOpenEditFacilityModal, myRoleId],
   );
 
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
@@ -321,15 +374,6 @@ const Myfacilities = () => {
     }),
     []
   )
-
-  useEffect(() => {
-    const maxPageIndex = Math.max(0, Math.ceil(memoizedData.length / pagination.pageSize) - 1);
-    if (pagination.pageIndex > maxPageIndex) {
-      setPagination((p) => ({ ...p, pageIndex: maxPageIndex }));
-    }
-  }, [memoizedData.length, pagination.pageSize]);
-
-
 
   useEffect(() => {
     const maxPageIndex = Math.max(
@@ -469,6 +513,7 @@ const Myfacilities = () => {
             muiTableContainerProps={{
               sx: { backgroundColor: 'transparent' },
             }}
+            muiTableBodyRowProps={{ hover: true }}
             muiPaperProps={{
               elevation: 0,
               sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 },
