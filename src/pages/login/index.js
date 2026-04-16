@@ -198,7 +198,7 @@ const LoginPage = () => {
                 Login
               </Typography>
               <Typography sx={{ color: 'text.secondary', fontSize: '16px' }}>
-                Welcome back, please login to your account.
+                Welcome back, please login to your account..
               </Typography>
             </Box>
 

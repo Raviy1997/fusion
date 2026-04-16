@@ -16,7 +16,6 @@ import {
 } from '@mui/material'
 import Head from 'next/head'
 import dynamic from 'next/dynamic'
-import Link from 'next/link'
 import { Icon } from '@iconify/react'
 import { useRouter } from 'next/router'
 import { Controller, useForm } from 'react-hook-form'
@@ -24,6 +23,7 @@ import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 import CustomTextField from 'src/@core/components/mui/text-field'
 import { apiRequest } from 'src/store/apiHelper'
 import settings from 'src/configs/settings'
+import { useSpinner } from 'src/context/SpinnerContext'
 
 const ReactApexChart = dynamic(() => import('react-apexcharts'), { ssr: false })
 
@@ -97,8 +97,6 @@ const normalizeFacilityData = (facilityData = {}) => {
   }
 }
 
-const EMPTY_FACILITY = getEmptyFacility()
-
 const primary = '#013047'
 const warning = '#FDB615'
 const strokeColor = '#b9c3cd'
@@ -128,15 +126,18 @@ const decodeFacilityRouteId = value => {
 
 const FacilityDetail = () => {
   const router = useRouter()
+  const { setLoading } = useSpinner()
   const facilityRouteId = Array.isArray(router.query.id) ? router.query.id[0] : router.query.id
   const facilityId = decodeFacilityRouteId(facilityRouteId)
 
-  const [facility, setFacility] = useState(EMPTY_FACILITY)
+  const [facility, setFacility] = useState(null)
+  const [filteredSales, setFilteredSales] = useState(null)
+  const [filteredTopProducts, setFilteredTopProducts] = useState(null)
 
   useEffect(() => {
     if (!facilityId) return
 
-    setFacility(getEmptyFacility())
+    setLoading(true)
 
     apiRequest({ url: `${settings.getFacilityDetail}${facilityId}/` })
       .then(res => {
@@ -144,12 +145,12 @@ const FacilityDetail = () => {
           setFacility(normalizeFacilityData(res.data))
         }
       })
+      .finally(() => {
+        setLoading(false)
+      })
   }, [facilityId])
 
-  const directionsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(facility.address)}`
-
   const defaultProductOption = 'All Products'
-  const productCategoryOptions = [defaultProductOption, ...facility.productFamilies]
 
   const {
     control,
@@ -161,12 +162,78 @@ const FacilityDetail = () => {
     }
   })
 
+  const fetchFilteredFacilitySales = async ({ widgetName, productCategoryFamilies = '', days = '' }) => {
+    setLoading(true)
+    try {
+      const formData = new URLSearchParams()
+      formData.append('widget_name', widgetName || '')
+
+      if (widgetName === 'Sales-Trend-Graph') {
+        formData.append('product_family', productCategoryFamilies)
+      }
+
+      if (widgetName === 'Top Product Usage') {
+        formData.append('days', days)
+      }
+
+      const response = await apiRequest({
+        url: `${settings.getFacilityDetail}${facilityId}/`,
+        method: 'POST',
+        data: formData,
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded'
+        }
+      })
+
+      if (response?.messageCode === 200 && response?.messageType === 'success') {
+        const normalized = normalizeFacilityData(response?.data)
+        if (response?.data?.widget_name === 'Sales-Trend-Graph') {
+          setFilteredSales(normalized)
+        } else {
+          setFilteredTopProducts(normalized)
+        }
+      } else {
+        setFilteredSales(null)
+        setFilteredTopProducts(null)
+      }
+
+      return response
+    } catch (error) {
+      console.error('Error fetching filtered facility sales:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const handleClickSalesFilter = () => {
-    // Static demo data — filter is present for display parity with the doctor page
+    const selectedProductCategoryFamily = watch('productCategory')
+    const widgetName = 'Sales-Trend-Graph'
+
+    let productCategoryFamilies = ''
+
+    if (
+      !selectedProductCategoryFamily ||
+      selectedProductCategoryFamily === 'All Products'
+    ) {
+      productCategoryFamilies = (facility?.productFamilies || []).join(';')
+    } else {
+      productCategoryFamilies = selectedProductCategoryFamily
+    }
+
+    fetchFilteredFacilitySales({
+      widgetName,
+      productCategoryFamilies,
+    })
   }
 
   const [barChartState, setBarChartState] = useState({
-    series: [],
+    series: [
+      { name: '', type: 'area', data: getEmptyMonthlySeries() },
+      { name: '', type: 'area', data: getEmptyMonthlySeries() },
+      { name: '', type: 'area', data: getEmptyMonthlySeries() },
+      { name: '', type: 'bar', data: getEmptyMonthlySeries() },
+      { name: '', type: 'bar', data: getEmptyMonthlySeries() },
+    ],
     options: {
       chart: {
         height: 390,
@@ -260,33 +327,35 @@ const FacilityDetail = () => {
   })
 
   useEffect(() => {
+    const source = filteredSales ?? facility
+    if (!source) return
     setBarChartState(prev => ({
       ...prev,
       series: [
         {
-          name: `${facility.previousYear - 1}`,
+          name: `${source.previousYear - 1}`,
           type: 'area',
-          data: facility.salesTrendSeries.twoYearsAgo,
+          data: source.salesTrendSeries.twoYearsAgo,
         },
         {
-          name: `${facility.previousYear}`,
+          name: `${source.previousYear}`,
           type: 'area',
-          data: facility.salesTrendSeries.previousYear,
+          data: source.salesTrendSeries.previousYear,
         },
         {
-          name: `${facility.currentYear}`,
+          name: `${source.currentYear}`,
           type: 'area',
-          data: facility.salesTrendSeries.currentYear,
+          data: source.salesTrendSeries.currentYear,
         },
         {
-          name: `${facility.previousYear} MTD`,
+          name: `${source.previousYear} MTD`,
           type: 'bar',
-          data: facility.salesTrendSeries.previousYtd,
+          data: source.salesTrendSeries.previousYtd,
         },
         {
-          name: `${facility.currentYear} MTD`,
+          name: `${source.currentYear} MTD`,
           type: 'bar',
-          data: facility.salesTrendSeries.currentYtd,
+          data: source.salesTrendSeries.currentYtd,
         },
       ],
       options: {
@@ -344,7 +413,7 @@ const FacilityDetail = () => {
         }
       }
     }));
-  }, [facility])
+  }, [filteredSales, facility])
 
   const [topProductsChartOptions, setTopProductsChartOptions] = useState({
     chart: {
@@ -392,16 +461,25 @@ const FacilityDetail = () => {
   })
 
   useEffect(() => {
-    const categories = facility.productUsage?.labels || []
+    const categories =
+      filteredTopProducts?.productUsage?.labels ||
+      facility?.productUsage?.labels ||
+      []
 
     setTopProductsChartOptions(prev => ({
       ...prev,
       labels: categories,
     }))
-  }, [facility])
+  }, [filteredTopProducts, facility])
 
   const handleApplyFilteredFacilityTopProducts = () => {
-    // Static demo data —
+    const widgetName = 'Top Product Usage'
+    const selectedDays = watch('myTopProductsDaysFilter')
+
+    fetchFilteredFacilitySales({
+      widgetName,
+      days: selectedDays,
+    })
   }
 
   const [expandedPhysicians, setExpandedPhysicians] = useState(new Set())
@@ -414,6 +492,13 @@ const FacilityDetail = () => {
       return next
     })
   }
+
+  if (!facility) {
+    return <div></div>
+  }
+
+  const directionsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(facility.address)}`
+  const productCategoryOptions = [defaultProductOption, ...facility.productFamilies]
 
   return (
     <div className='facilityDetailsPage'>
@@ -839,13 +924,29 @@ const FacilityDetail = () => {
             <Grid item xs={12} md={12}>
               <Box className='trends-graph' sx={{ mt: 8 }}>
                 <Box className='fus-graph' sx={{ mb: 4 }}>
-                  {facility.productUsage?.values?.length > 0 && facility.productUsage?.labels?.length > 0 && (
+                  {(
+                    (
+                      filteredTopProducts?.productUsage?.values?.length > 0 &&
+                      filteredTopProducts?.productUsage?.labels?.length > 0
+                    ) ||
+                    (
+                      facility?.productUsage?.values?.length > 0 &&
+                      facility?.productUsage?.labels?.length > 0
+                    )
+                  ) ? (
                     <ReactApexChart
                       options={topProductsChartOptions}
-                      series={facility.productUsage?.values || []}
+                      series={
+                        filteredTopProducts?.productUsage?.values ||
+                        facility?.productUsage?.values
+                      }
                       type='pie'
                       height={390}
                     />
+                  ) : (
+                    <Typography variant='body2' sx={{ textAlign: 'center', color: 'text.secondary', py: 8 }}>
+                      No product usage data found for the selected time period.
+                    </Typography>
                   )}
                 </Box>
               </Box>
@@ -860,6 +961,9 @@ const FacilityDetail = () => {
           <Card sx={{ padding: 5, minHeight: 120, mb: 5 }}>
             <Typography variant='h4' sx={{ display: 'block', lineHeight: 1.1, mb: 3 }}>
               Doctors at {facility.name}
+            </Typography>
+             <Typography variant='h6' sx={{ display: 'block', lineHeight: 1.1, mb: 3 }}>
+            Four-quarter view of sales versus opportunity value
             </Typography>
             <Box className='cus-tabel-data' display='flex' flexDirection='column'>
               <TableContainer>
@@ -894,25 +998,9 @@ const FacilityDetail = () => {
                               >
                                 <img width={22} height={22} src='/images/pages/user-doctor-black.svg' alt='Doctor' />
                               </Box>
-                              {physician.encrypted_npi ? (
-                                <Link href={`/my-doctor/${physician.encrypted_npi}/`} style={{ textDecoration: 'none' }}>
-                                  <Typography
-                                    variant='body2'
-                                    sx={{
-                                      fontWeight: 700,
-                                      color: 'primary.main',
-                                      cursor: 'pointer',
-                                      '&:hover': { textDecoration: 'underline' }
-                                    }}
-                                  >
-                                    {physician.name}
-                                  </Typography>
-                                </Link>
-                              ) : (
-                                <Typography variant='body2' sx={{ fontWeight: 700, color: 'primary.main' }}>
-                                  {physician.name}
-                                </Typography>
-                              )}
+                              <Typography variant='body2' sx={{ fontWeight: 700, color: 'primary.main' }}>
+                                {physician.name}
+                              </Typography>
                             </Box>
                           </TableCell>
                           <TableCell align='right' sx={{ fontWeight: 700, color: 'warning.main' }}>
