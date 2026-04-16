@@ -927,10 +927,21 @@ const Mydistributors = () => {
                                     );
                                 }}
 
+                                // renderEmptyRowsFallback={() => (
+                                //     <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                //         <Typography className="no-data-table">No data available</Typography>
+                                //     </Box>
+                                // )}
                                 renderEmptyRowsFallback={() => (
-                                    <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                        <Typography className="no-data-table">No data available</Typography>
-                                    </Box>
+                                    (distributors.loading || !distributorData.length) ? (
+                                        <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                            <Typography></Typography>
+                                        </Box>
+                                    ) : (
+                                        <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                            <Typography className="no-data-table">No data available</Typography>
+                                        </Box>
+                                    )
                                 )}
                             />
                         }
