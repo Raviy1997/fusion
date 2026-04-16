@@ -1854,8 +1854,12 @@ const Users = () => {
         }),
         []
     )
-
-
+    const [firstLoad, setFirstLoad] = useState(true)
+    useEffect(() => {
+        if (!usersData.loading && (userApproval.length || approvedUsers.length)) {
+            setFirstLoad(false)
+        }
+    }, [usersData.loading, userApproval, approvedUsers])
     useEffect(() => {
         const maxPageIndex = Math.max(0, Math.ceil(memoizedUserApprovedData.length / paginationUserApproved.pageSize) - 1);
         if (paginationUserApproved.pageIndex > maxPageIndex) {
@@ -1940,7 +1944,8 @@ const Users = () => {
                         {paginationUserApproval &&
                             <MaterialReactTable
                                 columns={memoizedColumns}
-                                data={userApprovalPaginatedData}
+                                // data={userApprovalPaginatedData}
+                                data={(usersData.loading || firstLoad) ? [] : userApprovalPaginatedData}
                                 enableSorting
                                 enableMultiSort={false}
                                 initialState={memoizedInitialState}
@@ -1948,7 +1953,7 @@ const Users = () => {
                                     pagination: paginationUserApproval,
                                     sorting: userApprovalSorting,
                                     globalFilter: userApprovalGlobalFilter,
-                                    isLoading: usersData.loading,
+                                    isLoading: usersData.loading || firstLoad
                                 }}
                                 onSortingChange={(updater) => {
                                     setUserApprovalSorting((prev) => {
@@ -2105,15 +2110,11 @@ const Users = () => {
                                 //         <Typography className="no-data-table">No data available</Typography>
                                 //     </Box>
                                 // )}
-                                renderEmptyRowsFallback={() => {
-                                    if (usersData.loading) return null
-
-                                    return (
-                                        <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                            <Typography className="no-data-table">No data available</Typography>
-                                        </Box>
+                                renderEmptyRowsFallback={() =>
+                                    !(usersData.loading || firstLoad) && (
+                                        <Typography>No data available</Typography>
                                     )
-                                }}
+                                }
                             />
 
                         }
@@ -2142,14 +2143,15 @@ const Users = () => {
                         {paginationUserApproved &&
                             <MaterialReactTable
                                 columns={memoizedColumnsUserApproved}
-                                data={userApprovedPaginatedData}
+                                // data={userApprovedPaginatedData}
+                                data={(usersData.loading || firstLoad) ? [] : userApprovedPaginatedData}
                                 enableSorting
                                 enableMultiSort={false}
                                 initialState={memoizedApprovedUsersInitialState}
                                 state={{
                                     pagination: paginationUserApproved,
                                     sorting: userApprovedSorting,
-                                    isLoading: usersData.loading,
+                                    isLoading: usersData.loading || firstLoad
                                     // showProgressBars: usersData.loading,
                                     // globalFilter: userApprovedGlobalFilter,
                                 }}
@@ -2313,7 +2315,7 @@ const Users = () => {
                                 //     </Box>
                                 // )}
                                 renderEmptyRowsFallback={() => {
-                                    if (usersData.loading) return null
+                                    !(usersData.loading || firstLoad)
 
                                     return (
                                         <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
