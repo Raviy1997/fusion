@@ -512,6 +512,7 @@ const SyncCrons = () => {
                                     pagination,
                                     globalFilter,
                                     sorting,
+                                    isLoading: crons.loading
                                 }}
                                 onSortingChange={(updater) => {
                                     setSorting((prev) => {

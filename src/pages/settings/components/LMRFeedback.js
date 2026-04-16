@@ -345,6 +345,7 @@ const LMRFeedback = () => {
                                 pagination,
                                 globalFilter,
                                 sorting,
+                                isLoading: lmrFeedback.loading
                             }}
                             onSortingChange={(updater) => {
                                 setSorting((prev) => {

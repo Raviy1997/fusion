@@ -2379,7 +2379,7 @@ const Users = () => {
                         />
 
                         {/* Email Field */}
-                        <Controller
+                        {/* <Controller
                             name='email'
                             control={controlUserInvite}
                             render={({ field }) => (
@@ -2387,6 +2387,29 @@ const Users = () => {
                                     fullWidth
                                     label='Email'
                                     {...field}
+                                    error={!!errorsUserInvite.email}
+                                    helperText={errorsUserInvite.email?.message}
+                                />
+                            )}
+                        /> */}
+                        <Controller
+                            name='email'
+                            control={controlUserInvite}
+                            render={({ field: { value, onChange, onBlur } }) => (
+                                <CustomTextField
+                                    fullWidth
+                                    label='Email'
+                                    value={value || ''}
+                                    onBlur={onBlur}
+
+                                    onChange={(e) => {
+                                        onChange(e.target.value.replace(/\s/g, ''))
+                                    }}
+
+                                    onKeyDown={(e) => {
+                                        if (e.key === ' ') e.preventDefault()
+                                    }}
+
                                     error={!!errorsUserInvite.email}
                                     helperText={errorsUserInvite.email?.message}
                                 />
@@ -2550,7 +2573,7 @@ const Users = () => {
                     <DialogContent >
                         <Grid container spacing={5}>
                             <Grid item xs={12} sm={6} md={6}>
-                                <Controller
+                                {/* <Controller
                                     name="email"
                                     control={controlEdit}
                                     render={({ field }) => (
@@ -2558,6 +2581,29 @@ const Users = () => {
                                             fullWidth
                                             label="Email"
                                             {...field}
+                                            error={Boolean(errorsEdit.email)}
+                                            helperText={errorsEdit.email?.message}
+                                        />
+                                    )}
+                                /> */}
+                                <Controller
+                                    name="email"
+                                    control={controlEdit}
+                                    render={({ field: { value, onChange, onBlur } }) => (
+                                        <CustomTextField
+                                            fullWidth
+                                            label="Email"
+                                            value={value || ''}
+                                            onBlur={onBlur}
+
+                                            onChange={(e) => {
+                                                onChange(e.target.value.replace(/\s/g, ''))
+                                            }}
+
+                                            onKeyDown={(e) => {
+                                                if (e.key === ' ') e.preventDefault()
+                                            }}
+
                                             error={Boolean(errorsEdit.email)}
                                             helperText={errorsEdit.email?.message}
                                         />

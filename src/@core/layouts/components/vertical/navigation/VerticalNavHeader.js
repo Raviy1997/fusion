@@ -129,7 +129,10 @@ const VerticalNavHeader = props => {
       {userNavMenuBranding ? (
         userNavMenuBranding(props)
       ) : (
-        <LinkStyled href='/'>
+        <LinkStyled href='/' onClick={(e) => {
+          e.preventDefault();
+          window.location.href = '/';
+        }}>
           <HeaderTitle className="fo-logo-ball" variant='div'>
             <img src='/images/pages/logo-Fusion-CMYK_Ball-100x100.png' width={'40px'} />
           </HeaderTitle>

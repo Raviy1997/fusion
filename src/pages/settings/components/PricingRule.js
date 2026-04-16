@@ -457,6 +457,7 @@ const PricingRule = () => {
                                     pagination,
                                     globalFilter,
                                     sorting,
+                                    isLoading: groups.loading
                                 }}
                                 onSortingChange={(updater) => {
                                     setSorting((prev) => {

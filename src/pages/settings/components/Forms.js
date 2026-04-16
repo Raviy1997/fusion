@@ -866,7 +866,10 @@ const Forms = () => {
             start + paginationFormsCategories.pageSize
         );
     }, [filteredFormsCategoriesData, paginationFormsCategories]);
-
+    const [firstLoad, setFirstLoad] = useState(true)
+    useEffect(() => {
+        if (!formsData.loading) setFirstLoad(false)
+    }, [formsData.loading])
 
 
     return (
@@ -904,7 +907,7 @@ const Forms = () => {
                                 pagination: paginationFormsCategories,
                                 globalFilter: globalFilterFormsCategories,
                                 sorting: sortingFormCategories,
-                                isLoading: formsData.loading
+                                isLoading: formsData.loading || firstLoad
                             }}
                             onSortingChange={(updater) => {
                                 setSortingFormCategories((prev) => {
@@ -1097,6 +1100,7 @@ const Forms = () => {
                                 pagination,
                                 globalFilter,
                                 sorting,
+                                isLoading: formsData.loading || firstLoad
                             }}
                             onSortingChange={(updater) => {
                                 setSorting((prev) => {
