@@ -2472,6 +2472,7 @@ body .fo-box-shadow {
 .MuiSwitch-root .MuiSwitch-switchBase span.MuiSwitch-thumb { 
     background: #fdb615;
 }
+
 .MuiSwitch-root .MuiSwitch-switchBase.Mui-checked.Mui-checked .MuiSwitch-thumb {background: #fff;}
 .register_wrrppr.MuiBox-root.css-0 .MuiInputBase-root.Mui-disabled {
   background-color: #d6dce1 !important;
@@ -2529,7 +2530,16 @@ width: 100%;bottom: 0px;top:0;height: 100vh;
     align-items: center;
 }
 
-
+.react-tel-input {
+    margin-top: 30px;
+}
+ 
+body .react-tel-input .special-label {
+    display: block;
+    left: 0;
+    top: -22px;
+    font-size: 12px;
+}
 /***************************************************************************media*****************************************************************************/
 
 @media (min-width: 0px) and (max-width: 567px) {

@@ -43,6 +43,8 @@ import { MaterialReactTable } from 'material-react-table'
 import { Autocomplete } from "@mui/material"
 import { UsersContext } from 'src/context/settings/UsersContext';
 import { useAuth } from 'src/hooks/authentication/useAuth';
+import PhoneInput from 'react-phone-input-2'
+import 'react-phone-input-2/lib/style.css'
 // import Icon from "src/@core/components/icon"
 
 const schema = yup.object().shape({
@@ -2647,7 +2649,7 @@ const Users = () => {
                             </Grid>
 
                             <Grid item xs={12} sm={6} md={6}>
-                                <Controller
+                                {/* <Controller
                                     name="phone"
                                     control={controlEdit}
                                     render={({ field }) => (
@@ -2657,6 +2659,45 @@ const Users = () => {
                                             {...field}
                                             error={Boolean(errorsEdit.phone)}
                                             helperText={errorsEdit.phone?.message}
+                                        />
+                                    )}
+                                /> */}
+                                {/* <PhoneInput
+                                    country={'us'}
+                                    enableSearch
+                                    value={''}
+                                    placeholder="Enter phone number"
+                                    onChange={(phone) => console.log(phone)}
+                                    inputStyle={{
+                                        width: '100%',
+                                        height: '42px', fontSize: '12px',
+                                        borderRadius: '6px',
+                                        borderColor: errorsEdit.phone ? 'red' : '#d9d9d9'
+                                    }}
+                                    specialLabel="Phone Number"
+                                /> */}
+                                <Controller
+                                    name="phone"
+                                    control={controlEdit}
+                                    render={({ field }) => (
+                                        <PhoneInput
+                                            country={'us'}
+                                            enableSearch
+                                            value={field.value || ''}
+                                            countryCodeEditable={false}   // 🔥 MAIN FIX
+                                            placeholder="Enter phone number"
+                                            onChange={(phone, data, event, formattedValue) => {
+                                                if (phone.length < data.dialCode.length) return
+                                                field.onChange(phone)
+                                            }}
+                                            inputStyle={{
+                                                width: '100%',
+                                                height: '42px',
+                                                fontSize: '12px',
+                                                borderRadius: '6px',
+                                                borderColor: errorsEdit.phone ? 'red' : '#d9d9d9'
+                                            }}
+                                            specialLabel="Phone Number"
                                         />
                                     )}
                                 />
