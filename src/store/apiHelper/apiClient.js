@@ -1,6 +1,13 @@
 // src/store/apiClient.js
 import axios from 'axios'
 
+let currentController = typeof AbortController !== 'undefined' ? new AbortController() : null
+
+export const cancelAllRequests = () => {
+    currentController?.abort()
+    currentController = typeof AbortController !== 'undefined' ? new AbortController() : null
+}
+
 const apiClient = axios.create({
     baseURL: process.env.NEXT_PUBLIC_API_URL,
     withCredentials: true
@@ -15,6 +22,11 @@ apiClient.interceptors.request.use(
                 config.headers['Authorization'] = `Bearer ${token}`
             }
         }
+
+        if (currentController && !config.signal) {
+            config.signal = currentController.signal
+        }
+
         return config
     },
     error => Promise.reject(error)
