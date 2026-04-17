@@ -2622,24 +2622,27 @@ const editCreateSalesOrder = () => {
                                                     (product.parentItemId && sterileKitProducts.includes(product.parentItemId))
                                                 )
                                             ) {
-                                                const children =
-                                                    updatedCartProducts.filter(
-                                                        child =>
-                                                            child.parentItemId === product.product_number &&
-                                                            child.product_type === 'Sterile' &&
-                                                            child.item_type === 'Implant'
+                                                const isParent = product.is_parent_item === true;
+                                                if (!isParent) return null;
+
+                                                const children = updatedCartProducts
+                                                    .filter(child =>
+                                                        child.parentItemId === product.product_number &&
+                                                        child.is_included_on_facility_invoice === false
                                                     )
+                                                    .sort((a, b) => {
+                                                        if (a.is_conditional_sku && !b.is_conditional_sku) return 1;
+                                                        if (!a.is_conditional_sku && b.is_conditional_sku) return -1;
+                                                        return 0;
+                                                    });
 
-                                                const isParent =
-                                                    product.product_type === 'Normal' &&
-                                                    product.item_type === 'Normal' &&
-                                                    !product.parentItemId;
-
-                                                const hasChildren = updatedCartProducts.some(
-                                                    p => p.parentItemId === product.product_number
+                                                const conditionalPromoted = updatedCartProducts.filter(child =>
+                                                    child.parentItemId === product.product_number &&
+                                                    child.is_included_on_facility_invoice === true
                                                 );
 
-                                                const showActions = isParent && hasChildren;
+                                                const showActions = true;
+
 
                                                 return (
                                                     <React.Fragment key={product.product_number}>
@@ -2831,6 +2834,81 @@ const editCreateSalesOrder = () => {
                                                                 </Box>
                                                             ))
                                                         }
+                                                        {conditionalPromoted.map(child => (
+                                                            <Box className='product-info' sx={{ width: '100%', overflow: 'auto', p: 4 }}>
+                                                                <Box className='product-item-block' sx={{ width: '100%', overflow: 'auto', mb: 5, borderRadius: 2 }}>
+                                                                    <Box className="product-Item"
+                                                                        sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4, p: 4, width: '100%' }}
+                                                                    >
+                                                                        <Box className='product-icon-block eye-off' sx={{ width: "15%", display: 'flex' }}>
+                                                                            <IconButton sx={{ marginRight: 1 }}>
+                                                                                <Icon icon="mdi:eye-outline" fontSize={25} />
+                                                                            </IconButton>
+                                                                        </Box>
+
+                                                                        <Box className="product-image-block" sx={{ width: "22%", display: 'flex', justifyContent: 'center' }}>
+                                                                            <Box className="product-image" sx={{ width: "100px", height: "100px", borderRadius: 1, overflow: 'hidden' }}>
+                                                                                <img src={
+                                                                                    child?.image
+                                                                                        ? child?.image
+                                                                                        : '/images/products/image-placeholder-icon.png'
+                                                                                } alt="Product" width="100%" />
+                                                                            </Box>
+                                                                        </Box>
+
+                                                                        <Box className="product-content" sx={{ width: "35%", wordBreak: 'break-all' }}>
+                                                                            <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>
+                                                                                {child?.product_name}
+                                                                            </Typography>
+
+                                                                            <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>
+                                                                                {child?.product_number}
+                                                                            </Typography>
+
+                                                                            <Box className="priceQuantity"
+                                                                                sx={{ display: 'flex', alignItems: 'center', gap: 5, mt: 3, opacity: 0.5 }}
+                                                                            >
+                                                                                <Typography variant='div'>
+                                                                                    QTY : <b>{child?.qnt}</b>
+                                                                                </Typography>
+
+                                                                                <Typography variant='div'>
+                                                                                    Price: {
+                                                                                        isSelectedFacilityPriceLocked == 1 &&
+                                                                                            child?.default_unit_price !== undefined &&
+                                                                                            Number(child?.default_unit_price || 0) * Number(child?.qnt || 0) !== Number(child?.total_price || 0)
+                                                                                            ? (
+                                                                                                <>
+                                                                                                    <s>
+                                                                                                        ${(
+                                                                                                            Number(child?.default_unit_price || 0) *
+                                                                                                            Number(child?.qnt || 0)
+                                                                                                        ).toFixed(2)}
+                                                                                                    </s>{' '}
+                                                                                                    <b>${Number(child?.total_price || 0).toFixed(2)}</b>
+                                                                                                </>
+                                                                                            )
+                                                                                            : (
+
+                                                                                                <>
+                                                                                                    {showStrikePrice ? (
+                                                                                                        <>
+                                                                                                            <s>${Number(child?.default_unit_price).toFixed(2)}</s>{' '}
+                                                                                                            <b>${Number(child?.total_price).toFixed(2)}</b>
+                                                                                                        </>
+                                                                                                    ) : (
+                                                                                                        <b>${Number(child?.total_price).toFixed(2)}</b>
+                                                                                                    )}
+                                                                                                </>
+                                                                                            )
+                                                                                    }
+                                                                                </Typography>
+                                                                            </Box>
+                                                                        </Box>
+                                                                    </Box>
+                                                                </Box>
+                                                            </Box>
+                                                        ))}
                                                     </React.Fragment>
                                                 )
                                             }
