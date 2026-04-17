@@ -7,7 +7,11 @@ import {
     DialogContent,
     DialogActions, TextField, Typography,
     Checkbox,
-    FormControlLabel
+    FormControlLabel,
+    FormControl,
+    RadioGroup,
+    Radio,
+    Tooltip
 } from '@mui/material'
 import { Icon } from '@iconify/react'
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -18,6 +22,7 @@ import { useBillFacility } from 'src/hooks/orders/salesOrders/salesOrder'
 import toast from 'react-hot-toast'
 import MetalogixModal from './MetalogixModal'
 import { useRouter } from 'next/router'
+import { Controller, useForm } from 'react-hook-form'
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     top: 0,
@@ -41,7 +46,10 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
     const router = useRouter()
 
     const { handleAddToCartWithTracking, updateCartCounts } = useCart();
-    const products = productDetails?.products
+    const products = productDetails?.products || []
+    const conditionalSku = products?.filter(
+        item => item?.product?.is_conditional_sku === true
+    ) || [];
 
     const [prices, setPrices] = useState({});
     const [quantity, setQuantity] = useState(1)
@@ -55,9 +63,10 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
     const allograftRequriedFieldProducts = billFacility?.billFacilities?.fb_specific_allograft_subbranches_products || []
     const soNum = router?.query?.so_num
 
-    const isLotInvalid = (index) => {
-        return !lots[index]?.trim();
+    const isLotInvalid = (key) => {
+        return !lots[key]?.trim();
     };
+
     const handleOpenMetalogixModal = (newQty) => {
         setPendingQuantity(newQty);
         setOpenMetalogix(true);
@@ -112,54 +121,58 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
         updateCartCounts(billFacility?.billFacilities?.carts)
     }, [billFacility?.billFacilities?.carts])
 
+    const {
+        control,
+        setValue,
+        formState: { errors },
+        watch,
+        getValues
+    } = useForm({})
 
     useEffect(() => {
-        if (!products?.length) return;
+        const newPrices = {};
 
-        const initialPrices = {};
-
-        products.forEach((product, index) => {
-            const isChecked = !!selectedProducts[index];
-            initialPrices[index] = getPriceByRule(product, isChecked);
+        products?.forEach((product, index) => {
+            newPrices[index] = getPriceByRule(product, !!selectedProducts[index]);
         });
 
-        setPrices(initialPrices);
-    }, [products, selectedProducts]);
+        conditionalSku?.forEach((item) => {
+            const key = item.product?.num;
+            newPrices[key] = getPriceByRule(item, !!selectedProducts[key]);
+        });
 
+        setPrices(prev => {
+            const isSame = JSON.stringify(prev) === JSON.stringify(newPrices);
+            return isSame ? prev : newPrices;
+        });
+
+    }, [products, conditionalSku, selectedProducts]);
+
+
+    const selectedConditionalSku = getValues('selectedConditionalSku');
 
     const handleAdd = async () => {
         setShowValidation(true);
 
         const hasSelectedProduct = Object.values(selectedProducts).some(Boolean);
 
-        const hasInvalidLot = products?.some((_, index) =>
-            isLotInvalid(index)
-        );
+        const hasInvalidLot = Object.keys(selectedProducts).some(key => {
+            if (!selectedProducts[key]) return false;
+
+            return isLotInvalid(key);
+        });
 
         if (!hasSelectedProduct || hasInvalidLot) return;
 
-
-        // if (!hasSelectedProduct) return;
-
-        const parentProduct = products.find(
-            p => !p?.product?.is_associated_product
-        );
-
-        const parentItemNumber = parentProduct?.product?.num || '';
-
-        const updatedData = products.map((product, index) => {
+        const productDataList = products?.filter(item => {
+            const product = item?.product || {};
+            return product.is_conditional_sku === false;
+        }).map((product, index) => {
             const productData = product?.product || {};
             const isSelected = !!selectedProducts[index];
 
-            const isAssociated = productData?.is_associated_product;
-
-            const dynamicType = isSelected
-                ? 'Normal'
-                : 'Sterile';
-
-            const dynamicImplantType = isSelected
-                ? 'Normal'
-                : 'Implant';
+            const dynamicType = isSelected ? 'Normal' : 'Sterile';
+            const dynamicImplantType = isSelected ? 'Normal' : 'Implant';
 
             return {
                 product_type: dynamicType,
@@ -179,16 +192,71 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
 
                 lot_num: lots[index] || '',
                 note: '',
-                default_unit_price: isSelected ? Number(productData?.best_price || 0).toFixed(2) : Number(productData?.static_price || 0).toFixed(2),
+                default_unit_price: isSelected
+                    ? Number(productData?.best_price || 0).toFixed(2)
+                    : Number(productData?.static_price || 0).toFixed(2),
+
                 product_image: productData?.image || '',
                 so_num: soNum || '',
-                parentItemId: isAssociated ? parentItemNumber : '',
-                is_included_on_facility_invoice: isSelected
+                parentItemId: productData?.parentItemId || '',
+                is_included_on_facility_invoice: isSelected,
+                is_conditional_sku: productData?.is_conditional_sku || false,
+                is_parent_item: productData?.is_parent_item || false
             };
         });
 
-        const res = await product.addToCartSterileProduct(updatedData, 'sterile', soNum);
+        const selectedConditional = products.find(
+            item => item.product?.num === selectedConditionalSku
+        );
 
+        const conditionalDataList = selectedConditional
+            ? [selectedConditional].map((item) => {
+                const productData = item?.product || {};
+                const key = productData?.num;
+
+                const isSelected = !!selectedProducts[key];
+
+                const dynamicType = isSelected ? 'Normal' : 'Sterile';
+                const dynamicImplantType = isSelected ? 'Normal' : 'Implant';
+
+                return {
+                    product_type: dynamicType,
+                    item_type: dynamicImplantType,
+
+                    partId: productData?.partId,
+                    product_number: productData?.num,
+                    product_name: productData?.description,
+                    upc: productData?.upc,
+
+                    qty: quantity || 1,
+                    unit_price: Number(prices[key] || 0),
+                    total_price: Number(prices[key] || 0) * (quantity || 1),
+
+                    availability: item?.total?.avl_for_sale || 0,
+                    uom: productData?.uom || '',
+
+                    lot_num: lots[key] || '',
+                    note: '',
+                    default_unit_price: isSelected
+                        ? Number(productData?.best_price || 0).toFixed(2)
+                        : Number(productData?.static_price || 0).toFixed(2),
+
+                    product_image: productData?.image || '',
+                    so_num: soNum || '',
+                    parentItemId: productData?.parentItemId || '',
+                    is_included_on_facility_invoice: isSelected,
+                    is_conditional_sku: productData?.is_conditional_sku || false,
+                    is_parent_item: productData?.is_parent_item || false
+                };
+            })
+            : [];
+
+        const updatedData = [
+            ...productDataList,
+            ...conditionalDataList
+        ];
+
+        const res = await product.addToCartSterileProduct(updatedData, 'sterile', soNum);
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleCloseModal();
             setLots({});
@@ -209,13 +277,6 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
     };
 
     const hasNoSelection = !Object.values(selectedProducts).some(Boolean);
-
-    // const hasInvalidLot = products?.some((_, index) =>
-    //     !lots[index]?.trim()
-    // );
-
-    const isAddDisabled = hasNoSelection;
-
 
     const handleRequestPriceOverride = () => {
         setIsOverrideRequested(prev => {
@@ -263,6 +324,7 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
         setPendingQuantity(null);
         setShowValidation(false)
         setSelectedProducts({});
+        setValue('selectedConditionalSku', '')
     }
 
     useEffect(() => {
@@ -275,19 +337,48 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
         });
     }, [products]);
 
-    const handleProductSelect = (index) => {
+    const handleProductSelect = (payload, index = null) => {
+        if (index !== null) {
+            setSelectedProducts(prev => {
+                const updated = {
+                    ...prev,
+                    [index]: !prev[index]
+                };
+
+                setPrices(prevPrices => {
+                    const updatedPrices = { ...prevPrices };
+
+                    products.forEach((product, i) => {
+                        const isChecked = updated[i];
+                        updatedPrices[i] = getPriceByRule(product, isChecked);
+                    });
+
+                    return updatedPrices;
+                });
+
+                return updated;
+            });
+            return;
+        }
+
+        const key = payload.product?.num;
+
         setSelectedProducts(prev => {
             const updated = {
                 ...prev,
-                [index]: !prev[index]
+                [key]: !prev[key]
             };
 
             setPrices(prevPrices => {
                 const updatedPrices = { ...prevPrices };
 
-                products.forEach((product, i) => {
-                    const isChecked = updated[i];
-                    updatedPrices[i] = getPriceByRule(product, isChecked);
+                const allConditional = conditionalSku || [];
+
+                allConditional.forEach(item => {
+                    const itemKey = item.product?.num;
+                    const isChecked = updated[itemKey];
+
+                    updatedPrices[itemKey] = getPriceByRule(item, isChecked);
                 });
 
                 return updatedPrices;
@@ -327,6 +418,18 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
             : Number(product.product.static_price || 0);
     };
 
+
+    const hasRequiredSku = products?.some(
+        item =>
+            item?.product?.is_conditional_sku === true &&
+            item?.product?.is_required === true
+    );
+
+    const selectedSku = watch('selectedConditionalSku');
+
+    const isAddDisabled =
+        hasNoSelection || (hasRequiredSku && !selectedSku);
+
     return (
         <div>
             <Dialog
@@ -351,7 +454,10 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
                 </DialogTitle>
 
                 <DialogContent className='p-30' sx={{ width: '95%', my: '20px', mx: 'auto' }}>
-                    {products?.map((product, index) =>
+                    {products?.filter(item => {
+                        const product = item?.product || {};
+                        return product.is_conditional_sku === false;
+                    })?.map((product, index) =>
                     (
                         <>
                             <Grid container spacing={5} className="productInfoSec" sx={{ flexWrap: 'wrap' }}>
@@ -402,16 +508,33 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
                                         alignItems: "center", gap: 2, flexWrap: 'wrap', mb: 2,
                                         width: "100%"
                                     }}>
-                                        <FormControlLabel
-                                            label="Include on Facility Invoice"
-                                            control={
-                                                <Checkbox
-                                                    checked={!!selectedProducts[index]}
-                                                    onChange={() => handleProductSelect(index)}
-                                                />
-                                            }
-                                        />
+                                        {product?.product?.is_parent_item ? (
+                                            <Typography
+                                                variant="body2"
+                                                sx={{
+                                                    display: "flex",
+                                                    alignItems: "center",
+                                                    gap: 1,
+                                                    fontSize: '14px !important',
+                                                    // color: "text.secondary",
+                                                    // fontWeight: 500
+                                                }}
+                                            >
+                                                <Icon icon="mdi:information" fontSize={18} />
+                                                Will Appear on Facility Invoice
+                                            </Typography>
+                                        ) : (
 
+                                            <FormControlLabel
+                                                label="Include on Facility Invoice"
+                                                control={
+                                                    <Checkbox
+                                                        checked={!!selectedProducts[index]}
+                                                        onChange={() => handleProductSelect(product, index)}
+                                                    />
+                                                }
+                                            />
+                                        )}
                                         {isPriceLocked === 1 &&
                                             !(myRole === 1 || myRole === 16 || myRole === 13) && !!selectedProducts[index] && (
                                                 <Typography
@@ -529,6 +652,234 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
                     )
                     )}
 
+                    {conditionalSku?.length > 0 &&
+                        (
+                            <Grid item xs={12} sx={{ mt: 5 }}>
+                                <Typography variant='h5' sx={{ color: '#fdb615', mb: 2 }}>
+                                    Select Corresponding Implant
+                                    {hasRequiredSku && <span className='astrick-sign'>*</span>}
+                                </Typography>
+
+                                <Box className='surgery-list' sx={{ mb: 5 }}>
+                                    <Controller
+                                        name="selectedConditionalSku"
+                                        control={control}
+                                        render={({ field }) => (
+                                            <FormControl component="fieldset" sx={{ width: '100%' }}>
+                                                <RadioGroup value={field.value || ''}>
+                                                    {conditionalSku?.map((condSku, condIndex) => {
+                                                        const sku = condSku.product?.num;
+                                                        const isRequired = condSku.product?.is_required;
+                                                        const isSelected = field.value === sku;
+
+                                                        return (
+                                                            <Box key={condIndex} sx={{ mb: 2 }}>
+
+                                                                <FormControlLabel
+                                                                    value={sku}
+                                                                    control={
+                                                                        <Radio
+                                                                            checked={isSelected}
+                                                                            onClick={() => {
+                                                                                if (isRequired) {
+                                                                                    field.onChange(sku);
+                                                                                    return;
+                                                                                }
+
+                                                                                if (isSelected) {
+                                                                                    field.onChange('');
+                                                                                } else {
+                                                                                    field.onChange(sku);
+                                                                                }
+                                                                            }}
+                                                                        />
+                                                                    }
+                                                                    label={
+                                                                        <Typography variant="h6">{sku} - {condSku?.product?.description}</Typography>
+                                                                    }
+                                                                />
+
+                                                                {isSelected && (
+                                                                    <Grid container spacing={5} className="productInfoSec" sx={{ flexWrap: 'wrap' }}>
+                                                                        <Grid item className='productInfo'>
+                                                                            <Typography variant='h4' sx={{ color: '#fdb615', mb: 2 }}>{condSku?.product?.description}  </Typography>
+                                                                            <Typography variant='h6' sx={{ opacity: 0.4, mb: 2 }}>{condSku?.product?.num}</Typography>
+
+                                                                            {condSku?.product?.price_type !== 'List' &&
+                                                                                (
+                                                                                    <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: 'red', mb: 2, textDecoration: 'line-through' }}>${Number(condSku?.product?.list_price).toFixed(2)}</Typography>
+                                                                                )}
+
+                                                                            <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: '#fdb615', mb: 2 }}>&nbsp;
+                                                                                ${getDisplayPrice(condSku, sku).toFixed(2)}
+                                                                            </Typography>
+
+                                                                            <Box className="product-image" sx={{ width: '80%', display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around', gap: 4, pt: 5, pb: 5 }}>
+                                                                                <img src={
+                                                                                    condSku?.product?.image
+                                                                                        ? condSku?.product?.image
+                                                                                        : '/images/products/image-placeholder-icon.png'
+                                                                                }
+                                                                                    alt="Product"
+                                                                                    width="100%"
+                                                                                    loading="lazy"
+                                                                                />
+                                                                            </Box>
+                                                                        </Grid>
+                                                                        <Grid item className='productInfo'>
+                                                                            <Typography variant='h4' sx={{ mb: 2 }}>UPC:{condSku?.product?.upc}</Typography>
+                                                                            <Typography variant='h6' sx={{ mb: 7, color: '#28C76F' }}>  Availability: {Object.keys(condSku?.product?.total || {}).length > 0 ? condSku?.product?.total?.avl_for_sale : 0}
+                                                                            </Typography>
+
+                                                                            <Typography
+                                                                                variant="body2"
+                                                                                sx={{
+                                                                                    fontSize: '22px',
+                                                                                    display: 'flex',
+                                                                                    alignItems: 'center',
+                                                                                    justifyContent: 'space-between'
+                                                                                }}
+                                                                            >  Unit Price  </Typography>
+
+
+                                                                            <Box sx={{
+                                                                                display: "flex",
+                                                                                justifyContent: "space-between",
+                                                                                alignItems: "center", gap: 2, flexWrap: 'wrap', mb: 2,
+                                                                                width: "100%"
+                                                                            }}>
+                                                                                <FormControlLabel
+                                                                                    label="Include on Facility Invoice"
+                                                                                    control={
+                                                                                        <Checkbox
+                                                                                            checked={!!selectedProducts[sku]}
+                                                                                            onChange={() => handleProductSelect(condSku)}
+                                                                                        />
+                                                                                    }
+                                                                                />
+
+                                                                                {isPriceLocked === 1 &&
+                                                                                    !(myRole === 1 || myRole === 16 || myRole === 13) && !!selectedProducts[sku] && (
+                                                                                        <Typography
+                                                                                            variant="body2"
+                                                                                            sx={{ cursor: 'pointer', display: 'flex', gap: 3 }}
+                                                                                            onClick={handleRequestPriceOverride}
+                                                                                        >
+                                                                                            <Icon icon="mdi:cash" fontSize={20} /> Request Pricing Override
+                                                                                        </Typography>
+                                                                                    )}
+                                                                            </Box>
+
+                                                                            <Box className="unitPrice" sx={{ mb: 5 }}>
+                                                                                <CustomTextField
+                                                                                    id="unit-price"
+                                                                                    fullWidth
+                                                                                    value={prices[sku] || ''}
+                                                                                    onFocus={(e) => e.target.select()}
+                                                                                    onChange={(e) => {
+                                                                                        const val = e.target.value;
+
+                                                                                        if (/^\d*\.?\d*$/.test(val) && val.length <= 10) {
+                                                                                            setPrices(prev => ({
+                                                                                                ...prev,
+                                                                                                [sku]: val
+                                                                                            }));
+                                                                                        }
+                                                                                    }}
+                                                                                    onBlur={() => {
+                                                                                        const value = prices[sku];
+
+                                                                                        if (value !== '' && !isNaN(Number(value))) {
+                                                                                            setPrices(prev => ({
+                                                                                                ...prev,
+                                                                                                [sku]: Number(value).toFixed(2)
+                                                                                            }));
+                                                                                        }
+                                                                                    }}
+                                                                                    InputProps={{
+                                                                                        startAdornment: (
+                                                                                            <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
+                                                                                                <Icon icon="mdi:currency-usd" fontSize={20} color="#673ab7" />
+                                                                                            </InputAdornment>
+                                                                                        ),
+                                                                                        inputMode: 'decimal',
+                                                                                        readOnly: isPriceReadOnly(sku),
+                                                                                        maxLength: 10
+                                                                                    }}
+                                                                                />
+                                                                            </Box>
+
+
+                                                                            <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
+                                                                                Quantity
+                                                                            </Typography>
+                                                                            <Box className="incremen-decrement-block" sx={{ display: 'flex', alignItems: 'center', mt: 1 }}>
+                                                                                <IconButton
+                                                                                    className="increment-sign"
+                                                                                    size="small"
+                                                                                    onClick={handleDecrement}
+                                                                                    disabled={quantity === 1}
+                                                                                    sx={{ color: quantity === 1 ? 'grey.400' : 'error.main' }}
+                                                                                >
+                                                                                    <Icon icon="mdi:minus-thick" />
+                                                                                </IconButton>
+                                                                                <Typography className="inc-dec-valu" variant="body1" sx={{ mx: 1 }}>
+                                                                                    {quantity}
+                                                                                </Typography>
+                                                                                <IconButton
+                                                                                    className="decrement-sign"
+                                                                                    size="small"
+                                                                                    onClick={handleIncrement}
+                                                                                    color="primary"
+                                                                                >
+                                                                                    <Icon icon="mdi:plus-thick" />
+                                                                                </IconButton>
+                                                                            </Box>
+                                                                            <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
+                                                                                Lot # <span className='astrick-sign'>*</span>
+                                                                            </Typography>
+                                                                            <Box className="lot" sx={{ mb: 3 }} >
+                                                                                <CustomTextField
+                                                                                    value={lots[sku] || ''}
+                                                                                    onChange={(e) => handleLotChange(sku, e.target.value)}
+                                                                                    fullWidth
+                                                                                    InputProps={{
+                                                                                        startAdornment: (
+                                                                                            <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
+                                                                                                <Icon icon='mdi:truck' fontSize={20} color="#673ab7" />
+                                                                                            </InputAdornment>
+                                                                                        ),
+                                                                                    }}
+                                                                                    error={showValidation && isLotInvalid(sku)}
+                                                                                    helperText={
+                                                                                        showValidation && isLotInvalid(sku)
+                                                                                            ? 'Lot number is required'
+                                                                                            : ''
+                                                                                    }
+                                                                                    inputProps={{
+                                                                                        min: '0',
+                                                                                        maxLength: 50,
+                                                                                        style: { paddingLeft: '20px' }
+                                                                                    }}
+                                                                                />
+                                                                            </Box>
+                                                                            <Typography variant="body2" sx={{ fontSize: '14px !important', }}>
+                                                                                For multiple quantities, enter lot #'s in a comma-separated list
+                                                                            </Typography>
+                                                                        </Grid>
+                                                                    </Grid>
+
+                                                                )}
+                                                            </Box>
+                                                        );
+                                                    })}
+                                                </RadioGroup>
+                                            </FormControl>
+                                        )}
+                                    />
+                                </Box>
+                            </Grid>
+                        )}
                 </DialogContent >
                 <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }} >
                     <Button variant='contained' color='warning' type='submit' onClick={() => handleAdd()} disabled={isAddDisabled}> Add </Button>
