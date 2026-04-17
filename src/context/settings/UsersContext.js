@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 
 // ** Config
 import { apiRequest } from 'src/store/apiHelper'
+import { cancelAllRequests } from 'src/store/apiHelper/apiClient'
 import settingsConfig from 'src/configs/settings'
 import toast from 'react-hot-toast'
 import { fetchUserProfile, loginAndFetchProfile } from '../authentication/utils/authHelpers'
@@ -447,6 +448,7 @@ const UsersProvider = ({ children }) => {
                     })
                 }
             } else {
+                cancelAllRequests()
                 await logoutClear()
                 localStorage.removeItem('accessToken')
                 localStorage.removeItem('userData')
