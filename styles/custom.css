@@ -2530,7 +2530,6 @@ width: 100%;bottom: 0px;top:0;height: 100vh;
     align-items: center;
 }
 
-<<<<<<< responsive_css_fixes
 .react-tel-input {
     margin-top: 30px;
 }
@@ -2541,9 +2540,6 @@ body .react-tel-input .special-label {
     top: -22px;
     font-size: 12px;
 }
-=======
-
->>>>>>> dev
 /***************************************************************************media*****************************************************************************/
 
 @media (min-width: 0px) and (max-width: 567px) {
