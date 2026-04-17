@@ -275,6 +275,7 @@ const Trayminder = () => {
                                 pagination,
                                 globalFilter,
                                 sorting,
+                                isLoading: groupData.loading
                             }}
                             onSortingChange={(updater) => {
                                 setSorting((prev) => {

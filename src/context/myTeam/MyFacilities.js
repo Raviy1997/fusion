@@ -1,5 +1,5 @@
 // ** React Imports
-import { createContext, useEffect, useState } from 'react'
+import { createContext, useEffect, useRef, useState } from 'react'
 
 // ** Next Import
 import { useRouter } from 'next/router'
@@ -40,20 +40,28 @@ const MyFacilitiesProvider = ({ children }) => {
   const [filteredMyFacilities, setFilteredMyFacilities] = useState(null)
   const router = useRouter()
   const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
+  const inflightRef = useRef(null)
 
   const fetchMyFacilities = async () => {
+    if (inflightRef.current) return inflightRef.current
     setLoading(true)
-    try {
-      const response = await apiRequest({
-        url: settingsConfig.getMyFacilities,
-        method: 'GET',
-        token
-      })
-      setmyFacilities(response.data)
-    } catch (error) {
-      console.error('Error fetching myFacilities:', error)
-    }
-    setLoading(false)
+    inflightRef.current = (async () => {
+      try {
+        const response = await apiRequest({
+          url: settingsConfig.getMyFacilities,
+          method: 'GET',
+          token
+        })
+        setmyFacilities(response.data)
+      } catch (error) {
+        console.error('Error fetching myFacilities:', error)
+      } finally {
+        setLoading(false)
+        inflightRef.current = null
+      }
+    })()
+
+    return inflightRef.current
   }
 
   const saveFacility = async (formDataValues) => {

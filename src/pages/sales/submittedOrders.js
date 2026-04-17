@@ -1766,6 +1766,7 @@ const submittedOrders = () => {
                                 pagination,
                                 globalFilter,
                                 sorting,
+                                isLoading: billFacility.loading,
                             }}
                             onSortingChange={(updater) => {
                                 setSorting((prev) => {

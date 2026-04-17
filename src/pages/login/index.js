@@ -198,7 +198,7 @@ const LoginPage = () => {
                 Login
               </Typography>
               <Typography sx={{ color: 'text.secondary', fontSize: '16px' }}>
-                Welcome back, please login to your account.
+                Welcome back, please login to your account..
               </Typography>
             </Box>
 
@@ -207,18 +207,20 @@ const LoginPage = () => {
                 <Controller
                   name='email'
                   control={control}
-                  rules={{ required: true }}
                   render={({ field: { value, onChange, onBlur } }) => (
                     <CustomTextField
                       fullWidth
-                      autoFocus
                       label='Email'
                       value={value || ""}
                       onBlur={onBlur}
-                      onChange={onChange}
-                      // placeholder='admin@vuexy.com'
-                      error={Boolean(errors.email)}
-                      {...(errors.email && { helperText: errors.email.message })}
+
+                      onChange={(e) => {
+                        onChange(e.target.value.replace(/\s/g, ''))
+                      }}
+
+                      onKeyDown={(e) => {
+                        if (e.key === ' ') e.preventDefault()
+                      }}
                     />
                   )}
                 />

@@ -958,6 +958,7 @@ const submittedOrders = () => {
                                 pagination,
                                 globalFilter,
                                 sorting,
+                                isLoading: inventory.loading,
                             }}
                             rowCount={filteredData.length}
                             onPaginationChange={setPagination}

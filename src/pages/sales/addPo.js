@@ -1014,7 +1014,7 @@ const addPo = () => {
                     <Card sx={{ padding: 5 }}>
                         {responseData?.is_this_metalogix_sales_order === "Yes" &&
 
-                            <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                            <Box display="flex" flexDirection="column" sx={{ mb: 7 }} >
                                 <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 2 }}>What company should the invoice be sent from?</Typography>
                                 <Controller
                                     name="scheduleOption"
@@ -1100,7 +1100,7 @@ const addPo = () => {
                                 sx={{
                                     mb: 3,
                                     '& .MuiInputBase-root.Mui-disabled': {
-                                        backgroundColor: '#f8f7fa !important',
+                                        backgroundColor: 'rgb(247 240 240 / 30%) !important',
                                     }
                                 }}
                                 // value={formData?.facilityPoNumber}
@@ -1501,6 +1501,7 @@ const addPo = () => {
                                     <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
                                         <label htmlFor="noteToBilling">Note (To Fusion Billing)</label>
                                         <TextareaAutosize
+                                            className="custom-textarea"
                                             aria-label="minimum height"
                                             id="noteToBilling"
                                             minRows={5}
@@ -1515,6 +1516,7 @@ const addPo = () => {
                                         <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
                                             <label htmlFor="noteToFacility">Note (For Facility's Reference)</label>
                                             <TextareaAutosize
+                                                className="custom-textarea"
                                                 aria-label="minimum height"
                                                 id="noteToFacility"
                                                 minRows={5}
@@ -1527,7 +1529,7 @@ const addPo = () => {
                             </Grid>
                         </Box>
 
-                        <Box display="flex" flexDirection="column" sx={{ mt: 5 }} >
+                        <Box className="fusAddFees" display="flex" flexDirection="column" sx={{ mt: 5 }} >
                             <Divider className="spacer" />
                             <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 2 }}>Add Fees to Case</Typography>
                             <Grid container spacing={5}>

@@ -10,7 +10,6 @@ import EditFacility from './components/myFacilities/EditFacility'
 import AddFacility from './components/myFacilities/AddFacility'
 import Head from 'next/head'
 import Link from 'next/link'
-import { useRouter } from 'next/router'
 import { useMyFacilities } from 'src/hooks/myTeam/myFacilities'
 import { CustomFooter } from 'src/@core/layouts/utils'
 import { useSpinner } from 'src/context/SpinnerContext'
@@ -45,7 +44,6 @@ const encodeFacilityRouteId = value => {
 }
 
 const Myfacilities = () => {
-  const router = useRouter()
   const facilities = useMyFacilities()
   const { setLoading } = useSpinner()
 
@@ -515,19 +513,7 @@ const Myfacilities = () => {
             muiTableContainerProps={{
               sx: { backgroundColor: 'transparent' },
             }}
-            muiTableBodyRowProps={({ row }) => {
-              const detailHref = getFacilityDetailHref(row.original)
-
-              if (!detailHref) {
-                return {}
-              }
-
-              return {
-                hover: true,
-                onClick: () => router.push(detailHref),
-                sx: { cursor: 'pointer' }
-              }
-            }}
+            muiTableBodyRowProps={{ hover: true }}
             muiPaperProps={{
               elevation: 0,
               sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 },
@@ -626,10 +612,21 @@ const Myfacilities = () => {
               );
             }}
 
+            // renderEmptyRowsFallback={() => (
+            //   <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+            //     <Typography className="no-data-table">No data available</Typography>
+            //   </Box>
+            // )}
             renderEmptyRowsFallback={() => (
-              <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                <Typography className="no-data-table">No data available</Typography>
-              </Box>
+              (facilities.loading || !facilitiesData.length) ? (
+                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                  <Typography></Typography>
+                </Box>
+              ) : (
+                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                  <Typography className="no-data-table">No data available</Typography>
+                </Box>
+              )
             )}
           />
         </Box>

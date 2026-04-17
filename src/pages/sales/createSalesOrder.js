@@ -8,7 +8,8 @@ import {
     DialogActions, TextField, Typography,
     MenuItem,
     ListSubheader,
-    CircularProgress
+    CircularProgress,
+    Autocomplete
 } from '@mui/material'
 import { Icon } from '@iconify/react'
 import AddFacility from '../myteam/components/myFacilities/AddFacility'
@@ -622,16 +623,17 @@ const createSalesOrder = () => {
                 setValue('facility', '');
                 setSelectedFacility('');
             }
-        } else if (customers.length === 1) {
-            const onlyCustomer = customers[0];
-            setValue('facility', {
-                id: onlyCustomer.fusion_facility_id,
-                fullName: onlyCustomer.name,
-                location: onlyCustomer.location || '',
-            });
-            setSelectedFacility(onlyCustomer.fusion_facility_id);
-            setSearchInput(onlyCustomer.name);
         }
+        //  else if (customers.length === 1) {
+        //     const onlyCustomer = customers[0];
+        //     setValue('facility', {
+        //         id: onlyCustomer.fusion_facility_id,
+        //         fullName: onlyCustomer.name,
+        //         location: onlyCustomer.location || '',
+        //     });
+        //     setSelectedFacility(onlyCustomer.fusion_facility_id);
+        //     setSearchInput(onlyCustomer.name);
+        // }
     }, [customers, selectedFacilityId, setValue, setSelectedFacility]);
 
     const selectedFacilityDetails = customers.find(customer => String(customer.fusion_facility_id) === String(selectedFacility) || String(customer.name) === String(selectedFacility) || String(customer.number) === String(selectedFacility)) || null;
@@ -887,7 +889,7 @@ const createSalesOrder = () => {
     }
 
     const disableButtons = cartProducts.length < 1
-
+    const [showDropdown, setShowDropdown] = useState(false);
     const selectedSalesRepId = getValues('salesRep');
 
     useEffect(() => {
@@ -1399,214 +1401,9 @@ const createSalesOrder = () => {
                                         <Typography variant='h4' sx={{ m: '0 !important', pb: 1 }}>
                                             Select Facility
                                         </Typography>
-                                        {/* <Typography variant="body2" sx={{ color: '#717273', fontStyle: 'italic' }}>
-                                            If you can't find a facility by name, try searching by its address.
-                                        </Typography> */}
-                                        {/* {billFacility?.billFacilities?.is_facility_user === 'No' &&
-                                            <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }} onClick={() => handleOpenAddFacilityModal(true)}>
-                                                <IconButton sx={{ padding: 0, marginRight: 1 }}>
-                                                    <Icon icon="mdi:plus-circle-outline"></Icon>
-                                                </IconButton>
-                                                <Typography variant='div' sx={{ mb: 0 }} >Add Facility</Typography>
-                                            </Box>
-                                        } */}
+
                                     </Box>
-                                    {/* <Controller
-                                        name="facility"
-                                        control={control}
-                                        render={({ field }) => {
-                                            const isSingleCustomer = customers.length === 1;
-                                            const showNormalSelect = billFacility?.billFacilities?.isFacilityUser === "No";
 
-                                            const sortedCustomers = React.useMemo(
-                                                () => [...customers].sort((a, b) => a.Name.localeCompare(b.Name)),
-                                                [customers]
-                                            );
-
-                                            const filteredCustomers = React.useMemo(
-                                                () =>
-                                                    sortedCustomers.filter((customer) =>
-                                                        customer.Name.toLowerCase().includes(facilitySearchTerm.toLowerCase())
-                                                    ),
-                                                [sortedCustomers, facilitySearchTerm]
-                                            );
-
-                                            const menuItemRefs = React.useRef([]);
-                                            const [highlightIndex, setHighlightIndex] = React.useState(-1);
-                                            const [menuOpen, setMenuOpen] = React.useState(false);
-                                            const menuJustOpened = React.useRef(false);
-
-                                            const chooseItem = (item) => {
-                                                if (!item) return;
-                                                hasUserChangedFacility.current = true;
-                                                field.onChange(item.Number);
-                                                setSelectedFacility(item.Number);
-                                                setFacilitySearchTerm("");
-                                                setMenuOpen(false);
-                                                setHighlightIndex(-1);
-                                            };
-
-                                            React.useEffect(() => {
-                                                if (menuJustOpened.current) return;
-                                                if (highlightIndex >= 0 && menuItemRefs.current[highlightIndex]) {
-                                                    menuItemRefs.current[highlightIndex].scrollIntoView({ block: "nearest" });
-                                                }
-                                            }, [highlightIndex, filteredCustomers]);
-
-                                            React.useEffect(() => {
-                                                if (menuOpen && !menuJustOpened.current) {
-                                                    if (!field.value) {
-                                                        setHighlightIndex(-1);
-                                                    } else {
-                                                        const selectedIndex = filteredCustomers.findIndex(c => c.Number === field.value);
-                                                        setHighlightIndex(selectedIndex >= 0 ? selectedIndex : -1);
-                                                    }
-                                                    menuJustOpened.current = true;
-                                                }
-                                                if (!menuOpen) {
-                                                    menuJustOpened.current = false;
-                                                    setHighlightIndex(-1);
-                                                }
-                                            }, [menuOpen, filteredCustomers, field.value]);
-                                            const menuInputRef = React.useRef(null);
-
-                                            const handleSearchKeyDown = (e) => {
-                                                e.stopPropagation();
-                                                const max = filteredCustomers.length - 1;
-
-                                                if (e.key === "ArrowDown") {
-                                                    e.preventDefault();
-                                                    setMenuOpen(true);
-                                                    setHighlightIndex((prev) => (prev < max ? prev + 1 : max));
-                                                } else if (e.key === "ArrowUp") {
-                                                    e.preventDefault();
-                                                    setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
-                                                } else if (e.key === "Enter") {
-                                                    e.preventDefault();
-                                                    if (highlightIndex >= 0 && filteredCustomers[highlightIndex]) {
-                                                        chooseItem(filteredCustomers[highlightIndex]);
-                                                    }
-                                                } else if (e.key === "Escape") {
-                                                    e.preventDefault();
-                                                    setMenuOpen(false);
-                                                }
-                                            };
-
-                                            const handleInputChange = (e) => {
-                                                e.stopPropagation();
-                                                setFacilitySearchTerm(e.target.value);
-                                                setMenuOpen(true);
-                                            };
-
-                                            const handleSelectOpen = () => {
-                                                setMenuOpen(true);
-                                                setTimeout(() => {
-                                                    const input = document.querySelector("#facility-search-input");
-                                                    if (input) input.focus();
-                                                }, 0);
-                                            };
-
-                                            const handleSelectClose = () => {
-                                                setMenuOpen(false);
-                                            };
-
-                                            const menuProps = React.useMemo(
-                                                () => ({
-                                                    PaperProps: { sx: { maxHeight: 300 } },
-                                                    MenuListProps: {
-                                                        onKeyDown: (e) => e.stopPropagation(),
-                                                        subheader: (
-                                                            <ListSubheader disableSticky>
-                                                                <TextField
-                                                                    id="facility-search-input"
-                                                                    placeholder="Search facility..."
-                                                                    size="small"
-                                                                    fullWidth
-                                                                    value={facilitySearchTerm}
-                                                                    onChange={handleInputChange}
-                                                                    onClick={(e) => e.stopPropagation()}
-                                                                    onKeyDown={handleSearchKeyDown}
-                                                                    onKeyUp={(e) => e.stopPropagation()}
-                                                                    onKeyPress={(e) => e.stopPropagation()}
-                                                                    inputProps={{ autoComplete: "off" }}
-                                                                    inputRef={(input) => (menuInputRef.current = input)}
-
-                                                                />
-                                                            </ListSubheader>
-                                                        ),
-                                                    },
-                                                    disableAutoFocusItem: true,
-                                                    onClose: handleSelectClose,
-                                                    onEntering: () => {
-                                                        setTimeout(() => {
-                                                            menuInputRef.current?.focus();
-                                                        }, 0);
-                                                    },
-                                                }),
-                                                [facilitySearchTerm, filteredCustomers.length, highlightIndex]
-                                            );
-
-                                            return (
-                                                <CustomTextField
-                                                    select
-                                                    fullWidth
-                                                    label=""
-                                                    SelectProps={{
-                                                        displayEmpty: true,
-                                                        renderValue: (selected) => {
-                                                            if (!selected) return "-- Select Facility --";
-                                                            const match = customers.find((c) => c.Number === selected);
-                                                            return match?.Name || "-- Select Facility --";
-                                                        },
-                                                        MenuProps: menuProps,
-                                                        open: menuOpen,
-                                                        onOpen: handleSelectOpen,
-                                                        onClose: handleSelectClose,
-                                                        onKeyDown: (e) => e.stopPropagation(),
-                                                    }}
-                                                    sx={{ mb: 6 }}
-                                                    value={
-                                                        showNormalSelect
-                                                            ? field.value || ""
-                                                            : isSingleCustomer
-                                                                ? customers[0].Number
-                                                                : field.value || ""
-                                                    }
-                                                    onChange={(e) => {
-                                                        const val = e.target.value;
-                                                        hasUserChangedFacility.current = true;
-                                                        field.onChange(val);
-                                                        setSelectedFacility(val);
-                                                        setFacilitySearchTerm("");
-                                                        setMenuOpen(false);
-                                                    }}
-                                                    disabled={!showNormalSelect && isSingleCustomer}
-                                                >
-                                                    {(!isSingleCustomer || showNormalSelect) && !facilitySearchTerm && (
-                                                        <MenuItem value="">-- Select Facility --</MenuItem>
-                                                    )}
-
-                                                    {filteredCustomers.map((customer, index) => (
-                                                        <MenuItem
-                                                            key={customer.Number}
-                                                            value={customer.Number}
-                                                            ref={(el) => (menuItemRefs.current[index] = el)}
-                                                            onMouseEnter={() => setHighlightIndex(index)}
-                                                            onClick={() => chooseItem(customer)}
-                                                            sx={{
-                                                                ...(index === highlightIndex && customer.Number !== field.value
-                                                                    // ? { backgroundColor: "action.selected" }
-                                                                    ? {}
-                                                                    : {}),
-                                                            }}
-                                                        >
-                                                            {customer.Name}
-                                                        </MenuItem>
-                                                    ))}
-                                                </CustomTextField>
-                                            );
-                                        }}
-                                    /> */}
 
                                     <Controller
                                         name="facility"
@@ -1615,7 +1412,40 @@ const createSalesOrder = () => {
                                             const listboxRef = useRef(null);
                                             const savedOptionIdRef = useRef(null);
                                             const savedOffsetRef = useRef(0);
-                                            const handleChange = (_, newValue = null) => {
+                                            // const handleChange = (_, newValue = null) => {
+                                            //     hasUserChangedFacility.current = true;
+
+                                            //     if (
+                                            //         newValue &&
+                                            //         newValue.id &&
+                                            //         newValue.isFusionFacility === false
+                                            //     ) {
+                                            //         specialOptionSelectedRef.current = true;
+                                            //         field.onChange(newValue);
+                                            //         setSearchInput(newValue.fullName);
+                                            //         setSelectedFacility(newValue.id);
+
+                                            //         handleOpenAddFacilityModal();
+                                            //         setOpen(false);
+                                            //         return;
+                                            //     }
+
+                                            //     specialOptionSelectedRef.current = false;
+
+                                            //     field.onChange(newValue || null);
+
+                                            //     if (newValue) {
+                                            //         setSearchInput(newValue.fullName);
+                                            //         setSelectedFacility(newValue.id);
+                                            //     } else {
+                                            //         setSearchInput('');
+                                            //         setSelectedFacility(null);
+                                            //     }
+                                            // };
+
+                                            const handleChange = (event, newValue = null, reason) => {
+                                                if (reason !== "selectOption" && reason !== "clear") return;
+
                                                 hasUserChangedFacility.current = true;
 
                                                 if (
@@ -1624,6 +1454,7 @@ const createSalesOrder = () => {
                                                     newValue.isFusionFacility === false
                                                 ) {
                                                     specialOptionSelectedRef.current = true;
+
                                                     field.onChange(newValue);
                                                     setSearchInput(newValue.fullName);
                                                     setSelectedFacility(newValue.id);
@@ -1645,8 +1476,6 @@ const createSalesOrder = () => {
                                                     setSelectedFacility(null);
                                                 }
                                             };
-
-
                                             const [facilityError, setFacilityError] = useState(null);
                                             const fetchFacilities = async (query, pageNum = 1) => {
                                                 if (pageNum > 1) setLoadingMore(true);
@@ -1747,45 +1576,28 @@ const createSalesOrder = () => {
                                             );
 
                                             const value = field.value || null;
-                                            useEffect(() => {
-                                                if (field.value && !defaultFacilityRef.current) {
-                                                    defaultFacilityRef.current = field.value;
-                                                    setSelectedFacility(field.value.id);
-                                                    setSearchInput(field.value.fullName);
-                                                }
-                                            }, [field.value]);
+                                            // useEffect(() => {
+                                            //     if (field.value && !defaultFacilityRef.current) {
+                                            //         defaultFacilityRef.current = field.value;
+                                            //         setSelectedFacility(field.value.id);
+                                            //         setSearchInput(field.value.fullName);
+                                            //     }
+                                            // }, [field.value]);
 
                                             return (
-                                                <CustomAutocomplete
+                                                <Autocomplete
+                                                    autoSelect={false}
+                                                    freeSolo
+                                                    autoHighlight={false}
                                                     open={open}
-                                                    // onOpen={() => {
-                                                    //     setOpen(true);
-
-                                                    //     if (!searchInput && myFacilities.length === 0) {
-                                                    //         fetchFacilities(selectedSalesRepId, "", 1);
-                                                    //     }
-                                                    // }}
+                                                    autoComplete={false}
                                                     onOpen={() => {
                                                         setOpen(true);
                                                         setPage(1);
-                                                        fetchFacilities('', 1);
+                                                        fetchFacilities(searchInput, 1);
+                                                        // fetchFacilities('', 1);
                                                     }}
 
-                                                    // onClose={(event, reason) => {
-                                                    //     if (reason === "toggleInput") return;
-
-                                                    //     if (field.value) {
-                                                    //         // Normal case
-                                                    //         setSearchInput(field.value.fullName);
-                                                    //     } else if (defaultFacilityRef.current) {
-                                                    //         // Restore default if nothing selected
-                                                    //         field.onChange(defaultFacilityRef.current);
-                                                    //         setSearchInput(defaultFacilityRef.current.fullName);
-                                                    //         setSelectedFacility(defaultFacilityRef.current.id);
-                                                    //     }
-
-                                                    //     setOpen(false);
-                                                    // }}
                                                     onClose={(event, reason) => {
                                                         if (reason === "toggleInput") return;
 
@@ -1818,25 +1630,50 @@ const createSalesOrder = () => {
                                                     filterSelectedOptions={false}
                                                     sx={{ width: '100%', mb: 4 }}
                                                     value={value}
-                                                    inputValue={searchInput}
-                                                    onChange={handleChange}
+                                                    inputValue={searchInput || ''}
+                                                    // onChange={handleChange}
+                                                    onChange={(event, newValue, reason) =>
+                                                        handleChange(event, newValue, reason)
+                                                    }
+                                                    // onInputChange={(event, newInputValue, reason) => {
+                                                    //     if (reason === "reset") {
+                                                    //         if (field.value) {
+                                                    //             setSearchInput(field.value.fullName);
+                                                    //         }
+                                                    //         return;
+                                                    //     }
+
+                                                    //     if (reason === "input") {
+                                                    //         setSearchInput(newInputValue);
+
+                                                    //         if (newInputValue === "") {
+                                                    //             defaultFacilityRef.current = null;
+                                                    //             setPage(1);
+                                                    //             fetchFacilities("", 1);
+                                                    //             return;
+                                                    //         }
+
+                                                    //         if (debounceRef.current) clearTimeout(debounceRef.current);
+
+                                                    //         debounceRef.current = setTimeout(() => {
+                                                    //             setPage(1);
+                                                    //             fetchFacilities(newInputValue, 1);
+                                                    //         }, 800);
+                                                    //     }
+
+                                                    //     if (reason === "clear") {
+                                                    //         setSearchInput('');
+                                                    //         setPage(1);
+                                                    //         fetchFacilities('', 1);
+                                                    //         defaultFacilityRef.current = null;
+                                                    //     }
+                                                    // }}
                                                     onInputChange={(event, newInputValue, reason) => {
-                                                        if (reason === "reset") {
-                                                            if (field.value) {
-                                                                setSearchInput(field.value.fullName);
-                                                            }
-                                                            return;
-                                                        }
+                                                        if (reason !== "input" && reason !== "clear") return;
 
                                                         if (reason === "input") {
+                                                            hasUserChangedFacility.current = true;
                                                             setSearchInput(newInputValue);
-
-                                                            if (newInputValue === "") {
-                                                                defaultFacilityRef.current = null;
-                                                                setPage(1);
-                                                                fetchFacilities("", 1);
-                                                                return;
-                                                            }
 
                                                             if (debounceRef.current) clearTimeout(debounceRef.current);
 
@@ -1850,16 +1687,8 @@ const createSalesOrder = () => {
                                                             setSearchInput('');
                                                             setPage(1);
                                                             fetchFacilities('', 1);
-                                                            defaultFacilityRef.current = null;
                                                         }
                                                     }}
-                                                    // noOptionsText={
-                                                    //     loadingFacilities
-                                                    //         ? 'Loading Facilities...'
-                                                    //         : !hasMore && myFacilities.length === 0
-                                                    //             ? 'No recent facilities'
-                                                    //             : 'Type to search'
-                                                    // }
                                                     noOptionsText={
                                                         loadingFacilities
                                                             ? 'Loading Facilities...'
@@ -1965,6 +1794,19 @@ const createSalesOrder = () => {
                                     <Box className="fus-search-sec" sx={{ position: 'relative' }}>
                                         <TextField
                                             fullWidth
+                                            onFocus={() => {
+                                                setShowDropdown(true);
+
+                                                if (searchTerm) {
+                                                    const filtered = searchProductList.filter(item =>
+                                                        item.toLowerCase().includes(searchTerm.toLowerCase())
+                                                    );
+                                                    setFilteredProducts(filtered);
+                                                }
+                                            }}
+                                            // onBlur={() => {
+                                            //     setTimeout(() => setShowDropdown(false), 150);
+                                            // }}
                                             className="fus-search-field"
                                             placeholder="Search by Part # or Description"
                                             variant="outlined"
@@ -1981,7 +1823,8 @@ const createSalesOrder = () => {
                                             }}
                                             sx={{ mb: 6 }}
                                         />
-                                        {filteredProducts.length > 0 && (
+                                        {/* {filteredProducts.length > 0 && ( */}
+                                        {showDropdown && filteredProducts.length > 0 && (
                                             <Box
                                                 sx={{
                                                     position: 'absolute',
@@ -2009,10 +1852,11 @@ const createSalesOrder = () => {
                                                                 backgroundColor: '#e9e9e9',
                                                             },
                                                         }}
-                                                        onClick={() => {
+                                                        onClick={(e) => {
+                                                            e.preventDefault();
                                                             setSearchTerm(item);
                                                             setFilteredProducts([]);
-
+                                                            setShowDropdown(false);
                                                             const partNumber = item.split(' - ')[0]?.trim();
                                                             handleProductDetail(partNumber)
                                                         }}
@@ -2908,7 +2752,7 @@ const createSalesOrder = () => {
                                 </Box>
 
                                 <Box className="full-width-btn" sx={{ display: 'flex', gap: 2, mt: 2, justifyContent: 'space-between' }}>
-                                    <Button variant="outlined" sx={{ marginTop: '10px !important' }} fullWidth startIcon={<Icon icon="mdi:backspace-outline" />} disabled={disableButtons || disabled}
+                                    <Button variant="outlined" fullWidth startIcon={<Icon icon="mdi:backspace-outline" />} disabled={disableButtons || disabled}
                                         onClick={() => handleRemoveCartItem(null, null, 'all')}
                                     >
                                         Clear Cart

@@ -380,10 +380,21 @@ const Forms = () => {
 
     const { setLoading } = useSpinner()
 
+    // useEffect(() => {
+    //     formsData.fetchRolesAndIndividuals()
+    //     formsData.fetchFormsCategory()
+    //     formsData.fetchForms()
+    // }, [])
     useEffect(() => {
-        formsData.fetchRolesAndIndividuals()
-        formsData.fetchFormsCategory()
-        formsData.fetchForms()
+        formsData.setLoading(true)
+
+        Promise.all([
+            formsData.fetchRolesAndIndividuals(),
+            formsData.fetchFormsCategory(),
+            formsData.fetchForms()
+        ]).finally(() => {
+            formsData.setLoading(false)
+        })
     }, [])
 
 
@@ -866,7 +877,12 @@ const Forms = () => {
             start + paginationFormsCategories.pageSize
         );
     }, [filteredFormsCategoriesData, paginationFormsCategories]);
-
+    const [firstLoad, setFirstLoad] = useState(true)
+    useEffect(() => {
+        if (!formsData.loading && (formsArray.length || formsCategoryArray.length)) {
+            setFirstLoad(false)
+        }
+    }, [formsData.loading, formsArray, formsCategoryArray])
 
 
     return (
@@ -894,7 +910,8 @@ const Forms = () => {
                     <Box className="cus-tabel-data cus-fus-table">
                         <MaterialReactTable
                             columns={columns}
-                            data={paginatedFormsCategoriesData}
+                            // data={paginatedFormsCategoriesData}
+                            data={(formsData.loading || firstLoad) ? [] : paginatedFormsCategoriesData}
                             enableSorting
                             enableMultiSort={false}
                             initialState={{
@@ -904,6 +921,7 @@ const Forms = () => {
                                 pagination: paginationFormsCategories,
                                 globalFilter: globalFilterFormsCategories,
                                 sorting: sortingFormCategories,
+                                isLoading: formsData.loading || firstLoad
                             }}
                             onSortingChange={(updater) => {
                                 setSortingFormCategories((prev) => {
@@ -1058,11 +1076,16 @@ const Forms = () => {
                                 );
                             }}
 
-                            renderEmptyRowsFallback={() => (
-                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                    <Typography className="no-data-table">No data available</Typography>
-                                </Box>
-                            )}
+                            // renderEmptyRowsFallback={() => (
+                            //     <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                            //         <Typography className="no-data-table">No data available</Typography>
+                            //     </Box>
+                            // )}
+                            renderEmptyRowsFallback={() =>
+                                (formsData.loading || firstLoad) ? null : (
+                                    <Typography>No data available</Typography>
+                                )
+                            }
                         />
 
                     </Box>
@@ -1088,7 +1111,8 @@ const Forms = () => {
                     <Box className="cus-tabel-data cus-fus-table">
                         <MaterialReactTable
                             columns={memoizedColumns}
-                            data={paginatedData}
+                            // data={paginatedData}
+                            data={(formsData.loading || firstLoad) ? [] : paginatedData}
                             enableSorting
                             enableMultiSort={false}
                             initialState={memoizedInitialState}
@@ -1096,6 +1120,7 @@ const Forms = () => {
                                 pagination,
                                 globalFilter,
                                 sorting,
+                                isLoading: formsData.loading || firstLoad
                             }}
                             onSortingChange={(updater) => {
                                 setSorting((prev) => {
@@ -1250,11 +1275,16 @@ const Forms = () => {
                                 );
                             }}
 
-                            renderEmptyRowsFallback={() => (
-                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                    <Typography className="no-data-table">No data available</Typography>
-                                </Box>
-                            )}
+                            // renderEmptyRowsFallback={() => (
+                            //     <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                            //         <Typography className="no-data-table">No data available</Typography>
+                            //     </Box>
+                            // )}
+                            renderEmptyRowsFallback={() =>
+                                (formsData.loading || firstLoad) ? null : (
+                                    <Typography>No data available</Typography>
+                                )
+                            }
                         />
 
                     </Box>
