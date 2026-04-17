@@ -175,6 +175,7 @@ const createSalesOrder = () => {
     const isPriceLocked = billFacility?.facilityPricingStatus?.is_price_locked || 0
     const loggedInUserId = billFacility?.billFacilities?.logged_in_sysuser_id || null
     const selectedDivisionId = billFacility?.billFacilities?.division_id || ''
+    const conditionalSku = billFacility?.billFacilities?.conditional_skus || []
 
     // const isDivisionLocked = divisions?.length > 1;
 
@@ -709,19 +710,19 @@ const createSalesOrder = () => {
         }
 
 
-        if (isSterileKit && cartHasItems && cartHasOnlySterileKit) {
-            toast.custom((t) => (
-                <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
-                    <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
-                    <Box className="warning-content">
-                        <strong>Conflicting Items Detected</strong>
-                        <br />
-                        You cannot add a Sterile Kit item to your Case because it currently contains non-Sterile Kit items. Please clear your cart, add the Sterile Kit item first, and then proceed to add other parts.
-                    </Box>
-                </Box>
-            ), { duration: 3000 });
-            return;
-        }
+        // if (isSterileKit && cartHasItems && cartHasOnlySterileKit) {
+        //     toast.custom((t) => (
+        //         <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
+        //             <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
+        //             <Box className="warning-content">
+        //                 <strong>Conflicting Items Detected</strong>
+        //                 <br />
+        //                 You cannot add a Sterile Kit item to your Case because it currently contains non-Sterile Kit items. Please clear your cart, add the Sterile Kit item first, and then proceed to add other parts.
+        //             </Box>
+        //         </Box>
+        //     ), { duration: 3000 });
+        //     return;
+        // }
 
         let res = null;
         let divisionIdToSend = selectedDivision;
@@ -2561,7 +2562,14 @@ const createSalesOrder = () => {
                                                     </Box>
 
                                                 );
-                                            } else if (product.product_type === 'Normal' && sterileKitProducts.includes(product?.product_number)) {
+                                            } else if (
+                                                product.product_type === 'Normal' &&
+                                                (
+                                                    sterileKitProducts.includes(product.product_number)
+                                                    ||
+                                                    (product.parentItemId && sterileKitProducts.includes(product.parentItemId))
+                                                )
+                                            ) {
                                                 const children =
                                                     updatedCartProducts.filter(
                                                         child =>
@@ -2680,20 +2688,33 @@ const createSalesOrder = () => {
                                                                                         background: '#E42728'
                                                                                     }
                                                                                 }} onClick={() => {
-                                                                                    const isSterileKitProduct = sterileKitProducts.includes(product.product_number);
-
                                                                                     let productNumbersToRemove = [];
 
-                                                                                    if (isSterileKitProduct) {
-                                                                                        productNumbersToRemove = updatedCartProducts
-                                                                                            .filter(p => sterileKitProducts.includes(p.product_number))
+                                                                                    const isParent = !product.parentItemId;
+                                                                                    const isChild = !!product.parentItemId;
+
+                                                                                    if (isParent) {
+                                                                                        const children = updatedCartProducts
+                                                                                            .filter(p => p.parentItemId === product.product_number)
                                                                                             .map(p => p.product_number);
-                                                                                    } else {
-                                                                                        productNumbersToRemove = [product.product_number];
+
+                                                                                        productNumbersToRemove = [product.product_number, ...children];
                                                                                     }
 
-                                                                                    handleRemoveSterileKitCartItem(productNumbersToRemove)
-                                                                                }}>
+                                                                                    if (isChild) {
+                                                                                        const parent = updatedCartProducts.find(
+                                                                                            p => p.product_number === product.parentItemId
+                                                                                        );
+
+                                                                                        productNumbersToRemove = [
+                                                                                            product.product_number,
+                                                                                            ...(parent ? [parent.product_number] : [])
+                                                                                        ];
+                                                                                    }
+
+                                                                                    handleRemoveSterileKitCartItem(productNumbersToRemove);
+                                                                                }}
+                                                                                >
                                                                                     <Icon icon="mdi:delete-outline"></Icon>
                                                                                 </IconButton>
 
@@ -2932,7 +2953,7 @@ const createSalesOrder = () => {
             <AddItemSterileModal open={openSterileAddItem} handleOpen={handleClickOpenSterileAddItem} handleClose={handleClickCloseSterileAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} isPriceLocked={isPriceLocked} myRole={myRole} />
 
             {openSterileEditItem &&
-                <EditItemSterileModal open={openSterileEditItem} handleOpen={handleClickOpenSterileEditItem} handleClose={handleClickCloseSterileEditItem} productDetails={productDetails} onItemAdded={handleItemAdded} isPriceLocked={isPriceLocked} myRole={myRole} />
+                <EditItemSterileModal open={openSterileEditItem} handleOpen={handleClickOpenSterileEditItem} handleClose={handleClickCloseSterileEditItem} productDetails={productDetails} onItemAdded={handleItemAdded} isPriceLocked={isPriceLocked} myRole={myRole} conditionalSku={conditionalSku} />
             }
         </div >
     )
