@@ -1884,7 +1884,8 @@ const savedOrders = () => {
                                                 <Button
                                                     className="left-btn"
                                                     variant="contained"
-                                                    onClick={handleReviewClick}
+                                                    // onClick={handleReviewClick}
+                                                    onClick={() => handlefetchAddPO(row.original)}
                                                     // onClick={() => handleClickOpenSalesReview(row.original)}
                                                     disabled={['Pending'].includes(row.original.order_status)}
                                                 >
