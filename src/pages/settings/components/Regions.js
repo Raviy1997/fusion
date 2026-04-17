@@ -579,7 +579,8 @@ const Regions = () => {
                                 pagination,
                                 globalFilter,
                                 sorting,
-                                isLoading: regionList.loading
+                                // isLoading: regionList.loading
+                                isLoading: regionList.loading || !regionList?.trayMinders?.data
                             }}
                             onSortingChange={(updater) => {
                                 setSorting((prev) => {
@@ -778,21 +779,13 @@ const Regions = () => {
                             //         <Typography className="no-data-table">No data available</Typography>
                             //     </Box>
                             // )}
-                            renderEmptyRowsFallback={() => {
-                                if (regionList.loading) {
-                                    return (
-                                        <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                            <Typography>Loading...</Typography>
-                                        </Box>
-                                    )
-                                }
-
-                                return (
+                            renderEmptyRowsFallback={() =>
+                                (regionList.loading || !regionList?.trayMinders?.data) ? null : (
                                     <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                        <Typography className="no-data-table">No data available</Typography>
+                                        <Typography>No data available</Typography>
                                     </Box>
                                 )
-                            }}
+                            }
                         />
                         {/* } */}
                     </Box>
