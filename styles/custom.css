@@ -1065,7 +1065,20 @@ nav.MuiList-root.product-sidebar.sidebar-shop-list {
 }
 
 .MuiBox-root textarea {
-  background: transparent;
+  background: transparent;border-radius: 6px;
+    resize: none;
+}
+.custom-textarea {
+  width: 100%;
+  border: 1px solid #d9d9d9;
+  outline: none;
+  padding: 10px;
+  transition: border-color 0.2s ease;
+}
+
+/* focus-visible */
+.custom-textarea:focus-visible {
+  border: 1px solid #000;
 }
 
 /***************************************************************Account settings***********************************************************/
@@ -2459,6 +2472,7 @@ body .fo-box-shadow {
 .MuiSwitch-root .MuiSwitch-switchBase span.MuiSwitch-thumb { 
     background: #fdb615;
 }
+
 .MuiSwitch-root .MuiSwitch-switchBase.Mui-checked.Mui-checked .MuiSwitch-thumb {background: #fff;}
 .register_wrrppr.MuiBox-root.css-0 .MuiInputBase-root.Mui-disabled {
   background-color: #d6dce1 !important;
@@ -2507,6 +2521,29 @@ body .fo-box-shadow {
 width: 100%;bottom: 0px;top:0;height: 100vh;
 }
 
+
+#__next  .fusAddFees label.MuiFormControlLabel-root {
+    padding-top: 0px;
+}
+#__next  .fusAddFees .MuiFormGroup-root {
+    display: flex;
+    align-items: center;
+}
+
+<<<<<<< responsive_css_fixes
+.react-tel-input {
+    margin-top: 30px;
+}
+ 
+body .react-tel-input .special-label {
+    display: block;
+    left: 0;
+    top: -22px;
+    font-size: 12px;
+}
+=======
+
+>>>>>>> dev
 /***************************************************************************media*****************************************************************************/
 
 @media (min-width: 0px) and (max-width: 567px) {
