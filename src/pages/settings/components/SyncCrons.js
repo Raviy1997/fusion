@@ -512,7 +512,8 @@ const SyncCrons = () => {
                                     pagination,
                                     globalFilter,
                                     sorting,
-                                    isLoading: crons.loading
+                                    // isLoading: crons.loading
+                                    isLoading: crons.loading || !crons.syncCrons
                                 }}
                                 onSortingChange={(updater) => {
                                     setSorting((prev) => {
@@ -699,11 +700,18 @@ const SyncCrons = () => {
                                     );
                                 }}
 
-                                renderEmptyRowsFallback={() => (
-                                    <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                        <Typography className="no-data-table">No data available</Typography>
-                                    </Box>
-                                )}
+                                // renderEmptyRowsFallback={() => (
+                                //     <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                //         <Typography className="no-data-table">No data available</Typography>
+                                //     </Box>
+                                // )}
+                                renderEmptyRowsFallback={() =>
+                                    (crons.loading || !crons.syncCrons) ? null : (
+                                        <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                            <Typography>No data available</Typography>
+                                        </Box>
+                                    )
+                                }
                             />
                         }
                     </Box>

@@ -221,19 +221,6 @@ const Users = () => {
     const getKey = (mainId, itemId = 0) => `${mainId}_${itemId}`
     const columns = useMemo(() => [
         {
-            accessorKey: 'email',
-            header: 'Email',
-            size: 240,
-            accessorFn: (row) => String(row.email ?? '').trim().toLowerCase(),
-            Cell: ({ row }) => (
-                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                    <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
-                        {row.original.email}
-                    </Typography>
-                </Box>
-            ),
-        },
-        {
             accessorKey: 'first_name',
             header: 'First Name',
             size: 120,
@@ -255,6 +242,20 @@ const Users = () => {
                 </Typography>
             ),
         },
+        {
+            accessorKey: 'email',
+            header: 'Email',
+            size: 240,
+            accessorFn: (row) => String(row.email ?? '').trim().toLowerCase(),
+            Cell: ({ row }) => (
+                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                        {row.original.email}
+                    </Typography>
+                </Box>
+            ),
+        },
+
         {
             accessorKey: 'iam',
             header: 'Role',
@@ -300,18 +301,6 @@ const Users = () => {
     const formColumns = useMemo(
         () => [
             {
-                accessorKey: 'email',
-                header: 'Email',
-                size: 240,
-                Cell: ({ row }) => (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
-                            {row.original.email}
-                        </Typography>
-                    </Box>
-                ),
-            },
-            {
                 accessorKey: 'first_name',
                 header: 'First Name',
                 size: 120,
@@ -331,6 +320,18 @@ const Users = () => {
                     <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
                         {row.original.last_name}
                     </Typography>
+                ),
+            },
+            {
+                accessorKey: 'email',
+                header: 'Email',
+                size: 240,
+                Cell: ({ row }) => (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                            {row.original.email}
+                        </Typography>
+                    </Box>
                 ),
             },
             {
@@ -1858,10 +1859,10 @@ const Users = () => {
     )
     const [firstLoad, setFirstLoad] = useState(true)
     useEffect(() => {
-        if (!usersData.loading && (userApproval.length || approvedUsers.length)) {
+        if (!usersData.loading) {
             setFirstLoad(false)
         }
-    }, [usersData.loading, userApproval, approvedUsers])
+    }, [usersData.loading])
     useEffect(() => {
         const maxPageIndex = Math.max(0, Math.ceil(memoizedUserApprovedData.length / paginationUserApproved.pageSize) - 1);
         if (paginationUserApproved.pageIndex > maxPageIndex) {
@@ -1905,6 +1906,22 @@ const Users = () => {
             return desc ? -cmp : cmp;
         });
     }, [filteredUserApprovedData, userApprovedSorting, memoizedColumnsUserApproved]);
+    const [phone, setPhone] = useState('')
+    const [error, setError] = useState(false)
+    const [country, setCountry] = useState('us')
+    const handlePhoneChange = (value, data) => {
+        // ✅ detect country change
+        if (data.countryCode !== country) {
+            setCountry(data.countryCode)
+
+            // ✅ keep only new dial code
+            setPhone(data.dialCode)
+            return
+        }
+
+        // ✅ normal typing
+        setPhone(value)
+    }
 
 
 
@@ -1947,7 +1964,8 @@ const Users = () => {
                             <MaterialReactTable
                                 columns={memoizedColumns}
                                 // data={userApprovalPaginatedData}
-                                data={(usersData.loading || firstLoad) ? [] : userApprovalPaginatedData}
+                                // data={(usersData.loading || firstLoad) ? [] : userApprovalPaginatedData}
+                                data={userApprovalPaginatedData || []}
                                 enableSorting
                                 enableMultiSort={false}
                                 initialState={memoizedInitialState}
@@ -1955,7 +1973,7 @@ const Users = () => {
                                     pagination: paginationUserApproval,
                                     sorting: userApprovalSorting,
                                     globalFilter: userApprovalGlobalFilter,
-                                    isLoading: usersData.loading || firstLoad
+                                    isLoading: usersData.loading || firstLoad,
                                 }}
                                 onSortingChange={(updater) => {
                                     setUserApprovalSorting((prev) => {
@@ -2113,8 +2131,8 @@ const Users = () => {
                                 //     </Box>
                                 // )}
                                 renderEmptyRowsFallback={() =>
-                                    !(usersData.loading || firstLoad) && (
-                                        <Typography>No data available</Typography>
+                                    (usersData.loading || firstLoad) ? null : (
+                                        <Typography textAlign="center">No data available</Typography>
                                     )
                                 }
                             />
@@ -2146,14 +2164,15 @@ const Users = () => {
                             <MaterialReactTable
                                 columns={memoizedColumnsUserApproved}
                                 // data={userApprovedPaginatedData}
-                                data={(usersData.loading || firstLoad) ? [] : userApprovedPaginatedData}
+                                // data={(usersData.loading || firstLoad) ? [] : userApprovedPaginatedData}
+                                data={userApprovedPaginatedData || []}
                                 enableSorting
                                 enableMultiSort={false}
                                 initialState={memoizedApprovedUsersInitialState}
                                 state={{
                                     pagination: paginationUserApproved,
                                     sorting: userApprovedSorting,
-                                    isLoading: usersData.loading || firstLoad
+                                    isLoading: usersData.loading || firstLoad,
                                     // showProgressBars: usersData.loading,
                                     // globalFilter: userApprovedGlobalFilter,
                                 }}
@@ -2676,7 +2695,7 @@ const Users = () => {
                                     }}
                                     specialLabel="Phone Number"
                                 /> */}
-                                <Controller
+                                {/* <Controller
                                     name="phone"
                                     control={controlEdit}
                                     render={({ field }) => (
@@ -2684,7 +2703,7 @@ const Users = () => {
                                             country={'us'}
                                             enableSearch
                                             value={field.value || ''}
-                                            countryCodeEditable={false}   // 🔥 MAIN FIX
+                                            countryCodeEditable={false}
                                             placeholder="Enter phone number"
                                             onChange={(phone, data, event, formattedValue) => {
                                                 if (phone.length < data.dialCode.length) return
@@ -2700,6 +2719,53 @@ const Users = () => {
                                             specialLabel="Phone Number"
                                         />
                                     )}
+                                /> */}
+
+                                <Controller
+                                    name="phone"
+                                    control={controlEdit}
+                                    render={({ field }) => {
+
+                                        const handlePhoneChange = (value, data) => {
+                                            const dialCode = data.dialCode || ''
+                                            const formattedDialCode = '+' + dialCode
+
+                                            // ✅ detect country change
+                                            if (data.countryCode !== country) {
+                                                setCountry(data.countryCode)
+                                                field.onChange(formattedDialCode)
+                                                return
+                                            }
+
+                                            // ❗ HARD FIX: agar user ne country code delete kiya
+                                            if (!value.startsWith(formattedDialCode)) {
+                                                field.onChange(formattedDialCode)
+                                                return
+                                            }
+
+                                            field.onChange(value)
+                                        }
+
+                                        return (
+                                            <PhoneInput
+                                                country="us"
+                                                enableSearch
+                                                value={field.value || ''}
+
+                                                countryCodeEditable={false} // extra safety
+
+                                                placeholder=""
+                                                onChange={handlePhoneChange}
+
+                                                inputProps={{
+                                                    name: field.name,
+                                                    autoComplete: 'off'
+                                                }}
+
+                                                specialLabel="Phone Number"
+                                            />
+                                        )
+                                    }}
                                 />
                             </Grid>
 

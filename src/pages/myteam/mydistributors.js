@@ -1000,7 +1000,7 @@ const Mydistributors = () => {
                             />
 
                             {/* Email Field */}
-                            <Controller
+                            {/* <Controller
                                 name='email'
                                 control={control}
                                 render={({ field }) => (
@@ -1008,6 +1008,23 @@ const Mydistributors = () => {
                                         fullWidth
                                         label='Email'
                                         {...field}
+                                        error={!!errors.email}
+                                        helperText={errors.email?.message}
+                                    />
+                                )}
+                            /> */}
+                            <Controller
+                                name="email"
+                                control={control}
+                                render={({ field }) => (
+                                    <CustomTextField
+                                        fullWidth
+                                        label="Email"
+                                        {...field}
+                                        onChange={(e) => {
+                                            const value = e.target.value.replace(/\s/g, '')
+                                            field.onChange(value)
+                                        }}
                                         error={!!errors.email}
                                         helperText={errors.email?.message}
                                     />
