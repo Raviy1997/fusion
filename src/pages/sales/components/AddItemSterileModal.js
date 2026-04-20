@@ -64,7 +64,9 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
     const soNum = router?.query?.so_num
 
     const isLotInvalid = (key) => {
-        return !lots[key]?.trim();
+        const lotValue = lots[key];
+
+        return !lotValue || !lotValue.toString().trim();
     };
 
     const handleOpenMetalogixModal = (newQty) => {
@@ -156,11 +158,24 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
 
         const hasSelectedProduct = Object.values(selectedProducts).some(Boolean);
 
-        const hasInvalidLot = Object.keys(selectedProducts).some(key => {
-            if (!selectedProducts[key]) return false;
 
-            return isLotInvalid(key);
-        });
+        const hasInvalidLot =
+            products?.some((item, index) => {
+                const product = item?.product || {};
+
+                if (product?.is_conditional_sku) return false;
+
+                const lotValue = lots[index];
+
+                return !lotValue || !lotValue.toString().trim();
+            }) ||
+
+            (selectedConditionalSku
+                ? (() => {
+                    const lotValue = lots[selectedConditionalSku];
+                    return !lotValue || !lotValue.toString().trim();
+                })()
+                : false);
 
         if (!hasSelectedProduct || hasInvalidLot) return;
 
