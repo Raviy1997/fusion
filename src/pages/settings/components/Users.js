@@ -1859,10 +1859,10 @@ const Users = () => {
     )
     const [firstLoad, setFirstLoad] = useState(true)
     useEffect(() => {
-        if (!usersData.loading && (userApproval.length || approvedUsers.length)) {
+        if (!usersData.loading) {
             setFirstLoad(false)
         }
-    }, [usersData.loading, userApproval, approvedUsers])
+    }, [usersData.loading])
     useEffect(() => {
         const maxPageIndex = Math.max(0, Math.ceil(memoizedUserApprovedData.length / paginationUserApproved.pageSize) - 1);
         if (paginationUserApproved.pageIndex > maxPageIndex) {
@@ -1964,7 +1964,8 @@ const Users = () => {
                             <MaterialReactTable
                                 columns={memoizedColumns}
                                 // data={userApprovalPaginatedData}
-                                data={(usersData.loading || firstLoad) ? [] : userApprovalPaginatedData}
+                                // data={(usersData.loading || firstLoad) ? [] : userApprovalPaginatedData}
+                                data={userApprovalPaginatedData || []}
                                 enableSorting
                                 enableMultiSort={false}
                                 initialState={memoizedInitialState}
@@ -1972,7 +1973,7 @@ const Users = () => {
                                     pagination: paginationUserApproval,
                                     sorting: userApprovalSorting,
                                     globalFilter: userApprovalGlobalFilter,
-                                    isLoading: usersData.loading || firstLoad
+                                    isLoading: usersData.loading || firstLoad,
                                 }}
                                 onSortingChange={(updater) => {
                                     setUserApprovalSorting((prev) => {
@@ -2130,8 +2131,8 @@ const Users = () => {
                                 //     </Box>
                                 // )}
                                 renderEmptyRowsFallback={() =>
-                                    !(usersData.loading || firstLoad) && (
-                                        <Typography>No data available</Typography>
+                                    (usersData.loading || firstLoad) ? null : (
+                                        <Typography textAlign="center">No data available</Typography>
                                     )
                                 }
                             />
@@ -2163,14 +2164,15 @@ const Users = () => {
                             <MaterialReactTable
                                 columns={memoizedColumnsUserApproved}
                                 // data={userApprovedPaginatedData}
-                                data={(usersData.loading || firstLoad) ? [] : userApprovedPaginatedData}
+                                // data={(usersData.loading || firstLoad) ? [] : userApprovedPaginatedData}
+                                data={userApprovedPaginatedData || []}
                                 enableSorting
                                 enableMultiSort={false}
                                 initialState={memoizedApprovedUsersInitialState}
                                 state={{
                                     pagination: paginationUserApproved,
                                     sorting: userApprovedSorting,
-                                    isLoading: usersData.loading || firstLoad
+                                    isLoading: usersData.loading || firstLoad,
                                     // showProgressBars: usersData.loading,
                                     // globalFilter: userApprovedGlobalFilter,
                                 }}
