@@ -654,7 +654,7 @@ const savedOrders = () => {
     const handleClickOpenEmailModal = async (row) => {
         const res = await billFacility.getFacilityAlternateEmail(row?.facility)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
-            setAlternateFacilityEmail(res?.data?.alternative_email)
+            setAlternateFacilityEmail(res?.data?.alternate_email)
         } else {
             setAlternateFacilityEmail(null)
         }
