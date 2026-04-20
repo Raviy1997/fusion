@@ -587,7 +587,6 @@ const Users = () => {
 
     useEffect(() => {
         usersData.fetchUsersForApproval()
-        // smsData.fetchSMSData()
         roles.fetchRoles()
         usersData.fetchApprovedUsers()
         myFacilities.fetchMyFacilities()
@@ -602,12 +601,9 @@ const Users = () => {
 
     const userApproval = usersData?.usersForApproval?.data || []
     const visibilityRoleData = roles?.roleMenu?.data || []
-    // const visibilityRoleData = smsData?.sms?.data?.visibilityRole || []
     const regionData = regionList?.trayMinders?.data?.user_region_list || []
     const approvedUsers = usersData?.approvedUsers?.users || []
     const facilities = myFacilities?.myFacilities?.fullqbclass_list || []
-    // const productCategories = usersData?.approvedUsers?.product_categories || []
-    // const nationalAccounts = usersData?.approvedUsers?.national_accounts_regions || []
 
     const doctors = [
         {
@@ -731,7 +727,6 @@ const Users = () => {
     const handleChangeRadioButton = (event) => {
         setRadioValue(event.target.value);
     };
-    // const [anchorEl, setAnchorEl] = useState(null)
 
     const handleClick = (event, row) => {
         setAnchorEl(event.currentTarget)
@@ -872,7 +867,6 @@ const Users = () => {
 
 
     const [openEditUser, setOpenEditUser] = useState(false)
-    // const [selectedRow, setSelectedRow] = useState(null);
     const [registeredDate, setRegisteredDate] = useState(null)
     const [lastLoginActivity, setLastLoginActivity] = useState(null)
     const [userId, setUserId] = useState(null)
@@ -952,13 +946,7 @@ const Users = () => {
                         : null
                 )
                 .filter(Boolean);
-            // const storedCustomMenu = typeof userDetails?.custom_menu_accessibility === 'string'
-            //     ? JSON.parse(userDetails?.custom_menu_accessibility)
-            //     : userDetails?.custom_menu_accessibility || [];
 
-            // const updatedDataToUse = userDetails?.custom_menu_accessibility && userDetails?.custom_menu_accessibility.length > 0
-            //     ? storedCustomMenu
-            //     : res?.data?.role_menu;
             const storedCustomMenu = typeof userDetails?.custom_menu_accessibility === 'string'
                 ? JSON.parse(userDetails?.custom_menu_accessibility)
                 : userDetails?.custom_menu_accessibility || [];
@@ -2163,8 +2151,6 @@ const Users = () => {
                         {paginationUserApproved &&
                             <MaterialReactTable
                                 columns={memoizedColumnsUserApproved}
-                                // data={userApprovedPaginatedData}
-                                // data={(usersData.loading || firstLoad) ? [] : userApprovedPaginatedData}
                                 data={userApprovedPaginatedData || []}
                                 enableSorting
                                 enableMultiSort={false}
@@ -2173,8 +2159,6 @@ const Users = () => {
                                     pagination: paginationUserApproved,
                                     sorting: userApprovedSorting,
                                     isLoading: usersData.loading || firstLoad,
-                                    // showProgressBars: usersData.loading,
-                                    // globalFilter: userApprovedGlobalFilter,
                                 }}
                                 onSortingChange={(updater) => {
                                     setUserApprovedSorting((prev) => {
@@ -2330,11 +2314,6 @@ const Users = () => {
                                         </Box>
                                     )
                                 }}
-                                // renderEmptyRowsFallback={() => (
-                                //     <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                //         <Typography className="no-data-table">No data available</Typography>
-                                //     </Box>
-                                // )}
                                 renderEmptyRowsFallback={() => {
                                     !(usersData.loading || firstLoad)
 
@@ -2730,14 +2709,12 @@ const Users = () => {
                                             const dialCode = data.dialCode || ''
                                             const formattedDialCode = '+' + dialCode
 
-                                            // ✅ detect country change
                                             if (data.countryCode !== country) {
                                                 setCountry(data.countryCode)
                                                 field.onChange(formattedDialCode)
                                                 return
                                             }
 
-                                            // ❗ HARD FIX: agar user ne country code delete kiya
                                             if (!value.startsWith(formattedDialCode)) {
                                                 field.onChange(formattedDialCode)
                                                 return
@@ -2752,7 +2729,7 @@ const Users = () => {
                                                 enableSearch
                                                 value={field.value || ''}
 
-                                                countryCodeEditable={false} // extra safety
+                                                countryCodeEditable={false}
 
                                                 placeholder=""
                                                 onChange={handlePhoneChange}
