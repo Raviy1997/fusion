@@ -654,7 +654,7 @@ const savedOrders = () => {
     const handleClickOpenEmailModal = async (row) => {
         const res = await billFacility.getFacilityAlternateEmail(row?.facility)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
-            setAlternateFacilityEmail(res?.data?.alternate_email)
+            setAlternateFacilityEmail(res?.data?.alternative_email)
         } else {
             setAlternateFacilityEmail(null)
         }
@@ -1884,7 +1884,6 @@ const savedOrders = () => {
                                                 <Button
                                                     className="left-btn"
                                                     variant="contained"
-                                                    // onClick={handleReviewClick}
                                                     onClick={() => handlefetchAddPO(row.original)}
                                                     // onClick={() => handleClickOpenSalesReview(row.original)}
                                                     disabled={['Pending'].includes(row.original.order_status)}
