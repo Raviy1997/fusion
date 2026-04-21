@@ -43,6 +43,8 @@ import { MaterialReactTable } from 'material-react-table'
 import { Autocomplete } from "@mui/material"
 import { UsersContext } from 'src/context/settings/UsersContext';
 import { useAuth } from 'src/hooks/authentication/useAuth';
+import PhoneInput from 'react-phone-input-2'
+import 'react-phone-input-2/lib/style.css'
 // import Icon from "src/@core/components/icon"
 
 const schema = yup.object().shape({
@@ -219,19 +221,6 @@ const Users = () => {
     const getKey = (mainId, itemId = 0) => `${mainId}_${itemId}`
     const columns = useMemo(() => [
         {
-            accessorKey: 'email',
-            header: 'Email',
-            size: 240,
-            accessorFn: (row) => String(row.email ?? '').trim().toLowerCase(),
-            Cell: ({ row }) => (
-                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                    <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
-                        {row.original.email}
-                    </Typography>
-                </Box>
-            ),
-        },
-        {
             accessorKey: 'first_name',
             header: 'First Name',
             size: 120,
@@ -253,6 +242,20 @@ const Users = () => {
                 </Typography>
             ),
         },
+        {
+            accessorKey: 'email',
+            header: 'Email',
+            size: 240,
+            accessorFn: (row) => String(row.email ?? '').trim().toLowerCase(),
+            Cell: ({ row }) => (
+                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                        {row.original.email}
+                    </Typography>
+                </Box>
+            ),
+        },
+
         {
             accessorKey: 'iam',
             header: 'Role',
@@ -298,18 +301,6 @@ const Users = () => {
     const formColumns = useMemo(
         () => [
             {
-                accessorKey: 'email',
-                header: 'Email',
-                size: 240,
-                Cell: ({ row }) => (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
-                            {row.original.email}
-                        </Typography>
-                    </Box>
-                ),
-            },
-            {
                 accessorKey: 'first_name',
                 header: 'First Name',
                 size: 120,
@@ -329,6 +320,18 @@ const Users = () => {
                     <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
                         {row.original.last_name}
                     </Typography>
+                ),
+            },
+            {
+                accessorKey: 'email',
+                header: 'Email',
+                size: 240,
+                Cell: ({ row }) => (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                            {row.original.email}
+                        </Typography>
+                    </Box>
                 ),
             },
             {
@@ -584,7 +587,6 @@ const Users = () => {
 
     useEffect(() => {
         usersData.fetchUsersForApproval()
-        // smsData.fetchSMSData()
         roles.fetchRoles()
         usersData.fetchApprovedUsers()
         myFacilities.fetchMyFacilities()
@@ -599,12 +601,9 @@ const Users = () => {
 
     const userApproval = usersData?.usersForApproval?.data || []
     const visibilityRoleData = roles?.roleMenu?.data || []
-    // const visibilityRoleData = smsData?.sms?.data?.visibilityRole || []
     const regionData = regionList?.trayMinders?.data?.user_region_list || []
     const approvedUsers = usersData?.approvedUsers?.users || []
     const facilities = myFacilities?.myFacilities?.fullqbclass_list || []
-    // const productCategories = usersData?.approvedUsers?.product_categories || []
-    // const nationalAccounts = usersData?.approvedUsers?.national_accounts_regions || []
 
     const doctors = [
         {
@@ -728,7 +727,6 @@ const Users = () => {
     const handleChangeRadioButton = (event) => {
         setRadioValue(event.target.value);
     };
-    // const [anchorEl, setAnchorEl] = useState(null)
 
     const handleClick = (event, row) => {
         setAnchorEl(event.currentTarget)
@@ -869,7 +867,6 @@ const Users = () => {
 
 
     const [openEditUser, setOpenEditUser] = useState(false)
-    // const [selectedRow, setSelectedRow] = useState(null);
     const [registeredDate, setRegisteredDate] = useState(null)
     const [lastLoginActivity, setLastLoginActivity] = useState(null)
     const [userId, setUserId] = useState(null)
@@ -949,13 +946,7 @@ const Users = () => {
                         : null
                 )
                 .filter(Boolean);
-            // const storedCustomMenu = typeof userDetails?.custom_menu_accessibility === 'string'
-            //     ? JSON.parse(userDetails?.custom_menu_accessibility)
-            //     : userDetails?.custom_menu_accessibility || [];
 
-            // const updatedDataToUse = userDetails?.custom_menu_accessibility && userDetails?.custom_menu_accessibility.length > 0
-            //     ? storedCustomMenu
-            //     : res?.data?.role_menu;
             const storedCustomMenu = typeof userDetails?.custom_menu_accessibility === 'string'
                 ? JSON.parse(userDetails?.custom_menu_accessibility)
                 : userDetails?.custom_menu_accessibility || [];
@@ -1854,8 +1845,12 @@ const Users = () => {
         }),
         []
     )
-
-
+    const [firstLoad, setFirstLoad] = useState(true)
+    useEffect(() => {
+        if (!usersData.loading) {
+            setFirstLoad(false)
+        }
+    }, [usersData.loading])
     useEffect(() => {
         const maxPageIndex = Math.max(0, Math.ceil(memoizedUserApprovedData.length / paginationUserApproved.pageSize) - 1);
         if (paginationUserApproved.pageIndex > maxPageIndex) {
@@ -1899,6 +1894,22 @@ const Users = () => {
             return desc ? -cmp : cmp;
         });
     }, [filteredUserApprovedData, userApprovedSorting, memoizedColumnsUserApproved]);
+    const [phone, setPhone] = useState('')
+    const [error, setError] = useState(false)
+    const [country, setCountry] = useState('us')
+    const handlePhoneChange = (value, data) => {
+        // ✅ detect country change
+        if (data.countryCode !== country) {
+            setCountry(data.countryCode)
+
+            // ✅ keep only new dial code
+            setPhone(data.dialCode)
+            return
+        }
+
+        // ✅ normal typing
+        setPhone(value)
+    }
 
 
 
@@ -1940,7 +1951,9 @@ const Users = () => {
                         {paginationUserApproval &&
                             <MaterialReactTable
                                 columns={memoizedColumns}
-                                data={userApprovalPaginatedData}
+                                // data={userApprovalPaginatedData}
+                                // data={(usersData.loading || firstLoad) ? [] : userApprovalPaginatedData}
+                                data={userApprovalPaginatedData || []}
                                 enableSorting
                                 enableMultiSort={false}
                                 initialState={memoizedInitialState}
@@ -1948,7 +1961,7 @@ const Users = () => {
                                     pagination: paginationUserApproval,
                                     sorting: userApprovalSorting,
                                     globalFilter: userApprovalGlobalFilter,
-                                    isLoading: usersData.loading,
+                                    isLoading: usersData.loading || firstLoad,
                                 }}
                                 onSortingChange={(updater) => {
                                     setUserApprovalSorting((prev) => {
@@ -2105,15 +2118,11 @@ const Users = () => {
                                 //         <Typography className="no-data-table">No data available</Typography>
                                 //     </Box>
                                 // )}
-                                renderEmptyRowsFallback={() => {
-                                    if (usersData.loading) return null
-
-                                    return (
-                                        <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                            <Typography className="no-data-table">No data available</Typography>
-                                        </Box>
+                                renderEmptyRowsFallback={() =>
+                                    (usersData.loading || firstLoad) ? null : (
+                                        <Typography textAlign="center">No data available</Typography>
                                     )
-                                }}
+                                }
                             />
 
                         }
@@ -2142,16 +2151,14 @@ const Users = () => {
                         {paginationUserApproved &&
                             <MaterialReactTable
                                 columns={memoizedColumnsUserApproved}
-                                data={userApprovedPaginatedData}
+                                data={userApprovedPaginatedData || []}
                                 enableSorting
                                 enableMultiSort={false}
                                 initialState={memoizedApprovedUsersInitialState}
                                 state={{
                                     pagination: paginationUserApproved,
                                     sorting: userApprovedSorting,
-                                    isLoading: usersData.loading,
-                                    // showProgressBars: usersData.loading,
-                                    // globalFilter: userApprovedGlobalFilter,
+                                    isLoading: usersData.loading || firstLoad,
                                 }}
                                 onSortingChange={(updater) => {
                                     setUserApprovedSorting((prev) => {
@@ -2307,13 +2314,8 @@ const Users = () => {
                                         </Box>
                                     )
                                 }}
-                                // renderEmptyRowsFallback={() => (
-                                //     <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                //         <Typography className="no-data-table">No data available</Typography>
-                                //     </Box>
-                                // )}
                                 renderEmptyRowsFallback={() => {
-                                    if (usersData.loading) return null
+                                    !(usersData.loading || firstLoad)
 
                                     return (
                                         <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
@@ -2645,7 +2647,7 @@ const Users = () => {
                             </Grid>
 
                             <Grid item xs={12} sm={6} md={6}>
-                                <Controller
+                                {/* <Controller
                                     name="phone"
                                     control={controlEdit}
                                     render={({ field }) => (
@@ -2657,6 +2659,90 @@ const Users = () => {
                                             helperText={errorsEdit.phone?.message}
                                         />
                                     )}
+                                /> */}
+                                {/* <PhoneInput
+                                    country={'us'}
+                                    enableSearch
+                                    value={''}
+                                    placeholder="Enter phone number"
+                                    onChange={(phone) => console.log(phone)}
+                                    inputStyle={{
+                                        width: '100%',
+                                        height: '42px', fontSize: '12px',
+                                        borderRadius: '6px',
+                                        borderColor: errorsEdit.phone ? 'red' : '#d9d9d9'
+                                    }}
+                                    specialLabel="Phone Number"
+                                /> */}
+                                {/* <Controller
+                                    name="phone"
+                                    control={controlEdit}
+                                    render={({ field }) => (
+                                        <PhoneInput
+                                            country={'us'}
+                                            enableSearch
+                                            value={field.value || ''}
+                                            countryCodeEditable={false}
+                                            placeholder="Enter phone number"
+                                            onChange={(phone, data, event, formattedValue) => {
+                                                if (phone.length < data.dialCode.length) return
+                                                field.onChange(phone)
+                                            }}
+                                            inputStyle={{
+                                                width: '100%',
+                                                height: '42px',
+                                                fontSize: '12px',
+                                                borderRadius: '6px',
+                                                borderColor: errorsEdit.phone ? 'red' : '#d9d9d9'
+                                            }}
+                                            specialLabel="Phone Number"
+                                        />
+                                    )}
+                                /> */}
+
+                                <Controller
+                                    name="phone"
+                                    control={controlEdit}
+                                    render={({ field }) => {
+
+                                        const handlePhoneChange = (value, data) => {
+                                            const dialCode = data.dialCode || ''
+                                            const formattedDialCode = '+' + dialCode
+
+                                            if (data.countryCode !== country) {
+                                                setCountry(data.countryCode)
+                                                field.onChange(formattedDialCode)
+                                                return
+                                            }
+
+                                            if (!value.startsWith(formattedDialCode)) {
+                                                field.onChange(formattedDialCode)
+                                                return
+                                            }
+
+                                            field.onChange(value)
+                                        }
+
+                                        return (
+                                            <PhoneInput
+                                                country="us"
+                                                enableSearch
+                                                value={field.value || ''}
+
+                                                countryCodeEditable={false}
+
+                                                placeholder=""
+                                                onChange={handlePhoneChange}
+
+                                                inputProps={{
+                                                    name: field.name,
+                                                    autoComplete: 'off'
+                                                }}
+
+                                                specialLabel="Phone Number"
+                                            />
+                                        )
+                                    }}
                                 />
                             </Grid>
 

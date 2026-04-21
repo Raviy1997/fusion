@@ -2206,7 +2206,7 @@ const index = () => {
             dateRange,
         });
     }
-
+    if (productCategory.loading || !dashboardData) return null;
     return (
         <>
             {!accessDashboard ? (

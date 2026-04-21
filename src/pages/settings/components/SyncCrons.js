@@ -286,8 +286,6 @@ const SyncCrons = () => {
             },
         }
 
-        //     Cell: ({ row }) => (
-        //         <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
 
     ], []);
     // const columns = useMemo(() => [
@@ -416,10 +414,6 @@ const SyncCrons = () => {
     }, [filteredData, sorting, columns]);
 
 
-    // const paginatedData = useMemo(() => {
-    //     const start = pagination.pageIndex * pagination.pageSize;
-    //     return sortedData.slice(start, start + pagination.pageSize);
-    // }, [sortedData, pagination]);
     const paginatedData = useMemo(() => {
         const start = pagination.pageIndex * pagination.pageSize;
 
@@ -428,7 +422,6 @@ const SyncCrons = () => {
         return pageData.map((item) => ({
             ...item,
 
-            // 👇 child data me parent fields inject
             sub_cron_information: item.sub_cron_information?.map((child) => ({
                 ...child,
                 syncedBy: item.syncedBy,
@@ -512,7 +505,8 @@ const SyncCrons = () => {
                                     pagination,
                                     globalFilter,
                                     sorting,
-                                    isLoading: crons.loading
+                                    // isLoading: crons.loading
+                                    isLoading: crons.loading || !crons.syncCrons
                                 }}
                                 onSortingChange={(updater) => {
                                     setSorting((prev) => {
@@ -698,12 +692,13 @@ const SyncCrons = () => {
                                         </Box>
                                     );
                                 }}
-
-                                renderEmptyRowsFallback={() => (
-                                    <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                        <Typography className="no-data-table">No data available</Typography>
-                                    </Box>
-                                )}
+                                renderEmptyRowsFallback={() =>
+                                    (crons.loading || !crons.syncCrons) ? null : (
+                                        <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                            <Typography>No data available</Typography>
+                                        </Box>
+                                    )
+                                }
                             />
                         }
                     </Box>
