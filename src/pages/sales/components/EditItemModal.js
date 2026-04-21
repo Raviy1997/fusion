@@ -46,8 +46,13 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
     const [pendingQuantity, setPendingQuantity] = useState(null);
     const [showValidation, setShowValidation] = useState(false);
 
+    const isSterile = productDetails?.product_name
+        ?.toUpperCase()
+        .trim()
+        .endsWith('(STERILE)');
+
     const allograftRequriedFieldProducts = billFacility?.billFacilities?.fb_specific_allograft_subbranches_products || []
-    const isLotRequired = allograftRequriedFieldProducts.includes(productDetails?.product_number);
+    const isLotRequired = allograftRequriedFieldProducts.includes(productDetails?.product_number) || isSterile;
     const soNum = router?.query?.so_num
 
     const handleOpenMetalogixModal = (newQty) => {
@@ -142,9 +147,12 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
 
         const total_price = (Number(price) * Number(quantity)).toFixed(2);
         const currentQty = manualQty ?? quantity
+
+        const isSterile = productDetails?.product_name?.toUpperCase().endsWith('(STERILE)');
+
         const isLotRequired =
-            allograftRequriedFieldProducts.includes(productData) &&
-            Number(availability) > 0;
+            (allograftRequriedFieldProducts.includes(productData) &&
+                Number(availability) > 0) || isSterile;
 
         setShowValidation(true);
 
@@ -410,7 +418,7 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
                             </Box>
 
                             <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
-                                Lot #
+                                Lot # {isSterile && <span className='astrick-sign'>*</span>}
                             </Typography>
                             <Box className="lot" sx={{ mb: 5 }} >
                                 <CustomTextField

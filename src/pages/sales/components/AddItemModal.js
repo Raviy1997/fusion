@@ -49,8 +49,13 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
     const [pendingQuantity, setPendingQuantity] = useState(null);
     const [showValidation, setShowValidation] = useState(false);
 
+    const isSterile = productDetails?.product?.description
+        ?.toUpperCase()
+        .trim()
+        .endsWith('(STERILE)');
+
     const allograftRequriedFieldProducts = billFacility?.billFacilities?.fb_specific_allograft_subbranches_products || []
-    const isLotRequired = allograftRequriedFieldProducts.includes(productDetails?.product?.num);
+    const isLotRequired = allograftRequriedFieldProducts.includes(productDetails?.product?.num) || isSterile;
     const soNum = router?.query?.so_num
 
     const handleOpenMetalogixModal = (newQty) => {
@@ -155,16 +160,18 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
         const availability = productDetails?.total?.avl_for_sale
         const currentQty = manualQty ?? quantity
 
+        const isSterile = productData?.description?.toUpperCase().endsWith('(STERILE)');
+
         const isLotRequired =
-            allograftRequriedFieldProducts.includes(productData?.num) &&
-            Number(availability) > 0;
+            (allograftRequriedFieldProducts.includes(productData?.num) &&
+                Number(availability) > 0) ||
+            isSterile;
 
         setShowValidation(true);
 
         if (isLotRequired && !lot.trim()) {
             return;
         }
-
 
         if (!skipCheck && productData?.num === '100540' && currentQty % 2 !== 0) {
             handleOpenMetalogixModal(currentQty);
@@ -447,7 +454,7 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
                                 </IconButton>
                             </Box>
                             <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
-                                Lot #
+                                Lot # {isSterile && <span className='astrick-sign'>*</span>}
                             </Typography>
                             <Box className="lot" sx={{ mb: 5 }} >
                                 <CustomTextField
