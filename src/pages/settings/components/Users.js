@@ -1847,10 +1847,10 @@ const Users = () => {
     )
     const [firstLoad, setFirstLoad] = useState(true)
     useEffect(() => {
-        if (!usersData.loading) {
+        if (approvedUsers && approvedUsers.length > 0) {
             setFirstLoad(false)
         }
-    }, [usersData.loading])
+    }, [approvedUsers])
     useEffect(() => {
         const maxPageIndex = Math.max(0, Math.ceil(memoizedUserApprovedData.length / paginationUserApproved.pageSize) - 1);
         if (paginationUserApproved.pageIndex > maxPageIndex) {
@@ -2700,7 +2700,7 @@ const Users = () => {
                                     )}
                                 /> */}
 
-                                <Controller
+                                {/* <Controller
                                     name="phone"
                                     control={controlEdit}
                                     render={({ field }) => {
@@ -2732,6 +2732,53 @@ const Users = () => {
                                                 countryCodeEditable={false}
 
                                                 placeholder=""
+                                                onChange={handlePhoneChange}
+
+                                                inputProps={{
+                                                    name: field.name,
+                                                    autoComplete: 'off'
+                                                }}
+
+                                                specialLabel="Phone Number"
+                                            />
+                                        )
+                                    }}
+                                /> */}
+                                <Controller
+                                    name="phone"
+                                    control={controlEdit}
+                                    defaultValue="+1"
+                                    render={({ field }) => {
+
+                                        let safeValue = field.value || '+1'
+
+                                        if (safeValue && !safeValue.startsWith('+1')) {
+                                            const digits = safeValue.replace(/\D/g, '').slice(-10)
+                                            safeValue = `+1${digits}`
+                                        }
+
+                                        const handlePhoneChange = (value) => {
+                                            let digits = value.replace(/\D/g, '')
+
+                                            if (digits.startsWith('1')) {
+                                                digits = digits.slice(1)
+                                            }
+
+                                            digits = digits.slice(0, 10)
+
+                                            field.onChange(`+1${digits}`)
+                                        }
+
+                                        return (
+                                            <PhoneInput
+                                                country={'us'}
+                                                onlyCountries={['us']}
+                                                disableDropdown
+                                                countryCodeEditable={false}
+                                                disableCountryCode={false}
+
+                                                value={safeValue}
+
                                                 onChange={handlePhoneChange}
 
                                                 inputProps={{
