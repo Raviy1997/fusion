@@ -176,6 +176,7 @@ const createSalesOrder = () => {
     const isPriceLocked = billFacility?.facilityPricingStatus?.is_price_locked || 0
     const loggedInUserId = billFacility?.billFacilities?.logged_in_sysuser_id || null
     const selectedDivisionId = billFacility?.billFacilities?.division_id || ''
+    const conditionalSku = billFacility?.billFacilities?.conditional_skus || []
 
     // const isDivisionLocked = divisions?.length > 1;
 
@@ -711,19 +712,19 @@ const createSalesOrder = () => {
         }
 
 
-        if (isSterileKit && cartHasItems && cartHasOnlySterileKit) {
-            toast.custom((t) => (
-                <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
-                    <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
-                    <Box className="warning-content">
-                        <strong>Conflicting Items Detected</strong>
-                        <br />
-                        You cannot add a Sterile Kit item to your Case because it currently contains non-Sterile Kit items. Please clear your cart, add the Sterile Kit item first, and then proceed to add other parts.
-                    </Box>
-                </Box>
-            ), { duration: 3000 });
-            return;
-        }
+        // if (isSterileKit && cartHasItems && cartHasOnlySterileKit) {
+        //     toast.custom((t) => (
+        //         <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
+        //             <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
+        //             <Box className="warning-content">
+        //                 <strong>Conflicting Items Detected</strong>
+        //                 <br />
+        //                 You cannot add a Sterile Kit item to your Case because it currently contains non-Sterile Kit items. Please clear your cart, add the Sterile Kit item first, and then proceed to add other parts.
+        //             </Box>
+        //         </Box>
+        //     ), { duration: 3000 });
+        //     return;
+        // }
 
         let res = null;
         let divisionIdToSend = selectedDivision;
@@ -2405,25 +2406,34 @@ const createSalesOrder = () => {
                                                     </Box>
 
                                                 );
-                                            } else if (product.product_type === 'Normal' && sterileKitProducts.includes(product?.product_number)) {
-                                                const children =
-                                                    updatedCartProducts.filter(
-                                                        child =>
-                                                            child.parentItemId === product.product_number &&
-                                                            child.product_type === 'Sterile' &&
-                                                            child.item_type === 'Implant'
+                                            } else if (
+                                                product.product_type === 'Normal' &&
+                                                (
+                                                    sterileKitProducts.includes(product.product_number)
+                                                    ||
+                                                    (product.parentItemId && sterileKitProducts.includes(product.parentItemId))
+                                                )
+                                            ) {
+                                                const isParent = product.is_parent_item === true;
+                                                if (!isParent) return null;
+
+                                                const children = updatedCartProducts
+                                                    .filter(child =>
+                                                        child.parentItemId === product.product_number &&
+                                                        child.is_included_on_facility_invoice === false
                                                     )
+                                                    .sort((a, b) => {
+                                                        if (a.is_conditional_sku && !b.is_conditional_sku) return 1;
+                                                        if (!a.is_conditional_sku && b.is_conditional_sku) return -1;
+                                                        return 0;
+                                                    });
 
-                                                const isParent =
-                                                    product.product_type === 'Normal' &&
-                                                    product.item_type === 'Normal' &&
-                                                    !product.parentItemId;
-
-                                                const hasChildren = updatedCartProducts.some(
-                                                    p => p.parentItemId === product.product_number
+                                                const conditionalPromoted = updatedCartProducts.filter(child =>
+                                                    child.parentItemId === product.product_number &&
+                                                    child.is_included_on_facility_invoice === true
                                                 );
 
-                                                const showActions = isParent && hasChildren;
+                                                const showActions = true;
 
                                                 return (
                                                     <React.Fragment key={product.product_number}>
@@ -2524,20 +2534,33 @@ const createSalesOrder = () => {
                                                                                         background: '#E42728'
                                                                                     }
                                                                                 }} onClick={() => {
-                                                                                    const isSterileKitProduct = sterileKitProducts.includes(product.product_number);
-
                                                                                     let productNumbersToRemove = [];
 
-                                                                                    if (isSterileKitProduct) {
-                                                                                        productNumbersToRemove = updatedCartProducts
-                                                                                            .filter(p => sterileKitProducts.includes(p.product_number))
+                                                                                    const isParent = !product.parentItemId;
+                                                                                    const isChild = !!product.parentItemId;
+
+                                                                                    if (isParent) {
+                                                                                        const children = updatedCartProducts
+                                                                                            .filter(p => p.parentItemId === product.product_number)
                                                                                             .map(p => p.product_number);
-                                                                                    } else {
-                                                                                        productNumbersToRemove = [product.product_number];
+
+                                                                                        productNumbersToRemove = [product.product_number, ...children];
                                                                                     }
 
-                                                                                    handleRemoveSterileKitCartItem(productNumbersToRemove)
-                                                                                }}>
+                                                                                    if (isChild) {
+                                                                                        const parent = updatedCartProducts.find(
+                                                                                            p => p.product_number === product.parentItemId
+                                                                                        );
+
+                                                                                        productNumbersToRemove = [
+                                                                                            product.product_number,
+                                                                                            ...(parent ? [parent.product_number] : [])
+                                                                                        ];
+                                                                                    }
+
+                                                                                    handleRemoveSterileKitCartItem(productNumbersToRemove);
+                                                                                }}
+                                                                                >
                                                                                     <Icon icon="mdi:delete-outline"></Icon>
                                                                                 </IconButton>
 
@@ -2604,6 +2627,81 @@ const createSalesOrder = () => {
                                                                 </Box>
                                                             ))
                                                         }
+                                                        {conditionalPromoted.map(child => (
+                                                            <Box className='product-info' sx={{ width: '100%', overflow: 'auto', p: 4 }}>
+                                                                <Box className='product-item-block' sx={{ width: '100%', overflow: 'auto', mb: 5, borderRadius: 2 }}>
+                                                                    <Box className="product-Item"
+                                                                        sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4, p: 4, width: '100%' }}
+                                                                    >
+                                                                        <Box className='product-icon-block eye-off' sx={{ width: "15%", display: 'flex' }}>
+                                                                            <IconButton sx={{ marginRight: 1 }}>
+                                                                                <Icon icon="mdi:eye-outline" fontSize={25} />
+                                                                            </IconButton>
+                                                                        </Box>
+
+                                                                        <Box className="product-image-block" sx={{ width: "22%", display: 'flex', justifyContent: 'center' }}>
+                                                                            <Box className="product-image" sx={{ width: "100px", height: "100px", borderRadius: 1, overflow: 'hidden' }}>
+                                                                                <img src={
+                                                                                    child?.image
+                                                                                        ? child?.image
+                                                                                        : '/images/products/image-placeholder-icon.png'
+                                                                                } alt="Product" width="100%" />
+                                                                            </Box>
+                                                                        </Box>
+
+                                                                        <Box className="product-content" sx={{ width: "35%", wordBreak: 'break-all' }}>
+                                                                            <Typography variant='div' component="p" sx={{ color: '#fdb615' }}>
+                                                                                {child?.product_name}
+                                                                            </Typography>
+
+                                                                            <Typography variant='div' component="p" sx={{ opacity: 0.4 }}>
+                                                                                {child?.product_number}
+                                                                            </Typography>
+
+                                                                            <Box className="priceQuantity"
+                                                                                sx={{ display: 'flex', alignItems: 'center', gap: 5, mt: 3, opacity: 0.5 }}
+                                                                            >
+                                                                                <Typography variant='div'>
+                                                                                    QTY : <b>{child?.qnt}</b>
+                                                                                </Typography>
+
+                                                                                <Typography variant='div'>
+                                                                                    Price: {
+                                                                                        isSelectedFacilityPriceLocked == 1 &&
+                                                                                            child?.default_unit_price !== undefined &&
+                                                                                            Number(child?.default_unit_price || 0) * Number(child?.qnt || 0) !== Number(child?.total_price || 0)
+                                                                                            ? (
+                                                                                                <>
+                                                                                                    <s>
+                                                                                                        ${(
+                                                                                                            Number(child?.default_unit_price || 0) *
+                                                                                                            Number(child?.qnt || 0)
+                                                                                                        ).toFixed(2)}
+                                                                                                    </s>{' '}
+                                                                                                    <b>${Number(child?.total_price || 0).toFixed(2)}</b>
+                                                                                                </>
+                                                                                            )
+                                                                                            : (
+
+                                                                                                <>
+                                                                                                    {showStrikePrice ? (
+                                                                                                        <>
+                                                                                                            <s>${Number(child?.default_unit_price).toFixed(2)}</s>{' '}
+                                                                                                            <b>${Number(child?.total_price).toFixed(2)}</b>
+                                                                                                        </>
+                                                                                                    ) : (
+                                                                                                        <b>${Number(child?.total_price).toFixed(2)}</b>
+                                                                                                    )}
+                                                                                                </>
+                                                                                            )
+                                                                                    }
+                                                                                </Typography>
+                                                                            </Box>
+                                                                        </Box>
+                                                                    </Box>
+                                                                </Box>
+                                                            </Box>
+                                                        ))}
                                                     </React.Fragment>
                                                 )
                                             }
@@ -2776,7 +2874,7 @@ const createSalesOrder = () => {
             <AddItemSterileModal open={openSterileAddItem} handleOpen={handleClickOpenSterileAddItem} handleClose={handleClickCloseSterileAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} isPriceLocked={isPriceLocked} myRole={myRole} />
 
             {openSterileEditItem &&
-                <EditItemSterileModal open={openSterileEditItem} handleOpen={handleClickOpenSterileEditItem} handleClose={handleClickCloseSterileEditItem} productDetails={productDetails} onItemAdded={handleItemAdded} isPriceLocked={isPriceLocked} myRole={myRole} />
+                <EditItemSterileModal open={openSterileEditItem} handleOpen={handleClickOpenSterileEditItem} handleClose={handleClickCloseSterileEditItem} productDetails={productDetails} onItemAdded={handleItemAdded} isPriceLocked={isPriceLocked} myRole={myRole} conditionalSku={conditionalSku} />
             }
         </div >
     )
