@@ -2120,7 +2120,9 @@ const Users = () => {
                                 // )}
                                 renderEmptyRowsFallback={() =>
                                     (usersData.loading || firstLoad) ? null : (
-                                        <Typography textAlign="center">No data available</Typography>
+                                        <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                            <Typography textAlign="center">No data available</Typography>
+                                        </Box>
                                     )
                                 }
                             />
