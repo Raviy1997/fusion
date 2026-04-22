@@ -65,9 +65,9 @@ const SyncCrons = () => {
         crons.fetchSyncCrons()
     }, [])
 
-    useEffect(() => {
-        setLoading(crons.loading || products.loading);
-    }, [crons.loading, products.loading, setLoading]);
+    // useEffect(() => {
+    //     setLoading(crons.loading || products.loading);
+    // }, [crons.loading, products.loading, setLoading]);
 
     const cronsData = crons?.syncCrons || []
 
