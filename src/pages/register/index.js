@@ -574,7 +574,7 @@ const RegisterPage = () => {
             case 1:
                 return (
                     <Fragment key={step}>
-                        <Grid item xs={12} sm={6}>
+                        {/* <Grid item xs={12} sm={6}>
                             <Controller
                                 name="phoneNumber"
                                 control={control}
@@ -594,6 +594,50 @@ const RegisterPage = () => {
                                 )}
                             />
 
+                        </Grid> */}
+                        <Grid item xs={12} sm={6}>
+                            <Controller
+                                name="phoneNumber"
+                                control={control}
+                                defaultValue="+1"
+                                render={({ field }) => {
+
+                                    let safeValue = field.value || '+1'
+
+                                    if (safeValue && !safeValue.startsWith('+1')) {
+                                        const digits = safeValue.replace(/\D/g, '').slice(-10)
+                                        safeValue = `+1${digits}`
+                                    }
+
+                                    const handleChange = (e) => {
+                                        let value = e.target.value
+
+                                        let digits = value.replace(/\D/g, '')
+
+                                        if (digits.startsWith('1')) {
+                                            digits = digits.slice(1)
+                                        }
+
+                                        digits = digits.slice(0, 10)
+
+                                        field.onChange(`+1${digits}`)
+                                    }
+
+                                    return (
+                                        <CustomTextField
+                                            value={safeValue}
+                                            fullWidth
+                                            label="Phone Number"
+                                            error={!!errors.phoneNumber}
+                                            helperText={errors.phoneNumber?.message}
+                                            onChange={handleChange}
+                                            inputProps={{
+                                                maxLength: 12,
+                                            }}
+                                        />
+                                    )
+                                }}
+                            />
                         </Grid>
                         {/* <Grid item xs={12} sm={6}>
                             <CustomTextField
