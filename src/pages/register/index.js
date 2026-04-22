@@ -6,7 +6,7 @@ import { Fragment, useEffect, useState } from 'react'
 import Link from 'next/link'
 // ** Third Party Imports
 import toast from 'react-hot-toast'
-
+import 'react-phone-input-2/lib/style.css'
 // ** Icon Imports
 import Icon from 'src/@core/components/icon'
 
@@ -52,6 +52,7 @@ import { useUsers } from 'src/hooks/settings/users'
 import { useAuth } from 'src/hooks/authentication/useAuth'
 import { useSpinner } from 'src/context/SpinnerContext'
 import { useRouter } from 'next/router'
+import PhoneInput from 'react-phone-input-2'
 
 
 
