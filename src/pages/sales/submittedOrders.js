@@ -1267,7 +1267,7 @@ const submittedOrders = () => {
                                 <Grid item xs={12} sm={3} md={3} lg={3} >
                                     <Box className="dateRange" ref={containerRef} sx={{
                                         position: 'relative', overflow: 'visible',
-                                        mb: 5, width: 'fit-content'
+                                        width: 'fit-content'
                                     }}>
                                         <label htmlFor="date-range-picker">Date Range</label>
                                         <DateRangePicker
