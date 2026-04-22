@@ -6,7 +6,7 @@ import { Fragment, useEffect, useState } from 'react'
 import Link from 'next/link'
 // ** Third Party Imports
 import toast from 'react-hot-toast'
-
+import 'react-phone-input-2/lib/style.css'
 // ** Icon Imports
 import Icon from 'src/@core/components/icon'
 
@@ -52,6 +52,7 @@ import { useUsers } from 'src/hooks/settings/users'
 import { useAuth } from 'src/hooks/authentication/useAuth'
 import { useSpinner } from 'src/context/SpinnerContext'
 import { useRouter } from 'next/router'
+import PhoneInput from 'react-phone-input-2'
 
 
 
@@ -609,9 +610,7 @@ const RegisterPage = () => {
                                         safeValue = `+1${digits}`
                                     }
 
-                                    const handleChange = (e) => {
-                                        let value = e.target.value
-
+                                    const handlePhoneChange = (value) => {
                                         let digits = value.replace(/\D/g, '')
 
                                         if (digits.startsWith('1')) {
@@ -624,16 +623,21 @@ const RegisterPage = () => {
                                     }
 
                                     return (
-                                        <CustomTextField
+                                        <PhoneInput
+                                            country="us"
+                                            onlyCountries={['us']}
+                                            disableDropdown
+                                            countryCodeEditable={false}
+
                                             value={safeValue}
-                                            fullWidth
-                                            label="Phone Number"
-                                            error={!!errors.phoneNumber}
-                                            helperText={errors.phoneNumber?.message}
-                                            onChange={handleChange}
+                                            onChange={handlePhoneChange}
+
                                             inputProps={{
-                                                maxLength: 12,
+                                                name: field.name,
+                                                autoComplete: 'off'
                                             }}
+
+                                            specialLabel="Phone Number"
                                         />
                                     )
                                 }}
