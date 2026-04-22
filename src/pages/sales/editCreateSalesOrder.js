@@ -3041,7 +3041,7 @@ const editCreateSalesOrder = () => {
                                     >
                                         Clear Cart
                                     </Button>
-                                    <Button variant="contained" fullWidth color="warning" startIcon={<Icon icon="mdi:eye-outline" />} disabled={cartProducts.length < 1 || disabled}
+                                    <Button sx={{ marginTop: '10px !important' }} variant="contained" fullWidth color="warning" startIcon={<Icon icon="mdi:eye-outline" />} disabled={cartProducts.length < 1 || disabled}
 
                                         onClick={() => handleReviewSalesOrder()}
                                     >
