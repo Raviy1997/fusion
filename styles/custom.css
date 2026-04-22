@@ -3060,3 +3060,11 @@ body .setting_sidebar {
     height: 325px;
   }
 }
+.MuiTableContainer-root tbody.MuiTableBody-root td {
+    padding-top: 12.5px;
+    padding-bottom: 12.5px;
+}
+ 
+.MuiTableContainer-root tbody.MuiTableBody-root td  .MuiTypography-body1 {
+    font-size: 14px;
+}

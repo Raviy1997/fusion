@@ -593,10 +593,10 @@ const Users = () => {
         regionList.fetchRegions()
     }, [])
 
-    useEffect(() => {
-        const isLoading = smsData.loading || roles.loading || usersData.loading;
-        setLoading(isLoading);
-    }, [smsData.loading, roles.loading, usersData.loading]);
+    // useEffect(() => {
+    //     const isLoading = smsData.loading || roles.loading || usersData.loading;
+    //     setLoading(isLoading);
+    // }, [smsData.loading, roles.loading, usersData.loading]);
 
 
     const userApproval = usersData?.usersForApproval?.data || []
@@ -2120,7 +2120,9 @@ const Users = () => {
                                 // )}
                                 renderEmptyRowsFallback={() =>
                                     (usersData.loading || firstLoad) ? null : (
-                                        <Typography textAlign="center">No data available</Typography>
+                                        <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
+                                            <Typography textAlign="center">No data available</Typography>
+                                        </Box>
                                     )
                                 }
                             />

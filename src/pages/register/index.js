@@ -6,7 +6,7 @@ import { Fragment, useEffect, useState } from 'react'
 import Link from 'next/link'
 // ** Third Party Imports
 import toast from 'react-hot-toast'
-
+import 'react-phone-input-2/lib/style.css'
 // ** Icon Imports
 import Icon from 'src/@core/components/icon'
 
@@ -52,6 +52,7 @@ import { useUsers } from 'src/hooks/settings/users'
 import { useAuth } from 'src/hooks/authentication/useAuth'
 import { useSpinner } from 'src/context/SpinnerContext'
 import { useRouter } from 'next/router'
+import PhoneInput from 'react-phone-input-2'
 
 
 
@@ -574,7 +575,7 @@ const RegisterPage = () => {
             case 1:
                 return (
                     <Fragment key={step}>
-                        <Grid item xs={12} sm={6}>
+                        {/* <Grid item xs={12} sm={6}>
                             <Controller
                                 name="phoneNumber"
                                 control={control}
@@ -594,6 +595,53 @@ const RegisterPage = () => {
                                 )}
                             />
 
+                        </Grid> */}
+                        <Grid item xs={12} sm={6}>
+                            <Controller
+                                name="phoneNumber"
+                                control={control}
+                                defaultValue="+1"
+                                render={({ field }) => {
+
+                                    let safeValue = field.value || '+1'
+
+                                    if (safeValue && !safeValue.startsWith('+1')) {
+                                        const digits = safeValue.replace(/\D/g, '').slice(-10)
+                                        safeValue = `+1${digits}`
+                                    }
+
+                                    const handlePhoneChange = (value) => {
+                                        let digits = value.replace(/\D/g, '')
+
+                                        if (digits.startsWith('1')) {
+                                            digits = digits.slice(1)
+                                        }
+
+                                        digits = digits.slice(0, 10)
+
+                                        field.onChange(`+1${digits}`)
+                                    }
+
+                                    return (
+                                        <PhoneInput
+                                            country="us"
+                                            onlyCountries={['us']}
+                                            disableDropdown
+                                            countryCodeEditable={false}
+
+                                            value={safeValue}
+                                            onChange={handlePhoneChange}
+
+                                            inputProps={{
+                                                name: field.name,
+                                                autoComplete: 'off'
+                                            }}
+
+                                            specialLabel="Phone Number"
+                                        />
+                                    )
+                                }}
+                            />
                         </Grid>
                         {/* <Grid item xs={12} sm={6}>
                             <CustomTextField

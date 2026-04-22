@@ -132,9 +132,9 @@ const LMRFeedback = () => {
 
 
 
-    useEffect(() => {
-        setLoading(lmrFeedback.loading);
-    }, [lmrFeedback.loading, setLoading]);
+    // useEffect(() => {
+    //     setLoading(lmrFeedback.loading);
+    // }, [lmrFeedback.loading, setLoading]);
 
 
     const feedbackArray = lmrFeedback?.feedback?.lmr_feedbacks || []

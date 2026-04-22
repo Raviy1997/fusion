@@ -138,9 +138,9 @@ const Regions = () => {
         regionList.fetchRegions()
     }, [])
 
-    useEffect(() => {
-        setLoading(regionList.loading);
-    }, [regionList.loading, setLoading]);
+    // useEffect(() => {
+    //     setLoading(regionList.loading);
+    // }, [regionList.loading, setLoading]);
 
 
 
