@@ -593,10 +593,10 @@ const Users = () => {
         regionList.fetchRegions()
     }, [])
 
-    useEffect(() => {
-        const isLoading = smsData.loading || roles.loading || usersData.loading;
-        setLoading(isLoading);
-    }, [smsData.loading, roles.loading, usersData.loading]);
+    // useEffect(() => {
+    //     const isLoading = smsData.loading || roles.loading || usersData.loading;
+    //     setLoading(isLoading);
+    // }, [smsData.loading, roles.loading, usersData.loading]);
 
 
     const userApproval = usersData?.usersForApproval?.data || []

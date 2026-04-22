@@ -205,7 +205,11 @@ const savedOrders = () => {
 
     useEffect(() => {
         setLoading(billFacility.loading || pdfLoading || reports.loading);
-    }, [billFacility.loading, pdfLoading, reports.loading]);
+    }, [
+        billFacility.loading,
+        pdfLoading,
+        reports.loading
+    ]);
 
 
     const CustomCloseButton = styled(IconButton)(({ theme }) => ({
