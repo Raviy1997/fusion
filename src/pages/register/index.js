@@ -609,9 +609,7 @@ const RegisterPage = () => {
                                         safeValue = `+1${digits}`
                                     }
 
-                                    const handleChange = (e) => {
-                                        let value = e.target.value
-
+                                    const handlePhoneChange = (value) => {
                                         let digits = value.replace(/\D/g, '')
 
                                         if (digits.startsWith('1')) {
@@ -624,16 +622,21 @@ const RegisterPage = () => {
                                     }
 
                                     return (
-                                        <CustomTextField
+                                        <PhoneInput
+                                            country="us"
+                                            onlyCountries={['us']}
+                                            disableDropdown
+                                            countryCodeEditable={false}
+
                                             value={safeValue}
-                                            fullWidth
-                                            label="Phone Number"
-                                            error={!!errors.phoneNumber}
-                                            helperText={errors.phoneNumber?.message}
-                                            onChange={handleChange}
+                                            onChange={handlePhoneChange}
+
                                             inputProps={{
-                                                maxLength: 12,
+                                                name: field.name,
+                                                autoComplete: 'off'
                                             }}
+
+                                            specialLabel="Phone Number"
                                         />
                                     )
                                 }}
