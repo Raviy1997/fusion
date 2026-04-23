@@ -776,7 +776,7 @@ const billFacilityConfirm = () => {
     const handleClickSubmit = () => {
         if (responseData.is_so_items_has_LMR_implant === 1) {
             const lmrItem = cartItems.find(item =>
-                item.product_name?.toUpperCase().includes("LMR")
+                item.product_name?.toUpperCase().endsWith("(LMR)")
             )
             if (lmrItem) {
                 setLmrProduct(lmrItem)
