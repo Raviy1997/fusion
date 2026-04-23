@@ -426,9 +426,9 @@ const ResourceCenter = () => {
     }, [])
 
 
-    // useEffect(() => {
-    //     setLoading(resources.loading);
-    // }, [resources.loading, setLoading]);
+    useEffect(() => {
+        setLoading(resources.loading);
+    }, [resources.loading, setLoading]);
 
     const [searchText, setSearchText] = useState('')
     const [documentSearchText, setDocumentSearchText] = useState('')
