@@ -202,14 +202,14 @@ const savedOrders = () => {
 
     const [pdfLoading, setPdfLoading] = useState(false);
     const [anchorEl, setAnchorEl] = useState(null)
-
-    useEffect(() => {
-        setLoading(billFacility.loading || pdfLoading || reports.loading);
-    }, [
-        billFacility.loading,
-        pdfLoading,
-        reports.loading
-    ]);
+    const isLoading = billFacility.loading || pdfLoading || reports.loading;
+    // useEffect(() => {
+    //     setLoading(billFacility.loading || pdfLoading || reports.loading);
+    // }, [
+    //     billFacility.loading,
+    //     pdfLoading,
+    //     reports.loading
+    // ]);
 
 
     const CustomCloseButton = styled(IconButton)(({ theme }) => ({
@@ -1843,7 +1843,8 @@ const savedOrders = () => {
                                 pagination,
                                 globalFilter,
                                 sorting,
-                                isLoading: billFacility.loading,
+                                // isLoading: billFacility.loading,
+                                isLoading: isLoading,
                             }}
                             onSortingChange={(updater) => {
                                 setSorting((prev) => {

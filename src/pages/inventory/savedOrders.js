@@ -51,9 +51,9 @@ const savedOrders = () => {
         inventory.fetchSavedOrders()
     }, [])
 
-    useEffect(() => {
-        setLoading(inventory.loading || reports.loading)
-    }, [inventory.loading, reports.loading]);
+    // useEffect(() => {
+    //     setLoading(inventory.loading || reports.loading)
+    // }, [inventory.loading, reports.loading]);
 
 
     const savedOrders = inventory?.savedOrders?.data?.orders || []

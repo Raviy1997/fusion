@@ -294,9 +294,9 @@ const UserRoles = () => {
         roles.fetchRoles()
     }, [])
 
-    useEffect(() => {
-        setLoading(roles.loading);
-    }, [roles.loading, setLoading]);
+    // useEffect(() => {
+    //     setLoading(roles.loading);
+    // }, [roles.loading, setLoading]);
 
 
     const userRolesData = roles?.roles?.data || []
@@ -759,6 +759,7 @@ const UserRoles = () => {
                                     pagination,
                                     globalFilter,
                                     sorting,
+                                    isLoading: roles.loading,
                                 }}
                                 onSortingChange={(updater) => {
                                     setSorting((prev) => {

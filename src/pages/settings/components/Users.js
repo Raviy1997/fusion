@@ -395,7 +395,7 @@ const Users = () => {
                 enableSorting: false,
                 Cell: ({ row }) => {
                     const isMenuOpen = Boolean(anchorEl) && selectedRow?.userID === row.original.userID
-                    const isSameUser = currentUserEmail === row.original.email;
+                    const isSameUser = currentUserEmail === selectedRow?.email;
                     return (
                         <Box sx={{ display: 'flex', justifyContent: 'center' }}>
                             <IconButton onClick={(event) => handleClick(event, row.original)}>
@@ -593,10 +593,10 @@ const Users = () => {
         regionList.fetchRegions()
     }, [])
 
-    useEffect(() => {
-        const isLoading = smsData.loading || roles.loading || usersData.loading;
-        setLoading(isLoading);
-    }, [smsData.loading, roles.loading, usersData.loading]);
+    // useEffect(() => {
+    //     const isLoading = smsData.loading || roles.loading || usersData.loading;
+    //     setLoading(isLoading);
+    // }, [smsData.loading, roles.loading, usersData.loading]);
 
 
     const userApproval = usersData?.usersForApproval?.data || []
@@ -1533,10 +1533,12 @@ const Users = () => {
         }
         localStorage.setItem('previousUserRoute', router.route)
         const res = await usersData.loginAsUser(selectedUser.email)
+        setOpenLogin(false)
+
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             router.replace('/')
             // window.location.reload();
-            setOpenLogin(false)
+            // setOpenLogin(false)
         }
     }
 

@@ -628,10 +628,46 @@ body .setting_sidebar .MuiButtonBase-root .MuiBox-root {
   background: #fefe;
 }
 
+/* width */
+.setting_sidebar ::-webkit-scrollbar {
+  width: 10px;border-radius:100px;height:4px
+}
+
+/* Track */
+.setting_sidebar ::-webkit-scrollbar-track {
+  background: transparent; 
+}
+ 
+/* Handle */
+.setting_sidebar ::-webkit-scrollbar-thumb {
+border-radius:100px;
+  background:#8b8b8b; 
+}
+
+/* Handle on hover */
+.setting_sidebar ::-webkit-scrollbar-thumb:hover {
+  background:rgb(139 139 139 / 70%); 
+}
 
 
+.setting_sidebar .MuiButtonBase-root.MuiTab-root {
+    transition: 0.5s;
+}
+
+.setting_sidebar .MuiButtonBase-root.MuiTab-root:hover {
+    color: #fdb615;
+    padding-left: 20px;
+}
+
+
+.setting_sidebar .MuiTabs-flexContainer {
+    margin-bottom: 0px;
+}
 body .setting_sidebar .MuiTabs-scroller {
-  padding: 0;
+  padding: 0 0 10px;
+}
+body #__next .setting_sidebar  {
+  padding:0;
 }
 
 .sidebar-shop-list span.MuiTypography-root {
@@ -2516,7 +2552,8 @@ body .fo-box-shadow {
 .dashboard_skelton {
     position: fixed;
     z-index: 9;
-    background: #fff;
+    background: #fff;    border-radius: 6px;
+    box-shadow: 0px 2px 6px 0px rgba(47, 43, 61, 0.14);
     right: 0;
 width: 100%;bottom: 0px;top:0;height: 100vh;
 }
@@ -2938,12 +2975,12 @@ body.skelton-loading .global_spinner_loader .Moduleloader {
 }
 
 body.skelton-loading .dashboard_skelton{
-    width: calc(100% - 290px);transition: 0.5s;
+    width: calc(100% - 311px);transition: 0.5s;
 }
 
    body .dashboard_skelton{
-        height: calc(100% - 95px);    bottom: 0px;    width: calc(100% - 110px);transition: 0.5s;
-    top: unset;
+        height: calc(100% - 95px);    bottom: 0px;    width: calc(100% - 132px);transition: 0.5s;
+    top: unset;right:21px;
     }
 .layout-vertical-nav .MuiList-root .vertical-sidebar .MuiListItemIcon-root { 
     margin: 0;
@@ -3060,6 +3097,7 @@ body .setting_sidebar {
     height: 325px;
   }
 }
+
 .MuiTableContainer-root tbody.MuiTableBody-root td {
     padding-top: 12.5px;
     padding-bottom: 12.5px;

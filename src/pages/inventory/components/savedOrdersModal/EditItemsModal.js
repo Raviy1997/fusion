@@ -28,12 +28,15 @@ const EditItemsModal = ({ open, handleOpen, handleClose, selectedOrder }) => {
     const inventory = useinventory()
     const router = useRouter()
     const handleClickFetchOrderDetials = async () => {
+        handleClose()
+
         const res = await inventory.fetchRequestInventory(selectedOrder?.encrypted_id)
+
         if (res.messageCode === 200) {
             sessionStorage.setItem('responseData', JSON.stringify(res.data));
             // sessionStorage.setItem('cartProducts', JSON.stringify(res.data.parts));
 
-            handleClose()
+            // handleClose()
             router.push({
                 pathname: '/inventory/createInventoryOrder',
                 query: { orderId: selectedOrder.encrypted_id },

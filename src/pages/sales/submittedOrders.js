@@ -178,10 +178,11 @@ const submittedOrders = () => {
         );
     });
 
-
-    useEffect(() => {
-        setLoading(billFacility.loading || pdfLoading || csvLoading || reports.loading);
-    }, [billFacility.loading, pdfLoading, csvLoading, reports.loading]);
+    const isLoading =
+        billFacility.loading || pdfLoading || csvLoading || reports.loading;
+    // useEffect(() => {
+    //     setLoading(billFacility.loading || pdfLoading || csvLoading || reports.loading);
+    // }, [billFacility.loading, pdfLoading, csvLoading, reports.loading]);
 
 
     const columns = useMemo(() => [
@@ -428,9 +429,11 @@ const submittedOrders = () => {
             attachment: attachedFile
         });
 
+        handleClickCloseEmailModal()
+        handleClickCloseRequestEdit()
         if (res) {
-            handleClickCloseEmailModal()
-            handleClickCloseRequestEdit()
+            //     handleClickCloseEmailModal()
+            //     handleClickCloseRequestEdit()
         }
     };
 
@@ -535,8 +538,10 @@ const submittedOrders = () => {
             pageName: 'submitted-order',
             soNum: selectedOrderId
         })
+        handleClickCloseDuplicateOrder()
+
         if (res?.messageCode === 200 && res?.messageType === 'success') {
-            handleClickCloseDuplicateOrder()
+            // handleClickCloseDuplicateOrder()
             setSelectedSoNumber(null)
             // billFacility.fetchSalesWithoutPo()
             route.push('/sales/orders-without-po/')
@@ -1766,7 +1771,8 @@ const submittedOrders = () => {
                                 pagination,
                                 globalFilter,
                                 sorting,
-                                isLoading: billFacility.loading,
+                                // isLoading: billFacility.loading,
+                                isLoading: isLoading,
                             }}
                             onSortingChange={(updater) => {
                                 setSorting((prev) => {
