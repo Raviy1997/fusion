@@ -138,9 +138,9 @@ const Regions = () => {
         regionList.fetchRegions()
     }, [])
 
-    // useEffect(() => {
-    //     setLoading(regionList.loading);
-    // }, [regionList.loading, setLoading]);
+    useEffect(() => {
+        setLoading(regionList.loading);
+    }, [regionList.loading, setLoading]);
 
 
 
@@ -579,8 +579,7 @@ const Regions = () => {
                                 pagination,
                                 globalFilter,
                                 sorting,
-                                // isLoading: regionList.loading
-                                isLoading: regionList.loading || !regionList?.trayMinders?.data
+                                isLoading: regionList.loading
                             }}
                             onSortingChange={(updater) => {
                                 setSorting((prev) => {
@@ -779,13 +778,21 @@ const Regions = () => {
                             //         <Typography className="no-data-table">No data available</Typography>
                             //     </Box>
                             // )}
-                            renderEmptyRowsFallback={() =>
-                                (regionList.loading || !regionList?.trayMinders?.data) ? null : (
+                            renderEmptyRowsFallback={() => {
+                                if (regionList.loading) {
+                                    return (
+                                        <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                            <Typography>Loading...</Typography>
+                                        </Box>
+                                    )
+                                }
+
+                                return (
                                     <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                        <Typography>No data available</Typography>
+                                        <Typography className="no-data-table">No data available</Typography>
                                     </Box>
                                 )
-                            }
+                            }}
                         />
                         {/* } */}
                     </Box>

@@ -79,9 +79,9 @@ const Trayminder = () => {
         groupData.fetchTrayMinders()
     }, [])
 
-    // useEffect(() => {
-    //     setLoading(groupData.loading);
-    // }, [groupData.loading, setLoading]);
+    useEffect(() => {
+        setLoading(groupData.loading);
+    }, [groupData.loading, setLoading]);
 
     const trayMinderData = groupData?.trayMinders?.myTrays || []
     const filterTrayMinderData = groupData?.filterdTrayMinders?.data?.myTrays || []
