@@ -132,9 +132,9 @@ const LMRFeedback = () => {
 
 
 
-    // useEffect(() => {
-    //     setLoading(lmrFeedback.loading);
-    // }, [lmrFeedback.loading, setLoading]);
+    useEffect(() => {
+        setLoading(lmrFeedback.loading);
+    }, [lmrFeedback.loading, setLoading]);
 
 
     const feedbackArray = lmrFeedback?.feedback?.lmr_feedbacks || []
@@ -298,12 +298,7 @@ const LMRFeedback = () => {
         const start = pagination.pageIndex * pagination.pageSize;
         return sortedData.slice(start, start + pagination.pageSize);
     }, [sortedData, pagination]);
-    const [firstLoad, setFirstLoad] = useState(true)
-    useEffect(() => {
-        if (!lmrFeedback.loading && feedbackArray.length) {
-            setFirstLoad(false)
-        }
-    }, [lmrFeedback.loading, feedbackArray])
+
     const handleExportLMRFeedbackCsv = async (e) => {
         e.preventDefault();
 
@@ -342,8 +337,7 @@ const LMRFeedback = () => {
                     <Box className="cus-tabel-data cus-fus-table">
                         <MaterialReactTable
                             columns={memoizedColumns}
-                            // data={paginatedData}
-                            data={(lmrFeedback.loading || firstLoad) ? [] : paginatedData}
+                            data={paginatedData}
                             enableSorting
                             enableMultiSort={false}
                             initialState={memoizedInitialState}
@@ -351,8 +345,7 @@ const LMRFeedback = () => {
                                 pagination,
                                 globalFilter,
                                 sorting,
-                                // isLoading: lmrFeedback.loading
-                                isLoading: lmrFeedback.loading || firstLoad
+                                isLoading: lmrFeedback.loading
                             }}
                             onSortingChange={(updater) => {
                                 setSorting((prev) => {
@@ -547,16 +540,11 @@ const LMRFeedback = () => {
                                 );
                             }}
 
-                            // renderEmptyRowsFallback={() => (
-                            //     <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                            //         <Typography className="no-data-table">No data available</Typography>
-                            //     </Box>
-                            // )}
-                            renderEmptyRowsFallback={() =>
-                                !(lmrFeedback.loading || firstLoad) && (
-                                    <Typography>No data available</Typography>
-                                )
-                            }
+                            renderEmptyRowsFallback={() => (
+                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                                    <Typography className="no-data-table">No data available</Typography>
+                                </Box>
+                            )}
                         />
                     </Box>
 
