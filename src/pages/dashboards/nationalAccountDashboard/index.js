@@ -464,7 +464,7 @@ const index = () => {
                 {
                     name: `${source?.previous_year}`,
                     type: 'area',
-                    data: source?.monthly_last_year_sales || []
+                    data: source?.sales_trends?.monthly_last_year_sales || []
                 },
                 {
                     name: `${source?.current_year}`,
