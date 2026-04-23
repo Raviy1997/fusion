@@ -78,10 +78,10 @@ const overrideRequest = () => {
     const [denyError, setDenyError] = useState(false);
     const [isFilteringApplied, setIsFilteringApplied] = useState(false);
 
-    useEffect(() => {
-        setLoading(billFacility.loading || pdfLoading);
-    }, [billFacility.loading, pdfLoading]);
-
+    // useEffect(() => {
+    //     setLoading(billFacility.loading || pdfLoading);
+    // }, [billFacility.loading, pdfLoading]);
+    const isLoading = billFacility.loading || pdfLoading;
 
     const handleClick = (event, row) => {
         setAnchorEl(event.currentTarget)
@@ -775,9 +775,10 @@ const overrideRequest = () => {
             message: messageBody,
             attachment: attachedFile
         });
+        handleClickCloseEmailModal()
 
         if (res) {
-            handleClickCloseEmailModal()
+            // handleClickCloseEmailModal()
         }
     };
 
@@ -1136,7 +1137,8 @@ const overrideRequest = () => {
                                 pagination,
                                 globalFilter,
                                 sorting,
-                                isLoading: billFacility.loading,
+                                // isLoading: billFacility.loading,
+                                isLoading: isLoading,
                             }}
                             onSortingChange={(updater) => {
                                 setSorting((prev) => {

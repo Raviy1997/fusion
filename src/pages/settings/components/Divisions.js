@@ -105,9 +105,9 @@ const Divisions = () => {
         divisions.fetchDivisions()
     }, [])
 
-    useEffect(() => {
-        setLoading(divisions.loading);
-    }, [divisions.loading, setLoading]);
+    // useEffect(() => {
+    //     setLoading(divisions.loading);
+    // }, [divisions.loading, setLoading]);
 
 
 

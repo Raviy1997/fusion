@@ -122,9 +122,9 @@ const PricingRule = () => {
         groups.fetchHospitalGroups()
     }, [])
 
-    useEffect(() => {
-        setLoading(groups.loading)
-    }, [groups.loading, setLoading])
+    // useEffect(() => {
+    //     setLoading(groups.loading)
+    // }, [groups.loading, setLoading])
 
     const tableData =
         groups?.hospitalGroups?.pricingGroupList && Array.isArray(groups.hospitalGroups.pricingGroupList)

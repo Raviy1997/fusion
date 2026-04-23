@@ -51,9 +51,9 @@ const Announcement = () => {
         announcement.fetchAnnouncement()
     }, [])
 
-    useEffect(() => {
-        setLoading(announcement.loading)
-    }, [announcement.loading, setLoading])
+    // useEffect(() => {
+    //     setLoading(announcement.loading)
+    // }, [announcement.loading, setLoading])
 
 
     useEffect(() => {
@@ -88,81 +88,91 @@ const Announcement = () => {
                     <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#FDB615' }}>
                         Announcement Details
                     </Typography>
-                    <Grid container spacing={1}>
-                        <Grid item xs={12} sm={6} md={6} lg={5}>
-                            <Controller
-                                name="title"
-                                control={control}
-                                render={({ field }) => (
-                                    <CustomTextField
-                                        {...field}
-                                        fullWidth
-                                        label="Title"
-                                        sx={{ mb: 4 }}
-                                        className={errors.title ? 'error-field' : ''}
-                                        error={!!errors.title}
-                                        helperText={errors.title?.message}
-                                    />
-                                )}
+                    {loader ? (
+                        <Grid container justifyContent="center" alignItems="center" sx={{ minHeight: 200 }}>
+                            <CircularProgress
+                                size={40}
+                                thickness={4}
+                                sx={{ color: '#fdb615' }}
                             />
-                            <Controller
-                                name="titleLink"
-                                control={control}
-                                render={({ field }) => (
-                                    <CustomTextField
-                                        {...field}
-                                        fullWidth
-                                        label="Title Link"
-                                        sx={{ mb: 4 }}
-                                        className={errors.titleLink ? 'error-field' : ''}
-                                        error={!!errors.titleLink}
-                                        helperText={errors.titleLink?.message}
-                                    />
-                                )}
-                            />
-                            <Controller
-                                name="description"
-                                control={control}
-                                render={({ field }) => (
-                                    <CustomTextField
-                                        {...field}
-                                        fullWidth
-                                        label="Description"
-                                        sx={{ mb: 4 }}
-                                        className={errors.description ? 'error-field' : ''}
-                                        error={!!errors.description}
-                                        helperText={errors.description?.message}
-                                    />
-                                )}
-                            />
-                            <Controller
-                                name="descriptionLink"
-                                control={control}
-                                render={({ field }) => (
-                                    <CustomTextField
-                                        {...field}
-                                        fullWidth
-                                        label="Description Link"
-                                        sx={{ mb: 4 }}
-                                        className={errors.descriptionLink ? 'error-field' : ''}
-                                        error={!!errors.descriptionLink}
-                                        helperText={errors.descriptionLink?.message}
-                                    />
-                                )}
-                            />
-                            <Button
-                                type="submit"
-                                variant='contained'
-                                color='warning'
-                                disabled={loader || !isDirty}
-                            >
-                                {/* {loader ? <CircularProgress size={24} color="inherit" /> : 'Save Changes'} */}
-                                Save Changes
-                            </Button>
+                        </Grid>
+                    ) : (
+                        <Grid container spacing={1}>
+                            <Grid item xs={12} sm={6} md={6} lg={5}>
+                                <Controller
+                                    name="title"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            {...field}
+                                            fullWidth
+                                            label="Title"
+                                            sx={{ mb: 4 }}
+                                            className={errors.title ? 'error-field' : ''}
+                                            error={!!errors.title}
+                                            helperText={errors.title?.message}
+                                        />
+                                    )}
+                                />
+                                <Controller
+                                    name="titleLink"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            {...field}
+                                            fullWidth
+                                            label="Title Link"
+                                            sx={{ mb: 4 }}
+                                            className={errors.titleLink ? 'error-field' : ''}
+                                            error={!!errors.titleLink}
+                                            helperText={errors.titleLink?.message}
+                                        />
+                                    )}
+                                />
+                                <Controller
+                                    name="description"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            {...field}
+                                            fullWidth
+                                            label="Description"
+                                            sx={{ mb: 4 }}
+                                            className={errors.description ? 'error-field' : ''}
+                                            error={!!errors.description}
+                                            helperText={errors.description?.message}
+                                        />
+                                    )}
+                                />
+                                <Controller
+                                    name="descriptionLink"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            {...field}
+                                            fullWidth
+                                            label="Description Link"
+                                            sx={{ mb: 4 }}
+                                            className={errors.descriptionLink ? 'error-field' : ''}
+                                            error={!!errors.descriptionLink}
+                                            helperText={errors.descriptionLink?.message}
+                                        />
+                                    )}
+                                />
+                                <Button
+                                    type="submit"
+                                    variant='contained'
+                                    color='warning'
+                                    disabled={loader || !isDirty}
+                                >
+                                    {/* {loader ? <CircularProgress size={24} color="inherit" /> : 'Save Changes'} */}
+                                    Save Changes
+                                </Button>
+
+                            </Grid>
 
                         </Grid>
-
-                    </Grid>
+                    )}
                 </CardContent>
             </Card>
         </form >

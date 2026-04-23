@@ -398,9 +398,9 @@ const Forms = () => {
     }, [])
 
 
-    useEffect(() => {
-        setLoading(formsData.loading);
-    }, [formsData.loading, setLoading]);
+    // useEffect(() => {
+    //     setLoading(formsData.loading);
+    // }, [formsData.loading, setLoading]);
 
     const [data] = useState(rows)
     const [searchText, setSearchText] = useState('')
