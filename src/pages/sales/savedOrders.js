@@ -641,7 +641,7 @@ const savedOrders = () => {
     const [openPreviewOrder, setOpenPreviewOrder] = useState(false)
     const handleClickOpenPreviewOrder = async (order) => {
         const res = await billFacility.fetchOrderPreview(order?.order_id)
-        if (res.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             setAnchorEl(null)
             setOpenPreviewOrder(true)
         }
@@ -656,7 +656,7 @@ const savedOrders = () => {
 
     const [openEmailModal, setOpenEmailModal] = useState(false)
     const handleClickOpenEmailModal = async (row) => {
-        const res = await billFacility.getFacilityAlternateEmail(row?.facility)
+        const res = await billFacility.getFacilityAlternateEmail(row?.facility, row?.fusion_facility_id)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             setAlternateFacilityEmail(res?.data?.alternate_email)
         } else {

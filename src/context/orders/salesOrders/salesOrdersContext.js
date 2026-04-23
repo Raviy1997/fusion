@@ -965,9 +965,9 @@ const SalesOrdersProvider = ({ children }) => {
 
             formData.append('approved-prices', JSON.stringify(approvedPricesObj))
 
-        if (multiplierOption) {
-            formData.append('multiplier_option', multiplierOption)
-        }
+            if (multiplierOption) {
+                formData.append('multiplier_option', multiplierOption)
+            }
 
             const response = await apiRequest({
                 url: settingsConfig.approvedOverrideRequest,
@@ -1105,11 +1105,12 @@ const SalesOrdersProvider = ({ children }) => {
         }
     };
 
-    const getFacilityAlternateEmail = async (facility) => {
+    const getFacilityAlternateEmail = async (facility, facilityId) => {
         setLoading(true)
         try {
             const formData = new URLSearchParams()
             formData.append('facility_name', facility)
+            formData.append('fusion_facility_id', facilityId)
 
             const response = await apiRequest({
                 url: settingsConfig.getFacilityAlternateEmail,
