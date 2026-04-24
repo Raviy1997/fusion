@@ -2146,7 +2146,7 @@ const editCreateSalesOrder = () => {
                                                         child =>
                                                             child.product_type === 'capcode' &&
                                                             child.item_type === 'Implant' &&
-                                                            child.parent_item_number === product.product_number
+                                                            child.parentItemId === product.product_number
                                                     )
                                                     : [];
 
@@ -2366,7 +2366,8 @@ const editCreateSalesOrder = () => {
                                                 //         </Box>
                                                 //     </Box>
                                                 // );
-                                            } else if (product.product_type === 'Normal' && lapiLockProducts.includes(product.product_number)) {
+                                            }
+                                            else if (product.product_type === 'Normal' && lapiLockProducts.includes(product.product_number)) {
                                                 return (
                                                     <Box key={index} className='product-info' sx={{ width: '100%', overflow: 'auto', p: 4 }}>
                                                         <Box className='product-item-block' sx={{ width: '100%', overflow: 'auto', mb: 5, borderRadius: 2 }}>
