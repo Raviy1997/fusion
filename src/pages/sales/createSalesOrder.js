@@ -36,6 +36,7 @@ import AddCapCodesModalV2 from './components/AddCapCodesModalV2'
 import EditCapCodesModalV2 from './components/EditCapCodesModalV2'
 import AddItemSterileModal from './components/AddItemSterileModal'
 import EditItemSterileModal from './components/EditItemSterileModal'
+import AddPercufixItemModal from './components/AddPercufixItemModal'
 
 const CustomListbox = React.forwardRef(function CustomListbox(props, ref) {
     const {
@@ -177,7 +178,10 @@ const createSalesOrder = () => {
     const loggedInUserId = billFacility?.billFacilities?.logged_in_sysuser_id || null
     const selectedDivisionId = billFacility?.billFacilities?.division_id || ''
     const conditionalSku = billFacility?.billFacilities?.conditional_skus || []
-
+    const percufixProducts = billFacility?.billFacilities?.percufix_products || []
+    const percufixImplants = billFacility?.billFacilities?.percufix_implants || []
+    const percufixAddOns = billFacility?.billFacilities?.percufix_add_ons || []
+    console.log(percufixProducts, "percufix")
     // const isDivisionLocked = divisions?.length > 1;
 
     const {
@@ -252,15 +256,6 @@ const createSalesOrder = () => {
     const [page, setPage] = useState(1);
     const [loadingMore, setLoadingMore] = useState(false);
     const debounceRef = useRef(null);
-
-    // useEffect(() => {
-    //     if (facilityRefreshState) {
-    //         billFacility.fetchBillFacilities();
-    //     }
-    // }, [facilityRefreshState]);
-
-
-
 
 
     const defaultSalesRepSet = React.useRef(false);
@@ -562,6 +557,15 @@ const createSalesOrder = () => {
     const handleClickOpenEditLapiLockItem = () => setOpenEditLapiLockItem(true)
     const handleClickCloseEditLapiLockItem = () => setOpenEditLapiLockItem(false)
 
+
+    const [openPercufixAddItem, setOpenPercufixAddItem] = useState(false)
+    const handleClickOpenPercufixAddItem = () => setOpenPercufixAddItem(true)
+    const handleClickClosePercufixAddItem = () => setOpenPercufixAddItem(false)
+
+    // const [openEditLapiLockItem, setOpenEditLapiLockItem] = useState(false)
+    // const handleClickOpenEditLapiLockItem = () => setOpenEditLapiLockItem(true)
+    // const handleClickCloseEditLapiLockItem = () => setOpenEditLapiLockItem(false)
+
     const [openStepAdd, setOpenStepAdd] = useState(false)
     const handleClickStepAdd = () => setOpenStepAdd(true)
     const handleClickCloseStepAdd = () => setOpenStepAdd(false)
@@ -745,13 +749,15 @@ const createSalesOrder = () => {
 
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             const productNum = res?.data?.product?.num;
-
+            console.log(productNum, "productNum")
             if (lapiLockProducts.includes(productNum)) {
                 handleClickOpenAddLapiLockItem();
             } else if (capCodeProducts.includes(partNumber)) {
                 handleClickStepAdd()
             } else if (sterileKitProducts.includes(partNumber)) {
                 handleClickOpenSterileAddItem()
+            } else if (percufixProducts.includes(partNumber)) {
+                handleClickOpenPercufixAddItem()
             }
             else {
                 handleClickOpenAddItem();
@@ -2876,6 +2882,7 @@ const createSalesOrder = () => {
             {openSterileEditItem &&
                 <EditItemSterileModal open={openSterileEditItem} handleOpen={handleClickOpenSterileEditItem} handleClose={handleClickCloseSterileEditItem} productDetails={productDetails} onItemAdded={handleItemAdded} isPriceLocked={isPriceLocked} myRole={myRole} conditionalSku={conditionalSku} />
             }
+            <AddPercufixItemModal open={openPercufixAddItem} handleOpen={handleClickOpenPercufixAddItem} handleClose={handleClickClosePercufixAddItem} productDetails={productDetails} implantsProducts={percufixImplants} allAddOns={percufixAddOns} isPriceLocked={isPriceLocked} myRole={myRole} percufixProducts={percufixProducts} customers={customers} submission={submissionType} cartProducts={cartProducts} onItemUpdated={handleUpdateProduct} notHitApi={false} soNum='' />
         </div >
     )
 }
