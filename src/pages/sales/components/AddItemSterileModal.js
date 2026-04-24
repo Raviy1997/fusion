@@ -131,25 +131,128 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
         getValues
     } = useForm({})
 
+    // useEffect(() => {
+    //     if (!products?.length) return;
+
+    //     setPrices(prevPrices => {
+    //         const updatedPrices = { ...prevPrices };
+
+    //         products.forEach((product, index) => {
+    //             const isChecked = !!selectedProducts[index];
+
+    //             if (!editedPrices[index]) {
+    //                 updatedPrices[index] = getPriceByRule(product, isChecked);
+    //             }
+    //         });
+
+    //         conditionalSku.forEach((item) => {
+    //             const key = item.product?.num;
+    //             const isChecked = !!selectedProducts[key];
+
+    //             if (!editedPrices[key]) {
+    //                 updatedPrices[key] = getPriceByRule(item, isChecked);
+    //             }
+    //         });
+
+    //         return updatedPrices;
+    //     });
+
+    // }, [products, selectedProducts, conditionalSku, editedPrices]);
+
+    // useEffect(() => {
+    //     if (!products?.length) return;
+
+    //     setPrices(prevPrices => {
+    //         let hasChanged = false;
+    //         const updatedPrices = { ...prevPrices };
+
+    //         products.forEach((product, index) => {
+    //             const isChecked = !!selectedProducts[index];
+
+    //             if (!editedPrices[index]) {
+    //                 const newPrice = getPriceByRule(product, isChecked);
+
+    //                 if (updatedPrices[index] !== newPrice) {
+    //                     updatedPrices[index] = newPrice;
+    //                     hasChanged = true;
+    //                 }
+    //             }
+    //         });
+
+    //         (conditionalSku || []).forEach(item => {
+    //             const key = item.product?.num;
+    //             const isChecked = !!selectedProducts[key];
+
+    //             if (!editedPrices[key]) {
+    //                 const newPrice = getPriceByRule(item, isChecked);
+
+    //                 if (updatedPrices[key] !== newPrice) {
+    //                     updatedPrices[key] = newPrice;
+    //                     hasChanged = true;
+    //                 }
+    //             }
+    //         });
+
+    //         return hasChanged ? updatedPrices : prevPrices;
+    //     });
+
+    // }, [products, selectedProducts, conditionalSku, editedPrices]);
+
+    // useEffect(() => {
+    //     if (!products?.length) return;
+
+    //     setPrices(prev => {
+    //         let hasChanged = false;
+    //         const updated = { ...prev };
+
+    //         products.forEach((product, index) => {
+    //             if (updated[index] === undefined) {
+    //                 const isChecked = !!selectedProducts[index];
+    //                 updated[index] = getPriceByRule(product, isChecked);
+    //                 hasChanged = true;
+    //             }
+    //         });
+
+    //         (conditionalSku || []).forEach(item => {
+    //             const key = item.product?.num;
+
+    //             if (updated[key] === undefined) {
+    //                 const isChecked = !!selectedProducts[key];
+    //                 updated[key] = getPriceByRule(item, isChecked);
+    //                 hasChanged = true;
+    //             }
+    //         });
+
+    //         return hasChanged ? updated : prev;
+    //     });
+    // }, [products, conditionalSku, selectedProducts]);
+
     useEffect(() => {
-        const newPrices = {};
-
-        products?.forEach((product, index) => {
-            newPrices[index] = getPriceByRule(product, !!selectedProducts[index]);
-        });
-
-        conditionalSku?.forEach((item) => {
-            const key = item.product?.num;
-            newPrices[key] = getPriceByRule(item, !!selectedProducts[key]);
-        });
+        if (!products?.length) return;
 
         setPrices(prev => {
-            const isSame = JSON.stringify(prev) === JSON.stringify(newPrices);
-            return isSame ? prev : newPrices;
+            let hasChanged = false;
+            const updated = { ...prev };
+
+            products.forEach((product, index) => {
+                if (updated[index] === undefined) {
+                    updated[index] = getPriceByRule(product, false);
+                    hasChanged = true;
+                }
+            });
+
+            (conditionalSku || []).forEach(item => {
+                const key = item.product?.num;
+
+                if (updated[key] === undefined) {
+                    updated[key] = getPriceByRule(item, false);
+                    hasChanged = true;
+                }
+            });
+
+            return hasChanged ? updated : prev;
         });
-
-    }, [products, conditionalSku, selectedProducts]);
-
+    }, [products, conditionalSku]);
 
     const selectedConditionalSku = getValues('selectedConditionalSku');
 
@@ -342,71 +445,147 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
         setValue('selectedConditionalSku', '')
     }
 
+    // useEffect(() => {
+    //     if (!products?.length) return;
+
+    //     setSelectedProducts(prev => {
+    //         if (Object.keys(prev).length > 0) return prev;
+
+    //         return { 0: true };
+    //     });
+    // }, [products]);
     useEffect(() => {
         if (!products?.length) return;
 
         setSelectedProducts(prev => {
-            if (Object.keys(prev).length > 0) return prev;
+            const updated = { ...prev };
 
-            return { 0: true };
+            products.forEach((item, index) => {
+                const product = item.product || {};
+
+                if (
+                    product.is_parent_item ||
+                    product.is_included_on_facility_invoice
+                ) {
+                    if (updated[index] === undefined) {
+                        updated[index] = true;
+                    }
+                }
+            });
+
+            return updated;
         });
     }, [products]);
 
+    // const handleProductSelect = (payload, index = null) => {
+    //     if (index !== null) {
+    //         setSelectedProducts(prev => {
+    //             const updated = {
+    //                 ...prev,
+    //                 [index]: !prev[index]
+    //             };
+
+    //             setPrices(prevPrices => {
+    //                 const updatedPrices = { ...prevPrices };
+
+    //                 products.forEach((product, i) => {
+    //                     const isChecked = updated[i];
+    //                     updatedPrices[i] = getPriceByRule(product, isChecked);
+    //                 });
+
+    //                 return updatedPrices;
+    //             });
+
+    //             return updated;
+    //         });
+    //         return;
+    //     }
+
+    //     const key = payload.product?.num;
+
+    //     setSelectedProducts(prev => {
+    //         const updated = {
+    //             ...prev,
+    //             [key]: !prev[key]
+    //         };
+
+    //         setPrices(prevPrices => {
+    //             const updatedPrices = { ...prevPrices };
+
+    //             const allConditional = conditionalSku || [];
+
+    //             allConditional.forEach(item => {
+    //                 const itemKey = item.product?.num;
+    //                 const isChecked = updated[itemKey];
+
+    //                 updatedPrices[itemKey] = getPriceByRule(item, isChecked);
+    //             });
+
+    //             return updatedPrices;
+    //         });
+
+    //         return updated;
+    //     });
+    // };
+
+    // const getPriceByRule = (product, isChecked) => {
+    //     return isChecked
+    //         ? Number(product?.product?.best_price || 0).toFixed(2)
+    //         : Number(product?.product?.static_price || 0).toFixed(2);
+    // };
+
     const handleProductSelect = (payload, index = null) => {
+
         if (index !== null) {
             setSelectedProducts(prev => {
+                const isChecked = !prev[index];
+
                 const updated = {
                     ...prev,
-                    [index]: !prev[index]
+                    [index]: isChecked
                 };
 
-                setPrices(prevPrices => {
-                    const updatedPrices = { ...prevPrices };
-
-                    products.forEach((product, i) => {
-                        const isChecked = updated[i];
-                        updatedPrices[i] = getPriceByRule(product, isChecked);
-                    });
-
-                    return updatedPrices;
-                });
+                setPrices(prevPrices => ({
+                    ...prevPrices,
+                    [index]: getPriceByRule(products[index], isChecked)
+                }));
 
                 return updated;
             });
+
             return;
         }
 
         const key = payload.product?.num;
 
         setSelectedProducts(prev => {
+            const isChecked = !prev[key];
+
             const updated = {
                 ...prev,
-                [key]: !prev[key]
+                [key]: isChecked
             };
 
-            setPrices(prevPrices => {
-                const updatedPrices = { ...prevPrices };
-
-                const allConditional = conditionalSku || [];
-
-                allConditional.forEach(item => {
-                    const itemKey = item.product?.num;
-                    const isChecked = updated[itemKey];
-
-                    updatedPrices[itemKey] = getPriceByRule(item, isChecked);
-                });
-
-                return updatedPrices;
-            });
+            setPrices(prevPrices => ({
+                ...prevPrices,
+                [key]: getPriceByRule(payload, isChecked)
+            }));
 
             return updated;
         });
     };
 
     const getPriceByRule = (product, isChecked) => {
-        return isChecked
-            ? Number(product?.product?.best_price || 0).toFixed(2)
-            : Number(product?.product?.static_price || 0).toFixed(2);
+        const data = product?.product || {};
+
+        const shouldUseBestPrice =
+            isChecked ||
+            data.is_parent_item ||
+            data.is_included_on_facility_invoice;
+
+        return shouldUseBestPrice
+            ? Number(data.best_price || 0).toFixed(2)
+            : Number(data.static_price || 0).toFixed(2);
     };
 
 
