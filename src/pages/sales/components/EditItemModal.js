@@ -420,7 +420,7 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
                             <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
                                 Lot # {isSterile && <span className='astrick-sign'>*</span>}
                             </Typography>
-                            <Box className="lot" sx={{ mb: 5 }} >
+                            <Box className="lot" sx={{ mb: 3 }} >
                                 <CustomTextField
                                     value={lot}
                                     onChange={(e) => setLot(e.target.value)}
@@ -445,6 +445,11 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
                                     }}
                                 />
                             </Box>
+                            {isSterile && (
+                                <Typography variant="body2" sx={{ fontSize: '14px !important', }}>
+                                    For multiple quantities, enter lot #'s in a comma-separated list
+                                </Typography>
+                            )}
                             <Box>
                                 <></>
                             </Box>
