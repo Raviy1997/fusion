@@ -207,6 +207,7 @@ const Users = () => {
     const [anchorEl, setAnchorEl] = useState(null)
     const storedUser = localStorage.getItem('userData');
     console.log(storedUser, "storedUser")
+    const [inviteLoading, setInviteLoading] = useState(false);
     const [accessType, setAccessType] = useState('default');
     const parsedUser = storedUser ? JSON.parse(storedUser) : null;
     const currentUserEmail = parsedUser?.useremail || parsedUser?.email;
@@ -1480,18 +1481,32 @@ const Users = () => {
     };
 
 
-    const sendUserInvite = async (data) => {
-        const payload = {
-            to_email: data.email,
-            roleID: data.roles?.roleID
-        }
+    // const sendUserInvite = async (data) => {
+    //     const payload = {
+    //         to_email: data.email,
+    //         roleID: data.roles?.roleID
+    //     }
 
-        const res = await usersData.inviteUser(payload)
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            handleCloseAddRole()
-        }
+    //     const res = await usersData.inviteUser(payload)
+    //     if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //         handleCloseAddRole()
+    //     }
+    // }
+const sendUserInvite = async (data) => {
+  setInviteLoading(true);
+  try {
+    const payload = {
+      to_email: data.email,
+      roleID: data.roles?.roleID
+    };
+    const res = await usersData.inviteUser(payload);
+    if (res?.messageCode === 200 && res?.messageType === 'success') {
+      handleCloseAddRole();
     }
-
+  } finally {
+    setInviteLoading(false);
+  }
+};
     const onSubmitResetPassword = async (data) => {
         const res = await usersData.resetPassword(selectedUser?.username, data.newPassword)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
@@ -2433,9 +2448,14 @@ const Users = () => {
                         <Button onClick={handleCloseAddRole} variant='outlined'>
                             Cancel
                         </Button>
-                        <Button type='submit' variant='contained' color='warning'>
-                            Save
-                        </Button>
+                       <Button
+  type='submit'
+  variant='contained'
+  color='warning'
+  disabled={inviteLoading}
+>
+    {inviteLoading ? <CircularProgress size={18} color="inherit" /> : 'Save' }
+</Button>
                     </DialogActions>
                 </form>
             </Dialog>
