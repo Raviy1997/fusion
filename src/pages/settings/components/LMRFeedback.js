@@ -1,5 +1,6 @@
 // ** React Imports
 import { useEffect, useMemo, useState } from 'react'
+import CircularProgress from '@mui/material/CircularProgress'
 
 // ** MUI Imports
 import { styled } from '@mui/material/styles'
@@ -131,7 +132,7 @@ const LMRFeedback = () => {
     const { setLoading } = useSpinner()
 
 
-
+const [deleteLoading, setDeleteLoading] = useState(false)
     // useEffect(() => {
     //     setLoading(lmrFeedback.loading);
     // }, [lmrFeedback.loading, setLoading]);
@@ -166,8 +167,23 @@ const LMRFeedback = () => {
 
     const handleClickDeleteClose = () => setOpenDeleteRegion(false)
 
-    const handleDeleteFeedbackSubmit = async (e) => {
-        e.preventDefault()
+    // const handleDeleteFeedbackSubmit = async (e) => {
+    //     e.preventDefault()
+
+    //     if (selectedRow?.id) {
+    //         const res = await lmrFeedback.deleteLMRFeedback(selectedRow.id)
+    //         if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //             setSelectedRow(null)
+    //             handleClickDeleteClose()
+    //         }
+    //     }
+    // }
+
+const handleDeleteFeedbackSubmit = async (e) => {
+    e.preventDefault()
+
+    try {
+        setDeleteLoading(true) 
 
         if (selectedRow?.id) {
             const res = await lmrFeedback.deleteLMRFeedback(selectedRow.id)
@@ -176,9 +192,13 @@ const LMRFeedback = () => {
                 handleClickDeleteClose()
             }
         }
+
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setDeleteLoading(false) 
     }
-
-
+}
 
 
     const handleClick = (event, row) => {
@@ -637,7 +657,9 @@ const LMRFeedback = () => {
                     </DialogContent>
                     <DialogActions className='cus-secondary-redbtn'>
                         <Button onClick={handleClickDeleteClose} variant='outlined'>No</Button>
-                        <Button variant='contained' color='warning' type='submit'>Yes</Button>
+                        <Button variant='contained' color='warning' type='submit' disabled={deleteLoading}> {deleteLoading ? (
+    <CircularProgress size={20} sx={{ color: '#fff' }} />
+  ) : 'Yes'}</Button>
                     </DialogActions >
                 </form>
             </Dialog >
