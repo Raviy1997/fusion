@@ -155,6 +155,8 @@ const UserRoles = () => {
 
     const [searchText, setSearchText] = useState('')
     // const [filteredData, setFilteredData] = useState([])
+    const [addRoleLoading, setAddRoleLoading] = useState(false)
+const [editRoleLoading, setEditRoleLoading] = useState(false)
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 })
     const [openAddRole, setOpenAddRole] = useState(false)
     const [openEditRole, setOpenEditRole] = useState(false)
@@ -490,7 +492,22 @@ const UserRoles = () => {
             return updatedData;
         });
     };
-    const onSubmit = async ({ role, description }) => {
+    // const onSubmit = async ({ role, description }) => {
+    //     const payload = {
+    //         roleName: role,
+    //         description,
+    //         accessibility: updatedUserRolesData
+    //     }
+
+    //     const res = await roles.saveRole(payload)
+    //     if (res.messageCode === 200) {
+    //         handleCloseAddRole()
+    //     }
+    // }
+const onSubmit = async ({ role, description }) => {
+    try {
+        setAddRoleLoading(true) 
+
         const payload = {
             roleName: role,
             description,
@@ -498,84 +515,168 @@ const UserRoles = () => {
         }
 
         const res = await roles.saveRole(payload)
+
         if (res.messageCode === 200) {
             handleCloseAddRole()
         }
+
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setAddRoleLoading(false) 
     }
+}
 
+    // const onSubmitEditRole = async ({ role, description, permissions }) => {
+    //     console.log("cdjcnk")
+    //     try {
+    //         const payload = {
+    //             roleID: selectedRole.roleID,
+    //             roleName: role,
+    //             description,
+    //             accessibility: updatedUserRolesData
+    //         };
 
+    //         const res = await roles.updateRole(payload);
+
+    //         if (res?.messageCode !== 200) return;
+    //         if (uncheckedPermissions.length > 0) {
+    //             await roles.saveUncheckedPermissions({
+    //                 roleID: selectedRole.roleID,
+    //                 uncheckedPermissions
+    //             });
+    //         }
+    //         const formattedPermissions = [];
+
+    //         updatedUserRolesData.forEach(section => {
+    //             section.menu.forEach(menu => {
+
+    //                 const mainMenuId = menu.main_menu_id;
+
+    //                 if (!menu.menu_items || menu.menu_items.length === 0) {
+    //                     const selectedOptions = permissions?.[mainMenuId] || [];
+
+    //                     selectedOptions.forEach(option => {
+    //                         formattedPermissions.push({
+    //                             widgetID: option.widgetID,
+    //                             widgetName: option.widgetName,
+    //                             foMainMenuID: mainMenuId,
+    //                             foMainMenuItemsID: 0,
+    //                             pageName: option.pageName,
+    //                             isActive: 1,
+    //                         });
+    //                     });
+    //                 }
+
+    //                 else {
+    //                     menu.menu_items.forEach(item => {
+    //                         const selectedOptions =
+    //                             permissions?.[mainMenuId]?.[item.menu_item_id] || [];
+
+    //                         selectedOptions.forEach(option => {
+    //                             formattedPermissions.push({
+    //                                 widgetName: option.widgetName,
+    //                                 foMainMenuID: mainMenuId,
+    //                                 foMainMenuItemsID: item.menu_item_id,
+    //                                 pageName: option.pageName,
+    //                                 isActive: 1
+    //                             });
+    //                         });
+    //                     });
+    //                 }
+    //             });
+    //         });
+
+    //         setPermissionsOptions({});
+    //         setOpenEditRole(false);
+    //         setSelectedRole(null);
+    //         setActiveAutocomplete(null);
+    //         setTimeout(() => {
+    //             reset();
+    //         }, 300);
+
+    //     } catch (error) {
+    //         console.error("Error:", error);
+    //     }
+    // };
     const onSubmitEditRole = async ({ role, description, permissions }) => {
-        console.log("cdjcnk")
-        try {
-            const payload = {
+    try {
+        setEditRoleLoading(true) 
+
+        const payload = {
+            roleID: selectedRole.roleID,
+            roleName: role,
+            description,
+            accessibility: updatedUserRolesData
+        };
+
+        const res = await roles.updateRole(payload);
+
+        if (res?.messageCode !== 200) return;
+
+        if (uncheckedPermissions.length > 0) {
+            await roles.saveUncheckedPermissions({
                 roleID: selectedRole.roleID,
-                roleName: role,
-                description,
-                accessibility: updatedUserRolesData
-            };
+                uncheckedPermissions
+            });
+        }
 
-            const res = await roles.updateRole(payload);
+        const formattedPermissions = [];
 
-            if (res?.messageCode !== 200) return;
-            if (uncheckedPermissions.length > 0) {
-                await roles.saveUncheckedPermissions({
-                    roleID: selectedRole.roleID,
-                    uncheckedPermissions
-                });
-            }
-            const formattedPermissions = [];
+        updatedUserRolesData.forEach(section => {
+            section.menu.forEach(menu => {
 
-            updatedUserRolesData.forEach(section => {
-                section.menu.forEach(menu => {
+                const mainMenuId = menu.main_menu_id;
 
-                    const mainMenuId = menu.main_menu_id;
+                if (!menu.menu_items || menu.menu_items.length === 0) {
+                    const selectedOptions = permissions?.[mainMenuId] || [];
 
-                    if (!menu.menu_items || menu.menu_items.length === 0) {
-                        const selectedOptions = permissions?.[mainMenuId] || [];
+                    selectedOptions.forEach(option => {
+                        formattedPermissions.push({
+                            widgetID: option.widgetID,
+                            widgetName: option.widgetName,
+                            foMainMenuID: mainMenuId,
+                            foMainMenuItemsID: 0,
+                            pageName: option.pageName,
+                            isActive: 1,
+                        });
+                    });
+                }
+
+                else {
+                    menu.menu_items.forEach(item => {
+                        const selectedOptions =
+                            permissions?.[mainMenuId]?.[item.menu_item_id] || [];
 
                         selectedOptions.forEach(option => {
                             formattedPermissions.push({
-                                widgetID: option.widgetID,
                                 widgetName: option.widgetName,
                                 foMainMenuID: mainMenuId,
-                                foMainMenuItemsID: 0,
+                                foMainMenuItemsID: item.menu_item_id,
                                 pageName: option.pageName,
-                                isActive: 1,
+                                isActive: 1
                             });
                         });
-                    }
-
-                    else {
-                        menu.menu_items.forEach(item => {
-                            const selectedOptions =
-                                permissions?.[mainMenuId]?.[item.menu_item_id] || [];
-
-                            selectedOptions.forEach(option => {
-                                formattedPermissions.push({
-                                    widgetName: option.widgetName,
-                                    foMainMenuID: mainMenuId,
-                                    foMainMenuItemsID: item.menu_item_id,
-                                    pageName: option.pageName,
-                                    isActive: 1
-                                });
-                            });
-                        });
-                    }
-                });
+                    });
+                }
             });
+        });
 
-            setPermissionsOptions({});
-            setOpenEditRole(false);
-            setSelectedRole(null);
-            setActiveAutocomplete(null);
-            setTimeout(() => {
-                reset();
-            }, 300);
+        setPermissionsOptions({});
+        setOpenEditRole(false);
+        setSelectedRole(null);
+        setActiveAutocomplete(null);
 
-        } catch (error) {
-            console.error("Error:", error);
-        }
-    };
+        setTimeout(() => {
+            reset();
+        }, 300);
+
+    } catch (error) {
+        console.error("Error:", error);
+    } finally {
+        setEditRoleLoading(false) 
+    }
+};
     const handleAutoSaveFromDropdown = async () => {
         const values = getValues();
         const { role, description, permissions } = values;
@@ -1045,7 +1146,16 @@ const UserRoles = () => {
                     </DialogContent>
                     <DialogActions >
                         <Button onClick={handleCloseAddRole} variant='outlined'>Close</Button>
-                        <Button variant='contained' color='warning' type='submit'>Save</Button>
+                        <Button
+  variant='contained'
+  color='warning'
+  type='submit'
+  disabled={addRoleLoading}
+>
+  {addRoleLoading ? (
+    <CircularProgress size={20} sx={{ color: '#fff' }} />
+  ) : 'Save'}
+</Button>
                     </DialogActions >
                 </form>
             </Dialog >
@@ -1499,7 +1609,16 @@ const UserRoles = () => {
                     </DialogContent>
                     <DialogActions >
                         <Button onClick={handleEditClose} variant='outlined'>Close</Button>
-                        <Button variant='contained' color='warning' type='submit'>Save</Button>
+                        <Button
+  variant='contained'
+  color='warning'
+  type='submit'
+  disabled={editRoleLoading}
+>
+  {editRoleLoading ? (
+    <CircularProgress size={20} sx={{ color: '#fff' }} />
+  ) : 'Save'}
+</Button>
                     </DialogActions >
                 </form>
             </Dialog >
