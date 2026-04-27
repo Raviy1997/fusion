@@ -6870,7 +6870,7 @@ const index = () => {
                       <Grid item xs={12} sm={12} md={6} >
                         <Box className="trends-graph" sx={{ mt: 8, position: 'relative' }}>
 
-                          {expenseLoading && (
+                          {/* {expenseLoading && (
                             <Box
                               sx={{
                                 position: 'absolute',
@@ -6884,7 +6884,7 @@ const index = () => {
                             >
                               <CircularProgress />
                             </Box>
-                          )}
+                          )} */}
                           <Box className="fus-graph" sx={{ mb: 4 }}>
                             {series.length > 0 &&
                               <ReactApexChart
