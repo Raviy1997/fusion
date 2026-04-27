@@ -1,5 +1,6 @@
 // ** React Imports
 import { useEffect, useMemo, useState } from 'react'
+import CircularProgress from '@mui/material/CircularProgress'
 
 // ** MUI Imports
 import TabPanel from '@mui/lab/TabPanel'
@@ -429,7 +430,12 @@ const ResourceCenter = () => {
     // useEffect(() => {
     //     setLoading(resources.loading);
     // }, [resources.loading, setLoading]);
-
+const [addFolderLoading, setAddFolderLoading] = useState(false)
+const [editFolderLoading, setEditFolderLoading] = useState(false)
+const [addDocLoading, setAddDocLoading] = useState(false)
+const [editDocLoading, setEditDocLoading] = useState(false)
+const [deleteFolderLoading, setDeleteFolderLoading] = useState(false)
+const [deleteDocLoading, setDeleteDocLoading] = useState(false)
     const [searchText, setSearchText] = useState('')
     const [documentSearchText, setDocumentSearchText] = useState('')
     // const [filteredData, setFilteredData] = useState([])
@@ -467,25 +473,78 @@ const ResourceCenter = () => {
     }
 
 
-    const handleConfirmDeleteFormCategory = async () => {
+    // const handleConfirmDeleteFormCategory = async () => {
+    //     if (editingFolder) {
+    //         await resources.deleteFolder(editingFolder.id);
+    //         handleClickCloseRemoveFolder();
+    //     }
+    // };
+const handleConfirmDeleteFormCategory = async () => {
+    try {
+        setDeleteFolderLoading(true)
+
         if (editingFolder) {
             await resources.deleteFolder(editingFolder.id);
             handleClickCloseRemoveFolder();
         }
-    };
 
-    const handleConfirmDeleteForm = async () => {
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setDeleteFolderLoading(false)
+    }
+};
+    // const handleConfirmDeleteForm = async () => {
+    //     if (editingDocument) {
+    //         await resources.deleteDocument(editingDocument?.documentID);
+    //         handleClickCloseRemoveDocument();
+    //     }
+    // };
+
+const handleConfirmDeleteForm = async () => {
+    try {
+        setDeleteDocLoading(true)
+
         if (editingDocument) {
             await resources.deleteDocument(editingDocument?.documentID);
             handleClickCloseRemoveDocument();
         }
-    };
+
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setDeleteDocLoading(false)
+    }
+};
 
 
 
+    // const onSubmit = async (data) => {
 
+    //     let selectedRoles = data.toRoles;
 
-    const onSubmit = async (data) => {
+    //     const isOnlyDefaultSelected =
+    //         selectedRoles.length === 1 &&
+    //         selectedRoles[0]?.roleID === "0";
+
+    //     if (isOnlyDefaultSelected) {
+    //         selectedRoles = visibilityRoleData;
+    //     }
+
+    //     const formattedData = {
+    //         name: data.name,
+    //         toRoles: selectedRoles,
+    //         includeIndividuals: data.includeIndividuals
+    //     }
+
+    //     resources.createFolder(formattedData)
+    //     reset()
+    //     handleCloseAddRole()
+
+    // }
+const onSubmit = async (data) => {
+    try {
+        setAddFolderLoading(true)
 
         let selectedRoles = data.toRoles;
 
@@ -503,13 +562,47 @@ const ResourceCenter = () => {
             includeIndividuals: data.includeIndividuals
         }
 
-        resources.createFolder(formattedData)
+        await resources.createFolder(formattedData)
         reset()
         handleCloseAddRole()
 
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setAddFolderLoading(false)
     }
+}
+    // const onSubmitDocument = async (data) => {
+    //     let selectedRoles = data.toRoles;
 
-    const onSubmitDocument = async (data) => {
+    //     const isOnlyDefaultSelected =
+    //         selectedRoles.length === 1 &&
+    //         selectedRoles[0]?.roleID === "0";
+
+    //     if (isOnlyDefaultSelected) {
+    //         selectedRoles = visibilityRoleData;
+    //     }
+
+
+    //     const payloadData = {
+    //         name: data.name,
+    //         radioValue: data.radioValue,
+    //         url: data.url,
+    //         embedCode: data.embedCode,
+    //         icon: data.icon?.[0] || '',
+    //         folder: data.folder?.[0] || '',
+    //         toRoles: selectedRoles,
+    //         includeIndividuals: data.includeIndividuals
+    //     }
+    //     const res = await resources.createDocument(payloadData)
+    //     if (res.messageCode === 200) {
+    //         handleCloseDocument()
+    //     }
+    // }
+const onSubmitDocument = async (data) => {
+    try {
+        setAddDocLoading(true)
+
         let selectedRoles = data.toRoles;
 
         const isOnlyDefaultSelected =
@@ -519,7 +612,6 @@ const ResourceCenter = () => {
         if (isOnlyDefaultSelected) {
             selectedRoles = visibilityRoleData;
         }
-
 
         const payloadData = {
             name: data.name,
@@ -531,13 +623,52 @@ const ResourceCenter = () => {
             toRoles: selectedRoles,
             includeIndividuals: data.includeIndividuals
         }
+
         const res = await resources.createDocument(payloadData)
+
         if (res.messageCode === 200) {
             handleCloseDocument()
         }
-    }
 
-    const onSubmitEditDocument = async (data) => {
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setAddDocLoading(false)
+    }
+}
+    // const onSubmitEditDocument = async (data) => {
+    //     let selectedRoles = data.toRoles;
+
+    //     const isOnlyDefaultSelected =
+    //         selectedRoles.length === 1 &&
+    //         selectedRoles[0]?.roleID === "0";
+
+    //     if (isOnlyDefaultSelected) {
+    //         selectedRoles = visibilityRoleData;
+    //     }
+
+
+    //     const payloadData = {
+    //         documentID: editingDocument?.documentID,
+    //         name: data.name,
+    //         radioValue: data.radioValue,
+    //         url: data.url,
+    //         embedCode: data.embedCode,
+    //         icon: data.icon?.[0] || '',
+    //         folder: data.folder?.[0] || '',
+    //         toRoles: selectedRoles,
+    //         includeIndividuals: data.includeIndividuals
+    //     }
+
+    //     const res = await resources.updateDocument(payloadData)
+    //     if (res.messageCode === 200) {
+    //         handleCloseEditDocument()
+    //     }
+    // }
+const onSubmitEditDocument = async (data) => {
+    try {
+        setEditDocLoading(true)
+
         let selectedRoles = data.toRoles;
 
         const isOnlyDefaultSelected =
@@ -547,7 +678,6 @@ const ResourceCenter = () => {
         if (isOnlyDefaultSelected) {
             selectedRoles = visibilityRoleData;
         }
-
 
         const payloadData = {
             documentID: editingDocument?.documentID,
@@ -562,11 +692,17 @@ const ResourceCenter = () => {
         }
 
         const res = await resources.updateDocument(payloadData)
+
         if (res.messageCode === 200) {
             handleCloseEditDocument()
         }
-    }
 
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setEditDocLoading(false)
+    }
+}
 
 
     const transformedFolders = folders.map((folder, index) => ({
@@ -631,7 +767,37 @@ const ResourceCenter = () => {
         setRadioValue(event.target.value);
     };
 
-    const handleEditFolderSubmit = async (data) => {
+    // const handleEditFolderSubmit = async (data) => {
+    //     if (!editingFolder) return
+
+    //     let selectedRoles = data.toRoles;
+
+    //     const isOnlyDefaultSelected =
+    //         selectedRoles.length === 1 &&
+    //         selectedRoles[0]?.roleID === "0";
+
+    //     if (isOnlyDefaultSelected) {
+    //         selectedRoles = visibilityRoleData;
+    //     }
+
+
+    //     const formattedData = {
+    //         name: data.name,
+    //         toRoles: selectedRoles,
+    //         includeIndividuals: data.includeIndividuals,
+    //         categoryId: editingFolder.id
+    //     }
+
+    //     const res = await resources.updateFolder(formattedData)
+    //     if (res.messageCode === 200) {
+    //         handleCloseEditFolder()
+    //     }
+
+    // }
+const handleEditFolderSubmit = async (data) => {
+    try {
+        setEditFolderLoading(true)
+
         if (!editingFolder) return
 
         let selectedRoles = data.toRoles;
@@ -644,7 +810,6 @@ const ResourceCenter = () => {
             selectedRoles = visibilityRoleData;
         }
 
-
         const formattedData = {
             name: data.name,
             toRoles: selectedRoles,
@@ -653,12 +818,17 @@ const ResourceCenter = () => {
         }
 
         const res = await resources.updateFolder(formattedData)
+
         if (res.messageCode === 200) {
             handleCloseEditFolder()
         }
 
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setEditFolderLoading(false)
     }
-
+}
     const handleEditDocument = (rowData) => {
         setOpenEditDocument(true);
         setValueDocument('name', rowData.documentName || '');
@@ -1366,7 +1536,9 @@ const ResourceCenter = () => {
                     </DialogContent>
                     <DialogActions >
                         <Button onClick={handleCloseAddRole} variant='outlined'>Close</Button>
-                        <Button variant='contained' color='warning' type='submit'>Save</Button>
+                        <Button variant='contained' color='warning' disabled={addFolderLoading} type='submit'> {addFolderLoading ? (
+    <CircularProgress size={20} sx={{ color: '#fff' }} />
+  ) : 'Save'}</Button>
                     </DialogActions >
                 </form>
             </Dialog >
@@ -1485,7 +1657,11 @@ const ResourceCenter = () => {
                     </DialogContent>
                     <DialogActions>
                         <Button onClick={handleCloseEditFolder} variant='outlined'>Close</Button>
-                        <Button variant='contained' color='warning' type='submit'>Save</Button>
+                        <Button variant='contained' color='warning' type='submit' disabled={editFolderLoading}
+>
+  {editFolderLoading ? (
+    <CircularProgress size={20} sx={{ color: '#fff' }} />
+  ) : 'Save'}</Button>
                     </DialogActions >
                 </form>
             </Dialog >
@@ -1788,7 +1964,11 @@ const ResourceCenter = () => {
 
                     <DialogActions>
                         <Button onClick={handleCloseDocument} variant='outlined'>Close</Button>
-                        <Button variant='contained' color='warning' type='submit'>Save</Button>
+                        <Button variant='contained' color='warning' type='submit' disabled={addDocLoading}
+>
+  {addDocLoading ? (
+    <CircularProgress size={20} sx={{ color: '#fff' }} />
+  ) : 'Save'}</Button>
                     </DialogActions>
                 </form>
             </Dialog>
@@ -2095,7 +2275,11 @@ const ResourceCenter = () => {
 
                     <DialogActions>
                         <Button onClick={handleCloseEditDocument} variant='outlined'>Close</Button>
-                        <Button variant='contained' color='warning' type='submit'>Save</Button>
+                        <Button variant='contained' color='warning' type='submit' disabled={editDocLoading}
+>
+  {editDocLoading ? (
+    <CircularProgress size={20} sx={{ color: '#fff' }} />
+  ) : 'Save'}</Button>
                     </DialogActions>
                 </form>
             </Dialog>
@@ -2125,7 +2309,11 @@ const ResourceCenter = () => {
 
                 <DialogActions className="cus-secondary-redbtn" >
                     <Button onClick={handleClickCloseRemoveFolder} variant='outlined'>Cancel</Button>
-                    <Button variant='contained' color='warning' type='submit' onClick={handleConfirmDeleteFormCategory}>Yes</Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={handleConfirmDeleteFormCategory} disabled={deleteFolderLoading}
+>
+  {deleteFolderLoading ? (
+    <CircularProgress size={20} sx={{ color: '#fff' }} />
+  ) : 'Yes'}</Button>
                 </DialogActions >
             </Dialog >
 
@@ -2154,7 +2342,11 @@ const ResourceCenter = () => {
 
                 <DialogActions className="cus-secondary-redbtn" >
                     <Button onClick={handleClickCloseRemoveDocument} variant='outlined'>Cancel</Button>
-                    <Button variant='contained' color='warning' type='submit' onClick={handleConfirmDeleteForm}>Proceed</Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={handleConfirmDeleteForm}disabled={deleteDocLoading}
+>
+  {deleteDocLoading ? (
+    <CircularProgress size={20} sx={{ color: '#fff' }} />
+  ) : 'Proceed'}</Button>
                 </DialogActions >
             </Dialog >
         </>
