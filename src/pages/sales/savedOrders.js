@@ -19,7 +19,8 @@ import {
     InputAdornment,
     TablePagination,
     ListSubheader,
-    Tooltip
+    Tooltip,
+    CircularProgress
 } from '@mui/material'
 import { format } from 'date-fns'
 import { useForm, Controller, useWatch } from 'react-hook-form'
@@ -157,8 +158,20 @@ const savedOrders = () => {
     const reports = useSalesReports()
     const prevIdsRef = useRef([]);
     const didMountRef = useRef(false);
-
-
+    const [sendingEmail, setSendingEmail] = useState(false)
+    const [duplicating, setDuplicating] = useState(false)
+    const [openSalesReview, setOpenSalesReview] = useState(false)
+    const [openDeleteOrder, setOpenDeleteOrder] = useState(false)
+    const [openDuplicateOrder, setOpenDuplicateOrder] = useState(false)
+    const [openEmailModal, setOpenEmailModal] = useState(false)
+    const [deleting, setDeleting] = useState(false)
+    
+    const [openDeleteOrderModal, setOpenDeleteOrderModal] = useState(false)
+    const [openEditModal, setOpenEditModal] = useState(false)
+    const [openEditOrderModal, setOpenEditOrderModal] = useState(false)
+    const [pdfFile, setPdfFile] = useState(null);
+    const [pdfBlobUrl, setPdfBlobUrl] = useState(null);
+    const [updatedPdfResponse, setupdatedPdfResponse] = useState(null);
     useEffect(() => {
         billFacility.fetchSalesWithoutPo()
         // billFacility.fetchBillFacilities()
@@ -192,6 +205,7 @@ const savedOrders = () => {
     );
 
     const selectedSalesPersonId = selectedSalesPersonRaw?.replace(/[\[\]']+/g, '') || '';
+    const [openPreviewOrder, setOpenPreviewOrder] = useState(false)
 
 
     const orderPreviewSoData = orderPreview?.so;
@@ -202,7 +216,13 @@ const savedOrders = () => {
 
     const [pdfLoading, setPdfLoading] = useState(false);
     const [anchorEl, setAnchorEl] = useState(null)
-    const isLoading = billFacility.loading || pdfLoading || reports.loading;
+    const isActionLoading =  sendingEmail || duplicating || deleting;
+
+    const isModalOpen = openDeleteOrderModal || openEditModal || openEditOrderModal || openSalesReview || openDeleteOrder || openDuplicateOrder || openPreviewOrder || openEmailModal;
+    // const isLoading = billFacility.loading || pdfLoading || reports.loading;
+    const isLoading =
+  !(isModalOpen || isActionLoading) &&
+  (billFacility.loading || pdfLoading || reports.loading);
     // useEffect(() => {
     //     setLoading(billFacility.loading || pdfLoading || reports.loading);
     // }, [
@@ -541,12 +561,6 @@ const savedOrders = () => {
 
     const displayOrders = searchText ? filteredData : finalOrders;
 
-    const [openDeleteOrderModal, setOpenDeleteOrderModal] = useState(false)
-    const [openEditModal, setOpenEditModal] = useState(false)
-    const [openEditOrderModal, setOpenEditOrderModal] = useState(false)
-    const [pdfFile, setPdfFile] = useState(null);
-    const [pdfBlobUrl, setPdfBlobUrl] = useState(null);
-    const [updatedPdfResponse, setupdatedPdfResponse] = useState(null);
 
 
     const handleOpenDeleteOrderModal = () => setOpenDeleteOrderModal(true)
@@ -596,7 +610,6 @@ const savedOrders = () => {
 
 
 
-    const [openSalesReview, setOpenSalesReview] = useState(false)
     const handleClickOpenSalesReview = (row) => {
         setSelectedRow(row)
         setOpenSalesReview(true)
@@ -610,7 +623,6 @@ const savedOrders = () => {
     }
     const [emailErrors, setEmailErrors] = useState({});
 
-    const [openDeleteOrder, setOpenDeleteOrder] = useState(false)
     const handleClickOpenDeleteOrder = (row) => {
         setOpenDeleteOrder(true)
         setSelectedRow(row)
@@ -626,7 +638,6 @@ const savedOrders = () => {
         setOpenDeleteOrder(false)
     }
 
-    const [openDuplicateOrder, setOpenDuplicateOrder] = useState(false)
     const handleClickOpenDuplicateOrder = (row) => {
         setAnchorEl(null)
         setSelectedRow(row)
@@ -638,7 +649,6 @@ const savedOrders = () => {
 
     const handleClickCloseDuplicateOrder = () => setOpenDuplicateOrder(false)
 
-    const [openPreviewOrder, setOpenPreviewOrder] = useState(false)
     const handleClickOpenPreviewOrder = async (order) => {
         const res = await billFacility.fetchOrderPreview(order?.order_id)
         if (res.messageCode === 200) {
@@ -654,7 +664,6 @@ const savedOrders = () => {
         setSelectedOrderId(null)
     }
 
-    const [openEmailModal, setOpenEmailModal] = useState(false)
     const handleClickOpenEmailModal = async (row) => {
         const res = await billFacility.getFacilityAlternateEmail(row?.facility)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
@@ -683,26 +692,64 @@ const savedOrders = () => {
         })
     }
 
+    // const handleDeleteSalesOrder = async () => {
+    //     const res = await billFacility.deleteSalesOrderWithoutPo(selectedSoNumber)
+    //     if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //         handleClickCloseDeleteOrder()
+    //         setSelectedSoNumber(null)
+    //         billFacility.fetchSalesWithoutPo()
+    //     }
+    // }
     const handleDeleteSalesOrder = async () => {
-        const res = await billFacility.deleteSalesOrderWithoutPo(selectedSoNumber)
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            handleClickCloseDeleteOrder()
-            setSelectedSoNumber(null)
-            billFacility.fetchSalesWithoutPo()
+        try {
+            setDeleting(true)
+
+            const res = await billFacility.deleteSalesOrderWithoutPo(selectedSoNumber)
+
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                handleClickCloseDeleteOrder()
+                setSelectedSoNumber(null)
+                billFacility.fetchSalesWithoutPo()
+            }
+
+        } catch (err) {
+            console.error(err)
+        } finally {
+            setDeleting(false)
         }
     }
 
 
-
+    // const handleCreateDuplicateOrder = async () => {
+    //     const res = await billFacility.createDuplicateOrderPo({
+    //         pageName: 'saved-order',
+    //         soNum: selectedOrderId
+    //     })
+    //     if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //         handleClickCloseDuplicateOrder()
+    //         setSelectedSoNumber(null)
+    //         billFacility.fetchSalesWithoutPo()
+    //     }
+    // }
     const handleCreateDuplicateOrder = async () => {
-        const res = await billFacility.createDuplicateOrderPo({
-            pageName: 'saved-order',
-            soNum: selectedOrderId
-        })
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            handleClickCloseDuplicateOrder()
-            setSelectedSoNumber(null)
-            billFacility.fetchSalesWithoutPo()
+        try {
+            setDuplicating(true)
+
+            const res = await billFacility.createDuplicateOrderPo({
+                pageName: 'saved-order',
+                soNum: selectedOrderId
+            })
+
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                handleClickCloseDuplicateOrder()
+                setSelectedSoNumber(null)
+                billFacility.fetchSalesWithoutPo()
+            }
+
+        } catch (err) {
+            console.error(err)
+        } finally {
+            setDuplicating(false)
         }
     }
 
@@ -1016,42 +1063,85 @@ const savedOrders = () => {
         }
     }
 
-
     const handleSend = async (e) => {
         e.preventDefault();
-        const {
-            so_num,
-            is_this_mixed_metalogix_so,
-            to,
-            cc,
-            subject,
-            messageBody,
-            attachedFile
-        } = formData;
 
-        const newErrors = {};
-        if (!to?.trim()) newErrors.to = "To email is required";
-        // if (!cc?.trim()) newErrors.cc = "CC email is required";
+        try {
+            setSendingEmail(true); // 🔥 ADD
 
-        setEmailErrors(newErrors);
+            const {
+                so_num,
+                is_this_mixed_metalogix_so,
+                to,
+                cc,
+                subject,
+                messageBody,
+                attachedFile
+            } = formData;
 
-        if (Object.keys(newErrors).length > 0) return;
+            const newErrors = {};
+            if (!to?.trim()) newErrors.to = "To email is required";
 
+            setEmailErrors(newErrors);
 
-        const res = await billFacility.sendEmailOrder({
-            so_num,
-            is_this_mixed_metalogix_so,
-            to_email: to,
-            cc_email: cc,
-            subject,
-            message: messageBody,
-            attachment: attachedFile
-        });
+            if (Object.keys(newErrors).length > 0) return;
 
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            handleClickCloseEmailModal()
+            const res = await billFacility.sendEmailOrder({
+                so_num,
+                is_this_mixed_metalogix_so,
+                to_email: to,
+                cc_email: cc,
+                subject,
+                message: messageBody,
+                attachment: attachedFile
+            });
+
+            // 👉 tera existing logic SAME
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                handleClickCloseEmailModal();
+            }
+
+        } catch (err) {
+            console.error(err);
+        } finally {
+            setSendingEmail(false); // 🔥 ADD
         }
     };
+    // const handleSend = async (e) => {
+    //     e.preventDefault();
+    //     const {
+    //         so_num,
+    //         is_this_mixed_metalogix_so,
+    //         to,
+    //         cc,
+    //         subject,
+    //         messageBody,
+    //         attachedFile
+    //     } = formData;
+
+    //     const newErrors = {};
+    //     if (!to?.trim()) newErrors.to = "To email is required";
+    //     // if (!cc?.trim()) newErrors.cc = "CC email is required";
+
+    //     setEmailErrors(newErrors);
+
+    //     if (Object.keys(newErrors).length > 0) return;
+
+
+    //     const res = await billFacility.sendEmailOrder({
+    //         so_num,
+    //         is_this_mixed_metalogix_so,
+    //         to_email: to,
+    //         cc_email: cc,
+    //         subject,
+    //         message: messageBody,
+    //         attachment: attachedFile
+    //     });
+
+    //     if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //         handleClickCloseEmailModal()
+    //     }
+    // };
 
     // const handlefetchAddPO = async () => {
     //     const res = await billFacility.fetchAddPo(selectedRow?.so_num)
@@ -2362,7 +2452,18 @@ const savedOrders = () => {
 
                 <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
                     <Button onClick={handleClickCloseDuplicateOrder} variant='outlined'>No</Button>
-                    <Button variant='contained' color='warning' type='submit' onClick={handleCreateDuplicateOrder}>Yes</Button>
+                    {/* <Button variant='contained' color='warning' type='submit' onClick={handleCreateDuplicateOrder}>Yes</Button> */}
+                    <Button
+                        variant="contained"
+                        onClick={handleCreateDuplicateOrder}
+                        disabled={duplicating}
+                    >
+                        {duplicating ? (
+                            <CircularProgress size={20} sx={{ color: '#fff' }} />
+                        ) : (
+                            'Yes'
+                        )}
+                    </Button>
                 </DialogActions >
             </Dialog >
 
@@ -2441,7 +2542,18 @@ const savedOrders = () => {
                 </DialogContent>
                 <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
                     <Button onClick={handleClickCloseEmailModal} variant='outlined'>Cancel</Button>
-                    <Button variant='contained' color='warning' onClick={handleSend}>Send</Button>
+                    <Button
+                        variant="contained"
+                        onClick={handleSend}
+                        disabled={sendingEmail}
+                    >
+                        {sendingEmail ? (
+                            <CircularProgress size={20} sx={{ color: '#fff' }} />
+                        ) : (
+                            'Send'
+                        )}
+                    </Button>
+                    {/* <Button variant='contained' color='warning' onClick={handleSend}>Send</Button> */}
                 </DialogActions>
             </Dialog>
 
@@ -2468,7 +2580,19 @@ const savedOrders = () => {
 
                 <DialogActions className="cus-secondary-redbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
                     <Button onClick={handleClickCloseDeleteOrder} variant='outlined'>No</Button>
-                    <Button variant='contained' color='warning' type='submit' onClick={handleDeleteSalesOrder}>Yes</Button>
+                    {/* <Button variant='contained' color='warning' type='submit' onClick={handleDeleteSalesOrder}>Yes</Button> */}
+                    <Button
+                        variant="contained"
+                        color="error"
+                        onClick={handleDeleteSalesOrder}
+                        disabled={deleting}
+                    >
+                        {deleting ? (
+                            <CircularProgress size={20} sx={{ color: '#fff' }} />
+                        ) : (
+                            'Yes'
+                        )}
+                    </Button>
                 </DialogActions >
             </Dialog >
 
