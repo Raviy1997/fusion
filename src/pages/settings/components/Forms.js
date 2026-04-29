@@ -1,5 +1,6 @@
 // ** React Imports
 import { useEffect, useMemo, useState } from 'react'
+import CircularProgress from '@mui/material/CircularProgress'
 
 // ** MUI Imports
 import TabPanel from '@mui/lab/TabPanel'
@@ -308,7 +309,12 @@ const Forms = () => {
         []
     );
 
-
+const [addCategoryLoading, setAddCategoryLoading] = useState(false)
+const [editCategoryLoading, setEditCategoryLoading] = useState(false)
+const [addFormLoading, setAddFormLoading] = useState(false)
+const [editFormLoading, setEditFormLoading] = useState(false)
+const [deleteCategoryLoading, setDeleteCategoryLoading] = useState(false)
+const [deleteFormLoading, setDeleteFormLoading] = useState(false)
     const formsData = forms()
 
     const visibilityRoleData = formsData?.rolesAndIndividuals?.data?.visibilityRole || []
@@ -380,16 +386,27 @@ const Forms = () => {
 
     const { setLoading } = useSpinner()
 
+    // useEffect(() => {
+    //     formsData.fetchRolesAndIndividuals()
+    //     formsData.fetchFormsCategory()
+    //     formsData.fetchForms()
+    // }, [])
     useEffect(() => {
-        formsData.fetchRolesAndIndividuals()
-        formsData.fetchFormsCategory()
-        formsData.fetchForms()
+        formsData.setLoading(true)
+
+        Promise.all([
+            formsData.fetchRolesAndIndividuals(),
+            formsData.fetchFormsCategory(),
+            formsData.fetchForms()
+        ]).finally(() => {
+            formsData.setLoading(false)
+        })
     }, [])
 
 
-    useEffect(() => {
-        setLoading(formsData.loading);
-    }, [formsData.loading, setLoading]);
+    // useEffect(() => {
+    //     setLoading(formsData.loading);
+    // }, [formsData.loading, setLoading]);
 
     const [data] = useState(rows)
     const [searchText, setSearchText] = useState('')
@@ -436,7 +453,31 @@ const Forms = () => {
     }
 
 
-    const onSubmit = async (data) => {
+    // const onSubmit = async (data) => {
+
+    //     let selectedRoles = data.toRoles;
+    //     const isOnlyDefaultSelected =
+    //         selectedRoles.length === 1 &&
+    //         selectedRoles[0]?.roleID === "0";
+
+    //     if (isOnlyDefaultSelected) {
+    //         selectedRoles = visibilityRoleData;
+    //     }
+
+    //     const formattedData = {
+    //         name: data.name,
+    //         toRoles: selectedRoles,
+    //         includeIndividuals: data.includeIndividuals
+    //     }
+
+    //     formsData.createFormCategory(formattedData)
+    //     reset()
+    //     handleCloseAddRole()
+
+    // }
+const onSubmit = async (data) => {
+    try {
+        setAddCategoryLoading(true)
 
         let selectedRoles = data.toRoles;
         const isOnlyDefaultSelected =
@@ -453,13 +494,48 @@ const Forms = () => {
             includeIndividuals: data.includeIndividuals
         }
 
-        formsData.createFormCategory(formattedData)
+        await formsData.createFormCategory(formattedData)
         reset()
         handleCloseAddRole()
 
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setAddCategoryLoading(false)
     }
+}
+    // const onSubmitForm = async (data) => {
+    //     let selectedRoles = data.toRoles;
 
-    const onSubmitForm = async (data) => {
+    //     const isOnlyDefaultSelected =
+    //         selectedRoles.length === 1 &&
+    //         selectedRoles[0]?.roleID === "0";
+
+    //     if (isOnlyDefaultSelected) {
+    //         selectedRoles = visibilityRoleData;
+    //     }
+
+
+    //     const payloadData = {
+    //         name: data.name,
+    //         radioValue: data.radioValue,
+    //         url: data.url,
+    //         embedCode: data.embedCode,
+    //         // icon: data.icon?.[0] || '',
+    //         category: data.category?.[0] || '',
+    //         toRoles: selectedRoles,
+    //         includeIndividuals: data.includeIndividuals
+    //     }
+
+    //     const res = await formsData.createForm(payloadData)
+    //     if (res.messageCode === 200) {
+    //         handleCloseDocument()
+    //     }
+    // }
+const onSubmitForm = async (data) => {
+    try {
+        setAddFormLoading(true)
+
         let selectedRoles = data.toRoles;
 
         const isOnlyDefaultSelected =
@@ -470,13 +546,11 @@ const Forms = () => {
             selectedRoles = visibilityRoleData;
         }
 
-
         const payloadData = {
             name: data.name,
             radioValue: data.radioValue,
             url: data.url,
             embedCode: data.embedCode,
-            // icon: data.icon?.[0] || '',
             category: data.category?.[0] || '',
             toRoles: selectedRoles,
             includeIndividuals: data.includeIndividuals
@@ -486,10 +560,44 @@ const Forms = () => {
         if (res.messageCode === 200) {
             handleCloseDocument()
         }
+
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setAddFormLoading(false)
     }
+}
 
+    // const onSubmitEditForm = async (data) => {
+    //     let selectedRoles = data.toRoles;
 
-    const onSubmitEditForm = async (data) => {
+    //     const isOnlyDefaultSelected =
+    //         selectedRoles.length === 1 &&
+    //         selectedRoles[0]?.roleID === "0";
+
+    //     if (isOnlyDefaultSelected) {
+    //         selectedRoles = visibilityRoleData;
+    //     }
+    //     const payloadData = {
+    //         formID: editingForm?.typeformID,
+    //         name: data.name,
+    //         radioValue: data.radioValue,
+    //         url: data.url,
+    //         embedCode: data.embedCode,
+    //         // icon: data.icon?.[0] || '',
+    //         category: data.category[0] || '',
+    //         toRoles: selectedRoles,
+    //         includeIndividuals: data.includeIndividuals
+    //     }
+    //     const res = await formsData.updateForm(payloadData)
+    //     if (res.messageCode === 200) {
+    //         handleCloseEditDocument()
+    //     }
+    // }
+const onSubmitEditForm = async (data) => {
+    try {
+        setEditFormLoading(true)
+
         let selectedRoles = data.toRoles;
 
         const isOnlyDefaultSelected =
@@ -499,23 +607,29 @@ const Forms = () => {
         if (isOnlyDefaultSelected) {
             selectedRoles = visibilityRoleData;
         }
+
         const payloadData = {
             formID: editingForm?.typeformID,
             name: data.name,
             radioValue: data.radioValue,
             url: data.url,
             embedCode: data.embedCode,
-            // icon: data.icon?.[0] || '',
             category: data.category[0] || '',
             toRoles: selectedRoles,
             includeIndividuals: data.includeIndividuals
         }
+
         const res = await formsData.updateForm(payloadData)
         if (res.messageCode === 200) {
             handleCloseEditDocument()
         }
-    }
 
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setEditFormLoading(false)
+    }
+}
 
     const transformedForms = formsCategoryArray.map((formCategory, index) => ({
         id: formCategory.formID,
@@ -614,20 +728,48 @@ const Forms = () => {
         setOpenEditDocument(false)
     }
 
-    const handleConfirmDeleteFormCategory = async () => {
+    // const handleConfirmDeleteFormCategory = async () => {
+    //     if (editingFormCategory) {
+    //         await formsData.deleteFormCategory(editingFormCategory.id);
+    //         handleClickCloseDeleteFormCategory();
+    //     }
+    // };
+const handleConfirmDeleteFormCategory = async () => {
+    try {
+        setDeleteCategoryLoading(true)
+
         if (editingFormCategory) {
             await formsData.deleteFormCategory(editingFormCategory.id);
             handleClickCloseDeleteFormCategory();
         }
-    };
 
-    const handleConfirmDeleteForm = async () => {
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setDeleteCategoryLoading(false)
+    }
+}
+    // const handleConfirmDeleteForm = async () => {
+    //     if (editingFormCategory) {
+    //         await formsData.deleteForm(editingFormCategory.typeformID);
+    //         handleClickCloseDeleteSubmissionForm();
+    //     }
+    // };
+const handleConfirmDeleteForm = async () => {
+    try {
+        setDeleteFormLoading(true)
+
         if (editingFormCategory) {
             await formsData.deleteForm(editingFormCategory.typeformID);
             handleClickCloseDeleteSubmissionForm();
         }
-    };
 
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setDeleteFormLoading(false)
+    }
+}
 
 
 
@@ -676,9 +818,39 @@ const Forms = () => {
 
 
 
-    const handleEditFolderSubmit = async (data) => {
-        if (!editingFormCategory) return
+    // const handleEditFolderSubmit = async (data) => {
+    //     if (!editingFormCategory) return
 
+
+    //     let selectedRoles = data.toRoles;
+
+    //     const isOnlyDefaultSelected =
+    //         selectedRoles.length === 1 &&
+    //         selectedRoles[0]?.roleID === "0";
+
+    //     if (isOnlyDefaultSelected) {
+    //         selectedRoles = visibilityRoleData;
+    //     }
+
+
+    //     const formattedData = {
+    //         name: data.name,
+    //         toRoles: selectedRoles,
+    //         includeIndividuals: data.includeIndividuals,
+    //         formCategoryId: editingFormCategory.id
+    //     }
+
+    //     const res = await formsData.updateFormCategory(formattedData)
+    //     if (res.messageCode === 200) {
+    //         handleCloseEditFolder()
+    //     }
+
+    // }
+const handleEditFolderSubmit = async (data) => {
+    if (!editingFormCategory) return
+
+    try {
+        setEditCategoryLoading(true)
 
         let selectedRoles = data.toRoles;
 
@@ -689,7 +861,6 @@ const Forms = () => {
         if (isOnlyDefaultSelected) {
             selectedRoles = visibilityRoleData;
         }
-
 
         const formattedData = {
             name: data.name,
@@ -703,8 +874,12 @@ const Forms = () => {
             handleCloseEditFolder()
         }
 
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setEditCategoryLoading(false)
     }
-
+}
     const handleEditDocument = (rowData) => {
         setOpenEditDocument(true);
         setValueDocument('name', rowData.type_form_name || '');
@@ -868,8 +1043,10 @@ const Forms = () => {
     }, [filteredFormsCategoriesData, paginationFormsCategories]);
     const [firstLoad, setFirstLoad] = useState(true)
     useEffect(() => {
-        if (!formsData.loading) setFirstLoad(false)
-    }, [formsData.loading])
+        if (!formsData.loading && (formsArray.length || formsCategoryArray.length)) {
+            setFirstLoad(false)
+        }
+    }, [formsData.loading, formsArray, formsCategoryArray])
 
 
     return (
@@ -897,7 +1074,8 @@ const Forms = () => {
                     <Box className="cus-tabel-data cus-fus-table">
                         <MaterialReactTable
                             columns={columns}
-                            data={paginatedFormsCategoriesData}
+                            // data={paginatedFormsCategoriesData}
+                            data={(formsData.loading || firstLoad) ? [] : paginatedFormsCategoriesData}
                             enableSorting
                             enableMultiSort={false}
                             initialState={{
@@ -1062,11 +1240,16 @@ const Forms = () => {
                                 );
                             }}
 
-                            renderEmptyRowsFallback={() => (
-                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                    <Typography className="no-data-table">No data available</Typography>
-                                </Box>
-                            )}
+                            // renderEmptyRowsFallback={() => (
+                            //     <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                            //         <Typography className="no-data-table">No data available</Typography>
+                            //     </Box>
+                            // )}
+                            renderEmptyRowsFallback={() =>
+                                (formsData.loading || firstLoad) ? null : (
+                                    <Typography>No data available</Typography>
+                                )
+                            }
                         />
 
                     </Box>
@@ -1092,7 +1275,8 @@ const Forms = () => {
                     <Box className="cus-tabel-data cus-fus-table">
                         <MaterialReactTable
                             columns={memoizedColumns}
-                            data={paginatedData}
+                            // data={paginatedData}
+                            data={(formsData.loading || firstLoad) ? [] : paginatedData}
                             enableSorting
                             enableMultiSort={false}
                             initialState={memoizedInitialState}
@@ -1255,11 +1439,16 @@ const Forms = () => {
                                 );
                             }}
 
-                            renderEmptyRowsFallback={() => (
-                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                    <Typography className="no-data-table">No data available</Typography>
-                                </Box>
-                            )}
+                            // renderEmptyRowsFallback={() => (
+                            //     <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                            //         <Typography className="no-data-table">No data available</Typography>
+                            //     </Box>
+                            // )}
+                            renderEmptyRowsFallback={() =>
+                                (formsData.loading || firstLoad) ? null : (
+                                    <Typography>No data available</Typography>
+                                )
+                            }
                         />
 
                     </Box>
@@ -1378,7 +1567,8 @@ const Forms = () => {
                     </DialogContent>
                     <DialogActions >
                         <Button onClick={handleCloseAddRole} variant='outlined'>Close</Button>
-                        <Button variant='contained' color='warning' type='submit'>Save</Button>
+                        <Button variant='contained' color='warning' type='submit'disabled={addCategoryLoading}>
+  {addCategoryLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Save'}</Button>
                     </DialogActions >
                 </form>
             </Dialog >
@@ -1497,7 +1687,8 @@ const Forms = () => {
                     </DialogContent>
                     <DialogActions>
                         <Button onClick={handleCloseEditFolder} variant='outlined'>Close</Button>
-                        <Button variant='contained' color='warning' type='submit'>Save</Button>
+                        <Button variant='contained' color='warning' type='submit'disabled={editCategoryLoading}>
+  {editCategoryLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Save'}</Button>
                     </DialogActions >
                 </form>
             </Dialog >
@@ -1700,7 +1891,8 @@ const Forms = () => {
 
                     <DialogActions>
                         <Button onClick={handleCloseDocument} variant='outlined'>Close</Button>
-                        <Button variant='contained' color='warning' type='submit'>Save</Button>
+                        <Button variant='contained' color='warning' type='submit'disabled={addFormLoading}>
+  {addFormLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Save'}</Button>
                     </DialogActions>
                 </form>
             </Dialog>
@@ -1908,7 +2100,8 @@ const Forms = () => {
 
                     <DialogActions>
                         <Button onClick={handleCloseEditDocument} variant='outlined'>Close</Button>
-                        <Button variant='contained' color='warning' type='submit'>Save</Button>
+                        <Button variant='contained' color='warning' type='submit'disabled={editFormLoading}>
+  {editFormLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Save'}</Button>
                     </DialogActions>
                 </form>
             </Dialog>
@@ -1935,7 +2128,9 @@ const Forms = () => {
                 </DialogContent>
                 <DialogActions className="cus-secondary-redbtn" >
                     <Button onClick={handleClickCloseDeleteFormCategory} variant='outlined'>No</Button>
-                    <Button variant='contained' color='warning' type='submit' onClick={handleConfirmDeleteFormCategory} >Yes</Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={handleConfirmDeleteFormCategory} disabled={deleteCategoryLoading}
+>
+  {deleteCategoryLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Yes'}</Button>
                 </DialogActions >
             </Dialog >
 
@@ -1961,7 +2156,9 @@ const Forms = () => {
                 </DialogContent>
                 <DialogActions className="cus-secondary-redbtn" >
                     <Button onClick={handleClickCloseDeleteSubmissionForm} variant='outlined'>Cancel</Button>
-                    <Button variant='contained' color='warning' type='submit' onClick={handleConfirmDeleteForm}>Proceed</Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={handleConfirmDeleteForm}  disabled={deleteFormLoading}
+>
+  {deleteFormLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Proceed'}</Button>
                 </DialogActions >
             </Dialog >
 

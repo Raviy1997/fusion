@@ -22,6 +22,7 @@ import {
     styled,
     IconButton,
     DialogActions,
+    CircularProgress,
 } from '@mui/material'
 import { Icon } from '@iconify/react'
 
@@ -124,18 +125,18 @@ const Sms = () => {
     const includeIndividualsData = smsData?.sms?.data?.individualList || []
     const regionData = smsData?.sms?.data?.regionList || []
     const [time, setTime] = useState()
-
+    const [sendLoading, setSendLoading] = useState(false)
     const { setLoading } = useSpinner()
 
     useEffect(() => {
         smsData.fetchSMSData()
     }, [])
 
-    useEffect(() => {
-        setLoading(smsData.loading);
-    }, [smsData.loading, setLoading]);
+    // useEffect(() => {
+    //     setLoading(smsData.loading);
+    // }, [smsData.loading, setLoading]);
 
-
+    const isLoading = smsData.loading;
     const [openWarningModal, setOpenWarningModal] = useState(false)
     const handleClickOpenWarningModal = () => {
         setOpenWarningModal(true)
@@ -196,7 +197,48 @@ const Sms = () => {
         }
     }, [initialRegions])
 
-    const onSubmit = async (data) => {
+    // const onSubmit = async (data) => {
+    //     let selectedRoles = data.toRoles;
+    //     const isOnlyDefaultSelected = selectedRoles.length === 1 && selectedRoles[0]?.roleID === 0;
+
+    //     if (isOnlyDefaultSelected) {
+    //         selectedRoles = visibilityRoleData;
+    //     }
+
+    //     let selectedRegions = data.inRegions;
+    //     const isOnlyDefaultRegionSelected = selectedRegions.length === 1 && selectedRegions[0]?.regionID === 0;
+
+    //     if (isOnlyDefaultRegionSelected) {
+    //         selectedRegions = regionData;
+    //     }
+
+    //     let formattedScheduleDate = data.sms_schedule_date;
+    //     if (formattedScheduleDate) {
+    //         formattedScheduleDate = format(new Date(formattedScheduleDate), "yyyy-MM-dd'T'HH:mm");
+    //     }
+
+    //     const updatedData = {
+    //         ...data,
+    //         toRoles: selectedRoles,
+    //         inRegions: selectedRegions,
+    //         sms_schedule_date: formattedScheduleDate,
+
+    //     };
+
+    //     const res = await smsData.sendSMS(updatedData);
+    //     if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //         reset()
+    //         setValue('media', null);
+    //         if (fileInputRef.current) {
+    //             fileInputRef.current.value = '';
+    //         }
+    //         handleClickCloseWarningModal()
+    //     }
+    // };
+const onSubmit = async (data) => {
+    try {
+        setSendLoading(true) 
+
         let selectedRoles = data.toRoles;
         const isOnlyDefaultSelected = selectedRoles.length === 1 && selectedRoles[0]?.roleID === 0;
 
@@ -221,20 +263,27 @@ const Sms = () => {
             toRoles: selectedRoles,
             inRegions: selectedRegions,
             sms_schedule_date: formattedScheduleDate,
-
         };
 
         const res = await smsData.sendSMS(updatedData);
+
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             reset()
             setValue('media', null);
+
             if (fileInputRef.current) {
                 fileInputRef.current.value = '';
             }
+
             handleClickCloseWarningModal()
         }
-    };
 
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setSendLoading(false) 
+    }
+};
 
     const scheduleOption = watch('scheduleOption')
 
@@ -276,313 +325,329 @@ const Sms = () => {
                             </a>
                         </Link>
                     </Box>
+                    {isLoading ? (
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                minHeight: 250
+                            }}
+                        >
+                            <CircularProgress
+                                size={40}
+                                thickness={4}
+                                sx={{ color: '#fdb615' }}
+                            />
+                        </Box>
+                    ) : (
+                        <Grid container spacing={5}>
+                            <Grid item xs={12} sm={12} md={8} >
+                                <form onSubmit={handleSubmit(onSubmit, (error) => {
+                                })} noValidate>
+                                    <Box>
+                                        <Controller
+                                            name="toRoles"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const defaultOption = updatedVisibilityRole.find(opt => opt?.isDefault);
+                                                const individualOnlyOption = updatedVisibilityRole.find(opt => opt.roleID === -2);
+                                                const handleChange = (_, newValue = []) => {
+                                                    const justSelected = newValue.at(-1);
+                                                    const currentValue = field.value || [];
 
-                    <Grid container spacing={5}>
-                        <Grid item xs={12} sm={12} md={8} >
-                            <form onSubmit={handleSubmit(onSubmit, (error) => {
-                            })} noValidate>
-                                <Box>
-                                    <Controller
-                                        name="toRoles"
-                                        control={control}
-                                        render={({ field }) => {
-                                            const defaultOption = updatedVisibilityRole.find(opt => opt?.isDefault);
-                                            const individualOnlyOption = updatedVisibilityRole.find(opt => opt.roleID === -2);
-                                            const handleChange = (_, newValue = []) => {
-                                                const justSelected = newValue.at(-1);
-                                                const currentValue = field.value || [];
+                                                    const removedIndividuals = currentValue.some(v => v.roleID === -2) &&
+                                                        !newValue.some(v => v.roleID === -2);
 
-                                                const removedIndividuals = currentValue.some(v => v.roleID === -2) &&
-                                                    !newValue.some(v => v.roleID === -2);
+                                                    if (removedIndividuals) {
+                                                        if (defaultOption) {
+                                                            field.onChange([defaultOption]);
+                                                        } else {
+                                                            field.onChange(newValue);
+                                                        }
+                                                        return;
+                                                    }
 
-                                                if (removedIndividuals) {
-                                                    if (defaultOption) {
+                                                    if (justSelected?.isDefault) {
                                                         field.onChange([defaultOption]);
-                                                    } else {
-                                                        field.onChange(newValue);
+                                                        return;
                                                     }
-                                                    return;
-                                                }
 
-                                                if (justSelected?.isDefault) {
-                                                    field.onChange([defaultOption]);
-                                                    return;
-                                                }
-
-                                                if (justSelected?.roleID === -2) {
-                                                    field.onChange([individualOnlyOption]);
-                                                    return;
-                                                }
-
-                                                const filtered = newValue.filter(opt => !opt?.isDefault);
-                                                field.onChange(filtered);
-                                            };
-
-                                            return (
-                                                <CustomAutocomplete
-                                                    multiple
-                                                    options={updatedVisibilityRole}
-                                                    filterSelectedOptions={false}
-                                                    sx={{ width: '100%', mb: 4 }}
-                                                    getOptionLabel={(option) => option?.roleName || option.label || ''}
-                                                    value={field.value || []}
-                                                    onChange={handleChange}
-                                                    isOptionEqualToValue={(option, value) => option.roleID === value.roleID}
-                                                    renderInput={(params) => (
-                                                        <CustomTextField
-                                                            {...params}
-                                                            label="To Role(s)"
-                                                            error={!!errors.toRoles}
-                                                            helperText={errors.toRoles?.message}
-                                                        />
-                                                    )}
-                                                />
-                                            );
-                                        }}
-                                    />
-
-
-                                    <Controller
-                                        name="inRegions"
-                                        control={control}
-                                        render={({ field }) => {
-                                            const defaultOption = updatedRegion.find(opt => opt?.isDefault);
-
-                                            const handleChange = (_, newValue = []) => {
-                                                const justSelected = newValue.at(-1);
-
-                                                if (justSelected?.isDefault) {
-                                                    field.onChange([defaultOption]);
-                                                    return;
-                                                }
-
-                                                const filtered = newValue.filter(opt => !opt?.isDefault);
-                                                field.onChange(filtered);
-                                            };
-
-                                            const value = field.value || [];
-                                            const isDisabled = regionData.length === 1 || isIndividualOnlySelected;
-                                            return (
-                                                <CustomAutocomplete
-                                                    multiple
-                                                    options={updatedRegion}
-                                                    filterSelectedOptions={false}
-                                                    sx={{
-                                                        width: '100%', mb: 4,
-                                                        '& .MuiInputBase-root.Mui-disabled': {
-                                                            backgroundColor: '#F5F6F4 !important',
-                                                        },
-                                                    }}
-                                                    getOptionLabel={(option) => option?.regionName || option.label || ''}
-                                                    value={value}
-                                                    onChange={handleChange}
-                                                    isOptionEqualToValue={(option, value) => option.regionID === value.regionID}
-                                                    disabled={isDisabled}
-                                                    renderInput={(params) => (
-                                                        <CustomTextField
-                                                            {...params}
-                                                            label="In Region(s)"
-                                                            error={!!errors.inRegions}
-                                                            helperText={errors.inRegions?.message}
-                                                        />
-                                                    )}
-                                                />
-                                            );
-                                        }}
-                                    />
-
-                                    <Controller
-                                        name="includeIndividuals"
-                                        control={control}
-                                        render={({ field }) => {
-                                            const value = Array.isArray(field.value) ? field.value : [];
-
-                                            const handleChange = (_, newValue = []) => {
-                                                field.onChange(
-                                                    Array.isArray(newValue)
-                                                        ? newValue.filter(opt => !opt?.isDefault)
-                                                        : []
-                                                );
-                                            };
-
-                                            const uniqueIndividuals = useMemo(() => {
-                                                const seen = new Set();
-                                                return includeIndividualsData.filter(opt => {
-                                                    if (!opt?.salesPeopleID || seen.has(opt.salesPeopleID)) return false;
-                                                    seen.add(opt.salesPeopleID);
-                                                    return true;
-                                                });
-                                            }, [includeIndividualsData]);
-
-                                            const [inputValue, setInputValue] = useState("");
-
-                                            const filteredIndividuals = useMemo(() => {
-                                                if (!inputValue.trim()) return uniqueIndividuals;
-                                                const normalized = inputValue.toLowerCase();
-                                                return uniqueIndividuals.filter(opt =>
-                                                    (opt.salesPeopleName || "").toLowerCase().includes(normalized)
-                                                );
-                                            }, [uniqueIndividuals, inputValue]);
-
-                                            return (
-                                                <CustomAutocomplete
-                                                    multiple
-                                                    options={filteredIndividuals}
-                                                    value={value}
-                                                    onChange={handleChange}
-                                                    inputValue={inputValue}
-                                                    onInputChange={(_, newInput) => setInputValue(newInput)}
-                                                    filterSelectedOptions
-                                                    getOptionLabel={option => option.salesPeopleName || ""}
-                                                    isOptionEqualToValue={(option, val) =>
-                                                        option.salesPeopleID === val.salesPeopleID
+                                                    if (justSelected?.roleID === -2) {
+                                                        field.onChange([individualOnlyOption]);
+                                                        return;
                                                     }
-                                                    sx={{ width: "100%", mb: 4 }}
-                                                    renderInput={params => (
-                                                        <CustomTextField
-                                                            {...params}
-                                                            label="Include Individual(s)"
-                                                            error={!!errors.includeIndividuals}
-                                                            helperText={errors.includeIndividuals?.message}
-                                                        />
-                                                    )}
-                                                />
-                                            );
-                                        }}
-                                    />
 
-                                    <Controller
-                                        name="messageBody"
-                                        control={control}
-                                        render={({ field }) => (
-                                            <>
-                                                <FormLabel component="legend">Message Body</FormLabel>
-                                                <CustomTextField
-                                                    {...field}
+                                                    const filtered = newValue.filter(opt => !opt?.isDefault);
+                                                    field.onChange(filtered);
+                                                };
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        multiple
+                                                        options={updatedVisibilityRole}
+                                                        filterSelectedOptions={false}
+                                                        sx={{ width: '100%', mb: 4 }}
+                                                        getOptionLabel={(option) => option?.roleName || option.label || ''}
+                                                        value={field.value || []}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) => option.roleID === value.roleID}
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label="To Role(s)"
+                                                                error={!!errors.toRoles}
+                                                                helperText={errors.toRoles?.message}
+                                                            />
+                                                        )}
+                                                    />
+                                                );
+                                            }}
+                                        />
+
+
+                                        <Controller
+                                            name="inRegions"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const defaultOption = updatedRegion.find(opt => opt?.isDefault);
+
+                                                const handleChange = (_, newValue = []) => {
+                                                    const justSelected = newValue.at(-1);
+
+                                                    if (justSelected?.isDefault) {
+                                                        field.onChange([defaultOption]);
+                                                        return;
+                                                    }
+
+                                                    const filtered = newValue.filter(opt => !opt?.isDefault);
+                                                    field.onChange(filtered);
+                                                };
+
+                                                const value = field.value || [];
+                                                const isDisabled = regionData.length === 1 || isIndividualOnlySelected;
+                                                return (
+                                                    <CustomAutocomplete
+                                                        multiple
+                                                        options={updatedRegion}
+                                                        filterSelectedOptions={false}
+                                                        sx={{
+                                                            width: '100%', mb: 4,
+                                                            '& .MuiInputBase-root.Mui-disabled': {
+                                                                backgroundColor: '#F5F6F4 !important',
+                                                            },
+                                                        }}
+                                                        getOptionLabel={(option) => option?.regionName || option.label || ''}
+                                                        value={value}
+                                                        onChange={handleChange}
+                                                        isOptionEqualToValue={(option, value) => option.regionID === value.regionID}
+                                                        disabled={isDisabled}
+                                                        renderInput={(params) => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label="In Region(s)"
+                                                                error={!!errors.inRegions}
+                                                                helperText={errors.inRegions?.message}
+                                                            />
+                                                        )}
+                                                    />
+                                                );
+                                            }}
+                                        />
+
+                                        <Controller
+                                            name="includeIndividuals"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const value = Array.isArray(field.value) ? field.value : [];
+
+                                                const handleChange = (_, newValue = []) => {
+                                                    field.onChange(
+                                                        Array.isArray(newValue)
+                                                            ? newValue.filter(opt => !opt?.isDefault)
+                                                            : []
+                                                    );
+                                                };
+
+                                                const uniqueIndividuals = useMemo(() => {
+                                                    const seen = new Set();
+                                                    return includeIndividualsData.filter(opt => {
+                                                        if (!opt?.salesPeopleID || seen.has(opt.salesPeopleID)) return false;
+                                                        seen.add(opt.salesPeopleID);
+                                                        return true;
+                                                    });
+                                                }, [includeIndividualsData]);
+
+                                                const [inputValue, setInputValue] = useState("");
+
+                                                const filteredIndividuals = useMemo(() => {
+                                                    if (!inputValue.trim()) return uniqueIndividuals;
+                                                    const normalized = inputValue.toLowerCase();
+                                                    return uniqueIndividuals.filter(opt =>
+                                                        (opt.salesPeopleName || "").toLowerCase().includes(normalized)
+                                                    );
+                                                }, [uniqueIndividuals, inputValue]);
+
+                                                return (
+                                                    <CustomAutocomplete
+                                                        multiple
+                                                        options={filteredIndividuals}
+                                                        value={value}
+                                                        onChange={handleChange}
+                                                        inputValue={inputValue}
+                                                        onInputChange={(_, newInput) => setInputValue(newInput)}
+                                                        filterSelectedOptions
+                                                        getOptionLabel={option => option.salesPeopleName || ""}
+                                                        isOptionEqualToValue={(option, val) =>
+                                                            option.salesPeopleID === val.salesPeopleID
+                                                        }
+                                                        sx={{ width: "100%", mb: 4 }}
+                                                        renderInput={params => (
+                                                            <CustomTextField
+                                                                {...params}
+                                                                label="Include Individual(s)"
+                                                                error={!!errors.includeIndividuals}
+                                                                helperText={errors.includeIndividuals?.message}
+                                                            />
+                                                        )}
+                                                    />
+                                                );
+                                            }}
+                                        />
+
+                                        <Controller
+                                            name="messageBody"
+                                            control={control}
+                                            render={({ field }) => (
+                                                <>
+                                                    <FormLabel component="legend">Message Body</FormLabel>
+                                                    <CustomTextField
+                                                        {...field}
+                                                        fullWidth
+                                                        multiline
+                                                        rows={4}
+                                                        sx={{ mb: 4 }}
+                                                        error={!!errors.messageBody}
+                                                        helperText={errors.messageBody?.message}
+                                                    />
+                                                </>
+                                            )}
+                                        />
+
+                                        <FormLabel component="legend">Upload Media Here</FormLabel>
+                                        <Controller
+                                            name="media"
+                                            control={control}
+                                            defaultValue={null}
+                                            render={({ field }) => (
+                                                <TextField
+                                                    type="file"
+                                                    inputRef={fileInputRef}
                                                     fullWidth
-                                                    multiline
-                                                    rows={4}
-                                                    sx={{ mb: 4 }}
-                                                    error={!!errors.messageBody}
-                                                    helperText={errors.messageBody?.message}
+                                                    className="custom-file-label"
+
+                                                    onChange={(e) => field.onChange(e.target.files[0])}
+                                                    // helperText={errors.media?.message}
+                                                    // error={!!errors.media}
+                                                    InputLabelProps={{ shrink: true }}
+                                                    variant="outlined"
+                                                    sx={{ mb: 2 }}
                                                 />
-                                            </>
-                                        )}
-                                    />
-
-                                    <FormLabel component="legend">Upload Media Here</FormLabel>
-                                    <Controller
-                                        name="media"
-                                        control={control}
-                                        defaultValue={null}
-                                        render={({ field }) => (
-                                            <TextField
-                                                type="file"
-                                                inputRef={fileInputRef}
-                                                fullWidth
-                                                className="custom-file-label"
-
-                                                onChange={(e) => field.onChange(e.target.files[0])}
-                                                // helperText={errors.media?.message}
-                                                // error={!!errors.media}
-                                                InputLabelProps={{ shrink: true }}
-                                                variant="outlined"
-                                                sx={{ mb: 2 }}
-                                            />
-                                        )}
-                                    />
+                                            )}
+                                        />
 
 
-                                    <Controller
-                                        name="scheduleOption"
-                                        control={control}
-                                        render={({ field }) => (
-                                            <FormControl>
-                                                <FormLabel component="legend">Schedule</FormLabel>
-                                                <RadioGroup row {...field}>
-                                                    <Box className="cus-radiobtn" sx={{ display: 'flex', flexDirection: 'column' }}>
-                                                        <FormControlLabel
-                                                            value="sendNow"
-                                                            control={<Radio />}
-                                                            label="Send Now"
-                                                            sx={{
-                                                                '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                                '& svg': { height: 20, width: 20 }
-                                                            }}
-                                                        />
-                                                        <FormControlLabel
-                                                            value="scheduleForLater"
-                                                            control={<Radio />}
-                                                            label="Schedule For Later"
-                                                            sx={{
-                                                                '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
-                                                                '& svg': { height: 20, width: 20 }
-                                                            }}
-                                                        />
-                                                    </Box>
-                                                </RadioGroup>
-                                                {errors.scheduleOption && (
-                                                    <p style={{ color: 'red', fontSize: '0.75rem' }}>
-                                                        {errors.scheduleOption.message}
+                                        <Controller
+                                            name="scheduleOption"
+                                            control={control}
+                                            render={({ field }) => (
+                                                <FormControl>
+                                                    <FormLabel component="legend">Schedule</FormLabel>
+                                                    <RadioGroup row {...field}>
+                                                        <Box className="cus-radiobtn" sx={{ display: 'flex', flexDirection: 'column' }}>
+                                                            <FormControlLabel
+                                                                value="sendNow"
+                                                                control={<Radio />}
+                                                                label="Send Now"
+                                                                sx={{
+                                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
+                                                                    '& svg': { height: 20, width: 20 }
+                                                                }}
+                                                            />
+                                                            <FormControlLabel
+                                                                value="scheduleForLater"
+                                                                control={<Radio />}
+                                                                label="Schedule For Later"
+                                                                sx={{
+                                                                    '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' },
+                                                                    '& svg': { height: 20, width: 20 }
+                                                                }}
+                                                            />
+                                                        </Box>
+                                                    </RadioGroup>
+                                                    {errors.scheduleOption && (
+                                                        <p style={{ color: 'red', fontSize: '0.75rem' }}>
+                                                            {errors.scheduleOption.message}
+                                                        </p>
+                                                    )}
+                                                </FormControl>
+                                            )}
+                                        />
+                                        {scheduleOption === 'scheduleForLater' && (
+                                            <>
+                                                <Controller
+                                                    name="sms_schedule_date"
+                                                    control={control}
+                                                    defaultValue=""
+                                                    render={({ field }) => {
+                                                        const selectedDate = field.value ? new Date(field.value) : null;
+                                                        const now = new Date();
+
+                                                        return (
+                                                            <DatePicker
+                                                                selected={selectedDate}
+                                                                onChange={(date) => {
+                                                                    const formattedDate = format(date, "yyyy-MM-dd'T'HH:mm");
+                                                                    field.onChange(formattedDate);
+                                                                }}
+                                                                showTimeSelect
+                                                                timeIntervals={5}
+                                                                minDate={now}
+                                                                minTime={
+                                                                    selectedDate && isToday(selectedDate)
+                                                                        ? now
+                                                                        : new Date().setHours(0, 0)
+                                                                }
+                                                                maxTime={new Date().setHours(23, 55)}
+                                                                dateFormat="yyyy-MM-dd'T'HH:mm"
+                                                                placeholderText="Select date and time"
+                                                            />
+                                                        );
+                                                    }}
+                                                />
+                                                {errors.sms_schedule_date && (
+                                                    <p style={{ color: 'red', fontSize: '0.75rem', marginTop: '4px' }}>
+                                                        {errors.sms_schedule_date.message}
                                                     </p>
                                                 )}
-                                            </FormControl>
+                                            </>
+
                                         )}
-                                    />
-                                    {scheduleOption === 'scheduleForLater' && (
-                                        <>
-                                            <Controller
-                                                name="sms_schedule_date"
-                                                control={control}
-                                                defaultValue=""
-                                                render={({ field }) => {
-                                                    const selectedDate = field.value ? new Date(field.value) : null;
-                                                    const now = new Date();
-
-                                                    return (
-                                                        <DatePicker
-                                                            selected={selectedDate}
-                                                            onChange={(date) => {
-                                                                const formattedDate = format(date, "yyyy-MM-dd'T'HH:mm");
-                                                                field.onChange(formattedDate);
-                                                            }}
-                                                            showTimeSelect
-                                                            timeIntervals={5}
-                                                            minDate={now}
-                                                            minTime={
-                                                                selectedDate && isToday(selectedDate)
-                                                                    ? now
-                                                                    : new Date().setHours(0, 0)
-                                                            }
-                                                            maxTime={new Date().setHours(23, 55)}
-                                                            dateFormat="yyyy-MM-dd'T'HH:mm"
-                                                            placeholderText="Select date and time"
-                                                        />
-                                                    );
-                                                }}
-                                            />
-                                            {errors.sms_schedule_date && (
-                                                <p style={{ color: 'red', fontSize: '0.75rem', marginTop: '4px' }}>
-                                                    {errors.sms_schedule_date.message}
-                                                </p>
-                                            )}
-                                        </>
-
-                                    )}
-                                </Box>
-                                <Button variant="contained" color="warning" sx={{ mt: 4 }} type="button" onClick={() => {
-                                    if (scheduleOption === 'sendNow') {
-                                        handleClickOpenWarningModal();   // 🔥 open modal
-                                    } else {
-                                        handleSubmit(onSubmit)();        // submit normally
-                                    }
-                                }}
-                                    onKeyDown={(e) => e.preventDefault()}>
-                                    {scheduleOption === 'sendNow' ? 'Send Message' : 'Schedule Message'}
-                                </Button>
-                            </form>
+                                    </Box>
+                                    <Button variant="contained" color="warning" sx={{ mt: 4 }} type="button" onClick={() => {
+                                        if (scheduleOption === 'sendNow') {
+                                            handleClickOpenWarningModal();   
+                                        } else {
+                                            handleSubmit(onSubmit)();       
+                                        }
+                                    }}
+                                        onKeyDown={(e) => e.preventDefault()}>
+                                        {scheduleOption === 'sendNow' ? 'Send Message' : 'Schedule Message'}
+                                    </Button>
+                                </form>
+                            </Grid>
                         </Grid>
-                    </Grid>
+                    )}
                 </CardContent>
             </Card>
 
@@ -606,7 +671,11 @@ const Sms = () => {
 
                 <DialogActions className="cus-secondary-redbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
                     <Button onClick={handleClickCloseWarningModal} variant='outlined'>Return</Button>
-                    <Button variant='contained' color='warning' type='button' onClick={handleSubmit(onSubmit)}>Send Now</Button>
+                    <Button variant='contained' color='warning' type='button' onClick={handleSubmit(onSubmit)}  disabled={sendLoading}
+>
+  {sendLoading ? (
+    <CircularProgress size={20} sx={{ color: '#fff' }} />
+  ) : 'Send Now'}</Button>
                 </DialogActions>
             </Dialog>
         </Box>

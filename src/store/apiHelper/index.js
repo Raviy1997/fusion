@@ -39,6 +39,8 @@ export const apiRequest = async ({
         return response.data
 
     } catch (err) {
+        if (err?.code === 'ERR_CANCELED' || err?.name === 'CanceledError') return null
+
         if (err.response) {
             const status = err.response.status
 

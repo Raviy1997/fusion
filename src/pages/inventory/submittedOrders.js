@@ -74,12 +74,12 @@ const submittedOrders = () => {
         }
     }, [router.isReady, router.query?.orderSearch]);
 
-    useEffect(() => {
-        setLoading(inventory.loading || reports.loading)
-    }, [inventory.loading, reports.loading]);
+    // useEffect(() => {
+    //     setLoading(inventory.loading || reports.loading)
+    // }, [inventory.loading, reports.loading]);
 
 
-
+    const isLoading = inventory.loading || reports.loading;
     const defaultOrders = [...(inventory?.submittedOrders?.data?.orders || [])].sort(
         (a, b) => Number(b.toNum) - Number(a.toNum)
     )
@@ -574,7 +574,7 @@ const submittedOrders = () => {
                         <Grid item className="submitted-dateRange" xs={12} sm={12} md={9} sx={{ display: 'flex', gap: 2, justifyContent: 'flex-end' }} >
                             <Box className="dateRange" ref={containerRef} sx={{
                                 position: 'relative', overflow: 'visible',
-                                mb: 5, width: 'fit-content'
+                                width: 'fit-content'
                             }}>
                                 <label>Date Range</label>
                                 <DateRangePicker
@@ -959,6 +959,7 @@ const submittedOrders = () => {
                                 globalFilter,
                                 sorting,
                                 isLoading: inventory.loading,
+                                isLoading: isLoading,
                             }}
                             rowCount={filteredData.length}
                             onPaginationChange={setPagination}

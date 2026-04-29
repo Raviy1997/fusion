@@ -43,6 +43,8 @@ import { MaterialReactTable } from 'material-react-table'
 import { Autocomplete } from "@mui/material"
 import { UsersContext } from 'src/context/settings/UsersContext';
 import { useAuth } from 'src/hooks/authentication/useAuth';
+import PhoneInput from 'react-phone-input-2'
+import 'react-phone-input-2/lib/style.css'
 // import Icon from "src/@core/components/icon"
 
 const schema = yup.object().shape({
@@ -205,6 +207,7 @@ const Users = () => {
     const [anchorEl, setAnchorEl] = useState(null)
     const storedUser = localStorage.getItem('userData');
     console.log(storedUser, "storedUser")
+    const [inviteLoading, setInviteLoading] = useState(false);
     const [accessType, setAccessType] = useState('default');
     const parsedUser = storedUser ? JSON.parse(storedUser) : null;
     const currentUserEmail = parsedUser?.useremail || parsedUser?.email;
@@ -218,19 +221,6 @@ const Users = () => {
     const [selectedPermissions, setSelectedPermissions] = useState({})
     const getKey = (mainId, itemId = 0) => `${mainId}_${itemId}`
     const columns = useMemo(() => [
-        {
-            accessorKey: 'email',
-            header: 'Email',
-            size: 240,
-            accessorFn: (row) => String(row.email ?? '').trim().toLowerCase(),
-            Cell: ({ row }) => (
-                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                    <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
-                        {row.original.email}
-                    </Typography>
-                </Box>
-            ),
-        },
         {
             accessorKey: 'first_name',
             header: 'First Name',
@@ -253,6 +243,20 @@ const Users = () => {
                 </Typography>
             ),
         },
+        {
+            accessorKey: 'email',
+            header: 'Email',
+            size: 240,
+            accessorFn: (row) => String(row.email ?? '').trim().toLowerCase(),
+            Cell: ({ row }) => (
+                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                        {row.original.email}
+                    </Typography>
+                </Box>
+            ),
+        },
+
         {
             accessorKey: 'iam',
             header: 'Role',
@@ -298,18 +302,6 @@ const Users = () => {
     const formColumns = useMemo(
         () => [
             {
-                accessorKey: 'email',
-                header: 'Email',
-                size: 240,
-                Cell: ({ row }) => (
-                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
-                            {row.original.email}
-                        </Typography>
-                    </Box>
-                ),
-            },
-            {
                 accessorKey: 'first_name',
                 header: 'First Name',
                 size: 120,
@@ -329,6 +321,18 @@ const Users = () => {
                     <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
                         {row.original.last_name}
                     </Typography>
+                ),
+            },
+            {
+                accessorKey: 'email',
+                header: 'Email',
+                size: 240,
+                Cell: ({ row }) => (
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                        <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                            {row.original.email}
+                        </Typography>
+                    </Box>
                 ),
             },
             {
@@ -392,7 +396,7 @@ const Users = () => {
                 enableSorting: false,
                 Cell: ({ row }) => {
                     const isMenuOpen = Boolean(anchorEl) && selectedRow?.userID === row.original.userID
-                    const isSameUser = currentUserEmail === row.original.email;
+                    const isSameUser = currentUserEmail === selectedRow?.email;
                     return (
                         <Box sx={{ display: 'flex', justifyContent: 'center' }}>
                             <IconButton onClick={(event) => handleClick(event, row.original)}>
@@ -572,7 +576,10 @@ const Users = () => {
         ],
         []
     );
-
+const [loginLoading, setLoginLoading] = useState(false)
+const [editLoading, setEditLoading] = useState(false)
+const [resetLoading, setResetLoading] = useState(false)
+const [deactivateLoading, setDeactivateLoading] = useState(false)
     const usersData = useUsers()
     const smsData = useSms()
     const roles = userRoles()
@@ -584,27 +591,23 @@ const Users = () => {
 
     useEffect(() => {
         usersData.fetchUsersForApproval()
-        // smsData.fetchSMSData()
         roles.fetchRoles()
         usersData.fetchApprovedUsers()
         myFacilities.fetchMyFacilities()
         regionList.fetchRegions()
     }, [])
 
-    useEffect(() => {
-        const isLoading = smsData.loading || roles.loading || usersData.loading;
-        setLoading(isLoading);
-    }, [smsData.loading, roles.loading, usersData.loading]);
+    // useEffect(() => {
+    //     const isLoading = smsData.loading || roles.loading || usersData.loading;
+    //     setLoading(isLoading);
+    // }, [smsData.loading, roles.loading, usersData.loading]);
 
 
     const userApproval = usersData?.usersForApproval?.data || []
     const visibilityRoleData = roles?.roleMenu?.data || []
-    // const visibilityRoleData = smsData?.sms?.data?.visibilityRole || []
     const regionData = regionList?.trayMinders?.data?.user_region_list || []
     const approvedUsers = usersData?.approvedUsers?.users || []
     const facilities = myFacilities?.myFacilities?.fullqbclass_list || []
-    // const productCategories = usersData?.approvedUsers?.product_categories || []
-    // const nationalAccounts = usersData?.approvedUsers?.national_accounts_regions || []
 
     const doctors = [
         {
@@ -728,7 +731,6 @@ const Users = () => {
     const handleChangeRadioButton = (event) => {
         setRadioValue(event.target.value);
     };
-    // const [anchorEl, setAnchorEl] = useState(null)
 
     const handleClick = (event, row) => {
         setAnchorEl(event.currentTarget)
@@ -869,7 +871,6 @@ const Users = () => {
 
 
     const [openEditUser, setOpenEditUser] = useState(false)
-    // const [selectedRow, setSelectedRow] = useState(null);
     const [registeredDate, setRegisteredDate] = useState(null)
     const [lastLoginActivity, setLastLoginActivity] = useState(null)
     const [userId, setUserId] = useState(null)
@@ -949,13 +950,7 @@ const Users = () => {
                         : null
                 )
                 .filter(Boolean);
-            // const storedCustomMenu = typeof userDetails?.custom_menu_accessibility === 'string'
-            //     ? JSON.parse(userDetails?.custom_menu_accessibility)
-            //     : userDetails?.custom_menu_accessibility || [];
 
-            // const updatedDataToUse = userDetails?.custom_menu_accessibility && userDetails?.custom_menu_accessibility.length > 0
-            //     ? storedCustomMenu
-            //     : res?.data?.role_menu;
             const storedCustomMenu = typeof userDetails?.custom_menu_accessibility === 'string'
                 ? JSON.parse(userDetails?.custom_menu_accessibility)
                 : userDetails?.custom_menu_accessibility || [];
@@ -1401,32 +1396,111 @@ const Users = () => {
         'Users'
     ];
 
-    const onsubmitEditUser = async (data) => {
+    // const onsubmitEditUser = async (data) => {
+
+    //     const updatedRegion = data.inRegions || {};
+
+    //     const updatedRole = data.roles?.roleName || "";
+    //     const { address, city, state, zip } = shippingAddress;
+    //    let items = null;
+
+    //     const isUserChangedRoles =
+    //         JSON.stringify(updatedUserRolesData) !== JSON.stringify(initialUserRolesData);
+
+
+    //     const hadCustomMenu =
+    //         defaultMenuData.length === 0;
+
+
+    //     if (isUserChangedRoles) {
+    //         items = updatedUserRolesData;
+    //     } else if (hadCustomMenu) {
+    //         items = updatedUserRolesData;
+    //     }
+
+
+    //     const myRoleId = data.roles?.roleID || null;
+
+    //     const updatedData = {
+    //         ...data,
+    //         phone_number: data.phone,
+    //         city: data.primary_city,
+    //         state: data.primary_state,
+    //         zip: data.primary_zip,
+    //         legal_name: data.legal_name,
+    //         primary_area: data.primary_area,
+    //         secondary_area: data.secondary_area,
+    //         job_title: data.job_title,
+    //         myRegion: updatedRegion.regionID ?? data.regionID,
+    //         general_settings: data.general_menu_accessibility,
+    //         ship_primary_address: address,
+
+    //         ship_city: city,
+    //         ship_state: state,
+    //         ship_zip: zip,
+    //         // items: isRolesChanged ? updatedUserRolesData : null,
+    //         items,
+    //         regionID: updatedRegion.regionID ?? data.regionID,
+    //         regionName: updatedRegion.region_name ?? data.region_name,
+    //         dist_or_salesrep: updatedRole,
+    //         my_role_id: myRoleId,
+    //         iam: updatedRole,
+    //         facility_class_id: data.facilityVisibility,
+    //         custom_doctor: data.additionalDoctorVisibility[0]?.id,
+    //         facility_name: data.facilityName || "",
+    //         facility_phone: data.facilityPhone || "",
+    //         facility_street: data.facilityStreet || "",
+    //         facility_city: data.facilityCity || "",
+    //         facility_state: data.facilityState || "",
+    //         facility_zip: data.facilityZip || "",
+    //         facility_country: data.facilityCountry || "",
+    //         userID: userId,
+    //         productCategories: data.productCategories || [],
+    //         nationalAccountsRegions: (data.nationalAccountRegions || []).map(acc => acc.id),
+    //         file: data.w9_file || null,
+    //         additional_distributors: (data.additionalDistributorVisibility || []).filter(
+    //             d => !d?.default_flag
+    //         ),
+    //     };
+
+    //     const res = await usersData.updateUser(updatedData)
+    //     if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //         if (uncheckedPermissions.length > 0) {
+    //             await usersData.deleteUncheckedPermissions({
+    //                 userID: userId,
+    //                 roleID: data.roles?.roleID,
+    //                 uncheckedPermissions
+    //             })
+    //         }
+    //         setUserId(null)
+
+    //         setActiveDropdown(null)
+    //         handleClickCloseEditUser()
+    //     }
+    // };
+const onsubmitEditUser = async (data) => {
+
+    try {
+        setEditLoading(true)
 
         const updatedRegion = data.inRegions || {};
 
         const updatedRole = data.roles?.roleName || "";
         const { address, city, state, zip } = shippingAddress;
-        // const facility = Array.isArray(data.facilityVisibility) && data.facilityVisibility.length
-        //     ? data.facilityVisibility[0]
-        // : {};
 
         let items = null;
 
         const isUserChangedRoles =
             JSON.stringify(updatedUserRolesData) !== JSON.stringify(initialUserRolesData);
 
-
         const hadCustomMenu =
             defaultMenuData.length === 0;
-
 
         if (isUserChangedRoles) {
             items = updatedUserRolesData;
         } else if (hadCustomMenu) {
             items = updatedUserRolesData;
         }
-
 
         const myRoleId = data.roles?.roleID || null;
 
@@ -1447,7 +1521,7 @@ const Users = () => {
             ship_city: city,
             ship_state: state,
             ship_zip: zip,
-            // items: isRolesChanged ? updatedUserRolesData : null,
+
             items,
             regionID: updatedRegion.regionID ?? data.regionID,
             regionName: updatedRegion.region_name ?? data.region_name,
@@ -1473,6 +1547,7 @@ const Users = () => {
         };
 
         const res = await usersData.updateUser(updatedData)
+
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             if (uncheckedPermissions.length > 0) {
                 await usersData.deleteUncheckedPermissions({
@@ -1482,34 +1557,77 @@ const Users = () => {
                 })
             }
             setUserId(null)
-
             setActiveDropdown(null)
             handleClickCloseEditUser()
         }
-    };
 
-
-    const sendUserInvite = async (data) => {
-        const payload = {
-            to_email: data.email,
-            roleID: data.roles?.roleID
-        }
-
-        const res = await usersData.inviteUser(payload)
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            handleCloseAddRole()
-        }
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setEditLoading(false) 
     }
+};
 
-    const onSubmitResetPassword = async (data) => {
+    // const sendUserInvite = async (data) => {
+    //     const payload = {
+    //         to_email: data.email,
+    //         roleID: data.roles?.roleID
+    //     }
+
+    //     const res = await usersData.inviteUser(payload)
+    //     if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //         handleCloseAddRole()
+    //     }
+    // }
+const sendUserInvite = async (data) => {
+  setInviteLoading(true);
+  try {
+    const payload = {
+      to_email: data.email,
+      roleID: data.roles?.roleID
+    };
+    const res = await usersData.inviteUser(payload);
+    if (res?.messageCode === 200 && res?.messageType === 'success') {
+      handleCloseAddRole();
+    }
+  } finally {
+    setInviteLoading(false);
+  }
+};
+    // const onSubmitResetPassword = async (data) => {
+    //     const res = await usersData.resetPassword(selectedUser?.username, data.newPassword)
+    //     if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //         handleClickCloseResetPassword()
+    //     }
+    // }
+const onSubmitResetPassword = async (data) => {
+    try {
+        setResetLoading(true)
         const res = await usersData.resetPassword(selectedUser?.username, data.newPassword)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleClickCloseResetPassword()
         }
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setResetLoading(false)
     }
+}
+    // const handleUserStatusChange = async () => {
+    //     if (!selectedUser) return
 
-    const handleUserStatusChange = async () => {
-        if (!selectedUser) return
+    //     const action = selectedUser.is_active ? 0 : 1
+    //     const res = await usersData.userAction(selectedUser.username, action)
+
+    //     if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //         handleClickCloseDeactivate()
+    //     }
+    // }
+const handleUserStatusChange = async () => {
+    if (!selectedUser) return
+
+    try {
+        setDeactivateLoading(true)
 
         const action = selectedUser.is_active ? 0 : 1
         const res = await usersData.userAction(selectedUser.username, action)
@@ -1517,38 +1635,82 @@ const Users = () => {
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleClickCloseDeactivate()
         }
+
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setDeactivateLoading(false)
+    }
+}
+    const [activeDropdown, setActiveDropdown] = useState(null)
+    // const handleConfirmLoginAs = async () => {
+    //     if (!selectedUser?.email) return
+
+    //     const isAlreadyImpersonating = localStorage.getItem('isImpersonating') === 'true'
+
+    //     const storedUser = localStorage.getItem('userData');
+    //     const parsedUser = storedUser ? JSON.parse(storedUser) : null;
+    //     const isUserAlreadyLoggedIn = parsedUser?.useremail || parsedUser?.email || null;
+
+    //     if (isUserAlreadyLoggedIn === selectedUser?.email) {
+    //         toast.error('User Already Logged In')
+    //         return
+    //     }
+
+    //     if (isAlreadyImpersonating) {
+    //         toast.error(
+    //             'You are currently logged in as another user. Please revert to your original account before attempting to log in as a different user.'
+    //         )
+    //         return
+    //     }
+    //     localStorage.setItem('previousUserRoute', router.route)
+    //     const res = await usersData.loginAsUser(selectedUser.email)
+    //     setOpenLogin(false)
+
+    //     if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //         router.replace('/')
+    //         // window.location.reload();
+    //         // setOpenLogin(false)
+    //     }
+    // }
+const handleConfirmLoginAs = async () => {
+    if (!selectedUser?.email) return
+
+    const isAlreadyImpersonating = localStorage.getItem('isImpersonating') === 'true'
+
+    const storedUser = localStorage.getItem('userData');
+    const parsedUser = storedUser ? JSON.parse(storedUser) : null;
+    const isUserAlreadyLoggedIn = parsedUser?.useremail || parsedUser?.email || null;
+
+    if (isUserAlreadyLoggedIn === selectedUser?.email) {
+        toast.error('User Already Logged In')
+        return
     }
 
-    const [activeDropdown, setActiveDropdown] = useState(null)
-    const handleConfirmLoginAs = async () => {
-        if (!selectedUser?.email) return
+    if (isAlreadyImpersonating) {
+        toast.error(
+            'You are currently logged in as another user. Please revert to your original account before attempting to log in as a different user.'
+        )
+        return
+    }
 
-        const isAlreadyImpersonating = localStorage.getItem('isImpersonating') === 'true'
+    try {
+        setLoginLoading(true) 
 
-        const storedUser = localStorage.getItem('userData');
-        const parsedUser = storedUser ? JSON.parse(storedUser) : null;
-        const isUserAlreadyLoggedIn = parsedUser?.useremail || parsedUser?.email || null;
-
-        if (isUserAlreadyLoggedIn === selectedUser?.email) {
-            toast.error('User Already Logged In')
-            return
-        }
-
-        if (isAlreadyImpersonating) {
-            toast.error(
-                'You are currently logged in as another user. Please revert to your original account before attempting to log in as a different user.'
-            )
-            return
-        }
         localStorage.setItem('previousUserRoute', router.route)
         const res = await usersData.loginAsUser(selectedUser.email)
+        setOpenLogin(false)
+
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             router.replace('/')
-            // window.location.reload();
-            setOpenLogin(false)
         }
-    }
 
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setLoginLoading(false) 
+    }
+}
     const handleExportUsersToCSV = async () => {
         const response = await usersData.exportAllUsers()
         if (response?.messageCode === 200 && response?.messageType === 'success') {
@@ -1854,8 +2016,12 @@ const Users = () => {
         }),
         []
     )
-
-
+    const [firstLoad, setFirstLoad] = useState(true)
+    useEffect(() => {
+        if (approvedUsers && approvedUsers.length > 0) {
+            setFirstLoad(false)
+        }
+    }, [approvedUsers])
     useEffect(() => {
         const maxPageIndex = Math.max(0, Math.ceil(memoizedUserApprovedData.length / paginationUserApproved.pageSize) - 1);
         if (paginationUserApproved.pageIndex > maxPageIndex) {
@@ -1899,6 +2065,22 @@ const Users = () => {
             return desc ? -cmp : cmp;
         });
     }, [filteredUserApprovedData, userApprovedSorting, memoizedColumnsUserApproved]);
+    const [phone, setPhone] = useState('')
+    const [error, setError] = useState(false)
+    const [country, setCountry] = useState('us')
+    const handlePhoneChange = (value, data) => {
+        // ✅ detect country change
+        if (data.countryCode !== country) {
+            setCountry(data.countryCode)
+
+            // ✅ keep only new dial code
+            setPhone(data.dialCode)
+            return
+        }
+
+        // ✅ normal typing
+        setPhone(value)
+    }
 
 
 
@@ -1940,7 +2122,9 @@ const Users = () => {
                         {paginationUserApproval &&
                             <MaterialReactTable
                                 columns={memoizedColumns}
-                                data={userApprovalPaginatedData}
+                                // data={userApprovalPaginatedData}
+                                // data={(usersData.loading || firstLoad) ? [] : userApprovalPaginatedData}
+                                data={userApprovalPaginatedData || []}
                                 enableSorting
                                 enableMultiSort={false}
                                 initialState={memoizedInitialState}
@@ -1948,7 +2132,7 @@ const Users = () => {
                                     pagination: paginationUserApproval,
                                     sorting: userApprovalSorting,
                                     globalFilter: userApprovalGlobalFilter,
-                                    isLoading: usersData.loading,
+                                    isLoading: usersData.loading || firstLoad,
                                 }}
                                 onSortingChange={(updater) => {
                                     setUserApprovalSorting((prev) => {
@@ -2105,15 +2289,13 @@ const Users = () => {
                                 //         <Typography className="no-data-table">No data available</Typography>
                                 //     </Box>
                                 // )}
-                                renderEmptyRowsFallback={() => {
-                                    if (usersData.loading) return null
-
-                                    return (
-                                        <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                            <Typography className="no-data-table">No data available</Typography>
+                                renderEmptyRowsFallback={() =>
+                                    (usersData.loading || firstLoad) ? null : (
+                                        <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
+                                            <Typography textAlign="center">No data available</Typography>
                                         </Box>
                                     )
-                                }}
+                                }
                             />
 
                         }
@@ -2142,16 +2324,14 @@ const Users = () => {
                         {paginationUserApproved &&
                             <MaterialReactTable
                                 columns={memoizedColumnsUserApproved}
-                                data={userApprovedPaginatedData}
+                                data={userApprovedPaginatedData || []}
                                 enableSorting
                                 enableMultiSort={false}
                                 initialState={memoizedApprovedUsersInitialState}
                                 state={{
                                     pagination: paginationUserApproved,
                                     sorting: userApprovedSorting,
-                                    isLoading: usersData.loading,
-                                    // showProgressBars: usersData.loading,
-                                    // globalFilter: userApprovedGlobalFilter,
+                                    isLoading: usersData.loading || firstLoad,
                                 }}
                                 onSortingChange={(updater) => {
                                     setUserApprovedSorting((prev) => {
@@ -2307,13 +2487,8 @@ const Users = () => {
                                         </Box>
                                     )
                                 }}
-                                // renderEmptyRowsFallback={() => (
-                                //     <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                //         <Typography className="no-data-table">No data available</Typography>
-                                //     </Box>
-                                // )}
                                 renderEmptyRowsFallback={() => {
-                                    if (usersData.loading) return null
+                                    !(usersData.loading || firstLoad)
 
                                     return (
                                         <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
@@ -2427,9 +2602,14 @@ const Users = () => {
                         <Button onClick={handleCloseAddRole} variant='outlined'>
                             Cancel
                         </Button>
-                        <Button type='submit' variant='contained' color='warning'>
-                            Save
-                        </Button>
+                       <Button
+  type='submit'
+  variant='contained'
+  color='warning'
+  disabled={inviteLoading}
+>
+    {inviteLoading ? <CircularProgress size={18} color="inherit" /> : 'Save' }
+</Button>
                     </DialogActions>
                 </form>
             </Dialog>
@@ -2457,7 +2637,7 @@ const Users = () => {
                 </DialogContent>
                 <DialogActions className="cus-secondary-redbtn">
                     <Button onClick={handleClickCloseDeactivate} variant='outlined'>No</Button>
-                    <Button variant='contained' color='warning' onClick={handleUserStatusChange}>Yes</Button>
+                    <Button  disabled={deactivateLoading} variant='contained' color='warning' onClick={handleUserStatusChange}> {deactivateLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Yes'}</Button>
                 </DialogActions>
             </Dialog>
 
@@ -2485,8 +2665,8 @@ const Users = () => {
                 </DialogContent>
                 <DialogActions className="cus-secondary-greenbtn">
                     <Button onClick={handleClickCloseLogin} variant='outlined'>No</Button>
-                    <Button variant='contained' color='warning' type='button' onClick={handleConfirmLoginAs}>
-                        Yes
+                    <Button variant='contained' color='warning' type='button'  disabled={loginLoading} onClick={handleConfirmLoginAs}>
+                        {loginLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Yes'}
                     </Button>
                 </DialogActions>
             </Dialog>
@@ -2546,7 +2726,7 @@ const Users = () => {
                         </Box>
                         <DialogActions>
                             <Button onClick={handleClickCloseResetPassword} variant='outlined'>No</Button>
-                            <Button variant='contained' color='warning' type='submit'>Yes</Button>
+                            <Button variant='contained' disabled={resetLoading} color='warning' type='submit'>{resetLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Yes'}</Button>
                         </DialogActions>
                     </form>
                 </DialogContent>
@@ -2645,7 +2825,7 @@ const Users = () => {
                             </Grid>
 
                             <Grid item xs={12} sm={6} md={6}>
-                                <Controller
+                                {/* <Controller
                                     name="phone"
                                     control={controlEdit}
                                     render={({ field }) => (
@@ -2657,6 +2837,137 @@ const Users = () => {
                                             helperText={errorsEdit.phone?.message}
                                         />
                                     )}
+                                /> */}
+                                {/* <PhoneInput
+                                    country={'us'}
+                                    enableSearch
+                                    value={''}
+                                    placeholder="Enter phone number"
+                                    onChange={(phone) => console.log(phone)}
+                                    inputStyle={{
+                                        width: '100%',
+                                        height: '42px', fontSize: '12px',
+                                        borderRadius: '6px',
+                                        borderColor: errorsEdit.phone ? 'red' : '#d9d9d9'
+                                    }}
+                                    specialLabel="Phone Number"
+                                /> */}
+                                {/* <Controller
+                                    name="phone"
+                                    control={controlEdit}
+                                    render={({ field }) => (
+                                        <PhoneInput
+                                            country={'us'}
+                                            enableSearch
+                                            value={field.value || ''}
+                                            countryCodeEditable={false}
+                                            placeholder="Enter phone number"
+                                            onChange={(phone, data, event, formattedValue) => {
+                                                if (phone.length < data.dialCode.length) return
+                                                field.onChange(phone)
+                                            }}
+                                            inputStyle={{
+                                                width: '100%',
+                                                height: '42px',
+                                                fontSize: '12px',
+                                                borderRadius: '6px',
+                                                borderColor: errorsEdit.phone ? 'red' : '#d9d9d9'
+                                            }}
+                                            specialLabel="Phone Number"
+                                        />
+                                    )}
+                                /> */}
+
+                                {/* <Controller
+                                    name="phone"
+                                    control={controlEdit}
+                                    render={({ field }) => {
+
+                                        const handlePhoneChange = (value, data) => {
+                                            const dialCode = data.dialCode || ''
+                                            const formattedDialCode = '+' + dialCode
+
+                                            if (data.countryCode !== country) {
+                                                setCountry(data.countryCode)
+                                                field.onChange(formattedDialCode)
+                                                return
+                                            }
+
+                                            if (!value.startsWith(formattedDialCode)) {
+                                                field.onChange(formattedDialCode)
+                                                return
+                                            }
+
+                                            field.onChange(value)
+                                        }
+
+                                        return (
+                                            <PhoneInput
+                                                country="us"
+                                                enableSearch
+                                                value={field.value || ''}
+
+                                                countryCodeEditable={false}
+
+                                                placeholder=""
+                                                onChange={handlePhoneChange}
+
+                                                inputProps={{
+                                                    name: field.name,
+                                                    autoComplete: 'off'
+                                                }}
+
+                                                specialLabel="Phone Number"
+                                            />
+                                        )
+                                    }}
+                                /> */}
+                                <Controller
+                                    name="phone"
+                                    control={controlEdit}
+                                    defaultValue="+1"
+                                    render={({ field }) => {
+
+                                        let safeValue = field.value || '+1'
+
+                                        if (safeValue && !safeValue.startsWith('+1')) {
+                                            const digits = safeValue.replace(/\D/g, '').slice(-10)
+                                            safeValue = `+1${digits}`
+                                        }
+
+                                        const handlePhoneChange = (value) => {
+                                            let digits = value.replace(/\D/g, '')
+
+                                            if (digits.startsWith('1')) {
+                                                digits = digits.slice(1)
+                                            }
+
+                                            digits = digits.slice(0, 10)
+
+                                            field.onChange(`+1${digits}`)
+                                        }
+
+                                        return (
+                                            <PhoneInput
+                                                country={'us'}
+                                                onlyCountries={['us']}
+                                                disableDropdown
+                                                countryCodeEditable={false}
+                                                disableCountryCode={false}
+
+                                                value={safeValue}
+
+                                                onChange={handlePhoneChange}
+
+                                                inputProps={{
+                                                    name: field.name,
+                                                    autoComplete: 'off'
+                                                }}
+
+                                                specialLabel="Phone Number"
+                                            />
+                                        )
+                                    }}
                                 />
                             </Grid>
 
@@ -4087,7 +4398,7 @@ const Users = () => {
                                 </Typography>
                             </Grid>
                             <Grid item xs={12} md={4} sx={{ textAlign: 'end' }} >
-                                <Button variant='contained' type='submit'>Save</Button>
+                                <Button variant='contained' type='submit'  disabled={editLoading}> {editLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Save'}</Button>
                             </Grid>
                         </Grid>
                     </DialogActions>

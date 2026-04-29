@@ -17,7 +17,8 @@ import {
     DialogContent,
     DialogActions,
     MenuItem,
-    Menu
+    Menu,
+    CircularProgress
 } from '@mui/material'
 
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -35,7 +36,7 @@ const SterileKits = () => {
     const sterilekit = useSterileKits()
     const { setLoading } = useSpinner()
     const fileInputRef = useRef(null)
-
+    const isLoading = sterilekit.loading;
     const [sterileKits, setSterileKitsFile] = useState(null)
 
     useEffect(() => {
@@ -60,9 +61,9 @@ const SterileKits = () => {
     }
 
 
-    useEffect(() => {
-        setLoading(sterilekit.loading)
-    }, [sterilekit.loading, setLoading])
+    // useEffect(() => {
+    //     setLoading(sterilekit.loading)
+    // }, [sterilekit.loading, setLoading])
 
 
     const sterileKitsSchema = yup.object().shape({
@@ -95,60 +96,76 @@ const SterileKits = () => {
                         <Typography className="text-orange" variant='h4' sx={{ color: '#fdb615', }}>
                             Sterile Kits
                         </Typography>
-
-                        <form onSubmit={handleSubmit(onSubmitUploadFile)}>
-                            <Grid container>
-                                <Grid item sm={8} xs={12} md={6}>
-                                    <Controller
-                                        name="file"
-                                        control={pricingControl}
-                                        rules={{
-                                            required: 'Please select a valid .xlsx file'
-                                        }}
-                                        render={({ field: { onChange, ref } }) => (
-                                            <TextField
-                                                sx={{ mt: 0, mb: 0 }}
-                                                fullWidth
-                                                className="custom-file-label"
-                                                type="file"
-                                                error={!!errors.file}
-                                                helperText={errors.file?.message}
-                                                InputLabelProps={{
-                                                    shrink: true,
-                                                }}
-                                                inputProps={{
-                                                    accept: '.xlsx'
-                                                }}
-                                                inputRef={fileInputRef}
-                                                onChange={e => {
-                                                    const file = e.target.files[0]
-                                                    onChange(file)
-                                                }}
-                                                variant="outlined"
-                                                margin="normal"
-                                                rules={{
-                                                    required: 'Please select a valid .xlsx file'
-                                                }}
-                                            />
-                                        )}
-                                    />
-                                    {sterileKits &&
-                                        <Box className="capCodes Download" sx={{ display: 'flex', gap: '2px', alignItem: 'center', mb: 5 }}>
-                                            <Icon icon='mdi:file-excel-outline' width={20} height={20} />
-                                            <Link href={sterileKits} target="_blank" download=""> Download Current Spreadsheet</Link>
-                                        </Box>
-                                    }
-                                    <Button
-                                        type="submit"
-                                        variant="contained"
-                                        color="warning"
-                                        sx={{ mt: 2 }}
-                                    >
-                                        Save
-                                    </Button>
+                        {isLoading ? (
+                            <Box
+                                sx={{
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                    minHeight: 200
+                                }}
+                            >
+                                <CircularProgress
+                                    size={40}
+                                    thickness={4}
+                                    sx={{ color: '#fdb615' }}
+                                />
+                            </Box>
+                        ) : (
+                            <form onSubmit={handleSubmit(onSubmitUploadFile)}>
+                                <Grid container>
+                                    <Grid item sm={8} xs={12} md={6}>
+                                        <Controller
+                                            name="file"
+                                            control={pricingControl}
+                                            rules={{
+                                                required: 'Please select a valid .xlsx file'
+                                            }}
+                                            render={({ field: { onChange, ref } }) => (
+                                                <TextField
+                                                    sx={{ mt: 0, mb: 0 }}
+                                                    fullWidth
+                                                    className="custom-file-label"
+                                                    type="file"
+                                                    error={!!errors.file}
+                                                    helperText={errors.file?.message}
+                                                    InputLabelProps={{
+                                                        shrink: true,
+                                                    }}
+                                                    inputProps={{
+                                                        accept: '.xlsx'
+                                                    }}
+                                                    inputRef={fileInputRef}
+                                                    onChange={e => {
+                                                        const file = e.target.files[0]
+                                                        onChange(file)
+                                                    }}
+                                                    variant="outlined"
+                                                    margin="normal"
+                                                    rules={{
+                                                        required: 'Please select a valid .xlsx file'
+                                                    }}
+                                                />
+                                            )}
+                                        />
+                                        {sterileKits &&
+                                            <Box className="capCodes Download" sx={{ display: 'flex', gap: '2px', alignItem: 'center', mb: 5 }}>
+                                                <Icon icon='mdi:file-excel-outline' width={20} height={20} />
+                                                <Link href={sterileKits} target="_blank" download=""> Download Current Spreadsheet</Link>
+                                            </Box>
+                                        }
+                                        <Button
+                                            type="submit"
+                                            variant="contained"
+                                            color="warning"
+                                            sx={{ mt: 2 }}
+                                        >
+                                            Save
+                                        </Button>
+                                    </Grid>
                                 </Grid>
-                            </Grid>
-                        </form>
+                            </form>
+                        )}
                     </Box>
                 </CardContent >
             </Card >

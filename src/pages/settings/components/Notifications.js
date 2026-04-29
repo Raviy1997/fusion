@@ -11,6 +11,7 @@ import {
     Checkbox,
     FormGroup,
     FormControlLabel,
+    CircularProgress,
 } from '@mui/material'
 import { notification } from 'src/hooks/settings/notification'
 import { useSpinner } from 'src/context/SpinnerContext'
@@ -20,7 +21,7 @@ const Notifications = () => {
     const emailNotification = notification()
     const { setLoading } = useSpinner()
     const data = emailNotification?.notification
-
+    const isLoading = emailNotification.loading;
     const [isChecked, setIsChecked] = useState(false)
 
     const handleCheckboxChange = async (event) => {
@@ -47,9 +48,9 @@ const Notifications = () => {
         emailNotification.fetchNotification()
     }, [])
 
-    useEffect(() => {
-        setLoading(emailNotification.loading)
-    }, [emailNotification.loading, setLoading])
+    // useEffect(() => {
+    //     setLoading(emailNotification.loading)
+    // }, [emailNotification.loading, setLoading])
 
 
     useEffect(() => {
@@ -70,28 +71,44 @@ const Notifications = () => {
                         <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#fdb615', }}>
                             TrayMinder Email Notifications
                         </Typography>
+                        {isLoading ? (
+                            <Box
+                                sx={{
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                    height: '150px'
+                                }}
+                            >
+                                <CircularProgress
+                                    size={40}
+                                    thickness={4}
+                                    sx={{ color: '#fdb615' }}
+                                />
+                            </Box>
+                        ) : (
+                            <Grid container spacing={3}>
+                                <Grid item xs={6}>
+                                    <FormGroup row>
+                                        <FormControlLabel
+                                            label='Enable/Disable Email Notifications'
+                                            control={
+                                                <Checkbox
+                                                    name='emailNotifications'
+                                                    checked={isChecked}
+                                                    onChange={handleCheckboxChange}
+                                                    sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
+                                                />
+                                            }
+                                        />
+                                    </FormGroup>
+                                </Grid>
 
-                        <Grid container spacing={3}>
-                            <Grid item xs={6}>
-                                <FormGroup row>
-                                    <FormControlLabel
-                                        label='Enable/Disable Email Notifications'
-                                        control={
-                                            <Checkbox
-                                                name='emailNotifications'
-                                                checked={isChecked}
-                                                onChange={handleCheckboxChange}
-                                                sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
-                                            />
-                                        }
-                                    />
-                                </FormGroup>
+                                <Grid item xs={6}>
+
+                                </Grid>
                             </Grid>
-
-                            <Grid item xs={6}>
-
-                            </Grid>
-                        </Grid>
+                        )}
                     </CardContent>
                 </Card>
             </Box>
