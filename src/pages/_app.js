@@ -91,7 +91,7 @@ NProgress.configure({
 
 if (themeConfig.routingLoader) {
   Router.events.on('routeChangeStart', () => {
-    NProgress.start()
+    // NProgress.start()
     document.body.classList.add('route-changing')
     document.body.setAttribute('aria-busy', 'true')
     const allElems = document.querySelectorAll('*')
@@ -101,7 +101,7 @@ if (themeConfig.routingLoader) {
   })
 
   const handleRouteChangeEnd = () => {
-    NProgress.done()
+    // NProgress.done()
     document.body.classList.remove('route-changing')
     document.body.removeAttribute('aria-busy')
     const allElems = document.querySelectorAll('*')

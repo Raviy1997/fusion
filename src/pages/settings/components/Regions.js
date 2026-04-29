@@ -1,5 +1,6 @@
 // ** React Imports
 import { useEffect, useMemo, useState } from 'react'
+import CircularProgress from '@mui/material/CircularProgress'
 
 // ** MUI Imports
 import { styled } from '@mui/material/styles'
@@ -127,7 +128,10 @@ const Regions = () => {
         },
     ], []);
 
-
+const [addRegionLoading, setAddRegionLoading] = useState(false)
+const [editRegionLoading, setEditRegionLoading] = useState(false)
+const [deleteRegionLoading, setDeleteRegionLoading] = useState(false)
+const [warningLoading, setWarningLoading] = useState(false)
     // const groupData = locationGroup()
     const regionList = regions()
     const { setLoading } = useSpinner()
@@ -289,7 +293,34 @@ const Regions = () => {
     }, [nameValue, setValue])
 
 
-    const onSubmit = async (data) => {
+    // const onSubmit = async (data) => {
+    //     let selectedDistributors = data.distributors;
+
+    //     const isOnlyDefaultSelected =
+    //         selectedDistributors.length === 1 &&
+    //         selectedDistributors[0]?.LocationGroupID === "0";
+
+    //     if (isOnlyDefaultSelected) {
+    //         selectedDistributors = [defaultOption];
+    //     }
+
+    //     const formattedData = {
+    //         region_name: data.name,
+    //         tp_link: data.portalLink,
+    //         distributor_lg_name_lg_id: selectedDistributors,
+    //         branch_name: data.branchPreview
+    //     }
+    //     const res = await regionList.addRegion(formattedData)
+    //     if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //         reset()
+    //         handleCloseAddRole()
+    //         setSelectedRow(null)
+    //     }
+    // }
+const onSubmit = async (data) => {
+    try {
+        setAddRegionLoading(true)
+
         let selectedDistributors = data.distributors;
 
         const isOnlyDefaultSelected =
@@ -306,14 +337,20 @@ const Regions = () => {
             distributor_lg_name_lg_id: selectedDistributors,
             branch_name: data.branchPreview
         }
+
         const res = await regionList.addRegion(formattedData)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             reset()
             handleCloseAddRole()
             setSelectedRow(null)
         }
-    }
 
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setAddRegionLoading(false)
+    }
+}
 
     const handleEdit = (row) => {
         setSelectedRow(row)
@@ -340,7 +377,36 @@ const Regions = () => {
 
     }
 
-    const handleEditRegionSubmit = async (data) => {
+    // const handleEditRegionSubmit = async (data) => {
+    //     let selectedDistributors = data.distributors;
+
+    //     const isOnlyDefaultSelected =
+    //         selectedDistributors.length === 1 &&
+    //         selectedDistributors[0]?.LocationGroupID === "0";
+
+    //     if (isOnlyDefaultSelected) {
+    //         selectedDistributors = [defaultOption];
+    //     }
+
+    //     const formattedData = {
+    //         region_id: selectedRow?.regionID,
+    //         region_name: data.name,
+    //         tp_link: data.portalLink,
+    //         distributor_lg_name_lg_id: selectedDistributors,
+    //         branch_name: data.branchPreview
+    //     }
+
+    //     const res = await regionList.updateRegion(formattedData)
+    //     if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //         reset()
+    //         handleEditClose()
+    //         setSelectedRow(null)
+    //     }
+    // }
+const handleEditRegionSubmit = async (data) => {
+    try {
+        setEditRegionLoading(true)
+
         let selectedDistributors = data.distributors;
 
         const isOnlyDefaultSelected =
@@ -365,11 +431,30 @@ const Regions = () => {
             handleEditClose()
             setSelectedRow(null)
         }
+
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setEditRegionLoading(false)
     }
+}
 
+    // const handleDeleteRegionSubmit = async (e) => {
+    //     e.preventDefault()
 
-    const handleDeleteRegionSubmit = async (e) => {
-        e.preventDefault()
+    //     if (selectedRow?.regionID) {
+    //         const res = await regionList.deleteRegion(selectedRow.regionID)
+    //         if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //             handleClickDeleteClose()
+    //             setSelectedRow(null)
+    //         }
+    //     }
+    // }
+const handleDeleteRegionSubmit = async (e) => {
+    e.preventDefault()
+
+    try {
+        setDeleteRegionLoading(true)
 
         if (selectedRow?.regionID) {
             const res = await regionList.deleteRegion(selectedRow.regionID)
@@ -378,8 +463,13 @@ const Regions = () => {
                 setSelectedRow(null)
             }
         }
-    }
 
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setDeleteRegionLoading(false)
+    }
+}
 
     const handleAddRoleClickOpen = () => {
         setIsAddMode(true);
@@ -394,7 +484,22 @@ const Regions = () => {
     }
 
 
-    const handleRegionWarningProceed = () => {
+    // const handleRegionWarningProceed = () => {
+
+    //     setOpenRegionWarning(false);
+
+    //     if (pendingDistributor && pendingNewValue.length) {
+    //         const updated = pendingNewValue.filter(opt => !opt?.isDefault);
+    //         setValue('distributors', updated);
+    //     }
+
+    //     setPendingDistributor(null);
+    //     setPendingNewValue([]);
+    //     setOpenEdit(true);
+    // };
+const handleRegionWarningProceed = async () => {
+    try {
+        setWarningLoading(true)
 
         setOpenRegionWarning(false);
 
@@ -407,11 +512,12 @@ const Regions = () => {
         setPendingNewValue([]);
         setOpenEdit(true);
 
-
-        // setOpenRegionWarning(false);
-        // setOpenEdit(true);
-    };
-
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setWarningLoading(false)
+    }
+};
     const handleClickCloseRegionWarning = () => {
         setOpenRegionWarning(false);
         setPendingDistributor(null);
@@ -579,8 +685,9 @@ const Regions = () => {
                                 pagination,
                                 globalFilter,
                                 sorting,
-                                // isLoading: regionList.loading
-                                isLoading: regionList.loading || !regionList?.trayMinders?.data
+                                isLoading: !(addRegionLoading || editRegionLoading || deleteRegionLoading || warningLoading) &&
+  (regionList.loading || !regionList?.trayMinders?.data)
+                                // isLoading: regionList.loading || !regionList?.trayMinders?.data
                             }}
                             onSortingChange={(updater) => {
                                 setSorting((prev) => {
@@ -872,7 +979,8 @@ const Regions = () => {
 
                     <DialogActions>
                         <Button onClick={handleCloseAddRole} variant='outlined'>Close</Button>
-                        <Button variant='contained' color='warning' type='submit'>Save Region & Create Branch</Button>
+                        <Button variant='contained' color='warning' type='submit' disabled={addRegionLoading}>
+  {addRegionLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Save Region & Create Branch'}</Button>
                     </DialogActions>
                 </form>
             </Dialog>
@@ -968,7 +1076,8 @@ const Regions = () => {
 
                         <DialogActions>
                             <Button onClick={handleEditClose} variant='outlined'>Close</Button>
-                            <Button variant='contained' color='warning' type='submit'>Save</Button>
+                            <Button variant='contained' color='warning' type='submit' disabled={editRegionLoading}>
+  {editRegionLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Save'}</Button>
                         </DialogActions>
                     </form>
                 </Box>
@@ -995,7 +1104,8 @@ const Regions = () => {
                     </DialogContent>
                     <DialogActions >
                         <Button onClick={handleClickDeleteClose} variant='outlined'>No</Button>
-                        <Button variant='contained' color='warning' type='submit'>Yes</Button>
+                        <Button variant='contained' color='warning' type='submit' disabled={deleteRegionLoading}>
+  {deleteRegionLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Yes'}</Button>
                     </DialogActions >
                 </form>
             </Dialog >
@@ -1032,7 +1142,8 @@ const Regions = () => {
                     <Button onClick={handleClickCloseRegionWarning} variant='outlined'>Cancel</Button>
                     <Button variant='contained' color='warning' type='submit' onClick={() => {
                         handleRegionWarningProceed();
-                    }}>Proceed</Button>
+                    }}  disabled={warningLoading}>
+  {warningLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Proceed'}</Button>
                 </DialogActions >
 
             </Dialog >

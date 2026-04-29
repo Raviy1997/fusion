@@ -1932,13 +1932,16 @@ body .pdfSec h1 {
 }
 .Moduleloader {
   position: fixed;
-  top: 0px;
+  right: 21px;
+  width: calc(100%-310px);
+  /* top: 0px; */
+  bottom: 0;
   /* left: 0px; */
-  right: 0;
-  width: 100%;
+  /* right: 0; */
+  /* width: 100%; */
   height: 100%;
   text-align: center;
-  /* background-color: rgb(0 0 0 / 30%); */
+  background-color: rgb(0 0 0 / 30%);
   z-index: 9;
 }
 .Moduleloader img-spinner {
@@ -2144,7 +2147,7 @@ body .rs-picker-popup .rs-calendar .rs-calendar-table-cell-content {
 body .rs-calendar-table-cell-in-range:before,
 body .rs-calendar-table-cell-selected:before {
   margin: 0;
-  height: 30px;
+  height: 30px;  
 }
 body .rs-picker-daterange-header {
   display: none;
@@ -2971,7 +2974,9 @@ body .dashboard_skelton, body .global_spinner_loader .Moduleloader {
 }
 
 body.skelton-loading .global_spinner_loader .Moduleloader {
-    width: calc(100% - 260px);transition: 0.5s;
+    width: calc(100% - 310px);
+    transition: 0.5s;
+
 }
 
 body.skelton-loading .dashboard_skelton{
