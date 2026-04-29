@@ -19,6 +19,7 @@ import { useRouter } from 'next/router'
 import { userRoles } from 'src/hooks/settings/userRole'
 import { MaterialReactTable } from 'material-react-table'
 import toast from 'react-hot-toast'
+import CircularProgress from '@mui/material/CircularProgress'
 
 const ITEM_HEIGHT = 48
 const ITEM_PADDING_TOP = 8
@@ -71,7 +72,7 @@ const Mydistributors = () => {
     const route = useRouter()
     const [hasFocused, setHasFocused] = useState(false);
     const [anchorEl, setAnchorEl] = useState(null)
-
+const [inviteLoading, setInviteLoading] = useState(false)
     const handleClick = (event, row) => {
         setSelectedRow(row)
         setAnchorEl(event.currentTarget)
@@ -126,9 +127,16 @@ const Mydistributors = () => {
         // roles.fetchRoles()
     }, [])
 
+    // useEffect(() => {
+    //     setLoading(distributors.loading || usersData.loading || smsData.loading)
+    // }, [distributors.loading, usersData.loading, smsData.loading])
     useEffect(() => {
-        setLoading(distributors.loading || usersData.loading || smsData.loading)
-    }, [distributors.loading, usersData.loading, smsData.loading])
+    setLoading(
+        distributors.loading ||
+        smsData.loading ||
+        (!inviteLoading && usersData.loading)
+    )
+}, [distributors.loading, usersData.loading, smsData.loading, inviteLoading])
 
     const distributorData = distributors?.myDistributors?.distributors || []
     const locationGroupData = distributors?.myDistributors?.location_groups || []
@@ -320,17 +328,27 @@ const Mydistributors = () => {
         }
     });
 
-    const sendUserInvite = async (data) => {
+   const sendUserInvite = async (data) => {
+    try {
+        setInviteLoading(true) 
+
         const payload = {
             to_email: data.email,
             roleID: data.roles?.roleID
         }
 
         const res = await usersData.inviteUser(payload)
+
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleCloseInviteNewMemberModal()
-        } else { }
+        }
+
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setInviteLoading(false)
     }
+}
 
     const handleConfirmLoginAs = async () => {
         if (!selectedRow?.email) return
@@ -1042,8 +1060,11 @@ const Mydistributors = () => {
                             <Button onClick={handleCloseInviteNewMemberModal} variant='outlined'>
                                 Cancel
                             </Button>
-                            <Button type='submit' variant='contained' color='warning'>
-                                Save
+                            <Button type='submit' variant='contained' color='warning' disabled={inviteLoading}
+>
+  {inviteLoading ? (
+    <CircularProgress size={20} sx={{ color: '#fff' }} />
+  ) : 'Save'}
                             </Button>
                         </DialogActions>
                     </form>

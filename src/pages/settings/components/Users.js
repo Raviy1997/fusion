@@ -528,6 +528,15 @@ const Users = () => {
                     </Box>
                 ),
             },
+             {
+                accessorKey: 'role',
+                header: 'Role',
+                Cell: ({ row }) => (
+                    <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                        {row.original.role}
+                    </Typography>
+                ),
+            },
             {
                 accessorKey: 'url_name',
                 header: 'URL Name',
@@ -537,15 +546,7 @@ const Users = () => {
                     </Typography>
                 ),
             },
-            {
-                accessorKey: 'role',
-                header: 'Role',
-                Cell: ({ row }) => (
-                    <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
-                        {row.original.role}
-                    </Typography>
-                ),
-            },
+           
             {
                 accessorKey: 'username',
                 header: 'Username',
