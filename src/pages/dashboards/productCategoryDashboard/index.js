@@ -1219,16 +1219,29 @@ const index = () => {
                                     </Grid>
                                 </Grid> */}
                                 <Grid item xs={12} md={12} >
-                                    <Box className='doctorTrendsGraph show-markers' sx={{ px: 2, py: 2 }}>
-                                        {/* <ReactApexChart options={options} series={options.series} type="bar" height={400} /> */}
-                                        <ReactApexChart
-                                            options={topPerformersChartOptions}
-                                            series={topPerformersSeries}
-                                            type="bar"
-                                            height={isMobile ? 520 : 450}
-                                        />
-                                        {/* <Typography variant='div' sx={{ fontSize: 16 }}>Doctor Sales Trends Graph Bar</Typography> */}
-                                    </Box>
+                                    <Box className='doctorTrendsGraph show-markers' sx={{
+                    px: 2, py: 2, width: '100%',
+                    overflowX: 'auto',
+                  }}>
+                    {/* <ReactApexChart options={options} series={options.series} type="bar" height={400} /> */}
+                    <Box
+                      sx={{
+                        minWidth: isMobile ? 600 : '100%', // 👈 important
+                      }}
+                    >
+                      <ReactApexChart
+                        options={topPerformersChartOptions}
+                        series={topPerformersSeries}
+                        type="bar"
+                        height={isMobile ? 520 : 450}
+                      />
+                    </Box>
+ 
+ 
+ 
+ 
+                    {/* <Typography variant='div' sx={{ fontSize: 16 }}>Doctor Sales Trends Graph Bar</Typography> */}
+                  </Box>
 
                                 </Grid>
                             </Grid>

@@ -14,7 +14,7 @@ const TransparentSpinner = ({ sx }) => {
         display: 'flex',
         alignItems: 'center',
         flexDirection: 'column',
-        backgroundColor: 'transparent' ,
+        backgroundColor: 'white' ,
         justifyContent: 'center',
         ...sx
       }}
@@ -49,11 +49,11 @@ const TransparentSpinner = ({ sx }) => {
         />
       </svg> */}
         {/* <img src='/images/fusion-loader.png' width={'40px'} /> */}
-        <CircularProgress
+    {/* <CircularProgress
           size={40}
           thickness={4}
           sx={{ color: '#fdb615' }}
-        />
+        />  */}
       </Box>
     </Box>
   )

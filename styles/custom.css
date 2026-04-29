@@ -1932,13 +1932,14 @@ body .pdfSec h1 {
 }
 .Moduleloader {
   position: fixed;
-  right: 21px;
-  width: calc(100%-310px);
+  right: 0;
+  /* right: 21px; */
+  /* width: calc(100%-310px); */
   /* top: 0px; */
   bottom: 0;
   /* left: 0px; */
   /* right: 0; */
-  /* width: 100%; */
+  width: 100%;
   height: 100%;
   text-align: center;
   background-color: rgb(0 0 0 / 30%);
@@ -2976,6 +2977,7 @@ body .dashboard_skelton, body .global_spinner_loader .Moduleloader {
 body.skelton-loading .global_spinner_loader .Moduleloader {
     width: calc(100% - 310px);
     transition: 0.5s;
+     right: 21px;
 
 }
 

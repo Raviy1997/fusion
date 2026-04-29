@@ -763,9 +763,24 @@ const requestInventoryConfirmation = () => {
         <div>
 
             <Box className="general-header-title" >
-                <Typography className="content-header-title" variant='h2' sx={{ pt: 2 }}>
-                    Request Inventory <small>Review and confirm your request</small>
-                </Typography>
+                <Typography
+          className="content-header-title"
+          variant="h2"
+          sx={{ pt: 2 }}
+        >
+          Request Inventory{' '}
+ 
+          <Box
+            component="small"
+            sx={{
+              display: { xs: 'block', sm: 'inline' },
+              width: { xs: '100%', sm: 'auto' },
+              maxWidth: { xs: '174px', sm: 'none' }
+            }}
+          >
+            Review and confirm your request
+          </Box>
+        </Typography>
             </Box>
             <Card sx={{ padding: 10 }}>
                 <Grid container spacing={10}>
