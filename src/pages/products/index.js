@@ -38,7 +38,7 @@ const index = () => {
     const isFirstRun = useRef(true);
 
     useEffect(() => {
-        setLoading(productsArray.loading)
+        setLoading(true)
     }, [productsArray.loading, setLoading])
 
 

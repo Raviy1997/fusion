@@ -125,7 +125,7 @@ const Sms = () => {
     const includeIndividualsData = smsData?.sms?.data?.individualList || []
     const regionData = smsData?.sms?.data?.regionList || []
     const [time, setTime] = useState()
-
+    const [sendLoading, setSendLoading] = useState(false)
     const { setLoading } = useSpinner()
 
     useEffect(() => {
@@ -197,7 +197,48 @@ const Sms = () => {
         }
     }, [initialRegions])
 
-    const onSubmit = async (data) => {
+    // const onSubmit = async (data) => {
+    //     let selectedRoles = data.toRoles;
+    //     const isOnlyDefaultSelected = selectedRoles.length === 1 && selectedRoles[0]?.roleID === 0;
+
+    //     if (isOnlyDefaultSelected) {
+    //         selectedRoles = visibilityRoleData;
+    //     }
+
+    //     let selectedRegions = data.inRegions;
+    //     const isOnlyDefaultRegionSelected = selectedRegions.length === 1 && selectedRegions[0]?.regionID === 0;
+
+    //     if (isOnlyDefaultRegionSelected) {
+    //         selectedRegions = regionData;
+    //     }
+
+    //     let formattedScheduleDate = data.sms_schedule_date;
+    //     if (formattedScheduleDate) {
+    //         formattedScheduleDate = format(new Date(formattedScheduleDate), "yyyy-MM-dd'T'HH:mm");
+    //     }
+
+    //     const updatedData = {
+    //         ...data,
+    //         toRoles: selectedRoles,
+    //         inRegions: selectedRegions,
+    //         sms_schedule_date: formattedScheduleDate,
+
+    //     };
+
+    //     const res = await smsData.sendSMS(updatedData);
+    //     if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //         reset()
+    //         setValue('media', null);
+    //         if (fileInputRef.current) {
+    //             fileInputRef.current.value = '';
+    //         }
+    //         handleClickCloseWarningModal()
+    //     }
+    // };
+const onSubmit = async (data) => {
+    try {
+        setSendLoading(true) 
+
         let selectedRoles = data.toRoles;
         const isOnlyDefaultSelected = selectedRoles.length === 1 && selectedRoles[0]?.roleID === 0;
 
@@ -222,20 +263,27 @@ const Sms = () => {
             toRoles: selectedRoles,
             inRegions: selectedRegions,
             sms_schedule_date: formattedScheduleDate,
-
         };
 
         const res = await smsData.sendSMS(updatedData);
+
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             reset()
             setValue('media', null);
+
             if (fileInputRef.current) {
                 fileInputRef.current.value = '';
             }
+
             handleClickCloseWarningModal()
         }
-    };
 
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setSendLoading(false) 
+    }
+};
 
     const scheduleOption = watch('scheduleOption')
 
@@ -588,9 +636,9 @@ const Sms = () => {
                                     </Box>
                                     <Button variant="contained" color="warning" sx={{ mt: 4 }} type="button" onClick={() => {
                                         if (scheduleOption === 'sendNow') {
-                                            handleClickOpenWarningModal();   // 🔥 open modal
+                                            handleClickOpenWarningModal();   
                                         } else {
-                                            handleSubmit(onSubmit)();        // submit normally
+                                            handleSubmit(onSubmit)();       
                                         }
                                     }}
                                         onKeyDown={(e) => e.preventDefault()}>
@@ -623,7 +671,11 @@ const Sms = () => {
 
                 <DialogActions className="cus-secondary-redbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
                     <Button onClick={handleClickCloseWarningModal} variant='outlined'>Return</Button>
-                    <Button variant='contained' color='warning' type='button' onClick={handleSubmit(onSubmit)}>Send Now</Button>
+                    <Button variant='contained' color='warning' type='button' onClick={handleSubmit(onSubmit)}  disabled={sendLoading}
+>
+  {sendLoading ? (
+    <CircularProgress size={20} sx={{ color: '#fff' }} />
+  ) : 'Send Now'}</Button>
                 </DialogActions>
             </Dialog>
         </Box>

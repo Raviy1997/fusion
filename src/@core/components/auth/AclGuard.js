@@ -8,6 +8,7 @@ import { buildAbilityFor } from 'src/configs/acl'
 
 import NotAuthorized from 'src/pages/401'
 import Spinner from 'src/@core/components/spinner'
+import TransparentSpinner from 'src/@core/components/transparentSpinner'
 import BlankLayout from 'src/@core/layouts/BlankLayout'
 
 import { useAuth } from 'src/hooks/authentication/useAuth'
@@ -252,9 +253,10 @@ const AclGuard = props => {
       rolesData &&
       !isActivityLoading;
 
-    if (!isReady) {
-      return <Spinner />;
-    }
+    // if (!isReady) {
+    //   // return <Spinner />;
+    //   return <TransparentSpinner/>;
+    // }
     const rawMenuAccess =
       auth?.user?.custom_menu_accessibility && auth?.user.custom_menu_accessibility.length > 0
         ? auth?.user.custom_menu_accessibility
