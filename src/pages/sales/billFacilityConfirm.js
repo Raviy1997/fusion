@@ -1741,10 +1741,9 @@ const billFacilityConfirm = () => {
                                         submissionType !== 'PBCD') ? (
                                         cartItems?.map((item, index) => {
                                             const isLapiLocked = lapilockWithCapCodes.includes(item.product_number);
-                                            const isPercuFix = percufixProducts.includes(item.product_number);
                                             console.log(responseData, "ressssssssssssssssss")
 
-                                            if (submissionType === "LapiLock_Yes" || submissionType === "Normal") {
+                                            if (submissionType === "LapiLock_Yes" || submissionType === "Normal" || submissionType === "PBCI") {
                                                 return (
                                                     <tr key={index}>
                                                         <td>
