@@ -31,18 +31,32 @@ const index = () => {
     const productCategory = useProductCategoryDashboards()
     const { setLoading } = useSpinner()
     const { dashboardLoading, setDashboardLoading } = useDashboardLoading();
-
+const [yoyDownLoading, setYoyDownLoading] = useState(false)
+const [yoyUpLoading, setYoyUpLoading] = useState(false)
+const [momDownLoading, setMomDownLoading] = useState(false)
+const [momUpLoading, setMomUpLoading] = useState(false)
     useEffect(() => {
         productCategory.fetchProductCategoryDashboard()
     }, [])
 
-    useEffect(() => {
-        const isLoading =
-            productCategory.loading
+    // useEffect(() => {
+    //     const isLoading =
+    //         productCategory.loading
 
-        setDashboardLoading(isLoading);
-    }, [productCategory.loading]);
+    //     setDashboardLoading(isLoading);
+    // }, [productCategory.loading]);
+useEffect(() => {
+    const isLoading = productCategory.loading
 
+   setDashboardLoading(
+  !(yoyDownLoading || yoyUpLoading || momDownLoading || momUpLoading) &&
+  productCategory.loading
+)
+
+}, [productCategory.loading,  yoyDownLoading,
+    yoyUpLoading,
+    momDownLoading,
+    momUpLoading]);
 
     const dashboardData = productCategory?.productCategoryDashboards || null
     const filteredDashboardData = productCategory?.filteredProductCategoryDashboards || null
@@ -911,7 +925,8 @@ const index = () => {
         if (selectedCategories === 'All') {
             selectedCategories = allProductCategories;
         }
-
+ try {
+        setYoyDownLoading(true)
         const res = await productCategory.fetchFilteredDoctorTrend(selectedCategories, 'yoy_down', days)
 
         if (res?.messageCode === 200 && res?.messageType === 'success') {
@@ -920,6 +935,9 @@ const index = () => {
             const rows = res?.data?.sales_trend_down ?? baseYoySalesTrendDownData;
             setYoyDownData(rows);
         }
+          } finally {
+        setYoyDownLoading(false) 
+    }
     }
 
     const docTrendingUpYoY = async (event, field) => {
@@ -930,7 +948,8 @@ const index = () => {
         if (selectedCategories === 'All') {
             selectedCategories = allProductCategories;
         }
-
+ try {
+        setYoyUpLoading(true)
         const res = await productCategory.fetchFilteredDoctorTrend(selectedCategories, 'yoy_up', days)
 
         if (res?.messageCode === 200 && res?.messageType === 'success') {
@@ -939,7 +958,9 @@ const index = () => {
             const rows = res?.data?.sales_trend_up ?? baseYoySalesTrendDownData;
             setYoyUpData(rows);
         }
-
+ } finally {
+        setYoyUpLoading(false)
+    }
     }
 
     const docTrendingDownMoM = async (event, field) => {
@@ -950,7 +971,8 @@ const index = () => {
         if (selectedCategories === 'All') {
             selectedCategories = allProductCategories;
         }
-
+ try {
+        setMomDownLoading(true)
         const res = await productCategory.fetchFilteredDoctorTrend(selectedCategories, 'mom_down', days)
 
         if (res?.messageCode === 200 && res?.messageType === 'success') {
@@ -960,6 +982,9 @@ const index = () => {
             setMomDownData(rows);
 
         }
+         } finally {
+        setMomDownLoading(false)
+    }
     }
 
     const docTrendingUpMoM = async (event, field) => {
@@ -970,7 +995,8 @@ const index = () => {
         if (selectedCategories === 'All') {
             selectedCategories = allProductCategories;
         }
-
+ try {
+        setMomUpLoading(true)
         const res = await productCategory.fetchFilteredDoctorTrend(selectedCategories, 'mom_up', days)
 
         if (res?.messageCode === 200 && res?.messageType === 'success') {
@@ -980,6 +1006,10 @@ const index = () => {
             setMomUpData(rows);
 
         }
+            } finally {
+        setMomUpLoading(false)
+    }
+
     }
 
     const handleApplyTopDoc = () => {
@@ -1283,6 +1313,7 @@ const index = () => {
                                     </Box>
                                     <Box className='cus-tabel-data '>
                                         <DataGrid
+                                         loading={yoyDownLoading}
                                             autoHeight
                                             sx={{
                                                 '& .MuiTablePagination-select': {
@@ -1372,6 +1403,7 @@ const index = () => {
 
                                     <Box className='cus-tabel-data '>
                                         <DataGrid
+                                         loading={yoyUpLoading}
                                             autoHeight
                                             sx={{
                                                 '& .MuiTablePagination-select': {
@@ -1458,6 +1490,7 @@ const index = () => {
                                     </Box>
                                     <Box className='cus-tabel-data '>
                                         <DataGrid
+                                         loading={momDownLoading}
                                             autoHeight
                                             sx={{
                                                 '& .MuiTablePagination-select': {
@@ -1542,6 +1575,7 @@ const index = () => {
                                     </Box>
                                     <Box className='cus-tabel-data '>
                                         <DataGrid
+                                         loading={momUpLoading}
                                             autoHeight
                                             sx={{
                                                 '& .MuiTablePagination-select': {
