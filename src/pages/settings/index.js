@@ -89,7 +89,6 @@ const SettingPage = () => {
   // }
   // }
 const handleChange = (event, newValue) => {
-  // 👇 agar param present hai
   if (router.query.impersonateUserTab) {
     router.replace('/settings', undefined, { shallow: true }).then(() => {
       setValue(newValue)
