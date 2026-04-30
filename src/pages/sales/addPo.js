@@ -1614,11 +1614,13 @@ const addPo = () => {
 
                                     {(submissionType !== "LapiLock_No" &&
                                         submissionType !== "Lapilock-CodeOnly-ED" &&
-                                        submissionType !== "capcode") ? (
+                                        submissionType !== "capcode" &&
+                                        submissionType !== 'PBCO' &&
+                                        submissionType !== 'PBCD') ? (
                                         cartItems?.map((item, index) => {
                                             const isLapiLocked = lapilockWithCapCodes.includes(item?.product_number);
 
-                                            if (submissionType === "LapiLock_Yes" || submissionType === "Normal") {
+                                            if (submissionType === "LapiLock_Yes" || submissionType === "Normal" || submissionType === "PBCI") {
                                                 return (
                                                     <tr key={index}>
                                                         <td>
@@ -1709,7 +1711,8 @@ const addPo = () => {
                                         cartItems?.map((item, index) => {
                                             const isLapiLocked = lapilockWithCapCodes.includes(item?.product_number);
                                             // const shouldShowAddOns = submissionTypeEd.includes(submissionType)
-                                            const shouldShowAddOns = submissionTypeEd.includes(submissionType) && isLapiLocked;
+                                            const isPercuFix = percufixProducts.includes(item.product_number);
+                                            const shouldShowAddOns = (submissionTypeEd.includes(submissionType) && isLapiLocked) || (submissionTypeEd.includes(submissionType) && isPercuFix);
 
                                             // (submissionType === "Lapilock-CodeOnly-ED" || submissionType === "capcode") &&
                                             // isLapiLocked;
