@@ -734,19 +734,19 @@ const editCreateSalesOrder = () => {
         }
 
 
-        if (isCapCode && cartHasItems && cartHasOnlyCapCode) {
-            toast.custom((t) => (
-                <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
-                    <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
-                    <Box className="warning-content">
-                        <strong>Conflicting Items Detected</strong>
-                        <br />
-                        You cannot add a Cap Code item to your Case because it currently contains non-Cap Code items. Please clear your cart, add the Cap Code item first, and then proceed to add other parts.
-                    </Box>
-                </Box>
-            ), { duration: 3000 });
-            return;
-        }
+        // if (isCapCode && cartHasItems && cartHasOnlyCapCode) {
+        //     toast.custom((t) => (
+        //         <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
+        //             <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
+        //             <Box className="warning-content">
+        //                 <strong>Conflicting Items Detected</strong>
+        //                 <br />
+        //                 You cannot add a Cap Code item to your Case because it currently contains non-Cap Code items. Please clear your cart, add the Cap Code item first, and then proceed to add other parts.
+        //             </Box>
+        //         </Box>
+        //     ), { duration: 3000 });
+        //     return;
+        // }
 
 
         // if (isSterileKit && cartHasItems && cartHasOnlySterileKit) {
@@ -842,7 +842,7 @@ const editCreateSalesOrder = () => {
 
         const res = await productsArray.removeLapiLockCartItem({
             productNumbers: productNumbers,
-            submissionType: 'Normal',
+            submissionType: submissionType,
             soNum: so_num
         });
         if (res?.messageCode === 200 && res?.messageType === 'success') {
@@ -861,7 +861,7 @@ const editCreateSalesOrder = () => {
 
         const res = await productsArray.removeCapCodeCartItem({
             productNumbers: productNumbers,
-            submissionType: 'Normal',
+            submissionType: submissionType,
             soNum: so_num
         });
         if (res?.messageCode === 200 && res?.messageType === 'success') {
@@ -874,7 +874,7 @@ const editCreateSalesOrder = () => {
 
         const res = await productsArray.removeSterileCartItem({
             productNumbers: productNumbers,
-            submissionType: 'Normal',
+            submissionType: submissionType,
             soNum: so_num
         });
         if (res?.messageCode === 200 && res?.messageType === 'success') {
