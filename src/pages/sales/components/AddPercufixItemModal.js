@@ -45,19 +45,8 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     }
 }))
 
-const ITEM_HEIGHT = 48
-const ITEM_PADDING_TOP = 8
 
-const MenuProps = {
-    PaperProps: {
-        style: {
-            width: 250,
-            maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP
-        }
-    }
-}
-
-const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProducts, implantsProducts, allAddOns, isPriceLocked, myRole, selectedFacility, customers, soNum }) => {
+const AddPercufixItemModal = ({ open, handleClose, productDetails, implantsProducts, allAddOns, isPriceLocked, myRole, selectedFacility, customers, soNum }) => {
     const productsArray = featuredProducts()
     const billFacility = useBillFacility()
     const router = useRouter()
@@ -66,23 +55,18 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
     const [filteredImplants, setFilteredImplants] = useState([]);
     const [isInputFocused, setIsInputFocused] = useState(false);
     const [quantity, setQuantity] = useState(1)
-    const [lot, setLot] = useState('')
     const [price, setPrice] = useState('0.00')
     const [manualPrice, setManualPrice] = useState('0.00')
-    const [invoiceFormat, setInvoiceFormat] = useState('No');
+    const [invoiceFormat, setInvoiceFormat] = useState('PBCO');
     const [cartItems, setCartItems] = useState([]);
 
-    const [editQuantity, setEditQuantity] = useState(1);
-    const [editPrice, setEditPrice] = useState('0.00');
-    const [editLot, setEditLot] = useState('');
-    const [llProductDetails, setLlProductDetails] = useState(null);
+    const [pfProductDetails, setPfProductDetails] = useState(null);
     const [pendingAddOn, setPendingAddOn] = useState(null);
     const [editingItemId, setEditingItemId] = useState(null);
     const [cartTotalWithBestPrice, setCartTotalWithBestPrice] = useState("0.00");
-    const [submissionType, setSubmissionType] = useState("LapiLock_No")
+    const [submissionType, setSubmissionType] = useState("PBCO")
     const wrapperRef = useRef(null);
     const skipEffectRef = useRef(false);
-    const skipNextCalculationRef = useRef(false);
     const [priceModified, setPriceModified] = useState(false);
 
 
@@ -94,21 +78,19 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
 
     const [isOverrideRequested, setIsOverrideRequested] = useState(false);
     const [openEditItem, setOpenEditItem] = useState(false)
-    const [currentAddOnCode, setCurrentAddOnCode] = useState(null);
-    const [modalSaved, setModalSaved] = useState(false);
-    const [openLlOnly, setOpenLlOnly] = useState(false)
-    const [openLlWithExpanded, setOpenLlWithExpanded] = useState(false)
-    const [openLlCodeImplantsAddons, setOpenLlCodeImplantsAddons] = useState(false)
-    const [openLlImplantsAddons, setOpenLlImplantsAddons] = useState(false)
+    const [openPfOnly, setOpenPfOnly] = useState(false)
+    const [openPfWithExpanded, setOpenPfWithExpanded] = useState(false)
+    const [openPfCodeImplantsAddons, setOpenPfCodeImplantsAddons] = useState(false)
+    const [openPfImplantsAddons, setOpenPfImplantsAddons] = useState(false)
 
     const [hiddenModal, setHiddenModal] = useState(null);
 
-    const handleCloseLlCodeImplantsAddons = () => {
-        setOpenLlCodeImplantsAddons(false)
+    const handleClosePfCodeImplantsAddons = () => {
+        setOpenPfCodeImplantsAddons(false)
     }
 
-    const handleCloseLlImplantsAddons = () => {
-        setOpenLlImplantsAddons(false)
+    const handleClosePfImplantsAddons = () => {
+        setOpenPfImplantsAddons(false)
     }
 
     const selectedCustomer = customers?.find(customer =>
@@ -161,7 +143,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
             updatedProductDetails.default_unit_price = "0.00";
         }
 
-        setLlProductDetails(updatedProductDetails);
+        setPfProductDetails(updatedProductDetails);
 
         if (mode === 'edit') {
             setEditingItemId(partId);
@@ -195,34 +177,34 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
         setOpenEditItem(false)
     }
 
-    const handleClickOpenLlCodeOnly = () => {
-        setOpenLlOnly(true)
+    const handleClickOpenPfCodeOnly = () => {
+        setOpenPfOnly(true)
     }
 
-    const closeLlCodeOnly = () => {
-        setOpenLlOnly(false);
-        if (hiddenModal === 'LlWithExpanded') {
-            setOpenLlWithExpanded(true);
+    const closePfCodeOnly = () => {
+        setOpenPfOnly(false);
+        if (hiddenModal === 'PfWithExpanded') {
+            setOpenPfWithExpanded(true);
             setHiddenModal(null);
         }
     };
 
-    const closeLlWithExpanded = () => {
-        setOpenLlWithExpanded(false);
-        if (hiddenModal === 'LlCodeOnly') {
-            setOpenLlOnly(true);
+    const closePfWithExpanded = () => {
+        setOpenPfWithExpanded(false);
+        if (hiddenModal === 'PfCodeOnly') {
+            setOpenPfOnly(true);
             setHiddenModal(null);
         }
     };
 
 
 
-    const handleClickOpenLlWithExpanded = () => {
-        setOpenLlWithExpanded(true)
+    const handleClickOpenPfWithExpanded = () => {
+        setOpenPfWithExpanded(true)
     }
 
 
-    const handleYesClickInLlCodeOnly = () => {
+    const handleYesClickInPfCodeOnly = () => {
         skipEffectRef.current = true;
         lastValidBaseRef.current = currentSelectionRef.current;
 
@@ -268,10 +250,10 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
         } else {
             updateCartTotalWithBestPrice(product, cartItems);
         }
-        closeLlCodeOnly();
+        closePfCodeOnly();
     };
 
-    const handleYesClickInLlWithExpanded = () => {
+    const handleYesClickInPfWithExpanded = () => {
         skipEffectRef.current = true;
         lastValidBaseRef.current = currentSelectionRef.current
 
@@ -316,12 +298,12 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
         } else {
             updateCartTotalWithBestPrice(product, cartItems);
         }
-        closeLlWithExpanded();
+        closePfWithExpanded();
     };
 
 
-    const handleCloseLlCodeOnlyWithReset = () => {
-        setOpenLlOnly(false);
+    const handleClosePfCodeOnlyWithReset = () => {
+        setOpenPfOnly(false);
         skipEffectRef.current = true;
 
         const bestPrice = Number(product?.best_price) || 0;
@@ -348,24 +330,24 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
         }));
 
         setCartItems(updatedCartItems);
-        if (hiddenModal === 'LlWithExpanded') {
-            setOpenLlWithExpanded(true);
+        if (hiddenModal === 'PfWithExpanded') {
+            setOpenPfWithExpanded(true);
             setHiddenModal(null);
         }
     };
 
-    const handleNoClickInLlCodeOnly = () => {
-        handleCloseLlCodeOnlyWithReset();
+    const handleNoClickInPfCodeOnly = () => {
+        handleClosePfCodeOnlyWithReset();
     };
 
-    const handleNoClickInLlWithExpanded = () => {
-        handleCloseLlWithExpandedWithReset();
+    const handleNoClickInPfWithExpanded = () => {
+        handleClosePfWithExpandedWithReset();
     };
 
 
-    const handleCloseLlWithExpandedWithReset = () => {
+    const handleClosePfWithExpandedWithReset = () => {
 
-        setOpenLlWithExpanded(false);
+        setOpenPfWithExpanded(false);
         skipEffectRef.current = true;
 
         const bestPrice = Number(product?.best_price) || 0;
@@ -392,8 +374,8 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
             total_price: 0
         }));
         setCartItems(updatedCartItems);
-        if (hiddenModal === 'LlCodeOnly') {
-            setOpenLlOnly(true);
+        if (hiddenModal === 'PfCodeOnly') {
+            setOpenPfOnly(true);
             setHiddenModal(null);
         }
     };
@@ -415,22 +397,22 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
         const prev = prevInvoiceRef.current;
         const curr = invoiceFormat;
 
-        const was3rdOr4th = prev === 'Yes' || prev === 'ImplantAddOn-Only';
-        const is1stOr2nd = curr === 'No' || curr === 'Lapilock-CodeOnly-ED';
+        const was3rdOr4th = prev === 'PBCI' || prev === 'PIO';
+        const is1stOr2nd = curr === 'PBCO' || curr === 'PBCD';
 
         if (was3rdOr4th && is1stOr2nd) {
-            if (curr === 'No') {
-                if (openLlWithExpanded) {
-                    setOpenLlWithExpanded(false);
-                    setHiddenModal('LlWithExpanded');
+            if (curr === 'PBCO') {
+                if (openPfWithExpanded) {
+                    setOpenPfWithExpanded(false);
+                    setHiddenModal('PfWithExpanded');
                 }
-                handleClickOpenLlCodeOnly();
-            } else if (curr === 'Lapilock-CodeOnly-ED') {
-                if (openLlOnly) {
-                    setOpenLlOnly(false);
-                    setHiddenModal('LlCodeOnly');
+                handleClickOpenPfCodeOnly();
+            } else if (curr === 'PBCD') {
+                if (openPfOnly) {
+                    setOpenPfOnly(false);
+                    setHiddenModal('PfCodeOnly');
                 }
-                handleClickOpenLlWithExpanded();
+                handleClickOpenPfWithExpanded();
             }
         }
 
@@ -441,7 +423,6 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
     const handleIncrement = () => {
         setQuantity(prev => {
             const updated = prev + 1;
-            setEditQuantity(updated);
             return updated;
         });
     };
@@ -449,25 +430,24 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
     const handleDecrement = () => {
         setQuantity(prev => {
             const updated = prev > 1 ? prev - 1 : 1;
-            setEditQuantity(updated);
             return updated;
         });
     };
 
     useEffect(() => {
         if (priceModified) {
-            if (invoiceFormat === 'ImplantAddOn-Only' && !openLlImplantsAddons) {
+            if (invoiceFormat === 'PIO' && !openPfImplantsAddons) {
                 setPrice('0.00');
             } else if (Number(cartTotalWithBestPrice) > 0) {
                 setPrice(cartTotalWithBestPrice)
             } else if (cartItems.length === 0) {
                 setPrice(manualPrice)
-            } else if (invoiceFormat === 'Yes' && cartItems.length !== 0) {
+            } else if (invoiceFormat === 'PBCI' && cartItems.length !== 0) {
                 setPrice(manualPrice)
             }
             return;
         }
-        if (invoiceFormat === 'ImplantAddOn-Only' && !openLlImplantsAddons) {
+        if (invoiceFormat === 'PIO' && !openPfImplantsAddons) {
             setPrice('0.00');
         } else if (Number(cartTotalWithBestPrice) > 0) {
             setPrice(Number(cartTotalWithBestPrice).toFixed(2));
@@ -483,7 +463,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
             return;
         }
 
-        const validInvoiceFormats = ['Lapilock-CodeOnly-ED', 'No'];
+        const validInvoiceFormats = ['PBCD', 'PBCO'];
         const isValidInvoice = validInvoiceFormats.includes(invoiceFormat);
 
         if (!isValidInvoice) {
@@ -528,15 +508,15 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
         reset,
         getValues
     } = useForm({
-        invoiceFormat: 'No',
+        invoiceFormat: 'PBCO',
 
     })
 
     useEffect(() => {
         const current = watch('invoiceFormat');
         if (!current) {
-            setValue('invoiceFormat', 'No');
-            setInvoiceFormat('No');
+            setValue('invoiceFormat', 'PBCO');
+            setInvoiceFormat('PBCO');
         }
     }, []);
 
@@ -550,7 +530,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
             productNumber: partNumber,
             customerName: customerName,
             itemLine: invoiceFormat,
-            fusionFacilityId: selectedCustomer?.fusion_facility_id
+            fusionFacilityId: selectedCustomer?.fusion_facility_id || ''
         });
 
 
@@ -560,7 +540,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                 ...productData,
                 default_unit_price: Number(productData.price).toFixed(2)
             };
-            setLlProductDetails(productData);
+            setPfProductDetails(productData);
             setEditingItemId(null);
             handleClickOpenEditItem(productData.partId, productData, 'add');
 
@@ -609,7 +589,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
 
 
     const handleAddOrEditCartItem = async () => {
-        const productNum = llProductDetails?.num || '';
+        const productNum = pfProductDetails?.num || '';
 
         const inImplants = implantsProducts.some(item => item.product_num === productNum);
         const inAddOns = allAddOns.some(item => item.code === productNum);
@@ -623,21 +603,21 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
 
 
         const newItem = {
-            product_type: 'LapiLock',
+            product_type: 'PercuFix',
             item_type: item_type,
-            partId: llProductDetails?.partId,
-            product_number: llProductDetails?.num,
-            product_name: llProductDetails?.description,
-            upc: llProductDetails?.upc,
-            qnt: Number(llProductDetails?.qnt),
-            image: llProductDetails?.image,
-            unit_price: Number(llProductDetails?.price),
-            availability: llProductDetails?.availability,
-            uom: llProductDetails?.uom,
+            partId: pfProductDetails?.partId,
+            product_number: pfProductDetails?.num,
+            product_name: pfProductDetails?.description,
+            upc: pfProductDetails?.upc,
+            qnt: Number(pfProductDetails?.qnt),
+            image: pfProductDetails?.image,
+            unit_price: Number(pfProductDetails?.price),
+            availability: pfProductDetails?.availability,
+            uom: pfProductDetails?.uom,
             note: '',
-            lot_num: llProductDetails?.lot_num || '',
-            total_price: Number(llProductDetails?.price) * Number(llProductDetails?.qnt),
-            default_unit_price: Number(llProductDetails?.default_unit_price).toFixed(2) || "0.00"
+            lot_num: pfProductDetails?.lot_num || '',
+            total_price: Number(pfProductDetails?.price) * Number(pfProductDetails?.qnt),
+            default_unit_price: Number(pfProductDetails?.default_unit_price).toFixed(2) || "0.00"
         };
 
         setCartItems(prevCartItems => {
@@ -682,9 +662,6 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
         });
 
         setEditingItemId(null);
-        setEditQuantity(1);
-        setEditPrice('0.00');
-        setEditLot('');
         handleClickCloseEditItem();
         setSearchImplantTerm('');
     };
@@ -727,7 +704,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
         const updatedCartItems = [...cartItems, productItem];
 
         const res = await productsArray.addToCartLapiLockProduct(updatedCartItems, submissionType, soNum)
-        if (res.messageCode === 200 && res.message === 'success') {
+        if (res?.messageCode === 200 && res?.message === 'success') {
             if (router?.query?.so_num) {
                 billFacility.fetchEditItem(router?.query?.so_num)
             }
@@ -798,7 +775,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
     };
 
 
-    const [llProductResponse, setLlProductResponse] = useState(null)
+    const [llProductResponse, setPfProductResponse] = useState(null)
 
     const handleRemoveCartItem = (partId) => {
         setCartItems(prevItems =>
@@ -811,17 +788,17 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
 
     useEffect(() => {
         switch (invoiceFormat) {
-            case 'Yes':
-                setSubmissionType('LapiLock_Yes');
+            case 'PBCI':
+                setSubmissionType('PBCI');
                 break;
-            case 'No':
-                setSubmissionType('LapiLock_No');
+            case 'PBCO':
+                setSubmissionType('PBCO');
                 break;
-            case 'ImplantAddOn-Only':
-                setSubmissionType('LapiLock_ImplantAddOnOnly');
+            case 'PIO':
+                setSubmissionType('PIO');
                 break;
-            case 'Lapilock-CodeOnly-ED':
-                setSubmissionType('Lapilock-CodeOnly-ED');
+            case 'PBCD':
+                setSubmissionType('PBCD');
                 break;
             default:
                 setSubmissionType('Unknown');
@@ -829,8 +806,8 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
     }, [invoiceFormat]);
 
 
-    const lastValidBaseRef = useRef('No');
-    const currentSelectionRef = useRef('No');
+    const lastValidBaseRef = useRef('PBCO');
+    const currentSelectionRef = useRef('PBCO');
     const skipInvoiceEffect = useRef(false);
     const last3rd4thRef = useRef(null);
 
@@ -843,8 +820,8 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
         const prev = currentSelectionRef.current;
         const curr = invoiceFormat;
 
-        if (!prev && curr === "No") {
-            currentSelectionRef.current = "No";
+        if (!prev && curr === "PBCO") {
+            currentSelectionRef.current = "PBCO";
             lastValidBaseRef.current = null;
             return;
         }
@@ -911,7 +888,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
         }
         updateSelectionRefs(invoiceFormat);
 
-        if (invoiceFormat === 'No' || invoiceFormat === 'Lapilock-CodeOnly-ED') {
+        if (invoiceFormat === 'PBCO' || invoiceFormat === 'PBCD') {
             lastValidBaseRef.current = invoiceFormat;
         }
     }
@@ -923,20 +900,20 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
         setInvoiceFormat(revertTo);
         setValue('invoiceFormat', revertTo);
 
-        setOpenLlCodeImplantsAddons(false);
+        setOpenPfCodeImplantsAddons(false);
     }
 
-    const handleCancelLapilockNo = () => {
+    const handleCancelPercuFixNo = () => {
         skipInvoiceEffect.current = true;
 
-        const is1stOr2nd = invoiceFormat === 'No' || invoiceFormat === 'Lapilock-CodeOnly-ED';
+        const is1stOr2nd = invoiceFormat === 'PBCO' || invoiceFormat === 'PBCD';
         const revertTo = is1stOr2nd ? lastValidBaseRef.current : (last3rd4thRef.current || lastValidBaseRef.current);
 
 
         setInvoiceFormat(revertTo);
         setValue('invoiceFormat', revertTo);
 
-        setOpenLlOnly(false);
+        setOpenPfOnly(false);
         currentSelectionRef.current = revertTo;
 
     }
@@ -944,14 +921,14 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
     const handleCancelSecondOption = () => {
         skipInvoiceEffect.current = true;
 
-        const is1stOr2nd = invoiceFormat === 'No' || invoiceFormat === 'Lapilock-CodeOnly-ED';
+        const is1stOr2nd = invoiceFormat === 'PBCO' || invoiceFormat === 'PBCD';
         const revertTo = is1stOr2nd ? lastValidBaseRef.current : (last3rd4thRef.current || lastValidBaseRef.current);
 
 
         setInvoiceFormat(revertTo);
         setValue('invoiceFormat', revertTo);
 
-        setOpenLlWithExpanded(false);
+        setOpenPfWithExpanded(false);
         currentSelectionRef.current = revertTo;
     }
 
@@ -963,7 +940,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
         }
         updateSelectionRefs(invoiceFormat);
 
-        if (invoiceFormat === 'No' || invoiceFormat === 'Lapilock-CodeOnly-ED') {
+        if (invoiceFormat === 'PBCO' || invoiceFormat === 'PBCD') {
             lastValidBaseRef.current = invoiceFormat;
         }
     }
@@ -976,7 +953,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
         setInvoiceFormat(revertTo);
         setValue('invoiceFormat', revertTo);
         setPrice(manualPrice)
-        setOpenLlImplantsAddons(false);
+        setOpenPfImplantsAddons(false);
     }
 
 
@@ -987,12 +964,12 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
         }
 
         const prev = lastValidBaseRef.current;
-        const is3rdOr4th = invoiceFormat === 'Yes' || invoiceFormat === 'ImplantAddOn-Only';
-        const is1stOr2nd = invoiceFormat === 'No' || invoiceFormat === 'Lapilock-CodeOnly-ED';
+        const is3rdOr4th = invoiceFormat === 'PBCI' || invoiceFormat === 'PIO';
+        const is1stOr2nd = invoiceFormat === 'PBCO' || invoiceFormat === 'PBCD';
 
         const switchingBetween3rdAnd4th =
-            (prev === 'Yes' && invoiceFormat === 'ImplantAddOn-Only') ||
-            (prev === 'ImplantAddOn-Only' && invoiceFormat === 'Yes');
+            (prev === 'PBCI' && invoiceFormat === 'PIO') ||
+            (prev === 'PIO' && invoiceFormat === 'PBCI');
 
         if (switchingBetween3rdAnd4th) {
             currentSelectionRef.current = invoiceFormat;
@@ -1005,7 +982,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
         }
 
         const fromBaseTo3rdOr4th =
-            (prev === 'No' || prev === 'Lapilock-CodeOnly-ED') && is3rdOr4th;
+            (prev === 'PBCO' || prev === 'PBCD') && is3rdOr4th;
 
         if (fromBaseTo3rdOr4th && Array.isArray(cartItems) && cartItems.length > 0) {
             const productNumbers = cartItems.map(item => item.product_number).filter(Boolean);
@@ -1024,22 +1001,22 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                         products: productNumbers,
                         customerName: selectedFacilityName,
                         itemLine: invoiceFormat,
-                        customerNumber: selectedCustomer?.number
+                        customerNumber: selectedCustomer?.number || ''
                     });
 
                     if (res?.messageCode === 200 && res?.message === 'success') {
-                        setLlProductResponse(res);
+                        setPfProductResponse(res);
 
-                        if (invoiceFormat === 'Yes' || invoiceFormat === 'Lapilock-CodeOnly-ED') {
-                            setOpenLlCodeImplantsAddons(true);
+                        if (invoiceFormat === 'PBCI' || invoiceFormat === 'PBCD') {
+                            setOpenPfCodeImplantsAddons(true);
                         } else {
-                            setOpenLlImplantsAddons(true);
+                            setOpenPfImplantsAddons(true);
                         }
 
                         currentSelectionRef.current = invoiceFormat;
                     }
                 } catch (err) {
-                    console.error('Failed to fetch LapiLock product details:', err);
+                    console.error('Failed to fetch PercuFix product details:', err);
                 }
             };
 
@@ -1052,7 +1029,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
 
 
     useEffect(() => {
-        const is3rdOr4th = invoiceFormat === 'Yes' || invoiceFormat === 'ImplantAddOn-Only';
+        const is3rdOr4th = invoiceFormat === 'PBCI' || invoiceFormat === 'PIO';
         if (is3rdOr4th) {
             last3rd4thRef.current = invoiceFormat;
         }
@@ -1060,7 +1037,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
 
 
     useEffect(() => {
-        if (invoiceFormat === 'No' || invoiceFormat === 'Lapilock-CodeOnly-ED') {
+        if (invoiceFormat === 'PBCO' || invoiceFormat === 'PBCD') {
             lastFetchKey.current = null;
         }
     }, [invoiceFormat]);
@@ -1069,7 +1046,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
     const updateCartItemPrices = (res) => {
         if (!res?.data?.products_default_price) return
 
-        const productData = res.data.products_default_price
+        const productData = res?.data.products_default_price
         setCartItems(prevCartItems =>
             prevCartItems.map(item => {
                 const newPrice = productData[item.product_number]
@@ -1086,10 +1063,10 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
         )
         const currentPrice = priceModified ? Number(price) : Number(product?.best_price || 0);
         setCartTotalWithBestPrice(currentPrice.toFixed(2));
-        if (openLlCodeImplantsAddons) {
-            handleCloseLlCodeImplantsAddons()
+        if (openPfCodeImplantsAddons) {
+            handleClosePfCodeImplantsAddons()
         } else {
-            handleCloseLlImplantsAddons()
+            handleClosePfImplantsAddons()
             setPrice('0.00');
         }
     }
@@ -1103,9 +1080,9 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
         setCartTotalWithBestPrice('0.00');
         setPriceModified(false);
         setManualPrice('0.00')
-        setInvoiceFormat('No')
+        setInvoiceFormat('PBCO')
         const resetValues = {
-            invoiceFormat: 'No',
+            invoiceFormat: 'PBCO',
             none: false,
             ...(allAddOns?.reduce((acc, curr) => {
                 acc[curr.code] = false;
@@ -1162,7 +1139,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
 
                             <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: '#fdb615', mb: 2 }}>
                                 ${
-                                    invoiceFormat === 'ImplantAddOn-Only'
+                                    invoiceFormat === 'PIO'
                                         ? '0.00'
                                         : (Number(cartTotalWithBestPrice) ? Number(cartTotalWithBestPrice).toFixed(2) : Number(product?.best_price || 0).toFixed(2))
                                 }
@@ -1195,7 +1172,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                                 }
                                             >
                                                 <FormControlLabel
-                                                    value="No"
+                                                    value="PBCO"
                                                     control={<Radio />}
                                                     label={
                                                         <Box sx={{ display: 'flex', alignItems: 'cxenter', gap: 1 }}>
@@ -1208,7 +1185,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                                 />
 
                                                 <FormControlLabel
-                                                    value="Lapilock-CodeOnly-ED"
+                                                    value="PBCD"
                                                     control={<Radio />}
                                                     label={
                                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -1221,7 +1198,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                                 />
 
                                                 <FormControlLabel
-                                                    value="Yes"
+                                                    value="PBCI"
                                                     control={<Radio />}
                                                     label={
                                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -1234,7 +1211,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                                 />
 
                                                 <FormControlLabel
-                                                    value="ImplantAddOn-Only"
+                                                    value="PIO"
                                                     control={<Radio />}
                                                     label={
                                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -1415,7 +1392,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                             >
                                 Unit Price
 
-                                {invoiceFormat !== 'ImplantAddOn-Only' &&
+                                {invoiceFormat !== 'PIO' &&
                                     isPriceLocked === 1 &&
                                     !(myRole === 1 || myRole === 16) && (
                                         <Typography
@@ -1441,6 +1418,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                             setManualPrice(val);
                                         }
                                     }}
+                                    onFocus={(e) => e.target.select()}
                                     InputProps={{
                                         startAdornment: (
                                             <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
@@ -1449,7 +1427,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                         ),
                                         inputMode: 'decimal',
                                         readOnly: (() => {
-                                            if ((invoiceFormat === 'ImplantAddOn-Only')) {
+                                            if ((invoiceFormat === 'PIO')) {
                                                 return true;
                                             }
                                             if (isPriceLocked === 1) {
@@ -1474,7 +1452,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
 
                                     return (
                                         <FormGroup key={addOn.code} sx={{ mt: 3 }}>
-                                            {/* <Controller
+                                            <Controller
                                                 name={addOn.code}
                                                 control={control}
                                                 defaultValue={false}
@@ -1510,7 +1488,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                                         }
                                                     />
                                                 )}
-                                            /> */}
+                                            />
                                         </FormGroup>
                                     );
                                 })}
@@ -1583,14 +1561,14 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                 <DialogContent className='p-30' sx={{ width: '95%', my: '20px', mx: 'auto' }}>
                     <Grid container spacing={5} className="productInfoSec" sx={{ flexWrap: 'wrap' }}>
                         <Grid item className='productInfo'>
-                            <Typography variant='h4' sx={{ color: '#fdb615', mb: 2 }}>{llProductDetails?.product_name}  </Typography>
-                            <Typography variant='h6' sx={{ opacity: 0.4, mb: 2 }}>{llProductDetails?.num}</Typography>
-                            <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: '#fdb615', mb: 2 }}>${Number(llProductDetails?.default_unit_price).toFixed(2)}</Typography>
+                            <Typography variant='h4' sx={{ color: '#fdb615', mb: 2 }}>{pfProductDetails?.product_name}  </Typography>
+                            <Typography variant='h6' sx={{ opacity: 0.4, mb: 2 }}>{pfProductDetails?.num}</Typography>
+                            <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: '#fdb615', mb: 2 }}>${Number(pfProductDetails?.default_unit_price).toFixed(2)}</Typography>
 
                             <Box className="product-image" sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around', gap: 4, pt: 5, pb: 5 }}>
                                 <img src={
                                     (() => {
-                                        const image = llProductDetails?.image
+                                        const image = pfProductDetails?.image
                                         if (!image) return '/images/products/image-placeholder-icon.png'
                                         if (image) return image
                                         return image
@@ -1601,8 +1579,8 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                         </Grid>
                         <Grid item className='productInfo'>
 
-                            <Typography variant='h4' sx={{ mb: 2 }}>UPC:{llProductDetails?.upc}</Typography>
-                            <Typography variant='h6' sx={{ mb: 7, color: '#28C76F' }}>Availability: {llProductDetails?.availability}
+                            <Typography variant='h4' sx={{ mb: 2 }}>UPC:{pfProductDetails?.upc}</Typography>
+                            <Typography variant='h6' sx={{ mb: 7, color: '#28C76F' }}>Availability: {pfProductDetails?.availability}
                             </Typography>
                             <Typography
                                 variant="body2"
@@ -1617,7 +1595,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                             >
                                 Unit Price
 
-                                {invoiceFormat !== 'No' && invoiceFormat !== 'Lapilock-CodeOnly-ED' ? (
+                                {invoiceFormat !== 'PBCO' && invoiceFormat !== 'PBCD' ? (
                                     <>
                                         {isPriceLocked === 1 &&
                                             !(myRole === 1 || myRole === 16) && (
@@ -1637,11 +1615,11 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                 <CustomTextField
                                     id="unit-price"
                                     fullWidth
-                                    value={llProductDetails?.price ?? ''}
+                                    value={pfProductDetails?.price ?? ''}
                                     onChange={(e) => {
                                         const val = e.target.value;
                                         if (val === '' || !isNaN(Number(val))) {
-                                            setLlProductDetails(prev => ({
+                                            setPfProductDetails(prev => ({
                                                 ...prev,
                                                 price: val
                                             }));
@@ -1655,7 +1633,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                         ),
                                         inputMode: 'decimal',
                                         readOnly: (() => {
-                                            if (invoiceFormat === 'No' || invoiceFormat === 'Lapilock-CodeOnly-ED') {
+                                            if (invoiceFormat === 'PBCO' || invoiceFormat === 'PBCD') {
                                                 return true;
                                             }
 
@@ -1681,28 +1659,28 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                     className="increment-sign"
                                     size="small"
                                     onClick={() => {
-                                        if (llProductDetails?.qnt > 1) {
-                                            setLlProductDetails(prev => ({
+                                        if (pfProductDetails?.qnt > 1) {
+                                            setPfProductDetails(prev => ({
                                                 ...prev,
                                                 qnt: prev.qnt - 1
                                             }));
                                         }
                                     }}
-                                    disabled={llProductDetails?.qnt === 1}
-                                    sx={{ color: llProductDetails?.qnt === 1 ? 'grey.400' : 'error.main' }}
+                                    disabled={pfProductDetails?.qnt === 1}
+                                    sx={{ color: pfProductDetails?.qnt === 1 ? 'grey.400' : 'error.main' }}
                                 >
                                     <Icon icon="mdi:minus-thick" />
                                 </IconButton>
 
                                 <Typography className="inc-dec-valu" variant="body1" sx={{ mx: 1 }}>
-                                    {llProductDetails?.qnt}
+                                    {pfProductDetails?.qnt}
                                 </Typography>
 
                                 <IconButton
                                     className="decrement-sign"
                                     size="small"
                                     onClick={() => {
-                                        setLlProductDetails(prev => ({
+                                        setPfProductDetails(prev => ({
                                             ...prev,
                                             qnt: prev.qnt + 1
                                         }));
@@ -1718,9 +1696,9 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                             </Typography>
                             <Box className="lot" sx={{ mb: 5 }} >
                                 <CustomTextField
-                                    value={llProductDetails?.lot_num || ''}
+                                    value={pfProductDetails?.lot_num || ''}
                                     onChange={(e) =>
-                                        setLlProductDetails(prev => ({
+                                        setPfProductDetails(prev => ({
                                             ...prev,
                                             lot_num: e.target.value
                                         }))
@@ -1753,15 +1731,15 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
 
 
 
-            {/* LAPILOCK CODE ONLY */}
+            {/* PBCO */}
             <Dialog
                 className="lg-modal-popup"
-                open={openLlOnly}
+                open={openPfOnly}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
                 onClose={(event, reason) => {
                     if (reason !== 'backdropClick') {
-                        handleCancelLapilockNo()
+                        handleCancelPercuFixNo()
                     }
                 }}
                 disableEscapeKeyDown
@@ -1770,7 +1748,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                     <Typography variant='h6' component='span' color="white">
                         Warning: Implant and Add-On Pricing Adjustment Needed
                     </Typography>
-                    <CustomCloseButton aria-label='close' onClick={handleCancelLapilockNo}>
+                    <CustomCloseButton aria-label='close' onClick={handleCancelPercuFixNo}>
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
@@ -1778,25 +1756,24 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                 <DialogContent className='p-30' sx={{ width: '95%', my: '20px', mx: 'auto' }}>
 
                     <Grid container spacing={5} className="productInfoSec" sx={{ flexWrap: 'wrap' }}>
-                        <Typography variant='h6' >You have selected "LapiLock Code Only".
+                        <Typography variant='h6' >You have selected "PercuFix Code Only".
                             This means that individual implants/add-ons will not appear on the facility invoice.<br /><br />
-                            Would you like to add the current pricing associated with these implants/add-ons to the  <span id="parent-ll-code"></span> total instead? </Typography>
+                            Would you like to add the current pricing associated with these implants/add-ons to the  <span id="parent-pf-code"></span> total instead? </Typography>
 
                     </Grid>
 
                 </DialogContent>
                 <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }} >
-                    <Button variant='contained' type='submit' onClick={handleYesClickInLlCodeOnly}> Yes </Button>
-                    <Button variant='outlined' color='warning' onClick={handleNoClickInLlCodeOnly}> No </Button>
+                    <Button variant='contained' type='submit' onClick={handleYesClickInPfCodeOnly}> Yes </Button>
+                    <Button variant='outlined' color='warning' onClick={handleNoClickInPfCodeOnly}> No </Button>
                 </DialogActions >
             </Dialog >
 
 
-
-            {/* LAPILOCK WITH EXPANDED DESCRIPTION */}
+            {/* PBCD */}
             <Dialog
                 className="lg-modal-popup"
-                open={openLlWithExpanded}
+                open={openPfWithExpanded}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
                 onClose={(event, reason) => {
@@ -1818,24 +1795,24 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                 <DialogContent className='p-30' sx={{ width: '95%', my: '20px', mx: 'auto' }}>
 
                     <Grid container spacing={5} className="productInfoSec" sx={{ flexWrap: 'wrap' }}>
-                        <Typography variant='h6' >You have selected "LapiLock Code Only w/ Expanded Description"<br /><br />
+                        <Typography variant='h6' >You have selected "PercuFix Code Only w/ Expanded Description"<br /><br />
                             This means that individual implants/add-ons will not have associated pricing on the facility invoice.<br /><br />
-                            Would you like to add the current pricing associated with these implants/add-ons to the <span id="parent-ll-code-2nd-popup"></span> total instead? </Typography>
+                            Would you like to add the current pricing associated with these implants/add-ons to the <span id="parent-pf-code-2nd-popup"></span> total instead? </Typography>
 
                     </Grid>
 
                 </DialogContent>
                 <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }} >
-                    <Button variant='contained' type='submit' onClick={handleYesClickInLlWithExpanded} > Yes </Button>
-                    <Button variant='outlined' color='warning' onClick={handleNoClickInLlWithExpanded}> No </Button>
+                    <Button variant='contained' type='submit' onClick={handleYesClickInPfWithExpanded} > Yes </Button>
+                    <Button variant='outlined' color='warning' onClick={handleNoClickInPfWithExpanded}> No </Button>
                 </DialogActions >
             </Dialog >
 
 
-
+            {/* PBCI */}
             <Dialog
                 className="lg-modal-popup"
-                open={openLlCodeImplantsAddons}
+                open={openPfCodeImplantsAddons}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
                 onClose={(event, reason) => {
@@ -1857,7 +1834,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                 <DialogContent className='p-30' sx={{ width: '95%', my: '20px', mx: 'auto' }}>
 
                     <Grid container spacing={5} className="productInfoSec" sx={{ flexWrap: 'wrap' }}>
-                        <Typography variant='h6' >You have selected "LapiLock Code and Implants/Add-Ons." This means that individual implants will appear on the facility invoice with their associated pricing.<br /><br />
+                        <Typography variant='h6' >You have selected "PercuFix Code and Implants/Add-Ons." This means that individual implants will appear on the facility invoice with their associated pricing.<br /><br />
                             Currently, all selected implants and add-ons are priced at $0. To continue, their prices must be restored to the facility's default pricing. <br /><br />
                             Choose Proceed to update the prices and continue, or Cancel to keep your previous selection. </Typography>
 
@@ -1871,9 +1848,10 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
             </Dialog >
 
 
+            {/* PIO */}
             <Dialog
                 className="lg-modal-popup"
-                open={openLlImplantsAddons}
+                open={openPfImplantsAddons}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
                 onClose={(event, reason) => {
@@ -1897,8 +1875,8 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                     <Grid container spacing={5} className="productInfoSec" sx={{ flexWrap: 'wrap' }}>
                         <Typography variant='h6' >You have selected "Implants/Add-Ons." With this option, only the implants
                             and add-ons will appear on the facility invoice at their standard prices; the<br /><br />
-                            Lapilock Code will not be included.
-                            All selected implants and add-ons are Currently set to $0. To proceed, their prices must be reset to the facility's default pricing, and the Lapilock Code must be priced at $0. <br /><br />
+                            PercuFix Code will not be included.
+                            All selected implants and add-ons are Currently set to $0. To proceed, their prices must be reset to the facility's default pricing, and the PercuFix Code must be priced at $0. <br /><br />
 
                             Choose proceed to update the prices and continue, or Cancel to keep your previous selection.</Typography>
                     </Grid>
