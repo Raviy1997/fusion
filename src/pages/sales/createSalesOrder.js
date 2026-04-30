@@ -176,7 +176,7 @@ const createSalesOrder = () => {
     const allAddOns = billFacility?.billFacilities?.all_add_ons || []
     const submissionType = billFacility?.billFacilities?.submission_type || ''
     const selectedFacilityId = billFacility?.billFacilities?.facility || ''
-    const isPriceLocked = billFacility?.facilityPricingStatus?.is_price_locked || 0
+    const isPriceLocked = productBestPrice?.is_price_locked || billFacility?.facilityPricingStatus?.is_price_locked
     const loggedInUserId = billFacility?.billFacilities?.logged_in_sysuser_id || null
     const selectedDivisionId = billFacility?.billFacilities?.division_id || ''
     const conditionalSku = billFacility?.billFacilities?.conditional_skus || []

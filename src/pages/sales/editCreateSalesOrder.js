@@ -3380,16 +3380,16 @@ const editCreateSalesOrder = () => {
             <AddItemSterileModal open={openSterileAddItem} handleOpen={handleClickOpenSterileAddItem} handleClose={handleClickCloseSterileAddItem} productDetails={productDetails} onItemAdded={handleUpdateProduct} isPriceLocked={getIsPriceLocked || isPriceLocked} myRole={myRole} />
 
             {openSterileEditItem &&
-                <EditItemSterileModal open={openSterileEditItem} handleOpen={handleClickOpenSterileEditItem} handleClose={handleClickCloseSterileEditItem} productDetails={productDetails} onItemAdded={handleItemAdded} isPriceLocked={isPriceLocked} myRole={myRole} conditionalSku={conditionalSku} />
+                <EditItemSterileModal open={openSterileEditItem} handleOpen={handleClickOpenSterileEditItem} handleClose={handleClickCloseSterileEditItem} productDetails={productDetails} onItemAdded={handleItemAdded} isPriceLocked={getIsPriceLocked || isPriceLocked} myRole={myRole} conditionalSku={conditionalSku} />
             }
 
 
             {openPercufixAddItem &&
-                <AddPercufixItemModal open={openPercufixAddItem} handleOpen={handleClickOpenPercufixAddItem} handleClose={handleClickClosePercufixAddItem} productDetails={productDetails} implantsProducts={percufixImplants} allAddOns={percufixAddOns} isPriceLocked={isPriceLocked} myRole={myRole} percufixProducts={percufixProducts} customers={customers} submission={submissionType} cartProducts={cartProducts} onItemUpdated={handleUpdateProduct} selectedFacility={selectedFacility} notHitApi={false} soNum='' />
+                <AddPercufixItemModal open={openPercufixAddItem} handleOpen={handleClickOpenPercufixAddItem} handleClose={handleClickClosePercufixAddItem} productDetails={productDetails} implantsProducts={percufixImplants} allAddOns={percufixAddOns} isPriceLocked={getIsPriceLocked || isPriceLocked} myRole={myRole} percufixProducts={percufixProducts} customers={customers} submission={submissionType} cartProducts={cartProducts} onItemUpdated={handleUpdateProduct} selectedFacility={selectedFacility} notHitApi={false} soNum='' />
             }
 
             {openPercufixEditItem &&
-                <EditPercufixItemModal open={openPercufixEditItem} handleClose={handleClickClosePercufixEditItem} productDetails={productDetails} percufixProducts={percufixProducts} implantsProducts={percufixImplants} allAddOns={percufixAddOns} isPriceLocked={isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} submission={submissionType} cartProducts={cartProducts} onItemUpdated={handleUpdateProduct} notHitApi={false} soNum={soNum} />
+                <EditPercufixItemModal open={openPercufixEditItem} handleClose={handleClickClosePercufixEditItem} productDetails={productDetails} percufixProducts={percufixProducts} implantsProducts={percufixImplants} allAddOns={percufixAddOns} isPriceLocked={getIsPriceLocked || isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} submission={submissionType} cartProducts={cartProducts} onItemUpdated={handleUpdateProduct} notHitApi={false} soNum={soNum} />
             }
 
         </div>
