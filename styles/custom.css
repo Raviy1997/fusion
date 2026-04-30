@@ -2776,6 +2776,7 @@ body .dropdown-list .dateRange {
 }
 
 @media (min-width: 0px) and (max-width: 991px) {
+  
   .doctorDetails .rightSide {
     justify-content: flex-start;
     text-align: left;
@@ -2884,6 +2885,16 @@ body .NationalMap .NationalMapSidebar{width: 100%;
 body .NationalMapSidebar  .rs-tabs .rs-tab-panel {
     flex-direction:row;
 }
+ .cus-tabel-data .custom-pagination-dv .MuiTablePagination-toolbar {
+    position: static;
+  }
+ 
+  .cus-tabel-data .custom-pagination-dv .MuiTablePagination-toolbar .MuiInputBase-root {
+    position: absolute;
+    top: -51.5px;
+    right: 0;
+    margin: 0;
+  }
  /* #__next .trends-graph h2.MuiTypography-root {
     font-size: 20px;
 } */
