@@ -91,7 +91,6 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
     const [addOnState, setAddOnState] = useState({});
     const [noneSelected, setNoneSelected] = useState(false);
     // const { product } = productDetails || {};
-    console.log(productDetails, "normalProduct")
     const normalProduct = Array.isArray(productDetails)
         ? productDetails.filter(
             item => item.product_type === 'Normal' && item.item_type === 'Normal'
@@ -969,7 +968,6 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
 
 
         const updatedCartItems = [...cartItems];
-        console.log(soNum, "soNum")
 
         const res = await productsArray.addToCartLapiLockProduct(updatedCartItems, submissionType, soNum)
         if (res?.messageCode === 200 && res?.message === 'success') {
@@ -1497,7 +1495,6 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
                 </DialogTitle>
-                {console.log(product, "productproductproductproduct")}
                 <DialogContent className='p-30' sx={{ width: '95%', my: '20px', mx: 'auto' }}>
                     <Grid container spacing={10} className="productInfoSec" sx={{ flexWrap: 'wrap' }}>
                         <Grid item className='productInfo' xs={12} sm={6} lg={6}>

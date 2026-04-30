@@ -767,7 +767,6 @@ const createSalesOrder = () => {
 
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             const productNum = res?.data?.product?.num;
-            console.log(productNum, "productNum")
             if (lapiLockProducts.includes(productNum)) {
                 handleClickOpenAddLapiLockItem();
             } else if (capCodeProducts.includes(partNumber)) {

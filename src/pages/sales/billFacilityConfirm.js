@@ -197,7 +197,6 @@ const billFacilityConfirm = () => {
     const floorPriceItems = responseData?.floor_price_items || []
     const percufixProducts = responseData?.percufix_products;
 
-    console.log(responseData, "ressssssssssssss")
 
     const mappedSurgeryTypes = (selectSurgeryType || []).map(item => ({
         id: item.surgery_type_id,
@@ -1741,7 +1740,6 @@ const billFacilityConfirm = () => {
                                         submissionType !== 'PBCD') ? (
                                         cartItems?.map((item, index) => {
                                             const isLapiLocked = lapilockWithCapCodes.includes(item.product_number);
-                                            console.log(responseData, "ressssssssssssssssss")
 
                                             if (submissionType === "LapiLock_Yes" || submissionType === "Normal" || submissionType === "PBCI") {
                                                 return (
