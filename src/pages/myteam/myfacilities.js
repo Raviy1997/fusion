@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Typography, Button, Box, IconButton, Card, Chip, Menu, MenuItem, Tooltip, useTheme, useMediaQuery } from '@mui/material'
+import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, Tooltip, useTheme, useMediaQuery } from '@mui/material'
 import { Icon } from '@iconify/react'
 import ReportLocation from './components/myFacilities/ReportLocation'
 import EditFacility from './components/myFacilities/EditFacility'
@@ -8,18 +8,17 @@ import Head from 'next/head'
 import Link from 'next/link'
 import { useMyFacilities } from 'src/hooks/myTeam/myFacilities'
 import { CustomFooter } from 'src/@core/layouts/utils'
+import CustomChip from 'src/@core/components/mui/chip'
+import CustomAvatar from 'src/@core/components/mui/avatar'
 import {
   MaterialReactTable,
+  MRT_GlobalFilterTextField,
   MRT_ShowHideColumnsMenu,
   MRT_ToggleDensePaddingButton,
   MRT_ToggleFiltersButton,
 } from 'material-react-table'
 import toast from 'react-hot-toast'
 
-// ─────────────────────────────────────────────────────────────
-// MUI CSS OVERRIDES — color palette for this page
-// Used in sx props .
-// ─────────────────────────────────────────────────────────────
 const COLORS = {
   brand: {
     yellow: '#fdb615',
@@ -52,10 +51,22 @@ const COLORS = {
     pinShadowSoft: 'rgba(15, 23, 42, 0.25)',
   },
   status: {
-    idn: { bg: '#F1F5F9', fg: '#334155', border: '#CBD5E1' },
-    gpo: { bg: '#ECFDF5', fg: '#047857', border: '#A7F3D0' },
+    idn: { bg: '#E5E7EB', fg: '#111827', border: '#9CA3AF' },
+    gpo: { bg: '#E8F8EE', fg: '#28C76F' },
     opportunity: '#d32f2f',
   },
+}
+
+const AVATAR_COLOR = { bg: 'rgba(1, 48, 71, 0.12)', fg: '#013047' }
+
+const getFacilityInitials = (name) => {
+  const cleaned = String(name || '').replace(/[^A-Za-z0-9 ]/g, ' ').trim()
+  if (!cleaned) return 'F'
+  const words = cleaned.split(/\s+/).filter((w) => !/^\d+$/.test(w))
+  const source = words.length ? words : cleaned.split(/\s+/)
+  const letters = source.map((w) => w[0]).join('').toUpperCase()
+
+  return letters.slice(0, 2) || 'F'
 }
 
 const formatCurrency = (value) => {
@@ -246,6 +257,19 @@ const showHideColumnsMenuListSx = {
   },
 }
 
+const facilityBadgeSx = {
+  maxWidth: '100%',
+  height: 24,
+  borderRadius: '999px !important',
+  fontWeight: 700,
+  textTransform: 'capitalize',
+  '& .MuiChip-label': {
+    px: 1.5,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+  },
+}
+
 const MyFacilitiesShowHideColumnsButton = ({ table }) => {
   const [anchorEl, setAnchorEl] = useState(null)
   const density = table.getState().density
@@ -418,6 +442,7 @@ const compareFacilitySortValues = (leftValue, rightValue) => {
 
 const INITIAL_VISIBLE_ROWS = 15
 const LOAD_MORE_ROWS = 15
+const SEARCH_CHECKBOX_ALIGN_OFFSET = 26
 
 const Myfacilities = () => {
   const facilities = useMyFacilities()
@@ -426,8 +451,6 @@ const Myfacilities = () => {
   const isTablet = useMediaQuery(theme.breakpoints.down('md'))
 
   const facilitiesData = useMemo(() => facilities?.myFacilities?.facilities || [], [facilities?.myFacilities?.facilities])
-
-  // const finalFacilitiesData = facilitiesFilteredData.length > 0 ? facilitiesFilteredData : facilitiesData
 
   const myRoleId = localStorage.getItem('userData') ? JSON.parse(localStorage.getItem('userData'))?.my_role_id : null
 
@@ -491,7 +514,7 @@ const Myfacilities = () => {
       facilities.fetchMyFacilities()
     }
 
-    // The context value object is recreated frequently; depending on it here causes fetch loops.
+    // Avoid fetch loops from the unstable context object identity.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [myRoleId, facilityRefreshState])
 
@@ -535,14 +558,6 @@ const Myfacilities = () => {
     setAnchorEl(null)
   }
 
-  // useEffect(() => {
-  //     if (qbClassListData.length > 1) {
-  //         const allIds = qbClassListData.map((qb) => qb.id).join(';')
-  //         setSelectedQbClassId(allIds)
-  //     } else if (qbClassListData.length === 1) {
-  //         setSelectedQbClassId(qbClassListData[0].id)
-  //     }
-  // }, [qbClassListData])
   const columns = useMemo(
     () => [
       {
@@ -550,25 +565,25 @@ const Myfacilities = () => {
         header: 'Name',
         Cell: ({ row }) => {
           const detailHref = getFacilityDetailHref(row.original)
-          const avatarSize = density === 'compact' ? 24 : density === 'spacious' ? 40 : 32
-          const iconSize = density === 'compact' ? 14 : density === 'spacious' ? 22 : 18
+          const avatarSize = density === 'compact' ? 30 : density === 'spacious' ? 40 : 34
 
           return (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: density === 'compact' ? 1 : 2, overflow: 'hidden', minWidth: 0 }}>
-              <Box
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: density === 'compact' ? 1.5 : 2, overflow: 'hidden', minWidth: 0 }}>
+              <CustomAvatar
                 sx={{
                   width: avatarSize,
                   height: avatarSize,
-                  borderRadius: '50%',
-                  backgroundColor: COLORS.brand.yellow,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0
+                  minWidth: avatarSize,
+                  fontWeight: 700,
+                  fontSize: density === 'compact' ? '0.7rem' : '0.8rem',
+                  letterSpacing: '0.5px',
+                  flexShrink: 0,
+                  backgroundColor: AVATAR_COLOR.bg,
+                  color: AVATAR_COLOR.fg,
                 }}
               >
-                <Icon icon='mdi:hospital-building' style={{ color: COLORS.text.white, fontSize: iconSize }} />
-              </Box>
+                {getFacilityInitials(row.original.name)}
+              </CustomAvatar>
 
               <Tooltip title={row.original.name || ''} placement="top-start" enterDelay={400}>
                 <Box sx={{ minWidth: 0, overflow: 'hidden' }}>
@@ -578,10 +593,10 @@ const Myfacilities = () => {
                         onClick={(event) => event.stopPropagation()}
                         noWrap
                         sx={{
-                          color: `${COLORS.brand.teal} !important`,
-                          fontWeight: '600 !important',
-                          fontSize: '0.925rem !important',
-                          '&:hover': { color: `${COLORS.brand.yellow} !important` }
+                          color: 'text.secondary',
+                          fontWeight: 500,
+                          fontSize: '0.925rem',
+                          '&:hover': { color: 'primary.main' }
                         }}
                       >
                         {row.original.name}
@@ -591,9 +606,9 @@ const Myfacilities = () => {
                     <Typography
                       noWrap
                       sx={{
-                        color: `${COLORS.brand.teal} !important`,
-                        fontWeight: '600 !important',
-                        fontSize: '0.925rem !important',
+                        color: 'text.secondary',
+                        fontWeight: 500,
+                        fontSize: '0.925rem',
                       }}
                     >
                       {row.original.name}
@@ -661,18 +676,19 @@ const Myfacilities = () => {
         Cell: ({ row }) =>
           row.original.idn ? (
             <Tooltip title={row.original.idn} placement="top-start" enterDelay={400}>
-              <Chip
+              <CustomChip
+                rounded
+                size='small'
                 label={row.original.idn}
-                size="small"
                 sx={{
-                  maxWidth: '100%',
-                  height: 22,
-                  fontSize: '0.75rem',
-                  fontWeight: 600,
-                  backgroundColor: COLORS.status.idn.bg,
-                  color: COLORS.status.idn.fg,
+                  ...facilityBadgeSx,
+                  backgroundColor: `${COLORS.status.idn.bg} !important`,
                   border: `1px solid ${COLORS.status.idn.border}`,
-                  '& .MuiChip-label': { px: 1 },
+                  color: `${COLORS.status.idn.fg} !important`,
+                  '& .MuiChip-label': {
+                    ...facilityBadgeSx['& .MuiChip-label'],
+                    color: `${COLORS.status.idn.fg} !important`,
+                  },
                 }}
               />
             </Tooltip>
@@ -688,19 +704,18 @@ const Myfacilities = () => {
         Cell: ({ row }) =>
           row.original.gpo ? (
             <Tooltip title={row.original.gpo} placement="top-start" enterDelay={400}>
-              <Chip
+              <CustomChip
+                rounded
+                size='small'
                 label={row.original.gpo}
-                size="small"
                 sx={{
-                  maxWidth: '100%',
-                  padding:'2px 2px 3px 2px',
-                  height: 22,
-                  fontSize: '0.75rem',
-                  fontWeight: 600,
-                  backgroundColor: COLORS.status.gpo.bg,
-                  color: COLORS.status.gpo.fg,
-                  border: `1px solid ${COLORS.status.gpo.border}`,
-                  '& .MuiChip-label': { px: 1 },
+                  ...facilityBadgeSx,
+                  backgroundColor: `${COLORS.status.gpo.bg} !important`,
+                  color: `${COLORS.status.gpo.fg} !important`,
+                  '& .MuiChip-label': {
+                    ...facilityBadgeSx['& .MuiChip-label'],
+                    color: `${COLORS.status.gpo.fg} !important`,
+                  },
                 }}
               />
             </Tooltip>
@@ -768,65 +783,6 @@ const Myfacilities = () => {
         ),
         size: 130,
       },
-
-
-      // {
-      //     id: 'actions',
-      //     header: '',
-      //     enableSorting: false,
-      //     Cell: ({ row }) => (
-      //         <Box
-      //             sx={{
-      //                 width: '100%',
-      //                 display: 'flex',
-      //                 alignItems: 'center',
-      //                 justifyContent: 'center',
-      //                 py: 1,
-      //             }}
-      //         >
-      //             <Button
-      //                 variant="outlined"
-      //                 aria-haspopup="true"
-      //                 onClick={(e) => handleClick(e, row.original)}
-      //                 aria-controls="customized-menu"
-      //                 endIcon={<Icon icon="mdi:chevron-down" fontSize={20} />}
-      //             >
-      //                 Actions
-      //             </Button>
-
-      //             <Menu
-      //                 keepMounted
-      //                 elevation={0}
-      //                 anchorEl={anchorEl}
-      //                 onClose={handleClose}
-      //                 id="customized-menu"
-      //                 open={Boolean(anchorEl)}
-      //                 anchorOrigin={{
-      //                     vertical: 'bottom',
-      //                     horizontal: 'center',
-      //                 }}
-      //                 transformOrigin={{
-      //                     vertical: 'top',
-      //                     horizontal: 'center',
-      //                 }}
-      //             >
-      //                 <MenuItem onClick={handleOpenEditFacilityModal}>
-      //                     <ListItemIcon>
-      //                         <Icon icon="mdi:pencil-outline" fontSize={20} />
-      //                     </ListItemIcon>
-      //                     <ListItemText primary="View / Edit" />
-      //                 </MenuItem>
-      //                 <MenuItem onClick={handleOpenReportModal}>
-      //                     <ListItemIcon>
-      //                         <Icon icon="mdi:trash-can-outline" fontSize={20} />
-      //                     </ListItemIcon>
-      //                     <ListItemText primary="Report Location Closed" />
-      //                 </MenuItem>
-      //             </Menu>
-      //         </Box>
-      //     ),
-      //     size: 200,
-      // },
     ],
     [getFacilityDetailHref, density],
   );
@@ -1043,8 +999,8 @@ const Myfacilities = () => {
         </Typography>
       </Box>
 
-      <Card sx={{ padding: isMobile ? 2 : 5 }}>
-        <Box className="cus-tabel-data cus-fus-table">
+      <Card sx={{ p: 0, overflow: 'hidden', width: '100%', maxWidth: '100%', minWidth: 0 }}>
+        <Box className="cus-tabel-data cus-fus-table" sx={{ width: '100%', maxWidth: '100%', minWidth: 0 }}>
           <MaterialReactTable
             key={`myfacilities-table-${density}`}
             columns={memoizedColumns}
@@ -1059,7 +1015,7 @@ const Myfacilities = () => {
             enableSorting
             enablePagination={false}
             enableGlobalFilter
-            enableToolbarInternalActions
+            enableToolbarInternalActions={!isMobile}
             enableColumnActions={true}
             enableDensityToggle={true}
             enableFullScreenToggle={false}
@@ -1186,13 +1142,15 @@ const Myfacilities = () => {
                     : menuItem
                 )
             }
-            renderToolbarInternalActions={({ table }) => (
-              <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                <MRT_ToggleFiltersButton table={table} />
-                <MyFacilitiesShowHideColumnsButton table={table} />
-                <MRT_ToggleDensePaddingButton table={table} />
-              </Box>
-            )}
+            renderToolbarInternalActions={({ table }) =>
+              isMobile ? null : (
+                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                  <MRT_ToggleFiltersButton table={table} />
+                  <MyFacilitiesShowHideColumnsButton table={table} />
+                  <MRT_ToggleDensePaddingButton table={table} />
+                </Box>
+              )
+            }
 
             renderRowActions={({ row }) => {
               const detailHref = getFacilityDetailHref(row.original)
@@ -1207,14 +1165,14 @@ const Myfacilities = () => {
               )
             }}
             positionToolbarAlertBanner="none"
-            positionGlobalFilter="left"
+            positionGlobalFilter={isMobile ? 'none' : 'left'}
             globalFilterFn="includesString"
             muiSearchTextFieldProps={{
               size: isMobile ? 'medium' : 'small',
               sx: {
-                width: isMobile ? '100%' : '400px',
+                width: isMobile ? '100%' : isTablet ? '340px' : '400px',
                 minWidth: isMobile ? 0 : '300px',
-                maxWidth: isMobile ? 'none' : '400px',
+                maxWidth: isMobile ? 'none' : isTablet ? '340px' : '400px',
                 flex: isMobile ? '1 1 auto' : 'unset',
                 '& .MuiOutlinedInput-root': {
                   borderRadius: '6px',
@@ -1266,6 +1224,8 @@ const Myfacilities = () => {
               sx: {
                 backgroundColor: 'transparent',
                 maxHeight: isMobile ? 'calc(100vh - 270px)' : 'calc(100vh - 340px)',
+                maxWidth: '100%',
+                overflowX: 'auto',
               },
             }}
             muiTableBodyRowProps={{
@@ -1287,9 +1247,6 @@ const Myfacilities = () => {
                 zIndex: 2,
                 marginTop:'-20px',
                 top: '-20px',
-
-                // the marginTop and top makes the header not move. *Thumbs up!
-
               },
             }}
             muiTableHeadRowProps={{
@@ -1338,10 +1295,11 @@ const Myfacilities = () => {
                   ml: '2px',
                 },
                 '& .Mui-TableHeadCell-Content-Labels, & .Mui-TableHeadCell-Content-Wrapper': {
-                  color: `${COLORS.brand.teal} !important`,
-                  fontWeight: '700 !important',
-                  fontSize: '13px !important',
-                  letterSpacing: '0.3px !important',
+                  color: 'text.secondary !important',
+                  fontWeight: '600 !important',
+                  fontSize: '0.75rem !important',
+                  letterSpacing: '0.6px !important',
+                  textTransform: 'uppercase !important',
                 },
                 '& .Mui-TableHeadCell-Content, & .Mui-TableHeadCell-Content-Labels, & .Mui-TableHeadCell-Content-Actions': {
                   display: 'inline-flex',
@@ -1409,47 +1367,150 @@ const Myfacilities = () => {
               sx: {
                 backgroundColor: 'transparent',
                 boxShadow: 'none',
+                maxWidth: '100%',
+                overflow: 'hidden',
+                pl: isMobile ? 2 : `${SEARCH_CHECKBOX_ALIGN_OFFSET}px !important`,
+                pr: isMobile ? 2 : '24px !important',
+                pt: isMobile ? 2 : 3,
+                pb: 1,
                 '& > .MuiLinearProgress-root': { display: 'none !important' },
+                '& > .MuiBox-root': {
+                  flexWrap: isTablet ? 'wrap' : 'nowrap',
+                  rowGap: 1,
+                },
                 ...(isMobile && {
+                  px: 2,
                   '& > .MuiBox-root': {
-                    gap: '0.25rem',
-                    alignItems: 'center',
-                  },
-                  '& > .MuiBox-root > .MuiCollapse-root': {
-                    flex: '1 1 auto',
-                    minWidth: 0,
-                  },
-                  '& > .MuiBox-root > .MuiCollapse-root .MuiTextField-root': {
                     width: '100%',
-                    minWidth: 0,
+                    display: 'block',
                   },
                 }),
               },
             }}
-            muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
-            renderTopToolbarCustomActions={() => {
+            muiBottomToolbarProps={{
+              sx: {
+                backgroundColor: 'transparent',
+                boxShadow: 'none',
+                px: isMobile ? 1 : 2,
+              },
+            }}
+            renderTopToolbarCustomActions={({ table }) => {
               const handleExportClick = (e) => setExportAnchor(e.currentTarget);
               const handleExportClose = () => setExportAnchor(null);
+
+              if (isMobile) {
+                return (
+                  <>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 2,
+                        width: '100%',
+                        pl: '24px !important',
+                        pr: '24px !important',
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          justifyContent: 'flex-end',
+                          alignItems: 'center',
+                          gap: 0.5,
+                          width: '100%',
+                        }}
+                      >
+                        <IconButton
+                          onClick={handleExportClick}
+                          sx={{
+                            color: `${COLORS.text.black} !important`,
+                            '& svg': { color: `${COLORS.text.black} !important` },
+                          }}
+                        >
+                          <Icon icon="tabler:download" width={22} />
+                        </IconButton>
+                        <Box
+                          sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            '& .MuiIconButton-root, & .MuiSvgIcon-root': {
+                              color: `${COLORS.brand.yellow} !important`,
+                            },
+                          }}
+                        >
+                          <MRT_ToggleFiltersButton table={table} />
+                          <MyFacilitiesShowHideColumnsButton table={table} />
+                          <MRT_ToggleDensePaddingButton table={table} />
+                        </Box>
+                      </Box>
+
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          width: '100%',
+                          pt: 0.5,
+                          pb: 0.75,
+                          pl: '12px !important',
+                          pr: '12px !important',
+                          boxSizing: 'border-box',
+                          '& > *': {
+                            width: '100% !important',
+                            maxWidth: '100% !important',
+                            minWidth: '0 !important',
+                            flex: '1 1 100% !important',
+                            margin: '0 !important',
+                          },
+                          '& .MuiTextField-root, & .MuiOutlinedInput-root, & .MuiInputBase-root, & input': {
+                            width: '100% !important',
+                            maxWidth: '100% !important',
+                            margin: '0 !important',
+                          },
+                          '& .MuiCollapse-root, & .MuiCollapse-wrapper, & .MuiCollapse-wrapperInner': {
+                            width: '100% !important',
+                            margin: '0 !important',
+                          },
+                        }}
+                      >
+                        <MRT_GlobalFilterTextField table={table} />
+                      </Box>
+                    </Box>
+
+                    <Menu
+                      anchorEl={exportAnchor}
+                      open={Boolean(exportAnchor)}
+                      onClose={handleExportClose}
+                    >
+                      <MenuItem onClick={() => { handleExportAllData(); handleExportClose(); }}>
+                        Export All Data
+                      </MenuItem>
+                      <MenuItem onClick={() => { handleExportFilteredRows(); handleExportClose(); }}>
+                        Export Filtered Rows
+                      </MenuItem>
+                      <MenuItem disabled={selectedCount === 0} onClick={() => { handleExportSelectedRows(); handleExportClose(); }}>
+                        Export Selected Rows
+                      </MenuItem>
+                    </Menu>
+                  </>
+                )
+              }
 
               return (
                 <>
                   <Box
+                    className="myfacilities-export-actions"
                     sx={{
                       display: 'flex',
                       flexDirection: 'row',
-                      justifyContent: isMobile ? 'flex-end' : 'space-between',
+                      justifyContent: 'space-between',
                       alignItems: 'center',
-                      width: isMobile ? 'auto' : '100%',
-                      flex: isMobile ? '0 0 auto' : '1 1 auto',
-                      gap: isMobile ? 0 : 1,
+                      width: '100%',
+                      flex: '1 1 auto',
+                      gap: 1,
                     }}
                   >
-                    {isMobile ? (
-                      <IconButton onClick={handleExportClick} sx={{ color: COLORS.text.muted, ml: 0.25 }}>
-                        <Icon icon="tabler:download" width={22} />
-                      </IconButton>
-                    ) : (
-                      <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', width: 'auto' }}>
+                    <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', width: 'auto' }}>
                         <Button
                           size="small"
                           sx={{
@@ -1500,26 +1561,7 @@ const Myfacilities = () => {
                           Export Selected Rows
                         </Button>
                       </Box>
-                    )}
-
                 </Box>
-                {isMobile && (
-                  <Menu
-                    anchorEl={exportAnchor}
-                    open={Boolean(exportAnchor)}
-                    onClose={handleExportClose}
-                  >
-                    <MenuItem onClick={() => { handleExportAllData(); handleExportClose(); }}>
-                      Export All Data
-                    </MenuItem>
-                    <MenuItem onClick={() => { handleExportFilteredRows(); handleExportClose(); }}>
-                      Export Filtered Rows
-                    </MenuItem>
-                    <MenuItem disabled={selectedCount === 0} onClick={() => { handleExportSelectedRows(); handleExportClose(); }}>
-                      Export Selected Rows
-                    </MenuItem>
-                  </Menu>
-                )}
               </>
               );
             }}
@@ -1536,7 +1578,9 @@ const Myfacilities = () => {
                     justifyContent: 'space-between',
                     flexWrap: 'wrap',
                     gap: 1,
-                    p: 1,
+                    py: 1.25,
+                    pl: isMobile ? 2 : `${SEARCH_CHECKBOX_ALIGN_OFFSET}px !important`,
+                    pr: isMobile ? 2 : '24px !important',
                     width: '100%'
                   }}
                 >
@@ -1555,11 +1599,6 @@ const Myfacilities = () => {
               );
             }}
 
-            // renderEmptyRowsFallback={() => (
-            //   <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-            //     <Typography className="no-data-table">No data available</Typography>
-            //   </Box>
-            // )}
             renderEmptyRowsFallback={() => (
               (facilities.loading || !facilitiesData.length) ? (
                 <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
