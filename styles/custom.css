@@ -2900,6 +2900,11 @@ body .NationalMapSidebar  .rs-tabs .rs-tab-panel {
 } */
 }
 @media (min-width: 568px) and (max-width: 767px) {
+  .custom_row_pagination_wrrpr {
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
   body .inner-content {
     position: static;
     transform: none;
