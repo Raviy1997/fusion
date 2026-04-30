@@ -1706,8 +1706,11 @@ const handleConfirmLoginAs = async () => {
 
     try {
         setLoginLoading(true) 
-
-        localStorage.setItem('previousUserRoute', router.route)
+localStorage.setItem(
+  'previousUserRoute',
+  `${router.route}?impersonateUserTab=users`
+)
+        // localStorage.setItem('previousUserRoute', router.route)
         const res = await usersData.loginAsUser(selectedUser.email)
         setOpenLogin(false)
 
