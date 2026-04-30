@@ -1,5 +1,6 @@
 // ** React Imports
 import { useEffect, useMemo, useState } from 'react'
+import CircularProgress from '@mui/material/CircularProgress'
 
 // ** MUI Imports
 import { styled } from '@mui/material/styles'
@@ -131,10 +132,10 @@ const LMRFeedback = () => {
     const { setLoading } = useSpinner()
 
 
-
-    useEffect(() => {
-        setLoading(lmrFeedback.loading);
-    }, [lmrFeedback.loading, setLoading]);
+const [deleteLoading, setDeleteLoading] = useState(false)
+    // useEffect(() => {
+    //     setLoading(lmrFeedback.loading);
+    // }, [lmrFeedback.loading, setLoading]);
 
 
     const feedbackArray = lmrFeedback?.feedback?.lmr_feedbacks || []
@@ -166,8 +167,23 @@ const LMRFeedback = () => {
 
     const handleClickDeleteClose = () => setOpenDeleteRegion(false)
 
-    const handleDeleteFeedbackSubmit = async (e) => {
-        e.preventDefault()
+    // const handleDeleteFeedbackSubmit = async (e) => {
+    //     e.preventDefault()
+
+    //     if (selectedRow?.id) {
+    //         const res = await lmrFeedback.deleteLMRFeedback(selectedRow.id)
+    //         if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //             setSelectedRow(null)
+    //             handleClickDeleteClose()
+    //         }
+    //     }
+    // }
+
+const handleDeleteFeedbackSubmit = async (e) => {
+    e.preventDefault()
+
+    try {
+        setDeleteLoading(true) 
 
         if (selectedRow?.id) {
             const res = await lmrFeedback.deleteLMRFeedback(selectedRow.id)
@@ -176,9 +192,13 @@ const LMRFeedback = () => {
                 handleClickDeleteClose()
             }
         }
+
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setDeleteLoading(false) 
     }
-
-
+}
 
 
     const handleClick = (event, row) => {
@@ -298,7 +318,12 @@ const LMRFeedback = () => {
         const start = pagination.pageIndex * pagination.pageSize;
         return sortedData.slice(start, start + pagination.pageSize);
     }, [sortedData, pagination]);
-
+    const [firstLoad, setFirstLoad] = useState(true)
+    useEffect(() => {
+        if (!lmrFeedback.loading && feedbackArray.length) {
+            setFirstLoad(false)
+        }
+    }, [lmrFeedback.loading, feedbackArray])
     const handleExportLMRFeedbackCsv = async (e) => {
         e.preventDefault();
 
@@ -337,7 +362,8 @@ const LMRFeedback = () => {
                     <Box className="cus-tabel-data cus-fus-table">
                         <MaterialReactTable
                             columns={memoizedColumns}
-                            data={paginatedData}
+                            // data={paginatedData}
+                            data={(lmrFeedback.loading || firstLoad) ? [] : paginatedData}
                             enableSorting
                             enableMultiSort={false}
                             initialState={memoizedInitialState}
@@ -345,7 +371,8 @@ const LMRFeedback = () => {
                                 pagination,
                                 globalFilter,
                                 sorting,
-                                isLoading: lmrFeedback.loading
+                                // isLoading: lmrFeedback.loading
+                                isLoading: lmrFeedback.loading || firstLoad
                             }}
                             onSortingChange={(updater) => {
                                 setSorting((prev) => {
@@ -540,11 +567,16 @@ const LMRFeedback = () => {
                                 );
                             }}
 
-                            renderEmptyRowsFallback={() => (
-                                <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                    <Typography className="no-data-table">No data available</Typography>
-                                </Box>
-                            )}
+                            // renderEmptyRowsFallback={() => (
+                            //     <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                            //         <Typography className="no-data-table">No data available</Typography>
+                            //     </Box>
+                            // )}
+                            renderEmptyRowsFallback={() =>
+                                !(lmrFeedback.loading || firstLoad) && (
+                                    <Typography>No data available</Typography>
+                                )
+                            }
                         />
                     </Box>
 
@@ -625,7 +657,9 @@ const LMRFeedback = () => {
                     </DialogContent>
                     <DialogActions className='cus-secondary-redbtn'>
                         <Button onClick={handleClickDeleteClose} variant='outlined'>No</Button>
-                        <Button variant='contained' color='warning' type='submit'>Yes</Button>
+                        <Button variant='contained' color='warning' type='submit' disabled={deleteLoading}> {deleteLoading ? (
+    <CircularProgress size={20} sx={{ color: '#fff' }} />
+  ) : 'Yes'}</Button>
                     </DialogActions >
                 </form>
             </Dialog >

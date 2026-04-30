@@ -27,9 +27,10 @@ const DeleteOrderModal = ({ open, handleOpen, handleClose, selectedOrder }) => {
     const inventory = useinventory()
 
     const handleDeleteOrder = async () => {
+        handleClose()
+
         const res = await inventory.deleteInventoryOrder(selectedOrder.id)
         if (res.messageCode === 200) {
-            handleClose()
             inventory.fetchSavedOrders()
         }
     }
