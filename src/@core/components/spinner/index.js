@@ -11,8 +11,8 @@ const FallbackSpinner = ({ sx }) => {
     <Box className="Moduleloader"
       sx={{
         // height: '100vh',
-        height: 'calc(100% - 78px)',
-
+        // height: 'calc(100% - 78px)',
+        height: '100%',
         display: 'flex',
         alignItems: 'center',
         flexDirection: 'column',

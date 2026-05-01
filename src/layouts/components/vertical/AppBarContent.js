@@ -171,17 +171,29 @@ const AppBarContent = props => {
               <Icon icon='mdi:bell-outline'></Icon>
             </IconButton>
 
-            <Link
-              href={announcementData?.title_link || '#'}
-              underline='none'
-              sx={{ color: 'inherit', textDecoration: 'none' }}
-              target='_blank'
-              rel='noopener noreferrer'
-            >
-              {announcementData?.title}
-            </Link>
+           <Box sx={{
+              display: { xs: 'none', sm: 'inline' },
+              '@media (max-width:767px) and (orientation: landscape)': {
+                display: 'none'
+              }
+            }}>
+              <Link
+                href={announcementData?.title_link || '#'}
+                underline='none'
+                sx={{ color: 'inherit', textDecoration: 'none' }}
+ 
+                target='_blank'
+                rel='noopener noreferrer'
+              >
+                {announcementData?.title}
+              </Link>
+            </Box>
           </Typography>
-          <Typography className='fo-announcement-text-light' fontSize={'14px'} color='secondary'>
+         <Typography className='fo-announcement-text-light' fontSize={'14px'} color='secondary' sx={{
+            display: { xs: 'none', sm: 'inline' }, '@media (max-width:767px) and (orientation: landscape)': {
+              display: 'none'
+            }
+          }}>
             <Link
               href={announcementData?.description_link || '#'}
               underline='none'

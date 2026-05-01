@@ -253,10 +253,10 @@ const AclGuard = props => {
       rolesData &&
       !isActivityLoading;
 
-    // if (!isReady) {
-    //   // return <Spinner />;
-    //   return <TransparentSpinner/>;
-    // }
+    if (!isReady) {
+      // return <Spinner />;
+      return <TransparentSpinner/>;
+    }
     const rawMenuAccess =
       auth?.user?.custom_menu_accessibility && auth?.user.custom_menu_accessibility.length > 0
         ? auth?.user.custom_menu_accessibility
