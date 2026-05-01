@@ -970,7 +970,7 @@ const [deactivateLoading, setDeactivateLoading] = useState(false)
             setCustomMenuData(storedCustomMenu)
             setInitialUserRolesData(updatedDataToUse);
             if (!storedCustomMenu?.length) {
-                setDefaultMenuData(JSON.parse(JSON.stringify(res.data)));
+                setDefaultMenuData(JSON.parse(JSON.stringify(res?.data?.role_menu)));
             } else {
                 setDefaultMenuData([]);
             }
@@ -1508,6 +1508,8 @@ const onsubmitEditUser = async (data) => {
             items = updatedUserRolesData;
         } else if (hadCustomMenu) {
             items = updatedUserRolesData;
+        } else {
+            items = defaultMenuData
         }
 
         const myRoleId = data.roles?.roleID || null;
