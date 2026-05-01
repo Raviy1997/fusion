@@ -965,7 +965,7 @@ const Users = () => {
             setCustomMenuData(storedCustomMenu)
             setInitialUserRolesData(updatedDataToUse);
             if (!storedCustomMenu?.length) {
-                setDefaultMenuData(JSON.parse(JSON.stringify(res.data)));
+                setDefaultMenuData(JSON.parse(JSON.stringify(res?.data?.role_menu)));
             } else {
                 setDefaultMenuData([]);
             }
@@ -1423,6 +1423,8 @@ const Users = () => {
             items = updatedUserRolesData;
         } else if (hadCustomMenu) {
             items = updatedUserRolesData;
+        } else {
+            items = defaultMenuData
         }
 
 
