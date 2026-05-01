@@ -1869,7 +1869,7 @@ const submittedOrders = () => {
 
                                             <Divider />
 
-                                            {row?.original?.submission_type === 'LapiLock_No' ? (
+                                            {(row?.original?.submission_type === 'LapiLock_No') || (row?.original?.submission_type === 'PBCO') ? (
                                                 <>
                                                     <MenuItem
                                                         onClick={() => {
@@ -1930,6 +1930,14 @@ const submittedOrders = () => {
                                                         <Icon icon="mdi:file-pdf-box" fontSize={20} />
                                                     </ListItemIcon>
                                                     <ListItemText primary="PDF" />
+                                                </MenuItem>
+                                            ) : row?.original?.submission_type === 'PBCD' ? (
+                                                <MenuItem onClick={() => {
+                                                    handleClickLapilockPdf('PBCD', row.original);
+                                                    handleClose();
+                                                }}>
+                                                    <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                                    <ListItemText primary='PDF' />
                                                 </MenuItem>
                                             ) : row?.original?.submission_type === 'capcode' ? (
                                                 <MenuItem
