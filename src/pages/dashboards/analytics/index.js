@@ -5834,7 +5834,7 @@ const index = () => {
                   >
                     <Box
                       sx={{
-                        minWidth: isMobile ? 1000 : '100%',
+                        minWidth: isMobile ? 800 : '100%',
                         height: '100%'
                       }}
                     >

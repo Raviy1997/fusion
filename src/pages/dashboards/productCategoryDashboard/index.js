@@ -1249,14 +1249,13 @@ useEffect(() => {
                                     </Grid>
                                 </Grid> */}
                                 <Grid item xs={12} md={12} >
-                                    <Box className='doctorTrendsGraph show-markers' sx={{
-                    px: 2, py: 2, width: '100%',
-                    overflowX: 'auto',
+                                   <Box className='doctorTrendsGraph show-markers' sx={{
+                    px: 2, py: 2, width: '100%', overflowX: isMobile ? 'auto' : 'hidden', overflowY: isMobile ? 'hidden' : 'hidden',
                   }}>
                     {/* <ReactApexChart options={options} series={options.series} type="bar" height={400} /> */}
                     <Box
                       sx={{
-                        minWidth: isMobile ? 600 : '100%', // 👈 important
+                        minWidth: isMobile ? 700 : '100%', // 👈 important
                       }}
                     >
                       <ReactApexChart

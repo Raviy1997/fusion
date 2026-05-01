@@ -258,6 +258,7 @@ const AutocompleteComponent = ({ hidden, settings, variant = 'default' }) => {
     const hasFormsAccess = sourceMenu.some(section =>
       (section.menu || []).some(menu => String(menu.main_menu_id) === '11' && menu.isActive === 1)
     )
+
     const hasResourceAccess = sourceMenu.some(section =>
       (section.menu || []).some(menu => String(menu.main_menu_id) === '12' && menu.isActive === 1)
     )
@@ -275,39 +276,39 @@ const AutocompleteComponent = ({ hidden, settings, variant = 'default' }) => {
     sourceMenu.forEach(section => {
       if (section?.isActive !== 1) return
 
-      ;(section.menu || []).forEach(menu => {
-        const childItems = menu.menu_items || []
+        ; (section.menu || []).forEach(menu => {
+          const childItems = menu.menu_items || []
 
-        if (menu?.isActive === 1) {
-          allowedKeys.add(`${menu.main_menu_id}:${menu.main_menu_id}`)
-        }
+          if (menu?.isActive === 1) {
+            allowedKeys.add(`${menu.main_menu_id}:${menu.main_menu_id}`)
+          }
 
-        childItems
-          .filter(item => item?.isActive === 1)
-          .forEach(item => {
-            allowedKeys.add(`${menu.main_menu_id}:${item.menu_item_id}`)
-          })
-      })
+          childItems
+            .filter(item => item?.isActive === 1)
+            .forEach(item => {
+              allowedKeys.add(`${menu.main_menu_id}:${item.menu_item_id}`)
+            })
+        })
     })
 
     const baseOptions = customSearchData.filter(option => allowedKeys.has(`${option.mainMenuId}:${option.menuItemId}`))
 
     const formFolderOptions = allowedKeys.has('11:11')
       ? Array.from(
-          new Map(
-            ((formsData?.myforms?.data?.activeFolders || []).filter(folder => folder?.formName).map(folder => [
-              folder.formName.toLowerCase(),
-              {
-                id: `forms-folder-${folder.formID || folder.formName}`,
-                url: '/forms',
-                icon: 'mdi:cloud-arrow-up-outline',
-                title: folder.formName,
-                category: 'appsPages',
-                keywords: ['forms', 'form', 'submission', folder.formName]
-              }
-            ]))
-          ).values()
-        )
+        new Map(
+          ((formsData?.myforms?.data?.activeFolders || []).filter(folder => folder?.formName).map(folder => [
+            folder.formName.toLowerCase(),
+            {
+              id: `forms-folder-${folder.formID || folder.formName}`,
+              url: '/forms',
+              icon: 'mdi:cloud-arrow-up-outline',
+              title: folder.formName,
+              category: 'appsPages',
+              keywords: ['forms', 'form', 'submission', folder.formName]
+            }
+          ]))
+        ).values()
+      )
       : []
 
     const allFolders = resources?.folders?.data?.activeFolders || []
@@ -315,20 +316,20 @@ const AutocompleteComponent = ({ hidden, settings, variant = 'default' }) => {
 
     const validResourceFolders = allowedKeys.has('12:12')
       ? allFolders.filter(folder => {
-          const folderRoleMatch = folder.activeRoles?.some(role => role.roleID === userRole)
-          const folderUserMatch = folder.activeIndividual?.some(ind => ind.userID === userId)
+        const folderRoleMatch = folder.activeRoles?.some(role => role.roleID === userRole)
+        const folderUserMatch = folder.activeIndividual?.some(ind => ind.userID === userId)
 
-          if (folderRoleMatch || folderUserMatch) return true
+        if (folderRoleMatch || folderUserMatch) return true
 
-          return allDocuments.some(doc => {
-            if (doc.folderName !== folder.folderName) return false
+        return allDocuments.some(doc => {
+          if (doc.folderName !== folder.folderName) return false
 
-            const docRoleMatch = doc.activeRoles?.some(role => role.roleID === userRole)
-            const docUserMatch = doc.activeIndividual?.some(ind => ind.userID === userId)
+          const docRoleMatch = doc.activeRoles?.some(role => role.roleID === userRole)
+          const docUserMatch = doc.activeIndividual?.some(ind => ind.userID === userId)
 
-            return docRoleMatch || docUserMatch
-          })
+          return docRoleMatch || docUserMatch
         })
+      })
       : []
 
     const resourceFolderOptions = validResourceFolders.map(folder => ({
@@ -347,17 +348,19 @@ const AutocompleteComponent = ({ hidden, settings, variant = 'default' }) => {
   const numericQuery = searchValue.trim()
   const normalizedOrderQuery = numericQuery.toLowerCase()
   const looksLikeOrderNumber = normalizedOrderQuery.startsWith('p-') || /[a-z]*-?\d+/i.test(numericQuery)
+
   const accessibleOrderOptions = useMemo(() => {
     const allowedKeys = new Set()
     sourceMenu.forEach(section => {
       if (section?.isActive !== 1) return
-      ;(section.menu || []).forEach(menu => {
-        if (menu?.isActive === 1) allowedKeys.add(`${menu.main_menu_id}:${menu.main_menu_id}`)
-        ;(menu.menu_items || []).filter(item => item?.isActive === 1).forEach(item => {
-          allowedKeys.add(`${menu.main_menu_id}:${item.menu_item_id}`)
+        ; (section.menu || []).forEach(menu => {
+          if (menu?.isActive === 1) allowedKeys.add(`${menu.main_menu_id}:${menu.main_menu_id}`)
+            ; (menu.menu_items || []).filter(item => item?.isActive === 1).forEach(item => {
+              allowedKeys.add(`${menu.main_menu_id}:${item.menu_item_id}`)
+            })
         })
-      })
     })
+
     return customSearchData.filter(
       option => (option.mainMenuId === 5 || option.mainMenuId === 6) && allowedKeys.has(`${option.mainMenuId}:${option.menuItemId}`)
     )
@@ -367,13 +370,14 @@ const AutocompleteComponent = ({ hidden, settings, variant = 'default' }) => {
     const hasSalesSubmittedAccess = accessibleOrderOptions.some(
       option => option.mainMenuId === 5 && option.menuItemId === 2
     )
+
     const hasInventorySubmittedAccess = accessibleOrderOptions.some(
       option => option.mainMenuId === 6 && option.menuItemId === 4
     )
 
     if (hasSalesSubmittedAccess && !billFacility?.salesWithPo?.data?.orders) billFacility.fetchSalesWithPo()
     if (hasInventorySubmittedAccess && !inventory?.submittedOrders?.data?.orders) inventory.fetchSubmittedOrders()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accessibleOrderOptions])
 
   const orderLookupOptions = useMemo(() => {
@@ -398,10 +402,12 @@ const AutocompleteComponent = ({ hidden, settings, variant = 'default' }) => {
         order?.toNum,
         order?.custom_order_id
       ]
+
       const fallbackIdentifiers = Object.values(order || {})
         .filter(value => ['string', 'number'].includes(typeof value))
         .map(value => String(value))
       const identifiers = [...preferredIdentifiers, ...fallbackIdentifiers].map(normalize).filter(Boolean)
+
       const matchedIdentifier = identifiers.find(
         identifier => identifier.includes(query) || compact(identifier).includes(compactQuery)
       )
@@ -603,8 +609,8 @@ const AutocompleteComponent = ({ hidden, settings, variant = 'default' }) => {
           </>
         )}
         {openDialog && (
-          <Dialog fullWidth open={openDialog} fullScreen={fullScreenDialog} onClose={() => setOpenDialog(false)}>
-            <Box sx={{ top: 0, width: '100%', position: 'sticky' }}>
+          <Dialog className="fusSearchFilter" fullWidth open={openDialog} fullScreen={fullScreenDialog} onClose={() => setOpenDialog(false)}>
+            <Box sx={{ p: '10px', top: 0, width: '100%', position: 'sticky' }}>
               <Autocomplete
                 autoHighlight
                 disablePortal
@@ -622,15 +628,15 @@ const AutocompleteComponent = ({ hidden, settings, variant = 'default' }) => {
                   '& + .MuiAutocomplete-popper': {
                     ...(searchValue.length
                       ? {
-                          overflow: 'auto',
-                          maxHeight: 'calc(100vh - 69px)',
-                          borderTop: `1px solid ${theme.palette.divider}`,
-                          height: fullScreenDialog ? 'calc(100vh - 69px)' : 483,
-                          '& .MuiListSubheader-root': { p: theme.spacing(3.75, 6, 1.75) }
-                        }
+                        overflow: 'auto',
+                        maxHeight: 'calc(100vh - 69px)',
+                        borderTop: `1px solid ${theme.palette.divider}`,
+                        height: fullScreenDialog ? 'calc(100vh - 69px)' : 483,
+                        '& .MuiListSubheader-root': { p: theme.spacing(3.75, 6, 1.75) }
+                      }
                       : {
-                          '& .MuiAutocomplete-listbox': { pb: 0 }
-                        })
+                        '& .MuiAutocomplete-listbox': { pb: 0 }
+                      })
                   }
                 }}
                 renderInput={params => {
@@ -662,7 +668,7 @@ const AutocompleteComponent = ({ hidden, settings, variant = 'default' }) => {
                             onClick={() => setOpenDialog(false)}
                             sx={{ display: 'flex', cursor: 'pointer', alignItems: 'center' }}
                           >
-                            {!hidden ? <Typography sx={{ mr: 2.5, color: 'text.disabled' }}>[esc]</Typography> : null}
+                            {/* {!hidden ? <Typography sx={{ mr: 2.5, color: 'text.disabled' }}>[esc]</Typography> : null} */}
                             <IconButton size='small' sx={{ p: 1 }}>
                               <Icon icon='tabler:x' fontSize='1.25rem' />
                             </IconButton>
