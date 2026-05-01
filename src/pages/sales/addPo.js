@@ -149,6 +149,7 @@ const addPo = () => {
     const isShippingChecked = responseData?.sales_order?.is_bill_shipping_handling
     const resSignature = responseData?.sales_order?.signature || ''
     const isOverride = responseData?.is_item_has_override_price_request === 'Yes';
+    const percufixProducts = responseData?.percufix_products || []
 
     const isItemHasToplockProduct = responseData?.is_item_has_toplock_product || ''
     const toplockSkus = responseData?.toplock_skus || ''

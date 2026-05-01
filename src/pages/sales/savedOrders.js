@@ -2005,7 +2005,7 @@ const savedOrders = () => {
 
                                             {(row?.original?.order_status === 'Pending' || row?.original?.order_status === 'denied') ? '' :
                                                 <>
-                                                    {row?.original?.submission_type === 'LapiLock_No' ? (
+                                                    {(row?.original?.submission_type === 'LapiLock_No') || (row?.original?.submission_type === 'PBCO') ? (
                                                         <>
                                                             <MenuItem
                                                                 onClick={() => {
@@ -2050,6 +2050,14 @@ const savedOrders = () => {
                                                     ) : row?.original?.submission_type === 'Lapilock-CodeOnly-ED' ? (
                                                         <MenuItem onClick={() => {
                                                             handleClickLapilockPdf('Lapilock-CodeOnly-ED', row.original);
+                                                            handleClose();
+                                                        }}>
+                                                            <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
+                                                            <ListItemText primary='PDF' />
+                                                        </MenuItem>
+                                                    ) : row?.original?.submission_type === 'PBCD' ? (
+                                                        <MenuItem onClick={() => {
+                                                            handleClickLapilockPdf('PBCD', row.original);
                                                             handleClose();
                                                         }}>
                                                             <ListItemIcon><Icon icon='mdi:file-pdf-box' fontSize={20} /></ListItemIcon>
