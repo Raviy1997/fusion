@@ -74,12 +74,12 @@ const submittedOrders = () => {
         }
     }, [router.isReady, router.query?.orderSearch]);
 
-    useEffect(() => {
-        setLoading(inventory.loading || reports.loading)
-    }, [inventory.loading, reports.loading]);
+    // useEffect(() => {
+    //     setLoading(inventory.loading || reports.loading)
+    // }, [inventory.loading, reports.loading]);
 
 
-
+    const isLoading = inventory.loading || reports.loading;
     const defaultOrders = [...(inventory?.submittedOrders?.data?.orders || [])].sort(
         (a, b) => Number(b.toNum) - Number(a.toNum)
     )
@@ -959,6 +959,7 @@ const submittedOrders = () => {
                                 globalFilter,
                                 sorting,
                                 isLoading: inventory.loading,
+                                isLoading: isLoading,
                             }}
                             rowCount={filteredData.length}
                             onPaginationChange={setPagination}

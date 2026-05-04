@@ -207,6 +207,7 @@ const Users = () => {
     const [anchorEl, setAnchorEl] = useState(null)
     const storedUser = localStorage.getItem('userData');
     console.log(storedUser, "storedUser")
+    const [inviteLoading, setInviteLoading] = useState(false);
     const [accessType, setAccessType] = useState('default');
     const parsedUser = storedUser ? JSON.parse(storedUser) : null;
     const currentUserEmail = parsedUser?.useremail || parsedUser?.email;
@@ -395,7 +396,7 @@ const Users = () => {
                 enableSorting: false,
                 Cell: ({ row }) => {
                     const isMenuOpen = Boolean(anchorEl) && selectedRow?.userID === row.original.userID
-                    const isSameUser = currentUserEmail === row.original.email;
+                    const isSameUser = currentUserEmail === selectedRow?.email;
                     return (
                         <Box sx={{ display: 'flex', justifyContent: 'center' }}>
                             <IconButton onClick={(event) => handleClick(event, row.original)}>
@@ -527,6 +528,15 @@ const Users = () => {
                     </Box>
                 ),
             },
+             {
+                accessorKey: 'role',
+                header: 'Role',
+                Cell: ({ row }) => (
+                    <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                        {row.original.role}
+                    </Typography>
+                ),
+            },
             {
                 accessorKey: 'url_name',
                 header: 'URL Name',
@@ -536,15 +546,7 @@ const Users = () => {
                     </Typography>
                 ),
             },
-            {
-                accessorKey: 'role',
-                header: 'Role',
-                Cell: ({ row }) => (
-                    <Typography noWrap variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
-                        {row.original.role}
-                    </Typography>
-                ),
-            },
+           
             {
                 accessorKey: 'username',
                 header: 'Username',
@@ -575,7 +577,10 @@ const Users = () => {
         ],
         []
     );
-
+const [loginLoading, setLoginLoading] = useState(false)
+const [editLoading, setEditLoading] = useState(false)
+const [resetLoading, setResetLoading] = useState(false)
+const [deactivateLoading, setDeactivateLoading] = useState(false)
     const usersData = useUsers()
     const smsData = useSms()
     const roles = userRoles()
@@ -593,10 +598,10 @@ const Users = () => {
         regionList.fetchRegions()
     }, [])
 
-    useEffect(() => {
-        const isLoading = smsData.loading || roles.loading || usersData.loading;
-        setLoading(isLoading);
-    }, [smsData.loading, roles.loading, usersData.loading]);
+    // useEffect(() => {
+    //     const isLoading = smsData.loading || roles.loading || usersData.loading;
+    //     setLoading(isLoading);
+    // }, [smsData.loading, roles.loading, usersData.loading]);
 
 
     const userApproval = usersData?.usersForApproval?.data || []
@@ -1399,32 +1404,111 @@ const Users = () => {
         'Users'
     ];
 
-    const onsubmitEditUser = async (data) => {
+    // const onsubmitEditUser = async (data) => {
+
+    //     const updatedRegion = data.inRegions || {};
+
+    //     const updatedRole = data.roles?.roleName || "";
+    //     const { address, city, state, zip } = shippingAddress;
+    //    let items = null;
+
+    //     const isUserChangedRoles =
+    //         JSON.stringify(updatedUserRolesData) !== JSON.stringify(initialUserRolesData);
+
+
+    //     const hadCustomMenu =
+    //         defaultMenuData.length === 0;
+
+
+    //     if (isUserChangedRoles) {
+    //         items = updatedUserRolesData;
+    //     } else if (hadCustomMenu) {
+    //         items = updatedUserRolesData;
+    //     }
+
+
+    //     const myRoleId = data.roles?.roleID || null;
+
+    //     const updatedData = {
+    //         ...data,
+    //         phone_number: data.phone,
+    //         city: data.primary_city,
+    //         state: data.primary_state,
+    //         zip: data.primary_zip,
+    //         legal_name: data.legal_name,
+    //         primary_area: data.primary_area,
+    //         secondary_area: data.secondary_area,
+    //         job_title: data.job_title,
+    //         myRegion: updatedRegion.regionID ?? data.regionID,
+    //         general_settings: data.general_menu_accessibility,
+    //         ship_primary_address: address,
+
+    //         ship_city: city,
+    //         ship_state: state,
+    //         ship_zip: zip,
+    //         // items: isRolesChanged ? updatedUserRolesData : null,
+    //         items,
+    //         regionID: updatedRegion.regionID ?? data.regionID,
+    //         regionName: updatedRegion.region_name ?? data.region_name,
+    //         dist_or_salesrep: updatedRole,
+    //         my_role_id: myRoleId,
+    //         iam: updatedRole,
+    //         facility_class_id: data.facilityVisibility,
+    //         custom_doctor: data.additionalDoctorVisibility[0]?.id,
+    //         facility_name: data.facilityName || "",
+    //         facility_phone: data.facilityPhone || "",
+    //         facility_street: data.facilityStreet || "",
+    //         facility_city: data.facilityCity || "",
+    //         facility_state: data.facilityState || "",
+    //         facility_zip: data.facilityZip || "",
+    //         facility_country: data.facilityCountry || "",
+    //         userID: userId,
+    //         productCategories: data.productCategories || [],
+    //         nationalAccountsRegions: (data.nationalAccountRegions || []).map(acc => acc.id),
+    //         file: data.w9_file || null,
+    //         additional_distributors: (data.additionalDistributorVisibility || []).filter(
+    //             d => !d?.default_flag
+    //         ),
+    //     };
+
+    //     const res = await usersData.updateUser(updatedData)
+    //     if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //         if (uncheckedPermissions.length > 0) {
+    //             await usersData.deleteUncheckedPermissions({
+    //                 userID: userId,
+    //                 roleID: data.roles?.roleID,
+    //                 uncheckedPermissions
+    //             })
+    //         }
+    //         setUserId(null)
+
+    //         setActiveDropdown(null)
+    //         handleClickCloseEditUser()
+    //     }
+    // };
+const onsubmitEditUser = async (data) => {
+
+    try {
+        setEditLoading(true)
 
         const updatedRegion = data.inRegions || {};
 
         const updatedRole = data.roles?.roleName || "";
         const { address, city, state, zip } = shippingAddress;
-        // const facility = Array.isArray(data.facilityVisibility) && data.facilityVisibility.length
-        //     ? data.facilityVisibility[0]
-        // : {};
 
         let items = null;
 
         const isUserChangedRoles =
             JSON.stringify(updatedUserRolesData) !== JSON.stringify(initialUserRolesData);
 
-
         const hadCustomMenu =
             defaultMenuData.length === 0;
-
 
         if (isUserChangedRoles) {
             items = updatedUserRolesData;
         } else if (hadCustomMenu) {
             items = updatedUserRolesData;
         }
-
 
         const myRoleId = data.roles?.roleID || null;
 
@@ -1445,7 +1529,7 @@ const Users = () => {
             ship_city: city,
             ship_state: state,
             ship_zip: zip,
-            // items: isRolesChanged ? updatedUserRolesData : null,
+
             items,
             regionID: updatedRegion.regionID ?? data.regionID,
             regionName: updatedRegion.region_name ?? data.region_name,
@@ -1473,6 +1557,7 @@ const Users = () => {
         };
 
         const res = await usersData.updateUser(updatedData)
+
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             if (uncheckedPermissions.length > 0) {
                 await usersData.deleteUncheckedPermissions({
@@ -1482,34 +1567,77 @@ const Users = () => {
                 })
             }
             setUserId(null)
-
             setActiveDropdown(null)
             handleClickCloseEditUser()
         }
-    };
 
-
-    const sendUserInvite = async (data) => {
-        const payload = {
-            to_email: data.email,
-            roleID: data.roles?.roleID
-        }
-
-        const res = await usersData.inviteUser(payload)
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            handleCloseAddRole()
-        }
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setEditLoading(false) 
     }
+};
 
-    const onSubmitResetPassword = async (data) => {
+    // const sendUserInvite = async (data) => {
+    //     const payload = {
+    //         to_email: data.email,
+    //         roleID: data.roles?.roleID
+    //     }
+
+    //     const res = await usersData.inviteUser(payload)
+    //     if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //         handleCloseAddRole()
+    //     }
+    // }
+const sendUserInvite = async (data) => {
+  setInviteLoading(true);
+  try {
+    const payload = {
+      to_email: data.email,
+      roleID: data.roles?.roleID
+    };
+    const res = await usersData.inviteUser(payload);
+    if (res?.messageCode === 200 && res?.messageType === 'success') {
+      handleCloseAddRole();
+    }
+  } finally {
+    setInviteLoading(false);
+  }
+};
+    // const onSubmitResetPassword = async (data) => {
+    //     const res = await usersData.resetPassword(selectedUser?.username, data.newPassword)
+    //     if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //         handleClickCloseResetPassword()
+    //     }
+    // }
+const onSubmitResetPassword = async (data) => {
+    try {
+        setResetLoading(true)
         const res = await usersData.resetPassword(selectedUser?.username, data.newPassword)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleClickCloseResetPassword()
         }
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setResetLoading(false)
     }
+}
+    // const handleUserStatusChange = async () => {
+    //     if (!selectedUser) return
 
-    const handleUserStatusChange = async () => {
-        if (!selectedUser) return
+    //     const action = selectedUser.is_active ? 0 : 1
+    //     const res = await usersData.userAction(selectedUser.username, action)
+
+    //     if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //         handleClickCloseDeactivate()
+    //     }
+    // }
+const handleUserStatusChange = async () => {
+    if (!selectedUser) return
+
+    try {
+        setDeactivateLoading(true)
 
         const action = selectedUser.is_active ? 0 : 1
         const res = await usersData.userAction(selectedUser.username, action)
@@ -1517,38 +1645,85 @@ const Users = () => {
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleClickCloseDeactivate()
         }
+
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setDeactivateLoading(false)
+    }
+}
+    const [activeDropdown, setActiveDropdown] = useState(null)
+    // const handleConfirmLoginAs = async () => {
+    //     if (!selectedUser?.email) return
+
+    //     const isAlreadyImpersonating = localStorage.getItem('isImpersonating') === 'true'
+
+    //     const storedUser = localStorage.getItem('userData');
+    //     const parsedUser = storedUser ? JSON.parse(storedUser) : null;
+    //     const isUserAlreadyLoggedIn = parsedUser?.useremail || parsedUser?.email || null;
+
+    //     if (isUserAlreadyLoggedIn === selectedUser?.email) {
+    //         toast.error('User Already Logged In')
+    //         return
+    //     }
+
+    //     if (isAlreadyImpersonating) {
+    //         toast.error(
+    //             'You are currently logged in as another user. Please revert to your original account before attempting to log in as a different user.'
+    //         )
+    //         return
+    //     }
+    //     localStorage.setItem('previousUserRoute', router.route)
+    //     const res = await usersData.loginAsUser(selectedUser.email)
+    //     setOpenLogin(false)
+
+    //     if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //         router.replace('/')
+    //         // window.location.reload();
+    //         // setOpenLogin(false)
+    //     }
+    // }
+const handleConfirmLoginAs = async () => {
+    if (!selectedUser?.email) return
+
+    const isAlreadyImpersonating = localStorage.getItem('isImpersonating') === 'true'
+
+    const storedUser = localStorage.getItem('userData');
+    const parsedUser = storedUser ? JSON.parse(storedUser) : null;
+    const isUserAlreadyLoggedIn = parsedUser?.useremail || parsedUser?.email || null;
+
+    if (isUserAlreadyLoggedIn === selectedUser?.email) {
+        toast.error('User Already Logged In')
+        return
     }
 
-    const [activeDropdown, setActiveDropdown] = useState(null)
-    const handleConfirmLoginAs = async () => {
-        if (!selectedUser?.email) return
+    if (isAlreadyImpersonating) {
+        toast.error(
+            'You are currently logged in as another user. Please revert to your original account before attempting to log in as a different user.'
+        )
+        return
+    }
 
-        const isAlreadyImpersonating = localStorage.getItem('isImpersonating') === 'true'
-
-        const storedUser = localStorage.getItem('userData');
-        const parsedUser = storedUser ? JSON.parse(storedUser) : null;
-        const isUserAlreadyLoggedIn = parsedUser?.useremail || parsedUser?.email || null;
-
-        if (isUserAlreadyLoggedIn === selectedUser?.email) {
-            toast.error('User Already Logged In')
-            return
-        }
-
-        if (isAlreadyImpersonating) {
-            toast.error(
-                'You are currently logged in as another user. Please revert to your original account before attempting to log in as a different user.'
-            )
-            return
-        }
-        localStorage.setItem('previousUserRoute', router.route)
+    try {
+        setLoginLoading(true) 
+localStorage.setItem(
+  'previousUserRoute',
+  `${router.route}?impersonateUserTab=users`
+)
+        // localStorage.setItem('previousUserRoute', router.route)
         const res = await usersData.loginAsUser(selectedUser.email)
+        setOpenLogin(false)
+
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             router.replace('/')
-            // window.location.reload();
-            setOpenLogin(false)
         }
-    }
 
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setLoginLoading(false) 
+    }
+}
     const handleExportUsersToCSV = async () => {
         const response = await usersData.exportAllUsers()
         if (response?.messageCode === 200 && response?.messageType === 'success') {
@@ -2440,9 +2615,14 @@ const Users = () => {
                         <Button onClick={handleCloseAddRole} variant='outlined'>
                             Cancel
                         </Button>
-                        <Button type='submit' variant='contained' color='warning'>
-                            Save
-                        </Button>
+                       <Button
+  type='submit'
+  variant='contained'
+  color='warning'
+  disabled={inviteLoading}
+>
+    {inviteLoading ? <CircularProgress size={18} color="inherit" /> : 'Save' }
+</Button>
                     </DialogActions>
                 </form>
             </Dialog>
@@ -2470,7 +2650,7 @@ const Users = () => {
                 </DialogContent>
                 <DialogActions className="cus-secondary-redbtn">
                     <Button onClick={handleClickCloseDeactivate} variant='outlined'>No</Button>
-                    <Button variant='contained' color='warning' onClick={handleUserStatusChange}>Yes</Button>
+                    <Button  disabled={deactivateLoading} variant='contained' color='warning' onClick={handleUserStatusChange}> {deactivateLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Yes'}</Button>
                 </DialogActions>
             </Dialog>
 
@@ -2498,8 +2678,8 @@ const Users = () => {
                 </DialogContent>
                 <DialogActions className="cus-secondary-greenbtn">
                     <Button onClick={handleClickCloseLogin} variant='outlined'>No</Button>
-                    <Button variant='contained' color='warning' type='button' onClick={handleConfirmLoginAs}>
-                        Yes
+                    <Button variant='contained' color='warning' type='button'  disabled={loginLoading} onClick={handleConfirmLoginAs}>
+                        {loginLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Yes'}
                     </Button>
                 </DialogActions>
             </Dialog>
@@ -2559,7 +2739,7 @@ const Users = () => {
                         </Box>
                         <DialogActions>
                             <Button onClick={handleClickCloseResetPassword} variant='outlined'>No</Button>
-                            <Button variant='contained' color='warning' type='submit'>Yes</Button>
+                            <Button variant='contained' disabled={resetLoading} color='warning' type='submit'>{resetLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Yes'}</Button>
                         </DialogActions>
                     </form>
                 </DialogContent>
@@ -4292,7 +4472,7 @@ const Users = () => {
                                 </Typography>
                             </Grid>
                             <Grid item xs={12} md={4} sx={{ textAlign: 'end' }} >
-                                <Button variant='contained' type='submit'>Save</Button>
+                                <Button variant='contained' type='submit'  disabled={editLoading}> {editLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Save'}</Button>
                             </Grid>
                         </Grid>
                     </DialogActions>

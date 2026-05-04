@@ -4,6 +4,7 @@ import {
     Dialog,
     DialogTitle,
     Grid,
+    CircularProgress,
     DialogContent,
     DialogActions, TextField, Typography
 } from '@mui/material'
@@ -35,7 +36,7 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
 const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, isPriceLocked, myRole, onItemUpdated }) => {
     const billFacility = useBillFacility()
     const router = useRouter()
-
+const [btnLoading, setBtnLoading] = useState(false);
     const [price, setPrice] = useState('0.00')
     const [defaultPrice, setDefaultPrice] = useState('0.00')
     const [quantity, setQuantity] = useState(1)
@@ -138,6 +139,8 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
     };
 
     const handleEditCartItem = async (manualQty = null, skipCheck = false) => {
+         try {
+        setBtnLoading(true);
         if (manualQty && manualQty.nativeEvent) {
             manualQty = null;
         }
@@ -196,7 +199,9 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
                 billFacility.fetchBillFacilities()
             }
         }
-
+  } finally {
+        setBtnLoading(false);
+    }
         // handleClose();
     };
 
@@ -458,7 +463,7 @@ const EditItemModal = ({ open, handleClose, productDetails, allograftProducts, i
 
                 </DialogContent>
                 <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }} >
-                    <Button variant='contained' color='warning' type='submit' onClick={handleEditCartItem}> Save </Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={handleEditCartItem} disabled={btnLoading}> {btnLoading ? <CircularProgress size={20} color="inherit" /> : "Save"} </Button>
                 </DialogActions >
             </Dialog >
 

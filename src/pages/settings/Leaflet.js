@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { useSpinner } from 'src/context/SpinnerContext';
 import { useNationalAccounts } from 'src/hooks/settings/NationalAccountsMap';
 import { statesData } from 'src/data/statesData';
+import { CircularProgress } from '@mui/material';
 
 const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing, isExport, setIsExport, isSelect, setIsSelect, removeActiveButton, setisDisabled, isSaved, setIsSaved }) => {
     const mapRef = useRef(null)
@@ -37,7 +38,7 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
     const zipOverlayLayerRef = useRef(null);
     const currentLegendRegionRef = useRef(null);
 
-    const { setLoading } = useSpinner()
+    // const { setLoading } = useSpinner()
 
     const [regionsData, setRegionsData] = useState([])
     const getRegionsData = mapRegions?.regions || []
@@ -59,16 +60,16 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
     useEffect(() => {
         mapRegions.fetchSaveMapRegions()
     }, [])
-
+    const [isLoading, setIsLoading] = useState(false);
 
     // PM - updated function
     const fetchZipCodeData = useCallback(async () => {
         if (zipCodeData) return zipCodeData;        // already cached in state
         if (ongoingRequest.current) return ongoingRequest.current; // reuse in-flight request
 
-        setLoading(true);
+        // setLoading(true);
         setError(null);
-
+        setIsLoading(true);
         const request = fetch("/usaZipCodes.json", { cache: "force-cache" })
             .then(async (res) => {
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -82,7 +83,8 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
                 return null;
             })
             .finally(() => {
-                setLoading(false);
+                // setLoading(false);
+                setIsLoading(false);
                 ongoingRequest.current = null;
             });
 
@@ -2046,6 +2048,31 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
     return (
         <>
             <div id="map" style={{ height: '80vh', width: '100%' }} />
+
+
+            {/* 🔥 CIRCULAR LOADER */}
+            {isLoading && (
+                <div
+                    style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        height: '100%',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        background: 'rgba(255,255,255,0.6)',
+                        zIndex: 9999
+                    }}
+                >
+                    <CircularProgress
+                        size={40}
+                        thickness={4}
+                        sx={{ color: '#fdb615' }} // yellow spinner
+                    />
+                </div>
+            )}
             <div
                 id="sidebar-legend"
                 style={{

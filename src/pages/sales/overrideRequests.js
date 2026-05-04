@@ -17,7 +17,8 @@ import {
     Select,
     InputAdornment,
     Grid,
-    ListSubheader
+    ListSubheader,
+    CircularProgress
 } from '@mui/material'
 import { useForm, Controller } from 'react-hook-form'
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -77,12 +78,16 @@ const overrideRequest = () => {
     const [selectedSoNumber, setSelectedSoNumber] = useState(null)
     const [denyError, setDenyError] = useState(false);
     const [isFilteringApplied, setIsFilteringApplied] = useState(false);
+    const [openEmailModal, setOpenEmailModal] = useState(false)
+    const [openDeleteOrder, setOpenDeleteOrder] = useState(false)
 
-    useEffect(() => {
-        setLoading(billFacility.loading || pdfLoading);
-    }, [billFacility.loading, pdfLoading]);
+    // useEffect(() => {
+    //     setLoading(billFacility.loading || pdfLoading);
+    // }, [billFacility.loading, pdfLoading]);
+    // const isLoading = billFacility.loading || pdfLoading;
+    const isModalOpen = openEmailModal || openDeleteOrder;
 
-
+    const isLoading = !isModalOpen && (billFacility.loading || pdfLoading);
     const handleClick = (event, row) => {
         setAnchorEl(event.currentTarget)
         setSelectedRow(row)
@@ -115,7 +120,8 @@ const overrideRequest = () => {
         a.name.localeCompare(b.name)
     );
     const filteredOrders = billFacility?.filteredOverrideRequest?.pending_orders || [];
-
+    const [sendingEmail, setSendingEmail] = useState(false)
+    const [deleting, setDeleting] = useState(false)
     const finalOrders = isFilteringApplied
         ? filteredOrders
         : pendingOrders;
@@ -661,7 +667,6 @@ const overrideRequest = () => {
         setOpenSalesReview(false)
     }
 
-    const [openDeleteOrder, setOpenDeleteOrder] = useState(false)
     const handleClickOpenDeleteOrder = (row) => {
         setAnchorEl(null)
         setSelectedRow(row)
@@ -707,7 +712,6 @@ const overrideRequest = () => {
     }
     const handleClickClosePreviewOrder = () => setOpenPreviewOrder(false)
 
-    const [openEmailModal, setOpenEmailModal] = useState(false)
     const handleClickOpenEmailModal = (row) => {
         setAnchorEl(null)
         setOpenEmailModal(true)
@@ -744,40 +748,56 @@ const overrideRequest = () => {
     }
 
     const handleDeleteSalesOrder = async () => {
-        const res = await billFacility.deleteSalesOrderWithoutPo(selectedRow?.so_num)
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            handleClickCloseDeleteOrder()
-            setSelectedRow(null)
-            billFacility.fetchOverrideRequestOrders()
+        try {
+            setDeleting(true)
+
+            const res = await billFacility.deleteSalesOrderWithoutPo(selectedRow?.so_num)
+
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                handleClickCloseDeleteOrder()
+                setSelectedRow(null)
+                billFacility.fetchOverrideRequestOrders()
+            }
+
+        } catch (err) {
+            console.error(err)
+        } finally {
+            setDeleting(false)
         }
     }
 
 
     const handleSend = async (e) => {
         e.preventDefault();
+        try {
+            setSendingEmail(true)
+            const {
+                so_num,
+                is_this_mixed_metalogix_so,
+                to,
+                cc,
+                subject,
+                messageBody,
+                attachedFile
+            } = formData;
 
-        const {
-            so_num,
-            is_this_mixed_metalogix_so,
-            to,
-            cc,
-            subject,
-            messageBody,
-            attachedFile
-        } = formData;
+            const res = await billFacility.sendEmailOrder({
+                so_num,
+                is_this_mixed_metalogix_so,
+                to_email: to,
+                cc_email: cc,
+                subject,
+                message: messageBody,
+                attachment: attachedFile
+            });
 
-        const res = await billFacility.sendEmailOrder({
-            so_num,
-            is_this_mixed_metalogix_so,
-            to_email: to,
-            cc_email: cc,
-            subject,
-            message: messageBody,
-            attachment: attachedFile
-        });
-
-        if (res) {
-            handleClickCloseEmailModal()
+            if (res) {
+                handleClickCloseEmailModal()
+            }
+        } catch (err) {
+            console.error(err)
+        } finally {
+            setSendingEmail(false)
         }
     };
 
@@ -1136,7 +1156,8 @@ const overrideRequest = () => {
                                 pagination,
                                 globalFilter,
                                 sorting,
-                                isLoading: billFacility.loading,
+                                // isLoading: billFacility.loading,
+                                isLoading: isLoading,
                             }}
                             onSortingChange={(updater) => {
                                 setSorting((prev) => {
@@ -1822,7 +1843,16 @@ const overrideRequest = () => {
                 </DialogContent>
                 <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
                     <Button onClick={handleClickCloseEmailModal} variant='outlined'>Cancel</Button>
-                    <Button variant='contained' color='warning' onClick={handleSend}> Send</Button>
+                    {/* <Button variant='contained' color='warning' onClick={handleSend}> Send</Button> */}
+                    <Button
+                        variant='contained' color='warning'
+                        onClick={handleSend}
+                        disabled={sendingEmail}
+                    >
+                        {sendingEmail ? (
+                            <CircularProgress size={20} sx={{ color: '#fff' }} />
+                        ) : 'Send'}
+                    </Button>
                 </DialogActions >
 
             </Dialog >
@@ -1850,7 +1880,16 @@ const overrideRequest = () => {
 
                 <DialogActions className="cus-secondary-redbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
                     <Button onClick={handleClickCloseDeleteOrder} variant='outlined'>No</Button>
-                    <Button variant='contained' color='warning' type='submit' onClick={handleDeleteSalesOrder}>Yes</Button>
+                    <Button
+                        variant='contained' color='warning' type='submit'
+                        onClick={handleDeleteSalesOrder}
+                        disabled={deleting}
+                    >
+                        {deleting ? (
+                            <CircularProgress size={20} sx={{ color: '#fff' }} />
+                        ) : 'Yes'}
+                    </Button>
+                    {/* <Button variant='contained' color='warning' type='submit' onClick={handleDeleteSalesOrder}>Yes</Button> */}
                 </DialogActions >
             </Dialog >
 

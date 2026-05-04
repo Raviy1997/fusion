@@ -1,5 +1,6 @@
 // ** React Imports
 import { useEffect, useMemo, useRef, useState } from 'react'
+import CircularProgress from '@mui/material/CircularProgress'
 
 // ** MUI Imports
 import { styled } from '@mui/material/styles'
@@ -122,9 +123,9 @@ const PricingRule = () => {
         groups.fetchHospitalGroups()
     }, [])
 
-    useEffect(() => {
-        setLoading(groups.loading)
-    }, [groups.loading, setLoading])
+    // useEffect(() => {
+    //     setLoading(groups.loading)
+    // }, [groups.loading, setLoading])
 
     const tableData =
         groups?.hospitalGroups?.pricingGroupList && Array.isArray(groups.hospitalGroups.pricingGroupList)
@@ -167,7 +168,10 @@ const PricingRule = () => {
         }
     })
 
-
+const [pricingLoading, setPricingLoading] = useState(false)
+const [addGroupLoading, setAddGroupLoading] = useState(false)
+const [editGroupLoading, setEditGroupLoading] = useState(false)
+const [deleteGroupLoading, setDeleteGroupLoading] = useState(false)
     const [searchText, setSearchText] = useState('')
     // const [filteredData, setFilteredData] = useState([])
     const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 7 })
@@ -218,32 +222,81 @@ const PricingRule = () => {
         setOpen(false)
     }
 
-    const onSubmitAdd = async (data) => {
+    // const onSubmitAdd = async (data) => {
+
+    //     const response = await groups.createHospitalGroup(data.groupName)
+    //     if (response?.messageCode === 200 && response?.messageType === 'success') {
+    //         groups.fetchHospitalGroups()
+    //         handleCloseAddRole()
+    //     }
+    // }
+const onSubmitAdd = async (data) => {
+    try {
+        setAddGroupLoading(true)
 
         const response = await groups.createHospitalGroup(data.groupName)
         if (response?.messageCode === 200 && response?.messageType === 'success') {
             groups.fetchHospitalGroups()
             handleCloseAddRole()
         }
-    }
 
-    const onSubmitEdit = async (formData) => {
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setAddGroupLoading(false)
+    }
+}
+    // const onSubmitEdit = async (formData) => {
+    //     const payloadData = {
+    //         groupID: editRow?.groupID,
+    //         groupName: formData.groupName
+    //     }
+
+
+    //     const response = await groups.updateHospitalGroup(payloadData)
+    //     if (response?.messageCode === 200 && response?.messageType === 'success') {
+    //         groups.fetchHospitalGroups()
+    //         handleClose()
+    //     }
+    // }
+const onSubmitEdit = async (formData) => {
+    try {
+        setEditGroupLoading(true)
+
         const payloadData = {
             groupID: editRow?.groupID,
             groupName: formData.groupName
         }
-
 
         const response = await groups.updateHospitalGroup(payloadData)
         if (response?.messageCode === 200 && response?.messageType === 'success') {
             groups.fetchHospitalGroups()
             handleClose()
         }
-    }
 
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setEditGroupLoading(false)
+    }
+}
     const fileInputRef = useRef(null)
 
+    // const onSubmitUploadPricingRule = async (data) => {
+
+    //     const response = await groups.uploadPricingRule(data)
+    //     if (response?.messageCode === 200 && response?.messageType === 'success') {
+    //         setPricingRuleFile(response?.data?.pricing_rule_latest_file)
+    //         pricingReset()
+    //         if (fileInputRef.current) {
+    //             fileInputRef.current.value = null
+    //         }
+    //         setSelectedFile(null)
+    //     }
+    // }
     const onSubmitUploadPricingRule = async (data) => {
+    try {
+        setPricingLoading(true)
 
         const response = await groups.uploadPricingRule(data)
         if (response?.messageCode === 200 && response?.messageType === 'success') {
@@ -254,7 +307,13 @@ const PricingRule = () => {
             }
             setSelectedFile(null)
         }
+
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setPricingLoading(false)
     }
+}
 
     const handleClickDeleteOpen = (row) => {
         setSelectedRow(row)
@@ -266,7 +325,20 @@ const PricingRule = () => {
 
     }
 
-    const handleConfirmDelete = async () => {
+    // const handleConfirmDelete = async () => {
+    //     const id = selectedRow?.groupID
+    //     if (!id) return
+
+    //     const res = await groups.deleteHospitalGroup(id)
+    //     if (res?.messageCode === 200) {
+    //         setOpenDeleteGroup(false)
+    //         handleClose()
+    //     }
+    // }
+const handleConfirmDelete = async () => {
+    try {
+        setDeleteGroupLoading(true)
+
         const id = selectedRow?.groupID
         if (!id) return
 
@@ -275,8 +347,13 @@ const PricingRule = () => {
             setOpenDeleteGroup(false)
             handleClose()
         }
-    }
 
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setDeleteGroupLoading(false)
+    }
+}
 
     const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
 
@@ -415,8 +492,11 @@ const PricingRule = () => {
                                         variant="contained"
                                         color="warning"
                                         sx={{ mt: 2 }}
+                                        disabled={pricingLoading}
                                     >
-                                        Save
+                                      {pricingLoading ? (
+    <CircularProgress size={20} sx={{ color: '#fff' }} />
+  ) : 'Save'}
                                     </Button>
                                 </Grid>
 
@@ -699,7 +779,9 @@ const PricingRule = () => {
                 </DialogContent>
                 <DialogActions>
                     <Button onClick={handleCloseAddRole} variant='outlined'>Close</Button>
-                    <Button variant='contained' color='warning' onClick={handleGroupSubmit(onSubmitAdd)}>Save</Button>
+                    <Button variant='contained' color='warning'  disabled={addGroupLoading} onClick={handleGroupSubmit(onSubmitAdd)}>  {addGroupLoading ? (
+    <CircularProgress size={20} sx={{ color: '#fff' }} />
+  ) : 'Save'}</Button>
                 </DialogActions>
             </Dialog >
 
@@ -736,7 +818,9 @@ const PricingRule = () => {
                 </DialogContent>
                 <DialogActions>
                     <Button onClick={handleClose} variant='outlined'>Close</Button>
-                    <Button variant='contained' color='warning' onClick={handleGroupSubmit(onSubmitEdit)}>Save</Button>
+                    <Button variant='contained' color='warning' disabled={editGroupLoading} onClick={handleGroupSubmit(onSubmitEdit)}> {editGroupLoading ? (
+    <CircularProgress size={20} sx={{ color: '#fff' }} />
+  ) : 'Save'}</Button>
                 </DialogActions>
             </Dialog >
 
@@ -760,8 +844,10 @@ const PricingRule = () => {
                 </DialogContent>
                 <DialogActions>
                     <Button onClick={handleClickDeleteClose} variant='outlined'>No</Button>
-                    <Button variant='contained' color='warning' onClick={handleConfirmDelete}>
-                        Yes
+                    <Button variant='contained' color='warning'  disabled={deleteGroupLoading} onClick={handleConfirmDelete}>
+                         {deleteGroupLoading ? (
+    <CircularProgress size={20} sx={{ color: '#fff' }} />
+  ) : 'Yes'}
                     </Button>
                 </DialogActions>
             </Dialog>
