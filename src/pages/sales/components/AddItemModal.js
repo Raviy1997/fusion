@@ -5,6 +5,7 @@ import {
     DialogTitle,
     Grid,
     DialogContent,
+    CircularProgress,
     DialogActions, TextField, Typography
 } from '@mui/material'
 import { Icon } from '@iconify/react'
@@ -37,7 +38,7 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
     const product = featuredProducts()
     const billFacility = useBillFacility()
     const router = useRouter()
-
+const [btnLoading, setBtnLoading] = useState(false);
     const { handleAddToCartWithTracking, updateCartCounts } = useCart();
 
 
@@ -152,6 +153,8 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
 
 
     const handleAdd = async (manualQty = null, skipCheck = false) => {
+          try {
+        setBtnLoading(true);
         if (manualQty && manualQty.nativeEvent) {
             manualQty = null;
         }
@@ -214,6 +217,9 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
                 billFacility.fetchBillFacilities()
             }
         }
+          } finally {
+        setBtnLoading(false);
+    }
     };
 
     const isAvailable = Number(productDetails?.total?.avl_for_sale) > 0;
@@ -499,7 +505,7 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
                     </Grid>
                 </DialogContent>
                 <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }} >
-                    <Button variant='contained' color='warning' type='submit' onClick={() => handleAdd()} disabled={isAddDisabled}> Add </Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={() => handleAdd()} disabled={btnLoading || isAddDisabled}>   {btnLoading ? <CircularProgress size={20} color="inherit" /> : "Add"} </Button>
                 </DialogActions >
             </Dialog >
 
