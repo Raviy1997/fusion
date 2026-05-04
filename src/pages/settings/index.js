@@ -174,19 +174,36 @@ const router = useRouter()
 
 
   const filteredMenuItems = !customSettingsAccesss ? menuItems : menuItems.filter(item => customSettingsAccesss.includes(item.label));
-  const [value, setValue] = useState(filteredMenuItems[0]?.id || '');
+  const [value, setValue] = useState('');
+  // const [value, setValue] = useState(filteredMenuItems[0]?.id || '');
   const [prevMenu, setPrevMenu] = useState([]);
 
   useEffect(() => {
     const isMenuChanged = JSON.stringify(prevMenu) !== JSON.stringify(filteredMenuItems);
-
     if (filteredMenuItems.length > 0 && isMenuChanged) {
       setValue(filteredMenuItems[0].id);
       setSettingsValue(filteredMenuItems[0].id);
       setPrevMenu(filteredMenuItems);
     }
   }, [filteredMenuItems]);
-
+// useEffect(() => {
+//   if (!router.isReady || filteredMenuItems.length === 0) return;
+//   const isMenuChanged = JSON.stringify(prevMenu) !== JSON.stringify(filteredMenuItems);
+//   if (isMenuChanged) {
+//     const tabFromQuery = router.query.impersonateUserTab;
+//     if (
+//       tabFromQuery &&
+//       filteredMenuItems.some(item => item.id === tabFromQuery)
+//     ) {
+//       setValue(tabFromQuery);
+//       setSettingsValue(tabFromQuery);
+//     } else {
+//       setValue(filteredMenuItems[0].id);
+//       setSettingsValue(filteredMenuItems[0].id);
+//     }
+//     setPrevMenu(filteredMenuItems);
+//   }
+// }, [filteredMenuItems, router.isReady]);
 
 
 useEffect(() => {
