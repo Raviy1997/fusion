@@ -144,12 +144,29 @@ const createSalesOrder = () => {
     const handleItemAdded = () => {
         billFacility.fetchBillFacilities()
     }
+    const [openAddItem, setOpenAddItem] = useState(false)
+    const [openEditItem, setOpenEditItem] = useState(false)
 
 
+    // useEffect(() => {
+    //     const isLoading = billFacility.loading || productsArray.loading || myFacilitiesObj.loading
+    //     setLoading(isLoading)
+    // }, [billFacility.loading, productsArray.loading, myFacilitiesObj.loading, setLoading])
     useEffect(() => {
-        const isLoading = billFacility.loading || productsArray.loading || myFacilitiesObj.loading
-        setLoading(isLoading)
-    }, [billFacility.loading, productsArray.loading, myFacilitiesObj.loading, setLoading])
+    const isModalOpen = openAddItem || openEditItem;
+
+    const isLoading =
+        (billFacility.loading || productsArray.loading || myFacilitiesObj.loading)
+        && !isModalOpen;  
+
+    setLoading(isLoading);
+}, [
+    billFacility.loading,
+    productsArray.loading,
+    myFacilitiesObj.loading,
+    openAddItem,
+    openEditItem
+]);
 
     // const productsList = billFacility?.billFacilities?.product_list || []
     // const searchProductList = billFacility?.billFacilities?.product_list || []
@@ -474,7 +491,6 @@ const createSalesOrder = () => {
         setHideFields(false)
     }
 
-    const [openEditItem, setOpenEditItem] = useState(false)
 
     const handleClickOpenEditItem = async (product) => {
         const prodNumber = String(product?.product_number);
@@ -543,7 +559,6 @@ const createSalesOrder = () => {
     const handleClickCloseEditItem = () => setOpenEditItem(false)
 
 
-    const [openAddItem, setOpenAddItem] = useState(false)
     const handleClickOpenAddItem = () => setOpenAddItem(true)
     const handleClickCloseAddItem = () => setOpenAddItem(false)
 
