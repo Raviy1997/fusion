@@ -557,8 +557,8 @@ const addPo = () => {
 
     useEffect(() => {
         if (cartItems && cartItems.length > 0) {
-            const lmrItem = cartItems.find(item =>
-                item?.product_name && item?.product_name.toUpperCase().includes("LMR")
+            const lmrItem = cartItems.filter(item =>
+                item?.product_name && item?.product_name.toUpperCase().endsWith("(LMR)")
             );
             if (lmrItem) {
                 setLmrProduct(lmrItem);
@@ -642,7 +642,7 @@ const addPo = () => {
 
     const handleClickSaveProgress = (override = false, isSaveProgress = false) => {
         if (responseData?.is_so_items_has_LMR_implant === 1) {
-            const lmrItem = cartItems.find(item =>
+            const lmrItem = cartItems.filter(item =>
                 item?.product_name?.toUpperCase().endsWith("(LMR)")
             )
             if (lmrItem) {
@@ -680,8 +680,8 @@ const addPo = () => {
 
     const handleClickSubmit = () => {
         if (responseData?.is_so_items_has_LMR_implant === 1) {
-            const lmrItem = cartItems.find(item =>
-                item?.product_name?.toUpperCase().includes("LMR")
+            const lmrItem = cartItems.filter(item =>
+                item?.product_name?.toUpperCase().endsWith("(LMR)")
             )
             if (lmrItem) {
                 setLmrProduct(lmrItem)
