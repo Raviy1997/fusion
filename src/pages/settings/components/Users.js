@@ -5,7 +5,7 @@ import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { styled } from '@mui/material/styles'
 import CircularProgress from '@mui/material/CircularProgress'
 import {
-    Box, Button, Card, CardContent, Grid, Typography, IconButton, Dialog, DialogTitle, DialogContent, DialogActions, MenuItem, Menu, ListItemIcon, ListItemText, Divider, Paper, FormGroup, Checkbox, FormControlLabel, TextField, Chip, FormLabel, RadioGroup, Radio, TablePagination, InputLabel, Select,
+    Box, Button, Card, CardContent, Grid, Typography, IconButton, Dialog, DialogTitle, DialogContent, DialogActions, MenuItem, Menu, ListItemIcon, ListItemText, Divider, Paper, FormGroup, Checkbox, FormControlLabel, TextField, Chip, FormLabel, RadioGroup, Radio, TablePagination, InputLabel, Select, Collapse,
 } from '@mui/material'
 import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank';
 import CheckBoxIcon from '@mui/icons-material/CheckBox';
@@ -26,7 +26,7 @@ import { format } from 'date-fns'
 
 // ** Third Party Imports
 import * as yup from 'yup'
-import { useForm, Controller } from 'react-hook-form'
+import { useForm, Controller, useWatch } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import { useUsers } from 'src/hooks/settings/users'
 import { useSpinner } from 'src/context/SpinnerContext'
@@ -854,6 +854,7 @@ const [deactivateLoading, setDeactivateLoading] = useState(false)
             setHideOfficeAdmFields(true)
         } else if (defaultRole?.roleID === 30) {
             setHideAdditionalDistributorFields(true)
+            setHideDistributorFields(true)  // role 30 needs commission rate ui too
         }
 
         reset(formData);
@@ -969,7 +970,7 @@ const [deactivateLoading, setDeactivateLoading] = useState(false)
             setCustomMenuData(storedCustomMenu)
             setInitialUserRolesData(updatedDataToUse);
             if (!storedCustomMenu?.length) {
-                setDefaultMenuData(JSON.parse(JSON.stringify(res.data)));
+                setDefaultMenuData(JSON.parse(JSON.stringify(res?.data?.role_menu)));
             } else {
                 setDefaultMenuData([]);
             }
@@ -993,6 +994,7 @@ const [deactivateLoading, setDeactivateLoading] = useState(false)
                 setHideOfficeAdmFields(true)
             } else if (defaultRole?.roleID === 30) {
                 setHideAdditionalDistributorFields(true)
+                setHideDistributorFields(true)  // role 30 needs commission rate ui too
             }
 
             const selectedNationalAccounts = (userDetails?.user_national_accounts_regions || [])
@@ -1029,6 +1031,8 @@ const [deactivateLoading, setDeactivateLoading] = useState(false)
                 nationalAccountRegions: selectedNationalAccounts || [],
                 divisions: divisionObjs || [],
                 additionalDistributorVisibility: userDetails?.additional_distributors || [],
+                commission_rate_type: userDetails?.commission_rate_type || 'fixed',
+                commission_rate: userDetails?.commission_rate ?? '',
             };
 
             resetEdit(formData)
@@ -1102,6 +1106,9 @@ const [deactivateLoading, setDeactivateLoading] = useState(false)
             divisions: [],
         }
     });
+
+    // watch commission rate type at top level
+    const commissionRateType = useWatch({ control: controlEdit, name: 'commission_rate_type' });
 
     useEffect(() => {
         registerEdit("nationalAccountRegions");
@@ -1501,6 +1508,8 @@ const onsubmitEditUser = async (data) => {
             items = updatedUserRolesData;
         } else if (hadCustomMenu) {
             items = updatedUserRolesData;
+        } else {
+            items = defaultMenuData
         }
 
         const myRoleId = data.roles?.roleID || null;
@@ -1545,6 +1554,8 @@ const onsubmitEditUser = async (data) => {
             additional_distributors: (data.additionalDistributorVisibility || []).filter(
                 d => !d?.default_flag
             ),
+            commission_rate_type: data.commission_rate_type || 'fixed',
+            commission_rate: data.commission_rate ?? '',
         };
 
         const res = await usersData.updateUser(updatedData)
@@ -3497,6 +3508,67 @@ localStorage.setItem(
                                                 </>
                                             )}
                                         />
+                                    </Grid>
+
+                                    {/* commission rate - radio + rate input share one row, input collapses on custom */}
+                                    <Grid item xs={12} sm={12} md={12}>
+                                        <Typography variant='body2' sx={{ mb: 2, fontWeight: 600 }}>
+                                            Commission Rate
+                                        </Typography>
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+                                            <Controller
+                                                name='commission_rate_type'
+                                                control={controlEdit}
+                                                defaultValue='fixed'
+                                                render={({ field: { value, onChange } }) => (
+                                                    <RadioGroup
+                                                        row
+                                                        value={value || 'fixed'}
+                                                        onChange={(e) => onChange(e.target.value)}
+                                                        sx={{ flexShrink: 0 }}
+                                                    >
+                                                        <FormControlLabel value='fixed' control={<Radio />} label='Fixed' />
+                                                        <FormControlLabel value='custom' control={<Radio />} label='Custom' />
+                                                    </RadioGroup>
+                                                )}
+                                            />
+                                            <Collapse
+                                                in={commissionRateType !== 'custom'}
+                                                orientation='horizontal'
+                                                timeout={250}
+                                                sx={{ flexGrow: 1, minWidth: 0 }}
+                                            >
+                                                <Box sx={{ minWidth: 220, maxWidth: 320 }}>
+                                                    <Controller
+                                                        name='commission_rate'
+                                                        control={controlEdit}
+                                                        render={({ field: { value, onChange } }) => (
+                                                            <CustomTextField
+                                                                fullWidth
+                                                                size='small'
+                                                                type='number'
+                                                                label='Rate (%)'
+                                                                value={value ?? ''}
+                                                                onChange={(e) => {
+                                                                    const v = e.target.value;
+                                                                    if (v === '') {
+                                                                        onChange('');
+                                                                        return;
+                                                                    }
+                                                                    const n = parseFloat(v);
+                                                                    if (isNaN(n)) return;
+                                                                    if (n < 0) onChange(0);
+                                                                    else if (n > 100) onChange(100);
+                                                                    else onChange(v);
+                                                                }}
+                                                                inputProps={{ min: 0, max: 100, step: 1 }}
+                                                                placeholder='0-100'
+                                                            />
+                                                        )}
+                                                    />
+                                                </Box>
+                                            </Collapse>
+                                        </Box>
                                     </Grid>
                                 </>
                             )}

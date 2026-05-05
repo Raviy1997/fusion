@@ -114,7 +114,7 @@ const LMRFeedbackModal = ({ open, handleClose, product, onSubmitFeedback }) => {
 
                 <DialogContent>
                     <Typography variant='h4'>Please provide feedback for the following LMR product(s)</Typography>
-                    <Typography>{product?.product_name}</Typography>
+                    <Typography>{product?.map(p => p.product_name).join(', ')}</Typography>
 
                     <Typography variant='h4' sx={{ mt: 4 }}>Rate the doctor's satisfaction with the LMR product(s)</Typography>
 
