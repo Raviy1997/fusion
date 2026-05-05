@@ -7,7 +7,7 @@ import Grid from '@mui/material/Grid';
 import Divider from '@mui/material/Divider';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
-import { Box, IconButton } from '@mui/material';
+import { Box, IconButton, CircularProgress } from '@mui/material';
 import { Icon } from '@iconify/react'
 import { useSpinner } from 'src/context/SpinnerContext';
 import { resourceCenter } from 'src/hooks/settings/resourceCenter';
@@ -20,7 +20,8 @@ const index = () => {
 
     const resources = resourceCenter()
     const router = useRouter()
-    const { setLoading } = useSpinner()
+    // const { setLoading } = useSpinner()
+    const [pageLoading, setPageLoading] = useState(false)
     const [selectedFolder, setSelectedFolder] = useState(null)
     const [selectedDocument, setSelectedDocument] = useState(null)
 
@@ -31,8 +32,9 @@ const index = () => {
 
 
     useEffect(() => {
-        setLoading(resources.loading);
-    }, [resources.loading, setLoading]);
+        setPageLoading(resources.loading)
+        // setLoading(resources.loading);
+    }, [resources.loading]);
 
 
     const allFolders = resources?.folders?.data?.activeFolders || [];
@@ -141,7 +143,12 @@ const index = () => {
                 </Typography>
             </Box>
             <div>
-                <Grid container spacing={6}>
+                <Grid container spacing={6} sx={{ position: 'relative' }}>
+                    {pageLoading && (
+                        <Box className="ModuleloaderV2" sx={{ minHeight: '60vh' }}>
+                            <CircularProgress />
+                        </Box>
+                    )}
                     {!isFolderView && (
                         <Grid item xs={12}>
                             <Button

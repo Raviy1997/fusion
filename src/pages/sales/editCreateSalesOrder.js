@@ -65,11 +65,12 @@ const MenuProps = {
 
 
 const editCreateSalesOrder = () => {
+    const [pageLoading, setPageLoading] = useState(false)
 
     const productsArray = featuredProducts()
     const billFacility = useBillFacility()
     const { removeFromCart } = useCart();
-    const { setLoading } = useSpinner()
+    // const { setLoading } = useSpinner()
 
     const router = useRouter()
 
@@ -96,8 +97,10 @@ const editCreateSalesOrder = () => {
 
     useEffect(() => {
         const isLoading = billFacility.loading || productsArray.loading
-        setLoading(isLoading)
-    }, [billFacility.loading, productsArray.loading, setLoading])
+        // setLoading(isLoading)
+        setPageLoading(isLoading)
+    }, [billFacility.loading, productsArray.loading])
+    // }, [billFacility.loading, productsArray.loading, setLoading])
 
 
 
@@ -1053,7 +1056,20 @@ const editCreateSalesOrder = () => {
             </Box>
 
 
-            <Box className="create-order-data">
+            <Box className="create-order-data" sx={{ position: 'relative' }}>
+                {pageLoading && !(
+                    openAddItem ||
+                    openEditItem ||
+                    openAddLapiLockItem ||
+                    openEditLapiLockItem ||
+                    openSterileAddItem ||
+                    openSterileEditItem ||
+                    openCapCode
+                ) && (
+                        <Box className="ModuleloaderV2" sx={{ marginTop: "20px" }}>
+                            <CircularProgress />
+                        </Box>
+                    )}
                 <Grid container spacing={10}>
                     <Grid item xs={12} sm={4} lg={4} >
                         <Card sx={{ flex: 1, padding: 2, overflow: 'visible' }}>

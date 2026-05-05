@@ -115,31 +115,30 @@ const createSalesOrder = () => {
     const productsArray = featuredProducts()
     const billFacility = useBillFacility()
     const myFacilitiesObj = useMyFacilities()
+    const [pageLoading, setPageLoading] = useState(false)
 
     const { removeFromCart } = useCart();
-    const { setLoading } = useSpinner()
+    // const { setLoading } = useSpinner()
 
     const router = useRouter()
 
     useEffect(() => {
         const loadAll = async () => {
-            setLoading(true);
+            // setLoading(true);
+            setPageLoading(true)
 
             await Promise.allSettled([
                 billFacility.fetchBillFacilities(),
                 // billFacility.fetchSalesWithoutPo()
             ]);
 
-            setLoading(false);
+            // setLoading(false);
+            setPageLoading(false)
         };
 
         loadAll();
     }, []);
 
-    // useEffect(() => {
-    //     billFacility.fetchBillFacilities()
-    //     billFacility.fetchSalesWithoutPo()
-    // }, [])
 
     const handleItemAdded = () => {
         billFacility.fetchBillFacilities()
@@ -153,20 +152,20 @@ const createSalesOrder = () => {
     //     setLoading(isLoading)
     // }, [billFacility.loading, productsArray.loading, myFacilitiesObj.loading, setLoading])
     useEffect(() => {
-    const isModalOpen = openAddItem || openEditItem;
+        const isModalOpen = openAddItem || openEditItem;
 
-    const isLoading =
-        (billFacility.loading || productsArray.loading || myFacilitiesObj.loading)
-        && !isModalOpen;  
-
-    setLoading(isLoading);
-}, [
-    billFacility.loading,
-    productsArray.loading,
-    myFacilitiesObj.loading,
-    openAddItem,
-    openEditItem
-]);
+        const isLoading =
+            (billFacility.loading || productsArray.loading || myFacilitiesObj.loading)
+            && !isModalOpen;
+        setPageLoading(isLoading);
+        // setLoading(isLoading);
+    }, [
+        billFacility.loading,
+        productsArray.loading,
+        myFacilitiesObj.loading,
+        openAddItem,
+        openEditItem
+    ]);
 
     // const productsList = billFacility?.billFacilities?.product_list || []
     // const searchProductList = billFacility?.billFacilities?.product_list || []
@@ -252,7 +251,6 @@ const createSalesOrder = () => {
     const [salesRepSearchTerm, setSalesRepSearchTerm] = useState('');
     const [divisionSearchTerm, setDivisionSearchTerm] = useState('');
     const [selectedCapCodeProducts, setSelectedCapCodeProducts] = useState([])
-
     const [productDetails, setProductDetails] = useState(null)
     const [disabled, setDisabled] = useState(false)
     const [hideFields, setHideFields] = useState(false)
@@ -993,7 +991,12 @@ const createSalesOrder = () => {
             </Box>
 
 
-            <Box className="create-order-data">
+            <Box className="create-order-data" sx={{ position: 'relative' }}>
+                {pageLoading && (
+                    <Box className="ModuleloaderV2" sx={{ marginTop: "20px" }} >
+                        <CircularProgress />
+                    </Box>
+                )}
                 <Grid container spacing={10}>
                     <Grid item xs={12} sm={4} lg={4} >
                         <Card sx={{ flex: 1, padding: 2, overflow: 'visible' }}>
@@ -1835,48 +1838,49 @@ const createSalesOrder = () => {
                                                     //         <Icon icon="mdi:search" />
                                                     //     </IconButton>
                                                     // </InputAdornment>
-                                                   
-    
-    <InputAdornment position="end" sx={{ gap: 0.5 }}>
 
-      {/* ❌ Clear icon (MUI jaisa) */}
-      {searchTerm && (
-        <IconButton
-          size="small"
-          onClick={() => {
-            setSearchTerm('');
-            setFilteredProducts([]);
-            setShowDropdown(false);
-          }}
-          sx={{
-            visibility: 'hidden',
-            '.MuiInputBase-root:hover &': {
-              visibility: 'visible',
-            },
-          }}
-        >
-            <ClearIcon fontSize="small" />
-          {/* <Icon icon="mdi:close-circle" fontSize={18} /> */}
-        </IconButton>
-      )}
 
-      {/* 🔍 Search icon */}
-      <IconButton size="small">
-        <Icon icon="mdi:search" fontSize={20} />
-      </IconButton>
+                                                    <InputAdornment position="end" sx={{ gap: 0.5 }}>
 
-    </InputAdornment>
-  ),
-}}
-                                            sx={{ mb: 6 ,
-                                                  '& .clear-btn': {
-      opacity: 0,
-      transition: '0.2s ease',
-    },
+                                                        {/* ❌ Clear icon (MUI jaisa) */}
+                                                        {searchTerm && (
+                                                            <IconButton
+                                                                size="small"
+                                                                onClick={() => {
+                                                                    setSearchTerm('');
+                                                                    setFilteredProducts([]);
+                                                                    setShowDropdown(false);
+                                                                }}
+                                                                sx={{
+                                                                    visibility: 'hidden',
+                                                                    '.MuiInputBase-root:hover &': {
+                                                                        visibility: 'visible',
+                                                                    },
+                                                                }}
+                                                            >
+                                                                <ClearIcon fontSize="small" />
+                                                                {/* <Icon icon="mdi:close-circle" fontSize={18} /> */}
+                                                            </IconButton>
+                                                        )}
 
-    '&:hover .clear-btn': {
-      opacity: 1,
-    }
+                                                        {/* 🔍 Search icon */}
+                                                        <IconButton size="small">
+                                                            <Icon icon="mdi:search" fontSize={20} />
+                                                        </IconButton>
+
+                                                    </InputAdornment>
+                                                ),
+                                            }}
+                                            sx={{
+                                                mb: 6,
+                                                '& .clear-btn': {
+                                                    opacity: 0,
+                                                    transition: '0.2s ease',
+                                                },
+
+                                                '&:hover .clear-btn': {
+                                                    opacity: 1,
+                                                }
                                             }}
                                         />
                                         {/* {filteredProducts.length > 0 && ( */}

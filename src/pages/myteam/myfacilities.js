@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, ListItemText, FormControl, InputLabel, Select, TablePagination, InputAdornment } from '@mui/material'
+import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, CircularProgress, ListItemText, FormControl, InputLabel, Select, TablePagination, InputAdornment } from '@mui/material'
 import { rows } from 'src/@fake-db/table/static-data'
 import { DataGrid } from '@mui/x-data-grid'
 import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
@@ -45,7 +45,8 @@ const encodeFacilityRouteId = value => {
 
 const Myfacilities = () => {
   const facilities = useMyFacilities()
-  const { setLoading } = useSpinner()
+  // const { setLoading } = useSpinner()
+  const [pageLoading, setPageLoading] = useState(false)
 
   const facilitiesData = useMemo(() => facilities?.myFacilities?.facilities || [], [facilities?.myFacilities?.facilities])
 
@@ -139,8 +140,9 @@ const Myfacilities = () => {
   const handleCloseAddFacilityModal = () => setOpenAddFacilityModal(false)
 
   useEffect(() => {
-    setLoading(facilities.loading)
-  }, [facilities.loading, setLoading])
+    setPageLoading(facilities.loading)
+    // setLoading(facilities.loading)
+  }, [facilities.loading])
 
   const handleClick = (event, row) => {
     setSelectedFacility(row)
@@ -402,7 +404,12 @@ const Myfacilities = () => {
         </Typography>
       </Box>
 
-      <Card sx={{ padding: 5 }}>
+      <Card sx={{ padding: 5, position: 'relative' }}>
+        {pageLoading && (
+          <Box className="ModuleloaderV2" >
+            <CircularProgress />
+          </Box>
+        )}
         <Box className="cus-tabel-data cus-fus-table">
           <MaterialReactTable
             columns={memoizedColumns}
