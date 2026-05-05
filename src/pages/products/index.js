@@ -17,6 +17,7 @@ import {
     CardActions,
     TextField,
     InputAdornment,
+    CircularProgress,
     IconButton
 } from '@mui/material'
 import { Icon } from '@iconify/react'
@@ -33,13 +34,15 @@ import toast from 'react-hot-toast';
 const index = () => {
 
     const productsArray = featuredProducts()
-    const { setLoading } = useSpinner()
+    // const { setLoading } = useSpinner()
+    const [pageLoading, setPageLoading] = useState(false)
     const { addedProducts } = useCart();
     const isFirstRun = useRef(true);
 
     useEffect(() => {
-        setLoading(productsArray.loading)
-    }, [productsArray.loading, setLoading])
+        setPageLoading(productsArray.loading)
+        // setLoading(productsArray.loading)
+    }, [productsArray.loading])
 
 
     useEffect(() => {
@@ -337,6 +340,11 @@ const index = () => {
 
             {productsData.length > 0 &&
                 <Box className="product-grid-sec" sx={{ flexGrow: 1, mt: 4 }}>
+                    {pageLoading && (
+                        <Box className="ModuleloaderV2"  >
+                            <CircularProgress />
+                        </Box>
+                    )}
                     <Grid container spacing={7} >
                         {/* Left Section - Category List */}
                         <Grid item xs={12} sm={12} md={12} lg={12}>

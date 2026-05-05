@@ -6,7 +6,7 @@ import Grid from '@mui/material/Grid';
 import Divider from '@mui/material/Divider';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
-import { Box, IconButton } from '@mui/material';
+import { Box, IconButton, CircularProgress } from '@mui/material';
 import { Icon } from '@iconify/react'
 import { useSpinner } from 'src/context/SpinnerContext';
 import { forms } from 'src/hooks/settings/forms';
@@ -16,7 +16,8 @@ import Head from 'next/head';
 const index = () => {
 
     const formsData = forms()
-    const { setLoading } = useSpinner()
+    // const { setLoading } = useSpinner()
+    const [pageLoading, setPageLoading] = useState(false)
     const [selectedCategory, setSelectedCategory] = useState(null)
     const [embedForm, setEmbedForm] = useState(null)
 
@@ -27,8 +28,9 @@ const index = () => {
 
 
     useEffect(() => {
-        setLoading(formsData.loading);
-    }, [formsData.loading, setLoading]);
+        setPageLoading(formsData.loading)
+        // setLoading(formsData.loading);
+    }, [formsData.loading]);
 
 
 
@@ -138,11 +140,17 @@ const index = () => {
                     Forms <small>Form submissions and requests</small>
                 </Typography>
             </Box>
-            <Box>
+            <Box >
 
                 {!embedForm && (
-                    <Box>
-                        <Grid container spacing={6}>
+                    <Box >
+
+                        <Grid container spacing={6} sx={{ position: 'relative' }}>
+                            {pageLoading && (
+                                <Box className="ModuleloaderV2" sx={{ minHeight: '60vh' }}>
+                                    <CircularProgress />
+                                </Box>
+                            )}
                             {!isCategoryView && (
                                 <Grid item xs={12}>
                                     <Button

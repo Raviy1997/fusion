@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Box, Button, Card, CardContent, IconButton, InputAdornment, TextField, Typography } from '@mui/material'
+import { Box, Button, Card, CardContent, IconButton, InputAdornment, TextField, Typography, CircularProgress } from '@mui/material'
 import { Icon } from '@iconify/react'
 import Grid from '@mui/material/Grid';
 import { useinventory } from 'src/hooks/orders/inventoryOrders/inventoryOrders';
@@ -13,7 +13,8 @@ import MetalogixModal from './components/MetalogixModal';
 const createInventoryOrder = () => {
     const inventory = useinventory()
     const productsArray = featuredProducts()
-    const { setLoading } = useSpinner()
+    // const { setLoading } = useSpinner()
+    const [pageLoading, setPageLoading] = useState(false)
     const router = useRouter()
     const { handleAddToCartWithTracking, updateCartCounts, removeFromCart } = useCart();
     const [responseData, setResponseData] = useState(null);
@@ -100,7 +101,8 @@ const createInventoryOrder = () => {
 
 
     useEffect(() => {
-        setLoading(inventory.loading);
+        setPageLoading(inventory.loading);
+        // setLoading(inventory.loading);
     }, [inventory.loading]);
 
     const initialLoadRef = useRef(false);
@@ -404,7 +406,14 @@ const createInventoryOrder = () => {
                 </Typography>
             </Box>
 
-            <Box>
+            <Box sx={{ position: 'relative' }}>
+
+                {pageLoading && !openMetalogix && (
+                    <Box className="ModuleloaderV2" sx={{ marginTop: "20px" }}>
+                        <CircularProgress />
+                    </Box>
+                )}
+
                 <Grid container spacing={10}>
                     <Grid item xs={12} sm={5} lg={5}>
                         <Card sx={{ flex: 1, padding: 2, overflow: 'visible' }}>

@@ -1,5 +1,8 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, Tooltip, useTheme, useMediaQuery } from '@mui/material'
+import React, { useEffect, useMemo, useState } from 'react'
+import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, CircularProgress, ListItemText, FormControl, InputLabel, Select, TablePagination, InputAdornment } from '@mui/material'
+import { rows } from 'src/@fake-db/table/static-data'
+import { DataGrid } from '@mui/x-data-grid'
+import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
 import { Icon } from '@iconify/react'
 import ReportLocation from './components/myFacilities/ReportLocation'
 import EditFacility from './components/myFacilities/EditFacility'
@@ -446,6 +449,8 @@ const SEARCH_CHECKBOX_ALIGN_OFFSET = 26
 
 const Myfacilities = () => {
   const facilities = useMyFacilities()
+  // const { setLoading } = useSpinner()
+  const [pageLoading, setPageLoading] = useState(false)
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
   const isTablet = useMediaQuery(theme.breakpoints.down('md'))
@@ -548,6 +553,11 @@ const Myfacilities = () => {
 
   const handleOpenAddFacilityModal = () => setOpenAddFacilityModal(true)
   const handleCloseAddFacilityModal = () => setOpenAddFacilityModal(false)
+
+  useEffect(() => {
+    setPageLoading(facilities.loading)
+    // setLoading(facilities.loading)
+  }, [facilities.loading])
 
   const handleClick = (event, row) => {
     setSelectedFacility(row)
@@ -999,7 +1009,13 @@ const Myfacilities = () => {
         </Typography>
       </Box>
 
-      <Card sx={{ p: 0, overflow: 'hidden', width: '100%', maxWidth: '100%', minWidth: 0 }}>
+
+      <Card sx={{ p: 0, overflow: 'hidden', width: '100%', maxWidth: '100%', minWidth: 0,position: 'relative' }}>
+       {pageLoading && (
+          <Box className="ModuleloaderV2" >
+            <CircularProgress />
+          </Box>
+        )}
         <Box className="cus-tabel-data cus-fus-table" sx={{ width: '100%', maxWidth: '100%', minWidth: 0 }}>
           <MaterialReactTable
             key={`myfacilities-table-${density}`}
