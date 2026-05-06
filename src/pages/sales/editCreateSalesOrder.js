@@ -759,20 +759,6 @@ const editCreateSalesOrder = () => {
         }
 
 
-        // if (isCapCode && cartHasItems && cartHasOnlyCapCode) {
-        //     toast.custom((t) => (
-        //         <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
-        //             <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
-        //             <Box className="warning-content">
-        //                 <strong>Conflicting Items Detected</strong>
-        //                 <br />
-        //                 You cannot add a Cap Code item to your Case because it currently contains non-Cap Code items. Please clear your cart, add the Cap Code item first, and then proceed to add other parts.
-        //             </Box>
-        //         </Box>
-        //     ), { duration: 3000 });
-        //     return;
-        // }
-
         if (isPercufixProducts && cartHasItems && cartHasOnlyPercufixProducts) {
             toast.custom((t) => (
                 <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
@@ -787,33 +773,6 @@ const editCreateSalesOrder = () => {
             return;
         }
 
-        // if (isSterileKit && cartHasItems && cartHasOnlySterileKit) {
-        //     toast.custom((t) => (
-        //         <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
-        //             <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
-        //             <Box className="warning-content">
-        //                 <strong>Conflicting Items Detected</strong>
-        //                 <br />
-        //                 You cannot add a Sterile Kit item to your Case because it currently contains non-Sterile Kit items. Please clear your cart, add the Sterile Kit item first, and then proceed to add other parts.
-        //             </Box>
-        //         </Box>
-        //     ), { duration: 3000 });
-        //     return;
-        // }
-
-        // if (isCapCode && cartHasItems && cartHasOnlyCapCode) {
-        //     toast.custom((t) => (
-        //         <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
-        //             <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
-        //             <Box className="warning-content">
-        //                 <strong>Conflicting Items Detected</strong>
-        //                 <br />
-        //                 You cannot add CapCode item to your Case because it currently contains non-CapCode items. Please clear your cart, add the CapCode item first, and then proceed to add other parts as needed. This sequence ensures capatibility and accuracy in processing your order.
-        //             </Box>
-        //         </Box>
-        //     ), { duration: 3000 });
-        //     return;
-        // }
 
         let res = null;
         let divisionIdToSend = selectedDivision;
