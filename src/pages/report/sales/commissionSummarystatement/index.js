@@ -277,7 +277,7 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
         csvRows.push([])
 
         reports.forEach(r => {
-            const multiplier = parseFloat(r.multiplier) || 1.0
+            const multiplier = (r.multiplier !== null && r.multiplier !== undefined && !isNaN(parseFloat(r.multiplier))) ? parseFloat(r.multiplier) : 1.0
             csvRows.push([
                 csvSafe(r.so_num), csvSafe(r.doctor), csvSafe(r.customer),
                 csvSafe(r.distributor), csvSafe(r.salesman),
@@ -371,9 +371,10 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
         xlAdd(blankRow())
         const xlSorted = [...reports].sort((a, b) => (b.dateCompleted || '').localeCompare(a.dateCompleted || ''))
         xlSorted.forEach((order) => {
-            const xMult = parseFloat(order.multiplier) || 1.0
+            const xMult = (order.multiplier !== null && order.multiplier !== undefined && !isNaN(parseFloat(order.multiplier))) ? parseFloat(order.multiplier) : 1.0
             const xOrig = parseFloat(order.original_rate) || 0
-            const xAdj = parseFloat(order.adjusted_rate) || xOrig
+            const xAdjParsed = order.adjusted_rate === 'mixed' ? null : parseFloat(order.adjusted_rate)
+            const xAdj = (xAdjParsed !== null && !isNaN(xAdjParsed)) ? xAdjParsed : xOrig
             const xSub = parseFloat(order.subtotal || 0)
             const xComm = parseFloat(String(order.dist).replace(/,/g, '')) || 0
             const xIsAdj = xMult < 1.0
@@ -675,9 +676,10 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
                                             {[...reports]
                                                 .sort((a, b) => (b.dateCompleted || '').localeCompare(a.dateCompleted || ''))
                                                 .map((order, idx) => {
-                                                    const multiplier = parseFloat(order.multiplier) || 1.0
+                                                    const multiplier = (order.multiplier !== null && order.multiplier !== undefined && !isNaN(parseFloat(order.multiplier))) ? parseFloat(order.multiplier) : 1.0
                                                     const originalRate = parseFloat(order.original_rate) || 0
-                                                    const adjustedRate = parseFloat(order.adjusted_rate) || originalRate
+                                                    const adjParsed = order.adjusted_rate === 'mixed' ? null : parseFloat(order.adjusted_rate)
+                                                    const adjustedRate = (adjParsed !== null && !isNaN(adjParsed)) ? adjParsed : originalRate
                                                     const orderSubtotal = parseFloat(order.subtotal || 0)
                                                     const orderCommission = parseFloat(String(order.dist).replace(/,/g, '')) || 0
                                                     const isAdjusted = multiplier < 1.0
@@ -722,9 +724,10 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
                                 [...reports]
                                     .sort((a, b) => (b.dateCompleted || '').localeCompare(a.dateCompleted || ''))
                                     .map((order, idx) => {
-                                        const multiplier = parseFloat(order.multiplier) || 1.0
+                                        const multiplier = (order.multiplier !== null && order.multiplier !== undefined && !isNaN(parseFloat(order.multiplier))) ? parseFloat(order.multiplier) : 1.0
                                         const originalRate = parseFloat(order.original_rate) || 0
-                                        const adjustedRate = parseFloat(order.adjusted_rate) || originalRate
+                                        const adjParsed2 = order.adjusted_rate === 'mixed' ? null : parseFloat(order.adjusted_rate)
+                                        const adjustedRate = (adjParsed2 !== null && !isNaN(adjParsed2)) ? adjParsed2 : originalRate
                                         const orderSubtotal = parseFloat(order.subtotal || 0)
                                         const orderCommission = parseFloat(String(order.dist).replace(/,/g, '')) || 0
                                         const isAdjusted = multiplier < 1.0
@@ -785,24 +788,35 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
                                                             </tr>
                                                         </thead>
                                                         <tbody>
-                                                            {(order.products || []).map((p, pIdx) => {
-                                                                const desc = p.description || ''
-                                                                const parts = desc.split(' - ')
-                                                                const partNum = parts[0] || ''
-                                                                const description = parts.slice(1).join(' - ') || ''
-                                                                const unitPrice = parseFloat(String(p.unit_price).replace(/,/g, '')) || 0
-                                                                const lineTotal = (parseFloat(String(p.unit_price).replace(/,/g, '')) || 0) * (parseInt(p.qty) || 0)
+                                                            {(() => {
+                                                                const products = order.products || []
+                                                                const lineRates = products.map(p => p.line_rate).filter(r => r !== undefined)
+                                                                const hasMixedRates = lineRates.length > 0 && new Set(lineRates).size > 1
+                                                                return products.map((p, pIdx) => {
+                                                                    const desc = p.description || ''
+                                                                    const parts = desc.split(' - ')
+                                                                    const partNum = parts[0] || ''
+                                                                    const description = parts.slice(1).join(' - ') || ''
+                                                                    const unitPrice = parseFloat(String(p.unit_price).replace(/,/g, '')) || 0
+                                                                    const lineTotal = (parseFloat(String(p.unit_price).replace(/,/g, '')) || 0) * (parseInt(p.qty) || 0)
+                                                                    const lineRate = p.line_rate
 
-                                                                return (
-                                                                    <tr key={pIdx}>
-                                                                        <td style={{ ...tdStyle, fontWeight: 500, color: '#333' }}>{partNum}</td>
-                                                                        <td style={{ ...tdStyle, color: '#666', fontSize: 12 }}>{description}</td>
-                                                                        <td style={tdRight}>{p.qty}</td>
-                                                                        <td style={tdRight}>${unitPrice.toFixed(2)}</td>
-                                                                        <td style={tdRight}>${lineTotal.toFixed(2)}</td>
-                                                                    </tr>
-                                                                )
-                                                            })}
+                                                                    return (
+                                                                        <tr key={pIdx}>
+                                                                            <td style={{ ...tdStyle, fontWeight: 500, color: '#333' }}>
+                                                                                {partNum}
+                                                                                {hasMixedRates && lineRate !== undefined && (
+                                                                                    <span style={{ marginLeft: 6, fontSize: 10, fontWeight: 600, color: lineRate !== originalRate ? '#e65100' : '#888', background: lineRate !== originalRate ? '#fff3e0' : '#f5f5f5', padding: '1px 5px', borderRadius: 3, verticalAlign: 'middle' }}>{lineRate}%</span>
+                                                                                )}
+                                                                            </td>
+                                                                            <td style={{ ...tdStyle, color: '#666', fontSize: 12 }}>{description}</td>
+                                                                            <td style={tdRight}>{p.qty}</td>
+                                                                            <td style={tdRight}>${unitPrice.toFixed(2)}</td>
+                                                                            <td style={tdRight}>${lineTotal.toFixed(2)}</td>
+                                                                        </tr>
+                                                                    )
+                                                                })
+                                                            })()}
                                                         </tbody>
                                                     </table>
                                                 </div>

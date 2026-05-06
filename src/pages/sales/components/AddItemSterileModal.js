@@ -131,25 +131,128 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
         getValues
     } = useForm({})
 
+    // useEffect(() => {
+    //     if (!products?.length) return;
+
+    //     setPrices(prevPrices => {
+    //         const updatedPrices = { ...prevPrices };
+
+    //         products.forEach((product, index) => {
+    //             const isChecked = !!selectedProducts[index];
+
+    //             if (!editedPrices[index]) {
+    //                 updatedPrices[index] = getPriceByRule(product, isChecked);
+    //             }
+    //         });
+
+    //         conditionalSku.forEach((item) => {
+    //             const key = item.product?.num;
+    //             const isChecked = !!selectedProducts[key];
+
+    //             if (!editedPrices[key]) {
+    //                 updatedPrices[key] = getPriceByRule(item, isChecked);
+    //             }
+    //         });
+
+    //         return updatedPrices;
+    //     });
+
+    // }, [products, selectedProducts, conditionalSku, editedPrices]);
+
+    // useEffect(() => {
+    //     if (!products?.length) return;
+
+    //     setPrices(prevPrices => {
+    //         let hasChanged = false;
+    //         const updatedPrices = { ...prevPrices };
+
+    //         products.forEach((product, index) => {
+    //             const isChecked = !!selectedProducts[index];
+
+    //             if (!editedPrices[index]) {
+    //                 const newPrice = getPriceByRule(product, isChecked);
+
+    //                 if (updatedPrices[index] !== newPrice) {
+    //                     updatedPrices[index] = newPrice;
+    //                     hasChanged = true;
+    //                 }
+    //             }
+    //         });
+
+    //         (conditionalSku || []).forEach(item => {
+    //             const key = item.product?.num;
+    //             const isChecked = !!selectedProducts[key];
+
+    //             if (!editedPrices[key]) {
+    //                 const newPrice = getPriceByRule(item, isChecked);
+
+    //                 if (updatedPrices[key] !== newPrice) {
+    //                     updatedPrices[key] = newPrice;
+    //                     hasChanged = true;
+    //                 }
+    //             }
+    //         });
+
+    //         return hasChanged ? updatedPrices : prevPrices;
+    //     });
+
+    // }, [products, selectedProducts, conditionalSku, editedPrices]);
+
+    // useEffect(() => {
+    //     if (!products?.length) return;
+
+    //     setPrices(prev => {
+    //         let hasChanged = false;
+    //         const updated = { ...prev };
+
+    //         products.forEach((product, index) => {
+    //             if (updated[index] === undefined) {
+    //                 const isChecked = !!selectedProducts[index];
+    //                 updated[index] = getPriceByRule(product, isChecked);
+    //                 hasChanged = true;
+    //             }
+    //         });
+
+    //         (conditionalSku || []).forEach(item => {
+    //             const key = item.product?.num;
+
+    //             if (updated[key] === undefined) {
+    //                 const isChecked = !!selectedProducts[key];
+    //                 updated[key] = getPriceByRule(item, isChecked);
+    //                 hasChanged = true;
+    //             }
+    //         });
+
+    //         return hasChanged ? updated : prev;
+    //     });
+    // }, [products, conditionalSku, selectedProducts]);
+
     useEffect(() => {
-        const newPrices = {};
-
-        products?.forEach((product, index) => {
-            newPrices[index] = getPriceByRule(product, !!selectedProducts[index]);
-        });
-
-        conditionalSku?.forEach((item) => {
-            const key = item.product?.num;
-            newPrices[key] = getPriceByRule(item, !!selectedProducts[key]);
-        });
+        if (!products?.length) return;
 
         setPrices(prev => {
-            const isSame = JSON.stringify(prev) === JSON.stringify(newPrices);
-            return isSame ? prev : newPrices;
+            let hasChanged = false;
+            const updated = { ...prev };
+
+            products.forEach((product, index) => {
+                if (updated[index] === undefined) {
+                    updated[index] = getPriceByRule(product, false);
+                    hasChanged = true;
+                }
+            });
+
+            (conditionalSku || []).forEach(item => {
+                const key = item.product?.num;
+
+                if (updated[key] === undefined) {
+                    updated[key] = getPriceByRule(item, false);
+                    hasChanged = true;
+                }
+            });
+
+            return hasChanged ? updated : prev;
         });
-
-    }, [products, conditionalSku, selectedProducts]);
-
+    }, [products, conditionalSku]);
 
     const selectedConditionalSku = getValues('selectedConditionalSku');
 
@@ -342,71 +445,147 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
         setValue('selectedConditionalSku', '')
     }
 
+    // useEffect(() => {
+    //     if (!products?.length) return;
+
+    //     setSelectedProducts(prev => {
+    //         if (Object.keys(prev).length > 0) return prev;
+
+    //         return { 0: true };
+    //     });
+    // }, [products]);
     useEffect(() => {
         if (!products?.length) return;
 
         setSelectedProducts(prev => {
-            if (Object.keys(prev).length > 0) return prev;
+            const updated = { ...prev };
 
-            return { 0: true };
+            products.forEach((item, index) => {
+                const product = item.product || {};
+
+                if (
+                    product.is_parent_item ||
+                    product.is_included_on_facility_invoice
+                ) {
+                    if (updated[index] === undefined) {
+                        updated[index] = true;
+                    }
+                }
+            });
+
+            return updated;
         });
     }, [products]);
 
+    // const handleProductSelect = (payload, index = null) => {
+    //     if (index !== null) {
+    //         setSelectedProducts(prev => {
+    //             const updated = {
+    //                 ...prev,
+    //                 [index]: !prev[index]
+    //             };
+
+    //             setPrices(prevPrices => {
+    //                 const updatedPrices = { ...prevPrices };
+
+    //                 products.forEach((product, i) => {
+    //                     const isChecked = updated[i];
+    //                     updatedPrices[i] = getPriceByRule(product, isChecked);
+    //                 });
+
+    //                 return updatedPrices;
+    //             });
+
+    //             return updated;
+    //         });
+    //         return;
+    //     }
+
+    //     const key = payload.product?.num;
+
+    //     setSelectedProducts(prev => {
+    //         const updated = {
+    //             ...prev,
+    //             [key]: !prev[key]
+    //         };
+
+    //         setPrices(prevPrices => {
+    //             const updatedPrices = { ...prevPrices };
+
+    //             const allConditional = conditionalSku || [];
+
+    //             allConditional.forEach(item => {
+    //                 const itemKey = item.product?.num;
+    //                 const isChecked = updated[itemKey];
+
+    //                 updatedPrices[itemKey] = getPriceByRule(item, isChecked);
+    //             });
+
+    //             return updatedPrices;
+    //         });
+
+    //         return updated;
+    //     });
+    // };
+
+    // const getPriceByRule = (product, isChecked) => {
+    //     return isChecked
+    //         ? Number(product?.product?.best_price || 0).toFixed(2)
+    //         : Number(product?.product?.static_price || 0).toFixed(2);
+    // };
+
     const handleProductSelect = (payload, index = null) => {
+
         if (index !== null) {
             setSelectedProducts(prev => {
+                const isChecked = !prev[index];
+
                 const updated = {
                     ...prev,
-                    [index]: !prev[index]
+                    [index]: isChecked
                 };
 
-                setPrices(prevPrices => {
-                    const updatedPrices = { ...prevPrices };
-
-                    products.forEach((product, i) => {
-                        const isChecked = updated[i];
-                        updatedPrices[i] = getPriceByRule(product, isChecked);
-                    });
-
-                    return updatedPrices;
-                });
+                setPrices(prevPrices => ({
+                    ...prevPrices,
+                    [index]: getPriceByRule(products[index], isChecked)
+                }));
 
                 return updated;
             });
+
             return;
         }
 
         const key = payload.product?.num;
 
         setSelectedProducts(prev => {
+            const isChecked = !prev[key];
+
             const updated = {
                 ...prev,
-                [key]: !prev[key]
+                [key]: isChecked
             };
 
-            setPrices(prevPrices => {
-                const updatedPrices = { ...prevPrices };
-
-                const allConditional = conditionalSku || [];
-
-                allConditional.forEach(item => {
-                    const itemKey = item.product?.num;
-                    const isChecked = updated[itemKey];
-
-                    updatedPrices[itemKey] = getPriceByRule(item, isChecked);
-                });
-
-                return updatedPrices;
-            });
+            setPrices(prevPrices => ({
+                ...prevPrices,
+                [key]: getPriceByRule(payload, isChecked)
+            }));
 
             return updated;
         });
     };
 
     const getPriceByRule = (product, isChecked) => {
-        return isChecked
-            ? Number(product?.product?.best_price || 0).toFixed(2)
-            : Number(product?.product?.static_price || 0).toFixed(2);
+        const data = product?.product || {};
+
+        const shouldUseBestPrice =
+            isChecked ||
+            data.is_parent_item ||
+            data.is_included_on_facility_invoice;
+
+        return shouldUseBestPrice
+            ? Number(data.best_price || 0).toFixed(2)
+            : Number(data.static_price || 0).toFixed(2);
     };
 
 
@@ -671,7 +850,7 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
                         (
                             <Grid item xs={12} sx={{ mt: 5 }}>
                                 <Typography variant='h5' sx={{ color: '#fdb615', mb: 2 }}>
-                                    Select Corresponding Implant
+                                    Select Corresponding Item
                                     {hasRequiredSku && <span className='astrick-sign'>*</span>}
                                 </Typography>
 
@@ -682,216 +861,265 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
                                         render={({ field }) => (
                                             <FormControl component="fieldset" sx={{ width: '100%' }}>
                                                 <RadioGroup value={field.value || ''}>
-                                                    {conditionalSku?.map((condSku, condIndex) => {
+                                                    {conditionalSku?.map((condSku) => {
                                                         const sku = condSku.product?.num;
                                                         const isRequired = condSku.product?.is_required;
                                                         const isSelected = field.value === sku;
 
                                                         return (
-                                                            <Box key={condIndex} sx={{ mb: 2 }}>
+                                                            <FormControlLabel
+                                                                key={sku}
+                                                                value={sku}
+                                                                control={
+                                                                    <Radio
+                                                                        checked={isSelected}
+                                                                        onClick={() => {
+                                                                            if (isRequired) {
+                                                                                field.onChange(sku);
+                                                                                return;
+                                                                            }
 
-                                                                <FormControlLabel
-                                                                    value={sku}
-                                                                    control={
-                                                                        <Radio
-                                                                            checked={isSelected}
-                                                                            onClick={() => {
-                                                                                if (isRequired) {
-                                                                                    field.onChange(sku);
-                                                                                    return;
-                                                                                }
-
-                                                                                if (isSelected) {
-                                                                                    field.onChange('');
-                                                                                } else {
-                                                                                    field.onChange(sku);
-                                                                                }
-                                                                            }}
-                                                                        />
-                                                                    }
-                                                                    label={
-                                                                        <Typography variant="h6">{sku} - {condSku?.product?.description}</Typography>
-                                                                    }
-                                                                />
-
-                                                                {isSelected && (
-                                                                    <Grid container spacing={5} className="productInfoSec" sx={{ flexWrap: 'wrap' }}>
-                                                                        <Grid item className='productInfo'>
-                                                                            <Typography variant='h4' sx={{ color: '#fdb615', mb: 2 }}>{condSku?.product?.description}  </Typography>
-                                                                            <Typography variant='h6' sx={{ opacity: 0.4, mb: 2 }}>{condSku?.product?.num}</Typography>
-
-                                                                            {condSku?.product?.price_type !== 'List' &&
-                                                                                (
-                                                                                    <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: 'red', mb: 2, textDecoration: 'line-through' }}>${Number(condSku?.product?.list_price).toFixed(2)}</Typography>
-                                                                                )}
-
-                                                                            <Typography variant='div' sx={{ opacity: 0.5, fontSize: '18.2px', fontWeight: '700', color: '#fdb615', mb: 2 }}>&nbsp;
-                                                                                ${getDisplayPrice(condSku, sku).toFixed(2)}
-                                                                            </Typography>
-
-                                                                            <Box className="product-image" sx={{ width: '80%', display: 'flex', alignItems: 'center', flexDirection: 'row', justifyContent: 'space-around', gap: 4, pt: 5, pb: 5 }}>
-                                                                                <img src={
-                                                                                    condSku?.product?.image
-                                                                                        ? condSku?.product?.image
-                                                                                        : '/images/products/image-placeholder-icon.png'
-                                                                                }
-                                                                                    alt="Product"
-                                                                                    width="100%"
-                                                                                    loading="lazy"
-                                                                                />
-                                                                            </Box>
-                                                                        </Grid>
-                                                                        <Grid item className='productInfo'>
-                                                                            <Typography variant='h4' sx={{ mb: 2 }}>UPC:{condSku?.product?.upc}</Typography>
-                                                                            <Typography variant='h6' sx={{ mb: 7, color: '#28C76F' }}>  Availability: {Object.keys(condSku?.product?.total || {}).length > 0 ? condSku?.product?.total?.avl_for_sale : 0}
-                                                                            </Typography>
-
-                                                                            <Typography
-                                                                                variant="body2"
-                                                                                sx={{
-                                                                                    fontSize: '22px',
-                                                                                    display: 'flex',
-                                                                                    alignItems: 'center',
-                                                                                    justifyContent: 'space-between'
-                                                                                }}
-                                                                            >  Unit Price  </Typography>
-
-
-                                                                            <Box sx={{
-                                                                                display: "flex",
-                                                                                justifyContent: "space-between",
-                                                                                alignItems: "center", gap: 2, flexWrap: 'wrap', mb: 2,
-                                                                                width: "100%"
-                                                                            }}>
-                                                                                <FormControlLabel
-                                                                                    label="Include on Facility Invoice"
-                                                                                    control={
-                                                                                        <Checkbox
-                                                                                            checked={!!selectedProducts[sku]}
-                                                                                            onChange={() => handleProductSelect(condSku)}
-                                                                                        />
-                                                                                    }
-                                                                                />
-
-                                                                                {isPriceLocked === 1 &&
-                                                                                    !(myRole === 1 || myRole === 16 || myRole === 13) && !!selectedProducts[sku] && (
-                                                                                        <Typography
-                                                                                            variant="body2"
-                                                                                            sx={{ cursor: 'pointer', display: 'flex', gap: 3 }}
-                                                                                            onClick={handleRequestPriceOverride}
-                                                                                        >
-                                                                                            <Icon icon="mdi:cash" fontSize={20} /> Request Pricing Override
-                                                                                        </Typography>
-                                                                                    )}
-                                                                            </Box>
-
-                                                                            <Box className="unitPrice" sx={{ mb: 5 }}>
-                                                                                <CustomTextField
-                                                                                    id="unit-price"
-                                                                                    fullWidth
-                                                                                    value={prices[sku] || ''}
-                                                                                    onFocus={(e) => e.target.select()}
-                                                                                    onChange={(e) => {
-                                                                                        const val = e.target.value;
-
-                                                                                        if (/^\d*\.?\d*$/.test(val) && val.length <= 10) {
-                                                                                            setPrices(prev => ({
-                                                                                                ...prev,
-                                                                                                [sku]: val
-                                                                                            }));
-                                                                                        }
-                                                                                    }}
-                                                                                    onBlur={() => {
-                                                                                        const value = prices[sku];
-
-                                                                                        if (value !== '' && !isNaN(Number(value))) {
-                                                                                            setPrices(prev => ({
-                                                                                                ...prev,
-                                                                                                [sku]: Number(value).toFixed(2)
-                                                                                            }));
-                                                                                        }
-                                                                                    }}
-                                                                                    InputProps={{
-                                                                                        startAdornment: (
-                                                                                            <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
-                                                                                                <Icon icon="mdi:currency-usd" fontSize={20} color="#673ab7" />
-                                                                                            </InputAdornment>
-                                                                                        ),
-                                                                                        inputMode: 'decimal',
-                                                                                        readOnly: isPriceReadOnly(sku),
-                                                                                        maxLength: 10
-                                                                                    }}
-                                                                                />
-                                                                            </Box>
-
-
-                                                                            <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
-                                                                                Quantity
-                                                                            </Typography>
-                                                                            <Box className="incremen-decrement-block" sx={{ display: 'flex', alignItems: 'center', mt: 1 }}>
-                                                                                <IconButton
-                                                                                    className="increment-sign"
-                                                                                    size="small"
-                                                                                    onClick={handleDecrement}
-                                                                                    disabled={quantity === 1}
-                                                                                    sx={{ color: quantity === 1 ? 'grey.400' : 'error.main' }}
-                                                                                >
-                                                                                    <Icon icon="mdi:minus-thick" />
-                                                                                </IconButton>
-                                                                                <Typography className="inc-dec-valu" variant="body1" sx={{ mx: 1 }}>
-                                                                                    {quantity}
-                                                                                </Typography>
-                                                                                <IconButton
-                                                                                    className="decrement-sign"
-                                                                                    size="small"
-                                                                                    onClick={handleIncrement}
-                                                                                    color="primary"
-                                                                                >
-                                                                                    <Icon icon="mdi:plus-thick" />
-                                                                                </IconButton>
-                                                                            </Box>
-                                                                            <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
-                                                                                Lot # <span className='astrick-sign'>*</span>
-                                                                            </Typography>
-                                                                            <Box className="lot" sx={{ mb: 3 }} >
-                                                                                <CustomTextField
-                                                                                    value={lots[sku] || ''}
-                                                                                    onChange={(e) => handleLotChange(sku, e.target.value)}
-                                                                                    fullWidth
-                                                                                    InputProps={{
-                                                                                        startAdornment: (
-                                                                                            <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
-                                                                                                <Icon icon='mdi:truck' fontSize={20} color="#673ab7" />
-                                                                                            </InputAdornment>
-                                                                                        ),
-                                                                                    }}
-                                                                                    error={showValidation && isLotInvalid(sku)}
-                                                                                    helperText={
-                                                                                        showValidation && isLotInvalid(sku)
-                                                                                            ? 'Lot number is required'
-                                                                                            : ''
-                                                                                    }
-                                                                                    inputProps={{
-                                                                                        min: '0',
-                                                                                        maxLength: 50,
-                                                                                        style: { paddingLeft: '20px' }
-                                                                                    }}
-                                                                                />
-                                                                            </Box>
-                                                                            <Typography variant="body2" sx={{ fontSize: '14px !important', }}>
-                                                                                For multiple quantities, enter lot #'s in a comma-separated list
-                                                                            </Typography>
-                                                                        </Grid>
-                                                                    </Grid>
-
-                                                                )}
-                                                            </Box>
+                                                                            field.onChange(isSelected ? '' : sku);
+                                                                        }}
+                                                                    />
+                                                                }
+                                                                label={
+                                                                    <Typography variant="h6">
+                                                                        {sku} - {condSku?.product?.description}
+                                                                    </Typography>
+                                                                }
+                                                            />
                                                         );
                                                     })}
                                                 </RadioGroup>
                                             </FormControl>
                                         )}
                                     />
+
+                                    {selectedConditionalSku && (() => {
+                                        const selectedItem = conditionalSku.find(
+                                            item => String(item.product?.num) === String(selectedConditionalSku)
+                                        );
+
+                                        if (!selectedItem) return null;
+
+                                        const sku = selectedItem.product?.num;
+
+                                        return (
+                                            <Grid container spacing={5} className="productInfoSec" sx={{ flexWrap: 'wrap', mt: 2 }}>
+
+                                                <Grid item className='productInfo'>
+                                                    <Typography variant='h4' sx={{ color: '#fdb615', mb: 2 }}>
+                                                        {selectedItem?.product?.description}
+                                                    </Typography>
+
+                                                    <Typography variant='h6' sx={{ opacity: 0.4, mb: 2 }}>
+                                                        {selectedItem?.product?.num}
+                                                    </Typography>
+
+                                                    {selectedItem?.product?.price_type !== 'List' && (
+                                                        <Typography variant='div'
+                                                            sx={{
+                                                                opacity: 0.5,
+                                                                fontSize: '18.2px',
+                                                                fontWeight: '700',
+                                                                color: 'red',
+                                                                mb: 2,
+                                                                textDecoration: 'line-through'
+                                                            }}
+                                                        >
+                                                            ${Number(selectedItem?.product?.list_price).toFixed(2)}
+                                                        </Typography>
+                                                    )}
+
+                                                    <Typography variant='div'
+                                                        sx={{
+                                                            opacity: 0.5,
+                                                            fontSize: '18.2px',
+                                                            fontWeight: '700',
+                                                            color: '#fdb615',
+                                                            mb: 2
+                                                        }}
+                                                    >
+                                                        ${getDisplayPrice(selectedItem, sku).toFixed(2)}
+                                                    </Typography>
+
+                                                    <Box className="product-image"
+                                                        sx={{
+                                                            width: '80%',
+                                                            display: 'flex',
+                                                            alignItems: 'center',
+                                                            justifyContent: 'space-around',
+                                                            pt: 5,
+                                                            pb: 5
+                                                        }}
+                                                    >
+                                                        <img
+                                                            src={
+                                                                selectedItem?.product?.image ||
+                                                                '/images/products/image-placeholder-icon.png'
+                                                            }
+                                                            alt="Product"
+                                                            width="100%"
+                                                            loading="lazy"
+                                                        />
+                                                    </Box>
+                                                </Grid>
+
+                                                <Grid item className='productInfo'>
+                                                    <Typography variant='h4' sx={{ mb: 2 }}>
+                                                        UPC: {selectedItem?.product?.upc}
+                                                    </Typography>
+
+                                                    <Typography variant='h6' sx={{ mb: 7, color: '#28C76F' }}>
+                                                        Availability: {selectedItem?.total?.avl_for_sale || 0}
+                                                    </Typography>
+
+                                                    <Typography variant="body2"
+                                                        sx={{
+                                                            fontSize: '22px',
+                                                            display: 'flex',
+                                                            alignItems: 'center',
+                                                            justifyContent: 'space-between'
+                                                        }}
+                                                    >
+                                                        Unit Price
+                                                    </Typography>
+
+                                                    <Box sx={{
+                                                        display: "flex",
+                                                        justifyContent: "space-between",
+                                                        alignItems: "center",
+                                                        gap: 2,
+                                                        flexWrap: 'wrap',
+                                                        mb: 2,
+                                                        width: "100%"
+                                                    }}>
+                                                        <FormControlLabel
+                                                            label="Include on Facility Invoice"
+                                                            control={
+                                                                <Checkbox
+                                                                    checked={!!selectedProducts[sku]}
+                                                                    onChange={() => handleProductSelect(selectedItem)}
+                                                                />
+                                                            }
+                                                        />
+
+                                                        {isPriceLocked === 1 &&
+                                                            !(myRole === 1 || myRole === 16 || myRole === 13) &&
+                                                            !!selectedProducts[sku] && (
+                                                                <Typography
+                                                                    variant="body2"
+                                                                    sx={{ cursor: 'pointer', display: 'flex', gap: 3 }}
+                                                                    onClick={handleRequestPriceOverride}
+                                                                >
+                                                                    <Icon icon="mdi:cash" fontSize={20} />
+                                                                    Request Pricing Override
+                                                                </Typography>
+                                                            )}
+                                                    </Box>
+
+                                                    <Box className="unitPrice" sx={{ mb: 5 }}>
+                                                        <CustomTextField
+                                                            fullWidth
+                                                            value={prices[sku] || ''}
+                                                            onFocus={(e) => e.target.select()}
+                                                            onChange={(e) => {
+                                                                const val = e.target.value;
+
+                                                                if (/^\d*\.?\d*$/.test(val) && val.length <= 10) {
+                                                                    setPrices(prev => ({
+                                                                        ...prev,
+                                                                        [sku]: val
+                                                                    }));
+                                                                }
+                                                            }}
+                                                            onBlur={() => {
+                                                                const value = prices[sku];
+
+                                                                if (value !== '' && !isNaN(Number(value))) {
+                                                                    setPrices(prev => ({
+                                                                        ...prev,
+                                                                        [sku]: Number(value).toFixed(2)
+                                                                    }));
+                                                                }
+                                                            }}
+                                                            InputProps={{
+                                                                startAdornment: (
+                                                                    <InputAdornment position="start">
+                                                                        <Icon icon="mdi:currency-usd" fontSize={20} color="#673ab7" />
+                                                                    </InputAdornment>
+                                                                ),
+                                                                inputMode: 'decimal',
+                                                                readOnly: isPriceReadOnly(sku),
+                                                                maxLength: 10
+                                                            }}
+                                                        />
+                                                    </Box>
+
+                                                    <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
+                                                        Quantity
+                                                    </Typography>
+                                                    <Box className="incremen-decrement-block" sx={{ display: 'flex', alignItems: 'center', mt: 1 }}>
+                                                        <IconButton
+                                                            className="increment-sign"
+                                                            size="small"
+                                                            onClick={handleDecrement}
+                                                            disabled={quantity === 1}
+                                                            sx={{ color: quantity === 1 ? 'grey.400' : 'error.main' }}
+                                                        >
+                                                            <Icon icon="mdi:minus-thick" />
+                                                        </IconButton>
+                                                        <Typography className="inc-dec-valu" variant="body1" sx={{ mx: 1 }}>
+                                                            {quantity}
+                                                        </Typography>
+                                                        <IconButton
+                                                            className="decrement-sign"
+                                                            size="small"
+                                                            onClick={handleIncrement}
+                                                            color="primary"
+                                                        >
+                                                            <Icon icon="mdi:plus-thick" />
+                                                        </IconButton>
+                                                    </Box>
+
+
+                                                    <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
+                                                        Lot # <span className='astrick-sign'>*</span>
+                                                    </Typography>
+
+                                                    <Box className="lot" sx={{ mb: 3 }} >
+                                                        <CustomTextField
+                                                            value={lots[sku] || ''}
+                                                            onChange={(e) => handleLotChange(sku, e.target.value)}
+                                                            fullWidth
+                                                            InputProps={{
+                                                                startAdornment: (
+                                                                    <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
+                                                                        <Icon icon='mdi:truck' fontSize={20} color="#673ab7" />
+                                                                    </InputAdornment>
+                                                                ),
+                                                            }}
+                                                            error={showValidation && isLotInvalid(sku)}
+                                                            helperText={
+                                                                showValidation && isLotInvalid(sku)
+                                                                    ? 'Lot number is required'
+                                                                    : ''
+                                                            }
+                                                            inputProps={{
+                                                                min: '0',
+                                                                maxLength: 50,
+                                                                style: { paddingLeft: '20px' }
+                                                            }}
+                                                        />
+                                                    </Box>
+                                                    <Typography variant="body2" sx={{ fontSize: '14px !important', }}>
+                                                        For multiple quantities, enter lot #'s in a comma-separated list
+                                                    </Typography>
+                                                </Grid>
+                                            </Grid>
+                                        );
+                                    })()}
                                 </Box>
                             </Grid>
                         )}
