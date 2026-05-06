@@ -4150,10 +4150,9 @@ const index = () => {
           </Box>
 
         </Grid>
-        {roleReady && myRole !== 1 && (
 
-          <Grid item xs={12} sm={12} md={7} lg={7}>
-
+        <Grid item xs={12} sm={12} md={7} lg={7}>
+          {roleReady && myRole !== 1 && (
             <Grid
 
               container
@@ -5461,10 +5460,10 @@ const index = () => {
               </Grid>
 
             </Grid>
+          )}
+        </Grid>
 
-          </Grid>
 
-        )}
 
       </Grid >
 
