@@ -251,7 +251,8 @@ const requestInventoryConfirmation = () => {
         ? uniqueLocationGroups.map(item => ({
             locationGroupId: item?.LocationGroupID,
             locationGroupName: item?.LocationGroupName,
-            isDefault: item?.isdefault
+            isDefault: item?.isdefault,
+            isFrozenDistributor: item?.is_frozen_distributor
         }))
         : [];
 
@@ -277,15 +278,7 @@ const requestInventoryConfirmation = () => {
     const selectedLocationGroup = watch('locationGroup')
     const selectedCarrier = watch('carrier')
 
-
-    // useEffect(() => {
-    //     if (normalizedLocationGroups.length > 0) {
-    //         const currentValue = getValues('locationGroup');
-    //         if (!currentValue) {
-    //             setValue('locationGroup', normalizedLocationGroups[0], { shouldValidate: true });
-    //         }
-    //     }
-    // }, [normalizedLocationGroups, setValue, getValues]);
+    const isFrozenDistributor = selectedLocationGroup?.isFrozenDistributor
 
     useEffect(() => {
         if (normalizedLocationGroups.length === 0) return;
@@ -332,29 +325,6 @@ const requestInventoryConfirmation = () => {
     }, [selectedLocationGroup, setValue, addressList]);
 
 
-    // useEffect(() => {
-    //     if (selectedLocationGroup?.locationGroupId) {
-    //         const related = addressList.filter(
-    //             item => item.locationGroupId === selectedLocationGroup.locationGroupId
-    //         )
-    //         setFilteredAddresses(related)
-
-    //         if (related.length > 0) {
-    //             // Use the same object reference from filteredAddresses
-    //             setValue('addressName', related[0], { shouldValidate: true })
-    //             setSelectedAddress(related[0])
-    //         } else {
-    //             setValue('addressName', null)
-    //             setSelectedAddress(null)
-    //         }
-    //     } else {
-    //         setFilteredAddresses([])
-    //         setSelectedAddress(null)
-    //         setValue('addressName', null)
-    //     }
-    // }, [selectedLocationGroup, setValue, addressList])
-
-
     useEffect(() => {
         if (!selectedCarrier || !selectedCarrier.carrier_id) return
 
@@ -368,11 +338,7 @@ const requestInventoryConfirmation = () => {
         const serviceToSet = defaultService || services[0] || null;
 
         setValue('carrierService', serviceToSet);
-        // if (services.length > 0) {
-        //     setValue('carrierService', services[0])
-        // } else {
-        //     setValue('carrierService', null)
-        // }
+
     }, [selectedCarrier, carrier, setValue])
 
 
@@ -464,6 +430,7 @@ const requestInventoryConfirmation = () => {
             notes: formValues?.noteToFusion,
             orderId: responseData?.orderId || orderData?.orderId || '',
             type: 'Ship',
+            locationGroupId: formValues?.locationGroup?.locationGroupId,
         }
 
         if (isAlloGraftProduct) {
@@ -498,6 +465,7 @@ const requestInventoryConfirmation = () => {
             addressCode: selectedAddress?.code,
             addressCountry: selectedAddress?.country,
             locationGroup: formValues?.locationGroup?.locationGroupName,
+            locationGroupId: formValues?.locationGroup?.locationGroupId,
 
             carrier: selectedCarrier?.carrier_name,
             carrierService: formValues?.carrierService?.carrierservice_name,
@@ -540,14 +508,7 @@ const requestInventoryConfirmation = () => {
             })
             : null;
         const requestData = {
-            // addressName: selectedAddress?.addressName,
-            // address: selectedAddress?.address,
-            // addressId: selectedAddress?.addressId,
-            // addressCity: selectedAddress?.city,
-            // addressState: selectedAddress?.state,
-            // addressZip: selectedAddress?.zip,
-            // addressCode: selectedAddress?.code,
-            // addressCountry: selectedAddress?.country,
+
             addressName: address?.addressName || address?.Attn,
             address: address?.address || address?.Street,
             addressId: address?.addressId || address?.AddressID,
@@ -759,28 +720,59 @@ const requestInventoryConfirmation = () => {
         }
     }, [activeInventory, selectedAddress]);
 
+    const [openWarningModal, setOpenWarningModal] = useState(false)
+    const [actionType, setActionType] = useState(null)
+
+    const handleRequestInventoryClick = () => {
+        if (isFrozenDistributor) {
+            setActionType('submit')
+            setOpenWarningModal(true)
+        } else {
+            handleSubmit(handleSubmitPlaceOrder)()
+        }
+    }
+
+    const handleSaveProgressClick = () => {
+        if (isFrozenDistributor) {
+            setActionType('save')
+            setOpenWarningModal(true)
+        } else {
+            handleSubmit(handleSaveProgressOrder)()
+        }
+    }
+
+    const handleModalConfirm = () => {
+        setOpenWarningModal(false)
+
+        if (actionType === 'save') {
+            handleSubmit(handleSaveProgressOrder)()
+        } else if (actionType === 'submit') {
+            handleSubmit(handleSubmitPlaceOrder)()
+        }
+    }
+
     return (
         <div>
 
             <Box className="general-header-title" >
                 <Typography
-          className="content-header-title"
-          variant="h2"
-          sx={{ pt: 2 }}
-        >
-          Request Inventory{' '}
- 
-          <Box
-            component="small"
-            sx={{
-              display: { xs: 'block', sm: 'inline' },
-              width: { xs: '100%', sm: 'auto' },
-              maxWidth: { xs: '174px', sm: 'none' }
-            }}
-          >
-            Review and confirm your request
-          </Box>
-        </Typography>
+                    className="content-header-title"
+                    variant="h2"
+                    sx={{ pt: 2 }}
+                >
+                    Request Inventory{' '}
+
+                    <Box
+                        component="small"
+                        sx={{
+                            display: { xs: 'block', sm: 'inline' },
+                            width: { xs: '100%', sm: 'auto' },
+                            maxWidth: { xs: '174px', sm: 'none' }
+                        }}
+                    >
+                        Review and confirm your request
+                    </Box>
+                </Typography>
             </Box>
             <Card sx={{ padding: 10 }}>
                 <Grid container spacing={10}>
@@ -1151,16 +1143,21 @@ const requestInventoryConfirmation = () => {
                 </Box>
 
                 <Box className="requestInvenAction" display="flex" flexDirection="column" >
-                    <Grid container spacing={5} sx={{ alignItems: 'center', my: 3 }}>
+                    <Grid container sx={{ alignItems: 'center' }}>
+                        {isFrozenDistributor && (
+                            <Grid item xs={12} sm={12} md={12} lg={12}>
+                                <Typography variant='div' sx={{ fontSize: '14px', color: 'red' }}>Inventory ordering is temporarily paused while your distributorship completes a cycle count. Any orders <br /> placed will remain pending and will be submitted once the cycle count is finished.</Typography>
+                            </Grid>
+                        )}
                         <Grid className="leftSide" item xs={12} sm={12} md={6} lg={6}>
                             <Typography variant='div' sx={{ fontSize: '16px' }}>Requests submitted after 4pm EST are processed the following business day.</Typography>
                         </Grid>
                         <Grid className="rightSide" item xs={12} sm={12} md={6} lg={6} sx={{ display: 'flex', flexWrap: 'wrap', flexDirection: 'row', justifyContent: 'end', gap: 4 }}>
                             <Button variant="outlined" onClick={handleChangeRoute}>Cancel</Button>
-                            <Button variant="outlined" disabled={isTableEmpty} onClick={handleSubmit(handleSaveProgressOrder)}>Save Progress</Button>
+                            <Button variant="outlined" disabled={isTableEmpty} onClick={handleSaveProgressClick}>Save Progress</Button>
                             {isAlloGraftProduct ?
                                 <Button variant="contained" onClick={handleSubmit(handleSubmitAllograftPlaceOrder)} disabled={isTableEmpty || !isFormAllograftValid}>Request Inventory</Button>
-                                : <Button variant="contained" onClick={handleSubmit(handleSubmitPlaceOrder)} disabled={isTableEmpty || !isFormValid()}>Request Inventory</Button>
+                                : <Button variant="contained" onClick={handleRequestInventoryClick} disabled={isTableEmpty || !isFormValid()}>Request Inventory</Button>
                             }
                         </Grid>
                     </Grid>
@@ -1168,6 +1165,34 @@ const requestInventoryConfirmation = () => {
                 </Box>
 
             </Card >
+
+            <Dialog
+                open={openWarningModal}
+                onClose={() => setOpenWarningModal(false)}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
+                    <Typography variant='h6' component='span' color="white">
+                        Warning: Inventory Request Pending
+                    </Typography>
+                    <CustomCloseButton aria-label='close' onClick={() => setOpenWarningModal(false)}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+                <DialogContent>
+                    <Typography>
+                        Inventory ordering is temporarily paused while your <br />distributorship completes a cycle count. This order has been <br /> queued and will remain pending until the cycle count is <br />complete. Once finished, the order will be automatically
+                        <br />submitted.
+                    </Typography>
+                </DialogContent>
+
+                <DialogActions>
+                    <Button variant='contained' color='warning' onClick={handleModalConfirm}>
+                        Queue Request
+                    </Button>
+                </DialogActions>
+            </Dialog>
 
             <AddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} hideFields={hideFields} setFacilityRefreshState={setFacilityRefreshState} facilityRefreshState={facilityRefreshState} />
 

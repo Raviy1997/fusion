@@ -94,6 +94,21 @@ const savedOrders = () => {
             ),
         },
         {
+            accessorFn: row => row.status,
+            id: 'status',
+            header: 'Status',
+            size: 50,
+            Cell: ({ row }) => (
+                <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                        <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
+                            {row.original.status}
+                        </Typography>
+                    </Box>
+                </Box>
+            ),
+        },
+        {
             accessorFn: row => row.toLocationGroupName,
             id: 'toLocationGroup',
             header: 'To LocationGroup',

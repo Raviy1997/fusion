@@ -418,7 +418,7 @@ const restockRequestInventoryConfirmation = () => {
         setSelectedAddress(addressToSet);
     }, [selectedLocationGroup, addressList, setValue]);
 
-
+    console.log(responseData, "respondsata")
     // useEffect(() => {
     //     if (selectedLocationGroup?.locationGroupId) {
     //         const related = addressList.filter(
@@ -923,6 +923,9 @@ const restockRequestInventoryConfirmation = () => {
     const [loadingMore, setLoadingMore] = useState(false);
     const debounceRef = useRef(null);
 
+    const [openWarningModal, setOpenWarningModal] = useState(false)
+    const [actionType, setActionType] = useState(null)
+
     useEffect(() => {
         if (!facilityRefreshState) return;
 
@@ -947,6 +950,33 @@ const restockRequestInventoryConfirmation = () => {
         myFacility
     ]);
 
+    const handleRequestInventoryClick = () => {
+        if (isFrozenDistributor) {
+            setActionType('submit')
+            setOpenWarningModal(true)
+        } else {
+            handleSubmit(handleSubmitPlaceOrder)()
+        }
+    }
+
+    const handleSaveProgressClick = () => {
+        if (isFrozenDistributor) {
+            setActionType('save')
+            setOpenWarningModal(true)
+        } else {
+            handleSubmit(handleSaveProgressOrder)()
+        }
+    }
+
+    const handleModalConfirm = () => {
+        setOpenWarningModal(false)
+
+        if (actionType === 'save') {
+            handleSubmit(handleSaveProgressOrder)()
+        } else if (actionType === 'submit') {
+            handleSubmit(handleSubmitPlaceOrder)()
+        }
+    }
     return (
         <div>
             <Head>
@@ -1198,7 +1228,12 @@ const restockRequestInventoryConfirmation = () => {
                             </Box>
 
                             <Box className="requestInvenAction" display="flex" flexDirection="column" >
-                                <Grid container spacing={5} sx={{ alignItems: 'center', my: 3 }}>
+                                <Grid container spacing={5} sx={{ alignItems: 'center' }}>
+                                    {/* {isFrozenDistributor && (
+                                        <Grid item xs={12} sm={12} md={12} lg={12}>
+                                            <Typography variant='div' sx={{ fontSize: '14px', color: 'red' }}>Inventory ordering is temporarily paused while your distributorship completes a cycle count. Any orders <br /> placed will remain pending and will be submitted once the cycle count is finished.</Typography>
+                                        </Grid>
+                                    )} */}
                                     <Grid className="leftSide" item xs={12} sm={12} md={6} lg={6}>
                                         <Typography variant='div' sx={{ fontSize: '16px' }}>Requests submitted after 4pm EST are processed the following business day.</Typography>
                                     </Grid>
@@ -1869,6 +1904,34 @@ const restockRequestInventoryConfirmation = () => {
                     </Card>
                 )
             }
+
+            <Dialog
+                open={openWarningModal}
+                onClose={() => setOpenWarningModal(false)}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
+                    <Typography variant='h6' component='span' color="white">
+                        Warning: Inventory Request Pending
+                    </Typography>
+                    <CustomCloseButton aria-label='close' onClick={() => setOpenWarningModal(false)}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+                <DialogContent>
+                    <Typography>
+                        Inventory ordering is temporarily paused while your <br />distributorship completes a cycle count. This order has been <br /> queued and will remain pending until the cycle count is <br />complete. Once finished, the order will be automatically
+                        <br />submitted.
+                    </Typography>
+                </DialogContent>
+
+                <DialogActions>
+                    <Button variant='contained' color='warning' onClick={handleModalConfirm}>
+                        Queue Request
+                    </Button>
+                </DialogActions>
+            </Dialog>
 
 
             <NewAddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} hideFields={hideFields}
