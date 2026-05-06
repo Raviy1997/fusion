@@ -1,5 +1,6 @@
 // ** React Imports
 import { useEffect, useMemo, useState } from 'react'
+import CircularProgress from '@mui/material/CircularProgress'
 
 // ** MUI Imports
 import { styled } from '@mui/material/styles'
@@ -93,7 +94,9 @@ const Divisions = () => {
             ),
         },
     ], []);
-
+const [addDivisionLoading, setAddDivisionLoading] = useState(false)
+const [editDivisionLoading, setEditDivisionLoading] = useState(false)
+const [deleteDivisionLoading, setDeleteDivisionLoading] = useState(false)
 
     // const groupData = locationGroup()
     const divisions = useDivisions()
@@ -105,9 +108,9 @@ const Divisions = () => {
         divisions.fetchDivisions()
     }, [])
 
-    useEffect(() => {
-        setLoading(divisions.loading);
-    }, [divisions.loading, setLoading]);
+    // useEffect(() => {
+    //     setLoading(divisions.loading);
+    // }, [divisions.loading, setLoading]);
 
 
 
@@ -162,16 +165,32 @@ const Divisions = () => {
         }
     })
 
-    const onSubmit = async (data) => {
+    // const onSubmit = async (data) => {
+    //     const res = await divisions.addDivision(data)
+    //     if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //         reset()
+    //         handleCloseAddRole()
+    //         setSelectedRow(null)
+    //     }
+    // }
+
+const onSubmit = async (data) => {
+    try {
+        setAddDivisionLoading(true)
+
         const res = await divisions.addDivision(data)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             reset()
             handleCloseAddRole()
             setSelectedRow(null)
         }
+
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setAddDivisionLoading(false)
     }
-
-
+}
 
     const handleEdit = (row) => {
         setSelectedRow(row)
@@ -179,7 +198,23 @@ const Divisions = () => {
         setOpenEdit(true)
     }
 
-    const handleEditDivisionSubmit = async (data) => {
+    // const handleEditDivisionSubmit = async (data) => {
+
+    //     const formattedData = {
+    //         divisionID: selectedRow?.id,
+    //         divisionName: data.name,
+    //     }
+
+    //     const res = await divisions.updateDivision(formattedData)
+    //     if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //         reset()
+    //         handleEditClose()
+    //         setSelectedRow(null)
+    //     }
+    // }
+const handleEditDivisionSubmit = async (data) => {
+    try {
+        setEditDivisionLoading(true)
 
         const formattedData = {
             divisionID: selectedRow?.id,
@@ -190,13 +225,32 @@ const Divisions = () => {
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             reset()
             handleEditClose()
-            setSelectedRow(null)
+            setSelectedRow(null) 
         }
+
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setEditDivisionLoading(false)
     }
+}
 
+    // const handleDeleteDivisionSubmit = async (e) => {
+    //     e.preventDefault()
 
-    const handleDeleteDivisionSubmit = async (e) => {
-        e.preventDefault()
+    //     if (selectedRow?.id) {
+    //         const res = await divisions.deleteDivision(selectedRow.id)
+    //         if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //             handleClickDeleteClose()
+    //             setSelectedRow(null)
+    //         }
+    //     }
+    // }
+const handleDeleteDivisionSubmit = async (e) => {
+    e.preventDefault()
+
+    try {
+        setDeleteDivisionLoading(true)
 
         if (selectedRow?.id) {
             const res = await divisions.deleteDivision(selectedRow.id)
@@ -205,8 +259,13 @@ const Divisions = () => {
                 setSelectedRow(null)
             }
         }
-    }
 
+    } catch (err) {
+        console.error(err)
+    } finally {
+        setDeleteDivisionLoading(false)
+    }
+}
 
 
     const handleAddRoleClickOpen = () => setOpenAddRole(true)
@@ -580,7 +639,11 @@ const Divisions = () => {
 
                     <DialogActions >
                         <Button onClick={handleCloseAddRole} variant='outlined'>Close</Button>
-                        <Button variant='contained' color='warning' type='submit'>Save</Button>
+                        <Button variant='contained' color='warning' type='submit' disabled={addDivisionLoading}
+>
+  {addDivisionLoading ? (
+    <CircularProgress size={20} sx={{ color: '#fff' }} />
+  ) : 'Save'}</Button>
                     </DialogActions >
                 </form>
             </Dialog >
@@ -615,7 +678,11 @@ const Divisions = () => {
 
                         <DialogActions >
                             <Button onClick={handleEditClose} variant='outlined'>Close</Button>
-                            <Button variant='contained' color='warning' type='submit'>Save</Button>
+                            <Button variant='contained' color='warning' type='submit'  disabled={editDivisionLoading}
+>
+  {editDivisionLoading ? (
+    <CircularProgress size={20} sx={{ color: '#fff' }} />
+  ) : 'Save'}</Button>
                         </DialogActions >
                     </form>
 
@@ -643,7 +710,11 @@ const Divisions = () => {
                     </DialogContent>
                     <DialogActions >
                         <Button onClick={handleClickDeleteClose} variant='outlined'>No</Button>
-                        <Button variant='contained' color='warning' type='submit'>Yes</Button>
+                        <Button variant='contained' color='warning' type='submit' disabled={deleteDivisionLoading}
+>
+  {deleteDivisionLoading ? (
+    <CircularProgress size={20} sx={{ color: '#fff' }} />
+  ) : 'Yes'}</Button>
                     </DialogActions >
                 </form>
             </Dialog >

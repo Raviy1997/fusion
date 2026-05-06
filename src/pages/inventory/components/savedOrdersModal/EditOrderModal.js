@@ -28,11 +28,11 @@ const EditOrderModal = ({ open, handleOpen, handleClose, selectedOrder }) => {
     const router = useRouter()
 
     const handleClickFetchOrderDetials = async () => {
+        handleClose()
         const res = await inventory.fetchEditOrderDetails(selectedOrder?.id)
         if (res.messageCode === 200) {
             sessionStorage.setItem('responseData', JSON.stringify(res.data));
 
-            handleClose()
             router.push({
                 pathname: '/inventory/requestInventoryConfirmation/',
                 query: { orderId: selectedOrder.encrypted_id },

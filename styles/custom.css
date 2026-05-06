@@ -628,10 +628,46 @@ body .setting_sidebar .MuiButtonBase-root .MuiBox-root {
   background: #fefe;
 }
 
+/* width */
+.setting_sidebar ::-webkit-scrollbar {
+  width: 10px;border-radius:100px;height:4px
+}
+
+/* Track */
+.setting_sidebar ::-webkit-scrollbar-track {
+  background: transparent; 
+}
+ 
+/* Handle */
+.setting_sidebar ::-webkit-scrollbar-thumb {
+border-radius:100px;
+  background:#8b8b8b; 
+}
+
+/* Handle on hover */
+.setting_sidebar ::-webkit-scrollbar-thumb:hover {
+  background:rgb(139 139 139 / 70%); 
+}
 
 
+.setting_sidebar .MuiButtonBase-root.MuiTab-root {
+    transition: 0.5s;
+}
+
+.setting_sidebar .MuiButtonBase-root.MuiTab-root:hover {
+    color: #fdb615;
+    padding-left: 20px;
+}
+
+
+.setting_sidebar .MuiTabs-flexContainer {
+    margin-bottom: 0px;
+}
 body .setting_sidebar .MuiTabs-scroller {
-  padding: 0;
+  padding: 0 0 10px;
+}
+body #__next .setting_sidebar  {
+  padding:0;
 }
 
 .sidebar-shop-list span.MuiTypography-root {
@@ -1885,7 +1921,11 @@ body .pdfSec h1 {
   animation-iteration-count: infinite;
   animation-timing-function: linear;
 }
-
+.global_spinner_loader .Moduleloader {
+    height: calc(100% - 106px);
+    border-radius: 6px;
+    background-color:rgba(0,0,0,0.125);
+}
 @keyframes moduleloader {
   from {
     transform: rotate(0deg);
@@ -1896,13 +1936,18 @@ body .pdfSec h1 {
 }
 .Moduleloader {
   position: fixed;
-  top: 0px;
-  /* left: 0px; */
   right: 0;
+  /* right: 21px; */
+  /* width: calc(100%-310px); */
+  /* top: 0px; */
+  bottom: 0;
+  /* left: 0px; */
+  /* right: 0; */
   width: 100%;
   height: 100%;
   text-align: center;
-  background-color: rgb(0 0 0 / 30%);
+  /* background-color: rgb(0 0 0 / 30%); */
+  /* background-color:rgba(0,0,0,0.125); */
   z-index: 9;
 }
 .Moduleloader img-spinner {
@@ -2108,7 +2153,7 @@ body .rs-picker-popup .rs-calendar .rs-calendar-table-cell-content {
 body .rs-calendar-table-cell-in-range:before,
 body .rs-calendar-table-cell-selected:before {
   margin: 0;
-  height: 30px;
+  height: 30px;  
 }
 body .rs-picker-daterange-header {
   display: none;
@@ -2516,7 +2561,8 @@ body .fo-box-shadow {
 .dashboard_skelton {
     position: fixed;
     z-index: 9;
-    background: #fff;
+    background: #fff;    border-radius: 6px;
+    box-shadow: 0px 2px 6px 0px rgba(47, 43, 61, 0.14);
     right: 0;
 width: 100%;bottom: 0px;top:0;height: 100vh;
 }
@@ -2540,6 +2586,18 @@ body .react-tel-input .special-label {
     top: -22px;
     font-size: 12px;
 }
+.fusSearchFilter li.MuiListItem-root .MuiTypography-body1 {
+
+    margin: 0px;
+
+}
+ 
+body .fusSearchFilter .MuiFormControl-root .MuiAutocomplete-inputRoot {
+
+    padding: 5px 10px !important;
+
+}
+ 
 /***************************************************************************media*****************************************************************************/
 
 @media (min-width: 0px) and (max-width: 567px) {
@@ -2703,9 +2761,9 @@ body .dropdown-list .dateRange {
   .general-title .group-btn {
     width: 100%;
   }
-  body .fo-announcement-text {
+  /* body .fo-announcement-text {
     display: none;
-  }
+  } */
 
   .create-order-data {
     flex-direction: column;
@@ -2735,6 +2793,7 @@ body .dropdown-list .dateRange {
 }
 
 @media (min-width: 0px) and (max-width: 991px) {
+  
   .doctorDetails .rightSide {
     justify-content: flex-start;
     text-align: left;
@@ -2843,11 +2902,26 @@ body .NationalMap .NationalMapSidebar{width: 100%;
 body .NationalMapSidebar  .rs-tabs .rs-tab-panel {
     flex-direction:row;
 }
+ .cus-tabel-data .custom-pagination-dv .MuiTablePagination-toolbar {
+    position: static;
+  }
+ 
+  .cus-tabel-data .custom-pagination-dv .MuiTablePagination-toolbar .MuiInputBase-root {
+    position: absolute;
+    top: -51.5px;
+    right: 0;
+    margin: 0;
+  }
  /* #__next .trends-graph h2.MuiTypography-root {
     font-size: 20px;
 } */
 }
 @media (min-width: 568px) and (max-width: 767px) {
+  .custom_row_pagination_wrrpr {
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
   body .inner-content {
     position: static;
     transform: none;
@@ -2934,16 +3008,19 @@ body .dashboard_skelton, body .global_spinner_loader .Moduleloader {
 }
 
 body.skelton-loading .global_spinner_loader .Moduleloader {
-    width: calc(100% - 260px);transition: 0.5s;
+    width: calc(100% - 310px);
+    transition: 0.5s;
+     right: 21px;
+
 }
 
 body.skelton-loading .dashboard_skelton{
-    width: calc(100% - 290px);transition: 0.5s;
+    width: calc(100% - 311px);transition: 0.5s;
 }
 
    body .dashboard_skelton{
-        height: calc(100% - 95px);    bottom: 0px;    width: calc(100% - 110px);transition: 0.5s;
-    top: unset;
+        height: calc(100% - 95px);    bottom: 0px;    width: calc(100% - 132px);transition: 0.5s;
+    top: unset;right:21px;
     }
 .layout-vertical-nav .MuiList-root .vertical-sidebar .MuiListItemIcon-root { 
     margin: 0;
@@ -3060,6 +3137,7 @@ body .setting_sidebar {
     height: 325px;
   }
 }
+
 .MuiTableContainer-root tbody.MuiTableBody-root td {
     padding-top: 12.5px;
     padding-bottom: 12.5px;

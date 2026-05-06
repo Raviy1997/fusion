@@ -96,9 +96,9 @@ const FusionAddress = (props) => {
         }
     }, [data, reset])
 
-    useEffect(() => {
-        setLoading(address.loading)
-    }, [address.loading, setLoading])
+    // useEffect(() => {
+    //     setLoading(address.loading)
+    // }, [address.loading, setLoading])
 
     return (
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -108,146 +108,155 @@ const FusionAddress = (props) => {
                     <Typography className="text-orange" variant='h4' sx={{ pb: 2, color: '#FDB615' }}>
                         Fusion Address
                     </Typography>
-
-                    <Grid container spacing={1}>
-                        <Grid item xs={12} sm={6} md={6} lg={5}>
-                            <Controller
-                                name="locationGroup"
-                                control={control}
-                                render={({ field }) => (
-                                    <CustomTextField
-                                        {...field}
-                                        fullWidth
-                                        label='Location Group'
-                                        sx={{ mb: 4 }}
-                                        className={errors.locationGroup ? 'error-field' : ''}
-                                        error={!!errors.locationGroup}
-                                        helperText={errors.locationGroup?.message}
-
-                                    />
-                                )}
+                    {loader ? (
+                        <Grid container justifyContent="center" alignItems="center" sx={{ minHeight: 200 }}>
+                            <CircularProgress
+                                size={40}
+                                thickness={4}
+                                sx={{ color: '#fdb615' }}
                             />
-
-                            <Controller
-                                name="addressName"
-                                control={control}
-                                render={({ field }) => (
-                                    <CustomTextField
-                                        {...field}
-                                        fullWidth
-                                        label='Address Name'
-                                        sx={{ mb: 4 }}
-                                        className={errors.addressName ? 'error-field' : ''}
-                                        error={!!errors.addressName}
-                                        helperText={errors.addressName?.message}
-
-                                    />
-                                )}
-                            />
-
-                            <Controller
-                                name="address"
-                                control={control}
-                                render={({ field }) => (
-                                    <CustomTextField
-                                        {...field}
-                                        fullWidth
-                                        label='Address'
-                                        sx={{ mb: 4 }}
-                                        className={errors.address ? 'error-field' : ''}
-                                        error={!!errors.address}
-                                        helperText={errors.address?.message}
-                                    />
-                                )}
-                            />
-                            <Controller
-                                name="city"
-                                control={control}
-                                render={({ field }) => (
-                                    <CustomTextField
-                                        {...field}
-                                        fullWidth
-                                        label='City'
-                                        sx={{ mb: 4 }}
-                                        className={errors.city ? 'error-field' : ''}
-                                        error={!!errors.city}
-                                        helperText={errors.city?.message}
-                                    />
-                                )}
-                            />
-                            <Controller
-                                name="state"
-                                control={control}
-                                render={({ field }) => (
-                                    <CustomTextField
-                                        {...field}
-                                        fullWidth
-                                        label='State'
-                                        sx={{ mb: 4 }}
-                                        className={errors.state ? 'error-field' : ''}
-                                        error={!!errors.state}
-                                        helperText={errors.state?.message}
-                                    />
-
-                                )}
-                            />
-                            <Controller
-                                name="zip"
-                                control={control}
-                                render={({ field }) => (
-                                    <CustomTextField
-                                        {...field}
-                                        fullWidth
-                                        label='Zip'
-                                        sx={{ mb: 4 }}
-                                        className={errors.zip ? 'error-field' : ''}
-                                        error={!!errors.zip}
-                                        helperText={errors.zip?.message}
-                                    />
-                                )}
-                            />
-
-                            <Controller
-                                name="country"
-                                control={control}
-                                render={({ field }) => (
-                                    <CustomTextField
-                                        {...field}
-                                        fullWidth
-                                        label='Country'
-                                        sx={{ mb: 4 }}
-                                        className={errors.country ? 'error-field' : ''}
-                                        error={!!errors.country}
-                                        helperText={errors.country?.message}
-                                    />
-                                )}
-                            />
-                            <Controller
-                                name="fax"
-                                control={control}
-                                render={({ field }) => (
-                                    <CustomTextField
-                                        {...field}
-                                        fullWidth
-                                        label='Fax'
-                                        sx={{ mb: 4 }}
-                                        className={errors.fax ? 'error-field' : ''}
-                                        error={!!errors.fax}
-                                        helperText={errors.fax?.message}
-                                    />
-
-                                )}
-                            />
-                            <Button
-                                type='submit'
-                                variant='contained'
-                                color='warning'
-                                disabled={loader || !isDirty}
-                            >
-                                Save Changes
-                            </Button>
                         </Grid>
-                    </Grid>
+                    ) : (
+                        <Grid container spacing={1}>
+                            <Grid item xs={12} sm={6} md={6} lg={5}>
+                                <Controller
+                                    name="locationGroup"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            {...field}
+                                            fullWidth
+                                            label='Location Group'
+                                            sx={{ mb: 4 }}
+                                            className={errors.locationGroup ? 'error-field' : ''}
+                                            error={!!errors.locationGroup}
+                                            helperText={errors.locationGroup?.message}
+
+                                        />
+                                    )}
+                                />
+
+                                <Controller
+                                    name="addressName"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            {...field}
+                                            fullWidth
+                                            label='Address Name'
+                                            sx={{ mb: 4 }}
+                                            className={errors.addressName ? 'error-field' : ''}
+                                            error={!!errors.addressName}
+                                            helperText={errors.addressName?.message}
+
+                                        />
+                                    )}
+                                />
+
+                                <Controller
+                                    name="address"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            {...field}
+                                            fullWidth
+                                            label='Address'
+                                            sx={{ mb: 4 }}
+                                            className={errors.address ? 'error-field' : ''}
+                                            error={!!errors.address}
+                                            helperText={errors.address?.message}
+                                        />
+                                    )}
+                                />
+                                <Controller
+                                    name="city"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            {...field}
+                                            fullWidth
+                                            label='City'
+                                            sx={{ mb: 4 }}
+                                            className={errors.city ? 'error-field' : ''}
+                                            error={!!errors.city}
+                                            helperText={errors.city?.message}
+                                        />
+                                    )}
+                                />
+                                <Controller
+                                    name="state"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            {...field}
+                                            fullWidth
+                                            label='State'
+                                            sx={{ mb: 4 }}
+                                            className={errors.state ? 'error-field' : ''}
+                                            error={!!errors.state}
+                                            helperText={errors.state?.message}
+                                        />
+
+                                    )}
+                                />
+                                <Controller
+                                    name="zip"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            {...field}
+                                            fullWidth
+                                            label='Zip'
+                                            sx={{ mb: 4 }}
+                                            className={errors.zip ? 'error-field' : ''}
+                                            error={!!errors.zip}
+                                            helperText={errors.zip?.message}
+                                        />
+                                    )}
+                                />
+
+                                <Controller
+                                    name="country"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            {...field}
+                                            fullWidth
+                                            label='Country'
+                                            sx={{ mb: 4 }}
+                                            className={errors.country ? 'error-field' : ''}
+                                            error={!!errors.country}
+                                            helperText={errors.country?.message}
+                                        />
+                                    )}
+                                />
+                                <Controller
+                                    name="fax"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <CustomTextField
+                                            {...field}
+                                            fullWidth
+                                            label='Fax'
+                                            sx={{ mb: 4 }}
+                                            className={errors.fax ? 'error-field' : ''}
+                                            error={!!errors.fax}
+                                            helperText={errors.fax?.message}
+                                        />
+
+                                    )}
+                                />
+                                <Button
+                                    type='submit'
+                                    variant='contained'
+                                    color='warning'
+                                    disabled={loader || !isDirty}
+                                >
+                                    Save Changes
+                                </Button>
+                            </Grid>
+                        </Grid>
+                    )}
                 </CardContent>
             </Card>
         </form>

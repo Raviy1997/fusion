@@ -19,7 +19,8 @@ import {
     Divider,
     TablePagination,
     InputAdornment,
-    ListSubheader
+    ListSubheader,
+    CircularProgress
 } from '@mui/material'
 import { useForm, Controller, useWatch } from 'react-hook-form'
 import { DataGrid } from '@mui/x-data-grid'
@@ -59,8 +60,16 @@ const submittedOrders = () => {
     const route = useRouter()
     const pdfRef = useRef();
     const containerRef = useRef(null)
-
-
+    const [duplicating, setDuplicating] = useState(false)
+    const [sendingEmail, setSendingEmail] = useState(false)
+    const [requestingEdit, setRequestingEdit] = useState(false)
+    const [openDeleteOrder, setOpenDeleteOrder] = useState(false)
+    const [openDuplicateOrder, setOpenDuplicateOrder] = useState(false)
+    const [openPreviewOrder, setOpenPreviewOrder] = useState(false)
+    const [openRequestEdit, setOpenRequestEdit] = useState(false)
+    const [openSalesReview, setOpenSalesReview] = useState(false)
+    const [openViewDetailsModal, setOpenViewDetailsModal] = useState(false)
+ 
     const reports = useSalesReports()
     const prevIdsRef = useRef([]);
     const didMountRef = useRef(false);
@@ -177,11 +186,19 @@ const submittedOrders = () => {
             />
         );
     });
+    const [openEmailModal, setOpenEmailModal] = useState(false)
 
-
-    useEffect(() => {
-        setLoading(billFacility.loading || pdfLoading || csvLoading || reports.loading);
-    }, [billFacility.loading, pdfLoading, csvLoading, reports.loading]);
+const isModalOpen = openEmailModal ||   openDeleteOrder ||  openDuplicateOrder ||  openPreviewOrder ||  openRequestEdit ||  openSalesReview || openViewDetailsModal;
+const isActionLoading =
+  sendingEmail || duplicating || requestingEdit;   
+  const isLoading =
+  !(isModalOpen || isActionLoading) &&
+  (billFacility.loading || pdfLoading || csvLoading || reports.loading);
+// const isLoading =
+//         billFacility.loading || pdfLoading || csvLoading || reports.loading;
+    // useEffect(() => {
+    //     setLoading(billFacility.loading || pdfLoading || csvLoading || reports.loading);
+    // }, [billFacility.loading, pdfLoading, csvLoading, reports.loading]);
 
 
     const columns = useMemo(() => [
@@ -398,43 +415,84 @@ const submittedOrders = () => {
         }
     }
 
+    // const handleSend = async (e) => {
+    //     e.preventDefault();
+
+    //     const {
+    //         so_num,
+    //         is_this_mixed_metalogix_so,
+    //         to,
+    //         cc,
+    //         subject,
+    //         messageBody,
+    //         attachedFile
+    //     } = formData;
+
+    //     const newErrors = {};
+    //     if (!to?.trim()) newErrors.to = "To email is required";
+
+    //     setEmailErrors(newErrors);
+
+    //     if (Object.keys(newErrors).length > 0) return;
+
+    //     const res = await billFacility.sendEmailOrder({
+    //         so_num,
+    //         is_this_mixed_metalogix_so,
+    //         to_email: to,
+    //         cc_email: cc,
+    //         subject,
+    //         message: messageBody,
+    //         attachment: attachedFile
+    //     });
+
+    //     handleClickCloseEmailModal()
+    //     handleClickCloseRequestEdit()
+    //     if (res) {
+    //         //     handleClickCloseEmailModal()
+    //         //     handleClickCloseRequestEdit()
+    //     }
+    // };
     const handleSend = async (e) => {
-        e.preventDefault();
+        e.preventDefault()
 
-        const {
-            so_num,
-            is_this_mixed_metalogix_so,
-            to,
-            cc,
-            subject,
-            messageBody,
-            attachedFile
-        } = formData;
+        try {
+            setSendingEmail(true)
 
-        const newErrors = {};
-        if (!to?.trim()) newErrors.to = "To email is required";
+            const {
+                so_num,
+                is_this_mixed_metalogix_so,
+                to,
+                cc,
+                subject,
+                messageBody,
+                attachedFile
+            } = formData
 
-        setEmailErrors(newErrors);
+            const newErrors = {}
+            if (!to?.trim()) newErrors.to = "To email is required"
 
-        if (Object.keys(newErrors).length > 0) return;
+            setEmailErrors(newErrors)
+            if (Object.keys(newErrors).length > 0) return
 
-        const res = await billFacility.sendEmailOrder({
-            so_num,
-            is_this_mixed_metalogix_so,
-            to_email: to,
-            cc_email: cc,
-            subject,
-            message: messageBody,
-            attachment: attachedFile
-        });
+            const res = await billFacility.sendEmailOrder({
+                so_num,
+                is_this_mixed_metalogix_so,
+                to_email: to,
+                cc_email: cc,
+                subject,
+                message: messageBody,
+                attachment: attachedFile
+            })
 
-        if (res) {
             handleClickCloseEmailModal()
             handleClickCloseRequestEdit()
-        }
-    };
 
-    const [openViewDetailsModal, setOpenViewDetailsModal] = useState(false)
+        } catch (err) {
+            console.error(err)
+        } finally {
+            setSendingEmail(false)
+        }
+    }
     const [emailErrors, setEmailErrors] = useState({});
 
     const handleOpenViewDetailsModal = () => {
@@ -444,15 +502,12 @@ const submittedOrders = () => {
     const handleCloseViewDetailsModal = () => setOpenViewDetailsModal(false)
 
 
-    const [openSalesReview, setOpenSalesReview] = useState(false)
     const handleClickOpenSalesReview = () => setOpenSalesReview(true)
     const handleClickCloseSalesReview = () => setOpenSalesReview(false)
 
-    const [openDeleteOrder, setOpenDeleteOrder] = useState(false)
     const handleClickOpenDeleteOrder = () => setOpenDeleteOrder(true)
     const handleClickCloseDeleteOrder = () => setOpenDeleteOrder(false)
 
-    const [openDuplicateOrder, setOpenDuplicateOrder] = useState(false)
     const handleClickOpenDuplicateOrder = (row) => {
         setAnchorEl(null)
         setSelectedRow(row)
@@ -463,7 +518,6 @@ const submittedOrders = () => {
     }
     const handleClickCloseDuplicateOrder = () => setOpenDuplicateOrder(false)
 
-    const [openPreviewOrder, setOpenPreviewOrder] = useState(false)
     const handleClickOpenPreviewOrder = async (order) => {
         const res = await billFacility.fetchOrderPreview(order?.order_id)
         if (res.messageCode === 200) {
@@ -473,7 +527,6 @@ const submittedOrders = () => {
     }
     const handleClickClosePreviewOrder = () => setOpenPreviewOrder(false)
 
-    const [openEmailModal, setOpenEmailModal] = useState(false)
     const handleClickOpenEmailModal = (row) => {
         setSelectedRow(row)
         setSelectedSoNumber(row?.so_num)
@@ -497,7 +550,6 @@ const submittedOrders = () => {
         })
     }
 
-    const [openRequestEdit, setOpenRequestEdit] = useState(false)
     const handleClickOpenRequestEdit = (row) => {
         setAnchorEl(null)
         setSelectedRow(row)
@@ -530,19 +582,42 @@ const submittedOrders = () => {
         }
     }))
 
+    // const handleCreateDuplicateOrder = async () => {
+    //     const res = await billFacility.createDuplicateOrderPo({
+    //         pageName: 'submitted-order',
+    //         soNum: selectedOrderId
+    //     })
+    //     handleClickCloseDuplicateOrder()
+
+    //     if (res?.messageCode === 200 && res?.messageType === 'success') {
+    //         // handleClickCloseDuplicateOrder()
+    //         setSelectedSoNumber(null)
+    //         // billFacility.fetchSalesWithoutPo()
+    //         route.push('/sales/orders-without-po/')
+    //     }
+    // }
     const handleCreateDuplicateOrder = async () => {
-        const res = await billFacility.createDuplicateOrderPo({
-            pageName: 'submitted-order',
-            soNum: selectedOrderId
-        })
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
+        try {
+            setDuplicating(true)
+
+            const res = await billFacility.createDuplicateOrderPo({
+                pageName: 'submitted-order',
+                soNum: selectedOrderId
+            })
+
             handleClickCloseDuplicateOrder()
-            setSelectedSoNumber(null)
-            // billFacility.fetchSalesWithoutPo()
-            route.push('/sales/orders-without-po/')
+
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                setSelectedSoNumber(null)
+                route.push('/sales/orders-without-po/')
+            }
+
+        } catch (err) {
+            console.error(err)
+        } finally {
+            setDuplicating(false)
         }
     }
-
 
     const handleClickCreatePdf = async (row) => {
         setSelectedRow(row)
@@ -1766,7 +1841,8 @@ const submittedOrders = () => {
                                 pagination,
                                 globalFilter,
                                 sorting,
-                                isLoading: billFacility.loading,
+                                // isLoading: billFacility.loading,
+                                isLoading: isLoading,
                             }}
                             onSortingChange={(updater) => {
                                 setSorting((prev) => {
@@ -2315,7 +2391,16 @@ const submittedOrders = () => {
 
                 <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
                     <Button onClick={handleClickCloseDuplicateOrder} variant='outlined'>No</Button>
-                    <Button variant='contained' color='warning' type='submit' onClick={handleCreateDuplicateOrder}>Yes</Button>
+                    {/* <Button variant='contained' color='warning' type='submit' onClick={handleCreateDuplicateOrder}>Yes</Button> */}
+                    <Button
+                        variant='contained' color='warning' type='submit'
+                        onClick={handleCreateDuplicateOrder}
+                        disabled={duplicating}
+                    >
+                        {duplicating ? (
+                            <CircularProgress size={20} sx={{ color: '#fff' }} />
+                        ) : 'Yes'}
+                    </Button>
                 </DialogActions >
             </Dialog >
 
@@ -2398,7 +2483,16 @@ const submittedOrders = () => {
                 </DialogContent>
                 <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
                     <Button onClick={handleClickCloseRequestEdit} variant='outlined'>Cancel</Button>
-                    <Button variant='contained' color='warning' onClick={handleSend}>Send</Button>
+                    {/* <Button variant='contained' color='warning' onClick={handleSend}>Send</Button> */}
+                    <Button
+                        variant='contained' color='warning'
+                        onClick={handleSend}
+                        disabled={sendingEmail}
+                    >
+                        {sendingEmail ? (
+                            <CircularProgress size={20} sx={{ color: '#fff' }} />
+                        ) : 'Send'}
+                    </Button>
                 </DialogActions>
             </Dialog>
 
@@ -2480,7 +2574,16 @@ const submittedOrders = () => {
                 </DialogContent>
                 <DialogActions sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }}>
                     <Button onClick={handleClickCloseEmailModal} variant='outlined'>Cancel</Button>
-                    <Button variant='contained' color='warning' onClick={handleSend}>Send</Button>
+                    <Button
+                        variant='contained' color='warning'
+                        onClick={handleSend}
+                        disabled={sendingEmail}
+                    >
+                        {sendingEmail ? (
+                            <CircularProgress size={20} sx={{ color: '#fff' }} />
+                        ) : 'Send'}
+                    </Button>
+                    {/* <Button variant='contained' color='warning' onClick={handleSend}>Send</Button> */}
                 </DialogActions>
 
             </Dialog >

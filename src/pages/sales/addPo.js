@@ -421,7 +421,7 @@ const addPo = () => {
         // setToplockSource(null)
 
         if (actionType === 'save') {
-            handleSaveProgress(lmrFeedback, false, true)
+            handleSaveProgress(lmrFeedback, false, false)
         } else {
             handleSubmitOrder(lmrFeedback)
         }
@@ -1804,7 +1804,7 @@ const addPo = () => {
                                                 disabled={!isFormValid()}
                                                 onClick={() => {
                                                     handleClickOpenOverriderRequest()
-                                                    setActionType('submit')
+                                                    setActionType('save')
                                                     setSaveProgressClicked(false)
                                                 }}
                                             >

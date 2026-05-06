@@ -11,6 +11,7 @@ import {
     CircularProgress,
     Autocomplete
 } from '@mui/material'
+import ClearIcon from '@mui/icons-material/Clear'
 import { Icon } from '@iconify/react'
 import AddFacility from '../myteam/components/myFacilities/AddFacility'
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -145,12 +146,29 @@ const createSalesOrder = () => {
     const handleItemAdded = () => {
         billFacility.fetchBillFacilities()
     }
+    const [openAddItem, setOpenAddItem] = useState(false)
+    const [openEditItem, setOpenEditItem] = useState(false)
 
 
+    // useEffect(() => {
+    //     const isLoading = billFacility.loading || productsArray.loading || myFacilitiesObj.loading
+    //     setLoading(isLoading)
+    // }, [billFacility.loading, productsArray.loading, myFacilitiesObj.loading, setLoading])
     useEffect(() => {
-        const isLoading = billFacility.loading || productsArray.loading || myFacilitiesObj.loading
-        setLoading(isLoading)
-    }, [billFacility.loading, productsArray.loading, myFacilitiesObj.loading, setLoading])
+    const isModalOpen = openAddItem || openEditItem;
+
+    const isLoading =
+        (billFacility.loading || productsArray.loading || myFacilitiesObj.loading)
+        && !isModalOpen;  
+
+    setLoading(isLoading);
+}, [
+    billFacility.loading,
+    productsArray.loading,
+    myFacilitiesObj.loading,
+    openAddItem,
+    openEditItem
+]);
 
     // const productsList = billFacility?.billFacilities?.product_list || []
     // const searchProductList = billFacility?.billFacilities?.product_list || []
@@ -469,7 +487,6 @@ const createSalesOrder = () => {
         setHideFields(false)
     }
 
-    const [openEditItem, setOpenEditItem] = useState(false)
 
     const handleClickOpenEditItem = async (product) => {
         const prodNumber = String(product?.product_number);
@@ -545,7 +562,6 @@ const createSalesOrder = () => {
     const handleClickCloseEditItem = () => setOpenEditItem(false)
 
 
-    const [openAddItem, setOpenAddItem] = useState(false)
     const handleClickOpenAddItem = () => setOpenAddItem(true)
     const handleClickCloseAddItem = () => setOpenAddItem(false)
 
@@ -1820,14 +1836,54 @@ const createSalesOrder = () => {
                                             onChange={handleSearchChange}
                                             InputProps={{
                                                 endAdornment: (
-                                                    <InputAdornment position="end">
-                                                        <IconButton color="inherit">
-                                                            <Icon icon="mdi:search" />
-                                                        </IconButton>
-                                                    </InputAdornment>
-                                                ),
+                                                    // <InputAdornment position="end">
+                                                    //     <IconButton color="inherit">
+                                                    //         <Icon icon="mdi:search" />
+                                                    //     </IconButton>
+                                                    // </InputAdornment>
+                                                   
+    
+    <InputAdornment position="end" sx={{ gap: 0.5 }}>
+
+      {/* ❌ Clear icon (MUI jaisa) */}
+      {searchTerm && (
+        <IconButton
+          size="small"
+          onClick={() => {
+            setSearchTerm('');
+            setFilteredProducts([]);
+            setShowDropdown(false);
+          }}
+          sx={{
+            visibility: 'hidden',
+            '.MuiInputBase-root:hover &': {
+              visibility: 'visible',
+            },
+          }}
+        >
+            <ClearIcon fontSize="small" />
+          {/* <Icon icon="mdi:close-circle" fontSize={18} /> */}
+        </IconButton>
+      )}
+
+      {/* 🔍 Search icon */}
+      <IconButton size="small">
+        <Icon icon="mdi:search" fontSize={20} />
+      </IconButton>
+
+    </InputAdornment>
+  ),
+}}
+                                            sx={{ mb: 6 ,
+                                                  '& .clear-btn': {
+      opacity: 0,
+      transition: '0.2s ease',
+    },
+
+    '&:hover .clear-btn': {
+      opacity: 1,
+    }
                                             }}
-                                            sx={{ mb: 6 }}
                                         />
                                         {/* {filteredProducts.length > 0 && ( */}
                                         {showDropdown && filteredProducts.length > 0 && (

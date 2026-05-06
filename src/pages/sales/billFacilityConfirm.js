@@ -445,7 +445,7 @@ const billFacilityConfirm = () => {
         // setToplockSource(null)
 
         if (actionType === 'save') {
-            handleSaveProgress(lmrFeedback, false, true)
+            handleSaveProgress(lmrFeedback, false, false)
         } else {
             handleSubmitOrder(lmrFeedback)
         }
@@ -1919,7 +1919,7 @@ const billFacilityConfirm = () => {
                                             disabled={!isFormValid()}
                                             onClick={() => {
                                                 handleClickOpenOverriderRequest()
-                                                setActionType('submit')
+                                                setActionType('save')
                                                 setSaveProgressClicked(false)
                                             }}
                                         >

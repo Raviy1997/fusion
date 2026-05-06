@@ -1,6 +1,6 @@
 // ** React Imports
 import { useEffect, useRef, useState } from 'react'
-
+import { useRouter } from 'next/router'
 // ** MUI Imports
 import TabPanel from '@mui/lab/TabPanel'
 import TabContext from '@mui/lab/TabContext'
@@ -79,17 +79,33 @@ const SettingPage = () => {
   // ** State
 
 
-  const handleChange = (event, newValue) => {
-    setValue(newValue)
-  }
+  // const handleChange = (event, newValue) => {
+  //   setValue(newValue)
 
+  //    setSettingsValue(newValue)
+
+  // if (router.query.impersonateUserTab) {
+  //   router.replace('/settings', undefined, { shallow: true })
+  // }
+  // }
+const handleChange = (event, newValue) => {
+  if (router.query.impersonateUserTab) {
+    router.replace('/settings', undefined, { shallow: true }).then(() => {
+      setValue(newValue)
+      setSettingsValue(newValue)
+    })
+  } else {
+    setValue(newValue)
+    setSettingsValue(newValue)
+  }
+}
   const userData = useAuth()
 
   const menuData = userData?.user?.roleMenu || [];
   const customSettingsAccesss = userData?.user?.general_menu_accessibility || null;
   const [settingsValue, setSettingsValue] = useState('');
 
-
+const router = useRouter()
   const menuItems = [
     { id: 'announcement', label: 'Announcement', icon: 'mdi:volume-high' },
     { id: 'sterileKits', label: 'Sterile Kits', icon: 'mdi:school' },
@@ -158,22 +174,51 @@ const SettingPage = () => {
 
 
   const filteredMenuItems = !customSettingsAccesss ? menuItems : menuItems.filter(item => customSettingsAccesss.includes(item.label));
-  const [value, setValue] = useState(filteredMenuItems[0]?.id || '');
+  const [value, setValue] = useState('');
+  // const [value, setValue] = useState(filteredMenuItems[0]?.id || '');
   const [prevMenu, setPrevMenu] = useState([]);
 
   useEffect(() => {
     const isMenuChanged = JSON.stringify(prevMenu) !== JSON.stringify(filteredMenuItems);
-
     if (filteredMenuItems.length > 0 && isMenuChanged) {
       setValue(filteredMenuItems[0].id);
       setSettingsValue(filteredMenuItems[0].id);
       setPrevMenu(filteredMenuItems);
     }
   }, [filteredMenuItems]);
+// useEffect(() => {
+//   if (!router.isReady || filteredMenuItems.length === 0) return;
+//   const isMenuChanged = JSON.stringify(prevMenu) !== JSON.stringify(filteredMenuItems);
+//   if (isMenuChanged) {
+//     const tabFromQuery = router.query.impersonateUserTab;
+//     if (
+//       tabFromQuery &&
+//       filteredMenuItems.some(item => item.id === tabFromQuery)
+//     ) {
+//       setValue(tabFromQuery);
+//       setSettingsValue(tabFromQuery);
+//     } else {
+//       setValue(filteredMenuItems[0].id);
+//       setSettingsValue(filteredMenuItems[0].id);
+//     }
+//     setPrevMenu(filteredMenuItems);
+//   }
+// }, [filteredMenuItems, router.isReady]);
 
 
+useEffect(() => {
+  if (!router.isReady) return
 
+  const tabFromQuery = router.query.impersonateUserTab
 
+  if (
+    tabFromQuery &&
+    filteredMenuItems.some(item => item.id === tabFromQuery)
+  ) {
+    setValue(tabFromQuery)
+    setSettingsValue(tabFromQuery)
+  }
+}, [router.isReady, filteredMenuItems])
 
   return (
     <>
