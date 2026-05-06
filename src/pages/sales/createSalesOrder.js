@@ -1660,7 +1660,8 @@ const createSalesOrder = () => {
                                                         setOpen(false);
                                                     }}
                                                     multiple={false}
-                                                    options={flatOptions}
+                                                    // options={flatOptions}
+                                                    options={selectedFacility ? [] : flatOptions}
                                                     filterOptions={(options) => options}
                                                     groupBy={(option) => option.group || null}
                                                     getOptionLabel={(option) =>
@@ -1751,6 +1752,10 @@ const createSalesOrder = () => {
                                                             error={!!errors.facility}
                                                             helperText={errors.facility?.message}
                                                             placeholder='Search by name or address'
+                                                            onClick={(e) => {
+                                                                const input = e.target.closest('input');
+                                                                if (input) input.select();
+                                                            }}
                                                             InputProps={{
                                                                 ...params.InputProps,
                                                                 endAdornment: (
@@ -1848,6 +1853,10 @@ const createSalesOrder = () => {
                                             // onBlur={() => {
                                             //     setTimeout(() => setShowDropdown(false), 150);
                                             // }}
+                                            onClick={(e) => {
+                                                const input = e.target.closest('input');
+                                                if (input) input.select();
+                                            }}
                                             className="fus-search-field"
                                             placeholder="Search by Part # or Description"
                                             variant="outlined"
