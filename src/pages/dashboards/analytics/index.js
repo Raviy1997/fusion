@@ -4116,9 +4116,9 @@ const index = () => {
         />
       </Head>
 
-           <Grid container spacing={1} sx={{ mb: 0, alignItems: 'flex-start', justifyContent: 'flex-end' }} className='general-header-title '>
+      <Grid container spacing={1} sx={{ mb: 0, alignItems: 'flex-start', justifyContent: 'flex-end' }} className='general-header-title '>
 
-        <Grid item xs={12} sm={12} md={5} lg={5}>
+        <Grid item xs={6} sm={6} md={5} lg={5}>
 
           <Box className="dashboard" sx={{ display: 'flex', alignItems: 'start', justifyContent: 'space-between', gap: 4, flexWrap: 'wrap' }}>
 
@@ -4133,7 +4133,23 @@ const index = () => {
           </Box>
 
         </Grid>
+        <Grid item xs={6} sm={6} md={7} lg={7}>
 
+          <Box className="dashboard" sx={{ display: 'flex', justifyContent: 'flex-end', gap: 4, flexWrap: 'wrap', my: '-10px' }}>
+
+            <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
+
+              <Typography variant='body' sx={{ fontSize: 14, fontWeight: 700 }}> % </Typography>
+
+              <Switch checked={checked} onChange={handleChangeSwitch} />
+
+              <Typography variant='body' sx={{ fontSize: 14, fontWeight: 700 }}>$</Typography>
+
+            </Box>
+
+          </Box>
+
+        </Grid>
         {roleReady && myRole !== 1 && (
 
           <Grid item xs={12} sm={12} md={7} lg={7}>
@@ -5450,24 +5466,6 @@ const index = () => {
 
         )}
 
-        <Grid item xs={12} sm={12} md={7} lg={7}>
-
-          <Box className="dashboard" sx={{ display: 'flex', justifyContent: 'flex-end', gap: 4, flexWrap: 'wrap', my: '-10px' }}>
-
-            <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
-
-              <Typography variant='body' sx={{ fontSize: 14, fontWeight: 700 }}> % </Typography>
-
-              <Switch checked={checked} onChange={handleChangeSwitch} />
-
-              <Typography variant='body' sx={{ fontSize: 14, fontWeight: 700 }}>$</Typography>
-
-            </Box>
-
-          </Box>
-
-        </Grid>
-
       </Grid >
 
       <Card sx={{ padding: 0, width: 'auto', mb: 7 }}>
@@ -5969,7 +5967,21 @@ const index = () => {
                     item?.data?.some(val => val > 0)
                   ) ? (
                     <ReactApexChart
-                      options={topPerformersChartOptions}
+                      // options={topPerformersChartOptions}
+                      options={{
+                        ...topPerformersChartOptions,
+                        yaxis: {
+                          ...topPerformersChartOptions.yaxis,
+                          labels: {
+                            ...topPerformersChartOptions.yaxis?.labels,
+                            align: 'left',
+                            style: {
+                              ...topPerformersChartOptions.yaxis?.labels?.style,
+                              cssClass: 'left-yaxis-label'
+                            }
+                          }
+                        }
+                      }}
                       series={topPerformersSeries}
                       type="bar"
                       height={isMobile ? 620 : 450}
