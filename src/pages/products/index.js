@@ -32,18 +32,25 @@ import toast from 'react-hot-toast';
 
 
 const index = () => {
-
+    const [openDetailItem, setOpenDetailItem] = useState(false)
+    const [openAddItem, setOpenAddItem] = useState(false)
     const productsArray = featuredProducts()
     // const { setLoading } = useSpinner()
     const [pageLoading, setPageLoading] = useState(false)
     const { addedProducts } = useCart();
     const isFirstRun = useRef(true);
 
+    // useEffect(() => {
+    //     setPageLoading(productsArray.loading)
+    //     // setLoading(productsArray.loading)
+    // }, [productsArray.loading])
     useEffect(() => {
-        setPageLoading(productsArray.loading)
-        // setLoading(productsArray.loading)
-    }, [productsArray.loading])
+        const isModalOpen = openAddItem || openDetailItem;
 
+        const isLoading = productsArray.loading && !isModalOpen;
+
+        setPageLoading(isLoading);
+    }, [productsArray.loading, openAddItem, openDetailItem]);
 
     useEffect(() => {
         productsArray.fetchProducts()
@@ -71,12 +78,10 @@ const index = () => {
     const [productDetails, setProductDetails] = useState(null);
     const [flag, setFlag] = useState(false);
 
-    const [openAddItem, setOpenAddItem] = useState(false)
     const handleClickOpenAddItem = () => setOpenAddItem(true)
     const handleClickCloseAddItem = () => setOpenAddItem(false)
 
 
-    const [openDetailItem, setOpenDetailItem] = useState(false)
     const handleClickOpenDetailItem = () => setOpenDetailItem(true)
 
     const handleClickCloseDetailItem = () => {

@@ -31,10 +31,10 @@ const index = () => {
     const productCategory = useProductCategoryDashboards()
     const { setLoading } = useSpinner()
     const { dashboardLoading, setDashboardLoading } = useDashboardLoading();
-const [yoyDownLoading, setYoyDownLoading] = useState(false)
-const [yoyUpLoading, setYoyUpLoading] = useState(false)
-const [momDownLoading, setMomDownLoading] = useState(false)
-const [momUpLoading, setMomUpLoading] = useState(false)
+    const [yoyDownLoading, setYoyDownLoading] = useState(false)
+    const [yoyUpLoading, setYoyUpLoading] = useState(false)
+    const [momDownLoading, setMomDownLoading] = useState(false)
+    const [momUpLoading, setMomUpLoading] = useState(false)
     useEffect(() => {
         productCategory.fetchProductCategoryDashboard()
     }, [])
@@ -45,18 +45,18 @@ const [momUpLoading, setMomUpLoading] = useState(false)
 
     //     setDashboardLoading(isLoading);
     // }, [productCategory.loading]);
-useEffect(() => {
-    const isLoading = productCategory.loading
+    useEffect(() => {
+        const isLoading = productCategory.loading
 
-   setDashboardLoading(
-  !(yoyDownLoading || yoyUpLoading || momDownLoading || momUpLoading) &&
-  productCategory.loading
-)
+        setDashboardLoading(
+            !(yoyDownLoading || yoyUpLoading || momDownLoading || momUpLoading) &&
+            productCategory.loading
+        )
 
-}, [productCategory.loading,  yoyDownLoading,
-    yoyUpLoading,
-    momDownLoading,
-    momUpLoading]);
+    }, [productCategory.loading, yoyDownLoading,
+        yoyUpLoading,
+        momDownLoading,
+        momUpLoading]);
 
     const dashboardData = productCategory?.productCategoryDashboards || null
     const filteredDashboardData = productCategory?.filteredProductCategoryDashboards || null
@@ -925,19 +925,19 @@ useEffect(() => {
         if (selectedCategories === 'All') {
             selectedCategories = allProductCategories;
         }
- try {
-        setYoyDownLoading(true)
-        const res = await productCategory.fetchFilteredDoctorTrend(selectedCategories, 'yoy_down', days)
+        try {
+            setYoyDownLoading(true)
+            const res = await productCategory.fetchFilteredDoctorTrend(selectedCategories, 'yoy_down', days)
 
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            const newData = productCategory?.filteredDoctorTrend?.sales_trend_down ?? [];
-            // setYoyDownData(res?.data?.sales_trend_down);
-            const rows = res?.data?.sales_trend_down ?? baseYoySalesTrendDownData;
-            setYoyDownData(rows);
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                const newData = productCategory?.filteredDoctorTrend?.sales_trend_down ?? [];
+                // setYoyDownData(res?.data?.sales_trend_down);
+                const rows = res?.data?.sales_trend_down ?? baseYoySalesTrendDownData;
+                setYoyDownData(rows);
+            }
+        } finally {
+            setYoyDownLoading(false)
         }
-          } finally {
-        setYoyDownLoading(false) 
-    }
     }
 
     const docTrendingUpYoY = async (event, field) => {
@@ -948,19 +948,19 @@ useEffect(() => {
         if (selectedCategories === 'All') {
             selectedCategories = allProductCategories;
         }
- try {
-        setYoyUpLoading(true)
-        const res = await productCategory.fetchFilteredDoctorTrend(selectedCategories, 'yoy_up', days)
+        try {
+            setYoyUpLoading(true)
+            const res = await productCategory.fetchFilteredDoctorTrend(selectedCategories, 'yoy_up', days)
 
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            const newData = productCategory?.filteredDoctorTrend?.sales_trend_up ?? [];
-            // setYoyUpData(res?.data?.sales_trend_up);
-            const rows = res?.data?.sales_trend_up ?? baseYoySalesTrendDownData;
-            setYoyUpData(rows);
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                const newData = productCategory?.filteredDoctorTrend?.sales_trend_up ?? [];
+                // setYoyUpData(res?.data?.sales_trend_up);
+                const rows = res?.data?.sales_trend_up ?? baseYoySalesTrendDownData;
+                setYoyUpData(rows);
+            }
+        } finally {
+            setYoyUpLoading(false)
         }
- } finally {
-        setYoyUpLoading(false)
-    }
     }
 
     const docTrendingDownMoM = async (event, field) => {
@@ -971,20 +971,20 @@ useEffect(() => {
         if (selectedCategories === 'All') {
             selectedCategories = allProductCategories;
         }
- try {
-        setMomDownLoading(true)
-        const res = await productCategory.fetchFilteredDoctorTrend(selectedCategories, 'mom_down', days)
+        try {
+            setMomDownLoading(true)
+            const res = await productCategory.fetchFilteredDoctorTrend(selectedCategories, 'mom_down', days)
 
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            const newData = productCategory?.filteredDoctorTrend?.sales_trend_down ?? [];
-            // setMomDownData(res?.data?.sales_trend_down);
-            const rows = res?.data?.sales_trend_down ?? baseYoySalesTrendDownData;
-            setMomDownData(rows);
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                const newData = productCategory?.filteredDoctorTrend?.sales_trend_down ?? [];
+                // setMomDownData(res?.data?.sales_trend_down);
+                const rows = res?.data?.sales_trend_down ?? baseYoySalesTrendDownData;
+                setMomDownData(rows);
 
+            }
+        } finally {
+            setMomDownLoading(false)
         }
-         } finally {
-        setMomDownLoading(false)
-    }
     }
 
     const docTrendingUpMoM = async (event, field) => {
@@ -995,20 +995,20 @@ useEffect(() => {
         if (selectedCategories === 'All') {
             selectedCategories = allProductCategories;
         }
- try {
-        setMomUpLoading(true)
-        const res = await productCategory.fetchFilteredDoctorTrend(selectedCategories, 'mom_up', days)
+        try {
+            setMomUpLoading(true)
+            const res = await productCategory.fetchFilteredDoctorTrend(selectedCategories, 'mom_up', days)
 
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            const newData = productCategory?.filteredDoctorTrend?.sales_trend_up ?? [];
-            // setMomUpData(res?.data?.sales_trend_up);
-            const rows = res?.data?.sales_trend_up ?? baseYoySalesTrendDownData;
-            setMomUpData(rows);
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                const newData = productCategory?.filteredDoctorTrend?.sales_trend_up ?? [];
+                // setMomUpData(res?.data?.sales_trend_up);
+                const rows = res?.data?.sales_trend_up ?? baseYoySalesTrendDownData;
+                setMomUpData(rows);
 
+            }
+        } finally {
+            setMomUpLoading(false)
         }
-            } finally {
-        setMomUpLoading(false)
-    }
 
     }
 
@@ -1249,28 +1249,42 @@ useEffect(() => {
                                     </Grid>
                                 </Grid> */}
                                 <Grid item xs={12} md={12} >
-                                   <Box className='doctorTrendsGraph show-markers' sx={{
-                    px: 2, py: 2, width: '100%', overflowX: isMobile ? 'auto' : 'hidden', overflowY: isMobile ? 'hidden' : 'hidden',
-                  }}>
-                    {/* <ReactApexChart options={options} series={options.series} type="bar" height={400} /> */}
-                    <Box
-                      sx={{
-                        minWidth: isMobile ? 700 : '100%', // 👈 important
-                      }}
-                    >
-                      <ReactApexChart
-                        options={topPerformersChartOptions}
-                        series={topPerformersSeries}
-                        type="bar"
-                        height={isMobile ? 520 : 450}
-                      />
-                    </Box>
- 
- 
- 
- 
-                    {/* <Typography variant='div' sx={{ fontSize: 16 }}>Doctor Sales Trends Graph Bar</Typography> */}
-                  </Box>
+                                    <Box className='doctorTrendsGraph show-markers' sx={{
+                                        px: 2, py: 2, width: '100%', overflowX: isMobile ? 'auto' : 'hidden', overflowY: isMobile ? 'hidden' : 'hidden',
+                                    }}>
+                                        {/* <ReactApexChart options={options} series={options.series} type="bar" height={400} /> */}
+                                        <Box
+                                            sx={{
+                                                minWidth: isMobile ? 700 : '100%',
+                                            }}
+                                        >
+                                            <ReactApexChart
+                                                // options={topPerformersChartOptions}
+                                                options={{
+                                                    ...topPerformersChartOptions,
+                                                    yaxis: {
+                                                        ...topPerformersChartOptions.yaxis,
+                                                        labels: {
+                                                            ...topPerformersChartOptions.yaxis?.labels,
+                                                            align: 'left',
+                                                            style: {
+                                                                ...topPerformersChartOptions.yaxis?.labels?.style,
+                                                                cssClass: 'left-yaxis-label'
+                                                            }
+                                                        }
+                                                    }
+                                                }}
+                                                series={topPerformersSeries}
+                                                type="bar"
+                                                height={isMobile ? 520 : 450}
+                                            />
+                                        </Box>
+
+
+
+
+                                        {/* <Typography variant='div' sx={{ fontSize: 16 }}>Doctor Sales Trends Graph Bar</Typography> */}
+                                    </Box>
 
                                 </Grid>
                             </Grid>
@@ -1312,7 +1326,7 @@ useEffect(() => {
                                     </Box>
                                     <Box className='cus-tabel-data '>
                                         <DataGrid
-                                         loading={yoyDownLoading}
+                                            loading={yoyDownLoading}
                                             autoHeight
                                             sx={{
                                                 '& .MuiTablePagination-select': {
@@ -1402,7 +1416,7 @@ useEffect(() => {
 
                                     <Box className='cus-tabel-data '>
                                         <DataGrid
-                                         loading={yoyUpLoading}
+                                            loading={yoyUpLoading}
                                             autoHeight
                                             sx={{
                                                 '& .MuiTablePagination-select': {
@@ -1489,7 +1503,7 @@ useEffect(() => {
                                     </Box>
                                     <Box className='cus-tabel-data '>
                                         <DataGrid
-                                         loading={momDownLoading}
+                                            loading={momDownLoading}
                                             autoHeight
                                             sx={{
                                                 '& .MuiTablePagination-select': {
@@ -1574,7 +1588,7 @@ useEffect(() => {
                                     </Box>
                                     <Box className='cus-tabel-data '>
                                         <DataGrid
-                                         loading={momUpLoading}
+                                            loading={momUpLoading}
                                             autoHeight
                                             sx={{
                                                 '& .MuiTablePagination-select': {

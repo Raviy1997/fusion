@@ -732,22 +732,6 @@ const createSalesOrder = () => {
             return;
         }
 
-
-        // if (isCapCode && cartHasItems && cartHasOnlyCapCode) {
-        //     toast.custom((t) => (
-        //         <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
-        //             <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
-        //             <Box className="warning-content">
-        //                 <strong>Conflicting Items Detected</strong>
-        //                 <br />
-        //                 You cannot add a Cap Code item to your Case because it currently contains non-Cap Code items. Please clear your cart, add the Cap Code item first, and then proceed to add other parts.
-        //             </Box>
-        //         </Box>
-        //     ), { duration: 3000 });
-        //     return;
-        // }
-
-
         if (isPercufixProducts && cartHasItems && cartHasOnlyPercufixProducts) {
             toast.custom((t) => (
                 <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
@@ -1660,7 +1644,8 @@ const createSalesOrder = () => {
                                                         setOpen(false);
                                                     }}
                                                     multiple={false}
-                                                    options={flatOptions}
+                                                    // options={flatOptions}
+                                                    options={selectedFacility ? [] : flatOptions}
                                                     filterOptions={(options) => options}
                                                     groupBy={(option) => option.group || null}
                                                     getOptionLabel={(option) =>
@@ -1751,6 +1736,10 @@ const createSalesOrder = () => {
                                                             error={!!errors.facility}
                                                             helperText={errors.facility?.message}
                                                             placeholder='Search by name or address'
+                                                            onClick={(e) => {
+                                                                const input = e.target.closest('input');
+                                                                if (input) input.select();
+                                                            }}
                                                             InputProps={{
                                                                 ...params.InputProps,
                                                                 endAdornment: (
@@ -1848,6 +1837,10 @@ const createSalesOrder = () => {
                                             // onBlur={() => {
                                             //     setTimeout(() => setShowDropdown(false), 150);
                                             // }}
+                                            onClick={(e) => {
+                                                const input = e.target.closest('input');
+                                                if (input) input.select();
+                                            }}
                                             className="fus-search-field"
                                             placeholder="Search by Part # or Description"
                                             variant="outlined"
