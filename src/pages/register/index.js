@@ -1413,6 +1413,7 @@ const RegisterPage = () => {
         // handleNext()
         const updatedData = {
             ...data,
+            phoneNumber: data.phoneNumber?.replace('+1', ''),
             roleID: role.roleID,
             roleName: role.roleName,
             ship_primary_address: shippingAddress.address,
