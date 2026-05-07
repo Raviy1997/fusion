@@ -1,6 +1,6 @@
-import { Box, Button, Card, Grid, InputAdornment, Typography } from '@mui/material'
+import { Box, Button, Card, Grid, InputAdornment, Typography,CircularProgress } from '@mui/material'
 import Head from 'next/head'
-import React, { useEffect } from 'react'
+import React, { useEffect,useState } from 'react'
 import CustomTextField from 'src/@core/components/mui/text-field'
 import Icon from 'src/@core/components/icon'
 import { useForm } from 'react-hook-form'
@@ -12,13 +12,15 @@ import { useRouter } from 'next/router'
 
 const salesOrderWithPricing = () => {
     const reports = useSalesReports()
-    const { setLoading } = useSpinner()
+    // const { setLoading } = useSpinner()
+    const [pageLoading, setPageLoading] = useState(false)
     const router = useRouter()
 
 
 
     useEffect(() => {
-        setLoading(reports.loading)
+        setPageLoading(reports.loading)
+        // setLoading(reports.loading)
     }, [reports.loading])
 
 
@@ -43,7 +45,7 @@ const salesOrderWithPricing = () => {
         })
 
 
-        if (res.messageCode === 200 && res.messageType === "success") {
+        if (res?.messageCode === 200 && res?.messageType === "success") {
             localStorage.setItem('orderWithPriceData', JSON.stringify(res.data));
             window.open('/report/miscellaneous/miscOrderWithPricing/', '_blank');
         }
@@ -67,7 +69,12 @@ const salesOrderWithPricing = () => {
             </Box>
 
 
-            <Grid className="reports-block salesOrderNumber" container spacing={1}>
+            <Grid className="reports-block salesOrderNumber" container spacing={1}  sx={{ position: 'relative' }}>
+                {pageLoading && (
+  <Box className="ModuleloaderV2">
+    <CircularProgress />
+  </Box>
+)}
                 <Grid item xs={12} sm={8} md={8} lg={6} sx={{ margin: '0 auto' }}>
                     <Card sx={{ padding: 5 }}>
                         <form onSubmit={handleSubmit(onSubmit)}>

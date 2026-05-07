@@ -1,14 +1,21 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Avatar, Typography, Button, Box, IconButton, Card, Menu, MenuItem, Tooltip, useTheme, useMediaQuery } from '@mui/material'
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react'
+import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, CircularProgress, ListItemText, FormControl, InputLabel, Select, TablePagination, InputAdornment } from '@mui/material'
+import { rows } from 'src/@fake-db/table/static-data'
+import { DataGrid } from '@mui/x-data-grid'
+import Tooltip from '@mui/material/Tooltip'
+import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
 import { Icon } from '@iconify/react'
+import useMediaQuery from '@mui/material/useMediaQuery'
 import ReportLocation from './components/myFacilities/ReportLocation'
 import EditFacility from './components/myFacilities/EditFacility'
 import AddFacility from './components/myFacilities/AddFacility'
 import Head from 'next/head'
+import { useTheme } from '@mui/material/styles'
 import Link from 'next/link'
 import { useMyFacilities } from 'src/hooks/myTeam/myFacilities'
-//import { CustomFooter } from 'src/@core/layouts/utils'
+import { CustomFooter } from 'src/@core/layouts/utils'
 import CustomChip from 'src/@core/components/mui/chip'
+import CustomAvatar from 'src/@core/components/mui/avatar'
 import {
   MaterialReactTable,
   MRT_GlobalFilterTextField,
@@ -480,6 +487,8 @@ const SEARCH_CHECKBOX_ALIGN_OFFSET = 26
 
 const Myfacilities = () => {
   const facilities = useMyFacilities()
+  // const { setLoading } = useSpinner()
+  const [pageLoading, setPageLoading] = useState(false)
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
   const isTablet = useMediaQuery(theme.breakpoints.down('md'))
@@ -600,6 +609,11 @@ const Myfacilities = () => {
 
   const handleOpenAddFacilityModal = () => setOpenAddFacilityModal(true)
   const handleCloseAddFacilityModal = () => setOpenAddFacilityModal(false)
+
+  useEffect(() => {
+    setPageLoading(facilities.loading)
+    // setLoading(facilities.loading)
+  }, [facilities.loading])
 
   const handleClick = (event, row) => {
     setSelectedFacility(row)
@@ -1098,7 +1112,13 @@ const Myfacilities = () => {
         </Typography>
       </Box>
 
-      <Card sx={{ p: 0, overflow: 'hidden', width: '100%', maxWidth: '100%', minWidth: 0 }}>
+
+      <Card sx={{ p: 0, overflow: 'hidden', width: '100%', maxWidth: '100%', minWidth: 0, position: 'relative' }}>
+        {pageLoading && (
+          <Box className="ModuleloaderV2" >
+            <CircularProgress />
+          </Box>
+        )}
         <Box className="cus-tabel-data cus-fus-table" sx={{ width: '100%', maxWidth: '100%', minWidth: 0 }}>
           <MaterialReactTable
             key={`myfacilities-table-${density}`}

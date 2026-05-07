@@ -23,7 +23,8 @@ import {
   Tab,
   RadioGroup,
   FormControlLabel,
-  Radio
+  Radio,
+  CircularProgress
 } from '@mui/material'
 import { Icon } from '@iconify/react'
 import { GoogleMap, useJsApiLoader, } from '@react-google-maps/api'
@@ -44,7 +45,8 @@ const centerCoords = { lat: 39.8283, lng: -98.5795 };
 
 const myDoctor = () => {
   const myDoctors = useMyDoctors()
-  const { setLoading } = useSpinner()
+  // const { setLoading } = useSpinner()
+  const [pageLoading, setPageLoading] = useState(false)
   const mapARef = useRef(null)
   const mapBRef = useRef(null)
 
@@ -59,7 +61,8 @@ const myDoctor = () => {
   }, [])
 
   useEffect(() => {
-    setLoading(myDoctors.loading);
+    setPageLoading(myDoctors.loading);
+    // setLoading(myDoctors.loading);
   }, [myDoctors.loading]);
 
   const doctorsArray = myDoctors?.myDoctors?.my_doctors || []
@@ -709,7 +712,12 @@ const myDoctor = () => {
         </Typography>
       </Box>
 
-      <Grid container spacing={8}>
+      <Grid container spacing={8} sx={{ position: 'relative' }}>
+        {pageLoading && (
+          <Box className="ModuleloaderV2">
+            <CircularProgress />
+          </Box>
+        )}
         <Grid item xs={12} sm={5} lg={3} >
           <Card>
             <CardContent>

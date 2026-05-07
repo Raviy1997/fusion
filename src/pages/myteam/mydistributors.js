@@ -66,13 +66,14 @@ const userInviteSchema = yup.object().shape({
 const Mydistributors = () => {
     const distributors = useMyDistributors()
     const smsData = useSms()
-    const { setLoading } = useSpinner()
+    // const { setLoading } = useSpinner()
+    const [pageLoading, setPageLoading] = useState(false)
     const usersData = useUsers()
     const roles = userRoles()
     const route = useRouter()
     const [hasFocused, setHasFocused] = useState(false);
     const [anchorEl, setAnchorEl] = useState(null)
-const [inviteLoading, setInviteLoading] = useState(false)
+    const [inviteLoading, setInviteLoading] = useState(false)
     const handleClick = (event, row) => {
         setSelectedRow(row)
         setAnchorEl(event.currentTarget)
@@ -131,12 +132,13 @@ const [inviteLoading, setInviteLoading] = useState(false)
     //     setLoading(distributors.loading || usersData.loading || smsData.loading)
     // }, [distributors.loading, usersData.loading, smsData.loading])
     useEffect(() => {
-    setLoading(
-        distributors.loading ||
-        smsData.loading ||
-        (!inviteLoading && usersData.loading)
-    )
-}, [distributors.loading, usersData.loading, smsData.loading, inviteLoading])
+        // setLoading(
+        setPageLoading(
+            distributors.loading ||
+            smsData.loading ||
+            (!inviteLoading && usersData.loading)
+        )
+    }, [distributors.loading, usersData.loading, smsData.loading, inviteLoading])
 
     const distributorData = distributors?.myDistributors?.distributors || []
     const locationGroupData = distributors?.myDistributors?.location_groups || []
@@ -328,25 +330,26 @@ const [inviteLoading, setInviteLoading] = useState(false)
         }
     });
 
-   const sendUserInvite = async (data) => {
-    try {
-        setInviteLoading(true) 
+    const sendUserInvite = async (data) => {
+        try {
+            setInviteLoading(true)
 
-        const payload = {
-            to_email: data.email,
-            roleID: data.roles?.roleID
+            const payload = {
+                to_email: data.email,
+                roleID: data.roles?.roleID
+            }
+
+            const res = await usersData.inviteUser(payload)
+
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                handleCloseInviteNewMemberModal()
+            }
+
+        } catch (err) {
+            console.error(err)
+        } finally {
+            setInviteLoading(false)
         }
-
-        const res = await usersData.inviteUser(payload)
-
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            handleCloseInviteNewMemberModal()
-        }
-
-    } catch (err) {
-        console.error(err)
-    } finally {
-        setInviteLoading(false)
     }
 }
 
@@ -583,7 +586,16 @@ const [inviteLoading, setInviteLoading] = useState(false)
                     My Distributor <small>Add & Edit Members From Here</small>
                 </Typography>
 
-                <Card sx={{ padding: 5 }}>
+                <Card sx={{ padding: 5, position: 'relative' }}>
+                    {pageLoading && !(
+                        openInviteNewMemberModal ||
+                        openDeleteModal ||
+                        openLogInModal
+                    ) && (
+                            <Box className="ModuleloaderV2">
+                                <CircularProgress />
+                            </Box>
+                        )}
                     <Box className="general-tabel-header" display="flex" alignItems="center" justifyContent="space-between" sx={{ mb: 7 }}>
                         <Controller
                             name="locationGroup"
@@ -1061,10 +1073,10 @@ const [inviteLoading, setInviteLoading] = useState(false)
                                 Cancel
                             </Button>
                             <Button type='submit' variant='contained' color='warning' disabled={inviteLoading}
->
-  {inviteLoading ? (
-    <CircularProgress size={20} sx={{ color: '#fff' }} />
-  ) : 'Save'}
+                            >
+                                {inviteLoading ? (
+                                    <CircularProgress size={20} sx={{ color: '#fff' }} />
+                                ) : 'Save'}
                             </Button>
                         </DialogActions>
                     </form>
