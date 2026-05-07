@@ -57,13 +57,24 @@ const COLORS = {
     pinShadowSoft: 'rgba(15, 23, 42, 0.25)',
   },
   status: {
-    idn: { bg: '#E5E7EB', fg: '#111827', border: '#9CA3AF' },
+    idn: { bg: '#E0EDFB', fg: '#1976D2' },
     gpo: { bg: '#E8F8EE', fg: '#28C76F' },
     opportunity: '#d32f2f',
   },
 }
+//
+const AVATAR_PALETTE = [
+  { bg: 'rgba(253, 182, 21, 0.85)', fg: '#1A3500' },
+  { bg: '#C5D2DD', fg: '#1A3654' },
+  { bg: 'rgba(8, 58, 74, 0.78)', fg: '#FFFFFF' },
+  { bg: '#A8BBD1', fg: '#0E2B4D' },
 
-const AVATAR_COLOR = { bg: 'rgba(1, 48, 71, 0.12)', fg: '#013047' }
+  { bg: '#D1DCE0', fg: '#083A4A' },
+  { bg: '#DDE0E3', fg: '#3A4554' },
+]
+
+const getFacilityAvatarColor = (rowIndex) =>
+  AVATAR_PALETTE[((rowIndex % AVATAR_PALETTE.length) + AVATAR_PALETTE.length) % AVATAR_PALETTE.length]
 
 const getFacilityInitials = (name) => {
   const cleaned = String(name || '').replace(/[^A-Za-z0-9 ]/g, ' ').trim()
@@ -148,7 +159,7 @@ const savePrefs = (patch) => {
   try {
     const current = loadPrefs()
     localStorage.setItem(PREFS_KEY, JSON.stringify({ ...current, ...patch }))
-  } catch { }
+  } catch {}
 }
 
 const columnActionMenuItemSx = {
@@ -276,6 +287,28 @@ const facilityBadgeSx = {
   },
 }
 
+const facilityAutocompleteFilterSx = {
+  width: '100%',
+  minWidth: 'unset',
+  '& .MuiOutlinedInput-root': {
+    borderRadius: '6px',
+    backgroundColor: '#fafafa',
+    fontSize: '0.875rem',
+    padding: '0 28px 0 8px',
+    '&:hover': {
+      backgroundColor: '#f5f5f5',
+    },
+  },
+  '& .MuiAutocomplete-input': {
+    padding: '4px 4px !important',
+    textOverflow: 'ellipsis',
+  },
+  '& .MuiOutlinedInput-input::placeholder': {
+    color: '#999',
+    opacity: 1,
+  },
+}
+
 const MyFacilitiesShowHideColumnsButton = ({ table }) => {
   const [anchorEl, setAnchorEl] = useState(null)
   const density = table.getState().density
@@ -345,6 +378,8 @@ const RowActionMenu = ({ row, detailHref, myRoleId, onEdit }) => {
             View
           </MenuItem>
         )}
+        {/* edit button */}
+        {/* admin (1), contract national (22), contract regional (17) */}
         {[1, 22, 17].includes(myRoleId) && (
           <MenuItem
             sx={{ '& svg': { mr: 2 } }}
@@ -491,6 +526,24 @@ const Myfacilities = () => {
     return facilitiesData.map(normalizeFacilityForTable)
   }, [facilitiesData])
 
+  const regionOptions = useMemo(() => {
+    const unique = new Set()
+    facilitiesData.forEach((f) => {
+      if (f?.region) unique.add(String(f.region))
+    })
+
+    return Array.from(unique).sort((a, b) => a.localeCompare(b))
+  }, [facilitiesData])
+
+  const pricingOptions = useMemo(() => {
+    const unique = new Set()
+    facilitiesData.forEach((f) => {
+      if (f?.pricing) unique.add(String(f.pricing))
+    })
+
+    return Array.from(unique).sort((a, b) => a.localeCompare(b))
+  }, [facilitiesData])
+
   const getFacilityDetailHref = React.useCallback((facility) => {
     const facilityId = facility?.fusion_facility_id
 
@@ -579,24 +632,25 @@ const Myfacilities = () => {
         Cell: ({ row }) => {
           const detailHref = getFacilityDetailHref(row.original)
           const avatarSize = density === 'compact' ? 30 : density === 'spacious' ? 40 : 34
+          const avatarColor = getFacilityAvatarColor(row.index)
 
           return (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: density === 'compact' ? 1.5 : 2, overflow: 'hidden', minWidth: 0 }}>
-              <CustomAvatar
+              <Avatar
                 sx={{
                   width: avatarSize,
                   height: avatarSize,
                   minWidth: avatarSize,
-                  fontWeight: 700,
-                  fontSize: density === 'compact' ? '0.7rem' : '0.8rem',
+                  fontWeight: 800,
+                  fontSize: density === 'compact' ? '0.72rem' : '0.82rem',
                   letterSpacing: '0.5px',
                   flexShrink: 0,
-                  backgroundColor: AVATAR_COLOR.bg,
-                  color: AVATAR_COLOR.fg,
+                  backgroundColor: avatarColor.bg,
+                  color: avatarColor.fg,
                 }}
               >
                 {getFacilityInitials(row.original.name)}
-              </CustomAvatar>
+              </Avatar>
 
               <Tooltip title={row.original.name || ''} placement="top-start" enterDelay={400}>
                 <Box sx={{ minWidth: 0, overflow: 'hidden' }}>
@@ -696,7 +750,6 @@ const Myfacilities = () => {
                 sx={{
                   ...facilityBadgeSx,
                   backgroundColor: `${COLORS.status.idn.bg} !important`,
-                  border: `1px solid ${COLORS.status.idn.border}`,
                   color: `${COLORS.status.idn.fg} !important`,
                   '& .MuiChip-label': {
                     ...facilityBadgeSx['& .MuiChip-label'],
@@ -741,9 +794,25 @@ const Myfacilities = () => {
         accessorKey: 'opportunity',
         header: 'Opportunity',
         grow: false,
-        muiTableHeadCellProps: {
-          title: 'The average sales price multiplied by case volume for the last 4 quarters',
-        },
+        Header: () => (
+          <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
+            Opportunity
+            <Tooltip title='The average sales price multiplied by case volume for the last 4 quarters'>
+              <Box
+                component='span'
+                sx={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  color: '#9CA3AF',
+                  cursor: 'pointer',
+                  transform: 'translateY(-1px)',
+                }}
+              >
+                <Icon icon='mdi:information' fontSize={16} />
+              </Box>
+            </Tooltip>
+          </Box>
+        ),
         Cell: ({ row }) => {
           const formatted = row.original._formattedOpportunity
 
@@ -765,7 +834,7 @@ const Myfacilities = () => {
           const formatted = row.original._formattedYtdSales
 
           return formatted ? (
-            <Typography sx={{ color: COLORS.text.black, fontWeight: 800, fontSize: '0.9rem', letterSpacing: '0.2px' }}>
+            <Typography sx={{ color: COLORS.status.gpo.fg, fontWeight: 800, fontSize: '0.9rem', letterSpacing: '0.2px' }}>
               {formatted}
             </Typography>
           ) : (
@@ -778,6 +847,31 @@ const Myfacilities = () => {
         accessorKey: 'region',
         header: 'Region',
         grow: false,
+        filterVariant: 'autocomplete',
+        filterSelectOptions: regionOptions,
+        muiFilterAutocompleteProps: {
+          size: 'small',
+          sx: facilityAutocompleteFilterSx,
+        },
+        Header: () => (
+          <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
+            Region
+            <Tooltip title='The region where this facility last placed a sale'>
+              <Box
+                component='span'
+                sx={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  color: '#9CA3AF',
+                  cursor: 'pointer',
+                  transform: 'translateY(-1px)',
+                }}
+              >
+                <Icon icon='mdi:information' fontSize={16} />
+              </Box>
+            </Tooltip>
+          </Box>
+        ),
         Cell: ({ row }) => (
           <Typography variant="body2" sx={{ color: 'text.primary' }}>
             {row.original.region || '-'}
@@ -789,6 +883,12 @@ const Myfacilities = () => {
         accessorKey: 'pricing',
         header: 'Pricing',
         grow: false,
+        filterVariant: 'autocomplete',
+        filterSelectOptions: pricingOptions,
+        muiFilterAutocompleteProps: {
+          size: 'small',
+          sx: facilityAutocompleteFilterSx,
+        },
         Cell: ({ row }) => (
           <Typography variant="body2" sx={{ color: 'text.primary' }}>
             {row.original.pricing || '-'}
@@ -797,7 +897,7 @@ const Myfacilities = () => {
         size: 130,
       },
     ],
-    [getFacilityDetailHref, density],
+    [getFacilityDetailHref, density, regionOptions, pricingOptions],
   );
 
   const memoizedColumns = useMemo(() => columns || [], [columns])
@@ -1264,7 +1364,7 @@ const Myfacilities = () => {
                 backgroundColor: COLORS.surface.head,
                 position: 'sticky !important',
                 zIndex: 2,
-                marginTop: '-20px',
+                marginTop:'-20px',
                 top: '-20px',
               },
             }}
@@ -1530,58 +1630,58 @@ const Myfacilities = () => {
                     }}
                   >
                     <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', width: 'auto' }}>
-                      <Button
-                        size="small"
-                        sx={{
-                          px: 1.25,
-                          py: 0.5,
-                          fontSize: '0.85rem',
-                          textTransform: 'none',
-                          fontWeight: 600,
-                          color: COLORS.text.muted,
-                        }}
-                        variant="text"
-                        startIcon={<Icon icon="tabler:download" width={18} />}
-                        onClick={handleExportAllData}
-                      >
-                        Export All Data
-                      </Button>
-                      <Button
-                        size="small"
-                        sx={{
-                          px: 1.25,
-                          py: 0.5,
-                          fontSize: '0.85rem',
-                          textTransform: 'none',
-                          fontWeight: 600,
-                          color: COLORS.text.muted,
-                        }}
-                        variant="text"
-                        startIcon={<Icon icon="tabler:download" width={18} />}
-                        onClick={handleExportFilteredRows}
-                      >
-                        Export Filtered Rows
-                      </Button>
-                      <Button
-                        size="small"
-                        sx={{
-                          px: 1.25,
-                          py: 0.5,
-                          fontSize: '0.85rem',
-                          textTransform: 'none',
-                          fontWeight: 600,
-                          color: selectedCount === 0 ? COLORS.text.disabled : COLORS.text.muted,
-                        }}
-                        variant="text"
-                        disabled={selectedCount === 0}
-                        startIcon={<Icon icon="tabler:download" width={18} />}
-                        onClick={handleExportSelectedRows}
-                      >
-                        Export Selected Rows
-                      </Button>
-                    </Box>
-                  </Box>
-                </>
+                        <Button
+                          size="small"
+                          sx={{
+                            px: 1.25,
+                            py: 0.5,
+                            fontSize: '0.85rem',
+                            textTransform: 'none',
+                            fontWeight: 600,
+                            color: COLORS.text.muted,
+                          }}
+                          variant="text"
+                          startIcon={<Icon icon="tabler:download" width={18} />}
+                          onClick={handleExportAllData}
+                        >
+                          Export All Data
+                        </Button>
+                        <Button
+                          size="small"
+                          sx={{
+                            px: 1.25,
+                            py: 0.5,
+                            fontSize: '0.85rem',
+                            textTransform: 'none',
+                            fontWeight: 600,
+                            color: COLORS.text.muted,
+                          }}
+                          variant="text"
+                          startIcon={<Icon icon="tabler:download" width={18} />}
+                          onClick={handleExportFilteredRows}
+                        >
+                          Export Filtered Rows
+                        </Button>
+                        <Button
+                          size="small"
+                          sx={{
+                            px: 1.25,
+                            py: 0.5,
+                            fontSize: '0.85rem',
+                            textTransform: 'none',
+                            fontWeight: 600,
+                            color: selectedCount === 0 ? COLORS.text.disabled : COLORS.text.muted,
+                          }}
+                          variant="text"
+                          disabled={selectedCount === 0}
+                          startIcon={<Icon icon="tabler:download" width={18} />}
+                          onClick={handleExportSelectedRows}
+                        >
+                          Export Selected Rows
+                        </Button>
+                      </Box>
+                </Box>
+              </>
               );
             }}
             renderBottomToolbarCustomActions={() => {
