@@ -1168,7 +1168,11 @@ const requestInventoryConfirmation = () => {
 
             <Dialog
                 open={openWarningModal}
-                onClose={() => setOpenWarningModal(false)}
+                onClose={(event, reason) => {
+                    if (reason !== 'backdropClick') {
+                        setOpenWarningModal(false)
+                    }
+                }}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
             >

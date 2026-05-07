@@ -369,7 +369,8 @@ const restockRequestInventoryConfirmation = () => {
             (orderData?.location_group || responseData?.location_group || []).map(lg => ({
                 locationGroupId: lg.LocationGroupID,
                 locationGroupName: lg.LocationGroupName,
-                isDefault: lg.isdefault
+                isDefault: lg.isdefault,
+                isFrozenDistributor: lg.is_frozen_distributor
             })),
         [orderData?.location_group, responseData?.location_group]
     );
@@ -418,7 +419,7 @@ const restockRequestInventoryConfirmation = () => {
         setSelectedAddress(addressToSet);
     }, [selectedLocationGroup, addressList, setValue]);
 
-    console.log(responseData, "respondsata")
+    console.log(responseData, selectedLocationGroup, "respondsata")
     // useEffect(() => {
     //     if (selectedLocationGroup?.locationGroupId) {
     //         const related = addressList.filter(
@@ -631,7 +632,8 @@ const restockRequestInventoryConfirmation = () => {
             salesRepId: responseData?.so_sales_rep_username || '',
             salesRepUsername: responseData?.so_sales_rep_username || '',
             isAlloGraft: false,
-            notes: formValues?.noteToFusion
+            notes: formValues?.noteToFusion,
+            locationGroupId: formValues?.locationGroup?.locationGroupId,
         }
         const res = await inventory.restockRequestPlaceOrder(requestData)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
@@ -950,6 +952,8 @@ const restockRequestInventoryConfirmation = () => {
         myFacility
     ]);
 
+    const isFrozenDistributor = selectedLocationGroup?.isFrozenDistributor
+
     const handleRequestInventoryClick = () => {
         if (isFrozenDistributor) {
             setActionType('submit')
@@ -995,7 +999,11 @@ const restockRequestInventoryConfirmation = () => {
             {
                 !activeAllograft && (
                     <Card sx={{ padding: 10 }}>
-                        <form onSubmit={handleSubmit(handleSubmitPlaceOrder)}>
+                        <form onSubmit={(e) => {
+                            e.preventDefault()
+                            handleRequestInventoryClick()
+                        }}
+                        >
                             <Grid container spacing={10}>
                                 <Grid item xs={12} sm={4} md={4} lg={4}>
                                     <Box display="flex" flexDirection="column">
@@ -1229,11 +1237,11 @@ const restockRequestInventoryConfirmation = () => {
 
                             <Box className="requestInvenAction" display="flex" flexDirection="column" >
                                 <Grid container spacing={5} sx={{ alignItems: 'center' }}>
-                                    {/* {isFrozenDistributor && (
+                                    {isFrozenDistributor && (
                                         <Grid item xs={12} sm={12} md={12} lg={12}>
                                             <Typography variant='div' sx={{ fontSize: '14px', color: 'red' }}>Inventory ordering is temporarily paused while your distributorship completes a cycle count. Any orders <br /> placed will remain pending and will be submitted once the cycle count is finished.</Typography>
                                         </Grid>
-                                    )} */}
+                                    )}
                                     <Grid className="leftSide" item xs={12} sm={12} md={6} lg={6}>
                                         <Typography variant='div' sx={{ fontSize: '16px' }}>Requests submitted after 4pm EST are processed the following business day.</Typography>
                                     </Grid>
@@ -1907,7 +1915,11 @@ const restockRequestInventoryConfirmation = () => {
 
             <Dialog
                 open={openWarningModal}
-                onClose={() => setOpenWarningModal(false)}
+                onClose={(event, reason) => {
+                    if (reason !== 'backdropClick') {
+                        setOpenWarningModal(false)
+                    }
+                }}
                 aria-labelledby='customized-dialog-title'
                 sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
             >

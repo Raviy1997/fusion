@@ -622,6 +622,7 @@ const InventoryOrdersProvider = ({ children }) => {
             // formData.append("so_sales_rep_id", data.salesRepId);
             // formData.append("so_sales_rep_username", data.salesRepUsername);
             formData.append("locationGroupName", data.locationGroup || '');
+            formData.append("location_group_id", data.locationGroupId || '');
 
             if (data?.addressId) formData.append("addressID", data.addressId);
             if (data?.addressName) formData.append("addressName", data.addressName);
