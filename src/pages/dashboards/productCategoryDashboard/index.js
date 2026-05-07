@@ -938,6 +938,9 @@ const index = () => {
         } finally {
             setYoyDownLoading(false)
         }
+          } finally {
+        setYoyDownLoading(false) 
+    }
     }
 
     const docTrendingUpYoY = async (event, field) => {
@@ -985,6 +988,9 @@ const index = () => {
         } finally {
             setMomDownLoading(false)
         }
+         } finally {
+        setMomDownLoading(false)
+    }
     }
 
     const docTrendingUpMoM = async (event, field) => {
