@@ -94,7 +94,7 @@ const MenuNavLink = styled(ListItemButton)(({ theme }) => ({
   }
 }));
 
-const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
+const VerticalNavItems = ({ settings, groupActive, setGroupActive, setNavVisible, hidden }) => {
   const router = useRouter();
   const userData = useAuth();
   const { cartCounts } = useCart();
@@ -244,6 +244,7 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
                               setGroupActive(prev => prev.includes(menuItem.main_menu_name) ? [] : [menuItem.main_menu_name]);
                             } else if (topLevelPath && topLevelPath !== "#") {
                               router.push(topLevelPath);
+                              if (hidden) setNavVisible(false);
                             }
                           }}
                           className={shouldExpand ? "expanded" : isActive ? "active" : ""}
@@ -295,7 +296,13 @@ const VerticalNavItems = ({ settings, groupActive, setGroupActive }) => {
                                 return (
                                   <ListItem disablePadding key={subItem.menu_item_id}>
                                     <MenuNavLink
-                                      onClick={() => subPath !== "#" && router.push(subPath)}
+                                      // onClick={() => subPath !== "#" && router.push(subPath)}
+                                      onClick={() => {
+                                        if (subPath !== "#") {
+                                          router.push(subPath);
+                                          if (hidden) setNavVisible(false);
+                                        }
+                                      }}
                                       className={isSubActive ? "active" : ""}
                                       sx={{ color: isSubActive ? "primary.main" : "inherit", cursor: "pointer" }}
                                     >
