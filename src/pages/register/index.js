@@ -73,7 +73,13 @@ const stepOneSchema = yup.object().shape({
 })
 
 const stepTwoSchema = yup.object().shape({
-    phoneNumber: yup.string().required('Phone Number is required').matches(/^[0-9]+$/, 'Phone Number must be numeric'),
+    phoneNumber: yup
+        .string()
+        .required('Phone Number is required')
+        .matches(
+            /^[+]?[\d\s()-]{10,}$/,
+            'Enter a valid phone number'
+        ),
     primaryAddress: yup.string().required('Primary Address is required'),
     city: yup.string().required('City is required'),
     state: yup.string().required('State is required'),
