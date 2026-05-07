@@ -1,21 +1,14 @@
-import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react'
-import { Typography, Button, Box, IconButton, Card, Menu, MenuItem, ListItemIcon, CircularProgress, ListItemText, FormControl, InputLabel, Select, TablePagination, InputAdornment } from '@mui/material'
-import { rows } from 'src/@fake-db/table/static-data'
-import { DataGrid } from '@mui/x-data-grid'
-import Tooltip from '@mui/material/Tooltip'
-import QuickSearchToolbar from 'src/views/table/data-grid/QuickSearchToolbar'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Avatar, Typography, Button, Box, IconButton, Card, Menu, MenuItem, Tooltip, useTheme, useMediaQuery } from '@mui/material'
 import { Icon } from '@iconify/react'
-import useMediaQuery from '@mui/material/useMediaQuery'
 import ReportLocation from './components/myFacilities/ReportLocation'
 import EditFacility from './components/myFacilities/EditFacility'
 import AddFacility from './components/myFacilities/AddFacility'
 import Head from 'next/head'
-import { useTheme } from '@mui/material/styles'
 import Link from 'next/link'
 import { useMyFacilities } from 'src/hooks/myTeam/myFacilities'
-import { CustomFooter } from 'src/@core/layouts/utils'
+//import { CustomFooter } from 'src/@core/layouts/utils'
 import CustomChip from 'src/@core/components/mui/chip'
-import CustomAvatar from 'src/@core/components/mui/avatar'
 import {
   MaterialReactTable,
   MRT_GlobalFilterTextField,
@@ -159,7 +152,7 @@ const savePrefs = (patch) => {
   try {
     const current = loadPrefs()
     localStorage.setItem(PREFS_KEY, JSON.stringify({ ...current, ...patch }))
-  } catch {}
+  } catch { }
 }
 
 const columnActionMenuItemSx = {
@@ -487,8 +480,6 @@ const SEARCH_CHECKBOX_ALIGN_OFFSET = 26
 
 const Myfacilities = () => {
   const facilities = useMyFacilities()
-  // const { setLoading } = useSpinner()
-  const [pageLoading, setPageLoading] = useState(false)
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
   const isTablet = useMediaQuery(theme.breakpoints.down('md'))
@@ -609,11 +600,6 @@ const Myfacilities = () => {
 
   const handleOpenAddFacilityModal = () => setOpenAddFacilityModal(true)
   const handleCloseAddFacilityModal = () => setOpenAddFacilityModal(false)
-
-  useEffect(() => {
-    setPageLoading(facilities.loading)
-    // setLoading(facilities.loading)
-  }, [facilities.loading])
 
   const handleClick = (event, row) => {
     setSelectedFacility(row)
@@ -1112,13 +1098,7 @@ const Myfacilities = () => {
         </Typography>
       </Box>
 
-
-      <Card sx={{ p: 0, overflow: 'hidden', width: '100%', maxWidth: '100%', minWidth: 0, position: 'relative' }}>
-        {pageLoading && (
-          <Box className="ModuleloaderV2" >
-            <CircularProgress />
-          </Box>
-        )}
+      <Card sx={{ p: 0, overflow: 'hidden', width: '100%', maxWidth: '100%', minWidth: 0 }}>
         <Box className="cus-tabel-data cus-fus-table" sx={{ width: '100%', maxWidth: '100%', minWidth: 0 }}>
           <MaterialReactTable
             key={`myfacilities-table-${density}`}
@@ -1364,7 +1344,7 @@ const Myfacilities = () => {
                 backgroundColor: COLORS.surface.head,
                 position: 'sticky !important',
                 zIndex: 2,
-                marginTop:'-20px',
+                marginTop: '-20px',
                 top: '-20px',
               },
             }}
@@ -1630,58 +1610,58 @@ const Myfacilities = () => {
                     }}
                   >
                     <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', width: 'auto' }}>
-                        <Button
-                          size="small"
-                          sx={{
-                            px: 1.25,
-                            py: 0.5,
-                            fontSize: '0.85rem',
-                            textTransform: 'none',
-                            fontWeight: 600,
-                            color: COLORS.text.muted,
-                          }}
-                          variant="text"
-                          startIcon={<Icon icon="tabler:download" width={18} />}
-                          onClick={handleExportAllData}
-                        >
-                          Export All Data
-                        </Button>
-                        <Button
-                          size="small"
-                          sx={{
-                            px: 1.25,
-                            py: 0.5,
-                            fontSize: '0.85rem',
-                            textTransform: 'none',
-                            fontWeight: 600,
-                            color: COLORS.text.muted,
-                          }}
-                          variant="text"
-                          startIcon={<Icon icon="tabler:download" width={18} />}
-                          onClick={handleExportFilteredRows}
-                        >
-                          Export Filtered Rows
-                        </Button>
-                        <Button
-                          size="small"
-                          sx={{
-                            px: 1.25,
-                            py: 0.5,
-                            fontSize: '0.85rem',
-                            textTransform: 'none',
-                            fontWeight: 600,
-                            color: selectedCount === 0 ? COLORS.text.disabled : COLORS.text.muted,
-                          }}
-                          variant="text"
-                          disabled={selectedCount === 0}
-                          startIcon={<Icon icon="tabler:download" width={18} />}
-                          onClick={handleExportSelectedRows}
-                        >
-                          Export Selected Rows
-                        </Button>
-                      </Box>
-                </Box>
-              </>
+                      <Button
+                        size="small"
+                        sx={{
+                          px: 1.25,
+                          py: 0.5,
+                          fontSize: '0.85rem',
+                          textTransform: 'none',
+                          fontWeight: 600,
+                          color: COLORS.text.muted,
+                        }}
+                        variant="text"
+                        startIcon={<Icon icon="tabler:download" width={18} />}
+                        onClick={handleExportAllData}
+                      >
+                        Export All Data
+                      </Button>
+                      <Button
+                        size="small"
+                        sx={{
+                          px: 1.25,
+                          py: 0.5,
+                          fontSize: '0.85rem',
+                          textTransform: 'none',
+                          fontWeight: 600,
+                          color: COLORS.text.muted,
+                        }}
+                        variant="text"
+                        startIcon={<Icon icon="tabler:download" width={18} />}
+                        onClick={handleExportFilteredRows}
+                      >
+                        Export Filtered Rows
+                      </Button>
+                      <Button
+                        size="small"
+                        sx={{
+                          px: 1.25,
+                          py: 0.5,
+                          fontSize: '0.85rem',
+                          textTransform: 'none',
+                          fontWeight: 600,
+                          color: selectedCount === 0 ? COLORS.text.disabled : COLORS.text.muted,
+                        }}
+                        variant="text"
+                        disabled={selectedCount === 0}
+                        startIcon={<Icon icon="tabler:download" width={18} />}
+                        onClick={handleExportSelectedRows}
+                      >
+                        Export Selected Rows
+                      </Button>
+                    </Box>
+                  </Box>
+                </>
               );
             }}
             renderBottomToolbarCustomActions={() => {

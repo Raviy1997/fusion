@@ -351,7 +351,6 @@ const Mydistributors = () => {
             setInviteLoading(false)
         }
     }
-}
 
     const handleConfirmLoginAs = async () => {
         if (!selectedRow?.email) return
