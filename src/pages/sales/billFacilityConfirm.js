@@ -595,7 +595,7 @@ const billFacilityConfirm = () => {
     useEffect(() => {
         if (cartItems && cartItems.length > 0) {
             const lmrItem = cartItems.filter(item =>
-                item.product_name && item.product_name.toUpperCase().endsWith("LMR")
+                item.product_name && item.product_name.toUpperCase().endsWith("(LMR)")
             );
             if (lmrItem) {
                 setLmrProduct(lmrItem);
