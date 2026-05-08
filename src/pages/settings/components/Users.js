@@ -45,6 +45,7 @@ import { UsersContext } from 'src/context/settings/UsersContext';
 import { useAuth } from 'src/hooks/authentication/useAuth';
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
+
 // import Icon from "src/@core/components/icon"
 
 const schema = yup.object().shape({
@@ -207,6 +208,7 @@ const Users = () => {
     const [anchorEl, setAnchorEl] = useState(null)
     const storedUser = localStorage.getItem('userData');
     console.log(storedUser, "storedUser")
+    const [lastSavedShipping, setLastSavedShipping] = useState(null)
     const [inviteLoading, setInviteLoading] = useState(false);
     const [accessType, setAccessType] = useState('default');
     const parsedUser = storedUser ? JSON.parse(storedUser) : null;
@@ -887,28 +889,30 @@ const Users = () => {
             shippingAddress.state &&
             shippingAddress.zip;
 
-        if (!hasAddress) {
-            resetShippingAddressForm({
-                shipping_address: '',
-                shipping_city: '',
-                shipping_state: '',
-                shipping_zip: ''
-            });
-            setValueEdit('ship_radio', 'Yes');
-        }
+        // if (!hasAddress) {
+        //     resetShippingAddressForm({
+        //         shipping_address: '',
+        //         shipping_city: '',
+        //         shipping_state: '',
+        //         shipping_zip: ''
+        //     });
+        //     setValueEdit('ship_radio', 'Yes');
+        // }
         setOpenShippingAddress(false);
     };
 
     const handleSwitchToYes = () => {
-        resetShippingAddressForm({
-            shipping_address: '',
-            shipping_city: '',
-            shipping_state: '',
-            shipping_zip: ''
-        });
-        setShippingAddress({ address: '', city: '', state: '', zip: '' });
-        setShowEditButton(false);
-        setValueEdit('ship_radio', 'Yes');
+        // resetShippingAddressForm({
+        //     shipping_address: '',
+        //     shipping_city: '',
+        //     shipping_state: '',
+        //     shipping_zip: ''
+        // });
+        // setShippingAddress({ address: '', city: '', state: '', zip: '' });
+        // setShowEditButton(false);
+        // setValueEdit('ship_radio', 'Yes');
+        setValueEdit('ship_radio', 'Yes')
+        setOpenShippingAddress(false)
         setOpenShippingAddress(false);
     };
 
@@ -1008,6 +1012,10 @@ const Users = () => {
                 general_menu_accessibility: userDetails?.general_menu_accessibility || [],
                 // ship_radio: userDetails?.ship_radio || 'Yes',
                 ship_radio: userDetails?.ship_inventory || 'Yes',
+                shipping_address: userDetails?.shipping_address || '',
+                shipping_city: userDetails?.shipping_city || '',
+                shipping_state: userDetails?.shipping_state || '',
+                shipping_zip: userDetails?.shipping_zip || '',
                 primary_area: userDetails?.primary_distribution_service_area || '',
                 secondary_area: userDetails?.secondary_distribution_service_area || '',
                 legal_name: userDetails?.distributor || '',
@@ -1035,7 +1043,33 @@ const Users = () => {
                 commission_rate_type: userDetails?.commission_rate_type || 'fixed',
                 commission_rate: userDetails?.commission_rate ?? '',
             };
+            // setShippingAddress({
+            //     address: userDetails?.shipping_address || '',
+            //     city: userDetails?.shipping_city || '',
+            //     state: userDetails?.shipping_state || '',
+            //     zip: userDetails?.shipping_zip || '',
+            // });
+            const apiShipping = {
+                address: userDetails?.shipping_address || '',
+                city: userDetails?.shipping_city || '',
+                state: userDetails?.shipping_state || '',
+                zip: userDetails?.shipping_zip || '',
+            };
 
+            setShippingAddress(apiShipping);
+            const hasAddress =
+                apiShipping.address &&
+                apiShipping.city &&
+                apiShipping.state &&
+                apiShipping.zip;
+
+            setLastSavedShipping(hasAddress ? apiShipping : null);
+            // setLastSavedShipping({
+            //     address: userDetails?.shipping_address || '',
+            //     city: userDetails?.shipping_city || '',
+            //     state: userDetails?.shipping_state || '',
+            //     zip: userDetails?.shipping_zip || '',
+            // });
             resetEdit(formData)
             setOpenEditUser(true)
         }
@@ -1216,7 +1250,7 @@ const Users = () => {
             newAddress.zip;
 
         setShowEditButton(hasAddress);
-
+        setLastSavedShipping(newAddress)
         setValueEdit('ship_radio', hasAddress ? 'No' : 'Yes');
         setOpenShippingAddress(false);
     };
@@ -1528,11 +1562,10 @@ const Users = () => {
                 job_title: data.job_title,
                 myRegion: updatedRegion.regionID ?? data.regionID,
                 general_settings: data.general_menu_accessibility,
-                ship_primary_address: address,
-
-                ship_city: city,
-                ship_state: state,
-                ship_zip: zip,
+                shipping_address: address,
+                shipping_city: city,
+                shipping_state: state,
+                shipping_zip: zip,
                 ship_inventory: data.ship_radio,
                 items,
                 regionID: updatedRegion.regionID ?? data.regionID,
@@ -1572,6 +1605,11 @@ const Users = () => {
                 }
                 setUserId(null)
                 setActiveDropdown(null)
+                console.log("ewkjdbwe", data)
+                if (data.ship_radio === 'Yes') {
+                    setShippingAddress({ address: '', city: '', state: '', zip: '' })
+                    setLastSavedShipping(null)
+                }
                 handleClickCloseEditUser()
             }
 
@@ -3344,7 +3382,22 @@ const Users = () => {
                                                             <RadioGroup
                                                                 row
                                                                 value={field.value}
-                                                                onChange={field.onChange}
+                                                                // onChange={field.onChange}
+                                                                onChange={(e) => {
+                                                                    const value = e.target.value
+                                                                    field.onChange(value)
+                                                                    if (value === 'No') {
+                                                                        setShippingAddress(
+                                                                            lastSavedShipping || {
+                                                                                address: '',
+                                                                                city: '',
+                                                                                state: '',
+                                                                                zip: ''
+                                                                            }
+                                                                        )
+                                                                        setOpenShippingAddress(true)
+                                                                    }
+                                                                }}
                                                             >
                                                                 <Box className="cus-radiobtn" sx={{ display: 'flex', gap: 2 }}>
                                                                     <FormControlLabel
@@ -4569,7 +4622,7 @@ const Users = () => {
                             </Grid>
 
                             <Grid item xs={12} sm={6} md={4}>
-                                <Controller
+                                {/* <Controller
                                     name='phone'
                                     control={control}
                                     rules={{ required: 'Phone Number is required' }}
@@ -4582,6 +4635,55 @@ const Users = () => {
                                             helperText={errors.phone?.message}
                                         />
                                     )}
+                                /> */}
+                                <Controller
+                                    name="phone"
+                                    control={control}
+                                    rules={{ required: 'Phone Number is required' }}
+                                    render={({ field }) => {
+                                        let safeValue = field.value || '+1'
+
+                                        if (safeValue && !safeValue.startsWith('+1')) {
+                                            const digits = safeValue.replace(/\D/g, '').slice(-10)
+                                            safeValue = `+1${digits}`
+                                        }
+
+                                        const handlePhoneChange = (value) => {
+                                            let digits = value.replace(/\D/g, '')
+
+                                            if (digits.startsWith('1')) {
+                                                digits = digits.slice(1)
+                                            }
+
+                                            digits = digits.slice(0, 10)
+
+                                            field.onChange(`+1${digits}`)
+                                        }
+
+                                        return (
+                                            <>
+                                                <PhoneInput
+                                                    country="us"
+                                                    onlyCountries={['us']}
+                                                    disableDropdown
+                                                    countryCodeEditable={false}
+                                                    value={safeValue}
+                                                    onChange={handlePhoneChange}
+                                                    inputProps={{
+                                                        name: field.name,
+                                                        autoComplete: 'off'
+                                                    }}
+                                                    specialLabel="Phone Number"
+                                                />
+
+                                                {errors.phone && (
+                                                    <Typography variant="caption" color="error">
+                                                        {errors.phone.message}
+                                                    </Typography>
+                                                )}
+                                            </>
+                                        )
+                                    }}
                                 />
                             </Grid>
 

@@ -14,7 +14,9 @@ main.layout-page-content {
   max-width: 100%;
   padding-top: 2rem !important;
 }
-
+#__next .fusion_billFacility  label.MuiFormControlLabel-root {
+    padding-top: 0;
+}
 body header .MuiToolbar-root {
   max-width: 100%;
 }
@@ -1700,7 +1702,7 @@ span.astrick-sign {
   margin: 0 5px;
   color: red;
 }
-body .cus_switch span.MuiSwitch-track {
+/* body .cus_switch span.MuiSwitch-track {
   width: 60px;
   height: 25px;
 }
@@ -1721,7 +1723,7 @@ body .cus_switch span.MuiSwitch-switchBase.Mui-checked {
   -moz-transform: translateX(22px);
   -ms-transform: translateX(22px);
   transform: translateX(22px);
-}
+} */
 
 /*********************************************************reports-page***************************************************/
 
