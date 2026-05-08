@@ -1,3 +1,4 @@
+import { get } from "immutable";
 
 export default {
     // Announcement URLs
@@ -213,5 +214,9 @@ export default {
 
     // Sync Crons URLS
     getSyncCrons: '/fishbowl-to-local-sync/',
-    resetSyncCrons: '/reset-cron-sync-group/'
+    resetSyncCrons: '/reset-cron-sync-group/',
+
+
+    // Cycle Count URLS
+    getFrozenDistributors: '/frozen-distributors/',
 }

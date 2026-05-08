@@ -369,7 +369,8 @@ const restockRequestInventoryConfirmation = () => {
             (orderData?.location_group || responseData?.location_group || []).map(lg => ({
                 locationGroupId: lg.LocationGroupID,
                 locationGroupName: lg.LocationGroupName,
-                isDefault: lg.isdefault
+                isDefault: lg.isdefault,
+                isFrozenDistributor: lg.is_frozen_distributor
             })),
         [orderData?.location_group, responseData?.location_group]
     );
@@ -417,7 +418,6 @@ const restockRequestInventoryConfirmation = () => {
         setValue('addressName', addressToSet, { shouldValidate: true });
         setSelectedAddress(addressToSet);
     }, [selectedLocationGroup, addressList, setValue]);
-
 
     // useEffect(() => {
     //     if (selectedLocationGroup?.locationGroupId) {
@@ -631,7 +631,8 @@ const restockRequestInventoryConfirmation = () => {
             salesRepId: responseData?.so_sales_rep_username || '',
             salesRepUsername: responseData?.so_sales_rep_username || '',
             isAlloGraft: false,
-            notes: formValues?.noteToFusion
+            notes: formValues?.noteToFusion,
+            locationGroupId: formValues?.locationGroup?.locationGroupId,
         }
         const res = await inventory.restockRequestPlaceOrder(requestData)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
@@ -923,6 +924,9 @@ const restockRequestInventoryConfirmation = () => {
     const [loadingMore, setLoadingMore] = useState(false);
     const debounceRef = useRef(null);
 
+    const [openWarningModal, setOpenWarningModal] = useState(false)
+    const [actionType, setActionType] = useState(null)
+
     useEffect(() => {
         if (!facilityRefreshState) return;
 
@@ -947,6 +951,50 @@ const restockRequestInventoryConfirmation = () => {
         myFacility
     ]);
 
+    const isFrozenDistributor = selectedLocationGroup?.isFrozenDistributor
+    const isDefaultFrozenDistributor = orderData?.is_default_lg_frozen || responseData?.is_default_lg_frozen
+
+    const handleRequestInventoryClick = () => {
+        const isFrozen = activeAllograft
+            ? isDefaultFrozenDistributor
+            : isFrozenDistributor;
+        if (isFrozen) {
+            setActionType('submit');
+            setOpenWarningModal(true);
+        } else {
+            if (activeAllograft) {
+                handleSubmitAllo(handleSubmitAllograftPlaceOrder)();
+            } else {
+                handleSubmit(handleSubmitPlaceOrder)();
+            }
+        }
+    }
+
+    const handleRequestAllograftInventoryClick = () => {
+        const isFrozen = isDefaultFrozenDistributor
+        if (isFrozen) {
+            setActionType('submit');
+            setOpenWarningModal(true);
+        }
+        else {
+            handleSubmitAllo(handleSubmitAllograftPlaceOrder)();
+        }
+    }
+
+    const handleModalConfirm = () => {
+        setOpenWarningModal(false)
+
+        if (actionType === 'save') {
+            handleSubmit(handleSaveProgressOrder)()
+        } else if (actionType === 'submit') {
+            if (activeAllograft) {
+                handleSubmitAllo(handleSubmitAllograftPlaceOrder)();
+            } else {
+                handleSubmit(handleSubmitPlaceOrder)();
+            }
+            // handleSubmit(handleSubmitPlaceOrder)()
+        }
+    }
     return (
         <div>
             <Head>
@@ -965,7 +1013,11 @@ const restockRequestInventoryConfirmation = () => {
             {
                 !activeAllograft && (
                     <Card sx={{ padding: 10 }}>
-                        <form onSubmit={handleSubmit(handleSubmitPlaceOrder)}>
+                        <form onSubmit={(e) => {
+                            e.preventDefault()
+                            handleRequestInventoryClick()
+                        }}
+                        >
                             <Grid container spacing={10}>
                                 <Grid item xs={12} sm={4} md={4} lg={4}>
                                     <Box display="flex" flexDirection="column">
@@ -1198,7 +1250,12 @@ const restockRequestInventoryConfirmation = () => {
                             </Box>
 
                             <Box className="requestInvenAction" display="flex" flexDirection="column" >
-                                <Grid container spacing={5} sx={{ alignItems: 'center', my: 3 }}>
+                                <Grid container spacing={5} sx={{ alignItems: 'center' }}>
+                                    {isFrozenDistributor && (
+                                        <Grid item xs={12} sm={12} md={12} lg={12}>
+                                            <Typography variant='div' sx={{ fontSize: '14px', color: 'red' }}>Inventory ordering is temporarily paused while your distributorship completes a cycle count. Any orders <br /> placed will remain pending and will be submitted once the cycle count is finished.</Typography>
+                                        </Grid>
+                                    )}
                                     <Grid className="leftSide" item xs={12} sm={12} md={6} lg={6}>
                                         <Typography variant='div' sx={{ fontSize: '16px' }}>Requests submitted after 4pm EST are processed the following business day.</Typography>
                                     </Grid>
@@ -1217,7 +1274,12 @@ const restockRequestInventoryConfirmation = () => {
             {
                 activeAllograft && (
                     <Card sx={{ padding: 10 }}>
-                        <form onSubmit={handleSubmitAllo(handleSubmitAllograftPlaceOrder)}>
+                        <form
+                            onSubmit={(e) => {
+                                e.preventDefault()
+                                handleRequestAllograftInventoryClick()
+                            }}
+                        >
                             <Grid container spacing={10}>
                                 <Grid item xs={12} sm={4} md={4} lg={4}>
                                     <Box display="flex" flexDirection="column">
@@ -1855,6 +1917,11 @@ const restockRequestInventoryConfirmation = () => {
                                                     <Typography variant='div' sx={{ fontSize: '16px' }}>If other items were on your Case, you can request them in the next step.</Typography><br />
                                                 </>
                                             )}
+                                        {isDefaultFrozenDistributor && (
+                                            <Grid item xs={12} sm={12} md={12} lg={12}>
+                                                <Typography variant='div' sx={{ fontSize: '14px', color: 'red' }}>Inventory ordering is temporarily paused while your distributorship completes a cycle count. Any orders <br /> placed will remain pending and will be submitted once the cycle count is finished.</Typography>
+                                            </Grid>
+                                        )}
                                         <Typography variant='div' sx={{ fontSize: '16px' }}>Requests submitted after 4pm EST are processed the following business day.</Typography>
                                     </Grid>
                                     <Grid className="rightSide" item xs={12} sm={12} md={6} lg={6} sx={{ display: 'flex', flexWrap: 'wrap', flexDirection: 'row', justifyContent: 'end', gap: 4 }}>
@@ -1870,10 +1937,44 @@ const restockRequestInventoryConfirmation = () => {
                 )
             }
 
+            <Dialog
+                open={openWarningModal}
+                onClose={(event, reason) => {
+                    if (reason !== 'backdropClick') {
+                        setOpenWarningModal(false)
+                    }
+                }}
+                aria-labelledby='customized-dialog-title'
+                sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
+            >
+                <DialogTitle id='customized-dialog-title' sx={{ p: 4, background: "orange", }}>
+                    <Typography variant='h6' component='span' color="white">
+                        Warning: Inventory Request Pending
+                    </Typography>
+                    <CustomCloseButton aria-label='close' onClick={() => setOpenWarningModal(false)}>
+                        <Icon icon='tabler:x' fontSize='1.25rem' />
+                    </CustomCloseButton>
+                </DialogTitle>
+                <DialogContent>
+                    <Typography>
+                        Inventory ordering is temporarily paused while your <br />distributorship completes a cycle count. This order has been <br /> queued and will remain pending until the cycle count is <br />complete. Once finished, the order will be automatically
+                        <br />submitted.
+                    </Typography>
+                </DialogContent>
 
-            <NewAddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} hideFields={hideFields}
-                setFacilityRefreshState={setFacilityRefreshState} facilityRefreshState={facilityRefreshState} selectedFacilityDetails={selectedFacilityDetails} />
-        </div >
+                <DialogActions>
+                    <Button variant='contained' color='warning' onClick={handleModalConfirm}>
+                        Queue Request
+                    </Button>
+                </DialogActions>
+            </Dialog>
+
+            {
+                openAddFacilityModal &&
+                <NewAddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} hideFields={hideFields}
+                    setFacilityRefreshState={setFacilityRefreshState} facilityRefreshState={facilityRefreshState} selectedFacilityDetails={selectedFacilityDetails} />
+            }
+        </div>
     )
 }
 

@@ -206,7 +206,7 @@ const Users = () => {
     const [selectedRow, setSelectedRow] = useState(null);
     const [anchorEl, setAnchorEl] = useState(null)
     const storedUser = localStorage.getItem('userData');
-    console.log(storedUser, "storedUser")
+
     const [inviteLoading, setInviteLoading] = useState(false);
     const [accessType, setAccessType] = useState('default');
     const parsedUser = storedUser ? JSON.parse(storedUser) : null;
@@ -1385,6 +1385,7 @@ const Users = () => {
 
     const checkboxOptions = [
         'Announcement',
+        'Cycle Count',
         'Sterile Kits',
         'CAP Codes',
         'Divisions',

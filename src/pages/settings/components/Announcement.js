@@ -76,7 +76,7 @@ const Announcement = () => {
         }
 
         const res = await announcement.updateAnnouncement(payload)
-        if (res.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.mmessageType === 'success') {
             announcement.fetchAnnouncement()
         }
     }
