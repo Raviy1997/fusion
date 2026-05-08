@@ -153,20 +153,20 @@ const createSalesOrder = () => {
     //     setLoading(isLoading)
     // }, [billFacility.loading, productsArray.loading, myFacilitiesObj.loading, setLoading])
     useEffect(() => {
-    const isModalOpen = openAddItem || openEditItem;
+        const isModalOpen = openAddItem || openEditItem;
 
-    const isLoading =
-        (billFacility.loading || productsArray.loading || myFacilitiesObj.loading)
-        && !isModalOpen;  
+        const isLoading =
+            (billFacility.loading || productsArray.loading || myFacilitiesObj.loading)
+            && !isModalOpen;
 
-    setLoading(isLoading);
-}, [
-    billFacility.loading,
-    productsArray.loading,
-    myFacilitiesObj.loading,
-    openAddItem,
-    openEditItem
-]);
+        setLoading(isLoading);
+    }, [
+        billFacility.loading,
+        productsArray.loading,
+        myFacilitiesObj.loading,
+        openAddItem,
+        openEditItem
+    ]);
 
     // const productsList = billFacility?.billFacilities?.product_list || []
     // const searchProductList = billFacility?.billFacilities?.product_list || []
@@ -1835,48 +1835,48 @@ const createSalesOrder = () => {
                                                     //         <Icon icon="mdi:search" />
                                                     //     </IconButton>
                                                     // </InputAdornment>
-                                                   
-    
-    <InputAdornment position="end" sx={{ gap: 0.5 }}>
 
-      {/* ❌ Clear icon (MUI jaisa) */}
-      {searchTerm && (
-        <IconButton
-          size="small"
-          onClick={() => {
-            setSearchTerm('');
-            setFilteredProducts([]);
-            setShowDropdown(false);
-          }}
-          sx={{
-            visibility: 'hidden',
-            '.MuiInputBase-root:hover &': {
-              visibility: 'visible',
-            },
-          }}
-        >
-            <ClearIcon fontSize="small" />
-          {/* <Icon icon="mdi:close-circle" fontSize={18} /> */}
-        </IconButton>
-      )}
 
-      {/* 🔍 Search icon */}
-      <IconButton size="small">
-        <Icon icon="mdi:search" fontSize={20} />
-      </IconButton>
+                                                    <InputAdornment position="end" sx={{ gap: 0.5 }}>
 
-    </InputAdornment>
-  ),
-}}
-                                            sx={{ mb: 6 ,
-                                                  '& .clear-btn': {
-      opacity: 0,
-      transition: '0.2s ease',
-    },
+                                                        {searchTerm && (
+                                                            <IconButton
+                                                                size="small"
+                                                                onClick={() => {
+                                                                    setSearchTerm('');
+                                                                    setFilteredProducts([]);
+                                                                    setShowDropdown(false);
+                                                                }}
+                                                                sx={{
+                                                                    visibility: 'hidden',
+                                                                    '.MuiInputBase-root:hover &': {
+                                                                        visibility: 'visible',
+                                                                    },
+                                                                }}
+                                                            >
+                                                                <ClearIcon fontSize="small" />
+                                                                {/* <Icon icon="mdi:close-circle" fontSize={18} /> */}
+                                                            </IconButton>
+                                                        )}
 
-    '&:hover .clear-btn': {
-      opacity: 1,
-    }
+                                                        {/* 🔍 Search icon */}
+                                                        <IconButton size="small">
+                                                            <Icon icon="mdi:search" fontSize={20} />
+                                                        </IconButton>
+
+                                                    </InputAdornment>
+                                                ),
+                                            }}
+                                            sx={{
+                                                mb: 6,
+                                                '& .clear-btn': {
+                                                    opacity: 0,
+                                                    transition: '0.2s ease',
+                                                },
+
+                                                '&:hover .clear-btn': {
+                                                    opacity: 1,
+                                                }
                                             }}
                                         />
                                         {/* {filteredProducts.length > 0 && ( */}
@@ -2904,9 +2904,10 @@ const createSalesOrder = () => {
             </Box>
 
 
-            <NewAddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} hideFields={hideFields}
-                setFacilityRefreshState={setFacilityRefreshState} facilityRefreshState={facilityRefreshState} selectedFacilityDetails={selectedFacilityDetails} />
-
+            {openAddFacilityModal &&
+                <NewAddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} hideFields={hideFields}
+                    setFacilityRefreshState={setFacilityRefreshState} facilityRefreshState={facilityRefreshState} selectedFacilityDetails={selectedFacilityDetails} />
+            }
 
             <AddItemModal open={openAddItem} handleOpen={handleClickOpenAddItem} handleClose={handleClickCloseAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} allograftProducts={allograftProducts} isPriceLocked={isPriceLocked} myRole={myRole} />
 

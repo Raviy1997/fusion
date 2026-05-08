@@ -419,7 +419,6 @@ const restockRequestInventoryConfirmation = () => {
         setSelectedAddress(addressToSet);
     }, [selectedLocationGroup, addressList, setValue]);
 
-    console.log(responseData, selectedLocationGroup, "respondsata")
     // useEffect(() => {
     //     if (selectedLocationGroup?.locationGroupId) {
     //         const related = addressList.filter(
@@ -953,22 +952,32 @@ const restockRequestInventoryConfirmation = () => {
     ]);
 
     const isFrozenDistributor = selectedLocationGroup?.isFrozenDistributor
+    const isDefaultFrozenDistributor = orderData?.is_default_lg_frozen || responseData?.is_default_lg_frozen
 
     const handleRequestInventoryClick = () => {
-        if (isFrozenDistributor) {
-            setActionType('submit')
-            setOpenWarningModal(true)
+        const isFrozen = activeAllograft
+            ? isDefaultFrozenDistributor
+            : isFrozenDistributor;
+        if (isFrozen) {
+            setActionType('submit');
+            setOpenWarningModal(true);
         } else {
-            handleSubmit(handleSubmitPlaceOrder)()
+            if (activeAllograft) {
+                handleSubmitAllo(handleSubmitAllograftPlaceOrder)();
+            } else {
+                handleSubmit(handleSubmitPlaceOrder)();
+            }
         }
     }
 
-    const handleSaveProgressClick = () => {
-        if (isFrozenDistributor) {
-            setActionType('save')
-            setOpenWarningModal(true)
-        } else {
-            handleSubmit(handleSaveProgressOrder)()
+    const handleRequestAllograftInventoryClick = () => {
+        const isFrozen = isDefaultFrozenDistributor
+        if (isFrozen) {
+            setActionType('submit');
+            setOpenWarningModal(true);
+        }
+        else {
+            handleSubmitAllo(handleSubmitAllograftPlaceOrder)();
         }
     }
 
@@ -978,7 +987,12 @@ const restockRequestInventoryConfirmation = () => {
         if (actionType === 'save') {
             handleSubmit(handleSaveProgressOrder)()
         } else if (actionType === 'submit') {
-            handleSubmit(handleSubmitPlaceOrder)()
+            if (activeAllograft) {
+                handleSubmitAllo(handleSubmitAllograftPlaceOrder)();
+            } else {
+                handleSubmit(handleSubmitPlaceOrder)();
+            }
+            // handleSubmit(handleSubmitPlaceOrder)()
         }
     }
     return (
@@ -1260,7 +1274,12 @@ const restockRequestInventoryConfirmation = () => {
             {
                 activeAllograft && (
                     <Card sx={{ padding: 10 }}>
-                        <form onSubmit={handleSubmitAllo(handleSubmitAllograftPlaceOrder)}>
+                        <form
+                            onSubmit={(e) => {
+                                e.preventDefault()
+                                handleRequestAllograftInventoryClick()
+                            }}
+                        >
                             <Grid container spacing={10}>
                                 <Grid item xs={12} sm={4} md={4} lg={4}>
                                     <Box display="flex" flexDirection="column">
@@ -1898,6 +1917,11 @@ const restockRequestInventoryConfirmation = () => {
                                                     <Typography variant='div' sx={{ fontSize: '16px' }}>If other items were on your Case, you can request them in the next step.</Typography><br />
                                                 </>
                                             )}
+                                        {isDefaultFrozenDistributor && (
+                                            <Grid item xs={12} sm={12} md={12} lg={12}>
+                                                <Typography variant='div' sx={{ fontSize: '14px', color: 'red' }}>Inventory ordering is temporarily paused while your distributorship completes a cycle count. Any orders <br /> placed will remain pending and will be submitted once the cycle count is finished.</Typography>
+                                            </Grid>
+                                        )}
                                         <Typography variant='div' sx={{ fontSize: '16px' }}>Requests submitted after 4pm EST are processed the following business day.</Typography>
                                     </Grid>
                                     <Grid className="rightSide" item xs={12} sm={12} md={6} lg={6} sx={{ display: 'flex', flexWrap: 'wrap', flexDirection: 'row', justifyContent: 'end', gap: 4 }}>
@@ -1945,10 +1969,12 @@ const restockRequestInventoryConfirmation = () => {
                 </DialogActions>
             </Dialog>
 
-
-            <NewAddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} hideFields={hideFields}
-                setFacilityRefreshState={setFacilityRefreshState} facilityRefreshState={facilityRefreshState} selectedFacilityDetails={selectedFacilityDetails} />
-        </div >
+            {
+                openAddFacilityModal &&
+                <NewAddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} hideFields={hideFields}
+                    setFacilityRefreshState={setFacilityRefreshState} facilityRefreshState={facilityRefreshState} selectedFacilityDetails={selectedFacilityDetails} />
+            }
+        </div>
     )
 }
 

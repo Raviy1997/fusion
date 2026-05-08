@@ -8,7 +8,9 @@ import {
     ListItemIcon,
     Menu,
     MenuItem,
-    ListItemText
+    ListItemText,
+    Autocomplete,
+    CircularProgress
 } from '@mui/material'
 import Head from 'next/head'
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -29,6 +31,8 @@ import { useSpinner } from 'src/context/SpinnerContext'
 import { DatePicker } from 'rsuite'
 import AddFacility from '../myteam/components/myFacilities/AddFacility'
 import toast from 'react-hot-toast'
+import { useBillFacility } from 'src/hooks/orders/salesOrders/salesOrder'
+import NewAddFacility from '../myteam/components/myFacilities/NewAddFacility'
 
 
 const CustomCloseButton = styled(IconButton)(({ theme }) => ({
@@ -56,6 +60,11 @@ const requestInventoryConfirmation = () => {
     const route = useRouter()
     const myFacility = useMyFacilities()
     const { setLoading } = useSpinner()
+    const billFacility = useBillFacility()
+
+    const listboxRef = useRef(null);
+    const savedOptionIdRef = useRef(null);
+    const savedOffsetRef = useRef(0);
 
     useEffect(() => {
         setLoading(inventory.loading || myFacility.loading);
@@ -214,6 +223,19 @@ const requestInventoryConfirmation = () => {
     const [responseData, setResponseData] = useState(null)
     const [orderData, setOrderData] = useState(null)
 
+    const [open, setOpen] = useState(false);
+    const defaultFacilityRef = useRef(null);
+    const specialOptionSelectedRef = useRef(false);
+    const hasUserChangedFacility = useRef(false);
+    const [hasMore, setHasMore] = useState(true);
+    const [facilityError, setFacilityError] = useState(null);
+    const [myFacilities, setMyFacilities] = useState([]);
+    const [searchInput, setSearchInput] = useState('');
+    const [loadingFacilities, setLoadingFacilities] = useState(false);
+    const [page, setPage] = useState(1);
+    const [loadingMore, setLoadingMore] = useState(false);
+    const debounceRef = useRef(null);
+    const [facilityRefreshState, setFacilityRefreshState] = useState(false)
 
     // const [selectedCarrier, setSelectedCarrier] = useState(null)
     const [filteredServices, setFilteredServices] = useState([])
@@ -222,6 +244,7 @@ const requestInventoryConfirmation = () => {
     const [filteredAddresses, setFilteredAddresses] = useState([])
     const [uniqueCarriers, setUniqueCarriers] = useState([])
     const [selectedFacilityAddress, setSelectedFacilityAddress] = useState(null)
+    const [selectedFacility, setSelectedFacility] = useState("")
 
 
 
@@ -237,6 +260,9 @@ const requestInventoryConfirmation = () => {
     const isAlloGraftProduct = responseData?.is_this_allograft_inventory_order || orderData?.is_this_allograft_inventory_order
     const facilities = orderData?.customers || responseData?.customers || []
     const inventoryData = responseData?.inventory || orderData?.inventory
+    const isDefaultFrozenDistributor = responseData?.is_default_lg_frozen || orderData?.is_default_lg_frozen
+    const salesRepId = responseData?.fo_sysuser_id || orderData?.fo_sysuser_id
+    const customers = billFacility?.myFacilities?.searched_facilities || []
 
     const activeInventory = responseData?.inventory || orderData?.inventory
     useEffect(() => {
@@ -257,7 +283,6 @@ const requestInventoryConfirmation = () => {
         : [];
 
     const defaultLocationGroup = normalizedLocationGroups.length > 0 ? normalizedLocationGroups[0] : null;
-
     const {
         control: control,
         handleSubmit,
@@ -274,6 +299,66 @@ const requestInventoryConfirmation = () => {
             carrierService: null
         }
     });
+
+
+    const selectedFacilityDetails = customers.find(customer => String(customer.fusion_facility_id) === String(selectedFacility) || String(customer.name) === String(selectedFacility)) || null;
+
+    useEffect(() => {
+        if (!facilityRefreshState) return;
+
+        const fetchFacilities = async () => {
+            try {
+                await billFacility.fetchSearchMyFacilities(
+                    salesRepId,
+                    searchInput
+                );
+                handleChangeFacilityAddress(selectedFacilityDetails?.number)
+            } finally {
+                setFacilityRefreshState(false);
+            }
+        };
+
+        fetchFacilities();
+
+    }, [
+        facilityRefreshState,
+        salesRepId,
+        searchInput,
+        myFacility
+    ]);
+
+    const groupMyFacilitiesData = (data) => {
+        const grouped = [];
+        let currentGroup = null;
+
+        data.forEach(item => {
+            if (item.disabled) {
+                currentGroup = {
+                    group: item.name,
+                    options: []
+                };
+                grouped.push(currentGroup);
+            } else {
+                if (!currentGroup && !data.some(d => d.disabled)) {
+                    grouped.push({
+                        group: null,
+                        options: []
+                    });
+                    currentGroup = grouped[grouped.length - 1];
+                }
+
+                currentGroup.options.push({
+                    id: item?.fusion_facility_id,
+                    fullName: item?.name,
+                    location: item?.location || '',
+                    isFusionFacility: item?.is_fusion_facility,
+                    number: item?.number
+                });
+            }
+        });
+
+        return grouped;
+    };
 
     const selectedLocationGroup = watch('locationGroup')
     const selectedCarrier = watch('carrier')
@@ -580,7 +665,6 @@ const requestInventoryConfirmation = () => {
 
     const [openAddFacilityModal, setopenAddFacilityModal] = useState(false)
     const [hideFields, setHideFields] = useState(false)
-    const [facilityRefreshState, setFacilityRefreshState] = useState(false)
 
     const handleOpenAddFacilityModal = (hideFieldsFlag = false) => {
         setHideFields(hideFieldsFlag);
@@ -603,7 +687,7 @@ const requestInventoryConfirmation = () => {
 
         if (matchedFacility) {
             setValue("facility", matchedFacility);
-            handleChangeFacilityAddress(matchedFacility.number);
+            // handleChangeFacilityAddress(matchedFacility.number);
         }
     }, [activeInventory?.customer_name, activeInventory?.customer_number, facilities, setValue]);
 
@@ -724,16 +808,28 @@ const requestInventoryConfirmation = () => {
     const [actionType, setActionType] = useState(null)
 
     const handleRequestInventoryClick = () => {
-        if (isFrozenDistributor) {
-            setActionType('submit')
-            setOpenWarningModal(true)
+        const isFrozen = isAlloGraftProduct
+            ? isDefaultFrozenDistributor
+            : isFrozenDistributor;
+
+        if (isFrozen) {
+            setActionType('submit');
+            setOpenWarningModal(true);
         } else {
-            handleSubmit(handleSubmitPlaceOrder)()
+            if (isAlloGraftProduct) {
+                handleSubmit(handleSubmitAllograftPlaceOrder)();
+            } else {
+                handleSubmit(handleSubmitPlaceOrder)();
+            }
         }
-    }
+    };
 
     const handleSaveProgressClick = () => {
-        if (isFrozenDistributor) {
+        const isFrozen = isAlloGraftProduct
+            ? isDefaultFrozenDistributor
+            : isFrozenDistributor;
+
+        if (isFrozen) {
             setActionType('save')
             setOpenWarningModal(true)
         } else {
@@ -745,9 +841,13 @@ const requestInventoryConfirmation = () => {
         setOpenWarningModal(false)
 
         if (actionType === 'save') {
-            handleSubmit(handleSaveProgressOrder)()
+            handleSubmit(handleSaveProgressOrder)();
         } else if (actionType === 'submit') {
-            handleSubmit(handleSubmitPlaceOrder)()
+            if (isAlloGraftProduct) {
+                handleSubmit(handleSubmitAllograftPlaceOrder)();
+            } else {
+                handleSubmit(handleSubmitPlaceOrder)();
+            }
         }
     }
 
@@ -794,18 +894,18 @@ const requestInventoryConfirmation = () => {
                             <Box display="flex" flexDirection="column" sx={{ mb: 2 }} >
                                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap' }}>
                                     <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 1 }}>Ship To Facility</Typography>
-                                    {responseData?.is_facility_user === 'No' && (
+                                    {/* {responseData?.is_facility_user === 'No' && (
                                         <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }} onClick={() => handleOpenAddFacilityModal(true)}>
                                             <IconButton sx={{ padding: 0, marginRight: 1 }}>
                                                 <Icon icon="mdi:plus-circle-outline"></Icon>
                                             </IconButton>
                                             <Typography variant='div' sx={{ mb: 0 }} >Add Facility</Typography>
                                         </Box>
-                                    )}
+                                    )} */}
                                 </Box>
                             </Box>
                             <Box display="flex" flexDirection="column" sx={{ mb: 2 }} >
-                                <Controller
+                                {/* <Controller
                                     name="facility"
                                     control={control}
                                     // defaultValue={defaultFacility}
@@ -840,6 +940,364 @@ const requestInventoryConfirmation = () => {
                                             />
                                         );
                                     }}
+                                /> */}
+                                <Controller
+                                    name="facility"
+                                    control={control}
+                                    render={({ field }) => {
+
+
+                                        const handleChange = (event, newValue = null, reason) => {
+                                            if (reason !== "selectOption" && reason !== "clear") return;
+
+                                            hasUserChangedFacility.current = true;
+
+                                            if (
+                                                newValue &&
+                                                newValue.id &&
+                                                newValue.isFusionFacility === false
+                                            ) {
+                                                specialOptionSelectedRef.current = true;
+
+                                                field.onChange(newValue);
+                                                setSearchInput(newValue.fullName);
+                                                setSelectedFacility(newValue.id);
+
+                                                handleOpenAddFacilityModal();
+                                                setOpen(false);
+                                                return;
+                                            }
+
+                                            specialOptionSelectedRef.current = false;
+
+                                            field.onChange(newValue || null);
+
+                                            if (newValue) {
+                                                setSearchInput(newValue.fullName);
+                                                setSelectedFacility(newValue.id);
+                                                handleChangeFacilityAddress(newValue.number)
+                                            } else {
+                                                setSearchInput('');
+                                                setSelectedFacility(null);
+                                            }
+                                        };
+
+                                        const fetchFacilities = async (query, pageNum = 1) => {
+                                            if (pageNum > 1) setLoadingMore(true);
+                                            else setLoadingFacilities(true);
+
+                                            let errorMessage = null;
+
+                                            try {
+                                                const res = await billFacility.fetchSearchMyFacilities(
+                                                    salesRepId,
+                                                    query,
+                                                    pageNum
+                                                );
+
+                                                if (res?.messageType === "error") {
+                                                    errorMessage = res?.message || "Failed to load facilities";
+                                                    setFacilityError(errorMessage);
+                                                    setMyFacilities([]);
+                                                } else {
+                                                    setFacilityError(null);
+                                                    setMyFacilities(prev => {
+                                                        if (pageNum === 1) {
+                                                            return groupMyFacilitiesData(res?.data?.searched_facilities || []);
+                                                        } else {
+                                                            const updated = [...prev];
+                                                            const newGrouped = groupMyFacilitiesData(res?.data?.searched_facilities || []);
+
+                                                            newGrouped.forEach(group => {
+                                                                const existing = updated.find(g => g.group === group.group);
+                                                                if (existing) {
+                                                                    existing.options = [...existing.options, ...group.options];
+                                                                } else {
+                                                                    updated.push(group);
+                                                                }
+                                                            });
+
+                                                            return updated;
+                                                        }
+                                                    });
+                                                    setHasMore(res?.data?.hasMore ?? false);
+                                                    tryRestoreWithRetries();
+                                                }
+                                            } finally {
+                                                if (errorMessage) {
+                                                    setFacilityError(errorMessage);
+                                                }
+                                                setLoadingFacilities(false);
+                                                setLoadingMore(false);
+                                            }
+                                        };
+
+                                        const getLastVisibleOptionElement = (container) => {
+                                            if (!container) return null;
+                                            const optionEls = Array.from(container.querySelectorAll('li[data-option-id]'));
+                                            if (!optionEls.length) return null;
+
+                                            const containerRect = container.getBoundingClientRect();
+                                            let lastVisible = null;
+                                            for (const el of optionEls) {
+                                                const r = el.getBoundingClientRect();
+                                                if (r.top < containerRect.bottom) lastVisible = el;
+                                                else break;
+                                            }
+                                            return lastVisible;
+                                        };
+
+                                        const restoreSavedOptionPosition = () => {
+                                            const container = listboxRef.current || document.querySelector('ul[data-acuity-autocomplete="true"]');
+                                            if (!container || !savedOptionIdRef.current) return false;
+
+                                            const target = container.querySelector(`li[data-option-id="${savedOptionIdRef.current}"]`);
+                                            if (!target) return false;
+
+                                            const desiredScrollTop = Math.max(0, target.offsetTop - (savedOffsetRef.current || 0));
+                                            container.scrollTop = desiredScrollTop;
+                                            return true;
+                                        };
+
+
+                                        const tryRestoreWithRetries = () => {
+                                            let attempts = 0;
+                                            const maxAttempts = 12;
+                                            const interval = setInterval(() => {
+                                                const ok = restoreSavedOptionPosition();
+                                                if (ok || attempts >= maxAttempts) {
+                                                    clearInterval(interval);
+                                                    savedOptionIdRef.current = null;
+                                                    savedOffsetRef.current = 0;
+                                                }
+                                                attempts++;
+                                            }, 50);
+                                        };
+                                        const flatOptions = (myFacilities || []).flatMap(group =>
+                                            (group.options || []).map(option => ({
+                                                ...option,
+                                                group: group.group
+                                            }))
+                                        );
+
+                                        const value = field.value || null;
+                                        // useEffect(() => {
+                                        //     if (field.value && !defaultFacilityRef.current) {
+                                        //         defaultFacilityRef.current = field.value;
+                                        //         setSelectedFacility(field.value.id);
+                                        //         setSearchInput(field.value.fullName);
+                                        //     }
+                                        // }, [field.value]);
+
+                                        return (
+                                            <Autocomplete
+                                                autoSelect={false}
+                                                freeSolo
+                                                autoHighlight={false}
+                                                open={open}
+                                                autoComplete={false}
+                                                slotProps={{
+                                                    popper: {
+                                                        sx: {
+                                                            zIndex: 1
+                                                        }
+                                                    }
+                                                }}
+                                                onOpen={() => {
+                                                    setOpen(true);
+                                                    setPage(1);
+                                                    fetchFacilities(searchInput, 1);
+                                                    // fetchFacilities('', 1);
+                                                }}
+
+                                                onClose={(event, reason) => {
+                                                    if (reason === "toggleInput") return;
+
+                                                    if (specialOptionSelectedRef.current) {
+                                                        setOpen(false);
+                                                        return;
+                                                    }
+
+                                                    if (field.value) {
+                                                        setSearchInput(field.value.fullName);
+                                                    } else if (defaultFacilityRef.current) {
+                                                        field.onChange(defaultFacilityRef.current);
+                                                        setSearchInput(defaultFacilityRef.current.fullName);
+                                                        setSelectedFacility(
+                                                            defaultFacilityRef.current.id
+                                                        );
+                                                    }
+
+                                                    setOpen(false);
+                                                }}
+                                                multiple={false}
+                                                options={flatOptions}
+                                                filterOptions={(options) => options}
+                                                groupBy={(option) => option.group || null}
+                                                getOptionLabel={(option) =>
+                                                    typeof option === "string"
+                                                        ? option
+                                                        : option.fullName || ""
+                                                }
+                                                filterSelectedOptions={false}
+                                                sx={{ width: '100%', mb: 4 }}
+                                                value={value}
+                                                inputValue={searchInput || ''}
+                                                // onChange={handleChange}
+                                                onChange={(event, newValue, reason) =>
+                                                    handleChange(event, newValue, reason)
+                                                }
+                                                // onInputChange={(event, newInputValue, reason) => {
+                                                //     if (reason === "reset") {
+                                                //         if (field.value) {
+                                                //             setSearchInput(field.value.fullName);
+                                                //         }
+                                                //         return;
+                                                //     }
+
+                                                //     if (reason === "input") {
+                                                //         setSearchInput(newInputValue);
+
+                                                //         if (newInputValue === "") {
+                                                //             defaultFacilityRef.current = null;
+                                                //             setPage(1);
+                                                //             fetchFacilities("", 1);
+                                                //             return;
+                                                //         }
+
+                                                //         if (debounceRef.current) clearTimeout(debounceRef.current);
+
+                                                //         debounceRef.current = setTimeout(() => {
+                                                //             setPage(1);
+                                                //             fetchFacilities(newInputValue, 1);
+                                                //         }, 800);
+                                                //     }
+
+                                                //     if (reason === "clear") {
+                                                //         setSearchInput('');
+                                                //         setPage(1);
+                                                //         fetchFacilities('', 1);
+                                                //         defaultFacilityRef.current = null;
+                                                //     }
+                                                // }}
+                                                onInputChange={(event, newInputValue, reason) => {
+                                                    if (reason !== "input" && reason !== "clear") return;
+
+                                                    if (reason === "input") {
+                                                        hasUserChangedFacility.current = true;
+                                                        setSearchInput(newInputValue);
+
+                                                        if (debounceRef.current) clearTimeout(debounceRef.current);
+
+                                                        debounceRef.current = setTimeout(() => {
+                                                            setPage(1);
+                                                            fetchFacilities(newInputValue, 1);
+                                                        }, 800);
+                                                    }
+
+                                                    if (reason === "clear") {
+                                                        setSearchInput('');
+                                                        setPage(1);
+                                                        fetchFacilities('', 1);
+                                                    }
+                                                }}
+                                                noOptionsText={
+                                                    loadingFacilities
+                                                        ? 'Loading Facilities...'
+                                                        : facilityError
+                                                            ? facilityError
+                                                            : !hasMore && myFacilities.length === 0
+                                                                ? 'No recent facilities'
+                                                                : 'Type to search'
+                                                }
+                                                isOptionEqualToValue={(option, value) => {
+                                                    if (!option || !value) return false;
+
+                                                    return String(option.id) === String(value.id);
+                                                }}
+                                                renderInput={(params) => (
+                                                    <CustomTextField
+                                                        {...params}
+                                                        label=""
+                                                        error={!!errors.facility}
+                                                        helperText={errors.facility?.message}
+                                                        placeholder='Search by name or address'
+                                                        InputProps={{
+                                                            ...params.InputProps,
+                                                            endAdornment: (
+                                                                <>
+                                                                    {loadingFacilities ? (
+                                                                        <CircularProgress color="inherit" size={20} sx={{ mr: 1 }} />
+                                                                    ) : null}
+                                                                    {params.InputProps.endAdornment}
+                                                                </>
+                                                            ),
+                                                        }}
+                                                    />
+                                                )}
+                                                renderOption={(props, option) => (
+                                                    <li {...props} key={option.id} data-option-id={option.fullName}>
+                                                        <Box>
+                                                            <Typography variant="subtitle2" fontWeight="bold">
+                                                                {option.fullName}
+                                                            </Typography>
+                                                            <Typography variant="body2">
+                                                                {option.location}
+                                                            </Typography>
+                                                        </Box>
+                                                    </li>
+                                                )}
+                                                ListboxProps={{
+                                                    ref: listboxRef,
+                                                    'data-acuity-autocomplete': 'true',
+                                                    onScroll: async (event) => {
+                                                        const listboxNode = event.currentTarget;
+
+                                                        const reachedBottom =
+                                                            listboxNode.scrollTop + listboxNode.clientHeight >=
+                                                            listboxNode.scrollHeight - 5;
+
+                                                        if (reachedBottom && hasMore && !loadingMore) {
+                                                            const lastVisible = getLastVisibleOptionElement(listboxNode);
+                                                            if (lastVisible && lastVisible.dataset && lastVisible.dataset.optionId) {
+                                                                savedOptionIdRef.current = lastVisible.dataset.optionId;
+                                                                savedOffsetRef.current = lastVisible.offsetTop - listboxNode.scrollTop;
+                                                            } else {
+                                                                savedOptionIdRef.current = null;
+                                                                savedOffsetRef.current = 0;
+                                                            }
+
+                                                            const nextPage = page + 1;
+                                                            setPage(nextPage);
+
+                                                            await fetchFacilities(searchInput, nextPage);
+
+                                                            tryRestoreWithRetries();
+                                                        }
+                                                    }
+                                                }}
+                                                renderGroup={(params) => (
+                                                    <React.Fragment key={params.key}>
+                                                        <Typography component="li">
+                                                            <Box sx={{ fontWeight: 'bold', px: 2, py: 1 }}>
+                                                                {params.group}
+                                                            </Box>
+                                                        </Typography>
+                                                        {params.children}
+                                                        {loadingMore && (
+                                                            <Typography component="li">
+                                                                <Box sx={{ px: 2, py: 1, fontStyle: 'italic', color: 'gray' }}>
+                                                                    Loading more results...
+                                                                </Box>
+                                                            </Typography>
+                                                        )}
+                                                    </React.Fragment>
+                                                )}
+                                            />
+
+                                        );
+                                    }
+                                    }
                                 />
                             </Box>
                             <Box display="flex" flexDirection="column" sx={{ mb: 2, mt: 4 }} >
@@ -1041,7 +1499,11 @@ const requestInventoryConfirmation = () => {
                                                 <DatePicker
                                                     {...field}
                                                     format="MM/dd/yyyy"
-                                                    style={{ width: '100%' }}
+                                                    style={{
+                                                        width: '100%',
+                                                        border: error ? '1px solid red' : '',
+                                                        borderRadius: '6px'
+                                                    }}
                                                     placeholder="Select Date"
                                                     onChange={(date) => field.onChange(date)}
                                                     shouldDisableDate={(date) => {
@@ -1144,11 +1606,13 @@ const requestInventoryConfirmation = () => {
 
                 <Box className="requestInvenAction" display="flex" flexDirection="column" >
                     <Grid container sx={{ alignItems: 'center' }}>
-                        {isFrozenDistributor && (
-                            <Grid item xs={12} sm={12} md={12} lg={12}>
-                                <Typography variant='div' sx={{ fontSize: '14px', color: 'red' }}>Inventory ordering is temporarily paused while your distributorship completes a cycle count. Any orders <br /> placed will remain pending and will be submitted once the cycle count is finished.</Typography>
-                            </Grid>
-                        )}
+                        {(isAlloGraftProduct
+                            ? isDefaultFrozenDistributor
+                            : isFrozenDistributor) && (
+                                <Grid item xs={12} sm={12} md={12} lg={12}>
+                                    <Typography variant='div' sx={{ fontSize: '14px', color: 'red' }}>Inventory ordering is temporarily paused while your distributorship completes a cycle count. Any orders <br /> placed will remain pending and will be submitted once the cycle count is finished.</Typography>
+                                </Grid>
+                            )}
                         <Grid className="leftSide" item xs={12} sm={12} md={6} lg={6}>
                             <Typography variant='div' sx={{ fontSize: '16px' }}>Requests submitted after 4pm EST are processed the following business day.</Typography>
                         </Grid>
@@ -1156,7 +1620,7 @@ const requestInventoryConfirmation = () => {
                             <Button variant="outlined" onClick={handleChangeRoute}>Cancel</Button>
                             <Button variant="outlined" disabled={isTableEmpty} onClick={handleSaveProgressClick}>Save Progress</Button>
                             {isAlloGraftProduct ?
-                                <Button variant="contained" onClick={handleSubmit(handleSubmitAllograftPlaceOrder)} disabled={isTableEmpty || !isFormAllograftValid}>Request Inventory</Button>
+                                <Button variant="contained" onClick={handleRequestInventoryClick} disabled={isTableEmpty || !isFormAllograftValid}>Request Inventory</Button>
                                 : <Button variant="contained" onClick={handleRequestInventoryClick} disabled={isTableEmpty || !isFormValid()}>Request Inventory</Button>
                             }
                         </Grid>
@@ -1198,8 +1662,9 @@ const requestInventoryConfirmation = () => {
                 </DialogActions>
             </Dialog>
 
-            <AddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} hideFields={hideFields} setFacilityRefreshState={setFacilityRefreshState} facilityRefreshState={facilityRefreshState} />
-
+            {openAddFacilityModal &&
+                <NewAddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} hideFields={hideFields} setFacilityRefreshState={setFacilityRefreshState} facilityRefreshState={facilityRefreshState} selectedFacilityDetails={selectedFacilityDetails} />
+            }
         </div >
     )
 }
