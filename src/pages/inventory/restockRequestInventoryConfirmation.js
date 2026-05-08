@@ -1911,17 +1911,18 @@ const restockRequestInventoryConfirmation = () => {
                             <Box className="requestInvenAction" display="flex" flexDirection="column" >
                                 <Grid container spacing={5} sx={{ alignItems: 'center', my: 3 }}>
                                     <Grid className="leftSide" item xs={12} sm={12} md={6} lg={6}>
+                                        {isDefaultFrozenDistributor && (
+                                            <Grid item xs={12} sm={12} md={12} lg={12}>
+                                                <Typography variant='div' sx={{ fontSize: '14px', color: 'red' }}>Inventory ordering is temporarily paused while your distributorship completes a cycle count. Any orders <br /> placed will remain pending and will be submitted once the cycle count is finished.</Typography>
+                                            </Grid>
+                                        )}
+
                                         {partsData?.length > 0 &&
                                             (
                                                 <>
                                                     <Typography variant='div' sx={{ fontSize: '16px' }}>If other items were on your Case, you can request them in the next step.</Typography><br />
                                                 </>
                                             )}
-                                        {isDefaultFrozenDistributor && (
-                                            <Grid item xs={12} sm={12} md={12} lg={12}>
-                                                <Typography variant='div' sx={{ fontSize: '14px', color: 'red' }}>Inventory ordering is temporarily paused while your distributorship completes a cycle count. Any orders <br /> placed will remain pending and will be submitted once the cycle count is finished.</Typography>
-                                            </Grid>
-                                        )}
                                         <Typography variant='div' sx={{ fontSize: '16px' }}>Requests submitted after 4pm EST are processed the following business day.</Typography>
                                     </Grid>
                                     <Grid className="rightSide" item xs={12} sm={12} md={6} lg={6} sx={{ display: 'flex', flexWrap: 'wrap', flexDirection: 'row', justifyContent: 'end', gap: 4 }}>
