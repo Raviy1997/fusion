@@ -34,6 +34,7 @@ import { DashboardLoadingProvider } from './DashboardLoadingContext'
 import { DivisionProvider } from './settings/DivisionContext'
 import { SyncCronsProvider } from './settings/SyncCronsContext'
 import { SterileKitsProvider } from './settings/SterileKitsContext'
+import { CycleCountProvider } from './settings/CycleCountContext'
 
 const AppProvider = ({ children }) => {
     return (
@@ -70,7 +71,9 @@ const AppProvider = ({ children }) => {
                                                                                                                                 <DivisionProvider>
                                                                                                                                     <SyncCronsProvider>
                                                                                                                                         <SterileKitsProvider>
-                                                                                                                                            {children}
+                                                                                                                                            <CycleCountProvider>
+                                                                                                                                                {children}
+                                                                                                                                            </CycleCountProvider>
                                                                                                                                         </SterileKitsProvider>
                                                                                                                                     </SyncCronsProvider>
                                                                                                                                 </DivisionProvider>
