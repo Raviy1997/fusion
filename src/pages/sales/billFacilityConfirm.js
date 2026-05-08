@@ -195,7 +195,7 @@ const billFacilityConfirm = () => {
     const toplockSkus = responseData?.toplock_skus || ''
     const isItemsHasOnlyToplockProduct = responseData?.is_items_has_only_toplock_product || ''
     const floorPriceItems = responseData?.floor_price_items || []
-
+    const percufixProducts = responseData?.percufix_products;
 
     const mappedSurgeryTypes = (selectSurgeryType || []).map(item => ({
         id: item.surgery_type_id,
@@ -594,8 +594,8 @@ const billFacilityConfirm = () => {
 
     useEffect(() => {
         if (cartItems && cartItems.length > 0) {
-            const lmrItem = cartItems.find(item =>
-                item.product_name && item.product_name.toUpperCase().includes("LMR")
+            const lmrItem = cartItems.filter(item =>
+                item.product_name && item.product_name.toUpperCase().endsWith("LMR")
             );
             if (lmrItem) {
                 setLmrProduct(lmrItem);
@@ -689,7 +689,7 @@ const billFacilityConfirm = () => {
 
     const handleClickSaveProgress = (override = false, isSaveProgress = false) => {
         if (responseData?.is_so_items_has_LMR_implant === 1) {
-            const lmrItem = cartItems.find(item =>
+            const lmrItem = cartItems.filter(item =>
                 item.product_name?.toUpperCase().endsWith("(LMR)")
             )
             if (lmrItem) {
@@ -795,7 +795,7 @@ const billFacilityConfirm = () => {
 
     const handleClickSubmit = () => {
         if (responseData.is_so_items_has_LMR_implant === 1) {
-            const lmrItem = cartItems.find(item =>
+            const lmrItem = cartItems.filter(item =>
                 item.product_name?.toUpperCase().endsWith("(LMR)")
             )
             if (lmrItem) {
@@ -1770,11 +1770,13 @@ const billFacilityConfirm = () => {
                                 <tbody>
                                     {(submissionType !== "LapiLock_No" &&
                                         submissionType !== "Lapilock-CodeOnly-ED" &&
-                                        submissionType !== "capcode") ? (
+                                        submissionType !== "capcode" &&
+                                        submissionType !== 'PBCO' &&
+                                        submissionType !== 'PBCD') ? (
                                         cartItems?.map((item, index) => {
                                             const isLapiLocked = lapilockWithCapCodes.includes(item.product_number);
 
-                                            if (submissionType === "LapiLock_Yes" || submissionType === "Normal") {
+                                            if (submissionType === "LapiLock_Yes" || submissionType === "Normal" || submissionType === "PBCI") {
                                                 return (
                                                     <tr key={index}>
                                                         <td>
@@ -1866,7 +1868,8 @@ const billFacilityConfirm = () => {
                                             const isLapiLocked = lapilockWithCapCodes.includes(item.product_number);
 
                                             // const shouldShowAddOns = submissionTypeEd.includes(submissionType)
-                                            const shouldShowAddOns = submissionTypeEd.includes(submissionType) && isLapiLocked;
+                                            const isPercuFix = percufixProducts.includes(item.product_number);
+                                            const shouldShowAddOns = (submissionTypeEd.includes(submissionType) && isLapiLocked) || (submissionTypeEd.includes(submissionType) && isPercuFix);
 
                                             // (submissionType === "Lapilock-CodeOnly-ED" || submissionType === "capcode") &&
                                             // isLapiLocked;
