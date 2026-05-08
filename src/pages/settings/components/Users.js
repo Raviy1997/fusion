@@ -970,7 +970,7 @@ const Users = () => {
             setCustomMenuData(storedCustomMenu)
             setInitialUserRolesData(updatedDataToUse);
             if (!storedCustomMenu?.length) {
-                setDefaultMenuData(JSON.parse(JSON.stringify(res.data)));
+                setDefaultMenuData(JSON.parse(JSON.stringify(res?.data?.role_menu)));
             } else {
                 setDefaultMenuData([]);
             }
@@ -1006,7 +1006,8 @@ const Users = () => {
                 roles: defaultRole || null,
                 inRegions: regionDataObj || null,
                 general_menu_accessibility: userDetails?.general_menu_accessibility || [],
-                ship_radio: userDetails?.ship_radio || 'Yes',
+                // ship_radio: userDetails?.ship_radio || 'Yes',
+                ship_radio: userDetails?.ship_inventory || 'Yes',
                 primary_area: userDetails?.primary_distribution_service_area || '',
                 secondary_area: userDetails?.secondary_distribution_service_area || '',
                 legal_name: userDetails?.distributor || '',
@@ -1038,6 +1039,7 @@ const Users = () => {
             resetEdit(formData)
             setOpenEditUser(true)
         }
+        console.log("API ship_radio:", userDetails, userDetails?.ship_radio)
     };
 
 
@@ -1509,6 +1511,8 @@ const Users = () => {
                 items = updatedUserRolesData;
             } else if (hadCustomMenu) {
                 items = updatedUserRolesData;
+            } else {
+                items = defaultMenuData
             }
 
             const myRoleId = data.roles?.roleID || null;
@@ -1530,7 +1534,7 @@ const Users = () => {
                 ship_city: city,
                 ship_state: state,
                 ship_zip: zip,
-
+                ship_inventory: data.ship_radio,
                 items,
                 regionID: updatedRegion.regionID ?? data.regionID,
                 regionName: updatedRegion.region_name ?? data.region_name,

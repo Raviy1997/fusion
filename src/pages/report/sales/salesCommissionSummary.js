@@ -1,5 +1,5 @@
 import React, { useState, forwardRef, useEffect, useRef, useMemo } from 'react'
-import { Box, Button, Card, Checkbox, Grid, FormControlLabel, FormGroup, MenuItem, Typography, Chip } from '@mui/material'
+import { Box, Button, Card, Checkbox, Grid, FormControlLabel,CircularProgress, FormGroup, MenuItem, Typography, Chip } from '@mui/material'
 import Head from 'next/head'
 import CustomTextField from 'src/@core/components/mui/text-field'
 import "react-datepicker/dist/react-datepicker.css";
@@ -17,7 +17,8 @@ import { useDashboardAnalytics } from 'src/hooks/dashboards/DashboardAnalytics';
 const salesCommissionSummary = () => {
 
     const reports = useSalesReports()
-    const { setLoading } = useSpinner()
+    // const { setLoading } = useSpinner()
+    const [pageLoading, setPageLoading] = useState(false)
     const router = useRouter()
     const containerRef = useRef(null)
     const prevIdsRef = useRef([]);
@@ -30,7 +31,8 @@ const salesCommissionSummary = () => {
     }, [])
 
     useEffect(() => {
-        setLoading(reports.loading || productCategory.loading)
+        // setLoading(reports.loading || productCategory.loading)
+        setPageLoading(reports.loading || productCategory.loading)
     }, [reports.loading, productCategory.loading])
 
 
@@ -489,7 +491,12 @@ const salesCommissionSummary = () => {
             </Box>
 
 
-            <Grid className="reports-block custom-wrrpr" container spacing={1}>
+            <Grid className="reports-block custom-wrrpr" container spacing={1}  sx={{ position: 'relative' }}>
+                {pageLoading && (
+  <Box className="ModuleloaderV2">
+    <CircularProgress />
+  </Box>
+)}
                 <Grid item xs={12} sm={8} md={8} lg={6} sx={{ margin: '0 auto' }}>
                     <Card sx={{ padding: 5 }}>
                         <form onSubmit={handleSubmit(onSubmit)}>

@@ -1,5 +1,5 @@
 import React, { useState, forwardRef, useEffect, useMemo, useRef } from 'react'
-import { Box, Button, Card, Grid, Checkbox, FormControlLabel, FormGroup, MenuItem, Typography, TextField, InputAdornment } from '@mui/material'
+import { Box, Button, Card, Grid, Checkbox, FormControlLabel, FormGroup, MenuItem, Typography, TextField, InputAdornment,CircularProgress } from '@mui/material'
 import Head from 'next/head'
 import CustomTextField from 'src/@core/components/mui/text-field'
 import addDays from 'date-fns/addDays'
@@ -34,9 +34,9 @@ const schema = yup.object().shape({
 
 const royaltyReport = () => {
 
-
+const [pageLoading, setPageLoading] = useState(false)
     const reports = useSalesReports()
-    const { setLoading } = useSpinner()
+    // const { setLoading } = useSpinner()
     const router = useRouter()
     const containerRef = useRef(null)
 
@@ -45,7 +45,8 @@ const royaltyReport = () => {
     }, [])
 
     useEffect(() => {
-        setLoading(reports.loading)
+        setPageLoading(reports.loading)
+        // setLoading(reports.loading)
     }, [reports.loading])
 
     const physicianData = reports?.filteredMiscRoyaltyReport?.physicians || [];
@@ -162,7 +163,12 @@ const royaltyReport = () => {
             </Box>
 
 
-            <Grid className="reports-block custom-wrrpr" container spacing={1}>
+            <Grid className="reports-block custom-wrrpr" container spacing={1}  sx={{ position: 'relative' }}>
+                {pageLoading && (
+  <Box className="ModuleloaderV2">
+    <CircularProgress />
+  </Box>
+)}
                 <Grid item xs={12} sm={8} md={8} lg={6} sx={{ margin: '0 auto' }}>
                     <Card sx={{ padding: 5 }}>
                         <form onSubmit={handleSubmit(onSubmit)}>
