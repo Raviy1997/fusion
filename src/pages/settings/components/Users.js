@@ -207,7 +207,7 @@ const Users = () => {
     const [selectedRow, setSelectedRow] = useState(null);
     const [anchorEl, setAnchorEl] = useState(null)
     const storedUser = localStorage.getItem('userData');
-    console.log(storedUser, "storedUser")
+
     const [lastSavedShipping, setLastSavedShipping] = useState(null)
     const [inviteLoading, setInviteLoading] = useState(false);
     const [accessType, setAccessType] = useState('default');
@@ -1082,6 +1082,7 @@ const Users = () => {
         resetEdit(null)
         setOpenEditUser(false)
         setActiveDropdown(null)
+        setShippingAddress({ address: '', city: '', state: '', zip: '' })
     }
 
 
@@ -1606,11 +1607,8 @@ const Users = () => {
                 }
                 setUserId(null)
                 setActiveDropdown(null)
-                console.log("ewkjdbwe", data)
-                if (data.ship_radio === 'Yes') {
-                    setShippingAddress({ address: '', city: '', state: '', zip: '' })
-                    setLastSavedShipping(null)
-                }
+                setShippingAddress({ address: '', city: '', state: '', zip: '' })
+                setLastSavedShipping(null)
                 handleClickCloseEditUser()
             }
 
