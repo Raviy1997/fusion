@@ -54,8 +54,11 @@ const schema = yup.object().shape({
     last_name: yup.string().required('Last Name is required'),
     phone: yup
         .string()
-        .matches(/^\d{10}$/, 'Phone number must be 10 digits')
-        .required('Phone is required'),
+        .required('Phone Number is required')
+        .matches(
+            /^[+]?[\d\s()-]{10,}$/,
+            'Enter a valid phone number'
+        ),
     talentLMS_password: yup.string().required('TalentLMS Password is required'),
     primary_address: yup.string().required('Primary Address is required'),
     primary_city: yup.string().required('Primary City is required'),
@@ -1288,6 +1291,8 @@ const Users = () => {
         const res = await usersData.submitUserApproval(payload)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleClickCloseAccountApproval()
+            await usersData.fetchUsersForApproval();
+            await usersData.fetchApprovedUsers();
         }
     };
 

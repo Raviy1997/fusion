@@ -111,8 +111,8 @@ const UsersProvider = ({ children }) => {
             })
             if (response?.messageCode === 200 && response?.messageType === 'success') {
                 toast.success(response?.message || 'User approval submitted successfully')
-                await fetchUsersForApproval();
-                await fetchApprovedUsers();
+                // await fetchUsersForApproval();
+                // await fetchApprovedUsers();
             } else { }
             return response
         } catch (error) {
