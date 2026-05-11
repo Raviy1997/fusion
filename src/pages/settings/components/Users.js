@@ -177,7 +177,10 @@ const shippingSchema = yup.object().shape({
     shipping_address: yup.string().required('Shipping Address is required'),
     shipping_city: yup.string().required('Shipping City is required'),
     shipping_state: yup.string().required('Shipping State is required'),
-    shipping_zip: yup.string().required('Shipping Zip is required'),
+    shipping_zip: yup
+        .string()
+        .matches(/^[0-9]+$/, 'Zip must contain numbers only')
+        .required('Zip is required'),
 })
 
 
@@ -1071,9 +1074,9 @@ const Users = () => {
             //     zip: userDetails?.shipping_zip || '',
             // });
             resetEdit(formData)
+            setShowEditButton(userDetails?.ship_inventory === 'No' && hasAddress);
             setOpenEditUser(true)
         }
-        console.log("API ship_radio:", userDetails, userDetails?.ship_radio)
     };
 
 
@@ -1082,9 +1085,9 @@ const Users = () => {
         resetEdit(null)
         setOpenEditUser(false)
         setActiveDropdown(null)
-        setShippingAddress({ address: '', city: '', state: '', zip: '' })
+        resetShippingAddressForm()
+        setShowEditButton(false);
     }
-
 
     const {
         control,
@@ -1194,7 +1197,17 @@ const Users = () => {
         resolver: yupResolver(shippingSchema)
     })
 
-
+    useEffect(() => {
+        const user = userDetails?.users?.[0]
+        if (user) {
+            resetShippingAddressForm({
+                shipping_address: user?.shipping_address || '',
+                shipping_city: user?.shipping_city || '',
+                shipping_state: user?.shipping_state || '',
+                shipping_zip: user?.shipping_zip || ''
+            });
+        }
+    }, [userDetails, resetShippingAddressForm]);
 
     useEffect(() => {
         if (!updatedUserRolesData?.length) return
