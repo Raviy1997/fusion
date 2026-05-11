@@ -54,8 +54,11 @@ const schema = yup.object().shape({
     last_name: yup.string().required('Last Name is required'),
     phone: yup
         .string()
-        .matches(/^\d{10}$/, 'Phone number must be 10 digits')
-        .required('Phone is required'),
+        .required('Phone Number is required')
+        .matches(
+            /^[+]?[\d\s()-]{10,}$/,
+            'Enter a valid phone number'
+        ),
     talentLMS_password: yup.string().required('TalentLMS Password is required'),
     primary_address: yup.string().required('Primary Address is required'),
     primary_city: yup.string().required('Primary City is required'),
@@ -177,7 +180,10 @@ const shippingSchema = yup.object().shape({
     shipping_address: yup.string().required('Shipping Address is required'),
     shipping_city: yup.string().required('Shipping City is required'),
     shipping_state: yup.string().required('Shipping State is required'),
-    shipping_zip: yup.string().required('Shipping Zip is required'),
+    shipping_zip: yup
+        .string()
+        .matches(/^[0-9]+$/, 'Zip must contain numbers only')
+        .required('Zip is required'),
 })
 
 
@@ -207,7 +213,7 @@ const Users = () => {
     const [selectedRow, setSelectedRow] = useState(null);
     const [anchorEl, setAnchorEl] = useState(null)
     const storedUser = localStorage.getItem('userData');
-    console.log(storedUser, "storedUser")
+
     const [lastSavedShipping, setLastSavedShipping] = useState(null)
     const [inviteLoading, setInviteLoading] = useState(false);
     const [accessType, setAccessType] = useState('default');
@@ -1071,9 +1077,9 @@ const Users = () => {
             //     zip: userDetails?.shipping_zip || '',
             // });
             resetEdit(formData)
+            setShowEditButton(userDetails?.ship_inventory === 'No' && hasAddress);
             setOpenEditUser(true)
         }
-        console.log("API ship_radio:", userDetails, userDetails?.ship_radio)
     };
 
 
@@ -1082,8 +1088,9 @@ const Users = () => {
         resetEdit(null)
         setOpenEditUser(false)
         setActiveDropdown(null)
+        resetShippingAddressForm()
+        setShowEditButton(false);
     }
-
 
     const {
         control,
@@ -1193,7 +1200,17 @@ const Users = () => {
         resolver: yupResolver(shippingSchema)
     })
 
-
+    useEffect(() => {
+        const user = userDetails?.users?.[0]
+        if (user) {
+            resetShippingAddressForm({
+                shipping_address: user?.shipping_address || '',
+                shipping_city: user?.shipping_city || '',
+                shipping_state: user?.shipping_state || '',
+                shipping_zip: user?.shipping_zip || ''
+            });
+        }
+    }, [userDetails, resetShippingAddressForm]);
 
     useEffect(() => {
         if (!updatedUserRolesData?.length) return
@@ -1274,6 +1291,8 @@ const Users = () => {
         const res = await usersData.submitUserApproval(payload)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleClickCloseAccountApproval()
+            await usersData.fetchUsersForApproval();
+            await usersData.fetchApprovedUsers();
         }
     };
 
@@ -1606,11 +1625,8 @@ const Users = () => {
                 }
                 setUserId(null)
                 setActiveDropdown(null)
-                console.log("ewkjdbwe", data)
-                if (data.ship_radio === 'Yes') {
-                    setShippingAddress({ address: '', city: '', state: '', zip: '' })
-                    setLastSavedShipping(null)
-                }
+                setShippingAddress({ address: '', city: '', state: '', zip: '' })
+                setLastSavedShipping(null)
                 handleClickCloseEditUser()
             }
 
