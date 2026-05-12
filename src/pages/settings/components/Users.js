@@ -489,6 +489,18 @@ const Users = () => {
                                     <>
                                         <MenuItem
                                             onClick={() => {
+                                                handleClickOpenEditUser(selectedRow)
+                                                handleCloseMenu()
+                                            }}
+                                        >
+                                            <ListItemIcon>
+                                                <Icon icon="mdi:square-edit-outline" fontSize={20} />
+                                            </ListItemIcon>
+                                            <ListItemText primary="View/Edit" />
+                                        </MenuItem>
+
+                                        <MenuItem
+                                            onClick={() => {
                                                 handleClickOpenDeactivate(selectedRow)
                                                 handleCloseMenu()
                                             }}
