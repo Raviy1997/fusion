@@ -825,16 +825,16 @@ const requestInventoryConfirmation = () => {
     };
 
     const handleSaveProgressClick = () => {
-        const isFrozen = isAlloGraftProduct
-            ? isDefaultFrozenDistributor
-            : isFrozenDistributor;
+        // const isFrozen = isAlloGraftProduct
+        //     ? isDefaultFrozenDistributor
+        //     : isFrozenDistributor;
 
-        if (isFrozen) {
-            setActionType('save')
-            setOpenWarningModal(true)
-        } else {
-            handleSubmit(handleSaveProgressOrder)()
-        }
+        // if (isFrozen) {
+        //     setActionType('save')
+        //     setOpenWarningModal(true)
+        // } else {
+        handleSubmit(handleSaveProgressOrder)()
+        // }
     }
 
     const handleModalConfirm = () => {
