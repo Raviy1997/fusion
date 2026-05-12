@@ -197,7 +197,6 @@ const billFacilityConfirm = () => {
     const floorPriceItems = responseData?.floor_price_items || []
     const percufixProducts = responseData?.percufix_products;
 
-
     const mappedSurgeryTypes = (selectSurgeryType || []).map(item => ({
         id: item.surgery_type_id,
         name: item.surgery_type_name
@@ -570,6 +569,7 @@ const billFacilityConfirm = () => {
     const address = responseData?.address || []
     const cartItems = responseData?.items || []
     const trayNumbers = responseData?.serial_numbers || []
+
     // const physicians = billFacility?.acuityDoctors?.data?.searched_doctors || []
 
     const floorModalShownRef = useRef(false)
@@ -582,6 +582,7 @@ const billFacilityConfirm = () => {
                 initialPrices[item.product_number] = item.unit_price.toString()
             })
             setEditedFloorPrices(initialPrices)
+
             // setOpenFloorPriceModal(true)
         }
     }, [responseData, floorPriceItems.length])
@@ -693,8 +694,10 @@ const billFacilityConfirm = () => {
             )
             if (lmrItem) {
                 setLmrProduct(lmrItem)
+
                 // setActionType('save')
                 setOpenLmrFeedback(true)
+
                 // setPendingOverride(true)
                 return
             }
@@ -703,6 +706,7 @@ const billFacilityConfirm = () => {
         if (isItemHasToplockProduct) {
             setToplockSource('saveProgress')
             handleClickOpenTopLockWarningModal()
+
             return
         }
 
@@ -717,6 +721,7 @@ const billFacilityConfirm = () => {
             handleSaveProgress(feedback, override, true)
         } else if (actionType === 'submit' && responseData.is_so_items_has_LMR_implant === 1 && responseData?.is_item_has_override_price_request !== 'Yes') {
             handleSubmitOrder(feedback)
+
             // handleSaveProgress(feedback, override, false)
         } else {
             handleSaveProgress(feedback, override, false)
@@ -728,18 +733,26 @@ const billFacilityConfirm = () => {
 
 
     const handleFloorOverrideConfirm = () => {
-        if (!floorOverrideReason.trim()) { setFloorOverrideReasonError(true); return }
+        if (!floorOverrideReason.trim()) {
+            setFloorOverrideReasonError(true);
+
+            return
+        }
         setResponseData(prev => {
             if (!prev) return prev
+
             const updatedItems = (prev.items || []).map(item => {
                 const editedPrice = editedFloorPrices[item.product_number]
                 if (editedPrice !== undefined) {
                     const newUnitPrice = parseFloat(editedPrice) || parseFloat(item.unit_price)
                     const qty = parseFloat(item.qnt) || 1
+
                     return { ...item, unit_price: newUnitPrice, total_price: (newUnitPrice * qty).toFixed(2) }
                 }
+
                 return item
             })
+
             return { ...prev, items: updatedItems }
         })
         sessionStorage.setItem('floorOverrideReason', floorOverrideReason)
@@ -753,19 +766,25 @@ const billFacilityConfirm = () => {
     const handleFloorAdjustPrice = () => {
         setResponseData(prev => {
             if (!prev) return prev
+
             const updatedItems = (prev.items || []).map(item => {
                 const editedPrice = editedFloorPrices[item.product_number]
                 if (editedPrice !== undefined) {
                     const newUnitPrice = parseFloat(editedPrice) || parseFloat(item.unit_price)
                     const qty = parseFloat(item.qnt) || 1
+
                     return { ...item, unit_price: newUnitPrice, total_price: (newUnitPrice * qty).toFixed(2) }
                 }
+
                 return item
             })
+
             const remainingFloorItems = (prev.floor_price_items || []).filter(fi => {
                 const editedPrice = parseFloat(editedFloorPrices[fi.product_number] || fi.unit_price)
+
                 return editedPrice < parseFloat(fi.full_commission_price)
             })
+
             return { ...prev, items: updatedItems, floor_price_items: remainingFloorItems }
         })
         setOpenFloorPriceModal(false)
@@ -783,6 +802,7 @@ const billFacilityConfirm = () => {
                 setLmrProduct(lmrItem)
                 setActionType('submit')
                 setOpenLmrFeedback(true)
+
                 return
             }
         }
@@ -791,11 +811,13 @@ const billFacilityConfirm = () => {
         if (isItemHasToplockProduct) {
             setToplockSource('saveProgress')
             handleClickOpenTopLockWarningModal()
+
             return
         }
 
         if (pendingFloorOverride || pendingFloorOverrideRef.current) {
             setOpenOverrideWarningModal(true)
+
             return
         }
 
@@ -888,8 +910,10 @@ const billFacilityConfirm = () => {
     const handleSubmitOrder = async (feedback = {}) => {
         if (pendingFloorOverride || pendingFloorOverrideRef.current) {
             await handleSaveProgress(feedback, false, false)
+
             return
         }
+
         const res = await billFacility.createOrderInBillFacilityConfirm({
             customer_number: responseData?.customer_number,
             submission_type: responseData?.submission_type,
@@ -936,6 +960,7 @@ const billFacilityConfirm = () => {
             surgeryTypes: formData?.surgeryTypes,
             division_id: responseData?.division_id || '',
             fusion_facility_id: responseData?.fusion_facility_id || '',
+
             // btn_type: 'Save-Progress'
         })
 
@@ -981,6 +1006,7 @@ const billFacilityConfirm = () => {
         if (/^\d+$/.test(s)) return true;
         if (/^(?=.*\d)[A-Za-z0-9]+$/.test(s)) return true;
         if (/^(?=.*\d)[A-Za-z0-9-]+$/.test(s)) return true;
+
         return false;
     };
 
@@ -1009,6 +1035,7 @@ const billFacilityConfirm = () => {
 
     const isFormValid = () => {
         const po = formData.facilityPoNumber || '';
+
         const skipAllValidation =
             responseData?.is_item_has_override_price_request === 'Yes';
 
@@ -1018,6 +1045,7 @@ const billFacilityConfirm = () => {
             if (isRole11) {
                 return true;
             }
+
             return true;
         }
 
@@ -1163,6 +1191,7 @@ const billFacilityConfirm = () => {
                                                         const soItems = responseData?.items || [];
 
                                                         const soProductNumbers = soItems.map(item => item.product_number?.trim());
+
                                                         const allAreMetalogix = soProductNumbers.some(productNumber =>
                                                             metalogixItems.includes(productNumber)
                                                         );
@@ -1170,6 +1199,7 @@ const billFacilityConfirm = () => {
                                                         if (allAreMetalogix) {
                                                             setPendingMetalogixSelect(true);
                                                             setOpenMetalogixWarningModal(true);
+
                                                             return;
                                                         }
                                                         setFormData(prev => ({
@@ -1229,6 +1259,7 @@ const billFacilityConfirm = () => {
                                         backgroundColor: '#f8f7fa !important',
                                     }
                                 }}
+
                                 // value={formData?.facilityPoNumber}
                                 value={
                                     (isOverride || pendingFloorOverride)
@@ -1319,7 +1350,7 @@ const billFacilityConfirm = () => {
                                     (
                                         <>
                                             <Grid item xs={12} sm={6}>
-                                                <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                                <Box display="flex" flexDirection="column" >
                                                     <label>Date Of Surgery {isOverride ? '' : <span className='astrick-sign'>*</span>}</label>
                                                     {/* <CustomTextField
                                             fullWidth
@@ -1332,6 +1363,7 @@ const billFacilityConfirm = () => {
                                                         oneTap={true}
                                                         value={formData.dateOfSurgery}
                                                         onChange={(value) => handleChange('dateOfSurgery', value)}
+
                                                     // shouldDisableDate={(date) => {
                                                     //     const today = new Date();
                                                     //     today.setHours(0, 0, 0, 0);
@@ -1341,7 +1373,7 @@ const billFacilityConfirm = () => {
                                                 </Box>
                                             </Grid>
                                             <Grid item xs={12} sm={6}>
-                                                <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                                <Box display="flex" flexDirection="column"  >
                                                     <label>Doctor Name {isOverride ? '' : <span className='astrick-sign'>*</span>} </label>
                                                     <Controller
                                                         name="doctor"
@@ -1408,6 +1440,7 @@ const billFacilityConfirm = () => {
                                                                     if (r.top < containerRect.bottom) lastVisible = el;
                                                                     else break;
                                                                 }
+
                                                                 return lastVisible;
                                                             };
 
@@ -1420,6 +1453,7 @@ const billFacilityConfirm = () => {
 
                                                                 const desiredScrollTop = Math.max(0, target.offsetTop - (savedOffsetRef.current || 0));
                                                                 container.scrollTop = desiredScrollTop;
+
                                                                 return true;
                                                             };
 
@@ -1427,6 +1461,7 @@ const billFacilityConfirm = () => {
                                                             const tryRestoreWithRetries = () => {
                                                                 let attempts = 0;
                                                                 const maxAttempts = 12;
+
                                                                 const interval = setInterval(() => {
                                                                     const ok = restoreSavedOptionPosition();
                                                                     if (ok || attempts >= maxAttempts) {
@@ -1564,7 +1599,7 @@ const billFacilityConfirm = () => {
                                                 </Box>
                                             </Grid>
                                             <Grid item xs={12} sm={6}>
-                                                <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                                <Box display="flex" flexDirection="column"  >
                                                     <label>Patient Initials and Patient Number {isOverride ? '' : <span className='astrick-sign'>*</span>}</label>
                                                     <CustomTextField
                                                         fullWidth
@@ -1576,7 +1611,7 @@ const billFacilityConfirm = () => {
                                             </Grid>
 
                                             <Grid item xs={12} sm={6}>
-                                                <Box display="flex" flexDirection="column" sx={{ mb: 5 }} >
+                                                <Box display="flex" flexDirection="column" >
                                                     <label>Surgery Type {isOverride ? '' : <span className='astrick-sign'>*</span>} </label>
                                                     <Controller
                                                         name="surgeryType"
@@ -1656,7 +1691,7 @@ const billFacilityConfirm = () => {
                             <Typography variant='h4' sx={{ fontSize: '18.48px', mb: 2 }}>Add Fees to Case</Typography>
                             <Grid container spacing={5}>
                                 <Grid item xs={12} sm={6}>
-                                    <FormGroup row sx={{ mt: 3, width: '100%' }}>
+                                    <FormGroup className='fusion_billFacility' row sx={{ mt: 3, width: '100%', alignItems: 'center' }}>
                                         <Typography variant='div' sx={{ fontSize: '16px', width: '82%' }}>Bill Facility for Shipping & Handling</Typography>
                                         <FormControlLabel
                                             control={
@@ -1673,14 +1708,14 @@ const billFacilityConfirm = () => {
                                                             setShippingPrice(0);
                                                         }
                                                     }}
-                                                    sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
+                                                    sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black', pt: 0 } }}
                                                 />
                                             }
                                         />
                                     </FormGroup>
                                 </Grid>
                                 <Grid item xs={12} sm={6}>
-                                    <FormGroup row sx={{ mt: 3, width: '100%' }} >
+                                    <FormGroup className='fusion_billFacility' row sx={{ mt: 3, width: '100%', alignItems: 'center' }} >
                                         <Typography variant='div' sx={{ fontSize: '16px', width: '82%' }}>Bill Facility for Processing/Loaner</Typography>
                                         <FormControlLabel
                                             control={
@@ -1697,7 +1732,7 @@ const billFacilityConfirm = () => {
                                                             setProcessingPrice(0);
                                                         }
                                                     }}
-                                                    sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black' } }}
+                                                    sx={{ '& .MuiSvgIcon-root': { color: 'black', borderColor: 'black', pt: 0 } }}
                                                 />
                                             }
                                         />
@@ -1716,7 +1751,7 @@ const billFacilityConfirm = () => {
                                     alignItems: "center",
                                     mb: 5, flexWrap: 'wrap'
                                 }}>
-                                <Typography variant='div' sx={{ fontSize: '16px', px: 2, pt: 3 }}>Hide Prices</Typography>
+                                <Typography variant='div' sx={{ fontSize: '16px', px: 2, pt: 0 }}>Hide Prices</Typography>
                                 <Switch
                                     className="cus_switch"
                                     checked={isSwitchOn}
@@ -1831,6 +1866,7 @@ const billFacilityConfirm = () => {
                                     ) : (
                                         cartItems?.map((item, index) => {
                                             const isLapiLocked = lapilockWithCapCodes.includes(item.product_number);
+
                                             // const shouldShowAddOns = submissionTypeEd.includes(submissionType)
                                             const isPercuFix = percufixProducts.includes(item.product_number);
                                             const shouldShowAddOns = (submissionTypeEd.includes(submissionType) && isLapiLocked) || (submissionTypeEd.includes(submissionType) && isPercuFix);
@@ -1906,6 +1942,7 @@ const billFacilityConfirm = () => {
                                         className={isFormValid() ? 'after' : 'before'}
                                         onClick={() => {
                                             setSaveProgressClicked(true)
+
                                             // handleClickSaveProgress(false)
                                             setActionType('save')
                                             handleClickSaveProgress(false, true)
@@ -2057,6 +2094,7 @@ const billFacilityConfirm = () => {
 
 
             <LMRFeedbackModal open={openLmrFeedback} handleOpen={handleClickOpenOpenLmrFeedback} handleClose={handleClickCloseLmrFeedback} product={lmrProduct}
+
                 // onSubmitFeedback={() => {
                 //     setOpenLmrFeedback(false)
                 //     if (pendingSaveProgress) {
@@ -2197,12 +2235,14 @@ const billFacilityConfirm = () => {
                     const fullCommissionFloor = parseFloat(caseSummary.full_commission_floor || 0)
 
                     const floorItemNumbers = new Set(floorPriceItems.map(i => i.product_number))
+
                     const nonFloorTotal = (responseData?.items || [])
                         .filter(i => !floorItemNumbers.has(i.product_number))
                         .reduce((sum, i) => sum + parseFloat(i.total_price || 0), 0)
 
                     const floorItemsTotal = floorPriceItems.reduce((sum, item) => {
                         const editedPrice = parseFloat(editedFloorPrices[item.product_number] ?? item.unit_price) || 0
+
                         return sum + editedPrice * parseFloat(item.quantity || 1)
                     }, 0)
 
@@ -2376,6 +2416,7 @@ const billFacilityConfirm = () => {
                                 {(() => {
                                     const noCommissionFloor = floorPriceItems.reduce((sum, item) => {
                                         const qty = parseFloat(item.quantity || 1)
+
                                         return sum + parseFloat(item.no_commission_price || 0) * qty
                                     }, 0)
                                     const range = fullCommissionFloor - noCommissionFloor
@@ -2385,6 +2426,7 @@ const billFacilityConfirm = () => {
                                     const deductionPct = Math.round(100 - pct)
                                     const deductionLabel = isAtFull ? 'No deduction' : isAtNone ? '100% deduction' : `~${deductionPct}% deduction`
                                     const clampedPct = Math.min(85, Math.max(15, pct))
+
                                     return (
                                         <Box sx={{ px: 1, pb: 1, pt: 0.5, flexShrink: 0, overflow: 'visible' }}>
                                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 3 }}>
@@ -2449,20 +2491,25 @@ const billFacilityConfirm = () => {
                                         onClick={() => {
                                             setResponseData(prev => {
                                                 if (!prev) return prev
+
                                                 const updatedItems = (prev.items || []).map(item => {
                                                     const editedPrice = editedFloorPrices[item.product_number]
                                                     if (editedPrice !== undefined) {
                                                         const newUnitPrice = parseFloat(editedPrice) || parseFloat(item.unit_price)
                                                         const qty = parseFloat(item.qnt) || 1
+
                                                         return { ...item, unit_price: newUnitPrice, total_price: (newUnitPrice * qty).toFixed(2) }
                                                     }
+
                                                     return item
                                                 })
+
                                                 return { ...prev, items: updatedItems, floor_price_items: [] }
                                             })
                                             setOpenFloorPriceModal(false)
                                             setFloorOverrideReason('')
                                             setFloorOverrideReasonError(false)
+
                                             //the submit button will show
                                             // "Submit Override Request" naturally if is_item_has_override_price_request === 'Yes'
                                         }}

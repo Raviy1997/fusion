@@ -45,6 +45,7 @@ import { UsersContext } from 'src/context/settings/UsersContext';
 import { useAuth } from 'src/hooks/authentication/useAuth';
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
+
 // import Icon from "src/@core/components/icon"
 
 const schema = yup.object().shape({
@@ -53,8 +54,11 @@ const schema = yup.object().shape({
     last_name: yup.string().required('Last Name is required'),
     phone: yup
         .string()
-        .matches(/^\d{10}$/, 'Phone number must be 10 digits')
-        .required('Phone is required'),
+        .required('Phone Number is required')
+        .matches(
+            /^[+]?[\d\s()-]{10,}$/,
+            'Enter a valid phone number'
+        ),
     talentLMS_password: yup.string().required('TalentLMS Password is required'),
     primary_address: yup.string().required('Primary Address is required'),
     primary_city: yup.string().required('Primary City is required'),
@@ -176,7 +180,10 @@ const shippingSchema = yup.object().shape({
     shipping_address: yup.string().required('Shipping Address is required'),
     shipping_city: yup.string().required('Shipping City is required'),
     shipping_state: yup.string().required('Shipping State is required'),
-    shipping_zip: yup.string().required('Shipping Zip is required'),
+    shipping_zip: yup
+        .string()
+        .matches(/^[0-9]+$/, 'Zip must contain numbers only')
+        .required('Zip is required'),
 })
 
 
@@ -206,7 +213,8 @@ const Users = () => {
     const [selectedRow, setSelectedRow] = useState(null);
     const [anchorEl, setAnchorEl] = useState(null)
     const storedUser = localStorage.getItem('userData');
-    console.log(storedUser, "storedUser")
+
+    const [lastSavedShipping, setLastSavedShipping] = useState(null)
     const [inviteLoading, setInviteLoading] = useState(false);
     const [accessType, setAccessType] = useState('default');
     const parsedUser = storedUser ? JSON.parse(storedUser) : null;
@@ -528,7 +536,7 @@ const Users = () => {
                     </Box>
                 ),
             },
-             {
+            {
                 accessorKey: 'role',
                 header: 'Role',
                 Cell: ({ row }) => (
@@ -546,7 +554,7 @@ const Users = () => {
                     </Typography>
                 ),
             },
-           
+
             {
                 accessorKey: 'username',
                 header: 'Username',
@@ -577,10 +585,10 @@ const Users = () => {
         ],
         []
     );
-const [loginLoading, setLoginLoading] = useState(false)
-const [editLoading, setEditLoading] = useState(false)
-const [resetLoading, setResetLoading] = useState(false)
-const [deactivateLoading, setDeactivateLoading] = useState(false)
+    const [loginLoading, setLoginLoading] = useState(false)
+    const [editLoading, setEditLoading] = useState(false)
+    const [resetLoading, setResetLoading] = useState(false)
+    const [deactivateLoading, setDeactivateLoading] = useState(false)
     const usersData = useUsers()
     const smsData = useSms()
     const roles = userRoles()
@@ -887,28 +895,30 @@ const [deactivateLoading, setDeactivateLoading] = useState(false)
             shippingAddress.state &&
             shippingAddress.zip;
 
-        if (!hasAddress) {
-            resetShippingAddressForm({
-                shipping_address: '',
-                shipping_city: '',
-                shipping_state: '',
-                shipping_zip: ''
-            });
-            setValueEdit('ship_radio', 'Yes');
-        }
+        // if (!hasAddress) {
+        //     resetShippingAddressForm({
+        //         shipping_address: '',
+        //         shipping_city: '',
+        //         shipping_state: '',
+        //         shipping_zip: ''
+        //     });
+        //     setValueEdit('ship_radio', 'Yes');
+        // }
         setOpenShippingAddress(false);
     };
 
     const handleSwitchToYes = () => {
-        resetShippingAddressForm({
-            shipping_address: '',
-            shipping_city: '',
-            shipping_state: '',
-            shipping_zip: ''
-        });
-        setShippingAddress({ address: '', city: '', state: '', zip: '' });
-        setShowEditButton(false);
-        setValueEdit('ship_radio', 'Yes');
+        // resetShippingAddressForm({
+        //     shipping_address: '',
+        //     shipping_city: '',
+        //     shipping_state: '',
+        //     shipping_zip: ''
+        // });
+        // setShippingAddress({ address: '', city: '', state: '', zip: '' });
+        // setShowEditButton(false);
+        // setValueEdit('ship_radio', 'Yes');
+        setValueEdit('ship_radio', 'Yes')
+        setOpenShippingAddress(false)
         setOpenShippingAddress(false);
     };
 
@@ -1006,7 +1016,12 @@ const [deactivateLoading, setDeactivateLoading] = useState(false)
                 roles: defaultRole || null,
                 inRegions: regionDataObj || null,
                 general_menu_accessibility: userDetails?.general_menu_accessibility || [],
-                ship_radio: userDetails?.ship_radio || 'Yes',
+                // ship_radio: userDetails?.ship_radio || 'Yes',
+                ship_radio: userDetails?.ship_inventory || 'Yes',
+                shipping_address: userDetails?.shipping_address || '',
+                shipping_city: userDetails?.shipping_city || '',
+                shipping_state: userDetails?.shipping_state || '',
+                shipping_zip: userDetails?.shipping_zip || '',
                 primary_area: userDetails?.primary_distribution_service_area || '',
                 secondary_area: userDetails?.secondary_distribution_service_area || '',
                 legal_name: userDetails?.distributor || '',
@@ -1034,8 +1049,35 @@ const [deactivateLoading, setDeactivateLoading] = useState(false)
                 commission_rate_type: userDetails?.commission_rate_type || 'fixed',
                 commission_rate: userDetails?.commission_rate ?? '',
             };
+            // setShippingAddress({
+            //     address: userDetails?.shipping_address || '',
+            //     city: userDetails?.shipping_city || '',
+            //     state: userDetails?.shipping_state || '',
+            //     zip: userDetails?.shipping_zip || '',
+            // });
+            const apiShipping = {
+                address: userDetails?.shipping_address || '',
+                city: userDetails?.shipping_city || '',
+                state: userDetails?.shipping_state || '',
+                zip: userDetails?.shipping_zip || '',
+            };
 
+            setShippingAddress(apiShipping);
+            const hasAddress =
+                apiShipping.address &&
+                apiShipping.city &&
+                apiShipping.state &&
+                apiShipping.zip;
+
+            setLastSavedShipping(hasAddress ? apiShipping : null);
+            // setLastSavedShipping({
+            //     address: userDetails?.shipping_address || '',
+            //     city: userDetails?.shipping_city || '',
+            //     state: userDetails?.shipping_state || '',
+            //     zip: userDetails?.shipping_zip || '',
+            // });
             resetEdit(formData)
+            setShowEditButton(userDetails?.ship_inventory === 'No' && hasAddress);
             setOpenEditUser(true)
         }
     };
@@ -1046,8 +1088,9 @@ const [deactivateLoading, setDeactivateLoading] = useState(false)
         resetEdit(null)
         setOpenEditUser(false)
         setActiveDropdown(null)
+        resetShippingAddressForm()
+        setShowEditButton(false);
     }
-
 
     const {
         control,
@@ -1157,7 +1200,17 @@ const [deactivateLoading, setDeactivateLoading] = useState(false)
         resolver: yupResolver(shippingSchema)
     })
 
-
+    useEffect(() => {
+        const user = userDetails?.users?.[0]
+        if (user) {
+            resetShippingAddressForm({
+                shipping_address: user?.shipping_address || '',
+                shipping_city: user?.shipping_city || '',
+                shipping_state: user?.shipping_state || '',
+                shipping_zip: user?.shipping_zip || ''
+            });
+        }
+    }, [userDetails, resetShippingAddressForm]);
 
     useEffect(() => {
         if (!updatedUserRolesData?.length) return
@@ -1214,7 +1267,7 @@ const [deactivateLoading, setDeactivateLoading] = useState(false)
             newAddress.zip;
 
         setShowEditButton(hasAddress);
-
+        setLastSavedShipping(newAddress)
         setValueEdit('ship_radio', hasAddress ? 'No' : 'Yes');
         setOpenShippingAddress(false);
     };
@@ -1238,6 +1291,8 @@ const [deactivateLoading, setDeactivateLoading] = useState(false)
         const res = await usersData.submitUserApproval(payload)
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleClickCloseAccountApproval()
+            await usersData.fetchUsersForApproval();
+            await usersData.fetchApprovedUsers();
         }
     };
 
@@ -1383,6 +1438,7 @@ const [deactivateLoading, setDeactivateLoading] = useState(false)
 
     const checkboxOptions = [
         'Announcement',
+        'Cycle Count',
         'Sterile Kits',
         'CAP Codes',
         'Divisions',
@@ -1486,99 +1542,100 @@ const [deactivateLoading, setDeactivateLoading] = useState(false)
     //         handleClickCloseEditUser()
     //     }
     // };
-const onsubmitEditUser = async (data) => {
+    const onsubmitEditUser = async (data) => {
 
-    try {
-        setEditLoading(true)
+        try {
+            setEditLoading(true)
 
-        const updatedRegion = data.inRegions || {};
+            const updatedRegion = data.inRegions || {};
 
-        const updatedRole = data.roles?.roleName || "";
-        const { address, city, state, zip } = shippingAddress;
+            const updatedRole = data.roles?.roleName || "";
+            const { address, city, state, zip } = shippingAddress;
 
-        let items = null;
+            let items = null;
 
-        const isUserChangedRoles =
-            JSON.stringify(updatedUserRolesData) !== JSON.stringify(initialUserRolesData);
+            const isUserChangedRoles =
+                JSON.stringify(updatedUserRolesData) !== JSON.stringify(initialUserRolesData);
 
-        const hadCustomMenu =
-            defaultMenuData.length === 0;
+            const hadCustomMenu =
+                defaultMenuData.length === 0;
 
-        if (isUserChangedRoles) {
-            items = updatedUserRolesData;
-        } else if (hadCustomMenu) {
-            items = updatedUserRolesData;
-        } else {
-            items = defaultMenuData
-        }
-
-        const myRoleId = data.roles?.roleID || null;
-
-        const updatedData = {
-            ...data,
-            phone_number: data.phone,
-            city: data.primary_city,
-            state: data.primary_state,
-            zip: data.primary_zip,
-            legal_name: data.legal_name,
-            primary_area: data.primary_area,
-            secondary_area: data.secondary_area,
-            job_title: data.job_title,
-            myRegion: updatedRegion.regionID ?? data.regionID,
-            general_settings: data.general_menu_accessibility,
-            ship_primary_address: address,
-
-            ship_city: city,
-            ship_state: state,
-            ship_zip: zip,
-
-            items,
-            regionID: updatedRegion.regionID ?? data.regionID,
-            regionName: updatedRegion.region_name ?? data.region_name,
-            dist_or_salesrep: updatedRole,
-            my_role_id: myRoleId,
-            iam: updatedRole,
-            facility_class_id: data.facilityVisibility,
-            custom_doctor: data.additionalDoctorVisibility[0]?.id,
-            facility_name: data.facilityName || "",
-            facility_phone: data.facilityPhone || "",
-            facility_street: data.facilityStreet || "",
-            facility_city: data.facilityCity || "",
-            facility_state: data.facilityState || "",
-            facility_zip: data.facilityZip || "",
-            facility_country: data.facilityCountry || "",
-            userID: userId,
-            productCategories: data.productCategories || [],
-            nationalAccountsRegions: (data.nationalAccountRegions || []).map(acc => acc.id),
-            file: data.w9_file || null,
-            additional_distributors: (data.additionalDistributorVisibility || []).filter(
-                d => !d?.default_flag
-            ),
-            commission_rate_type: data.commission_rate_type || 'fixed',
-            commission_rate: data.commission_rate ?? '',
-        };
-
-        const res = await usersData.updateUser(updatedData)
-
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            if (uncheckedPermissions.length > 0) {
-                await usersData.deleteUncheckedPermissions({
-                    userID: userId,
-                    roleID: data.roles?.roleID,
-                    uncheckedPermissions
-                })
+            if (isUserChangedRoles) {
+                items = updatedUserRolesData;
+            } else if (hadCustomMenu) {
+                items = updatedUserRolesData;
+            } else {
+                items = defaultMenuData
             }
-            setUserId(null)
-            setActiveDropdown(null)
-            handleClickCloseEditUser()
-        }
 
-    } catch (err) {
-        console.error(err)
-    } finally {
-        setEditLoading(false) 
-    }
-};
+            const myRoleId = data.roles?.roleID || null;
+
+            const updatedData = {
+                ...data,
+                phone_number: data.phone,
+                city: data.primary_city,
+                state: data.primary_state,
+                zip: data.primary_zip,
+                legal_name: data.legal_name,
+                primary_area: data.primary_area,
+                secondary_area: data.secondary_area,
+                job_title: data.job_title,
+                myRegion: updatedRegion.regionID ?? data.regionID,
+                general_settings: data.general_menu_accessibility,
+                shipping_address: address,
+                shipping_city: city,
+                shipping_state: state,
+                shipping_zip: zip,
+                ship_inventory: data.ship_radio,
+                items,
+                regionID: updatedRegion.regionID ?? data.regionID,
+                regionName: updatedRegion.region_name ?? data.region_name,
+                dist_or_salesrep: updatedRole,
+                my_role_id: myRoleId,
+                iam: updatedRole,
+                facility_class_id: data.facilityVisibility,
+                custom_doctor: data.additionalDoctorVisibility[0]?.id,
+                facility_name: data.facilityName || "",
+                facility_phone: data.facilityPhone || "",
+                facility_street: data.facilityStreet || "",
+                facility_city: data.facilityCity || "",
+                facility_state: data.facilityState || "",
+                facility_zip: data.facilityZip || "",
+                facility_country: data.facilityCountry || "",
+                userID: userId,
+                productCategories: data.productCategories || [],
+                nationalAccountsRegions: (data.nationalAccountRegions || []).map(acc => acc.id),
+                file: data.w9_file || null,
+                additional_distributors: (data.additionalDistributorVisibility || []).filter(
+                    d => !d?.default_flag
+                ),
+                commission_rate_type: data.commission_rate_type || 'fixed',
+                commission_rate: data.commission_rate ?? '',
+            };
+
+            const res = await usersData.updateUser(updatedData)
+
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                if (uncheckedPermissions.length > 0) {
+                    await usersData.deleteUncheckedPermissions({
+                        userID: userId,
+                        roleID: data.roles?.roleID,
+                        uncheckedPermissions
+                    })
+                }
+                setUserId(null)
+                setActiveDropdown(null)
+                setShippingAddress({ address: '', city: '', state: '', zip: '' })
+                setLastSavedShipping(null)
+                handleClickCloseEditUser()
+            }
+
+        } catch (err) {
+            console.error(err)
+        } finally {
+            setEditLoading(false)
+        }
+    };
 
     // const sendUserInvite = async (data) => {
     //     const payload = {
@@ -1591,40 +1648,40 @@ const onsubmitEditUser = async (data) => {
     //         handleCloseAddRole()
     //     }
     // }
-const sendUserInvite = async (data) => {
-  setInviteLoading(true);
-  try {
-    const payload = {
-      to_email: data.email,
-      roleID: data.roles?.roleID
+    const sendUserInvite = async (data) => {
+        setInviteLoading(true);
+        try {
+            const payload = {
+                to_email: data.email,
+                roleID: data.roles?.roleID
+            };
+            const res = await usersData.inviteUser(payload);
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                handleCloseAddRole();
+            }
+        } finally {
+            setInviteLoading(false);
+        }
     };
-    const res = await usersData.inviteUser(payload);
-    if (res?.messageCode === 200 && res?.messageType === 'success') {
-      handleCloseAddRole();
-    }
-  } finally {
-    setInviteLoading(false);
-  }
-};
     // const onSubmitResetPassword = async (data) => {
     //     const res = await usersData.resetPassword(selectedUser?.username, data.newPassword)
     //     if (res?.messageCode === 200 && res?.messageType === 'success') {
     //         handleClickCloseResetPassword()
     //     }
     // }
-const onSubmitResetPassword = async (data) => {
-    try {
-        setResetLoading(true)
-        const res = await usersData.resetPassword(selectedUser?.username, data.newPassword)
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            handleClickCloseResetPassword()
+    const onSubmitResetPassword = async (data) => {
+        try {
+            setResetLoading(true)
+            const res = await usersData.resetPassword(selectedUser?.username, data.newPassword)
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                handleClickCloseResetPassword()
+            }
+        } catch (err) {
+            console.error(err)
+        } finally {
+            setResetLoading(false)
         }
-    } catch (err) {
-        console.error(err)
-    } finally {
-        setResetLoading(false)
     }
-}
     // const handleUserStatusChange = async () => {
     //     if (!selectedUser) return
 
@@ -1635,25 +1692,25 @@ const onSubmitResetPassword = async (data) => {
     //         handleClickCloseDeactivate()
     //     }
     // }
-const handleUserStatusChange = async () => {
-    if (!selectedUser) return
+    const handleUserStatusChange = async () => {
+        if (!selectedUser) return
 
-    try {
-        setDeactivateLoading(true)
+        try {
+            setDeactivateLoading(true)
 
-        const action = selectedUser.is_active ? 0 : 1
-        const res = await usersData.userAction(selectedUser.username, action)
+            const action = selectedUser.is_active ? 0 : 1
+            const res = await usersData.userAction(selectedUser.username, action)
 
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            handleClickCloseDeactivate()
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                handleClickCloseDeactivate()
+            }
+
+        } catch (err) {
+            console.error(err)
+        } finally {
+            setDeactivateLoading(false)
         }
-
-    } catch (err) {
-        console.error(err)
-    } finally {
-        setDeactivateLoading(false)
     }
-}
     const [activeDropdown, setActiveDropdown] = useState(null)
     // const handleConfirmLoginAs = async () => {
     //     if (!selectedUser?.email) return
@@ -1685,47 +1742,47 @@ const handleUserStatusChange = async () => {
     //         // setOpenLogin(false)
     //     }
     // }
-const handleConfirmLoginAs = async () => {
-    if (!selectedUser?.email) return
+    const handleConfirmLoginAs = async () => {
+        if (!selectedUser?.email) return
 
-    const isAlreadyImpersonating = localStorage.getItem('isImpersonating') === 'true'
+        const isAlreadyImpersonating = localStorage.getItem('isImpersonating') === 'true'
 
-    const storedUser = localStorage.getItem('userData');
-    const parsedUser = storedUser ? JSON.parse(storedUser) : null;
-    const isUserAlreadyLoggedIn = parsedUser?.useremail || parsedUser?.email || null;
+        const storedUser = localStorage.getItem('userData');
+        const parsedUser = storedUser ? JSON.parse(storedUser) : null;
+        const isUserAlreadyLoggedIn = parsedUser?.useremail || parsedUser?.email || null;
 
-    if (isUserAlreadyLoggedIn === selectedUser?.email) {
-        toast.error('User Already Logged In')
-        return
-    }
-
-    if (isAlreadyImpersonating) {
-        toast.error(
-            'You are currently logged in as another user. Please revert to your original account before attempting to log in as a different user.'
-        )
-        return
-    }
-
-    try {
-        setLoginLoading(true) 
-localStorage.setItem(
-  'previousUserRoute',
-  `${router.route}?impersonateUserTab=users`
-)
-        // localStorage.setItem('previousUserRoute', router.route)
-        const res = await usersData.loginAsUser(selectedUser.email)
-        setOpenLogin(false)
-
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            router.replace('/')
+        if (isUserAlreadyLoggedIn === selectedUser?.email) {
+            toast.error('User Already Logged In')
+            return
         }
 
-    } catch (err) {
-        console.error(err)
-    } finally {
-        setLoginLoading(false) 
+        if (isAlreadyImpersonating) {
+            toast.error(
+                'You are currently logged in as another user. Please revert to your original account before attempting to log in as a different user.'
+            )
+            return
+        }
+
+        try {
+            setLoginLoading(true)
+            localStorage.setItem(
+                'previousUserRoute',
+                `${router.route}?impersonateUserTab=users`
+            )
+            // localStorage.setItem('previousUserRoute', router.route)
+            const res = await usersData.loginAsUser(selectedUser.email)
+            setOpenLogin(false)
+
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                router.replace('/')
+            }
+
+        } catch (err) {
+            console.error(err)
+        } finally {
+            setLoginLoading(false)
+        }
     }
-}
     const handleExportUsersToCSV = async () => {
         const response = await usersData.exportAllUsers()
         if (response?.messageCode === 200 && response?.messageType === 'success') {
@@ -2617,14 +2674,14 @@ localStorage.setItem(
                         <Button onClick={handleCloseAddRole} variant='outlined'>
                             Cancel
                         </Button>
-                       <Button
-  type='submit'
-  variant='contained'
-  color='warning'
-  disabled={inviteLoading}
->
-    {inviteLoading ? <CircularProgress size={18} color="inherit" /> : 'Save' }
-</Button>
+                        <Button
+                            type='submit'
+                            variant='contained'
+                            color='warning'
+                            disabled={inviteLoading}
+                        >
+                            {inviteLoading ? <CircularProgress size={18} color="inherit" /> : 'Save'}
+                        </Button>
                     </DialogActions>
                 </form>
             </Dialog>
@@ -2652,7 +2709,7 @@ localStorage.setItem(
                 </DialogContent>
                 <DialogActions className="cus-secondary-redbtn">
                     <Button onClick={handleClickCloseDeactivate} variant='outlined'>No</Button>
-                    <Button  disabled={deactivateLoading} variant='contained' color='warning' onClick={handleUserStatusChange}> {deactivateLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Yes'}</Button>
+                    <Button disabled={deactivateLoading} variant='contained' color='warning' onClick={handleUserStatusChange}> {deactivateLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Yes'}</Button>
                 </DialogActions>
             </Dialog>
 
@@ -2680,7 +2737,7 @@ localStorage.setItem(
                 </DialogContent>
                 <DialogActions className="cus-secondary-greenbtn">
                     <Button onClick={handleClickCloseLogin} variant='outlined'>No</Button>
-                    <Button variant='contained' color='warning' type='button'  disabled={loginLoading} onClick={handleConfirmLoginAs}>
+                    <Button variant='contained' color='warning' type='button' disabled={loginLoading} onClick={handleConfirmLoginAs}>
                         {loginLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Yes'}
                     </Button>
                 </DialogActions>
@@ -3342,7 +3399,22 @@ localStorage.setItem(
                                                             <RadioGroup
                                                                 row
                                                                 value={field.value}
-                                                                onChange={field.onChange}
+                                                                // onChange={field.onChange}
+                                                                onChange={(e) => {
+                                                                    const value = e.target.value
+                                                                    field.onChange(value)
+                                                                    if (value === 'No') {
+                                                                        setShippingAddress(
+                                                                            lastSavedShipping || {
+                                                                                address: '',
+                                                                                city: '',
+                                                                                state: '',
+                                                                                zip: ''
+                                                                            }
+                                                                        )
+                                                                        setOpenShippingAddress(true)
+                                                                    }
+                                                                }}
                                                             >
                                                                 <Box className="cus-radiobtn" sx={{ display: 'flex', gap: 2 }}>
                                                                     <FormControlLabel
@@ -4474,7 +4546,7 @@ localStorage.setItem(
                                 </Typography>
                             </Grid>
                             <Grid item xs={12} md={4} sx={{ textAlign: 'end' }} >
-                                <Button variant='contained' type='submit'  disabled={editLoading}> {editLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Save'}</Button>
+                                <Button variant='contained' type='submit' disabled={editLoading}> {editLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Save'}</Button>
                             </Grid>
                         </Grid>
                     </DialogActions>
@@ -4567,7 +4639,7 @@ localStorage.setItem(
                             </Grid>
 
                             <Grid item xs={12} sm={6} md={4}>
-                                <Controller
+                                {/* <Controller
                                     name='phone'
                                     control={control}
                                     rules={{ required: 'Phone Number is required' }}
@@ -4580,6 +4652,55 @@ localStorage.setItem(
                                             helperText={errors.phone?.message}
                                         />
                                     )}
+                                /> */}
+                                <Controller
+                                    name="phone"
+                                    control={control}
+                                    rules={{ required: 'Phone Number is required' }}
+                                    render={({ field }) => {
+                                        let safeValue = field.value || '+1'
+
+                                        if (safeValue && !safeValue.startsWith('+1')) {
+                                            const digits = safeValue.replace(/\D/g, '').slice(-10)
+                                            safeValue = `+1${digits}`
+                                        }
+
+                                        const handlePhoneChange = (value) => {
+                                            let digits = value.replace(/\D/g, '')
+
+                                            if (digits.startsWith('1')) {
+                                                digits = digits.slice(1)
+                                            }
+
+                                            digits = digits.slice(0, 10)
+
+                                            field.onChange(`+1${digits}`)
+                                        }
+
+                                        return (
+                                            <>
+                                                <PhoneInput
+                                                    country="us"
+                                                    onlyCountries={['us']}
+                                                    disableDropdown
+                                                    countryCodeEditable={false}
+                                                    value={safeValue}
+                                                    onChange={handlePhoneChange}
+                                                    inputProps={{
+                                                        name: field.name,
+                                                        autoComplete: 'off'
+                                                    }}
+                                                    specialLabel="Phone Number"
+                                                />
+
+                                                {errors.phone && (
+                                                    <Typography variant="caption" color="error">
+                                                        {errors.phone.message}
+                                                    </Typography>
+                                                )}
+                                            </>
+                                        )
+                                    }}
                                 />
                             </Grid>
 

@@ -1857,7 +1857,6 @@ const createSalesOrder = () => {
 
                                                     <InputAdornment position="end" sx={{ gap: 0.5 }}>
 
-                                                        {/* ❌ Clear icon (MUI jaisa) */}
                                                         {searchTerm && (
                                                             <IconButton
                                                                 size="small"
@@ -3181,9 +3180,10 @@ const createSalesOrder = () => {
             </Box>
 
 
-            <NewAddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} hideFields={hideFields}
-                setFacilityRefreshState={setFacilityRefreshState} facilityRefreshState={facilityRefreshState} selectedFacilityDetails={selectedFacilityDetails} />
-
+            {openAddFacilityModal &&
+                <NewAddFacility open={openAddFacilityModal} handleOpen={handleOpenAddFacilityModal} handleClose={handleCloseAddFacilityModal} hideFields={hideFields}
+                    setFacilityRefreshState={setFacilityRefreshState} facilityRefreshState={facilityRefreshState} selectedFacilityDetails={selectedFacilityDetails} />
+            }
 
             <AddItemModal open={openAddItem} handleOpen={handleClickOpenAddItem} handleClose={handleClickCloseAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} allograftProducts={allograftProducts} isPriceLocked={isPriceLocked} myRole={myRole} />
 

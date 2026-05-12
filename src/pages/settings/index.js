@@ -44,6 +44,7 @@ import NationalAccountsMap from './components/NationalAccountsMap'
 import Divisions from './components/Divisions'
 import SyncCrons from './components/SyncCrons'
 import SterileKits from './components/SterileKits'
+import CycleCount from './components/CycleCount'
 
 
 
@@ -88,26 +89,27 @@ const SettingPage = () => {
   //   router.replace('/settings', undefined, { shallow: true })
   // }
   // }
-const handleChange = (event, newValue) => {
-  if (router.query.impersonateUserTab) {
-    router.replace('/settings', undefined, { shallow: true }).then(() => {
+  const handleChange = (event, newValue) => {
+    if (router.query.impersonateUserTab) {
+      router.replace('/settings', undefined, { shallow: true }).then(() => {
+        setValue(newValue)
+        setSettingsValue(newValue)
+      })
+    } else {
       setValue(newValue)
       setSettingsValue(newValue)
-    })
-  } else {
-    setValue(newValue)
-    setSettingsValue(newValue)
+    }
   }
-}
   const userData = useAuth()
 
   const menuData = userData?.user?.roleMenu || [];
   const customSettingsAccesss = userData?.user?.general_menu_accessibility || null;
   const [settingsValue, setSettingsValue] = useState('');
 
-const router = useRouter()
+  const router = useRouter()
   const menuItems = [
     { id: 'announcement', label: 'Announcement', icon: 'mdi:volume-high' },
+    { id: 'cycleCount', label: 'Cycle Count', icon: 'mdi:autorenew' },
     { id: 'sterileKits', label: 'Sterile Kits', icon: 'mdi:school' },
     // { id: 'capCodes', label: 'CAP Codes', icon: 'mdi:school' },
     { id: 'divisions', label: 'Divisions', icon: 'mdi:school' },
@@ -152,6 +154,7 @@ const router = useRouter()
   const tabContentMap = {
     announcement: (<Announcement />),
     capCodes: (<CapCodes />),
+    cycleCount: (<CycleCount />),
     sterileKits: (<SterileKits />),
     divisions: (<Divisions />),
     // distributors: (<Distributors />),
@@ -186,39 +189,39 @@ const router = useRouter()
       setPrevMenu(filteredMenuItems);
     }
   }, [filteredMenuItems]);
-// useEffect(() => {
-//   if (!router.isReady || filteredMenuItems.length === 0) return;
-//   const isMenuChanged = JSON.stringify(prevMenu) !== JSON.stringify(filteredMenuItems);
-//   if (isMenuChanged) {
-//     const tabFromQuery = router.query.impersonateUserTab;
-//     if (
-//       tabFromQuery &&
-//       filteredMenuItems.some(item => item.id === tabFromQuery)
-//     ) {
-//       setValue(tabFromQuery);
-//       setSettingsValue(tabFromQuery);
-//     } else {
-//       setValue(filteredMenuItems[0].id);
-//       setSettingsValue(filteredMenuItems[0].id);
-//     }
-//     setPrevMenu(filteredMenuItems);
-//   }
-// }, [filteredMenuItems, router.isReady]);
+  // useEffect(() => {
+  //   if (!router.isReady || filteredMenuItems.length === 0) return;
+  //   const isMenuChanged = JSON.stringify(prevMenu) !== JSON.stringify(filteredMenuItems);
+  //   if (isMenuChanged) {
+  //     const tabFromQuery = router.query.impersonateUserTab;
+  //     if (
+  //       tabFromQuery &&
+  //       filteredMenuItems.some(item => item.id === tabFromQuery)
+  //     ) {
+  //       setValue(tabFromQuery);
+  //       setSettingsValue(tabFromQuery);
+  //     } else {
+  //       setValue(filteredMenuItems[0].id);
+  //       setSettingsValue(filteredMenuItems[0].id);
+  //     }
+  //     setPrevMenu(filteredMenuItems);
+  //   }
+  // }, [filteredMenuItems, router.isReady]);
 
 
-useEffect(() => {
-  if (!router.isReady) return
+  useEffect(() => {
+    if (!router.isReady) return
 
-  const tabFromQuery = router.query.impersonateUserTab
+    const tabFromQuery = router.query.impersonateUserTab
 
-  if (
-    tabFromQuery &&
-    filteredMenuItems.some(item => item.id === tabFromQuery)
-  ) {
-    setValue(tabFromQuery)
-    setSettingsValue(tabFromQuery)
-  }
-}, [router.isReady, filteredMenuItems])
+    if (
+      tabFromQuery &&
+      filteredMenuItems.some(item => item.id === tabFromQuery)
+    ) {
+      setValue(tabFromQuery)
+      setSettingsValue(tabFromQuery)
+    }
+  }, [router.isReady, filteredMenuItems])
 
   return (
     <>
