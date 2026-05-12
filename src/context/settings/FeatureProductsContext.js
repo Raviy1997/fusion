@@ -351,13 +351,13 @@ const FeaturedProductsProvider = ({ children }) => {
                 throw new Error('Invalid parameters passed to fetchLapiLockProductDetails.');
             }
 
-            if (response?.messageCode === 200 && response?.message === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
                 // toast.success(response?.message || 'Product details fetched successfully');
                 setLlProductInfo(response?.data)
-                return response;
             } else {
                 toast.error(response?.message || 'Failed to fetch product details');
             }
+            return response;
         } catch (error) {
             console.error('Error fetching LAPI lock product details:', error);
             toast.error(error?.response?.data?.message || 'Failed to fetch product details');
