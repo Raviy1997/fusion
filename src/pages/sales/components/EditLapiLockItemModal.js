@@ -808,7 +808,7 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
         });
 
 
-        if (res?.messageCode === 200 && res?.message === 'success') {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             let productData = res?.data?.products_details;
             productData = {
                 ...productData,
@@ -1706,7 +1706,7 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
                         fusionFacilityId: selectedCustomer?.fusion_facility_id
                     });
 
-                    if (res?.messageCode === 200 && res?.message === 'success') {
+                    if (res?.messageCode === 200 && res?.messageType === 'success') {
                         setLlProductResponse(res);
 
                         if (invoiceFormat === 'Yes' || invoiceFormat === 'Lapilock-CodeOnly-ED') {
