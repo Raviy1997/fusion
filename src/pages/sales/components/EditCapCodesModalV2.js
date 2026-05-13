@@ -191,7 +191,7 @@ const EditCapCodesModalV2 = ({ open, handleClose, productDetails, cartProducts, 
     const handleProductDetail = async (e, productNum) => {
         e.preventDefault();
 
-        const res = await productsArray.fetchCapCodeImplantInfo(productNum, selectedFacilityDetails?.fusion_facility_id);
+        const res = await productsArray.fetchCapCodeImplantInfo(productNum, selectedFacilityDetails?.fusion_facility_id || '');
 
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             const product = res?.data?.product_info;
@@ -275,7 +275,7 @@ const EditCapCodesModalV2 = ({ open, handleClose, productDetails, cartProducts, 
         }
 
         const res = await productsArray.addToCartCapCodeProduct(uniqueCartItems, submissionType, soNum)
-        if (res?.messageCode === 200 && res?.message === 'success') {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             if (router?.query?.so_num) {
                 billFacility.fetchEditItem(router?.query?.so_num)
             }

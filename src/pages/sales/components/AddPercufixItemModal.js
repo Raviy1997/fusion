@@ -704,7 +704,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, implantsProdu
         const updatedCartItems = [...cartItems, productItem];
 
         const res = await productsArray.addToCartLapiLockProduct(updatedCartItems, submissionType, soNum)
-        if (res?.messageCode === 200 && res?.message === 'success') {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             if (router?.query?.so_num) {
                 billFacility.fetchEditItem(router?.query?.so_num)
             }

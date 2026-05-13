@@ -464,30 +464,6 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
             setHiddenModal(null);
         }
     };
-    // useEffect(() => {
-    //     if (!open) return;
-
-    //     if (skipInvoiceEffect.current) {
-    //         skipInvoiceEffect.current = false;
-    //         return;
-    //     }
-    //     if (cartItems.length > 0) {
-    //         if (invoiceFormat === 'No') {
-    //             if (openLlWithExpanded) {
-    //                 setOpenLlWithExpanded(false);
-    //                 setHiddenModal('LlWithExpanded');
-    //             }
-    //             handleClickOpenLlCodeOnly();
-    //         } else if (invoiceFormat === 'Lapilock-CodeOnly-ED') {
-    //             if (openLlOnly) {
-    //                 setOpenLlOnly(false);
-    //                 setHiddenModal('LlCodeOnly');
-    //             }
-    //             handleClickOpenLlWithExpanded();
-    //         }
-    //     }
-
-    // }, [invoiceFormat]);
 
     const prevInvoiceRef = useRef(invoiceFormat);
 
@@ -703,50 +679,6 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
     }, [open]);
 
 
-    // useEffect(() => {
-    //     if (!open) return;
-
-    //     const current = invoiceFormat;
-    //     const prev = prevInvoiceFormatRef.current;
-    //     const initial = initialInvoiceFormatRef.current;
-
-    //     const isFirstTwo = (val) => val === 'No' || val === 'Lapilock-CodeOnly-ED';
-    //     const isLastTwo = (val) => val === 'Yes' || val === 'ImplantAddOn-Only';
-
-    //     const cameFromLastTwoInitially = isLastTwo(initial);
-    //     const isNowFirstTwo = isFirstTwo(current);
-    //     const wasPrevAlsoFirstTwo = isFirstTwo(prev);
-
-    //     const switchingBetweenFirstTwo = wasPrevAlsoFirstTwo && isNowFirstTwo && current !== prev;
-
-    //     const shouldOpenModal =
-    //         (cameFromLastTwoInitially && isNowFirstTwo && !hasEnteredFirstTwoRef.current) ||
-    //         switchingBetweenFirstTwo;
-
-    //     if (cartItems.length > 0 && shouldOpenModal && !skipEffectRef.current) {
-    //         if (current === 'No') {
-    //             if (openLlWithExpanded) {
-    //                 setOpenLlWithExpanded(false);
-    //                 setHiddenModal('LlWithExpanded');
-    //             }
-    //             // handleClickOpenLlCodeOnly();
-    //         } else if (current === 'Lapilock-CodeOnly-ED') {
-    //             if (openLlOnly) {
-    //                 setOpenLlOnly(false);
-    //                 setHiddenModal('LlCodeOnly');
-    //             }
-    //             handleClickOpenLlWithExpanded();
-    //         }
-
-    //         // Mark that we've already transitioned into firstTwo
-    //         hasEnteredFirstTwoRef.current = true;
-    //     }
-
-    //     prevInvoiceFormatRef.current = current;
-    // }, [invoiceFormat, cartItems]);
-
-
-
     useEffect(() => {
         function handleClickOutside(event) {
             if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
@@ -784,16 +716,6 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
             ...preSelectedAddOns,
         });
     }, [open, submission, cartItems, allAddOns, reset]);
-
-
-    // useEffect(() => {
-    //     const current = watch('invoiceFormat');
-    //     if (!current) {
-    //         setValue('invoiceFormat', 'No');
-    //     }
-    // }, []);
-
-
 
     const handleProductDetail = async (e, partNumber) => {
         e.preventDefault();
@@ -960,55 +882,16 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
             return;
         }
 
-
-        // if (notHitApi) {
-        //     const res = await productsArray.addToCartLapiLockProduct(cartItems, submissionType)
-        //     billFacility.fetchBillFacilities()
-        // }
-        // handleCloseWithReset()
-        // setIsOverrideRequested(false)
-        // setSearchImplantTerm('')
-        // setCartTotalWithBestPrice('0.00')
-
         prevInvoiceFormatRef.current = null;
         initialInvoiceFormatRef.current = null;
         hasEnteredFirstTwoRef.current = false;
         skipEffectRef.current = true;
         onItemUpdated?.(cartItems);
 
-        // reset({
-        //     invoiceFormat: 'No',
-        //     none: false,
-        //     ...(allAddOns?.reduce((acc, curr) => {
-        //         acc[curr.code] = false
-        //         return acc
-        //     }, {}))
-        // })
-
-
-
-        // const productItem = {
-        //     product_type: "Normal",
-        //     item_type: "Normal",
-        //     partId: product?.partId,
-        //     product_number: product?.num,
-        //     product_name: product?.description,
-        //     upc: "",
-        //     qnt: quantity,
-        //     image: product?.image,
-        //     unit_price: price,
-        //     availability: productDetails?.total?.avl_for_sale === undefined ? 0 : productDetails?.total?.avl_for_sale,
-        //     uom: product?.uom,
-        //     lot_num: "",
-        //     note: "",
-        //     total_price: price,
-        //     default_unit_price: Number(product?.unit_price).toFixed(2)
-        // };
-
         const updatedCartItems = [...cartItems];
 
         const res = await productsArray.addToCartLapiLockProduct(updatedCartItems, submissionType, soNum)
-        if (res?.messageCode === 200 && res?.message === 'success') {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             if (router?.query?.so_num) {
                 billFacility.fetchEditItem(router?.query?.so_num)
             }
@@ -1250,11 +1133,6 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
 
             }
 
-            // const currentPrice = priceModified ? Number(price) : Number(product?.unit_price || 0);
-            // setCartTotalWithBestPrice(currentPrice.toFixed(2));
-            // const currentPrice = priceModified ? Number(price) : Number(product?.default_unit_price || 0);
-            // setCartTotalWithBestPrice(currentPrice.toFixed(2));
-            // setCartTotalWithBestPrice(Number(product?.default_unit_price || 0).toFixed(2))
         }
 
         updateSelectionRefs(invoiceFormat);
@@ -1326,328 +1204,17 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
     }
 
 
-    // useEffect(() => {
-    //     const triggerLapiLockFetch = async () => {
-    //         const isValidFormat = invoiceFormat === 'Yes' || invoiceFormat === 'ImplantAddOn-Only'
-    //         if (!isValidFormat || cartItems.length === 0 || !selectedFacilityName) return
-
-    //         const productNumbers = cartItems.map(item => item.product_number).filter(Boolean)
-    //         const currentKey = JSON.stringify({ invoiceFormat, selectedFacilityName, productNumbers })
-
-    //         if (lastFetchKey.current === currentKey) return
-    //         lastFetchKey.current = currentKey
-
-    //         try {
-    //             const res = await productsArray.fetchLapiLockProductDetails({
-    //                 products: productNumbers,
-    //                 customerName: selectedFacilityName,
-    //                 itemLine: invoiceFormat
-    //             })
-
-
-    //             if (res?.messageCode === 200 && res?.message === 'success') {
-    //                 const productData = res?.data?.products_default_price || {}
-
-    //                 setCartItems(prevCartItems => {
-    //                     return prevCartItems.map(item => {
-    //                         const newPrice = productData[item.product_number]
-    //                         if (newPrice !== undefined) {
-    //                             const updatedPrice = parseFloat(newPrice)
-    //                             return {
-    //                                 ...item,
-    //                                 unit_price: updatedPrice,
-    //                                 total_price: updatedPrice * Number(item.qnt || 1)
-    //                             }
-    //                         }
-    //                         return item
-    //                     })
-    //                 })
-    //             }
-    //         } catch (error) {
-    //             console.error('Failed to fetch LapiLock product details:', error)
-    //         }
-    //     }
-
-    //     triggerLapiLockFetch()
-    // }, [invoiceFormat, selectedFacilityName])
-
     const hasInitializedRef = useRef(false)
-
-    // useEffect(() => {
-    //     if (!open) return;
-
-    //     if (!hasInitializedRef.current) {
-    //         hasInitializedRef.current = true;
-    //         currentSelectionRef.current = invoiceFormat;
-    //         return;
-    //     }
-
-    //     if (skipInvoiceEffect.current) {
-    //         skipInvoiceEffect.current = false;
-    //         return;
-    //     }
-
-    //     const prev = lastValidBaseRef.current;
-    //     const is3rdOr4th = invoiceFormat === 'Yes' || invoiceFormat === 'ImplantAddOn-Only';
-    //     const is1stOr2nd = invoiceFormat === 'No' || invoiceFormat === 'Lapilock-CodeOnly-ED';
-
-    //     const switchingBetween3rdAnd4th =
-    //         (prev === 'Yes' && invoiceFormat === 'ImplantAddOn-Only') ||
-    //         (prev === 'ImplantAddOn-Only' && invoiceFormat === 'Yes');
-
-    //     if (switchingBetween3rdAnd4th) {
-    //         currentSelectionRef.current = invoiceFormat;
-    //         return;
-    //     }
-
-    //     if (is1stOr2nd) {
-    //         // lastValidBaseRef.current = invoiceFormat; // update base when selecting 1st/2nd
-    //         currentSelectionRef.current = invoiceFormat;
-    //         return;
-    //     }
-
-    //     const fromBaseTo3rdOr4th =
-    //         (prev === 'No' || prev === 'Lapilock-CodeOnly-ED') && is3rdOr4th;
-
-    //     if (!fromBaseTo3rdOr4th) {
-    //         currentSelectionRef.current = invoiceFormat;
-    //         return;
-    //     }
-    //     console.log(fromBaseTo3rdOr4th && Array.isArray(cartItems) && cartItems.length > 0, fromBaseTo3rdOr4th, cartItems, prev, "cartieeeeeeeeeeeeeeem")
-
-    //     if (fromBaseTo3rdOr4th && Array.isArray(cartItems) && cartItems.length > 0) {
-    //         const filteredCartItems = cartItems.filter(
-    //             item => !(item.product_type === 'Normal' && item.item_type === 'Normal')
-    //         );
-    //         const productNumbers = filteredCartItems.map(item => item.product_number).filter(Boolean);
-    //         const currentKey = JSON.stringify({ invoiceFormat, selectedFacilityName, productNumbers });
-    //         if (lastFetchKey.current === currentKey) return;
-    //         lastFetchKey.current = currentKey;
-
-    //         const fetchData = async () => {
-    //             try {
-    //                 const res = await productsArray.fetchLapiLockProductDetails({
-    //                     products: productNumbers,
-    //                     customerName: selectedFacilityName,
-    //                     itemLine: invoiceFormat,
-    //                 });
-
-    //                 if (res?.messageCode === 200 && res?.message === 'success') {
-    //                     setLlProductResponse(res);
-
-    //                     if (invoiceFormat === 'Yes' || invoiceFormat === 'Lapilock-CodeOnly-ED') {
-    //                         setOpenLlCodeImplantsAddons(true);
-    //                     } else {
-    //                         setOpenLlImplantsAddons(true);
-    //                     }
-
-    //                     currentSelectionRef.current = invoiceFormat;
-    //                 }
-    //             } catch (err) {
-    //                 console.error('Failed to fetch LapiLock product details:', err);
-    //             }
-    //         };
-    //         if (!is3rdOr4th || cartItems.length === 0) return;
-    //         fetchData();
-    //     } else {
-    //         currentSelectionRef.current = invoiceFormat;
-    //     }
-    // }, [invoiceFormat, selectedFacilityName, cartItems, productsArray]);
-
-
-
-    // useEffect(() => {
-    //     if (!open) return;
-
-    //     if (!hasInitializedRef.current) {
-    //         hasInitializedRef.current = true;
-    //         currentSelectionRef.current = invoiceFormat;
-    //         return;
-    //     }
-
-    //     if (skipInvoiceEffect.current) {
-    //         skipInvoiceEffect.current = false;
-    //         return;
-    //     }
-
-    //     const prev = lastValidBaseRef.current;
-    //     const is3rdOr4th = invoiceFormat === 'Yes' || invoiceFormat === 'ImplantAddOn-Only';
-    //     const is1stOr2nd = invoiceFormat === 'No' || invoiceFormat === 'Lapilock-CodeOnly-ED';
-
-    //     const switchingBetween3rdAnd4th =
-    //         (prev === 'Yes' && invoiceFormat === 'ImplantAddOn-Only') ||
-    //         (prev === 'ImplantAddOn-Only' && invoiceFormat === 'Yes');
-
-    //     if (switchingBetween3rdAnd4th) {
-    //         currentSelectionRef.current = invoiceFormat;
-    //         return;
-    //     }
-
-    //     if (is1stOr2nd) {
-    //         currentSelectionRef.current = invoiceFormat;
-    //         return;
-    //     }
-
-    //     const fromBaseTo3rdOr4th =
-    //         (prev === 'No' || prev === 'Lapilock-CodeOnly-ED') && is3rdOr4th;
-
-    //     console.log(fromBaseTo3rdOr4th, "frombase")
-    //     // 🧠 only trigger fetch *once* when switching format, not when cart changes
-    //     if (fromBaseTo3rdOr4th) {
-    //         const filteredCartItems = (cartItems || []).filter(
-    //             item => !(item.product_type === 'Normal' && item.item_type === 'Normal')
-    //         );
-    //         if (filteredCartItems.length === 0) {
-    //             currentSelectionRef.current = invoiceFormat;
-    //             return;
-    //         }
-
-    //         const productNumbers = filteredCartItems.map(item => item.product_number).filter(Boolean);
-    //         const currentKey = JSON.stringify({ invoiceFormat, selectedFacilityName, productNumbers });
-    //         if (lastFetchKey.current === currentKey) return;
-    //         lastFetchKey.current = currentKey;
-
-    //         const fetchData = async () => {
-    //             try {
-    //                 const res = await productsArray.fetchLapiLockProductDetails({
-    //                     products: productNumbers,
-    //                     customerName: selectedFacilityName,
-    //                     itemLine: invoiceFormat,
-    //                 });
-
-    //                 if (res?.messageCode === 200 && res?.message === 'success') {
-    //                     setLlProductResponse(res);
-
-    //                     if (invoiceFormat === 'Yes') {
-    //                         setOpenLlCodeImplantsAddons(true);
-    //                     } else {
-    //                         setOpenLlImplantsAddons(true);
-    //                     }
-
-    //                     currentSelectionRef.current = invoiceFormat;
-    //                     lastValidBaseRef.current = prev;
-    //                 }
-    //             } catch (err) {
-    //                 console.error('Failed to fetch LapiLock product details:', err);
-    //             }
-    //         };
-
-    //         fetchData();
-    //     } else {
-    //         currentSelectionRef.current = invoiceFormat;
-    //     }
-    // }, [invoiceFormat, selectedFacilityName, productsArray]);
-
-
-
-    // useEffect(() => {
-    //     if (!open) return;
-
-    //     if (!hasInitializedRef.current) {
-    //         hasInitializedRef.current = true;
-    //         currentSelectionRef.current = invoiceFormat;
-
-    //         const isBase = invoiceFormat === 'No' || invoiceFormat === 'Lapilock-CodeOnly-ED';
-    //         const isAdvanced = invoiceFormat === 'Yes' || invoiceFormat === 'ImplantAddOn-Only';
-
-    //         if (isBase) {
-    //             lastValidBaseRef.current = invoiceFormat;
-    //         } else if (isAdvanced) {
-    //             lastValidBaseRef.current = invoiceFormat;
-    //         }
-
-    //         return;
-    //     }
-
-    //     if (skipInvoiceEffect.current) {
-    //         skipInvoiceEffect.current = false;
-    //         return;
-    //     }
-
-    //     const prev = lastValidBaseRef.current;
-    //     const is3rdOr4th = invoiceFormat === 'Yes' || invoiceFormat === 'ImplantAddOn-Only';
-    //     const is1stOr2nd = invoiceFormat === 'No' || invoiceFormat === 'Lapilock-CodeOnly-ED';
-
-    //     const switchingBetween3rdAnd4th =
-    //         (prev === 'Yes' && invoiceFormat === 'ImplantAddOn-Only') ||
-    //         (prev === 'ImplantAddOn-Only' && invoiceFormat === 'Yes');
-
-    //     if (switchingBetween3rdAnd4th) {
-    //         currentSelectionRef.current = invoiceFormat;
-    //         return;
-    //     }
-
-    //     if (is1stOr2nd) {
-    //         currentSelectionRef.current = invoiceFormat;
-    //         lastValidBaseRef.current = invoiceFormat;
-    //         return;
-    //     }
-    //     console.log(fromBaseTo3rdOr4th, "baserrrrrrrrrrr")
-    //     const fromBaseTo3rdOr4th =
-    //         (prev === 'No' || prev === 'Lapilock-CodeOnly-ED') && is3rdOr4th;
-
-    //     if (fromBaseTo3rdOr4th) {
-    //         const filteredCartItems = (cartItems || []).filter(
-    //             item => !(item.product_type === 'Normal' && item.item_type === 'Normal')
-    //         );
-    //         if (filteredCartItems.length === 0) {
-    //             currentSelectionRef.current = invoiceFormat;
-    //             return;
-    //         }
-
-    //         const productNumbers = filteredCartItems.map(item => item.product_number).filter(Boolean);
-    //         const currentKey = JSON.stringify({ invoiceFormat, selectedFacilityName, productNumbers });
-    //         if (lastFetchKey.current === currentKey) return;
-    //         lastFetchKey.current = currentKey;
-
-    //         const fetchData = async () => {
-    //             try {
-    //                 const res = await productsArray.fetchLapiLockProductDetails({
-    //                     products: productNumbers,
-    //                     customerName: selectedFacilityName,
-    //                     itemLine: invoiceFormat,
-    //                 });
-
-    //                 if (res?.messageCode === 200 && res?.message === 'success') {
-    //                     setLlProductResponse(res);
-
-    //                     if (invoiceFormat === 'Yes') {
-    //                         setOpenLlCodeImplantsAddons(true);
-    //                     } else {
-    //                         setOpenLlImplantsAddons(true);
-    //                     }
-
-    //                     currentSelectionRef.current = invoiceFormat;
-    //                     lastValidBaseRef.current = prev;
-    //                 }
-    //             } catch (err) {
-    //                 console.error('Failed to fetch LapiLock product details:', err);
-    //             }
-    //         };
-
-    //         fetchData();
-    //     } else {
-    //         currentSelectionRef.current = invoiceFormat;
-    //     }
-    // }, [invoiceFormat, selectedFacilityName, productsArray]);
-
 
 
     useEffect(() => {
         if (!open) return;
 
-        // if (!hasInitializedRef.current) {
-        //     hasInitializedRef.current = true;
-        //     currentSelectionRef.current = invoiceFormat;
-        //     return;
-        // }
 
         if (!hasInitializedRef.current) {
             hasInitializedRef.current = true;
             currentSelectionRef.current = invoiceFormat;
 
-            // 🧠 If modal opens directly in 3rd/4th mode (edit case)
-            // set lastValidBaseRef to current so it won’t trigger fromBaseTo3rdOr4th
             const is3rdOr4th = invoiceFormat === 'Yes' || invoiceFormat === 'ImplantAddOn-Only';
             if (is3rdOr4th) {
                 lastValidBaseRef.current = invoiceFormat;

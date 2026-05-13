@@ -523,11 +523,11 @@ const requestInventoryConfirmation = () => {
         }
 
         const res = await inventory.saveProgressInventoryOrder(requestData)
-        if (res?.messageCode === 200) {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             sessionStorage.removeItem('requestInventory');
             sessionStorage.removeItem('responseData');
             removeFromCart();
-            route.push('/request-inventory')
+            route.push('/inventory/saved-orders/')
         }
     }
 
@@ -571,8 +571,8 @@ const requestInventoryConfirmation = () => {
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             sessionStorage.removeItem('requestInventory');
             removeFromCart();
-            inventory.fetchRequestInventory()
-            route.push('/request-inventory')
+            // inventory.fetchRequestInventory()
+            route.push('/inventory/submitted-orders/')
         }
     }
 
@@ -622,7 +622,7 @@ const requestInventoryConfirmation = () => {
             sessionStorage.removeItem('requestInventory');
             sessionStorage.removeItem('responseData');
             removeFromCart();
-            route.push('/request-inventory')
+            route.push('/inventory/submitted-orders/')
         }
     }
 
