@@ -359,7 +359,7 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
         }
 
         const res = await productsArray.addToCartCapCodeProduct(uniqueCartItems, submissionType, soNum)
-        if (res?.messageCode === 200 && res?.message === 'success') {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             if (router?.query?.so_num) {
                 billFacility.fetchEditItem(router?.query?.so_num)
             }
@@ -648,17 +648,6 @@ const EditCapCodesModal = ({ open, handleClose, productDetails, onItemAdded, all
                                 }}
                             >
                                 Unit Price
-                                {/* {isPriceLocked === 1 &&
-                                    !(myRole === 'Admin' || myRole === 'Price Specialist') && (
-                                        <Typography
-                                            variant="body2"
-                                            sx={{ cursor: 'pointer', display: 'flex', gap: 3 }}
-                                            onClick={handleRequestPriceOverride}
-                                        >
-                                            <Icon icon="mdi:cash" fontSize={20} /> Request Pricing Override
-                                        </Typography>
-                                    )} */}
-
                             </Typography>
 
                             <Box className="unitPrice" sx={{ mb: 5 }}>

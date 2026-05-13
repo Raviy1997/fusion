@@ -463,30 +463,6 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
             setHiddenModal(null);
         }
     };
-    // useEffect(() => {
-    //     if (!open) return;
-
-    //     if (skipInvoiceEffect.current) {
-    //         skipInvoiceEffect.current = false;
-    //         return;
-    //     }
-    //     if (cartItems.length > 0) {
-    //         if (invoiceFormat === 'No') {
-    //             if (openLlWithExpanded) {
-    //                 setOpenLlWithExpanded(false);
-    //                 setHiddenModal('LlWithExpanded');
-    //             }
-    //             handleClickOpenLlCodeOnly();
-    //         } else if (invoiceFormat === 'PBCD') {
-    //             if (openLlOnly) {
-    //                 setOpenLlOnly(false);
-    //                 setHiddenModal('LlCodeOnly');
-    //             }
-    //             handleClickOpenLlWithExpanded();
-    //         }
-    //     }
-
-    // }, [invoiceFormat]);
 
     const prevInvoiceRef = useRef(invoiceFormat);
 
@@ -702,50 +678,6 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
     }, [open]);
 
 
-    // useEffect(() => {
-    //     if (!open) return;
-
-    //     const current = invoiceFormat;
-    //     const prev = prevInvoiceFormatRef.current;
-    //     const initial = initialInvoiceFormatRef.current;
-
-    //     const isFirstTwo = (val) => val === 'No' || val === 'PBCD';
-    //     const isLastTwo = (val) => val === 'PBCI' || val === 'PIO';
-
-    //     const cameFromLastTwoInitially = isLastTwo(initial);
-    //     const isNowFirstTwo = isFirstTwo(current);
-    //     const wasPrevAlsoFirstTwo = isFirstTwo(prev);
-
-    //     const switchingBetweenFirstTwo = wasPrevAlsoFirstTwo && isNowFirstTwo && current !== prev;
-
-    //     const shouldOpenModal =
-    //         (cameFromLastTwoInitially && isNowFirstTwo && !hasEnteredFirstTwoRef.current) ||
-    //         switchingBetweenFirstTwo;
-
-    //     if (cartItems.length > 0 && shouldOpenModal && !skipEffectRef.current) {
-    //         if (current === 'No') {
-    //             if (openLlWithExpanded) {
-    //                 setOpenLlWithExpanded(false);
-    //                 setHiddenModal('LlWithExpanded');
-    //             }
-    //             // handleClickOpenLlCodeOnly();
-    //         } else if (current === 'PBCD') {
-    //             if (openLlOnly) {
-    //                 setOpenLlOnly(false);
-    //                 setHiddenModal('LlCodeOnly');
-    //             }
-    //             handleClickOpenLlWithExpanded();
-    //         }
-
-    //         // Mark that we've already transitioned into firstTwo
-    //         hasEnteredFirstTwoRef.current = true;
-    //     }
-
-    //     prevInvoiceFormatRef.current = current;
-    // }, [invoiceFormat, cartItems]);
-
-
-
     useEffect(() => {
         function handleClickOutside(event) {
             if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
@@ -783,16 +715,6 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
             ...preSelectedAddOns,
         });
     }, [open, submission, cartItems, allAddOns, reset]);
-
-
-    // useEffect(() => {
-    //     const current = watch('invoiceFormat');
-    //     if (!current) {
-    //         setValue('invoiceFormat', 'No');
-    //     }
-    // }, []);
-
-
 
     const handleProductDetail = async (e, partNumber) => {
         e.preventDefault();
@@ -970,7 +892,7 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
         const updatedCartItems = [...cartItems];
 
         const res = await productsArray.addToCartLapiLockProduct(updatedCartItems, submissionType, soNum)
-        if (res?.messageCode === 200 && res?.message === 'success') {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             if (router?.query?.so_num) {
                 billFacility.fetchEditItem(router?.query?.so_num)
             }
@@ -1211,12 +1133,6 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
                 setCartTotalWithBestPrice(currentPrice.toFixed(2));
 
             }
-
-            // const currentPrice = priceModified ? Number(price) : Number(product?.unit_price || 0);
-            // setCartTotalWithBestPrice(currentPrice.toFixed(2));
-            // const currentPrice = priceModified ? Number(price) : Number(product?.default_unit_price || 0);
-            // setCartTotalWithBestPrice(currentPrice.toFixed(2));
-            // setCartTotalWithBestPrice(Number(product?.default_unit_price || 0).toFixed(2))
         }
 
         updateSelectionRefs(invoiceFormat);
@@ -1530,23 +1446,11 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
                                         <FormControl component="fieldset">
                                             <RadioGroup
                                                 value={field.value}
-                                                // onChange={(e) => {
-                                                //     const selectedValue = e.target.value;
-                                                //     field.onChange(selectedValue);
-                                                //     setInvoiceFormat(selectedValue);
 
-                                                //     if (selectedValue === 'No' || selectedValue === 'PBCD') {
-                                                //         lastValidBaseRef.current = selectedValue;
-                                                //     }
-                                                // }}
                                                 onChange={(e) => {
                                                     const selectedValue = e.target.value;
                                                     field.onChange(selectedValue);
                                                     setInvoiceFormat(selectedValue);
-                                                    // if (selectedValue === 'No' || selectedValue === 'PBCD') {
-                                                    //     console.log(selectedValue, "selectedValue", lastValidBaseRef.current)
-                                                    //     lastValidBaseRef.current = invoiceFormat;
-                                                    // }
                                                 }}
                                             >
                                                 <FormControlLabel

@@ -318,7 +318,7 @@ const AddCapCodesModal = ({ open, handleClose, productDetails, soNum }) => {
             });
         }
         const res = await productsArray.addToCartCapCodeProduct(uniqueCartItems, submissionType, soNum)
-        if (res?.messageCode === 200 && res?.message === 'success') {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             if (router?.query?.so_num) {
                 billFacility.fetchEditItem(router?.query?.so_num)
             } else {

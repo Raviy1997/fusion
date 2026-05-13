@@ -131,101 +131,6 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
         getValues
     } = useForm({})
 
-    // useEffect(() => {
-    //     if (!products?.length) return;
-
-    //     setPrices(prevPrices => {
-    //         const updatedPrices = { ...prevPrices };
-
-    //         products.forEach((product, index) => {
-    //             const isChecked = !!selectedProducts[index];
-
-    //             if (!editedPrices[index]) {
-    //                 updatedPrices[index] = getPriceByRule(product, isChecked);
-    //             }
-    //         });
-
-    //         conditionalSku.forEach((item) => {
-    //             const key = item.product?.num;
-    //             const isChecked = !!selectedProducts[key];
-
-    //             if (!editedPrices[key]) {
-    //                 updatedPrices[key] = getPriceByRule(item, isChecked);
-    //             }
-    //         });
-
-    //         return updatedPrices;
-    //     });
-
-    // }, [products, selectedProducts, conditionalSku, editedPrices]);
-
-    // useEffect(() => {
-    //     if (!products?.length) return;
-
-    //     setPrices(prevPrices => {
-    //         let hasChanged = false;
-    //         const updatedPrices = { ...prevPrices };
-
-    //         products.forEach((product, index) => {
-    //             const isChecked = !!selectedProducts[index];
-
-    //             if (!editedPrices[index]) {
-    //                 const newPrice = getPriceByRule(product, isChecked);
-
-    //                 if (updatedPrices[index] !== newPrice) {
-    //                     updatedPrices[index] = newPrice;
-    //                     hasChanged = true;
-    //                 }
-    //             }
-    //         });
-
-    //         (conditionalSku || []).forEach(item => {
-    //             const key = item.product?.num;
-    //             const isChecked = !!selectedProducts[key];
-
-    //             if (!editedPrices[key]) {
-    //                 const newPrice = getPriceByRule(item, isChecked);
-
-    //                 if (updatedPrices[key] !== newPrice) {
-    //                     updatedPrices[key] = newPrice;
-    //                     hasChanged = true;
-    //                 }
-    //             }
-    //         });
-
-    //         return hasChanged ? updatedPrices : prevPrices;
-    //     });
-
-    // }, [products, selectedProducts, conditionalSku, editedPrices]);
-
-    // useEffect(() => {
-    //     if (!products?.length) return;
-
-    //     setPrices(prev => {
-    //         let hasChanged = false;
-    //         const updated = { ...prev };
-
-    //         products.forEach((product, index) => {
-    //             if (updated[index] === undefined) {
-    //                 const isChecked = !!selectedProducts[index];
-    //                 updated[index] = getPriceByRule(product, isChecked);
-    //                 hasChanged = true;
-    //             }
-    //         });
-
-    //         (conditionalSku || []).forEach(item => {
-    //             const key = item.product?.num;
-
-    //             if (updated[key] === undefined) {
-    //                 const isChecked = !!selectedProducts[key];
-    //                 updated[key] = getPriceByRule(item, isChecked);
-    //                 hasChanged = true;
-    //             }
-    //         });
-
-    //         return hasChanged ? updated : prev;
-    //     });
-    // }, [products, conditionalSku, selectedProducts]);
 
     useEffect(() => {
         if (!products?.length) return;
@@ -445,15 +350,7 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
         setValue('selectedConditionalSku', '')
     }
 
-    // useEffect(() => {
-    //     if (!products?.length) return;
 
-    //     setSelectedProducts(prev => {
-    //         if (Object.keys(prev).length > 0) return prev;
-
-    //         return { 0: true };
-    //     });
-    // }, [products]);
     useEffect(() => {
         if (!products?.length) return;
 

@@ -539,9 +539,12 @@ const UsersProvider = ({ children }) => {
                 },
                 token,
             })
-
-            toast.success(response?.message || 'User updated successfully')
-            fetchApprovedUsers()
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response?.message || 'User updated successfully')
+                fetchApprovedUsers()
+            } else {
+                toast.error(response?.message || 'Failed to update user')
+            }
             return response
         } catch (error) {
             toast.error(error.response?.data?.message || 'Failed to update user')
