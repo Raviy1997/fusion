@@ -807,7 +807,7 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
         });
 
 
-        if (res?.messageCode === 200 && res?.message === 'success') {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             let productData = res?.data?.products_details;
             productData = {
                 ...productData,
@@ -1360,7 +1360,7 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
                         fusionFacilityId: selectedCustomer?.fusion_facility_id
                     });
 
-                    if (res?.messageCode === 200 && res?.message === 'success') {
+                    if (res?.messageCode === 200 && res?.messageType === 'success') {
                         setLlProductResponse(res);
 
                         if (invoiceFormat === 'PBCI' || invoiceFormat === 'PBCD') {

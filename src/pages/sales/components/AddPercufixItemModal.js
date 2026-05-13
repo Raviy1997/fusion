@@ -534,7 +534,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, implantsProdu
         });
 
 
-        if (res?.messageCode === 200 && res?.message === 'success') {
+        if (res?.messageCode === 200 && res?.messageType === 'success') {
             let productData = res?.data?.products_details;
             productData = {
                 ...productData,
@@ -1004,7 +1004,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, implantsProdu
                         customerNumber: selectedCustomer?.number || ''
                     });
 
-                    if (res?.messageCode === 200 && res?.message === 'success') {
+                    if (res?.messageCode === 200 && res?.messageType === 'success') {
                         setPfProductResponse(res);
 
                         if (invoiceFormat === 'PBCI' || invoiceFormat === 'PBCD') {
