@@ -53,6 +53,7 @@ const EditCapCodesModalV2 = ({ open, handleClose, productDetails, cartProducts, 
     const [isInputFocused, setIsInputFocused] = useState(false);
     const [submissionType, setSubmissionType] = useState("capcode")
     const [normalProduct, setNormalProduct] = useState(null)
+    const [lotErrors, setLotErrors] = useState({});
 
 
     const implantsProducts = useMemo(() => {
@@ -245,6 +246,23 @@ const EditCapCodesModalV2 = ({ open, handleClose, productDetails, cartProducts, 
             );
             return;
         }
+
+        const sterileErrors = {};
+
+        cartItems.forEach(item => {
+            const isSterileProduct =
+                item?.product_name?.toLowerCase()?.includes('sterile');
+
+            if (isSterileProduct && !item?.lot_num?.trim()) {
+                sterileErrors[item.product_name] = true;
+            }
+        });
+
+        if (Object.keys(sterileErrors).length > 0) {
+            setLotErrors(sterileErrors);
+            return;
+        }
+        setLotErrors({});
 
         const filteredCartItems = cartItems?.filter(item => item.product_number !== 'None');
         const uniqueItemsMap = new Map();
@@ -602,6 +620,62 @@ const EditCapCodesModalV2 = ({ open, handleClose, productDetails, cartProducts, 
                                                             <Icon icon="mdi:plus-thick" />
                                                         </IconButton>
                                                     </Box>
+
+                                                    {item?.product_name?.toLowerCase()?.includes('sterile') && (
+                                                        <>
+                                                            <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
+                                                                Lot # {item?.product_name?.toLowerCase()?.includes('sterile') && (
+                                                                    <span className='astrick-sign'>*</span>
+                                                                )}
+                                                            </Typography>
+                                                            <Box className="lot" sx={{ mb: 5 }} >
+                                                                <CustomTextField
+                                                                    value={item?.lot_num || ''}
+                                                                    onChange={(e) => {
+                                                                        setLotErrors(prev => ({
+                                                                            ...prev,
+                                                                            [item.product_number]: false
+                                                                        }));
+
+                                                                        const updatedCartItems = cartItems.map(cartItem =>
+                                                                            cartItem.product_number === item.product_number
+                                                                                ? {
+                                                                                    ...cartItem,
+                                                                                    lot_num: e.target.value
+                                                                                }
+                                                                                : cartItem
+                                                                        );
+
+                                                                        setCartItems(updatedCartItems);
+                                                                    }}
+                                                                    error={lotErrors[item.product_name]}
+                                                                    helperText={
+                                                                        lotErrors[item.product_name]
+                                                                            ? 'Lot number is required'
+                                                                            : ''
+                                                                    }
+
+                                                                    fullWidth
+                                                                    InputProps={{
+                                                                        startAdornment: (
+                                                                            <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
+                                                                                <Icon icon='mdi:truck' fontSize={20} color="#673ab7" />
+                                                                            </InputAdornment>
+                                                                        ),
+                                                                    }}
+                                                                    inputProps={{
+                                                                        min: '0',
+                                                                        style: { paddingLeft: '20px' }
+                                                                    }}
+                                                                />
+                                                            </Box>
+                                                            {item?.product_name?.toLowerCase()?.includes('sterile') && (
+                                                                <Typography variant="body2" sx={{ fontSize: '14px !important', }}>
+                                                                    For multiple quantities, enter lot #'s in a comma-separated list
+                                                                </Typography>
+                                                            )}
+                                                        </>
+                                                    )}
                                                 </Box>
 
                                                 <Box className="delete-btn">

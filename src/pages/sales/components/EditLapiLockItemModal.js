@@ -100,11 +100,14 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
 
     const product = normalProduct?.length > 0 ? normalProduct[0] : null;
 
+    const isSterile = llProductDetails?.description?.toLowerCase().includes('sterile') || llProductDetails?.product_name?.toLowerCase().includes('sterile') || false;
+
     // const llProductDetails = productsArray?.llProductInfo?.products_details || null;
 
     const [isOverrideRequested, setIsOverrideRequested] = useState(false);
     const [openEditItem, setOpenEditItem] = useState(false)
 
+    const [lotError, setLotError] = useState(false);
 
     const [openLlOnly, setOpenLlOnly] = useState(false);
     const [openLlWithExpanded, setOpenLlWithExpanded] = useState(false);
@@ -785,6 +788,13 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
 
     const handleAddOrEditCartItem = async () => {
         const productNum = llProductDetails?.num || '';
+
+        if (isSterile && !llProductDetails?.lot_num?.trim()) {
+            setLotError(true);
+            return;
+        }
+
+        setLotError(false);
 
         const inImplants = implantsProducts.some(item => item.product_num === productNum);
         const inAddOns = allAddOns.some(item => item.code === productNum);
@@ -1979,17 +1989,18 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
                             </Box>
 
                             <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
-                                Lot #
+                                Lot # {isSterile && <span className='astrick-sign'>*</span>}
                             </Typography>
                             <Box className="lot" sx={{ mb: 5 }} >
                                 <CustomTextField
                                     value={llProductDetails?.lot_num || ''}
-                                    onChange={(e) =>
+                                    onChange={(e) => {
+                                        setLotError(false);
                                         setLlProductDetails(prev => ({
                                             ...prev,
                                             lot_num: e.target.value
                                         }))
-                                    }
+                                    }}
                                     fullWidth
                                     InputProps={{
                                         startAdornment: (
@@ -1998,12 +2009,19 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
                                             </InputAdornment>
                                         ),
                                     }}
+                                    error={lotError}
+                                    helperText={lotError ? 'Lot number is required' : ''}
                                     inputProps={{
                                         min: '0',
                                         style: { paddingLeft: '20px' }
                                     }}
                                 />
                             </Box>
+                            {isSterile && (
+                                <Typography variant="body2" sx={{ fontSize: '14px !important', }}>
+                                    For multiple quantities, enter lot #'s in a comma-separated list
+                                </Typography>
+                            )}
                             <Box>
                                 <></>
                             </Box>
