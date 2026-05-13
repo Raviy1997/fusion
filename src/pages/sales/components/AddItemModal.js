@@ -38,7 +38,7 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
     const product = featuredProducts()
     const billFacility = useBillFacility()
     const router = useRouter()
-const [btnLoading, setBtnLoading] = useState(false);
+    const [btnLoading, setBtnLoading] = useState(false);
     const { handleAddToCartWithTracking, updateCartCounts } = useCart();
 
 
@@ -79,24 +79,6 @@ const [btnLoading, setBtnLoading] = useState(false);
 
     const maxAvailable = Number(productDetails?.total?.avl_for_sale) || 0;
 
-    // const handleIncrement = () => {
-    //     if (newQuantity % 2 !== 0) {
-    //         handleOpenMetalogixModal();
-    //     }
-    //     setQuantity(prev => {
-    //         if (isAllograft) {
-    //             return prev < maxAvailable ? prev + 1 : prev;
-    //         }
-    //         return prev + 1;
-    //     });
-    // };
-
-
-    // useEffect(() => {
-    //     if (productDetails?.product?.num === '100540' && quantity === 1 && open) {
-    //         handleOpenMetalogixModal(quantity);
-    //     }
-    // }, [quantity, productDetails?.product?.num, open]);
 
     const handleIncrement = () => {
         const newQuantity = isAllograft
@@ -106,21 +88,13 @@ const [btnLoading, setBtnLoading] = useState(false);
             : quantity + 1;
 
 
-        // if (productDetails?.product?.num === '100540' && newQuantity % 2 !== 0) {
-        //     handleOpenMetalogixModal(newQuantity);
-        // }
         setQuantity(newQuantity);
 
-        // setQuantity(newQuantity);
     };
 
     const handleDecrement = () => {
         if (quantity > 1) {
             const newQuantity = quantity - 1;
-
-            // if (productDetails?.product?.num === '100540' && newQuantity % 2 !== 0) {
-            //     handleOpenMetalogixModal();
-            // }
 
             setQuantity(newQuantity);
         }
@@ -153,83 +127,78 @@ const [btnLoading, setBtnLoading] = useState(false);
 
 
     const handleAdd = async (manualQty = null, skipCheck = false) => {
-          try {
-        setBtnLoading(true);
-        if (manualQty && manualQty.nativeEvent) {
-            manualQty = null;
-        }
-
-        const productData = productDetails?.product;
-        const availability = productDetails?.total?.avl_for_sale
-        const currentQty = manualQty ?? quantity
-
-        const isSterile = productData?.description?.toUpperCase().endsWith('(STERILE)');
-
-        const isLotRequired =
-            (allograftRequriedFieldProducts.includes(productData?.num) &&
-                Number(availability) > 0) ||
-            isSterile;
-
-        setShowValidation(true);
-
-        if (isLotRequired && !lot.trim()) {
-            return;
-        }
-
-        if (!skipCheck && productData?.num === '100540' && currentQty % 2 !== 0) {
-            handleOpenMetalogixModal(currentQty);
-            return;
-        }
-
-        const updatedData = {
-            cart_type: 'invoice',
-            product_type: 'Normal',
-            item_type: 'Normal',
-            partId: productData?.partId,
-            product_number: productData?.num,
-            product_name: productData?.description,
-            upc: productData?.upc,
-            qty: currentQty || 1,
-            unit_price: price,
-            availability: availability || '',
-            uom: productData?.uom || '',
-            lot_num: lot || '',
-            note: '',
-            total_price: price * quantity,
-            default_unit_price: Number(productData?.best_price).toFixed(2),
-            product_image: productData?.image || '',
-            so_num: soNum
-        }
-
-        const res = await product.addToCartProduct(updatedData)
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            handleCloseModal()
-            setLot('')
-            setShowValidation(false)
-            setPrice('0.00')
-            setQuantity(1)
-            // handleAddToCartWithTracking(updatedData);
-            if (setFlag) setFlag(true);
-            if (soNum) {
-                billFacility.fetchEditItem(soNum)
-            } else if (typeof onItemAdded === 'function') {
-                onItemAdded();
-                billFacility.fetchBillFacilities()
+        try {
+            setBtnLoading(true);
+            if (manualQty && manualQty.nativeEvent) {
+                manualQty = null;
             }
+
+            const productData = productDetails?.product;
+            const availability = productDetails?.total?.avl_for_sale
+            const currentQty = manualQty ?? quantity
+
+            const isSterile = productData?.description?.toUpperCase().endsWith('(STERILE)');
+
+            const isLotRequired =
+                (allograftRequriedFieldProducts.includes(productData?.num) &&
+                    Number(availability) > 0) ||
+                isSterile;
+
+            setShowValidation(true);
+
+            if (isLotRequired && !lot.trim()) {
+                return;
+            }
+
+            if (!skipCheck && productData?.num === '100540' && currentQty % 2 !== 0) {
+                handleOpenMetalogixModal(currentQty);
+                return;
+            }
+
+            const updatedData = {
+                cart_type: 'invoice',
+                product_type: 'Normal',
+                item_type: 'Normal',
+                partId: productData?.partId,
+                product_number: productData?.num,
+                product_name: productData?.description,
+                upc: productData?.upc,
+                qty: currentQty || 1,
+                unit_price: price,
+                availability: availability || '',
+                uom: productData?.uom || '',
+                lot_num: lot || '',
+                note: '',
+                total_price: price * quantity,
+                default_unit_price: Number(productData?.best_price).toFixed(2),
+                product_image: productData?.image || '',
+                so_num: soNum
+            }
+
+            const res = await product.addToCartProduct(updatedData)
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                handleCloseModal()
+                setLot('')
+                setShowValidation(false)
+                setPrice('0.00')
+                setQuantity(1)
+                // handleAddToCartWithTracking(updatedData);
+                if (setFlag) setFlag(true);
+                if (soNum) {
+                    billFacility.fetchEditItem(soNum)
+                } else if (typeof onItemAdded === 'function') {
+                    onItemAdded();
+                    billFacility.fetchBillFacilities()
+                }
+            }
+        } finally {
+            setBtnLoading(false);
         }
-          } finally {
-        setBtnLoading(false);
-    }
     };
 
     const isAvailable = Number(productDetails?.total?.avl_for_sale) > 0;
 
     const isAddDisabled = isAllograft && !isAvailable;
-
-    // const handleRequestPriceOverride = () => {
-    //     setIsOverrideRequested(prev => !prev);
-    // };
-
 
     const handleRequestPriceOverride = () => {
         setIsOverrideRequested(prev => {
@@ -330,39 +299,6 @@ const [btnLoading, setBtnLoading] = useState(false);
                             <Typography variant='h4' sx={{ mb: 2 }}>UPC:{productDetails?.product?.upc}</Typography>
                             <Typography variant='h6' sx={{ mb: 7, color: '#28C76F' }}>  Availability: {Object.keys(productDetails?.total || {}).length > 0 ? productDetails.total.avl_for_sale : 0}
                             </Typography>
-                            {/* <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                Unit Price
-                                {(myRole == 'Admin' || myRole == 'Price Specialist') &&
-                                    <Typography component="span" sx={{ cursor: 'pointer' }} onClick={handleRequestPriceOverride}>
-                                        <Icon icon="mdi:cash" fontSize={20} />Request Pricing Override
-                                    </Typography>
-                                }
-                            </Typography>
-                            <Box className="unitPrice" sx={{ mb: 5 }}>
-                                <CustomTextField
-                                    fullWidth
-                                    value={price}
-                                    onChange={(e) => {
-                                        const val = e.target.value
-                                        if (!isNaN(Number(val))) {
-                                            setPrice(val)
-                                        }
-                                    }}
-                                    InputProps={{
-                                        ...{
-                                            startAdornment: (
-                                                <InputAdornment position="start" sx={{ alignSelf: 'flex-start' }}>
-                                                    <Icon icon='mdi:currency-usd' fontSize={20} color="#673ab7" />
-                                                </InputAdornment>
-                                            ),
-                                            inputMode: 'decimal'
-                                        },
-                                        readOnly: isPriceLocked === 1 && !isOverrideRequested,
-                                        step: '0.01',
-                                        min: '0',
-                                    }}
-                                />
-                            </Box> */}
 
                             <Typography
                                 variant="body2"
@@ -377,16 +313,6 @@ const [btnLoading, setBtnLoading] = useState(false);
                             >
                                 Unit Price
 
-                                {/* {isPriceLocked === 1 &&
-                                    !(myRole === 'Admin' || myRole === 'Price Specialist') && (
-                                        <Typography
-                                            component="span"
-                                            sx={{ cursor: 'pointer' }}
-                                            onClick={handleRequestPriceOverride}
-                                        >
-                                            <Icon icon="mdi:cash" fontSize={20} /> Request Pricing Override
-                                        </Typography>
-                                    )} */}
                                 {isPriceLocked === 1 &&
                                     !(myRole === 1 || myRole === 16 || myRole === 13) && (
                                         <Typography
