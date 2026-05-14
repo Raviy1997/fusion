@@ -130,6 +130,7 @@ const addPo = () => {
     const [shippingPrice, setShippingPrice] = useState(0);
     const [processingPrice, setProcessingPrice] = useState(0);
 
+    const [disabledButton, setDisabledButton] = useState(false);
 
     const sigCanvas = useRef(null);
     const [responseData, setResponseData] = useState(null)
@@ -701,6 +702,7 @@ const addPo = () => {
     }
 
     const handleSaveProgress = async (feedback = {}, override = false, isSaveProgress = false) => {
+        setDisabledButton(true)
         const res = await billFacility.saveOrderInBillFacilityConfirm({
             customer_number: responseData?.customer_number,
             submission_type: submissionType,
@@ -765,6 +767,7 @@ const addPo = () => {
                 const stockRes = await inventory.fetchRestockRequestInventoryDetails(res?.data?.sales_order_id, cartItems, responseData?.so_sales_rep_username, responseData?.so_sales_rep_id)
                 if (stockRes?.messageCode === 200 && stockRes?.messageType === 'success') {
                     sessionStorage.setItem('restockRequestInventory', JSON.stringify(stockRes))
+                    setDisabledButton(false)
                     route.push('/inventory/restockRequestInventoryConfirmation/')
                 }
             } else {
@@ -773,12 +776,14 @@ const addPo = () => {
                 } else {
                     route.push('/sales/orders-without-po/')
                 }
+                setDisabledButton(false)
             }
 
         }
     }
 
     const handleSubmitOrder = async (feedback = {}) => {
+        setDisabledButton(true)
         const res = await billFacility.createOrderInBillFacilityConfirm({
             customer_number: responseData?.customer_number,
             submission_type: submissionType,
@@ -847,6 +852,7 @@ const addPo = () => {
                 const stockRes = await inventory.fetchRestockRequestInventoryDetails(res?.data?.sales_order_id, cartItems, responseData?.so_sales_rep_username, responseData?.so_sales_rep_id)
                 if (stockRes?.messageCode === 200 && stockRes?.messageType === 'success') {
                     sessionStorage.setItem('restockRequestInventory', JSON.stringify(stockRes))
+                    setDisabledButton(false)
                     route.push('/inventory/restockRequestInventoryConfirmation/')
                 }
             } else {
@@ -855,6 +861,7 @@ const addPo = () => {
                 //     route.push('/sales/orders-without-po')
                 // } else {
                 // }
+                setDisabledButton(false)
             }
         }
     }
@@ -1801,7 +1808,7 @@ const addPo = () => {
                                             // <Button variant="contained" disabled={!isFormValid()} onClick={handleClickOpenOverriderRequest}>Submit Override Request</Button>
                                             <SubmitOrderButton
                                                 className={isFormValid() ? 'after' : 'before'}
-                                                disabled={!isFormValid()}
+                                                disabled={!isFormValid() || disabledButton}
                                                 onClick={() => {
                                                     handleClickOpenOverriderRequest()
                                                     setActionType('save')
@@ -1816,7 +1823,7 @@ const addPo = () => {
                                             // <Button variant="contained" disabled={!isFormValid()} onClick={handleClickSubmit}>Submit Order</Button>
                                             <SubmitOrderButton
                                                 className={isFormValid() ? 'after' : 'before'}
-                                                disabled={!isFormValid()}
+                                                disabled={!isFormValid() || disabledButton}
                                                 onClick={handleClickSubmit}
                                             >
                                                 Submit Order
