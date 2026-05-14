@@ -2420,7 +2420,10 @@ const index = () => {
             variant='body2'
             sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }}
           >
-            {changeValue > 0 && '-'}${changeValue.toFixed(0)}
+            {changeValue < 0
+              ? `-$${Math.abs(changeValue).toFixed(0)}`
+              : `$${changeValue.toFixed(0)}`
+            }
             <Icon icon="mdi:arrow-down" />
           </Typography>
         );
@@ -2578,7 +2581,10 @@ const index = () => {
             variant='body2'
             sx={{ color: 'error.main', display: 'flex', gap: 1, cursor: 'pointer' }}
           >
-            {changeValue > 0 && '-'}${changeValue.toFixed(0)}
+            {changeValue < 0
+              ? `-$${Math.abs(changeValue).toFixed(0)}`
+              : `$${changeValue.toFixed(0)}`
+            }
             <Icon icon="mdi:arrow-down" />
           </Typography>
         );

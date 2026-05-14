@@ -27,6 +27,7 @@ import { useSpinner } from 'src/context/SpinnerContext'
 import LMRFeedbackModal from './components/LMRFeedbackModal'
 import { useCart } from 'src/context/CartContext'
 import { useinventory } from 'src/hooks/orders/inventoryOrders/inventoryOrders'
+import { C } from 'node_modules/@fullcalendar/core/internal-common'
 
 
 const SaveProgressButton = styled(Button)(({ theme }) => ({
@@ -167,6 +168,7 @@ const billFacilityConfirm = () => {
 
     const [signatureData, setSignatureData] = useState('');
 
+    const [disabledButton, setDisabledButton] = useState(false);
 
     const [checkedOption, setCheckedOption] = useState(null);
     const [price, setPrice] = useState('');
@@ -825,6 +827,7 @@ const billFacilityConfirm = () => {
     }
 
     const handleSaveProgress = async (feedback = {}, override = false, isSaveProgress = false) => {
+        setDisabledButton(true)
         const res = await billFacility.saveOrderInBillFacilityConfirm({
             customer_number: responseData?.customer_number,
             submission_type: responseData?.submission_type,
@@ -895,6 +898,7 @@ const billFacilityConfirm = () => {
                 if (stockRes?.messageCode === 200 && stockRes?.messageType === 'success') {
                     sessionStorage.setItem('restockRequestInventory', JSON.stringify(stockRes))
                     route.push('/inventory/restockRequestInventoryConfirmation/')
+                    setDisabledButton(false)
                 }
             } else {
                 if (formData?.is_item_has_override_price_request === 'Yes' && !isSaveProgress) {
@@ -902,6 +906,7 @@ const billFacilityConfirm = () => {
                 } else {
                     route.push('/sales/orders-without-po/')
                 }
+                setDisabledButton(false)
             }
 
         }
@@ -913,7 +918,7 @@ const billFacilityConfirm = () => {
 
             return
         }
-
+        setDisabledButton(true)
         const res = await billFacility.createOrderInBillFacilityConfirm({
             customer_number: responseData?.customer_number,
             submission_type: responseData?.submission_type,
@@ -981,6 +986,7 @@ const billFacilityConfirm = () => {
                 const stockRes = await inventory.fetchRestockRequestInventoryDetails(res?.data?.sales_order_id, cartItems, responseData?.so_sales_rep_username, responseData?.so_sales_rep_id)
                 if (stockRes?.messageCode === 200 && stockRes?.messageType === 'success') {
                     sessionStorage.setItem('restockRequestInventory', JSON.stringify(stockRes))
+                    setDisabledButton(false)
                     route.push('/inventory/restockRequestInventoryConfirmation/')
                 }
             } else {
@@ -989,6 +995,7 @@ const billFacilityConfirm = () => {
                 } else {
                     route.push('/sales/orders-with-po')
                 }
+                setDisabledButton(false)
             }
         }
     }
@@ -1953,7 +1960,7 @@ const billFacilityConfirm = () => {
                                     {responseData?.is_item_has_override_price_request === 'Yes' && !pendingFloorOverride && !pendingFloorOverrideRef.current && responseData?.my_role_id !== 1 && responseData?.my_role_id != 16 ? (
                                         <SubmitOrderButton
                                             className={isFormValid() ? 'after' : 'before'}
-                                            disabled={!isFormValid()}
+                                            disabled={!isFormValid() || disabledButton}
                                             onClick={() => {
                                                 handleClickOpenOverriderRequest()
                                                 setActionType('save')
@@ -1965,7 +1972,7 @@ const billFacilityConfirm = () => {
                                     ) : (
                                         <SubmitOrderButton
                                             className={isFormValid() ? 'after' : 'before'}
-                                            disabled={!isFormValid()}
+                                            disabled={!isFormValid() || disabledButton}
                                             onClick={() => {
                                                 handleClickSubmit()
                                                 setActionType('submit')
