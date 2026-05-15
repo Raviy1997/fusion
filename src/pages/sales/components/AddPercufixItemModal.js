@@ -75,6 +75,7 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, implantsProdu
 
     const { product } = productDetails || {};
 
+    const isSterile = pfProductDetails?.description?.toLowerCase().includes('sterile') || pfProductDetails?.product_name?.toLowerCase().includes('sterile') || false;
 
     const [isOverrideRequested, setIsOverrideRequested] = useState(false);
     const [openEditItem, setOpenEditItem] = useState(false)
@@ -84,6 +85,8 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, implantsProdu
     const [openPfImplantsAddons, setOpenPfImplantsAddons] = useState(false)
 
     const [hiddenModal, setHiddenModal] = useState(null);
+
+    const [lotError, setLotError] = useState(false);
 
     const handleClosePfCodeImplantsAddons = () => {
         setOpenPfCodeImplantsAddons(false)
@@ -590,6 +593,13 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, implantsProdu
 
     const handleAddOrEditCartItem = async () => {
         const productNum = pfProductDetails?.num || '';
+
+        if (isSterile && !pfProductDetails?.lot_num?.trim()) {
+            setLotError(true);
+            return;
+        }
+
+        setLotError(false);
 
         const inImplants = implantsProducts.some(item => item.product_num === productNum);
         const inAddOns = allAddOns.some(item => item.code === productNum);
@@ -1692,17 +1702,18 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, implantsProdu
                             </Box>
 
                             <Typography variant="body2" sx={{ fontSize: '22px', mb: 2, mt: 3 }}>
-                                Lot #
+                                Lot # {isSterile && <span className='astrick-sign'>*</span>}
                             </Typography>
                             <Box className="lot" sx={{ mb: 5 }} >
                                 <CustomTextField
                                     value={pfProductDetails?.lot_num || ''}
-                                    onChange={(e) =>
+                                    onChange={(e) => {
+                                        setLotError(false);
                                         setPfProductDetails(prev => ({
                                             ...prev,
                                             lot_num: e.target.value
                                         }))
-                                    }
+                                    }}
                                     fullWidth
                                     InputProps={{
                                         startAdornment: (
@@ -1711,12 +1722,19 @@ const AddPercufixItemModal = ({ open, handleClose, productDetails, implantsProdu
                                             </InputAdornment>
                                         ),
                                     }}
+                                    error={lotError}
+                                    helperText={lotError ? 'Lot number is required' : ''}
                                     inputProps={{
                                         min: '0',
                                         style: { paddingLeft: '20px' }
                                     }}
                                 />
                             </Box>
+                            {isSterile && (
+                                <Typography variant="body2" sx={{ fontSize: '14px !important', }}>
+                                    For multiple quantities, enter lot #'s in a comma-separated list
+                                </Typography>
+                            )}
                             <Box>
                                 <></>
                             </Box>
