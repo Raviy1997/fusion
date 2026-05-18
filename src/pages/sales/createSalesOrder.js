@@ -118,7 +118,6 @@ const createSalesOrder = () => {
     const billFacility = useBillFacility()
     const myFacilitiesObj = useMyFacilities()
     const [pageLoading, setPageLoading] = useState(false)
-    const [justClosedModal, setJustClosedModal] = useState(false);
     const { removeFromCart } = useCart();
     // const { setLoading } = useSpinner()
 
@@ -155,31 +154,37 @@ const createSalesOrder = () => {
     const [productLoading, setProductLoading] = useState(false);
 
     // useEffect(() => {
-    //     const isLoading = billFacility.loading || productsArray.loading || myFacilitiesObj.loading
-    //     setLoading(isLoading)
-    // }, [billFacility.loading, productsArray.loading, myFacilitiesObj.loading, setLoading])
+    //     const isModalOpen = openAddItem || openEditItem ||
+    //         openAddFacilityModal;
+
+    //     const isLoading =
+    //         // || productsArray.loading
+    //         billFacility.loading ||
+    //         (myFacilitiesObj.loading)
+    //         && !isModalOpen;
+    //     setPageLoading(isLoading);
+
+    //     // setLoading(isLoading);
+    // }, [
+    //     billFacility.loading,
+    //     // productsArray.loading,
+    //     myFacilitiesObj.loading,
+    //     openAddItem,
+    //     openEditItem
+    // ]);
     useEffect(() => {
-        const isModalOpen = openAddItem || openEditItem ||
-            openAddFacilityModal;
+        const loadAll = async () => {
+            setPageLoading(true);
 
-        const isLoading =
-            // || productsArray.loading
-            (billFacility.loading || myFacilitiesObj.loading)
-            && !isModalOpen && !justClosedModal;
-        setPageLoading(isLoading);
-        if (justClosedModal) {
-            setTimeout(() => setJustClosedModal(false), 300);
-        }
-        // setLoading(isLoading);
-    }, [
-        billFacility.loading,
-        productsArray.loading,
-        myFacilitiesObj.loading,
-        openAddItem,
-        openEditItem,
-        justClosedModal
-    ]);
+            await Promise.allSettled([
+                billFacility.fetchBillFacilities(),
+            ]);
 
+            setPageLoading(false);
+        };
+
+        loadAll();
+    }, []);
     // const productsList = billFacility?.billFacilities?.product_list || []
     // const searchProductList = billFacility?.billFacilities?.product_list || []
     const customers = billFacility?.myFacilities?.searched_facilities || []
@@ -570,14 +575,12 @@ const createSalesOrder = () => {
 
     const handleClickCloseEditItem = () => {
         setOpenEditItem(false);
-        setJustClosedModal(true);
     };
 
 
     const handleClickOpenAddItem = () => setOpenAddItem(true)
     const handleClickCloseAddItem = () => {
         setOpenAddItem(false);
-        setJustClosedModal(true);
     };
 
     const [openSterileAddItem, setOpenSterileAddItem] = useState(false)
@@ -613,7 +616,7 @@ const createSalesOrder = () => {
     const [openStepAdd, setOpenStepAdd] = useState(false)
     const handleClickStepAdd = () => setOpenStepAdd(true)
     const handleClickCloseStepAdd = () => setOpenStepAdd(false)
-
+    const [deletingItem, setDeletingItem] = useState(null);
     const [openCapCode, setOpenCapCode] = useState(false)
     const handleClickEditOpenCapCode = () => setOpenCapCode(true)
     const handleClickEditCloseCapCode = () => {
@@ -820,13 +823,20 @@ const createSalesOrder = () => {
 
 
     const handleRemoveCartItem = async (productNumber, partId, numOfItem) => {
-        const res = await productsArray.removeCartItem(productNumber, null, numOfItem, 'invoice', '')
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            billFacility.fetchBillFacilities()
-            removeFromCart(partId, numOfItem)
+        if (deletingItem) return;
+
+        setDeletingItem(productNumber);
+
+        try {
+            const res = await productsArray.removeCartItem(productNumber, null, numOfItem, 'invoice', '')
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                billFacility.fetchBillFacilities()
+                removeFromCart(partId, numOfItem)
+            }
+        } finally {
+            setDeletingItem(null);
         }
     }
-
     const handleRemoveLapiLockCartItem = async (productNumber) => {
         const res = await productsArray.removeLapiLockCartItem({
             productNumbers: productNumber,
@@ -2053,7 +2063,27 @@ const createSalesOrder = () => {
                                                 return (
                                                     <React.Fragment key={product.product_number}>
                                                         <Box className='product-info' sx={{ width: '100%', overflow: 'auto', p: 4 }}>
-                                                            <Box className='product-item-block' sx={{ width: '100%', overflow: 'auto', mb: 5, borderRadius: 2 }}>
+                                                            <Box className='product-item-block' sx={{
+                                                                width: '100%', overflow: 'auto', mb: 5, borderRadius: 2,
+                                                                position: 'relative'
+                                                            }}>
+                                                                {String(deletingItem) === String(product.product_number) && (
+                                                                    <Box
+                                                                        sx={{
+                                                                            position: 'absolute',
+                                                                            top: 8,
+                                                                            left: '50%',
+                                                                            transform: 'translateX(-50%)',
+                                                                            zIndex: 999,
+                                                                            background: '#fff',
+                                                                            borderRadius: '50%',
+                                                                            p: 0.5,
+                                                                            boxShadow: 2
+                                                                        }}
+                                                                    >
+                                                                        <CircularProgress size={20} />
+                                                                    </Box>
+                                                                )}
                                                                 <Box className="product-Item"
                                                                     sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4, p: 4, width: '100%' }}
                                                                 >

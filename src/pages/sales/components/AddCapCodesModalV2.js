@@ -8,7 +8,8 @@ import {
     DialogActions, TextField, Typography,
     MenuItem,
     Autocomplete,
-    Chip
+    Chip,
+    CircularProgress
 } from '@mui/material'
 import { Icon } from '@iconify/react'
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -63,7 +64,7 @@ const AddCapCodesModalV2 = ({ open, handleClose, productDetails, soNum, searchPr
     }, [searchProductList]);
 
     const bestPrice = Number(product?.best_price || 0).toFixed(2);
-
+    const [adding, setAdding] = useState(false);
     const [quantity, setQuantity] = useState(1)
     const [lot, setLot] = useState('')
     const [price, setPrice] = useState(bestPrice)
@@ -189,73 +190,78 @@ const AddCapCodesModalV2 = ({ open, handleClose, productDetails, soNum, searchPr
     };
 
     const handleAdd = async () => {
-        if (!selectedImplants.length) {
-            toast.error(
-                `Please select at least one implant to proceed`,
-                {
-                    position: 'top-center',
-                    autoClose: 3000,
-                    closeOnClick: true,
-                    pauseOnHover: true,
-                }
-            );
-            return;
-        }
-
-        const sterileErrors = {};
-
-        cartItems.forEach(item => {
-            const isSterileProduct =
-                item?.product_name?.toLowerCase()?.includes('sterile');
-
-            if (isSterileProduct && !item?.lot_num?.trim()) {
-                sterileErrors[item.product_name] = true;
+        if (adding) return;
+        setAdding(true);
+        try {
+            if (!selectedImplants.length) {
+                toast.error(
+                    `Please select at least one implant to proceed`,
+                    {
+                        position: 'top-center',
+                        autoClose: 3000,
+                        closeOnClick: true,
+                        pauseOnHover: true,
+                    }
+                );
+                return;
             }
-        });
 
-        if (Object.keys(sterileErrors).length > 0) {
-            setLotErrors(sterileErrors);
-            return;
-        }
-        setLotErrors({});
+            const sterileErrors = {};
 
-        const filteredCartItems = cartItems.filter(item => item.product_number !== 'None');
-        const uniqueItemsMap = new Map();
-        filteredCartItems.forEach(item => {
-            const key = `${item.product_number}-${item.step_number}-${item.product_type}`;
-            if (!uniqueItemsMap.has(key)) {
-                uniqueItemsMap.set(key, item);
-            }
-        });
+            cartItems.forEach(item => {
+                const isSterileProduct =
+                    item?.product_name?.toLowerCase()?.includes('sterile');
 
-        let uniqueCartItems = Array.from(uniqueItemsMap.values());
-        const normalParent = uniqueCartItems.find(
-            x =>
-                x.product_type === "Normal" &&
-                x.item_type === "Normal"
-        );
-
-        if (normalParent) {
-            uniqueCartItems = uniqueCartItems.map(item => {
-                if (item.product_type === "capcode" && item.item_type === "Implant") {
-                    return {
-                        ...item,
-                        parentItemId: normalParent.product_number
-                    };
+                if (isSterileProduct && !item?.lot_num?.trim()) {
+                    sterileErrors[item.product_name] = true;
                 }
-                return item;
             });
-        }
-        const res = await productsArray.addToCartCapCodeProduct(uniqueCartItems, submissionType, soNum)
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            if (router?.query?.so_num) {
-                billFacility.fetchEditItem(router?.query?.so_num)
-            } else {
-                billFacility.fetchBillFacilities()
-            }
-            handleCloseModal()
-        }
 
+            if (Object.keys(sterileErrors).length > 0) {
+                setLotErrors(sterileErrors);
+                return;
+            }
+            setLotErrors({});
+
+            const filteredCartItems = cartItems.filter(item => item.product_number !== 'None');
+            const uniqueItemsMap = new Map();
+            filteredCartItems.forEach(item => {
+                const key = `${item.product_number}-${item.step_number}-${item.product_type}`;
+                if (!uniqueItemsMap.has(key)) {
+                    uniqueItemsMap.set(key, item);
+                }
+            });
+
+            let uniqueCartItems = Array.from(uniqueItemsMap.values());
+            const normalParent = uniqueCartItems.find(
+                x =>
+                    x.product_type === "Normal" &&
+                    x.item_type === "Normal"
+            );
+
+            if (normalParent) {
+                uniqueCartItems = uniqueCartItems.map(item => {
+                    if (item.product_type === "capcode" && item.item_type === "Implant") {
+                        return {
+                            ...item,
+                            parentItemId: normalParent.product_number
+                        };
+                    }
+                    return item;
+                });
+            }
+            const res = await productsArray.addToCartCapCodeProduct(uniqueCartItems, submissionType, soNum)
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                if (router?.query?.so_num) {
+                    billFacility.fetchEditItem(router?.query?.so_num)
+                } else {
+                    billFacility.fetchBillFacilities()
+                }
+                handleCloseModal()
+            }
+        } finally {
+            setAdding(false);
+        }
     };
 
     const handleUpdateCartItemQty = (
@@ -674,6 +680,9 @@ const AddCapCodesModalV2 = ({ open, handleClose, productDetails, soNum, searchPr
                         color='warning'
                         type='submit'
                         onClick={handleAdd}
+                        startIcon={
+                            adding ? <CircularProgress size={16} /> : <Icon icon="mdi:plus" />
+                        }
                     >
                         Add
                     </Button>
