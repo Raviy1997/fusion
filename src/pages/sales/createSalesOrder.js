@@ -118,7 +118,7 @@ const createSalesOrder = () => {
     const billFacility = useBillFacility()
     const myFacilitiesObj = useMyFacilities()
     const [pageLoading, setPageLoading] = useState(false)
-
+    const [justClosedModal, setJustClosedModal] = useState(false);
     const { removeFromCart } = useCart();
     // const { setLoading } = useSpinner()
 
@@ -143,30 +143,41 @@ const createSalesOrder = () => {
 
 
     const handleItemAdded = () => {
-        billFacility.fetchBillFacilities()
+        // setSkipPageLoader(true);
+        billFacility.fetchBillFacilities();
+
+        // setTimeout(() => {
+        //     setSkipPageLoader(false);
+        // }, 300);
     }
     const [openAddItem, setOpenAddItem] = useState(false)
     const [openEditItem, setOpenEditItem] = useState(false)
-
+    const [productLoading, setProductLoading] = useState(false);
 
     // useEffect(() => {
     //     const isLoading = billFacility.loading || productsArray.loading || myFacilitiesObj.loading
     //     setLoading(isLoading)
     // }, [billFacility.loading, productsArray.loading, myFacilitiesObj.loading, setLoading])
     useEffect(() => {
-        const isModalOpen = openAddItem || openEditItem;
+        const isModalOpen = openAddItem || openEditItem ||
+            openAddFacilityModal;
 
         const isLoading =
-            (billFacility.loading || productsArray.loading || myFacilitiesObj.loading)
-            && !isModalOpen;
+            // || productsArray.loading
+            (billFacility.loading || myFacilitiesObj.loading)
+            && !isModalOpen && !justClosedModal;
         setPageLoading(isLoading);
+        if (justClosedModal) {
+            setTimeout(() => setJustClosedModal(false), 300);
+        }
         // setLoading(isLoading);
     }, [
         billFacility.loading,
         productsArray.loading,
         myFacilitiesObj.loading,
         openAddItem,
-        openEditItem
+        openEditItem,
+        justClosedModal
     ]);
 
     // const productsList = billFacility?.billFacilities?.product_list || []
@@ -557,11 +568,17 @@ const createSalesOrder = () => {
 
     };
 
-    const handleClickCloseEditItem = () => setOpenEditItem(false)
+    const handleClickCloseEditItem = () => {
+        setOpenEditItem(false);
+        setJustClosedModal(true);
+    };
 
 
     const handleClickOpenAddItem = () => setOpenAddItem(true)
-    const handleClickCloseAddItem = () => setOpenAddItem(false)
+    const handleClickCloseAddItem = () => {
+        setOpenAddItem(false);
+        setJustClosedModal(true);
+    };
 
     const [openSterileAddItem, setOpenSterileAddItem] = useState(false)
     const handleClickOpenSterileAddItem = () => setOpenSterileAddItem(true)
@@ -679,106 +696,112 @@ const createSalesOrder = () => {
     }, [customers, getValues, setValue])
 
     const handleProductDetail = async (partNumber) => {
-        const selectedCustomer = customers.find(
-            (customer) => String(customer.fusion_facility_id) === String(selectedFacility) || String(customer.number) === String(selectedFacility) ||
-                String(customer.name) === String(selectedFacility)
-        );
-
-        const cartPartNumbers = cartProducts.map(product => product.product_number);
-        if (cartPartNumbers.includes(partNumber)) {
-            toast.error(
-                <>
-                    Duplicate Item Detected
-                    <br />
-                    Item already added into the cart
-                </>
+        if (productLoading) return;
+        setProductLoading(true);
+        try {
+            const selectedCustomer = customers.find(
+                (customer) => String(customer.fusion_facility_id) === String(selectedFacility) || String(customer.number) === String(selectedFacility) ||
+                    String(customer.name) === String(selectedFacility)
             );
-            return;
-        }
 
-
-        const isPartNumberLapiLock = lapiLockProducts.includes(partNumber);
-        const cartHasItems = cartProducts.length > 0;
-        const cartHasOnlyNonLapiLock = cartProducts.some(
-            product => !lapiLockProducts.includes(product.product_number)
-        );
-        const isCapCode = capCodeProducts.includes(partNumber);
-        const cartHasOnlyCapCode = cartProducts.some(
-            product => !capCodeProducts.includes(product.product_number)
-        );
-
-
-        const isSterileKit = sterileKitProducts.includes(partNumber);
-        const cartHasOnlySterileKit = cartProducts.some(
-            product => !sterileKitProducts.includes(product.product_number)
-        );
-
-        const isPercufixProducts = percufixProducts.includes(partNumber);
-        const cartHasOnlyPercufixProducts = cartProducts.some(
-            product => !percufixProducts.includes(product.product_number)
-        );
-
-        if (isPartNumberLapiLock && cartHasItems && cartHasOnlyNonLapiLock) {
-            toast.custom((t) => (
-                <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
-                    <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
-                    <Box className="warning-content">
-                        <strong>Conflicting Items Detected</strong>
+            const cartPartNumbers = cartProducts.map(product => product.product_number);
+            if (cartPartNumbers.includes(partNumber)) {
+                toast.error(
+                    <>
+                        Duplicate Item Detected
                         <br />
-                        You cannot add a LapiLock item to your Case because it currently contains non-LapiLock items. Please clear your cart, add the LapiLock item first, and then proceed to add other parts.
+                        Item already added into the cart
+                    </>
+                );
+                return;
+            }
+
+
+            const isPartNumberLapiLock = lapiLockProducts.includes(partNumber);
+            const cartHasItems = cartProducts.length > 0;
+            const cartHasOnlyNonLapiLock = cartProducts.some(
+                product => !lapiLockProducts.includes(product.product_number)
+            );
+            const isCapCode = capCodeProducts.includes(partNumber);
+            const cartHasOnlyCapCode = cartProducts.some(
+                product => !capCodeProducts.includes(product.product_number)
+            );
+
+
+            const isSterileKit = sterileKitProducts.includes(partNumber);
+            const cartHasOnlySterileKit = cartProducts.some(
+                product => !sterileKitProducts.includes(product.product_number)
+            );
+
+            const isPercufixProducts = percufixProducts.includes(partNumber);
+            const cartHasOnlyPercufixProducts = cartProducts.some(
+                product => !percufixProducts.includes(product.product_number)
+            );
+
+            if (isPartNumberLapiLock && cartHasItems && cartHasOnlyNonLapiLock) {
+                toast.custom((t) => (
+                    <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
+                        <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
+                        <Box className="warning-content">
+                            <strong>Conflicting Items Detected</strong>
+                            <br />
+                            You cannot add a LapiLock item to your Case because it currently contains non-LapiLock items. Please clear your cart, add the LapiLock item first, and then proceed to add other parts.
+                        </Box>
                     </Box>
-                </Box>
-            ), { duration: 3000 });
-            return;
-        }
+                ), { duration: 3000 });
+                return;
+            }
 
-        if (isPercufixProducts && cartHasItems && cartHasOnlyPercufixProducts) {
-            toast.custom((t) => (
-                <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
-                    <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
-                    <Box className="warning-content">
-                        <strong>Conflicting Items Detected</strong>
-                        <br />
-                        You cannot add a Percufix item to your Case because it currently contains non-Percufix items. Please clear your cart, add the Percufix item first, and then proceed to add other parts.
+            if (isPercufixProducts && cartHasItems && cartHasOnlyPercufixProducts) {
+                toast.custom((t) => (
+                    <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
+                        <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
+                        <Box className="warning-content">
+                            <strong>Conflicting Items Detected</strong>
+                            <br />
+                            You cannot add a Percufix item to your Case because it currently contains non-Percufix items. Please clear your cart, add the Percufix item first, and then proceed to add other parts.
+                        </Box>
                     </Box>
-                </Box>
-            ), { duration: 3000 });
-            return;
-        }
+                ), { duration: 3000 });
+                return;
+            }
 
-        let res = null;
-        let divisionIdToSend = selectedDivision;
+            let res = null;
+            let divisionIdToSend = selectedDivision;
 
-        if (divisions?.length === 1) {
-            divisionIdToSend = divisions[0]?.division_id;
-        }
+            if (divisions?.length === 1) {
+                divisionIdToSend = divisions[0]?.division_id;
+            }
 
-        // if (capCodeProducts.includes(partNumber)) {
-        //     res = await productsArray.fetchCapCodeProductInformation(partNumber, selectedCustomer?.name, divisionIdToSend, selectedCustomer?.fusion_facility_id);
+            // if (capCodeProducts.includes(partNumber)) {
+            //     res = await productsArray.fetchCapCodeProductInformation(partNumber, selectedCustomer?.name, divisionIdToSend, selectedCustomer?.fusion_facility_id);
 
-        if (sterileKitProducts.includes(partNumber)) {
-            res = await productsArray.fetchSterileProductInformation(partNumber, selectedCustomer?.name, selectedCustomer?.fusion_facility_id);
-        }
-        else {
-            res = await productsArray.fetchProductInformation(partNumber, selectedCustomer?.name, selectedCustomer?.fusion_facility_id);
-        }
-
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            const productNum = res?.data?.product?.num;
-            if (lapiLockProducts.includes(productNum)) {
-                handleClickOpenAddLapiLockItem();
-            } else if (capCodeProducts.includes(partNumber)) {
-                handleClickStepAdd()
-            } else if (sterileKitProducts.includes(partNumber)) {
-                handleClickOpenSterileAddItem()
-            } else if (percufixProducts.includes(partNumber)) {
-                handleClickOpenPercufixAddItem()
+            if (sterileKitProducts.includes(partNumber)) {
+                res = await productsArray.fetchSterileProductInformation(partNumber, selectedCustomer?.name, selectedCustomer?.fusion_facility_id);
             }
             else {
-                handleClickOpenAddItem();
+                res = await productsArray.fetchProductInformation(partNumber, selectedCustomer?.name, selectedCustomer?.fusion_facility_id);
             }
 
-            setProductDetails(res?.data);
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                const productNum = res?.data?.product?.num;
+                if (lapiLockProducts.includes(productNum)) {
+                    handleClickOpenAddLapiLockItem();
+                } else if (capCodeProducts.includes(partNumber)) {
+                    handleClickStepAdd()
+                } else if (sterileKitProducts.includes(partNumber)) {
+                    handleClickOpenSterileAddItem()
+                } else if (percufixProducts.includes(partNumber)) {
+                    handleClickOpenPercufixAddItem()
+                }
+                else {
+                    handleClickOpenAddItem();
+                }
+
+                setProductDetails(res?.data);
+            }
+        } finally {
+            setProductLoading(false);
         }
     };
 
@@ -1856,7 +1879,9 @@ const createSalesOrder = () => {
 
 
                                                     <InputAdornment position="end" sx={{ gap: 0.5 }}>
-
+                                                        {productLoading && (
+                                                            <CircularProgress size={18} sx={{ mr: 1, color: 'black' }} />
+                                                        )}
                                                         {searchTerm && (
                                                             <IconButton
                                                                 size="small"
