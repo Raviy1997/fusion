@@ -24,7 +24,7 @@ import { getUrlName, logUserActivity } from 'src/@core/layouts/utils'
 const menuPath = {
   "1": [{ name: "1", path: "/dashboards/analytics/" }],
   "2": [{ name: "2", path: "/products/" }],
-  "14": [{ name: "14", path: "/trayMinder/" }],
+  "14": [{ name: "14", path: "/tray-minder/" }],
   "5": [
     { name: "1", path: "/sales/orders-without-po/" },
     { name: "2", path: "/sales/orders-with-po/" },
@@ -109,6 +109,64 @@ const getAllowedPaths = (sourceMenu) => {
 };
 
 
+const getCurrentPagePermission = (sourceMenu, currentPath) => {
+  const normalizedPath = currentPath.replace(/\/$/, "").toLowerCase();
+
+  for (const section of sourceMenu || []) {
+    for (const menu of section?.menu || []) {
+
+      const staticMenus = menuPath[menu?.main_menu_id];
+
+      if (!staticMenus) continue;
+
+      for (const item of menu?.menu_items || []) {
+
+        const matchedChild = staticMenus.find(
+          m =>
+            String(m.name) === String(item.menu_item_id) &&
+            normalizedPath.startsWith(
+              m.path.replace(/\/$/, "").toLowerCase()
+            )
+        );
+
+        if (matchedChild) {
+          return {
+            section_name: section?.menuSection,
+            main_menu_id: menu?.main_menu_id,
+            main_menu_name: menu?.menu_name,
+            menu_item_id: item?.menu_item_id,
+            menu_item_name: item?.menu_item_name,
+            page_path: matchedChild.path
+          };
+        }
+      }
+
+      const matchedParent = staticMenus.find(
+        m =>
+          String(m.name) === String(menu.main_menu_id) &&
+          normalizedPath.startsWith(
+            m.path.replace(/\/$/, "").toLowerCase()
+          )
+      );
+
+      if (matchedParent) {
+        return {
+          section_name: section?.menuSection,
+          main_menu_id: menu?.main_menu_id,
+          main_menu_name: menu?.menu_name,
+          menu_item_id: 0,
+          menu_item_name: 0,
+          page_path: matchedParent.path
+        };
+      }
+    }
+  }
+
+  return null;
+};
+
+
+
 const AclGuard = props => {
   const { aclAbilities, children, guestGuard = false, authGuard = true } = props
 
@@ -140,23 +198,27 @@ const AclGuard = props => {
     }
   }, [token])
 
-  // useEffect(() => {
-  //   if (token) {
+  useEffect(() => {
+    if (!auth?.user) return;
 
-  //     if (!auth?.user) return
+    const sourceMenu =
+      auth?.user?.custom_menu_accessibility ??
+      auth?.user?.roleMenu ??
+      [];
 
-  //     const path = router.asPath.split('?')[0]
+    const currentPermission = getCurrentPagePermission(
+      sourceMenu,
+      router.asPath
+    );
 
-  //     const url_name = getUrlName(path)
-  //     if (!url_name || url_name === 'Unknown') return
+    if (currentPermission) {
+      localStorage.setItem(
+        'currentPagePermission',
+        JSON.stringify(currentPermission)
+      );
+    }
+  }, [router.asPath, auth?.user]);
 
-  //     logUserActivity({
-  //       url_name,
-  //       visited_url: path,
-  //       token
-  //     })
-  //   }
-  // }, [router.asPath, auth?.user, token])
   useEffect(() => {
     if (token && auth?.user) {
 
@@ -211,12 +273,7 @@ const AclGuard = props => {
     }
   }, [redirectPath]);
   let ability
-  // useEffect(() => {
-  //   if (auth?.user && auth?.user?.my_role_id && !guestGuard && router.route === '/') {
-  //     const homeRoute = getHomeRoute(auth?.user?.my_role_id)
-  //     router.replace(homeRoute)
-  //   }
-  // }, [auth?.user, guestGuard, router])
+
   useEffect(() => {
     if (!auth?.user || guestGuard) return
 
@@ -243,10 +300,7 @@ const AclGuard = props => {
       return <>{children}</>
     }
   }
-  // new
-  // if (isActivityLoading) {
-  //   return <Spinner />;
-  // }
+
   if (ability && auth?.user && ability.can(aclAbilities.action, aclAbilities.subject)) {
     const isReady =
       auth?.user &&
@@ -254,8 +308,7 @@ const AclGuard = props => {
       !isActivityLoading;
 
     if (!isReady) {
-      // return <Spinner />;
-      return <TransparentSpinner/>;
+      return <TransparentSpinner />;
     }
     const rawMenuAccess =
       auth?.user?.custom_menu_accessibility && auth?.user.custom_menu_accessibility.length > 0
@@ -353,23 +406,7 @@ const AclGuard = props => {
     const isRestrictedPage = restrictedPaths.some(path => currentPath.startsWith(path))
     const hasAccess = isSettingsRoute ? canAccessSettings : allowedPathsNormalized.some(path => currentPath.startsWith(path))
 
-    // if ((isRestrictedPage && !hasAccess) || restrictSettings) {
 
-    //   if (!redirecting) {
-    //     setRedirecting(true)
-    //     const dashboardRoute = allowedPathsNormalized.find(path =>
-    //       path.toLowerCase().includes('dashboard')
-    //     );
-
-    //     const targetPath = dashboardRoute || (allowedPathsNormalized.length > 0 ? allowedPathsNormalized[0] : '/');
-    //     router.replace(targetPath);
-    //   }
-    //   return (
-    //     <BlankLayout>
-    //       <NotAuthorized />
-    //     </BlankLayout>
-    //   )
-    // }
     if ((isRestrictedPage && !hasAccess) || restrictSettings) {
 
       const dashboardRoute = allowedPathsNormalized.find(path =>
@@ -394,10 +431,7 @@ const AclGuard = props => {
         </BlankLayout>
       );
     }
-    // if (router.route === '/') {
-    //   window.location.reload()
-    //   // <Spinner />
-    // }
+
     const GlobalSpinner = () => {
       const { loading } = useSpinner()
       if (!loading) return null
@@ -435,22 +469,6 @@ const AclGuard = props => {
       {children}
     </AbilityContext.Provider>
   }
-
-  // Render Not Authorized component if the current user has limited access
-  // const restrictedPaths = Object.values(menuPath).flat().map(item => item.path)
-
-  // const isRestrictedPage = restrictedPaths.some(path => router.pathname.startsWith(path))
-  // const hasAccess = allowedPaths.some(path => router.pathname.startsWith(path))
-
-
-  // if (isRestrictedPage && !hasAccess) {
-  //   return (
-  //     <BlankLayout>
-  //       <NotAuthorized />
-  //     </BlankLayout>
-  //   )
-  // }
-
 
 }
 

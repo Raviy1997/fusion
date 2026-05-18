@@ -44,6 +44,7 @@ import { MaterialReactTable } from 'material-react-table';
 import Link from 'next/link';
 import Head from 'next/head';
 import { useDashboardLoading } from 'src/context/DashboardLoadingContext';
+import { useWidgetPermissions } from 'src/hooks/permissions/widgetPermissions';
 // import Script from 'next/script';
 // import ManualApexChart from '../ApexChart';
 // import MixedGroupedStackChart from '../ApexChart';
@@ -73,6 +74,7 @@ const index = () => {
   const nationalaccDash = useNationalAccountDashboards()
   const { dashboardLoading, setDashboardLoading } = useDashboardLoading();
   const [tableLoadingDownMom, setTableLoadingDownMom] = useState(false);
+  const permissions = useWidgetPermissions()
 
   const { setLoading } = useSpinner()
   const didMountRef = useRef(false);
@@ -86,6 +88,11 @@ const index = () => {
   const route = useRouter()
   const reports = useSalesReports()
 
+  const currentPagePermission = JSON.parse(localStorage.getItem('currentPagePermission'))
+
+  useEffect(() => {
+    permissions.fetchWidgetPermissions(currentPagePermission?.main_menu_id, currentPagePermission?.menu_item_id,)
+  }, [])
 
   useEffect(() => {
     productCategory.fetchDashboardAnalytics()
@@ -100,6 +107,9 @@ const index = () => {
   const [topProductsLoading, setTopProductsLoading] = useState(false);
   const [shippingLoading, setShippingLoading] = useState(false);
   const [expenseLoading, setExpenseLoading] = useState(false);
+
+  const widgetPermissions = permissions?.widgetPermissions || []
+  console.log(widgetPermissions, "perimisssssssss")
   useEffect(() => {
     const isTableLoading =
       tableLoadingDownMom ||
@@ -4128,34 +4138,21 @@ const index = () => {
       </Head>
 
       <Grid container spacing={1} sx={{ mb: 0, alignItems: 'flex-start', justifyContent: 'flex-end' }} className='general-header-title '>
-
         <Grid item xs={6} sm={6} md={5} lg={5}>
-
           <Box className="dashboard" sx={{ display: 'flex', alignItems: 'start', justifyContent: 'space-between', gap: 4, flexWrap: 'wrap' }}>
-
             <Typography className="content-header-title" variant='h2' sx={{ mt: 0, mb: 0 }}>
-
               Dashboard
-
             </Typography>
-
-
-
           </Box>
 
         </Grid>
         <Grid item xs={6} sm={6} md={7} lg={7}>
 
           <Box className="dashboard" sx={{ display: 'flex', justifyContent: 'flex-end', gap: 4, flexWrap: 'wrap', my: '-10px' }}>
-
             <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
-
               <Typography variant='body' sx={{ fontSize: 14, fontWeight: 700 }}> % </Typography>
-
               <Switch checked={checked} onChange={handleChangeSwitch} />
-
               <Typography variant='body' sx={{ fontSize: 14, fontWeight: 700 }}>$</Typography>
-
             </Box>
 
           </Box>
@@ -4165,151 +4162,70 @@ const index = () => {
         <Grid item xs={12} sm={12} md={7} lg={7}>
           {roleReady && myRole !== 1 && (
             <Grid
-
               container
-
               alignItems="flex-end"
-
               justifyContent="flex-end"
-
               spacing={2} sx={{ mb: '10px' }}
-
             >
-
               {hasDivisionFilter && (
-
                 <Grid item {...gridConfig.division}>
-
                   <Controller
-
                     name="divisions"
-
                     control={control}
-
                     render={({ field }) => {
-
                       const handleChange = (_, newValue) => {
-
                         if (!newValue) {
-
                           field.onChange(defaultDivisionOption);
-
-
-
                           return;
-
                         }
-
-
-
                         if (newValue.isDefault) {
-
                           field.onChange(defaultDivisionOption);
-
-
-
                           return;
-
                         }
-
-
-
                         field.onChange(newValue);
-
                       };
 
-
-
                       const value = field.value || defaultDivisionOption;
-
-
-
                       const sortedOptions = useMemo(() => {
-
                         const defaultOption = updatedDivisionsData.find(opt => opt.isDefault);
-
-
-
                         const others = updatedDivisionsData
-
                           .filter(opt => !opt.isDefault)
-
                           .sort((a, b) => a.division_name.localeCompare(b.division_name));
-
-
-
                         return defaultOption ? [defaultOption, ...others] : others;
-
                       }, [updatedDivisionsData]);
-
-
-
                       return (
-
                         <CustomAutocomplete
-
                           options={sortedOptions}
-
                           sx={{ width: '100%' }}
-
                           getOptionLabel={(option) =>
-
                             option?.division_name || option.label || ''
-
                           }
-
                           value={value}
-
                           onChange={handleChange}
-
                           isOptionEqualToValue={(option, value) =>
-
                             option.division_id === value.division_id
-
                           }
-
                           disableClearable
-
                           renderInput={(params) => (
-
                             <CustomTextField
-
                               {...params}
-
                               label="Divisions"
-
                               error={!!errors.divisions}
-
                               helperText={errors.divisions?.message}
-
                               InputProps={{
-
                                 ...params.InputProps,
-
                               }}
-
                             />
-
                           )}
-
                         />
-
                       );
-
                     }}
-
                   />
-
                 </Grid>
-
               )}
 
-
-
               {(isNational || (isSalesNational && hasRegionalFilter)) && (
-
                 <>
-
                   <Grid item {...gridConfig.regional}>
 
                     <Controller
@@ -4325,61 +4241,30 @@ const index = () => {
 
 
                         const filteredRegionals = useMemo(
-
                           () =>
-
                             dynamicRegionalOptions.filter((r) =>
-
                               r.name.toLowerCase().includes(regionalSearchTerm.toLowerCase())
-
                             ),
-
                           [dynamicRegionalOptions, regionalSearchTerm]
-
                         );
-
-
-
                         const [menuOpen, setMenuOpen] = useState(false);
-
                         const [highlightIndex, setHighlightIndex] = useState(-1);
-
                         const menuItemRefs = useRef([]);
-
-
-
                         const chooseItem = (regional) => {
-
                           if (!regional) return;
-
                           field.onChange(regional);
-
                           setRegionalSearchTerm('');
-
                           setMenuOpen(false);
-
                           setHighlightIndex(-1);
-
                         };
-
-
-
                         const handleInputChange = (e) => {
-
                           setRegionalSearchTerm(e.target.value);
-
                           setMenuOpen(true);
-
                         };
-
-
 
                         const handleSearchKeyDown = (e) => {
-
                           e.stopPropagation();
-
                           const max = filteredRegionals.length - 1;
-
                           if (e.key === 'ArrowDown') {
 
                             e.preventDefault();
@@ -4575,19 +4460,13 @@ const index = () => {
                     />
 
                   </Grid>
-
                 </>
 
               )}
-
               {
-
                 (hasDistributorFilter) &&
-
                 <Grid item {...gridConfig.distributor}>
-
                   <Controller
-
                     name="distributors"
 
                     control={control}
@@ -4837,7 +4716,6 @@ const index = () => {
                             setDistributorChanged(true)
 
                           }}
-
                           disabled={isSalesRep || isDistributor}
 
                           InputProps={{
@@ -4925,115 +4803,58 @@ const index = () => {
                             onClose: handleSelectClose,
 
                           }}
-
-
-
                         // sx={{ mb: 6 }}
-
                         >
-
                           {sortedFilteredDistributors.map((dist, index) => {
-
                             const isInactive = dist.lg_name?.includes('- Inactive');
-
                             const isHighlighted = index === highlightIndex;
-
-
-
                             const displayName = isInactive
-
                               ? dist.lg_name.replace(' - Inactive', '')
-
                               : dist.lg_name;
-
-
-
                             return (
-
                               <MenuItem
-
                                 key={dist.lg_id}
-
                                 value={dist.lg_id}
-
                                 ref={(el) => (menuItemRefs.current[index] = el)}
-
                                 selected={isHighlighted}
-
                                 onMouseEnter={() => setHighlightIndex(index)}
-
                                 onClick={() => !isInactive && chooseItem(dist)}
-
                                 sx={{
-
                                   display: 'flex',
-
                                   justifyContent: 'space-between',
-
                                   alignItems: 'center',
-
-
-
                                   ...(isInactive && {
-
                                     opacity: 0.85,
-
                                   }),
-
                                 }}
-
                               >
-
                                 <span>{displayName}</span>
-
-
-
                                 {isInactive && (
-
                                   <Chip
-
                                     label="Inactive"
-
                                     size="small"
-
                                     color="error"
-
                                     sx={{
-
                                       height: 20,
-
                                       fontSize: '0.7rem',
-
                                       fontWeight: 600,
-
                                     }}
-
                                   />
-
                                 )}
-
                               </MenuItem>
-
                             );
-
                           })}
-
                         </CustomTextField>
 
                       );
 
                     }}
-
                   />
-
                 </Grid>
-
               }
 
               <Grid item {...gridConfig.salesperson}>
-
                 <Controller
-
                   name="salesPerson"
 
                   control={control}
@@ -5195,287 +5016,138 @@ const index = () => {
                         setHighlightIndex((prev) => (prev < max ? prev + 1 : max));
 
                       } else if (e.key === 'ArrowUp') {
-
                         e.preventDefault();
-
                         setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
-
                       } else if (e.key === 'Enter') {
-
                         e.preventDefault();
-
                         if (highlightIndex >= 0 && sortedFilteredSalesPersons[highlightIndex]) {
-
                           chooseItem(sortedFilteredSalesPersons[highlightIndex]);
-
                         }
-
                       } else if (e.key === 'Escape') {
-
                         e.preventDefault();
-
                         setMenuOpen(false);
-
                       }
-
                     };
-
-
 
                     const handleSelectOpen = () => setMenuOpen(true);
-
-
-
                     const handleSelectClose = () => {
-
                       setMenuOpen(false);
-
                       setHighlightIndex(-1);
-
                       setSalesPersonSearchTerm('');
-
                     };
-
-
-
                     const displayOptions = dynamicSalesPersonOptions;
 
-
-
                     return (
-
                       <CustomTextField
-
                         select
-
                         fullWidth
-
                         label="Salesperson"
-
                         value={value?.id || ''}
-
                         onChange={(e) => {
-
                           const val = e.target.value;
-
                           const selectedSP = dynamicSalesPersonOptions.find((sp) => String(sp.id) === String(val));
-
                           field.onChange([selectedSP]);
-
                           setSalesPersonSearchTerm('');
-
                           setMenuOpen(false);
-
                         }}
-
                         disabled={isSalesRep}
-
                         InputProps={{
-
                           ...field.InputProps,
-
                           readOnly: isSalesRep,
-
                           style: {
-
                             backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
-
                             pointerEvents: isSalesRep ? 'none' : 'auto'
-
                           }
-
                         }}
-
                         SelectProps={{
-
                           displayEmpty: true,
-
                           renderValue: (selected) =>
-
                             selected
-
                               ? dynamicSalesPersonOptions.find((sp) => sp.id === selected)?.name || ''
-
                               : '-- Select Salesperson --',
-
                           MenuProps: {
-
                             PaperProps: { sx: { maxHeight: 300 } },
-
                             MenuListProps: {
-
                               onKeyDown: (e) => e.stopPropagation(),
-
                               subheader: (
-
                                 <ListSubheader disableSticky>
-
                                   <TextField
-
                                     placeholder="Search salesperson..."
-
                                     size="small"
-
                                     fullWidth
-
                                     value={salesPersonSearchTerm}
-
                                     onChange={handleInputChange}
-
                                     onKeyDown={handleSearchKeyDown}
-
                                     inputProps={{ autoComplete: 'off' }}
-
                                     inputRef={(input) => {
-
                                       if (input) setTimeout(() => input.focus(), 0);
-
                                     }}
-
                                     disabled={isSalesRep}
-
                                   />
-
                                 </ListSubheader>
-
                               ),
-
                             },
-
                             disableAutoFocusItem: true,
-
                             onClose: handleSelectClose,
-
                           },
-
                           open: menuOpen,
-
                           onOpen: handleSelectOpen,
-
                           onClose: handleSelectClose,
-
                         }}
-
-
-
-                      // sx={{ mb: 6 }}
-
                       >
-
                         {sortedFilteredSalesPersons.map((sp, index) => {
-
                           const isInactive = sp.name?.includes('- Inactive');
-
                           const isHighlighted = index === highlightIndex;
-
-
-
                           const displayName = isInactive
-
                             ? sp.name.replace(' - Inactive', '')
-
                             : sp.name;
-
-
-
                           return (
-
                             <MenuItem
-
                               key={sp.id}
-
                               value={sp.id}
-
                               ref={(el) => (menuItemRefs.current[index] = el)}
-
                               selected={isHighlighted}
-
                               onMouseEnter={() => setHighlightIndex(index)}
-
                               onClick={() => !isInactive && chooseItem(sp)}
-
                               sx={{
-
                                 display: 'flex',
-
                                 justifyContent: 'space-between',
-
                                 alignItems: 'center',
-
-
-
                                 ...(isInactive && {
-
                                   opacity: 0.85,
-
                                 }),
-
                               }}
-
                             >
-
                               <span>{displayName}</span>
-
-
-
                               {isInactive && (
-
                                 <Chip
-
                                   label="Inactive"
-
                                   size="small"
-
                                   color="error"
-
                                   sx={{
-
                                     height: 20,
-
                                     fontSize: '0.7rem',
-
                                     fontWeight: 600,
-
                                   }}
-
                                 />
-
                               )}
-
                             </MenuItem>
-
                           );
-
                         })}
-
                       </CustomTextField>
-
                     );
-
                   }}
-
                 />
-
               </Grid>
-
-
 
               <Grid item {...gridConfig.apply}>
-
                 <Button sx={{ width: '100%', minWidth: '100%' }} className="left-btn" variant='contained' disabled={isSalesRep && divisionsData?.length <= 1 || isDisabled} onClick={handleApplyFunction}>
-
                   Apply
-
                 </Button>
-
               </Grid>
-
             </Grid>
           )}
         </Grid>
-
-
-
       </Grid >
 
       <Card sx={{ padding: 0, width: 'auto', mb: 7 }}>

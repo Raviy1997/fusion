@@ -42,6 +42,7 @@ import { CustomFooter } from 'src/@core/layouts/utils'
 import { MaterialReactTable } from 'material-react-table'
 import * as pdfMake from "pdfmake/build/pdfmake";
 import * as pdfFonts from "pdfmake/build/vfs_fonts";
+import { useWidgetPermissions } from 'src/hooks/permissions/widgetPermissions'
 pdfMake.vfs = pdfFonts.vfs;
 
 
@@ -156,6 +157,8 @@ const savedOrders = () => {
     const { setLoading } = useSpinner()
     const router = useRouter()
     const reports = useSalesReports()
+    const permissions = useWidgetPermissions()
+
     const prevIdsRef = useRef([]);
     const didMountRef = useRef(false);
     const [sendingEmail, setSendingEmail] = useState(false)
@@ -165,7 +168,7 @@ const savedOrders = () => {
     const [openDuplicateOrder, setOpenDuplicateOrder] = useState(false)
     const [openEmailModal, setOpenEmailModal] = useState(false)
     const [deleting, setDeleting] = useState(false)
-    
+
     const [openDeleteOrderModal, setOpenDeleteOrderModal] = useState(false)
     const [openEditModal, setOpenEditModal] = useState(false)
     const [openEditOrderModal, setOpenEditOrderModal] = useState(false)
@@ -175,6 +178,12 @@ const savedOrders = () => {
     useEffect(() => {
         billFacility.fetchSalesWithoutPo()
         // billFacility.fetchBillFacilities()
+    }, [])
+
+    const currentPagePermission = JSON.parse(localStorage.getItem('currentPagePermission'))
+
+    useEffect(() => {
+        permissions.fetchWidgetPermissions(currentPagePermission?.main_menu_id, currentPagePermission?.menu_item_id,)
     }, [])
 
     const defaultOrders = [...(billFacility?.salesWithoutPo?.data?.orders || [])].sort(
@@ -216,13 +225,13 @@ const savedOrders = () => {
 
     const [pdfLoading, setPdfLoading] = useState(false);
     const [anchorEl, setAnchorEl] = useState(null)
-    const isActionLoading =  sendingEmail || duplicating || deleting;
+    const isActionLoading = sendingEmail || duplicating || deleting;
 
     const isModalOpen = openDeleteOrderModal || openEditModal || openEditOrderModal || openSalesReview || openDeleteOrder || openDuplicateOrder || openPreviewOrder || openEmailModal;
     // const isLoading = billFacility.loading || pdfLoading || reports.loading;
     const isLoading =
-  !(isModalOpen || isActionLoading) &&
-  (billFacility.loading || pdfLoading || reports.loading);
+        !(isModalOpen || isActionLoading) &&
+        (billFacility.loading || pdfLoading || reports.loading);
     // useEffect(() => {
     //     setLoading(billFacility.loading || pdfLoading || reports.loading);
     // }, [

@@ -35,6 +35,7 @@ import { DivisionProvider } from './settings/DivisionContext'
 import { SyncCronsProvider } from './settings/SyncCronsContext'
 import { SterileKitsProvider } from './settings/SterileKitsContext'
 import { CycleCountProvider } from './settings/CycleCountContext'
+import { PermissionsProvider } from './permissions/PermissionsContext'
 
 const AppProvider = ({ children }) => {
     return (
@@ -72,7 +73,9 @@ const AppProvider = ({ children }) => {
                                                                                                                                     <SyncCronsProvider>
                                                                                                                                         <SterileKitsProvider>
                                                                                                                                             <CycleCountProvider>
-                                                                                                                                                {children}
+                                                                                                                                                <PermissionsProvider>
+                                                                                                                                                    {children}
+                                                                                                                                                </PermissionsProvider>
                                                                                                                                             </CycleCountProvider>
                                                                                                                                         </SterileKitsProvider>
                                                                                                                                     </SyncCronsProvider>
