@@ -2290,7 +2290,7 @@ const createSalesOrder = () => {
                                                                                 }}
                                                                             >
                                                                                 <IconButton sx={{ marginRight: 1 }}>
-                                                                                    <Icon icon="mdi:eye-outline" fontSize={35} />
+                                                                                    <Icon icon="mdi:eye-outline" fontSize={25} />
                                                                                 </IconButton>
                                                                             </Box>
                                                                         )
@@ -3229,10 +3229,10 @@ const createSalesOrder = () => {
             {/* <EditCapCodesModal open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} searchProductList={searchProductList} /> */}
             <EditCapCodesModalV2 open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} searchProductList={implantsProducts} selectedFacilityDetails={selectedFacilityDetails} />
 
-            <AddItemSterileModal open={openSterileAddItem} handleOpen={handleClickOpenSterileAddItem} handleClose={handleClickCloseSterileAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} isPriceLocked={isPriceLocked} myRole={myRole} />
+            <AddItemSterileModal open={openSterileAddItem} handleOpen={handleClickOpenSterileAddItem} handleClose={handleClickCloseSterileAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} isPriceLocked={isPriceLocked} myRole={myRole} lapiLockProducts={lapiLockProducts} percufixProducts={percufixProducts} cartProducts={cartProducts} submission={submissionType} capcodeProducts={capCodeProducts} />
 
             {openSterileEditItem &&
-                <EditItemSterileModal open={openSterileEditItem} handleOpen={handleClickOpenSterileEditItem} handleClose={handleClickCloseSterileEditItem} productDetails={productDetails} onItemAdded={handleItemAdded} isPriceLocked={isPriceLocked} myRole={myRole} conditionalSku={conditionalSku} />
+                <EditItemSterileModal open={openSterileEditItem} handleOpen={handleClickOpenSterileEditItem} handleClose={handleClickCloseSterileEditItem} productDetails={productDetails} onItemAdded={handleItemAdded} isPriceLocked={isPriceLocked} myRole={myRole} conditionalSku={conditionalSku} lapiLockProducts={lapiLockProducts} percufixProducts={percufixProducts} cartProducts={cartProducts} submission={submissionType} capcodeProducts={capCodeProducts} />
             }
 
             {openPercufixAddItem &&
