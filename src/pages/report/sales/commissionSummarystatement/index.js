@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect, useRef, useState } from 'react'
+import React, { forwardRef, useEffect, useMemo, useRef, useState } from 'react'
 import XLSX from 'xlsx-js-style'
 import { Box, Button, Card, Typography, CircularProgress, IconButton, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material'
 import { styled } from '@mui/material/styles'
@@ -258,8 +258,51 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
 
     const grandTotalSales = parseFloat(String(responseData?.grand_total_subtotal).replace(/,/g, '')) || 0
     const grandTotalCommission = parseFloat(String(responseData?.grand_total_dist).replace(/,/g, '')) || 0
+    const grandTotalPerfPoints = parseFloat(String(responseData?.grand_total_perf_points).replace(/,/g, '')) || 0
+    const hasPerfPoints = (responseData?.total_perf_points_status === 'Yes') || grandTotalPerfPoints > 0
     const totalOrders = reports.length
     const totalLineItems = reports.reduce((sum, r) => sum + (r.products?.length || 0), 0)
+
+    // chargeback detection, invoice unpaid >120d after invoice date trigger clawback
+    const CHARGEBACK_DAYS = 120
+    const [activeTab, setActiveTab] = useState('statement') // 'statement' | 'chargebacks'
+
+    // read chargeback ledger > backend resp
+    // shape of func { starting_balance, new_chargebacks [..], reversals [..], total_charges, total_reversals, net_due_back, ..archive-only fields } (may change as impacted)
+    const chargebackLedger = responseData?.chargeback_ledger || null
+
+    const chargebackCases = useMemo(() => {
+        if (!chargebackLedger || !chargebackLedger.new_chargebacks) return []
+        const today = new Date()
+        return chargebackLedger.new_chargebacks.map(ev => {
+            const inv = ev.invoice_date ? new Date(ev.invoice_date) : null
+            const daysOld = inv && !isNaN(inv.getTime())
+                ? Math.floor((today - inv) / (1000 * 60 * 60 * 24))
+                : 0
+            return {
+                so_num: ev.order_id,
+                invoiceDate: ev.invoice_date || '',
+                daysOld,
+                daysOverdue: Math.max(0, daysOld - CHARGEBACK_DAYS),
+                commission: parseFloat(ev.amount) || 0,
+            }
+        }).sort((a, b) => b.daysOverdue - a.daysOverdue)
+    }, [chargebackLedger])
+
+    const reversalCases = useMemo(() => {
+        if (!chargebackLedger || !chargebackLedger.reversals) return []
+        return chargebackLedger.reversals.map(ev => ({
+            so_num: ev.order_id,
+            invoiceDate: ev.invoice_date || '',
+            commission: parseFloat(ev.amount) || 0,
+        }))
+    }, [chargebackLedger])
+
+    const chargebackTotal = chargebackLedger ? parseFloat(chargebackLedger.total_charges) || 0 : 0
+    const reversalTotal = chargebackLedger ? parseFloat(chargebackLedger.total_reversals) || 0 : 0
+    const startingBalance = chargebackLedger ? parseFloat(chargebackLedger.starting_balance) || 0 : 0
+    const netDueBack = chargebackLedger ? parseFloat(chargebackLedger.net_due_back) || 0 : 0
+    const hasChargebacks = chargebackCases.length > 0 || reversalCases.length > 0 || startingBalance > 0
 
     const handleExport = (e) => {
         e.preventDefault()
@@ -535,6 +578,12 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
                                 <p style={summaryLabel}>Line Items</p>
                                 <div style={summaryValue}>{totalLineItems}</div>
                             </div>
+                            {hasPerfPoints && (
+                                <div style={summaryCard}>
+                                    <p style={summaryLabel}>Performance Points</p>
+                                    <div style={summaryValue}>${grandTotalPerfPoints.toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
+                                </div>
+                            )}
                             <div style={summaryCard}>
                                 <p style={summaryLabel}>Total Sales</p>
                                 <div style={summaryValue}>${grandTotalSales.toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
@@ -597,6 +646,167 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
                             )}
                         </div>
 
+                        {/* chargeback alert banner, shows on both tbs when chargebacks trigger ineffect */}
+                        {hasChargebacks && (
+                            <div style={{
+                                background: '#fff8f0',
+                                borderLeft: '4px solid #d84315',
+                                padding: '12px 18px',
+                                margin: '0',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                gap: 16,
+                                flexWrap: 'wrap'
+                            }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 0 }}>
+                                    <Icon icon="mdi:alert-circle" width={22} height={22} color="#d84315" style={{ flexShrink: 0 }} />
+                                    <div style={{ minWidth: 0 }}>
+                                        <div style={{ fontSize: 13, fontWeight: 600, color: '#d84315', marginBottom: 2 }}>
+                                            Chargeback Alert: {chargebackCases.length} case{chargebackCases.length !== 1 ? 's' : ''} unpaid past 120 days
+                                        </div>
+                                        <div style={{ fontSize: 11, color: '#666' }}>
+                                            ${chargebackTotal.toLocaleString('en-US', { minimumFractionDigits: 2 })} in commission subject to clawback if invoices remain unpaid
+                                        </div>
+                                    </div>
+                                </div>
+                                {activeTab !== 'chargebacks' && (
+                                    <button
+                                        onClick={() => setActiveTab('chargebacks')}
+                                        style={{
+                                            background: '#d84315', color: 'white', border: 'none',
+                                            padding: '7px 14px', borderRadius: 4, cursor: 'pointer',
+                                            fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap'
+                                        }}
+                                    >
+                                        Review Chargebacks →
+                                    </button>
+                                )}
+                            </div>
+                        )}
+
+                        {/* tabs nav */}
+                        <div style={{
+                            display: 'flex', background: 'white', borderBottom: '1px solid #eee',
+                            paddingLeft: 20
+                        }}>
+                            <button
+                                onClick={() => setActiveTab('statement')}
+                                style={{
+                                    background: 'none', border: 'none', cursor: 'pointer',
+                                    padding: '14px 18px', fontSize: 13, fontWeight: 600,
+                                    color: activeTab === 'statement' ? '#f5a623' : '#888',
+                                    borderBottom: `3px solid ${activeTab === 'statement' ? '#f5a623' : 'transparent'}`,
+                                    marginBottom: -1
+                                }}
+                            >
+                                Commission Statement
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('chargebacks')}
+                                style={{
+                                    background: 'none', border: 'none', cursor: 'pointer',
+                                    padding: '14px 18px', fontSize: 13, fontWeight: 600,
+                                    color: activeTab === 'chargebacks' ? '#d84315' : '#888',
+                                    borderBottom: `3px solid ${activeTab === 'chargebacks' ? '#d84315' : 'transparent'}`,
+                                    marginBottom: -1,
+                                    display: 'flex', alignItems: 'center', gap: 6
+                                }}
+                            >
+                                Chargebacks
+                                {hasChargebacks && (
+                                    <span style={{
+                                        background: '#d84315', color: 'white', fontSize: 10,
+                                        fontWeight: 700, padding: '2px 7px', borderRadius: 10,
+                                        minWidth: 18, textAlign: 'center'
+                                    }}>
+                                        {chargebackCases.length}
+                                    </span>
+                                )}
+                            </button>
+                        </div>
+
+                        {activeTab === 'chargebacks' && (
+                            <div style={{ background: 'white', padding: 20, borderRadius: '0 0 10px 10px' }}>
+                                {!hasChargebacks ? (
+                                    <Box sx={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', height: 200, gap: 1 }}>
+                                        <Icon icon="mdi:check-circle" width={40} height={40} color="#2ecc71" />
+                                        <h4 style={{ margin: 0, color: '#333' }}>No chargebacks</h4>
+                                        <p style={{ margin: 0, fontSize: 12, color: '#888' }}>All invoices in this period are within the 120-day window.</p>
+                                    </Box>
+                                ) : (
+                                    <>
+                                        <div style={{ display: 'flex', gap: 16, marginBottom: 24, flexWrap: 'wrap' }}>
+                                            <div style={{ flex: 1, minWidth: 180, background: '#fff8f0', border: '1px solid #ffccbc', padding: 16, borderRadius: 6 }}>
+                                                <p style={summaryLabel}>Cases at Risk</p>
+                                                <div style={{ ...summaryValue, color: '#d84315' }}>{chargebackCases.length}</div>
+                                            </div>
+                                            <div style={{ flex: 1, minWidth: 180, background: '#fff8f0', border: '1px solid #ffccbc', padding: 16, borderRadius: 6 }}>
+                                                <p style={summaryLabel}>Commission to Reclaim</p>
+                                                <div style={{ ...summaryValue, color: '#d84315' }}>
+                                                    ${chargebackTotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                </div>
+                                            </div>
+                                            <div style={{ flex: 1, minWidth: 180, background: '#fafafa', border: '1px solid #e0e0e0', padding: 16, borderRadius: 6 }}>
+                                                <p style={summaryLabel}>Threshold</p>
+                                                <div style={{ ...summaryValue, color: '#555' }}>120 days</div>
+                                            </div>
+                                        </div>
+
+                                        <div style={{ background: '#fafafa', borderLeft: '3px solid #888', padding: '10px 14px', marginBottom: 20, fontSize: 12, color: '#555', lineHeight: 1.5 }}>
+                                            Per commission policy, if an invoice is not paid by the customer within 120 days of the invoice date, the associated commission is subject to chargeback. The cases below have crossed the 120-day mark. Confirm payment status with accounting before next disbursement.
+                                        </div>
+
+                                        <div style={{ overflowX: 'auto' }}>
+                                            <table style={tableStyleCSS}>
+                                                <thead>
+                                                    <tr style={{ background: '#fafafa', borderBottom: '2px solid #e0e0e0' }}>
+                                                        <th style={{ ...thStyle, textAlign: 'left' }}>Case #</th>
+                                                        <th style={{ ...thStyle, textAlign: 'left' }}>Invoice Date</th>
+                                                        <th style={{ ...thStyle, textAlign: 'center' }}>Days Past Due</th>
+                                                        <th style={thRight}>Commission at Risk</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {chargebackCases.map((cb, idx) => {
+                                                        const isEven = idx % 2 === 0
+                                                        return (
+                                                            <tr key={idx} style={{ background: isEven ? '#fff' : '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
+                                                                <td data-label="Case #" className="tv-case" style={{ ...tdStyle, color: '#f5a623', fontWeight: 600, whiteSpace: 'nowrap' }}>{cb.so_num}</td>
+                                                                <td data-label="Invoice Date" style={{ ...tdStyle, whiteSpace: 'nowrap' }}>{cb.invoiceDate}</td>
+                                                                <td data-label="Days Past Due" style={{ ...tdStyle, textAlign: 'center' }}>
+                                                                    <span style={{
+                                                                        display: 'inline-block', background: '#ffebee', color: '#c62828',
+                                                                        padding: '3px 10px', borderRadius: 12, fontSize: 11, fontWeight: 600
+                                                                    }}>
+                                                                        +{cb.daysOverdue}d
+                                                                    </span>
+                                                                </td>
+                                                                <td data-label="Commission at Risk" style={{ ...tdRight, fontWeight: 600, color: '#d84315' }}>
+                                                                    -${cb.commission.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                                </td>
+                                                            </tr>
+                                                        )
+                                                    })}
+                                                </tbody>
+                                                <tfoot>
+                                                    <tr style={{ background: '#fff8f0', borderTop: '2px solid #d84315' }}>
+                                                        <td colSpan={3} style={{ ...tdStyle, fontWeight: 600, color: '#d84315' }}>
+                                                            Total commission subject to chargeback
+                                                        </td>
+                                                        <td style={{ ...tdRight, fontWeight: 700, color: '#d84315', fontSize: 14 }}>
+                                                            -${chargebackTotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                        </td>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
+                                    </>
+                                )}
+                            </div>
+                        )}
+
+                        {activeTab === 'statement' && (
                         <div style={{ background: 'white', padding: 20, borderRadius: '0 0 10px 10px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
                                 <h3 style={{ ...sectionHeader, margin: 0 }}>Case Details</h3>
@@ -905,6 +1115,7 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
                             )}</>
                             )}
                         </div>
+                        )}
                     </div>{/* end reportRef */}
                 </div>
             </div>
