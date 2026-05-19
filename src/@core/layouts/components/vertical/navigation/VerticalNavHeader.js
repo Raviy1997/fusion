@@ -156,8 +156,35 @@ const VerticalNavHeader = props => {
           <HeaderTitle className="fo-logo-ball" variant='div'>
             <img src='/images/pages/logo-Fusion-CMYK_Ball-100x100.png' width={'40px'} />
           </HeaderTitle>
-          <HeaderTitle className="fo-logo-full" variant='div' sx={{ ...menuCollapsedStyles, ...(navCollapsed && !navHover ? {} : { ml: 2.5 }) }}>
-            {settings.mode === 'dark' ? <img src={`/images/pages/Fusion-Logo-White.svg`} width={'120px'} /> : <img src={`/images/pages/fusion-orth.png`} width={'120px'} />}
+          <HeaderTitle
+            className="fo-logo-full"
+            variant='div'
+            sx={{
+              overflow: 'hidden',
+              whiteSpace: 'nowrap',
+              display: 'flex',
+              alignItems: 'center',
+              ml: navCollapsed && !navHover ? 0 : 2.5
+            }}
+          >
+            <Box
+              sx={{
+                overflow: 'hidden',
+                width: navCollapsed && !navHover ? '0px' : '120px',
+                animation: navCollapsed && !navHover
+                  ? `${hideLogo} 0.6s ease forwards`
+                  : `${revealLogo} 1s ease forwards`
+              }}
+            >
+              <img
+                src='/images/pages/fusion-orth.png'
+                alt='logo'
+                style={{
+                  width: '120px',
+                  display: 'block'
+                }}
+              />
+            </Box>
           </HeaderTitle>
         </LinkStyled>
       )}
