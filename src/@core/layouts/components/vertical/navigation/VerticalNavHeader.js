@@ -14,7 +14,7 @@ import Icon from 'src/@core/components/icon'
 import themeConfig from 'src/configs/themeConfig'
 import { Switch } from '@mui/material'
 import { useEffect, useState } from 'react'
-
+import { keyframes } from '@mui/material/styles'
 // ** Styled Components
 const MenuHeaderWrapper = styled(Box)(({ theme }) => ({
   display: 'flex',
@@ -119,7 +119,27 @@ const VerticalNavHeader = props => {
     };
   }, []);
 
+  const revealLogo = keyframes`
+  from {
+    width: 0;
+    opacity: 0;
+  }
+  to {
+    width: 120px;
+    opacity: 1;
+  }
+`
 
+  const hideLogo = keyframes`
+  from {
+    width: 120px;
+    opacity: 1;
+  }
+  to {
+    width: 0;
+    opacity: 0;
+  }
+`
 
   return (
     <MenuHeaderWrapper className={`nav-header ${navCollapsed ? 'nav-expanded' : ''} ${isHovered ? 'nav-hover' : ''}`}
