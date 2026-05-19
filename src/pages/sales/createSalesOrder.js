@@ -825,16 +825,23 @@ const createSalesOrder = () => {
     const handleRemoveCartItem = async (productNumber, partId, numOfItem) => {
         if (deletingItem) return;
 
-        setDeletingItem(productNumber);
+        setDeletingItem(partId);
 
         try {
             const res = await productsArray.removeCartItem(productNumber, null, numOfItem, 'invoice', '')
             if (res?.messageCode === 200 && res?.messageType === 'success') {
-                billFacility.fetchBillFacilities()
-                removeFromCart(partId, numOfItem)
+                // billFacility.fetchBillFacilities()
+                // removeFromCart(partId, numOfItem)
+                setTimeout(() => {
+                    billFacility.fetchBillFacilities();
+                    removeFromCart(partId, numOfItem);
+                }, 300);
             }
         } finally {
-            setDeletingItem(null);
+            // setDeletingItem(null);
+            setTimeout(() => {
+                setDeletingItem(null);
+            }, 300);
         }
     }
     const handleRemoveLapiLockCartItem = async (productNumber) => {
@@ -2067,7 +2074,7 @@ const createSalesOrder = () => {
                                                                 width: '100%', overflow: 'auto', mb: 5, borderRadius: 2,
                                                                 position: 'relative'
                                                             }}>
-                                                                {String(deletingItem) === String(product.product_number) && (
+                                                                {/* {deletingItem === product.partId && (
                                                                     <Box
                                                                         sx={{
                                                                             position: 'absolute',
@@ -2083,7 +2090,7 @@ const createSalesOrder = () => {
                                                                     >
                                                                         <CircularProgress size={20} />
                                                                     </Box>
-                                                                )}
+                                                                )} */}
                                                                 <Box className="product-Item"
                                                                     sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4, p: 4, width: '100%' }}
                                                                 >
@@ -2129,69 +2136,74 @@ const createSalesOrder = () => {
                                                                     <Box className="action"
                                                                         sx={{ width: "20%", display: 'flex', justifyContent: 'flex-end', gap: 2 }}
                                                                     >
-                                                                        <IconButton
-                                                                            onClick={() => handleClickOpenEditItem(product)}
-                                                                            sx={{
-                                                                                background: '#FF8510',
-                                                                                color: '#fff',
-                                                                                '&:hover': {
-                                                                                    boxShadow: '0px 4px 18px 0px rgb(255 133 16)',
-                                                                                    background: '#FF8510'
-                                                                                },
-                                                                            }}>
-                                                                            <Icon icon="mdi:square-edit-outline"></Icon>
-                                                                        </IconButton>
+                                                                        {deletingItem?.partId === product.partId ? (
+                                                                            <CircularProgress size={22} />
+                                                                        ) : (
+                                                                            <>
+                                                                                <IconButton
+                                                                                    onClick={() => handleClickOpenEditItem(product)}
+                                                                                    sx={{
+                                                                                        background: '#FF8510',
+                                                                                        color: '#fff',
+                                                                                        '&:hover': {
+                                                                                            boxShadow: '0px 4px 18px 0px rgb(255 133 16)',
+                                                                                            background: '#FF8510'
+                                                                                        },
+                                                                                    }}>
+                                                                                    <Icon icon="mdi:square-edit-outline"></Icon>
+                                                                                </IconButton>
 
-                                                                        {submissionType === 'capcode' ? (
-                                                                            <IconButton sx={{
-                                                                                background: '#E42728', color: '#fff',
-                                                                                '&:hover': {
-                                                                                    boxShadow: '0px 4px 18px 0px rgb(228 39 40)',
-                                                                                    background: '#E42728'
-                                                                                }
-                                                                            }}
-                                                                                onClick={() => {
-                                                                                    const parentNumber = product.product_number;
-
-                                                                                    const parentItem = updatedCartProducts.find(
-                                                                                        (p) =>
-                                                                                            p.product_type === 'Normal' &&
-                                                                                            p.item_type === 'Normal' &&
-                                                                                            p.product_number === parentNumber
-                                                                                    );
-
-                                                                                    if (!parentItem) return;
-
-                                                                                    const productNumbersToRemove = [];
-
-                                                                                    productNumbersToRemove.push(parentItem.product_number);
-
-                                                                                    updatedCartProducts.forEach((p) => {
-                                                                                        if (
-                                                                                            p.product_type === "capcode" &&
-                                                                                            p.item_type === "Implant" &&
-                                                                                            p.parentItemId === parentItem.product_number
-                                                                                        ) {
-                                                                                            productNumbersToRemove.push(p.product_number);
+                                                                                {submissionType === 'capcode' ? (
+                                                                                    <IconButton sx={{
+                                                                                        background: '#E42728', color: '#fff',
+                                                                                        '&:hover': {
+                                                                                            boxShadow: '0px 4px 18px 0px rgb(228 39 40)',
+                                                                                            background: '#E42728'
                                                                                         }
-                                                                                    });
+                                                                                    }}
+                                                                                        onClick={() => {
+                                                                                            const parentNumber = product.product_number;
 
-                                                                                    handleRemoveCapCodeCartItem(productNumbersToRemove);
-                                                                                }}
-                                                                            >
-                                                                                <Icon icon="mdi:delete-outline"></Icon>
-                                                                            </IconButton>
-                                                                        ) :
-                                                                            <IconButton sx={{
-                                                                                background: '#E42728', color: '#fff',
-                                                                                '&:hover': {
-                                                                                    boxShadow: '0px 4px 18px 0px rgb(228 39 40)',
-                                                                                    background: '#E42728'
+                                                                                            const parentItem = updatedCartProducts.find(
+                                                                                                (p) =>
+                                                                                                    p.product_type === 'Normal' &&
+                                                                                                    p.item_type === 'Normal' &&
+                                                                                                    p.product_number === parentNumber
+                                                                                            );
+
+                                                                                            if (!parentItem) return;
+
+                                                                                            const productNumbersToRemove = [];
+
+                                                                                            productNumbersToRemove.push(parentItem.product_number);
+
+                                                                                            updatedCartProducts.forEach((p) => {
+                                                                                                if (
+                                                                                                    p.product_type === "capcode" &&
+                                                                                                    p.item_type === "Implant" &&
+                                                                                                    p.parentItemId === parentItem.product_number
+                                                                                                ) {
+                                                                                                    productNumbersToRemove.push(p.product_number);
+                                                                                                }
+                                                                                            });
+
+                                                                                            handleRemoveCapCodeCartItem(productNumbersToRemove);
+                                                                                        }}
+                                                                                    >
+                                                                                        <Icon icon="mdi:delete-outline"></Icon>
+                                                                                    </IconButton>
+                                                                                ) :
+                                                                                    <IconButton sx={{
+                                                                                        background: '#E42728', color: '#fff',
+                                                                                        '&:hover': {
+                                                                                            boxShadow: '0px 4px 18px 0px rgb(228 39 40)',
+                                                                                            background: '#E42728'
+                                                                                        }
+                                                                                    }} onClick={() => handleRemoveCartItem(product?.product_number, product?.partId, 'one')}>
+                                                                                        <Icon icon="mdi:delete-outline"></Icon>
+                                                                                    </IconButton>
                                                                                 }
-                                                                            }} onClick={() => handleRemoveCartItem(product?.product_number, product?.partId, 'one')}>
-                                                                                <Icon icon="mdi:delete-outline"></Icon>
-                                                                            </IconButton>
-                                                                        }
+                                                                            </>)}
                                                                     </Box>
                                                                 </Box>
                                                             </Box>
