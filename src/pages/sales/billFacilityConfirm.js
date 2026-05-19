@@ -1841,6 +1841,13 @@ const billFacilityConfirm = () => {
                                                 }
 
                                             } else if (!isLapiLocked) {
+                                                if (
+                                                    item?.product_type === 'Sterile' &&
+                                                    item?.item_type === 'Implant' &&
+                                                    item?.is_included_on_facility_invoice === false
+                                                ) {
+                                                    return null;
+                                                }
                                                 return (
                                                     <tr key={index}>
                                                         <td>
