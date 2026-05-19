@@ -142,7 +142,7 @@ const VerticalNavHeader = props => {
         </LinkStyled>
       )}
 
-      {hidden ? (
+      {/* {hidden ? (
         <IconButton
           disableRipple
           disableFocusRipple
@@ -156,7 +156,59 @@ const VerticalNavHeader = props => {
           checked={!navCollapsed}
           onChange={handleSwitchChange}
         />
+      )} */}
+      {hidden ? (
+        <IconButton
+          disableRipple
+          disableFocusRipple
+          onClick={toggleNavVisibility}
+          sx={{
+            p: 0,
+            color: 'text.secondary',
+            backgroundColor: 'transparent !important'
+          }}
+        >
+          <Icon icon='tabler:x' fontSize='1.25rem' />
+        </IconButton>
+      ) : userMenuLockedIcon === null && userMenuUnlockedIcon === null ? null : (
+        <Box
+          className="collapseBtn"
+          onClick={() =>
+            handleSwitchChange({
+              target: { checked: navCollapsed }
+            })
+          }
+          sx={{
+            position: 'absolute',
+            width: 32,
+            height: 32, right: '-15px',
+            borderRadius: '50%',
+            backgroundColor: 'action.hover',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            transition: 'all .3s ease',
+            boxShadow: '0 2px 10px rgba(0,0,0,0.12)',
+            border: theme => `1px solid ${theme.palette.divider}`,
+
+            '&:hover': {
+              transform: 'scale(1.01)',
+              backgroundColor: 'background.paper',
+            }
+          }}
+        >
+          <Icon
+            icon='tabler:chevron-left'
+            fontSize='1rem'
+            style={{
+              transition: 'transform .3s ease',
+              transform: navCollapsed ? 'rotate(180deg)' : 'rotate(0deg)'
+            }}
+          />
+        </Box>
       )}
+
     </MenuHeaderWrapper>
   )
 }
