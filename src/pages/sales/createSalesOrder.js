@@ -120,7 +120,7 @@ const createSalesOrder = () => {
     const [pageLoading, setPageLoading] = useState(false)
     const { removeFromCart } = useCart();
     // const { setLoading } = useSpinner()
-
+    const [reviewLoading, setReviewLoading] = useState(false);
     const router = useRouter()
 
     useEffect(() => {
@@ -1789,7 +1789,7 @@ const createSalesOrder = () => {
                                                                 endAdornment: (
                                                                     <>
                                                                         {loadingFacilities ? (
-                                                                            <CircularProgress color="inherit" size={20} sx={{ mr: 1 }} />
+                                                                            <CircularProgress color="primary" size={20} sx={{ mr: 1 }} />
                                                                         ) : null}
                                                                         {params.InputProps.endAdornment}
                                                                     </>
@@ -1901,7 +1901,7 @@ const createSalesOrder = () => {
 
                                                     <InputAdornment position="end" sx={{ gap: 0.5 }}>
                                                         {productLoading && (
-                                                            <CircularProgress size={18} sx={{ mr: 1, color: 'black' }} />
+                                                            <CircularProgress size={18} sx={{ mr: 1 }} />
                                                         )}
                                                         {searchTerm && (
                                                             <IconButton
@@ -2145,7 +2145,7 @@ const createSalesOrder = () => {
                                                                         ) : (
                                                                             <>
                                                                                 <IconButton
-                                                                                    onClick={() => handleClickOpenEditItem(product)}
+                                                                                    onClick={() => { handleClickOpenEditItem(product) }}
                                                                                     sx={{
                                                                                         background: '#FF8510',
                                                                                         color: '#fff',
