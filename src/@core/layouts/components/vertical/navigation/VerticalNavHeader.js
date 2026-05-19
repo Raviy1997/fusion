@@ -129,7 +129,7 @@ const VerticalNavHeader = props => {
       {userNavMenuBranding ? (
         userNavMenuBranding(props)
       ) : (
-        <LinkStyled href='/' onClick={(e) => {
+        <LinkStyled className="fusion-logo-block" href='/' onClick={(e) => {
           e.preventDefault();
           window.location.href = '/';
         }}>
