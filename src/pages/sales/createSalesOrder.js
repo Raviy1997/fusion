@@ -855,18 +855,22 @@ const createSalesOrder = () => {
     }
 
     const handleRemoveCapCodeCartItem = async (productNumbers) => {
-        const numbersToRemove = Array.isArray(productNumbers) ? productNumbers : [productNumbers];
+        try {
+            const numbersToRemove = Array.isArray(productNumbers) ? productNumbers : [productNumbers];
 
-        const partIdsToRemove = cartProducts
-            .filter(item => numbersToRemove.includes(item.product_number))
-            .map(item => parseInt(item.partId));
+            const partIdsToRemove = cartProducts
+                .filter(item => numbersToRemove.includes(item.product_number))
+                .map(item => parseInt(item.partId));
 
-        const res = await productsArray.removeCapCodeCartItem({
-            productNumbers: productNumbers,
-            submissionType: submissionType,
-        });
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            billFacility.fetchBillFacilities()
+            const res = await productsArray.removeCapCodeCartItem({
+                productNumbers: productNumbers,
+                submissionType: submissionType,
+            });
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                await billFacility.fetchBillFacilities();
+            }
+        } finally {
+            setDeletingItem(null);
         }
     }
 
@@ -2186,6 +2190,7 @@ const createSalesOrder = () => {
                                                                                                     productNumbersToRemove.push(p.product_number);
                                                                                                 }
                                                                                             });
+                                                                                            setDeletingItem({ partId: product.partId });
 
                                                                                             handleRemoveCapCodeCartItem(productNumbersToRemove);
                                                                                         }}
