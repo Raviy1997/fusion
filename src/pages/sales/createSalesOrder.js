@@ -153,38 +153,38 @@ const createSalesOrder = () => {
     const [openEditItem, setOpenEditItem] = useState(false)
     const [productLoading, setProductLoading] = useState(false);
 
-    useEffect(() => {
-        const isModalOpen = openAddItem || openEditItem ||
-            openAddFacilityModal;
-
-        const isLoading =
-            // || productsArray.loading
-            billFacility.loading ||
-            (myFacilitiesObj.loading)
-            && !isModalOpen;
-        setPageLoading(isLoading);
-
-        // setLoading(isLoading);
-    }, [
-        billFacility.loading,
-        // productsArray.loading,
-        myFacilitiesObj.loading,
-        openAddItem,
-        openEditItem
-    ]);
     // useEffect(() => {
-    //     const loadAll = async () => {
-    //         setPageLoading(true);
+    //     const isModalOpen = openAddItem || openEditItem ||
+    //         openAddFacilityModal;
 
-    //         await Promise.allSettled([
-    //             billFacility.fetchBillFacilities(),
-    //         ]);
+    //     const isLoading =
+    //         // || productsArray.loading
+    //         billFacility.loading ||
+    //         (myFacilitiesObj.loading)
+    //         && !isModalOpen;
+    //     setPageLoading(isLoading);
 
-    //         setPageLoading(false);
-    //     };
+    //     // setLoading(isLoading);
+    // }, [
+    //     billFacility.loading,
+    //     // productsArray.loading,
+    //     myFacilitiesObj.loading,
+    //     openAddItem,
+    //     openEditItem
+    // ]);
+    useEffect(() => {
+        const loadAll = async () => {
+            setPageLoading(true);
 
-    //     loadAll();
-    // }, []);
+            await Promise.allSettled([
+                billFacility.fetchBillFacilities(),
+            ]);
+
+            setPageLoading(false);
+        };
+
+        loadAll();
+    }, []);
     // const productsList = billFacility?.billFacilities?.product_list || []
     // const searchProductList = billFacility?.billFacilities?.product_list || []
     const customers = billFacility?.myFacilities?.searched_facilities || []
