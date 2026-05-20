@@ -516,7 +516,14 @@ const createSalesOrder = () => {
         }
         if (isLapiLock) {
             handleClickOpenEditLapiLockItem();
-            setProductDetails(updatedCartProducts)
+            const parentItem = updatedCartProducts.filter(p => p.product_number === prodNumber
+                && p.product_type === "Normal"
+                && p.item_type === "Normal"
+            );
+            const childItems = updatedCartProducts.filter(p => p.product_type === "LapiLock"
+                && ["Implant", "Add-ons"].includes(p.item_type)
+            );
+            setProductDetails([...parentItem, ...childItems]);
         } else if (isCapCode) {
             // const res = await productsArray.fetchCapCodeProductInformation(prodNumber, selectedCustomer?.name, divisionIdToSend, selectedCustomer?.fusion_facility_id)
             // if (res?.messageCode === 200 && res?.messageType === 'success') {
@@ -3210,16 +3217,21 @@ const createSalesOrder = () => {
                     setFacilityRefreshState={setFacilityRefreshState} facilityRefreshState={facilityRefreshState} selectedFacilityDetails={selectedFacilityDetails} />
             }
 
-            <AddItemModal open={openAddItem} handleOpen={handleClickOpenAddItem} handleClose={handleClickCloseAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} allograftProducts={allograftProducts} isPriceLocked={isPriceLocked} myRole={myRole} />
+            {openAddItem &&
+                <AddItemModal open={openAddItem} handleOpen={handleClickOpenAddItem} handleClose={handleClickCloseAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} allograftProducts={allograftProducts} isPriceLocked={isPriceLocked} myRole={myRole} />
+            }
 
+            {openEditItem &&
+                <EditItemModal open={openEditItem} handleOpen={handleClickOpenEditItem} handleClose={handleClickCloseEditItem} productDetails={productDetails} onItemAdded={handleItemAdded} allograftProducts={allograftProducts} isPriceLocked={isPriceLocked} myRole={myRole} />
+            }
 
-            <EditItemModal open={openEditItem} handleOpen={handleClickOpenEditItem} handleClose={handleClickCloseEditItem} productDetails={productDetails} onItemAdded={handleItemAdded} allograftProducts={allograftProducts} isPriceLocked={isPriceLocked} myRole={myRole} />
+            {openAddLapiLockItem &&
+                <AddLapiLockItemModal open={openAddLapiLockItem} handleClose={handleClickCloseAddLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} soNum='' />
+            }
 
-            <AddLapiLockItemModal open={openAddLapiLockItem} handleClose={handleClickCloseAddLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} soNum='' />
-
-
-            <EditLapiLockItemModal open={openEditLapiLockItem} handleClose={handleClickCloseEditLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} submission={submissionType} cartProducts={cartProducts} onItemUpdated={handleUpdateProduct} notHitApi={false} soNum='' />
-
+            {openEditLapiLockItem &&
+                <EditLapiLockItemModal open={openEditLapiLockItem} handleClose={handleClickCloseEditLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} submission={submissionType} cartProducts={cartProducts} onItemUpdated={handleUpdateProduct} notHitApi={false} soNum='' />
+            }
 
             {
                 openStepAdd &&
@@ -3227,9 +3239,13 @@ const createSalesOrder = () => {
                 <AddCapCodesModalV2 open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} soNum='' searchProductList={implantsProducts} selectedFacilityDetails={selectedFacilityDetails} />
             }
             {/* <EditCapCodesModal open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} searchProductList={searchProductList} /> */}
-            <EditCapCodesModalV2 open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} searchProductList={implantsProducts} selectedFacilityDetails={selectedFacilityDetails} />
+            {openCapCode &&
+                <EditCapCodesModalV2 open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} searchProductList={implantsProducts} selectedFacilityDetails={selectedFacilityDetails} />
+            }
 
-            <AddItemSterileModal open={openSterileAddItem} handleOpen={handleClickOpenSterileAddItem} handleClose={handleClickCloseSterileAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} isPriceLocked={isPriceLocked} myRole={myRole} lapiLockProducts={lapiLockProducts} percufixProducts={percufixProducts} cartProducts={cartProducts} submission={submissionType} capcodeProducts={capCodeProducts} />
+            {openSterileAddItem &&
+                <AddItemSterileModal open={openSterileAddItem} handleOpen={handleClickOpenSterileAddItem} handleClose={handleClickCloseSterileAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} isPriceLocked={isPriceLocked} myRole={myRole} lapiLockProducts={lapiLockProducts} percufixProducts={percufixProducts} cartProducts={cartProducts} submission={submissionType} capcodeProducts={capCodeProducts} />
+            }
 
             {openSterileEditItem &&
                 <EditItemSterileModal open={openSterileEditItem} handleOpen={handleClickOpenSterileEditItem} handleClose={handleClickCloseSterileEditItem} productDetails={productDetails} onItemAdded={handleItemAdded} isPriceLocked={isPriceLocked} myRole={myRole} conditionalSku={conditionalSku} lapiLockProducts={lapiLockProducts} percufixProducts={percufixProducts} cartProducts={cartProducts} submission={submissionType} capcodeProducts={capCodeProducts} />
