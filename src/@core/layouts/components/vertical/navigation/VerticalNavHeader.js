@@ -14,7 +14,7 @@ import Icon from 'src/@core/components/icon'
 import themeConfig from 'src/configs/themeConfig'
 import { Switch } from '@mui/material'
 import { useEffect, useState } from 'react'
-
+import { keyframes } from '@mui/material/styles'
 // ** Styled Components
 const MenuHeaderWrapper = styled(Box)(({ theme }) => ({
   display: 'flex',
@@ -119,7 +119,27 @@ const VerticalNavHeader = props => {
     };
   }, []);
 
+  const revealLogo = keyframes`
+  from {
+    width: 0;
+    opacity: 0;
+  }
+  to {
+    width: 120px;
+    opacity: 1;
+  }
+`
 
+  const hideLogo = keyframes`
+  from {
+    width: 120px;
+    opacity: 1;
+  }
+  to {
+    width: 0;
+    opacity: 0;
+  }
+`
 
   return (
     <MenuHeaderWrapper className={`nav-header ${navCollapsed ? 'nav-expanded' : ''} ${isHovered ? 'nav-hover' : ''}`}
@@ -129,15 +149,42 @@ const VerticalNavHeader = props => {
       {userNavMenuBranding ? (
         userNavMenuBranding(props)
       ) : (
-        <LinkStyled href='/' onClick={(e) => {
+        <LinkStyled className="fusion-logo-block" href='/' onClick={(e) => {
           e.preventDefault();
           window.location.href = '/';
         }}>
           <HeaderTitle className="fo-logo-ball" variant='div'>
             <img src='/images/pages/logo-Fusion-CMYK_Ball-100x100.png' width={'40px'} />
           </HeaderTitle>
-          <HeaderTitle className="fo-logo-full" variant='div' sx={{ ...menuCollapsedStyles, ...(navCollapsed && !navHover ? {} : { ml: 2.5 }) }}>
-            {settings.mode === 'dark' ? <img src={`/images/pages/Fusion-Logo-White.svg`} width={'120px'} /> : <img src={`/images/pages/fusion-orth.png`} width={'120px'} />}
+          <HeaderTitle
+            className="fo-logo-full"
+            variant='div'
+            sx={{
+              overflow: 'hidden',
+              whiteSpace: 'nowrap',
+              display: 'flex',
+              alignItems: 'center',
+              ml: navCollapsed && !navHover ? 0 : 2.5
+            }}
+          >
+            <Box
+              sx={{
+                overflow: 'hidden',
+                width: navCollapsed && !navHover ? '0px' : '120px',
+                animation: navCollapsed && !navHover
+                  ? `${hideLogo} 0.6s ease forwards`
+                  : `${revealLogo} 1s ease forwards`
+              }}
+            >
+              <img
+                src='/images/pages/fusion-orth.png'
+                alt='logo'
+                style={{
+                  width: '120px',
+                  display: 'block'
+                }}
+              />
+            </Box>
           </HeaderTitle>
         </LinkStyled>
       )}
@@ -180,10 +227,10 @@ const VerticalNavHeader = props => {
           }
           sx={{
             position: 'absolute',
-            width: 32,
-            height: 32, right: '-15px',
+            width: 25,
+            height: 25, right: '-15px',
             borderRadius: '50%',
-            backgroundColor: 'action.hover',
+            backgroundColor: 'background.paper',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -194,13 +241,13 @@ const VerticalNavHeader = props => {
 
             '&:hover': {
               transform: 'scale(1.01)',
-              backgroundColor: 'background.paper',
+              backgroundColor: 'action.hover',
             }
           }}
         >
           <Icon
             icon='tabler:chevron-left'
-            fontSize='1rem'
+            fontSize='14px'
             style={{
               transition: 'transform .3s ease',
               transform: navCollapsed ? 'rotate(180deg)' : 'rotate(0deg)'
