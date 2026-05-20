@@ -530,7 +530,14 @@ const editCreateSalesOrder = () => {
             handleClickOpenPercufixEditItem()
             const parentProduct = product;
 
-            setProductDetails(updatedCartProducts);
+            const parentItem = updatedCartProducts.filter(p => p.product_number === prodNumber
+                && p.product_type === "Normal"
+                && p.item_type === "Normal"
+            );
+            const childItems = updatedCartProducts.filter(p => p.product_type === "PercuFix"
+                && ["Implant", "Add-ons"].includes(p.item_type)
+            );
+            setProductDetails([...parentItem, ...childItems]);
         }
         else {
             setOpenEditItem(true);
