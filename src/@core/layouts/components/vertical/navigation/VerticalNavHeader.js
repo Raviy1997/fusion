@@ -227,10 +227,10 @@ const VerticalNavHeader = props => {
           }
           sx={{
             position: 'absolute',
-            width: 32,
-            height: 32, right: '-15px',
+            width: 25,
+            height: 25, right: '-15px',
             borderRadius: '50%',
-            backgroundColor: 'action.hover',
+            backgroundColor: 'background.paper',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -247,7 +247,7 @@ const VerticalNavHeader = props => {
         >
           <Icon
             icon='tabler:chevron-left'
-            fontSize='1rem'
+            fontSize='14px'
             style={{
               transition: 'transform .3s ease',
               transform: navCollapsed ? 'rotate(180deg)' : 'rotate(0deg)'
