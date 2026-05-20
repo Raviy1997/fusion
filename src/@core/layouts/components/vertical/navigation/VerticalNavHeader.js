@@ -241,7 +241,7 @@ const VerticalNavHeader = props => {
 
             '&:hover': {
               transform: 'scale(1.01)',
-              backgroundColor: 'background.paper',
+              backgroundColor: 'action.hover',
             }
           }}
         >
