@@ -120,6 +120,7 @@ const createSalesOrder = () => {
     const [pageLoading, setPageLoading] = useState(false)
     const { removeFromCart } = useCart();
     // const { setLoading } = useSpinner()
+    const [clearLoading, setClearLoading] = useState(false);
     const [reviewLoading, setReviewLoading] = useState(false);
     const router = useRouter()
 
@@ -858,6 +859,18 @@ const createSalesOrder = () => {
             // }, 800);
         }
     }
+    const handleClearCart = async () => {
+        if (clearLoading) return;
+
+        try {
+            setClearLoading(true);
+
+            await handleRemoveCartItem(null, null, 'all');
+
+        } finally {
+            setClearLoading(false);
+        }
+    };
     const handleRemoveLapiLockCartItem = async (productNumber) => {
         const res = await productsArray.removeLapiLockCartItem({
             productNumbers: productNumber,
@@ -3288,16 +3301,49 @@ const createSalesOrder = () => {
                                 </Box>
 
                                 <Box className="full-width-btn" sx={{ display: 'flex', gap: 2, mt: 2, justifyContent: 'space-between' }}>
-                                    <Button variant="outlined" fullWidth startIcon={<Icon icon="mdi:backspace-outline" />} disabled={disableButtons || disabled || productLoading}
+                                    {/* <Button variant="outlined" fullWidth startIcon={<Icon icon="mdi:backspace-outline" />} disabled={disableButtons || disabled || productLoading}
                                         onClick={() => handleRemoveCartItem(null, null, 'all')}
                                     >
                                         Clear Cart
+                                    </Button> */}
+                                    <Button
+                                        variant="outlined"
+                                        fullWidth
+                                        onClick={handleClearCart}
+                                        disabled={disableButtons || disabled || clearLoading}
+                                        startIcon={!clearLoading && <Icon icon="mdi:backspace-outline" />}
+                                    >
+                                        {clearLoading ? (
+                                            <>
+                                                <CircularProgress size={20} sx={{ color: "#fdb615", mr: 1 }} />
+                                                Clearing...
+                                            </>
+                                        ) : (
+                                            "Clear Cart"
+                                        )}
                                     </Button>
-                                    <Button variant="contained" fullWidth color="warning" startIcon={<Icon icon="mdi:eye-outline" />} disabled={cartProducts.length < 1 || disabled || productLoading}
+                                    {/* <Button variant="contained" fullWidth color="warning" startIcon={<Icon icon="mdi:eye-outline" />} disabled={cartProducts.length < 1 || disabled || productLoading}
 
                                         onClick={() => handleReviewSalesOrder()}
                                     >
-                                        {reviewLoading ? <> <CircularProgress size={20} color='white' /> Reviewing Case </> : 'Review Case'}
+                                        {reviewLoading ? <> <CircularProgress size={20} sx={{ color: "#fff" }} /> Reviewing Case </> : 'Review Case'}
+                                    </Button> */}
+                                    <Button
+                                        variant="contained"
+                                        fullWidth
+                                        color="warning"
+                                        disabled={cartProducts.length < 1 || disabled || productLoading || reviewLoading}
+                                        onClick={handleReviewSalesOrder}
+                                        startIcon={!reviewLoading && <Icon icon="mdi:eye-outline" />}
+                                    >
+                                        {reviewLoading ? (
+                                            <>
+                                                <CircularProgress size={20} sx={{ color: "#fff", mr: 1 }} />
+                                                Reviewing Case
+                                            </>
+                                        ) : (
+                                            "Review Case"
+                                        )}
                                     </Button>
                                 </Box>
                             </CardContent>

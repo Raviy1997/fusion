@@ -1975,7 +1975,7 @@ const billFacilityConfirm = () => {
                                         }}
                                     >
                                         {disabledButton ? (
-                                            <CircularProgress size={20} color="inherit" />
+                                            <>  <CircularProgress size={20} color="inherit" /> Saving Progress</>
                                         ) : (
                                             "Save Progress"
                                         )}
