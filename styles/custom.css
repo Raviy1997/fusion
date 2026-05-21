@@ -14,8 +14,8 @@ main.layout-page-content {
   max-width: 100%;
   padding-top: 2rem !important;
 }
-#__next .fusion_billFacility  label.MuiFormControlLabel-root {
-    padding-top: 0;
+#__next .fusion_billFacility label.MuiFormControlLabel-root {
+  padding-top: 0;
 }
 body header .MuiToolbar-root {
   max-width: 100%;
@@ -24,7 +24,6 @@ body header .MuiToolbar-root {
   background-color: transparent;
   color: #000;
 }
-
 
 #__next h1,
 #__next h2,
@@ -204,7 +203,7 @@ body button.cus-secondary-greenclose {
 }
 
 .MuiPopover-paper li.MuiListSubheader-root .MuiInputBase-root {
-    border: 0;
+  border: 0;
 }
 
 #__next .mui-fixed .MuiFab-primary:hover {
@@ -233,11 +232,11 @@ body .badge.badge-primary {
   background-color: #fdb615;
 }
 .cus-user-avatar:hover .display-none {
-    display: none;
+  display: none;
 }
 
 .cus-user-avatar:hover .display-block {
-    display: block;
+  display: block;
 }
 body .btn-outline-warning {
   border: 1px solid #fdb615;
@@ -265,7 +264,8 @@ body button.MuiButton-root {
   font-size: 14px;
   font-weight: 400;
   line-height: 1.5;
-  gap: 5px;border-radius: 8px;
+  gap: 5px;
+  border-radius: 8px;
 }
 
 body button.MuiButton-root svg.iconify {
@@ -327,9 +327,8 @@ body .MuiFormLabel-root {
 
 body .MuiDataGrid-root .MuiDataGrid-cell:not(.MuiDataGrid-cellCheckbox):first-of-type,
 body .MuiDataGrid-root .MuiDataGrid-columnHeader:not(.MuiDataGrid-columnHeaderCheckbox):first-of-type {
-    padding-left: 10px;
+  padding-left: 10px;
 }
-
 
 hr {
   margin-top: 1rem;
@@ -394,14 +393,12 @@ body.route-changing * {
   user-select: none !important;
 }
 header.MuiPaper-elevation.MuiAppBar-positionSticky.layout-navbar {
-    z-index: 8; 
+  z-index: 8;
 }
 
 .MuiAutocomplete-popper .MuiAutocomplete-option {
-    text-transform: capitalize;
+  text-transform: capitalize;
 }
-
-
 
 /***************************************************************Navitems***********************************************************/
 .user-pofile .user-name {
@@ -435,8 +432,8 @@ body .nav-items .MuiListItemButton-root.active {
   font-family: 'Montserrat', sans-serif;
 }
 .vertical-sidebar .MuiListItem-root .MuiListItemButton-root .MuiBox-root {
-    text-overflow: ellipsis;
-    overflow: hidden;
+  text-overflow: ellipsis;
+  overflow: hidden;
 }
 
 body .nav-items .MuiListItemButton-root:hover svg,
@@ -479,7 +476,6 @@ body .expanded.MuiBox-root {
   background: transparent;
   z-index: -1;
 }
-
 
 .vertical-sidebar .MuiListItem-root .MuiListItemButton-root {
   width: 100%;
@@ -527,16 +523,15 @@ body .nav-items .vertical-sidebar .MuiListItemButton-root.active svg {
 }
 
 .MuiSwitch-root span.MuiButtonBase-root.MuiSwitch-switchBase {
-    padding: 0 !important;
-    top: 13px;
-    right: 16px;
-    border-radius: 0;
+  padding: 0 !important;
+  top: 13px;
+  right: 16px;
+  border-radius: 0;
 }
 body .MuiSwitch-switchBase span.MuiSwitch-thumb {
   top: 2px;
   position: relative;
 }
-
 
 .layout-vertical-nav .MuiSwitch-switchBase.Mui-checked span.MuiSwitch-thumb {
   background: #fff;
@@ -562,13 +557,12 @@ body .MuiButtonBase-root.MuiMenuItem-root:hover .MuiBox-root svg {
   background: #fdb615;
 }
 
-.layout-vertical-nav:hover .menu-title-sec-icon,
-.layout-vertical-nav .MuiListItemButton-root .MuiBox-root svg.iconify,
+/* .layout-vertical-nav .MuiListItemButton-root .MuiBox-root svg.iconify,
 .layout-vertical-nav .MuiTypography-body1,
 .layout-vertical-nav.drawer-expanded .menu-title-sec-icon,
 .layout-vertical-nav .menu-title-sec {
   display: none;
-}
+} */
 
 .layout-vertical-nav:hover .MuiTypography-body1,
 .layout-vertical-nav:hover .menu-title-sec,
@@ -600,9 +594,9 @@ body .MuiButtonBase-root.MuiMenuItem-root:hover .MuiBox-root svg {
   display: none;
 }
 
-.nav-hover .fo-logo-ball {
+/* .nav-hover .fo-logo-ball {
   display: none !important;
-}
+} */
 .nav-expanded .fo-logo-ball {
   display: block;
 }
@@ -632,44 +626,44 @@ body .setting_sidebar .MuiButtonBase-root .MuiBox-root {
 
 /* width */
 .setting_sidebar ::-webkit-scrollbar {
-  width: 10px;border-radius:100px;height:4px
+  width: 10px;
+  border-radius: 100px;
+  height: 4px;
 }
 
 /* Track */
 .setting_sidebar ::-webkit-scrollbar-track {
-  background: transparent; 
+  background: transparent;
 }
- 
+
 /* Handle */
 .setting_sidebar ::-webkit-scrollbar-thumb {
-border-radius:100px;
-  background:#8b8b8b; 
+  border-radius: 100px;
+  background: #8b8b8b;
 }
 
 /* Handle on hover */
 .setting_sidebar ::-webkit-scrollbar-thumb:hover {
-  background:rgb(139 139 139 / 70%); 
+  background: rgb(139 139 139 / 70%);
 }
 
-
 .setting_sidebar .MuiButtonBase-root.MuiTab-root {
-    transition: 0.5s;
+  transition: 0.5s;
 }
 
 .setting_sidebar .MuiButtonBase-root.MuiTab-root:hover {
-    color: #fdb615;
-    padding-left: 20px;
+  color: #fdb615;
+  padding-left: 20px;
 }
 
-
 .setting_sidebar .MuiTabs-flexContainer {
-    margin-bottom: 0px;
+  margin-bottom: 0px;
 }
 body .setting_sidebar .MuiTabs-scroller {
   padding: 0 0 10px;
 }
-body #__next .setting_sidebar  {
-  padding:0;
+body #__next .setting_sidebar {
+  padding: 0;
 }
 
 .sidebar-shop-list span.MuiTypography-root {
@@ -749,25 +743,28 @@ body .MuiFormLabel-root {
 }
 
 body .MuiFormLabel-root.Mui-focused {
-  color: inherit; 
+  color: inherit;
 }
 body .MuiDataGrid-columnHeaderTitle {
-    font-weight: 700;
-    font-size: 12px;
-    text-transform: uppercase;
-    line-height: 1.2;
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  line-height: 1.2;
 }
-.doctor_table_data  span.MuiLinearProgress-root {margin-bottom: 10px;}
+.doctor_table_data span.MuiLinearProgress-root {
+  margin-bottom: 10px;
+}
 
 body .doctor_table_data .MuiDataGrid-row {
-    border-bottom: 1px solid #f6f6f7;
-    -webkit-transition: all 0.25s ease;
-    transition: all 0.25s ease;}
+  border-bottom: 1px solid #f6f6f7;
+  -webkit-transition: all 0.25s ease;
+  transition: all 0.25s ease;
+}
 
 body .doctor_table_data .MuiDataGrid-row:hover {
-    -webkit-transform: translateY(-4px);
-    -ms-transform: translateY(-4px);
-    transform: translateY(-4px);
+  -webkit-transform: translateY(-4px);
+  -ms-transform: translateY(-4px);
+  transform: translateY(-4px);
 }
 .MuiMenuItem-root a {
   text-decoration: none;
@@ -821,17 +818,16 @@ body .custom-file-label .MuiInputBase-input {
 }
 
 body .custom_file_wrrpr .MuiInputBase-input:before {
-    content: 'Attach additional items for this case (optional)';
-    font-size: 12px;
+  content: 'Attach additional items for this case (optional)';
+  font-size: 12px;
 }
 
-body .custom_file_wrrpr  .MuiInputBase-input {
-    font-size: 0;
+body .custom_file_wrrpr .MuiInputBase-input {
+  font-size: 0;
 }
 
-
-body .custom_file_wrrpr  input[type='file']:after {
-    font-size: 13px;
+body .custom_file_wrrpr input[type='file']:after {
+  font-size: 13px;
 }
 .custom-file-label input[type='file']::file-selector-button {
   border: none;
@@ -877,81 +873,85 @@ body .custom-file-label .Mui-focused {
   padding-right: 0;
 }
 .cus-tabel-data .Mui-TableHeadCell-Content-Wrapper {
-    font-weight: 700;
-    font-size: 12px;
-    text-transform: uppercase;
-    line-height: 1.2;
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  line-height: 1.2;
 }
 .cus-tabel-data.cus-fus-table .MuiFormControl-root {
-    width: 100%;
+  width: 100%;
 }
 .cus-tabel-data.cus-fus-table.MuiBox-root .MuiPaper-root {
-    width: 100%;
+  width: 100%;
 }
 .cus-fus-table .MuiCollapse-root.MuiCollapse-horizontal.MuiCollapse-entered {
-    width: 45%;
+  width: 45%;
 }
 
 .cus-fus-table .MuiCollapse-root.MuiCollapse-horizontal .MuiFormControl-root {
-    min-width: 100%;
+  min-width: 100%;
 }
 
-
-body .cus-fus-table .custom_row_page_wrrpr  label.MuiFormLabel-root {
-    transform: unset !important;
-    width: 100%;
-    max-width: 100%;
-    position: static;
-    width: auto;
-    margin: 0;
+body .cus-fus-table .custom_row_page_wrrpr label.MuiFormLabel-root {
+  transform: unset !important;
+  width: 100%;
+  max-width: 100%;
+  position: static;
+  width: auto;
+  margin: 0;
 }
 
-.cus-fus-table .custom_row_page_wrrpr.MuiBox-root{
-    width: 55%;
+.cus-fus-table .custom_row_page_wrrpr.MuiBox-root {
+  width: 55%;
 }
 .cus-fus-table th.MuiTableCell-root {
-    padding-top: 15px;
-    padding-bottom: 15px;
+  padding-top: 15px;
+  padding-bottom: 15px;
 }
 .cus-fus-table .MuiTablePagination-root label.MuiFormLabel-root,
-.cus-fus-table .MuiTablePagination-root  .MuiInputBase-root.MuiInput-root {
-    display: none;
+.cus-fus-table .MuiTablePagination-root .MuiInputBase-root.MuiInput-root {
+  display: none;
 }
 .cus-fus-table .custom_row_page_wrrpr .MuiFormControl-root {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 10px;
-    justify-content: flex-end;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  justify-content: flex-end;
 }
- 
+
 .cus-fus-table .custom_row_page_wrrpr .MuiFormControl-root .MuiSelect-select {
-    min-width: auto !important;
+  min-width: auto !important;
 }
- 
-.cus-fus-table  .MuiCollapse-wrapperInner.MuiCollapse-horizontal {
-    width: 100%;
+
+.cus-fus-table .MuiCollapse-wrapperInner.MuiCollapse-horizontal {
+  width: 100%;
 }
-.cus-fus-table  .MuiTableContainer-root {
-    padding-top: 15px;
+.cus-fus-table .MuiTableContainer-root {
+  padding-top: 15px;
 }
-.cus-fus-table  .MuiTableBody-root .MuiTableCell-root {
-    border-bottom: 1px solid rgba(47, 43, 61, 0.16) !important;
+.cus-fus-table .MuiTableBody-root .MuiTableCell-root {
+  border-bottom: 1px solid rgba(47, 43, 61, 0.16) !important;
 }
-.cus-fus-table  .MuiInputBase-root.MuiOutlinedInput-root.MuiInputBase-colorPrimary {
-    border: unset;width: auto;
+.cus-fus-table .MuiInputBase-root.MuiOutlinedInput-root.MuiInputBase-colorPrimary {
+  border: unset;
+  width: auto;
 }
-.cus-fus-table  th.MuiTableCell-root {padding-top: 15px;padding-bottom: 15px;}
+.cus-fus-table th.MuiTableCell-root {
+  padding-top: 15px;
+  padding-bottom: 15px;
+}
 
 .cus-fus-table tr.MuiTableRow-root {
-    background: transparent !important;
+  background: transparent !important;
 }
-.cus-fus-table   tr.MuiTableRow-root:hover td.MuiTableCell-root:after {
-    background: transparent;
+.cus-fus-table tr.MuiTableRow-root:hover td.MuiTableCell-root:after {
+  background: transparent;
 }
-.cus-fus-table tr.MuiTableRow-root.MuiTableRow-head ,  
-.cus-fus-table tr.MuiTableRow-root:hover{
-    background: rgb(208 212 241 / 30%) !important;box-shadow: 0 0 0;
+.cus-fus-table tr.MuiTableRow-root.MuiTableRow-head,
+.cus-fus-table tr.MuiTableRow-root:hover {
+  background: rgb(208 212 241 / 30%) !important;
+  box-shadow: 0 0 0;
 }
 
 body .edit-pencil {
@@ -961,14 +961,14 @@ body .edit-pencil {
   color: #b8c2cc;
   cursor: pointer;
 }
- 
+
 .cus-tabel-data .MuiTablePagination-select {
   display: flex;
   align-items: center;
   font-size: 14px;
 }
-.cus-tabel-data  .MuiTablePagination-toolbar .MuiInputBase-root {
-    margin-right: 15px;
+.cus-tabel-data .MuiTablePagination-toolbar .MuiInputBase-root {
+  margin-right: 15px;
 }
 .cus-tabel-data .MuiTablePagination-selectLabel,
 .cus-tabel-data .MuiTablePagination-displayedRows,
@@ -986,7 +986,6 @@ body .MuiTablePagination-toolbar .MuiTablePagination-actions {
   display: inline-flex !important;
   align-items: center;
 }
-
 
 .actions-btn button.MuiButtonBase-root {
   padding: 0;
@@ -1010,7 +1009,6 @@ body .select-location {
   border-bottom: 1px solid #f8f7fa;
   margin-bottom: 15px;
 }
-
 
 .unitPrice,
 .lot {
@@ -1041,10 +1039,10 @@ body .select-location {
   width: 50%;
 }
 .surgery-list .MuiButtonBase-root.MuiRadio-root {
-    padding: 5px;
+  padding: 5px;
 }
 body .surgery-list .MuiFormControlLabel-label {
-    line-height: 1.5;
+  line-height: 1.5;
 }
 
 .productInfo .incremen-decrement-block {
@@ -1067,7 +1065,7 @@ body .productInfo .data-table {
   padding: 10px 13px;
 }
 body .fus-search-sec .MuiInputBase-formControl .MuiButtonBase-root.MuiChip-root.MuiChip-filled {
-    width: 65%;
+  width: 65%;
 }
 
 nav.MuiList-root.product-sidebar.sidebar-shop-list {
@@ -1103,8 +1101,9 @@ nav.MuiList-root.product-sidebar.sidebar-shop-list {
 }
 
 .MuiBox-root textarea {
-  background: transparent;border-radius: 6px;
-    resize: none;
+  background: transparent;
+  border-radius: 6px;
+  resize: none;
 }
 .custom-textarea {
   width: 100%;
@@ -1179,22 +1178,22 @@ body .MuiDialogContent-root .MuiInputBase-root.Mui-disabled {
   box-shadow: 0 0 0 !important;
 }
 .general-tabel-header #addNote-label {
-    color: #000 !important;
+  color: #000 !important;
 }
 .general-title .MuiGrid-container {
-   align-items: flex-end; 
+  align-items: flex-end;
 }
 
-.general-title  .MuiFormControl-root {
-    margin-bottom: 0;
+.general-title .MuiFormControl-root {
+  margin-bottom: 0;
 }
 
 .general-title {
-    margin-bottom: 20px;
+  margin-bottom: 20px;
 }
-#__next .general-header-title .MuiFormLabel-root ,
-#__next .general-title .MuiFormLabel-root{
-    padding-top: 5px;
+#__next .general-header-title .MuiFormLabel-root,
+#__next .general-title .MuiFormLabel-root {
+  padding-top: 5px;
 }
 .addNote {
   max-width: 380px;
@@ -1332,7 +1331,7 @@ body .cus-tabel-data .MuiDataGrid-row.Mui-hovered {
   font-size: 14px;
 }
 
-body .MuiMenuItem-root.Mui-selected, 
+body .MuiMenuItem-root.Mui-selected,
 body .MuiMenuItem-root.Mui-selected.Mui-selected {
   background: #ffa500 !important;
 }
@@ -1363,12 +1362,11 @@ body .training-portal {
   justify-content: center;
   gap: 5px;
 }
-body .training-portal p.MuiTypography-root{
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+body .training-portal p.MuiTypography-root {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.layout-vertical-nav:hover .training-portal,
 .layout-vertical-nav.drawer-expanded .training-portal {
   padding-left: 20px;
   padding-right: 20px;
@@ -1385,8 +1383,9 @@ body .training-portal .MuiIconButton-root {
   margin-left: 8px;
   border-left: 1px solid #d6dce1;
   padding: 8px 5px 8px 10px;
-  line-height: 1.2;    display: flex;
-    gap: 10px;
+  line-height: 1.2;
+  display: flex;
+  gap: 10px;
 }
 .general-tabel-header .MuiTypography-root button.MuiButtonBase-root {
   width: auto;
@@ -1394,13 +1393,17 @@ body .training-portal .MuiIconButton-root {
 }
 .general-header-title .content-header-title {
   display: flex;
-  align-items: center;margin: 0px;
+  align-items: center;
+  margin: 0px;
 }
 
-body #__next  .general-header-title {
-    margin-bottom: 20px;align-items: center;
+body #__next .general-header-title {
+  margin-bottom: 20px;
+  align-items: center;
 }
-body #__next .general-header-title .content-header-title {margin-top: 8px;}
+body #__next .general-header-title .content-header-title {
+  margin-top: 8px;
+}
 
 body #__next .general-tabel-header .MuiSelect-select {
   line-height: 1.8;
@@ -1409,24 +1412,24 @@ body #__next .general-tabel-header .MuiSelect-select {
   padding: 10px;
 }
 body .MuiDialog-paper .MuiDialogActions-root {
-    padding-top: 14px;
-    padding-bottom: 14px;
+  padding-top: 14px;
+  padding-bottom: 14px;
 }
-body .surgery-list span.MuiButtonBase-root.MuiRadio-root.Mui-checked svg path { 
-    fill: #FDB615;
+body .surgery-list span.MuiButtonBase-root.MuiRadio-root.Mui-checked svg path {
+  fill: #fdb615;
 }
 .unitPrice .national-dash .MuiInputBase-root.MuiFilledInput-root {
-    overflow: hidden;
+  overflow: hidden;
 }
 
 .unitPrice .national-dash .MuiInputAdornment-root svg.iconify {
-    background: #EDEDED;
-    min-height: 42px;
-    width: 30px;
-    padding: 6px;
-    left: 0;
-    color: #4E5154 !important;
-    opacity: 1;
+  background: #ededed;
+  min-height: 42px;
+  width: 30px;
+  padding: 6px;
+  left: 0;
+  color: #4e5154 !important;
+  opacity: 1;
 }
 /*********************************************************my-teams***************************************************/
 
@@ -1442,7 +1445,7 @@ body .product-grid-sec .sidebar-shop-list li.MuiListItem-root {
   opacity: 0.7;
 }
 body .fus-search-sec .MuiBox-root {
-    color: #000;
+  color: #000;
 }
 .fus-product-title {
   overflow: hidden;
@@ -1564,7 +1567,7 @@ body .inc-dec-valu {
   position: relative;
   left: -15px;
 }
- 
+
 .incremen-decrement-block .decrement-sign {
   position: relative;
   right: -15px;
@@ -1578,10 +1581,10 @@ body .inc-dec-valu {
   font-size: 18px;
 }
 .required-title svg.iconify {
-    color: #FDB615;
+  color: #fdb615;
 }
 body .required-title {
-    line-height: 1;
+  line-height: 1;
 }
 
 /*********************************************************reports-page***************************************************/
@@ -1590,8 +1593,8 @@ body .required-title {
   opacity: 0.6;
 }
 
-.create-order-data  .price-detail-cart .MuiTypography-root {
-margin-top:0px;
+.create-order-data .price-detail-cart .MuiTypography-root {
+  margin-top: 0px;
 }
 body .reports-block.custom-wrrpr .dateRange {
   padding: 0;
@@ -1603,7 +1606,6 @@ body .reports-block.custom-wrrpr .dateRange {
 .reports-block.custom-wrrpr .dateRange .rs-picker-input-group.rs-input-group-inside .rs-input {
   max-width: 100%;
 }
-
 
 .sales-action button.MuiButtonBase-root {
   padding: 10px 10px;
@@ -1634,7 +1636,6 @@ body .reports-block.custom-wrrpr .dateRange {
   padding: 5px;
   border-left: 1px solid #fff !important;
 }
-
 
 body .reports-block .MuiFormLabel-root,
 body .reset-password .MuiFormLabel-root {
@@ -1810,7 +1811,6 @@ div#__next .register-stepper {
   white-space: break-spaces;
 }
 
-
 /*********************************************************login-page***************************************************/
 
 /*********************************************************Pdf***************************************************/
@@ -1917,18 +1917,18 @@ body .pdfSec h1 {
   overflow: hidden;
 }
 .ModuleloaderV2 {
-    position: absolute;
-        top: 0;
-        left: 0;
-        border-radius: 6px;
-        width: 100%;
-        height: 100%;
-        /* background-color: rgba(0,0,0,0.125); */
-        background-color: #fff;
-        z-index: 10;             
-        display: flex;
-        align-items: center;
-        justify-content: center;
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 6px;
+  width: 100%;
+  height: 100%;
+  /* background-color: rgba(0,0,0,0.125); */
+  background-color: #fff;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .Moduleloader img {
   animation-name: moduleloader;
@@ -1937,9 +1937,9 @@ body .pdfSec h1 {
   animation-timing-function: linear;
 }
 .global_spinner_loader .Moduleloader {
-    height: calc(100% - 106px);
-    border-radius: 6px;
-    background-color:rgba(0,0,0,0.125);
+  height: calc(100% - 106px);
+  border-radius: 6px;
+  background-color: rgba(0, 0, 0, 0.125);
 }
 @keyframes moduleloader {
   from {
@@ -2075,8 +2075,9 @@ body .rs-picker .rs-input {
 
 body .rs-picker .rs-input-group.rs-input-group-inside {
   background: transparent;
-  color: inherit;padding: 0;
-    min-height: 42px;
+  color: inherit;
+  padding: 0;
+  min-height: 42px;
 }
 
 .dateRange .rs-picker-popup.rs-picker-popup-daterange {
@@ -2085,7 +2086,7 @@ body .rs-picker .rs-input-group.rs-input-group-inside {
 }
 
 .rs-picker.rs-picker-date .rs-input {
-  background: transparent; 
+  background: transparent;
   color: inherit !important;
 }
 body .rs-input-group:focus-within,
@@ -2109,18 +2110,20 @@ body .rs-input-group:not(.rs-input-group-disabled):hover {
   margin-bottom: 0px;
 }
 .doctorDetails .userInfo img {
-  border-radius: 100%;background-color: transparent;
-    box-shadow: 0 0 0;
+  border-radius: 100%;
+  background-color: transparent;
+  box-shadow: 0 0 0;
 }
 .doctorDetails .rounded-img {
-    padding: 10px;
-    text-align: center;
-    border: solid 2px #eee;
-    border-radius: 50%;
-    width: 50px;
-    height: 50px;
-    display: flex ;   justify-content: center;
-    align-items: center;
+  padding: 10px;
+  text-align: center;
+  border: solid 2px #eee;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .doctorsList {
@@ -2168,7 +2171,7 @@ body .rs-picker-popup .rs-calendar .rs-calendar-table-cell-content {
 body .rs-calendar-table-cell-in-range:before,
 body .rs-calendar-table-cell-selected:before {
   margin: 0;
-  height: 30px;  
+  height: 30px;
 }
 body .rs-picker-daterange-header {
   display: none;
@@ -2180,15 +2183,14 @@ body .rs-picker-daterange-header {
 .myDoctorpage .MuiButtonBase-root.MuiTab-root {
   width: 49%;
   min-height: auto;
-    background: #e7e7e7;
-    border-radius: 5px;
-    padding: 10px;
-    overflow: hidden;
+  background: #e7e7e7;
+  border-radius: 5px;
+  padding: 10px;
+  overflow: hidden;
 }
 .myDoctorpage .MuiTabs-flexContainer {
-    gap: 2%;
+  gap: 2%;
 }
-
 
 .myDoctorpage span.MuiTabs-indicator {
   background: transparent;
@@ -2219,23 +2221,23 @@ body .myDoctorpage .MuiBox-root .MuiTabs-root {
   border: 0;
 }
 .myDoctorpage button.gm-ui-hover-effect {
-    position: absolute !important;
-    right: 5px;
-    top: 5px;
-    width: 20px !important;
-    height: 20px !important;
+  position: absolute !important;
+  right: 5px;
+  top: 5px;
+  width: 20px !important;
+  height: 20px !important;
 }
- 
+
 .myDoctorpage .gm-style-iw-ch {
-    display: none;
+  display: none;
 }
- 
-.myDoctorpage .gm-ui-hover-effect>span {
-    margin:0 !important;
+
+.myDoctorpage .gm-ui-hover-effect > span {
+  margin: 0 !important;
 }
- 
+
 .myDoctorpage .gm-style .gm-style-iw-d {
-    padding-top: 10px;
+  padding-top: 10px;
 }
 .userCotent.MuiBox-root.css-0 {
   margin-top: 2px;
@@ -2256,130 +2258,131 @@ body .myDoctorpage .MuiBox-root .MuiTabs-root {
   border-radius: 33px;
 }
 
-.layout-vertical-nav:hover .nav-header.nav-expanded .fo-logo-ball {
+/* .layout-vertical-nav:hover .nav-header.nav-expanded .fo-logo-ball {
   display: none;
-}
+} */
 
 .page-break {
   page-break-after: always;
 }
 .create-order-data .data-table .product-item-block {
-    box-shadow: rgba(0, 0, 0, 0.05) 0 4px 20px 0;
-    cursor: pointer;
-    transition: all 0.3s ease;
+  box-shadow: rgba(0, 0, 0, 0.05) 0 4px 20px 0;
+  cursor: pointer;
+  transition: all 0.3s ease;
 }
 .create-order-data .data-table .product-item-block .product-image-icon svg.iconify {
-    color: #000;
-    fill: #000;
+  color: #000;
+  fill: #000;
 }
 .create-order-data .data-table .product-item-block.product-disable {
-   background: rgb(255 133 16 / 10%);
+  background: rgb(255 133 16 / 10%);
 }
 
-.create-order-data .data-table .product-item-block:hover{transform: translateY(-4px);
-    transition: all 0.3s ease;}
+.create-order-data .data-table .product-item-block:hover {
+  transform: translateY(-4px);
+  transition: all 0.3s ease;
+}
 .conflicting-warning-message svg.warning-icon {
-    min-width: 30px;
-    min-height: 30px;
+  min-width: 30px;
+  min-height: 30px;
 }
 .conflicting-warning-message {
-    max-width: 320px;
-    background: #fff;
-    padding: 15px 30px;
-    background-color: #FFFFFF;
-    box-shadow: rgba(0, 0, 0, 0.05) 0 4px 20px 0;
-    border-radius: 6px;
-    width: 90%;
+  max-width: 320px;
+  background: #fff;
+  padding: 15px 30px;
+  background-color: #ffffff;
+  box-shadow: rgba(0, 0, 0, 0.05) 0 4px 20px 0;
+  border-radius: 6px;
+  width: 90%;
 }
 
-
-header.MuiPaper-root,.MuiDrawer-root.layout-vertical-nav,.MuiDialog-root.MuiModal-root {
-    z-index: 9;
+header.MuiPaper-root,
+.MuiDrawer-root.layout-vertical-nav,
+.MuiDialog-root.MuiModal-root {
+  z-index: 9;
 }
 
-.rs-picker-daterange .rs-btn-close:focus, 
-.rs-picker-daterange .rs-btn-close:hover, 
-.rs-picker-daterange .rs-btn-close:focus svg path, 
+.rs-picker-daterange .rs-btn-close:focus,
+.rs-picker-daterange .rs-btn-close:hover,
+.rs-picker-daterange .rs-btn-close:focus svg path,
 .rs-picker-daterange .rs-btn-close:hover svg path {
-    color: #fdb615 !important;
-    stroke: #fdb615 !important;
-    font-size: 12px;
+  color: #fdb615 !important;
+  stroke: #fdb615 !important;
+  font-size: 12px;
 }
 
 .cus-tabel-data .custom-pagination-dv .MuiTablePagination-toolbar .MuiInputBase-root {
-    border: 0;
-    border-radius: 4px;
+  border: 0;
+  border-radius: 4px;
 }
 .cus-tabel-data .custom-pagination-dv .MuiTablePagination-selectLabel {
-    display: none !important;
+  display: none !important;
 }
 
-
 .cus-tabel-data .custom-pagination-dv .MuiTablePagination-toolbar .MuiInputBase-root:before {
-    content: "Show";
-    font-size: 14px;
+  content: 'Show';
+  font-size: 14px;
 }
 
 .cus-tabel-data .custom-pagination-dv .MuiSelect-select.MuiTablePagination-select {
-    border: 1px solid #d9d9d9;
-    border-radius: 4px;
-    margin-left: 10px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  margin-left: 10px;
 }
 
 .eye-off svg.iconify {
-    color: #000;
+  color: #000;
 }
-
 
 body .dropdown-list .MuiFormControl-root .MuiAutocomplete-inputRoot {
-    padding-top: 3px !important;
-    padding-bottom: 3px !important;
+  padding-top: 3px !important;
+  padding-bottom: 3px !important;
 }
 body .dropdown-list .dateRange .rs-picker-toggle-wrapper {
-    width: 100%;
+  width: 100%;
 }
-
 
 body .badge-light-primary {
-    color: #12648d;
-    background-color: rgba(115,103,240,.12);
+  color: #12648d;
+  background-color: rgba(115, 103, 240, 0.12);
 }
-
 
 body .badge-light-danger {
-    color: #ea5455;
-    background-color: rgba(234,84,85,.12);
+  color: #ea5455;
+  background-color: rgba(234, 84, 85, 0.12);
 }
-body .badge-light-success { 
-    color: #28c76f;
-    background-color: rgba(40,199,111,.12);
+body .badge-light-success {
+  color: #28c76f;
+  background-color: rgba(40, 199, 111, 0.12);
 }
 body .badge-light-yellow {
-    color: #FDB615;
-    background-color: rgba(253, 182, 21,.12);
+  color: #fdb615;
+  background-color: rgba(253, 182, 21, 0.12);
 }
-.natdaysfilter .MuiInputBase-root.MuiFilledInput-root, .natdaysfilter {
-    width: 100%; 
+.natdaysfilter .MuiInputBase-root.MuiFilledInput-root,
+.natdaysfilter {
+  width: 100%;
 }
 .apexcharts-canvas {
-    background: #fff;
-    border-radius: 10px;
+  background: #fff;
+  border-radius: 10px;
 }
 body #__next .apexcharts-legend {
-    bottom: 2px !important;
+  bottom: 2px !important;
 }
 .monthly-sales-data .apexcharts-canvas {
-    background: transparent;
+  background: transparent;
 }
-.apexcharts-text.apexcharts-yaxis-title-text ,
-.apexcharts-text tspan, .apexcharts-canvas .apexcharts-legend-text{
-    fill: #000;
+.apexcharts-text.apexcharts-yaxis-title-text,
+.apexcharts-text tspan,
+.apexcharts-canvas .apexcharts-legend-text {
+  fill: #000;
 }
-.apexcharts-legend-marker { 
+.apexcharts-legend-marker {
   display: none !important;
 }
 .show-markers .apexcharts-legend-marker {
-    display: inline-block !important;
+  display: inline-block !important;
 }
 .doctorTrendsGraph .apexcharts-bar-series .apexcharts-series path {
   /* fill: #FFB020; */
@@ -2390,166 +2393,184 @@ body #__next .apexcharts-legend {
   cursor: pointer;
 }
 .doctor-trends .cus-tabel-data .MuiPaper-root.MuiPaper-elevation {
-    box-shadow: 0 0 0;
-    border: 1px solid rgba(47, 43, 61, 0.12);
+  box-shadow: 0 0 0;
+  border: 1px solid rgba(47, 43, 61, 0.12);
 }
 
 body .fo-box-shadow {
-    border: solid 1px #eee;
-    border-radius: 8px;
-    box-shadow: 0px 8px 10px 0px #0000001A;
+  border: solid 1px #eee;
+  border-radius: 8px;
+  box-shadow: 0px 8px 10px 0px #0000001a;
 }
 
-
-.step-product-list .step-product-item  .productInfo {
-    border-right: 1px solid #babfc7;padding:15px 10px;
+.step-product-list .step-product-item .productInfo {
+  border-right: 1px solid #babfc7;
+  padding: 15px 10px;
 }
 /* .productInfoSec .fus-search-sec.cus-step-search .MuiInputBase-formControl .MuiInputBase-input, */
-.productInfoSec .fus-search-sec.cus-step-search .MuiInputAdornment-root button.MuiButtonBase-root  {
-    display: none;
+.productInfoSec .fus-search-sec.cus-step-search .MuiInputAdornment-root button.MuiButtonBase-root {
+  display: none;
 }
 
 .productInfoSec .MuiInputBase-root.MuiInputBase-adornedEnd {
- padding: 2px !important;
-    border: 0px;
-    outline: 0;
+  padding: 2px !important;
+  border: 0px;
+  outline: 0;
 }
 .productInfo label.MuiFormControlLabel-root {
-    margin-left: -7px;
+  margin-left: -7px;
 }
- 
+
 .rs-picker-daterange .rs-input-group-addon .rs-btn-close svg.rs-icon {
-    width: 15px;
-    height: 15px;
+  width: 15px;
+  height: 15px;
 }
-.doctor-trends .cus-tabel-data  .MuiDataGrid-row:hover {
-    -webkit-transform: translateY(-4px);
-    -ms-transform: translateY(-4px);
-    transform: translateY(-4px);
+.doctor-trends .cus-tabel-data .MuiDataGrid-row:hover {
+  -webkit-transform: translateY(-4px);
+  -ms-transform: translateY(-4px);
+  transform: translateY(-4px);
 }
 
-.doctor-trends .cus-tabel-data  .MuiDataGrid-row {
-    transition: 0.5s;
+.doctor-trends .cus-tabel-data .MuiDataGrid-row {
+  transition: 0.5s;
 }
-.doctor-trends .MuiPaper-root.MuiCard-root{height:100%;}
+.doctor-trends .MuiPaper-root.MuiCard-root {
+  height: 100%;
+}
 #sidebar-legend-content {
-    background: #f8f7fa;
+  background: #f8f7fa;
 }
 
-.sidebar-edit-region-btn, .sidebar-delete-region-btn {
-    display: flex; 
+.sidebar-edit-region-btn,
+.sidebar-delete-region-btn {
+  display: flex;
 }
-.NationalMapSidebar button.MuiTab-root {height: 80px;width: 80px;min-width: 80px;border: 1px solid #f8f7fa;border-radius: 18px;box-shadow: 0px 3px 8px 0px rgba(47, 43, 61, 0.14);opacity:1;}
-.NationalMapSidebar  button.MuiButtonBase-root.Mui-disabled {
-    opacity: 0.4;
+.NationalMapSidebar button.MuiTab-root {
+  height: 80px;
+  width: 80px;
+  min-width: 80px;
+  border: 1px solid #f8f7fa;
+  border-radius: 18px;
+  box-shadow: 0px 3px 8px 0px rgba(47, 43, 61, 0.14);
+  opacity: 1;
 }
-  
-.NationalMapSidebar button.MuiTab-root.active ,
-.NationalMapSidebar button.MuiTab-root:hover{
-    background: #fdb615;
-    color: #fff;
+.NationalMapSidebar button.MuiButtonBase-root.Mui-disabled {
+  opacity: 0.4;
 }
 
-.NationalMapSidebar button.MuiTab-root.active .MuiTypography-root, 
+.NationalMapSidebar button.MuiTab-root.active,
+.NationalMapSidebar button.MuiTab-root:hover {
+  background: #fdb615;
+  color: #fff;
+}
+
+.NationalMapSidebar button.MuiTab-root.active .MuiTypography-root,
 .NationalMapSidebar button.MuiTab-root:hover .MuiTypography-root {
-    color: #fff;
+  color: #fff;
 }
 
 .NationalMapSidebar .rs-nav-tabs.rs-nav-horizontal {
-    display: none;
+  display: none;
 }
-.NationalMapSidebar  .rs-tabs .rs-tab-panel {
-    display: flex;
-    gap: 20px;
-    flex-direction: column;
-    flex-wrap: wrap;
+.NationalMapSidebar .rs-tabs .rs-tab-panel {
+  display: flex;
+  gap: 20px;
+  flex-direction: column;
+  flex-wrap: wrap;
 }
- body .NationalMapSidebar {
-    margin-bottom:25px;
+body .NationalMapSidebar {
+  margin-bottom: 25px;
 }
 .NationalMap button#sidebar-add-region-btn span:before {
-    content: '+';
+  content: '+';
 }
 
-.cus-tabel-data.alerts-data tr.MuiTableRow-root {margin-bottom: 10px;display: block;border-radius: 0;}
+.cus-tabel-data.alerts-data tr.MuiTableRow-root {
+  margin-bottom: 10px;
+  display: block;
+  border-radius: 0;
+}
 
 .cus-tabel-data.alerts-data .MuiTableBody-root .MuiTableCell-root {
-    width: 100%;
-    display: block;
-    background: #ea5455;
-    color: #fff;
-    border-bottom: 0px !important;
-    border-radius: 8px;
-    transition: 0.5s;
-    cursor: pointer;
+  width: 100%;
+  display: block;
+  background: #ea5455;
+  color: #fff;
+  border-bottom: 0px !important;
+  border-radius: 8px;
+  transition: 0.5s;
+  cursor: pointer;
 }
 .cus-tabel-data.alerts-data .MuiTableBody-root .MuiTableCell-root:hover {
-    -webkit-transform: translateY(-4px);
-    -ms-transform: translateY(-4px);
-    transform: translateY(-4px);
+  -webkit-transform: translateY(-4px);
+  -ms-transform: translateY(-4px);
+  transform: translateY(-4px);
 }
 .cus-tabel-data.alerts-data .MuiTableBody-root .MuiTableCell-root .MuiTypography-root {
-    color: #fff;
+  color: #fff;
 }
-.cus-tabel-data.alerts-data  .custom_row_page_wrrpr .MuiFormControl-root .MuiSelect-select {
-    min-width: 15px !important;
+.cus-tabel-data.alerts-data .custom_row_page_wrrpr .MuiFormControl-root .MuiSelect-select {
+  min-width: 15px !important;
 }
 .cus-tabel-data.alerts-data thead.MuiTableHead-root {
-    display: none;
+  display: none;
 }
 
 .cus-tabel-data.alerts-data .MuiPaper-root.MuiPaper-elevation {
-    border: 0px;
+  border: 0px;
 }
 
 .cus-tabel-data.alerts-data .custom_row_page_wrrpr.MuiBox-root .MuiInputBase-root.MuiOutlinedInput-root {
-    min-height: auto;
+  min-height: auto;
 }
 
 .reg_wrrpr .MuiInputBase-root.MuiFilledInput-root {
-  max-height: 204px;  
+  max-height: 204px;
   overflow-y: auto;
   overflow-x: hidden;
 }
 .dashboardwraper svg.iconify {
-    cursor: pointer;
+  cursor: pointer;
 }
 .doctorDetails label,
 .facilityDetailsPage label {
-    font-weight: 600;
-    text-transform: uppercase;
-    padding-left: 0px !important;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding-left: 0px !important;
 }
-.cus-tabel-data.no-searchbar.cus-fus-table.hide-search-bar.MuiBox-root.css-0 .MuiCollapse-wrapperInner.MuiCollapse-horizontal {
-    display: none;
+.cus-tabel-data.no-searchbar.cus-fus-table.hide-search-bar.MuiBox-root.css-0
+  .MuiCollapse-wrapperInner.MuiCollapse-horizontal {
+  display: none;
 }
-
 
 .MuiSwitch-root .MuiSwitch-track {
-    border: 2px solid #fdb615;
+  border: 2px solid #fdb615;
 }
 
-.MuiSwitch-root .MuiSwitch-switchBase span.MuiSwitch-thumb { 
-    background: #fdb615;
+.MuiSwitch-root .MuiSwitch-switchBase span.MuiSwitch-thumb {
+  background: #fdb615;
 }
 
-.MuiSwitch-root .MuiSwitch-switchBase.Mui-checked.Mui-checked .MuiSwitch-thumb {background: #fff;}
+.MuiSwitch-root .MuiSwitch-switchBase.Mui-checked.Mui-checked .MuiSwitch-thumb {
+  background: #fff;
+}
 .register_wrrppr.MuiBox-root.css-0 .MuiInputBase-root.Mui-disabled {
   background-color: #d6dce1 !important;
 }
-.division_selection_box .MuiInputBase-root.MuiFilledInput-root.MuiFilledInput-underline.MuiInputBase-colorPrimary.Mui-disabled{
+.division_selection_box
+  .MuiInputBase-root.MuiFilledInput-root.MuiFilledInput-underline.MuiInputBase-colorPrimary.Mui-disabled {
   background-color: #f5f5f5 !important;
 }
 
-
-
-
-
-.custom-option{padding: 5px 12px;display: flex;align-items: center;}
+.custom-option {
+  padding: 5px 12px;
+  display: flex;
+  align-items: center;
+}
 
 /* 🔴 Hover */
 .custom-option:hover {
-  background-color:rgba(253, 182, 21, 0.08);
+  background-color: rgba(253, 182, 21, 0.08);
   color: #fdb615;
 }
 
@@ -2565,80 +2586,125 @@ body .fo-box-shadow {
   color: #fff;
 }
 .cusMenu_option .MuiFormControl-fullWidth .MuiInputBase-fullWidth {
-    padding-top: 5px;
-    padding-bottom: 5px;
+  padding-top: 5px;
+  padding-bottom: 5px;
 }
 .cusMenu_option .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
-  border-color:#ffa500 ;
+  border-color: #ffa500;
 }
-.cusMenu_option .MuiInputBase-root.Mui-focused{border:0px;}
+.cusMenu_option .MuiInputBase-root.Mui-focused {
+  border: 0px;
+}
 
 .dashboard_skelton {
-    position: fixed;
-    z-index: 9;
-    background: #fff;    border-radius: 6px;
-    box-shadow: 0px 2px 6px 0px rgba(47, 43, 61, 0.14);
-    right: 0;
-width: 100%;bottom: 0px;top:0;height: 100vh;
+  position: fixed;
+  z-index: 9;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0px 2px 6px 0px rgba(47, 43, 61, 0.14);
+  right: 0;
+  width: 100%;
+  bottom: 0px;
+  top: 0;
+  height: 100vh;
 }
 
-
-#__next  .fusAddFees label.MuiFormControlLabel-root {
-    padding-top: 0px;
+#__next .fusAddFees label.MuiFormControlLabel-root {
+  padding-top: 0px;
 }
-#__next  .fusAddFees .MuiFormGroup-root {
-    display: flex;
-    align-items: center;
+#__next .fusAddFees .MuiFormGroup-root {
+  display: flex;
+  align-items: center;
 }
 
 .react-tel-input {
-    margin-top: 30px;
+  margin-top: 30px;
 }
- 
+
 body .react-tel-input .special-label {
-    display: block;
-    left: 0;
-    top: -22px;
-    font-size: 12px;
+  display: block;
+  left: 0;
+  top: -22px;
+  font-size: 12px;
 }
 .fusSearchFilter li.MuiListItem-root .MuiTypography-body1 {
-
-    margin: 0px;
-
+  margin: 0px;
 }
- 
+
 body .fusSearchFilter .MuiFormControl-root .MuiAutocomplete-inputRoot {
-
-    padding: 5px 10px !important;
-
+  padding: 5px 10px !important;
 }
- 
+
+.vertical-sidebar .MuiListItem-root .MuiTypography-root.MuiTypography-body1,
+.vertical-sidebar .MuiListItem-root .menu-title-sec,
+.vertical-sidebar .training-portal .MuiTypography-root.MuiTypography-body1 {
+  display: none !important;
+}
+.layout-vertical-nav.drawer-expanded .MuiList-root .vertical-sidebar .MuiListItemIcon-root {
+  width: auto;
+  justify-content: flex-start;
+}
+
+.layout-vertical-nav.drawer-expanded .vertical-sidebar .MuiListItem-root .MuiTypography-root.MuiTypography-body1,
+.layout-vertical-nav.drawer-expanded .vertical-sidebar .MuiTypography-caption.menu-title-sec,
+.layout-vertical-nav.drawer-expanded .vertical-sidebar .training-portal .MuiTypography-root.MuiTypography-body1,
+.layout-vertical-nav:hover .vertical-sidebar .MuiListItem-root .MuiTypography-root.MuiTypography-body1,
+.layout-vertical-nav:hover .vertical-sidebar .MuiTypography-caption.menu-title-sec,
+.layout-vertical-nav:hover .vertical-sidebar .training-portal .MuiTypography-root.MuiTypography-body1 {
+  display: block !important;
+}
+
+body .layout-vertical-nav.drawer-expanded .vertical-sidebar .MuiTypography-caption.menu-title-sec-icon,
+body .layout-vertical-nav:hover .vertical-sidebar .MuiTypography-caption.menu-title-sec-icon,
+#__next .MuiDrawer-docked.layout-vertical-nav:hover .fo-logo-ball {
+  display: none;
+}
+
+#__next .MuiDrawer-docked.layout-vertical-nav .MuiPaper-root.MuiDrawer-paper.MuiDrawer-paperAnchorDockedLeft {
+  /* width: inherit; */
+  overflow: inherit !important;
+}
+#__next .MuiDrawer-docked.layout-vertical-nav {
+  overflow: inherit !important;
+}
+.layout-vertical-nav:hover .vertical-sidebar .MuiTypography-caption {
+  text-align: left;
+}
+.layout-vertical-nav .fusion-logo-block .fo-logo-full {
+    display: none; 
+}
+.layout-vertical-nav:hover .fusion-logo-block .fo-logo-full ,
+.layout-vertical-nav.drawer-expanded .fusion-logo-block .fo-logo-full  {display:block;opacity:1;}
 /***************************************************************************media*****************************************************************************/
 
 @media (min-width: 0px) and (max-width: 567px) {
-body label:empty {
+  body label:empty {
     display: none;
-}
- #__next .general-title .MuiGrid-container{gap:15px;}
- #__next .trends-graph h2.MuiTypography-root {
+  }
+  #__next .general-title .MuiGrid-container {
+    gap: 15px;
+  }
+  #__next .trends-graph h2.MuiTypography-root {
     font-size: 15px;
-}
-body #__next .general-header-title button.MuiButtonBase-root ,
-body #__next .general-title .MuiGrid-root.MuiGrid-item{
+  }
+  body #__next .general-header-title button.MuiButtonBase-root,
+  body #__next .general-title .MuiGrid-root.MuiGrid-item {
     margin-top: 20px;
-}
- 
-.MuiTablePagination-toolbar, .MuiDataGrid-footerContainer .MuiBox-root {
+  }
+
+  .MuiTablePagination-toolbar,
+  .MuiDataGrid-footerContainer .MuiBox-root {
     justify-content: center;
-}
+  }
 
   .MuiDialogContent-root .productInfo {
-    width: 100%; 
+    width: 100%;
     min-width: 100%;
   }
-.general-title .MuiGrid-root.MuiGrid-item {
-    width: 100%;display:block;
-}
+  .general-title .MuiGrid-root.MuiGrid-item {
+    width: 100%;
+    display: block;
+  }
 
   .doctorDetails .rightSide .MuiTypography-root.MuiTypography-div {
     justify-content: flex-start;
@@ -2739,22 +2805,22 @@ body #__next .general-title .MuiGrid-root.MuiGrid-item{
   body .rs-picker-popup.rs-picker-popup-daterange .rs-calendar:first-child {
     border: 0;
   }
-body .step-product-list  .step-product-item .step-product-info {
+  body .step-product-list .step-product-item .step-product-info {
     flex-direction: column;
     align-items: flex-start;
-}
-.resetPassword .rightSide-content {
+  }
+  .resetPassword .rightSide-content {
     display: none;
-}
+  }
 
-body .monthlySales .borderLeft {
+  body .monthlySales .borderLeft {
     border-left: 0px;
     border-top: 1px solid #e7eae5;
-}
-#__next .trends-graph .MuiBox-root {
+  }
+  #__next .trends-graph .MuiBox-root {
     justify-content: space-between;
     gap: 10px;
-}
+  }
 }
 
 @media (min-width: 0px) and (max-width: 767px) {
@@ -2762,13 +2828,13 @@ body .monthlySales .borderLeft {
     gap: 2px;
     flex-wrap: wrap;
   }
-body .dropdown-list {
+  body .dropdown-list {
     display: block;
-}
-body .dropdown-list .dateRange {
+  }
+  body .dropdown-list .dateRange {
     width: 100%;
     min-width: 100%;
-}
+  }
 
   .lmr-satisfaction .MuiBox-root {
     width: 30%;
@@ -2808,17 +2874,16 @@ body .dropdown-list .dateRange {
 }
 
 @media (min-width: 0px) and (max-width: 991px) {
-  
   .doctorDetails .rightSide {
     justify-content: flex-start;
     text-align: left;
   }
- body #__next .general-header-title .content-header-title {
+  body #__next .general-header-title .content-header-title {
     font-size: 20px;
-}
-body .dropdown-list .dateRange .rs-picker-input-group.rs-input-group-inside .rs-input {
+  }
+  body .dropdown-list .dateRange .rs-picker-input-group.rs-input-group-inside .rs-input {
     font-size: 13px;
-}
+  }
   .data-table .product-info .product-infoItem {
     width: 500px;
     overflow: overlay;
@@ -2865,8 +2930,9 @@ body .dropdown-list .dateRange .rs-picker-input-group.rs-input-group-inside .rs-
     align-items: center;
   }
 
-  body  .inventory-product-list .item-content {
-    text-align: center; border-right: 0;
+  body .inventory-product-list .item-content {
+    text-align: center;
+    border-right: 0;
   }
 
   .incremen-decrement-block {
@@ -2889,45 +2955,49 @@ body .dropdown-list .dateRange .rs-picker-input-group.rs-input-group-inside .rs-
   .cusPdfBlock .MuiCard-root .tableContentSec .tableContent {
     width: 1000px !important;
   }
-.create-order-data .data-table .product-item-block .product-Item {
+  .create-order-data .data-table .product-item-block .product-Item {
     width: 600px;
-}
-body .step-product-list .step-product-item  {
-        border-right: 0px;
-        border-bottom: 1px solid #babfc7;
-        flex-direction: column;
-        align-items: flex-start;
-        padding: 20px; gap: 10px;
-}
-.step-product-list .step-product-item .productInfo {
+  }
+  body .step-product-list .step-product-item {
+    border-right: 0px;
+    border-bottom: 1px solid #babfc7;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px;
+    gap: 10px;
+  }
+  .step-product-list .step-product-item .productInfo {
     border-right: 0px;
     padding: 15px 0 10px;
     border-top: 1px solid #babfc7;
-    margin-top: 15px;   width: 100%;
-}
+    margin-top: 15px;
+    width: 100%;
+  }
 
-body .NationalMap{
+  body .NationalMap {
     display: block;
-}
-body .NationalMap .map,
-body .NationalMap .NationalMapSidebar{width: 100%;
-        min-width: 100%; 
-        max-width: 100%;}
+  }
+  body .NationalMap .map,
+  body .NationalMap .NationalMapSidebar {
+    width: 100%;
+    min-width: 100%;
+    max-width: 100%;
+  }
 
-body .NationalMapSidebar  .rs-tabs .rs-tab-panel {
-    flex-direction:row;
-}
- .cus-tabel-data .custom-pagination-dv .MuiTablePagination-toolbar {
+  body .NationalMapSidebar .rs-tabs .rs-tab-panel {
+    flex-direction: row;
+  }
+  .cus-tabel-data .custom-pagination-dv .MuiTablePagination-toolbar {
     position: static;
   }
- 
+
   .cus-tabel-data .custom-pagination-dv .MuiTablePagination-toolbar .MuiInputBase-root {
     position: absolute;
     top: -51.5px;
     right: 0;
     margin: 0;
   }
- /* #__next .trends-graph h2.MuiTypography-root {
+  /* #__next .trends-graph h2.MuiTypography-root {
     font-size: 20px;
 } */
 }
@@ -2936,7 +3006,7 @@ body .NationalMapSidebar  .rs-tabs .rs-tab-panel {
     flex-direction: column;
     gap: 10px;
     margin-top: 20px;
-}
+  }
   body .inner-content {
     position: static;
     transform: none;
@@ -2952,9 +3022,9 @@ body .NationalMapSidebar  .rs-tabs .rs-tab-panel {
     width: 230px;
     top: 25px;
   }
- #__next .trends-graph h2.MuiTypography-root {
+  #__next .trends-graph h2.MuiTypography-root {
     font-size: 20px;
-}
+  }
   .product-grid-sec .product-grid-block {
     padding-left: 250px;
   }
@@ -2962,16 +3032,15 @@ body .NationalMapSidebar  .rs-tabs .rs-tab-panel {
     flex-basis: 50%;
     max-width: 50%;
   }
-.step-product-list .step-product-item {
+  .step-product-list .step-product-item {
     overflow: scroll;
     width: 100%;
-}
+  }
 
-.step-product-list .step-product-item .step-product-info  {
+  .step-product-list .step-product-item .step-product-info {
     width: 380px !important;
+  }
 }
-}
-
 
 @media (min-width: 768px) and (max-width: 991px) {
   body .fo-announcement-text-title,
@@ -2991,7 +3060,7 @@ body .NationalMapSidebar  .rs-tabs .rs-tab-panel {
 }
 
 @media (min-width: 992px) and (max-width: 1024px) {
-  .register-bloc-img { 
+  .register-bloc-img {
     display: none;
   }
   .user-pofile .username {
@@ -3001,7 +3070,6 @@ body .NationalMapSidebar  .rs-tabs .rs-tab-panel {
     max-width: 100%;
     min-width: 100%;
   }
-
 }
 
 @media (min-width: 1025px) and (max-width: 1200px) {
@@ -3018,49 +3086,50 @@ body .NationalMapSidebar  .rs-tabs .rs-tab-panel {
     width: calc(100% - 260px);
         margin-right: 0;
 } */
-body .dashboard_skelton, body .global_spinner_loader .Moduleloader {
-    width: calc(100% - 84px);transition: 0.5s;
-}
+  body .dashboard_skelton,
+  body .global_spinner_loader .Moduleloader {
+    width: calc(100% - 84px);
+    transition: 0.5s;
+  }
 
-body.skelton-loading .global_spinner_loader .Moduleloader {
+  body.skelton-loading .global_spinner_loader .Moduleloader {
     width: calc(100% - 310px);
     transition: 0.5s;
-     right: 21px;
+    right: 21px;
+  }
 
-}
+  body.skelton-loading .dashboard_skelton {
+    width: calc(100% - 311px);
+    transition: 0.5s;
+  }
 
-body.skelton-loading .dashboard_skelton{
-    width: calc(100% - 311px);transition: 0.5s;
-}
-
-   body .dashboard_skelton{
-        height: calc(100% - 95px);    bottom: 0px;    width: calc(100% - 132px);transition: 0.5s;
-    top: unset;right:21px;
-    }
-.layout-vertical-nav .MuiList-root .vertical-sidebar .MuiListItemIcon-root { 
+  body .dashboard_skelton {
+    height: calc(100% - 95px);
+    bottom: 0px;
+    width: calc(100% - 132px);
+    transition: 0.5s;
+    top: unset;
+    right: 21px;
+  }
+  .layout-vertical-nav .MuiList-root .vertical-sidebar .MuiListItemIcon-root {
     margin: 0;
     width: -webkit-fill-available;
     justify-content: center;
-}
-
-.layout-vertical-nav:hover .MuiList-root .vertical-sidebar .MuiListItemIcon-root,
-.layout-vertical-nav.drawer-expanded .MuiList-root .vertical-sidebar .MuiListItemIcon-root {
+  }
+  .layout-vertical-nav:hover .MuiList-root .vertical-sidebar .MuiListItemIcon-root {
     width: auto;
-}
+  }
 
-.layout-vertical-nav .MuiList-root .vertical-sidebar .MuiListItemButton-root {
+  .layout-vertical-nav .MuiList-root .vertical-sidebar .MuiListItemButton-root {
     gap: 5px;
-}
-.layout-vertical-nav .MuiList-root .vertical-sidebar .navigation-title{
+  }
+  .layout-vertical-nav .MuiList-root .vertical-sidebar .navigation-title {
     width: 100%;
     text-align: center;
-}
-.layout-vertical-nav:hover .MuiList-root .vertical-sidebar .navigation-title,
-.layout-vertical-nav.drawer-expanded .MuiList-root .vertical-sidebar .navigation-title{
-    width: 100%;
-    text-align:left;
-}
-
+  }
+  .layout-vertical-nav.drawer-expanded .MuiList-root .vertical-sidebar .navigation-title {
+    text-align: left;
+  }
 }
 
 @media (min-width: 1366px) and (max-width: 10000px) {
@@ -3072,38 +3141,37 @@ body.skelton-loading .dashboard_skelton{
 }
 
 .global_spinner_loader .Moduleloader {
-    width: calc(100% - 260px); 
+    width: calc(100% - 260px);
         margin-right: 0;
 } */
-
 }
 
 @media (min-width: 992px) and (max-width: 10000px) {
-body .setting_sidebar {
-  min-width: 200px;
-}
-#__next .resetPassword h1.display-4 {
+  body .setting_sidebar {
+    min-width: 200px;
+  }
+  #__next .resetPassword h1.display-4 {
     font-size: 35px;
-}
+  }
   .product-grid-sec {
     min-height: 80vh;
   }
-.cus-tabel-data .MuiFormControl-root {
+  .cus-tabel-data .MuiFormControl-root {
     width: 50%;
-}
-.cus-tabel-data.no-searchbar  .MuiDataGrid-main {
+  }
+  .cus-tabel-data.no-searchbar .MuiDataGrid-main {
     padding-top: 60px;
-}
-.cus-tabel-data .custom-pagination-dv .MuiTablePagination-toolbar .MuiInputBase-root {
+  }
+  .cus-tabel-data .custom-pagination-dv .MuiTablePagination-toolbar .MuiInputBase-root {
     position: absolute;
     top: 12px;
     right: 0;
     margin: 0;
-}
+  }
 
-.cus-tabel-data .custom-pagination-dv  .MuiTablePagination-toolbar {
+  .cus-tabel-data .custom-pagination-dv .MuiTablePagination-toolbar {
     position: static;
-}
+  }
 
   .layout-content-wrapper {
     padding-left: 10px;
@@ -3154,10 +3222,10 @@ body .setting_sidebar {
 }
 
 .MuiTableContainer-root tbody.MuiTableBody-root td {
-    padding-top: 12.5px;
-    padding-bottom: 12.5px;
+  padding-top: 12.5px;
+  padding-bottom: 12.5px;
 }
- 
-.MuiTableContainer-root tbody.MuiTableBody-root td  .MuiTypography-body1 {
-    font-size: 14px;
+
+.MuiTableContainer-root tbody.MuiTableBody-root td .MuiTypography-body1 {
+  font-size: 14px;
 }

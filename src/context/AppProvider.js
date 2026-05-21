@@ -7,6 +7,7 @@ import { FusionAddressProvider } from './settings/FusionAddressContext'
 import { NotificationProvider } from './settings/NotificationContext'
 import { FeaturedProductsProvider } from './settings/FeatureProductsContext'
 import { HospitalGroupProvider } from './settings/HospitalGroupContext'
+import { PricingRuleProvider } from './settings/PricingRuleContext'
 import { SpinnerProvider } from './SpinnerContext'
 import { RoyaltyReportProvider } from './settings/RoyaltyReportContext'
 import { TrayMinderProvider } from './trayMinder/TrayMinderContext'
@@ -46,7 +47,8 @@ const AppProvider = ({ children }) => {
                             <NotificationProvider>
                                 <FeaturedProductsProvider>
                                     <HospitalGroupProvider>
-                                        <RoyaltyReportProvider>
+                                        <PricingRuleProvider>
+                                            <RoyaltyReportProvider>
                                             <TrayMinderProvider>
                                                 <RegionProvider>
                                                     <ResourceCenterProvider>
@@ -99,6 +101,7 @@ const AppProvider = ({ children }) => {
                                                 </RegionProvider>
                                             </TrayMinderProvider>
                                         </RoyaltyReportProvider>
+                                        </PricingRuleProvider>
                                     </HospitalGroupProvider>
                                 </FeaturedProductsProvider>
                             </NotificationProvider>
