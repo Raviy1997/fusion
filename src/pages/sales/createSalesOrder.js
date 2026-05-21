@@ -3297,7 +3297,7 @@ const createSalesOrder = () => {
 
                                         onClick={() => handleReviewSalesOrder()}
                                     >
-                                        {reviewLoading ? <CircularProgress size={20} /> : 'Review Case'}
+                                        {reviewLoading ? <> <CircularProgress size={20} color='white' /> Reviewing Case </> : 'Review Case'}
                                     </Button>
                                 </Box>
                             </CardContent>
