@@ -496,6 +496,8 @@ const index = () => {
             field: 'last_year_sales',
             headerName: yoyDownHeaders.ly || 'Loading...',
             type: 'number',
+            align: 'left',
+            headerAlign: 'left',
             valueGetter: params => Number(params.row.last_year_sales) || 0,
             renderCell: params => (
                 <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
@@ -508,6 +510,8 @@ const index = () => {
             field: 'current_year_sales',
             headerName: yoyDownHeaders.cy || 'Loading...',
             type: 'number',
+            align: 'left',
+            headerAlign: 'left',
             valueGetter: params => Number(params.row.current_year_sales) || 0,
             renderCell: params => (
                 <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
@@ -588,6 +592,8 @@ const index = () => {
             flex: 0.175,
             field: 'last_year_sales',
             headerName: yoyUpHeaders.ly || 'Loading...',
+            align: 'left',
+            headerAlign: 'left',
             renderCell: params => (
                 <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
                     ${Number(params.row.last_year_sales).toLocaleString()}
@@ -598,6 +604,8 @@ const index = () => {
             flex: 0.175,
             field: 'current_year_sales',
             headerName: yoyUpHeaders.cy || 'Loading...',
+            align: 'left',
+            headerAlign: 'left',
             renderCell: params => (
                 <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
                     ${Number(params.row.current_year_sales).toLocaleString()}
@@ -653,6 +661,8 @@ const index = () => {
             flex: 0.175,
             field: 'lm_month_sales',
             type: 'number',
+            align: 'left',
+            headerAlign: 'left',
             headerName: momDownHeaders.lm || 'Loading...',
             renderCell: params => (
                 <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
@@ -663,6 +673,8 @@ const index = () => {
         {
             flex: 0.175,
             field: 'cm_month_sales',
+            align: 'left',
+            headerAlign: 'left',
             type: 'number',
             headerName: momDownHeaders.cm || 'Loading...',
             renderCell: params => (
@@ -724,6 +736,8 @@ const index = () => {
             flex: 0.175,
             field: 'lm_month_sales',
             type: 'number',
+            align: 'left',
+            headerAlign: 'left',
             headerName: momUpHeaders.lm || 'Loading...',
             renderCell: params => (
                 <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
@@ -735,6 +749,8 @@ const index = () => {
             flex: 0.175,
             field: 'cm_month_sales',
             type: 'number',
+            align: 'left',
+            headerAlign: 'left',
             headerName: momUpHeaders.cm || 'Loading...',
             renderCell: params => (
                 <Typography noWrap variant='body2' sx={{ color: 'text.primary', fontWeight: 600 }}>
