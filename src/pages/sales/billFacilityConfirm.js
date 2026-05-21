@@ -478,11 +478,16 @@ const billFacilityConfirm = () => {
     }, [openCustomerSignature, signatureData]);
 
 
+    // useEffect(() => {
+    //     const isLoading = billFacility.loading || inventory.loading
+    //     setLoading(isLoading)
+    // }, [billFacility.loading, inventory.loading, setLoading])
     useEffect(() => {
-        const isLoading = billFacility.loading || inventory.loading
-        setLoading(isLoading)
-    }, [billFacility.loading, inventory.loading, setLoading])
-
+        if (!saveProgressClicked) {
+            const isLoading = billFacility.loading || inventory.loading
+            setLoading(isLoading)
+        }
+    }, [billFacility.loading, inventory.loading, setLoading, saveProgressClicked])
     useEffect(() => {
         const data = sessionStorage.getItem('billFacilityData')
         if (data) {
@@ -1969,7 +1974,11 @@ const billFacilityConfirm = () => {
                                             handleClickSaveProgress(false, true)
                                         }}
                                     >
-                                        Save Progress
+                                        {disabledButton ? (
+                                            <CircularProgress size={20} color="inherit" />
+                                        ) : (
+                                            "Save Progress"
+                                        )}
                                     </SaveProgressButton>
                                     {responseData?.is_item_has_override_price_request === 'Yes' && !pendingFloorOverride && !pendingFloorOverrideRef.current && responseData?.my_role_id !== 1 && responseData?.my_role_id != 16 ? (
                                         <SubmitOrderButton
