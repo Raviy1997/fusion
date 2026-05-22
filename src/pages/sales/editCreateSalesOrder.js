@@ -510,7 +510,7 @@ const editCreateSalesOrder = () => {
                 (p) =>
                     p.product_type === "capcode" &&
                     p.item_type === "Implant" &&
-                    p.parent_item_number === parentItem.product_number
+                    p.parentItemId === parentItem.product_number
             );
 
             setSelectedCapCodeProducts([parentItem, ...childItems]);
@@ -3368,12 +3368,12 @@ const editCreateSalesOrder = () => {
             {
                 openStepAdd &&
                 // <AddCapCodesModal open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} soNum={soNum} />
-                <AddCapCodesModalV2 open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} soNum={soNum} searchProductList={implantsProducts} />
+                <AddCapCodesModalV2 open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} soNum={soNum} searchProductList={implantsProducts} cartProducts={cartProducts} />
             }
             {/* <EditCapCodesModal open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} soNum={soNum} /> */}
 
             {openCapCode &&
-                <EditCapCodesModalV2 open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} soNum={soNum} searchProductList={implantsProducts} />
+                <EditCapCodesModalV2 open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} soNum={soNum} searchProductList={implantsProducts} capcodeCartItems={cartProducts}/>
             }
 
             {openSterileAddItem &&
