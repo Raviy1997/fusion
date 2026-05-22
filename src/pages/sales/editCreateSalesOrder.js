@@ -510,7 +510,7 @@ const editCreateSalesOrder = () => {
                 (p) =>
                     p.product_type === "capcode" &&
                     p.item_type === "Implant" &&
-                    p.parent_item_number === parentItem.product_number
+                    p.parentItemId === parentItem.product_number
             );
 
             setSelectedCapCodeProducts([parentItem, ...childItems]);
