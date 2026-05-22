@@ -109,7 +109,82 @@ const index = () => {
   const [expenseLoading, setExpenseLoading] = useState(false);
 
   const widgetPermissions = permissions?.widgetPermissions || []
-  console.log(widgetPermissions, "perimisssssssss")
+
+  const isDivisionDropdownPermission = widgetPermissions?.some(
+    item => item.widgetID === 2 && item.isActive === 1
+  );
+
+  const isRegionDropdownPermission = widgetPermissions?.some(
+    item => item.widgetID === 3 && item.isActive === 1
+  );
+
+  const isDistributorDropdownPermission = widgetPermissions?.some(
+    item => item.widgetID === 4 && item.isActive === 1
+  );
+
+  const isSalespersonDropdownPermission = widgetPermissions?.some(
+    item => item.widgetID === 5 && item.isActive === 1
+  );
+
+  const isThisYearToDatePermission = widgetPermissions?.some(
+    item => item.widgetID === 6 && item.isActive === 1
+  );
+
+  const isMonthlySalesGoalPermission = widgetPermissions?.some(
+    item => item.widgetID === 7 && item.isActive === 1
+  );
+
+  const isAlertsPermission = widgetPermissions?.some(
+    item => item.widgetID === 8 && item.isActive === 1
+  );
+
+  const isMyTop10Permission = widgetPermissions?.some(
+    item => item.widgetID === 9 && item.isActive === 1
+  );
+
+  const isDoctorsTrendingChartsPermission = widgetPermissions?.some(
+    item => item.widgetID === 10 && item.isActive === 1
+  );
+
+  const isSalesTrendGraphWidgetPermission = widgetPermissions?.some(
+    item => item.widgetID === 11 && item.isActive === 1
+  );
+
+  const isTopProductUsagePermission = widgetPermissions?.some(
+    item => item.widgetID === 12 && item.isActive === 1
+  );
+
+  const isDistributorTrendingPermission = widgetPermissions?.some(
+    item => item.widgetID === 13 && item.isActive === 1
+  );
+
+  const isShippingEvaluationPermission = widgetPermissions?.some(
+    item => item.widgetID === 14 && item.isActive === 1
+  );
+
+  const isExpenseReportPermission = widgetPermissions?.some(
+    item => item.widgetID === 15 && item.isActive === 1
+  );
+
+  console.log({
+    isDivisionDropdownPermission,
+    isRegionDropdownPermission,
+    isDistributorDropdownPermission,
+    isSalespersonDropdownPermission,
+    isThisYearToDatePermission,
+    isMonthlySalesGoalPermission,
+    isAlertsPermission,
+    isMyTop10Permission,
+    isDoctorsTrendingChartsPermission,
+    isSalesTrendGraphWidgetPermission,
+    isTopProductUsagePermission,
+    isDistributorTrendingPermission,
+    isShippingEvaluationPermission,
+    isExpenseReportPermission,
+
+  }, "check permissionss");
+
+
   useEffect(() => {
     const isTableLoading =
       tableLoadingDownMom ||
@@ -4160,750 +4235,242 @@ const index = () => {
         </Grid>
 
         <Grid item xs={12} sm={12} md={7} lg={7}>
-          {roleReady && myRole !== 1 && (
-            <Grid
-              container
-              alignItems="flex-end"
-              justifyContent="flex-end"
-              spacing={2} sx={{ mb: '10px' }}
-            >
-              {hasDivisionFilter && (
-                <Grid item {...gridConfig.division}>
-                  <Controller
-                    name="divisions"
-                    control={control}
-                    render={({ field }) => {
-                      const handleChange = (_, newValue) => {
-                        if (!newValue) {
-                          field.onChange(defaultDivisionOption);
-                          return;
+          {/* {roleReady && myRole !== 1 && ( */}
+          <Grid
+            container
+            alignItems="flex-end"
+            justifyContent="flex-end"
+            spacing={2} sx={{ mb: '10px' }}
+          >
+            {isDivisionDropdownPermission && hasDivisionFilter && (
+              <Grid item {...gridConfig.division}>
+                <Controller
+                  name="divisions"
+                  control={control}
+                  render={({ field }) => {
+                    const handleChange = (_, newValue) => {
+                      if (!newValue) {
+                        field.onChange(defaultDivisionOption);
+                        return;
+                      }
+                      if (newValue.isDefault) {
+                        field.onChange(defaultDivisionOption);
+                        return;
+                      }
+                      field.onChange(newValue);
+                    };
+
+                    const value = field.value || defaultDivisionOption;
+                    const sortedOptions = useMemo(() => {
+                      const defaultOption = updatedDivisionsData.find(opt => opt.isDefault);
+                      const others = updatedDivisionsData
+                        .filter(opt => !opt.isDefault)
+                        .sort((a, b) => a.division_name.localeCompare(b.division_name));
+                      return defaultOption ? [defaultOption, ...others] : others;
+                    }, [updatedDivisionsData]);
+                    return (
+                      <CustomAutocomplete
+                        options={sortedOptions}
+                        sx={{ width: '100%' }}
+                        getOptionLabel={(option) =>
+                          option?.division_name || option.label || ''
                         }
-                        if (newValue.isDefault) {
-                          field.onChange(defaultDivisionOption);
-                          return;
+                        value={value}
+                        onChange={handleChange}
+                        isOptionEqualToValue={(option, value) =>
+                          option.division_id === value.division_id
                         }
-                        field.onChange(newValue);
-                      };
-
-                      const value = field.value || defaultDivisionOption;
-                      const sortedOptions = useMemo(() => {
-                        const defaultOption = updatedDivisionsData.find(opt => opt.isDefault);
-                        const others = updatedDivisionsData
-                          .filter(opt => !opt.isDefault)
-                          .sort((a, b) => a.division_name.localeCompare(b.division_name));
-                        return defaultOption ? [defaultOption, ...others] : others;
-                      }, [updatedDivisionsData]);
-                      return (
-                        <CustomAutocomplete
-                          options={sortedOptions}
-                          sx={{ width: '100%' }}
-                          getOptionLabel={(option) =>
-                            option?.division_name || option.label || ''
-                          }
-                          value={value}
-                          onChange={handleChange}
-                          isOptionEqualToValue={(option, value) =>
-                            option.division_id === value.division_id
-                          }
-                          disableClearable
-                          renderInput={(params) => (
-                            <CustomTextField
-                              {...params}
-                              label="Divisions"
-                              error={!!errors.divisions}
-                              helperText={errors.divisions?.message}
-                              InputProps={{
-                                ...params.InputProps,
-                              }}
-                            />
-                          )}
-                        />
-                      );
-                    }}
-                  />
-                </Grid>
-              )}
-
-              {(isNational || (isSalesNational && hasRegionalFilter)) && (
-                <>
-                  <Grid item {...gridConfig.regional}>
-
-                    <Controller
-
-                      name="regional"
-
-                      control={control}
-
-                      render={({ field }) => {
-
-                        const value = field.value || defaultRegionalsOption;
-
-
-
-                        const filteredRegionals = useMemo(
-                          () =>
-                            dynamicRegionalOptions.filter((r) =>
-                              r.name.toLowerCase().includes(regionalSearchTerm.toLowerCase())
-                            ),
-                          [dynamicRegionalOptions, regionalSearchTerm]
-                        );
-                        const [menuOpen, setMenuOpen] = useState(false);
-                        const [highlightIndex, setHighlightIndex] = useState(-1);
-                        const menuItemRefs = useRef([]);
-                        const chooseItem = (regional) => {
-                          if (!regional) return;
-                          field.onChange(regional);
-                          setRegionalSearchTerm('');
-                          setMenuOpen(false);
-                          setHighlightIndex(-1);
-                        };
-                        const handleInputChange = (e) => {
-                          setRegionalSearchTerm(e.target.value);
-                          setMenuOpen(true);
-                        };
-
-                        const handleSearchKeyDown = (e) => {
-                          e.stopPropagation();
-                          const max = filteredRegionals.length - 1;
-                          if (e.key === 'ArrowDown') {
-
-                            e.preventDefault();
-
-                            setMenuOpen(true);
-
-                            setHighlightIndex((prev) => (prev < max ? prev + 1 : max));
-
-                          } else if (e.key === 'ArrowUp') {
-
-                            e.preventDefault();
-
-                            setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
-
-                          } else if (e.key === 'Enter') {
-
-                            e.preventDefault();
-
-                            if (highlightIndex >= 0 && filteredRegionals[highlightIndex]) {
-
-                              chooseItem(filteredRegionals[highlightIndex]);
-
-                            }
-
-                          } else if (e.key === 'Escape') {
-
-                            e.preventDefault();
-
-                            setMenuOpen(false);
-
-                          }
-
-                        };
-
-
-
-                        const handleSelectOpen = () => setMenuOpen(true);
-
-
-
-                        const handleSelectClose = () => {
-
-                          setMenuOpen(false);
-
-                          setHighlightIndex(-1);
-
-                          setRegionalSearchTerm('')
-
-                        };
-
-
-
-                        return (
-
+                        disableClearable
+                        renderInput={(params) => (
                           <CustomTextField
-
-                            select
-
-                            fullWidth
-
-                            label="Regional"
-
-                            value={value.userid}
-
-                            onChange={(e) => {
-
-                              const val = e.target.value;
-
-
-
-                              const selectedRegional =
-
-                                dynamicRegionalOptions.find((r) => String(r.userid) === String(val)) ||
-
-                                defaultRegionalsOption;
-
-                              field.onChange(selectedRegional);
-
-                              setRegionalSearchTerm('');
-
-                              setMenuOpen(false);
-
+                            {...params}
+                            label="Divisions"
+                            error={!!errors.divisions}
+                            helperText={errors.divisions?.message}
+                            InputProps={{
+                              ...params.InputProps,
                             }}
+                          />
+                        )}
+                      />
+                    );
+                  }}
+                />
+              </Grid>
+            )}
 
-                            SelectProps={{
-
-                              displayEmpty: true,
-
-                              renderValue: (selected) =>
-
-                                selected
-
-                                  ? dynamicRegionalOptions.find((r) => r.userid === selected)?.name ||
-
-                                  defaultRegionalsOption.name
-
-                                  : defaultRegionalsOption.name,
-
-                              MenuProps: {
-
-                                PaperProps: { sx: { maxHeight: 300 } },
-
-                                MenuListProps: {
-
-                                  onKeyDown: (e) => e.stopPropagation(),
-
-                                  subheader: (
-
-                                    <ListSubheader disableSticky>
-
-                                      <TextField
-
-                                        placeholder="Search regional..."
-
-                                        size="small"
-
-                                        fullWidth
-
-                                        value={regionalSearchTerm}
-
-                                        onChange={handleInputChange}
-
-                                        onKeyDown={handleSearchKeyDown}
-
-                                        inputProps={{ autoComplete: 'off' }}
-
-                                        inputRef={(input) => {
-
-                                          if (input) setTimeout(() => input.focus(), 0);
-
-                                        }}
-
-                                      />
-
-                                    </ListSubheader>
-
-                                  ),
-
-                                },
-
-                                disableAutoFocusItem: true,
-
-                                onClose: handleSelectClose,
-
-                              },
-
-                              open: menuOpen,
-
-                              onOpen: handleSelectOpen,
-
-                              onClose: handleSelectClose,
-
-                            }}
-
-
-
-                          // sx={{ mb: 6 }}
-
-                          >
-
-                            {filteredRegionals.map((regional, index) => (
-
-                              <MenuItem
-
-                                key={regional.userid}
-
-                                value={regional.userid}
-
-                                ref={(el) => (menuItemRefs.current[index] = el)}
-
-                                selected={index === highlightIndex}
-
-                                onMouseEnter={() => setHighlightIndex(index)}
-
-                                onClick={() => chooseItem(regional)}
-
-                                sx={index === highlightIndex ? { backgroundColor: 'action.selected' } : {}}
-
-                              >
-
-                                {regional.name}
-
-                              </MenuItem>
-
-                            ))}
-
-                          </CustomTextField>
-
-                        );
-
-                      }}
-
-                    />
-
-                  </Grid>
-                </>
-
-              )}
-              {
-                (hasDistributorFilter) &&
-                <Grid item {...gridConfig.distributor}>
+            {(isRegionDropdownPermission || (isRegionDropdownPermission && hasRegionalFilter)) && (
+              <>
+                <Grid item {...gridConfig.regional}>
                   <Controller
-                    name="distributors"
-
+                    name="regional"
                     control={control}
-
                     render={({ field }) => {
-
-                      const sortedDistributors = useMemo(() => {
-
-                        if (!updatedLocationGroupsData?.length) return [];
-
-
-
-                        if (updatedLocationGroupsData.length === 1) {
-
-                          return updatedLocationGroupsData;
-
-                        }
-
-
-
-                        const others = updatedLocationGroupsData
-
-                          .filter(d => !d.isDefault)
-
-                          .sort((a, b) => a.lg_name.localeCompare(b.lg_name));
-
-
-
-                        return [defaultOption, ...others];
-
-                      }, [updatedLocationGroupsData]);
-
-
-
-                      const filteredDistributors = useMemo(
-
+                      const value = field.value || defaultRegionalsOption;
+                      const filteredRegionals = useMemo(
                         () =>
-
-                          sortedDistributors.filter((d) =>
-
-                            d.lg_name.toLowerCase().includes(distributorSearchTerm.toLowerCase())
-
+                          dynamicRegionalOptions.filter((r) =>
+                            r.name.toLowerCase().includes(regionalSearchTerm.toLowerCase())
                           ),
-
-                        [sortedDistributors, distributorSearchTerm]
-
+                        [dynamicRegionalOptions, regionalSearchTerm]
                       );
-
-
-
-                      const sortedFilteredDistributors = useMemo(() => {
-
-                        if (!Array.isArray(filteredDistributors)) return [];
-
-
-
-                        const defaultItem = filteredDistributors.find(d => d.isDefault);
-
-                        const rest = filteredDistributors.filter(d => !d.isDefault);
-
-
-
-                        const active = [];
-
-                        const inactive = [];
-
-
-
-                        rest.forEach(d => {
-
-                          if (d.lg_name?.includes('- Inactive')) {
-
-                            inactive.push(d);
-
-                          } else {
-
-                            active.push(d);
-
-                          }
-
-                        });
-
-
-
-                        const sortByName = (a, b) =>
-
-                          a.lg_name
-
-                            .replace(' - Inactive', '')
-
-                            .localeCompare(b.lg_name.replace(' - Inactive', ''), undefined, {
-
-                              sensitivity: 'base',
-
-                            });
-
-
-
-                        active.sort(sortByName);
-
-                        inactive.sort(sortByName);
-
-
-
-                        return defaultItem
-
-                          ? [defaultItem, ...active, ...inactive]
-
-                          : [...active, ...inactive];
-
-                      }, [filteredDistributors]);
-
-
-
                       const [menuOpen, setMenuOpen] = useState(false);
-
                       const [highlightIndex, setHighlightIndex] = useState(-1);
-
                       const menuItemRefs = useRef([]);
-
-
-
-                      const chooseItem = (dist) => {
-
-                        if (!dist) return;
-
-                        field.onChange(dist);
-
-                        setDistributorSearchTerm('');
-
+                      const chooseItem = (regional) => {
+                        if (!regional) return;
+                        field.onChange(regional);
+                        setRegionalSearchTerm('');
                         setMenuOpen(false);
-
                         setHighlightIndex(-1);
-
                       };
-
-
-
                       const handleInputChange = (e) => {
-
-                        setDistributorSearchTerm(e.target.value);
-
+                        setRegionalSearchTerm(e.target.value);
                         setMenuOpen(true);
-
                       };
-
-
 
                       const handleSearchKeyDown = (e) => {
-
                         e.stopPropagation();
-
-                        const max = sortedFilteredDistributors.length - 1;
-
+                        const max = filteredRegionals.length - 1;
                         if (e.key === 'ArrowDown') {
-
                           e.preventDefault();
-
                           setMenuOpen(true);
-
                           setHighlightIndex((prev) => (prev < max ? prev + 1 : max));
 
                         } else if (e.key === 'ArrowUp') {
-
                           e.preventDefault();
-
                           setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
-
                         } else if (e.key === 'Enter') {
-
                           e.preventDefault();
-
-                          if (highlightIndex >= 0 && sortedFilteredDistributors[highlightIndex]) {
-
-                            chooseItem(sortedFilteredDistributors[highlightIndex]);
-
+                          if (highlightIndex >= 0 && filteredRegionals[highlightIndex]) {
+                            chooseItem(filteredRegionals[highlightIndex]);
                           }
-
                         } else if (e.key === 'Escape') {
-
                           e.preventDefault();
-
                           setMenuOpen(false);
-
                         }
-
                       };
-
-
-
                       const handleSelectOpen = () => setMenuOpen(true);
-
-
-
                       const handleSelectClose = () => {
-
                         setMenuOpen(false);
-
                         setHighlightIndex(-1);
-
-                        setDistributorSearchTerm('');
-
+                        setRegionalSearchTerm('')
                       };
-
-
-
-                      useEffect(() => {
-
-                        if (updatedLocationGroupsData?.length === 1) {
-
-                          setValue("distributors", updatedLocationGroupsData[0], {
-
-                            shouldValidate: true,
-
-                          });
-
-                        }
-
-                      }, [updatedLocationGroupsData, setValue]);
-
-
-
                       return (
-
                         <CustomTextField
-
                           select
-
                           fullWidth
-
-                          label="Distributors"
-
-                          value={field.value?.lg_id || ''}
-
+                          label="Regional"
+                          value={value.userid}
                           onChange={(e) => {
-
                             const val = e.target.value;
-
-                            const selectedDist = updatedLocationGroupsData.find((d) => String(d.lg_id) === String(val));
-
-                            field.onChange(selectedDist);
-
-                            setDistributorSearchTerm('');
-
+                            const selectedRegional =
+                              dynamicRegionalOptions.find((r) => String(r.userid) === String(val)) ||
+                              defaultRegionalsOption;
+                            field.onChange(selectedRegional);
+                            setRegionalSearchTerm('');
                             setMenuOpen(false);
-
-                            setDistributorChanged(true)
-
                           }}
-                          disabled={isSalesRep || isDistributor}
-
-                          InputProps={{
-
-                            ...field.InputProps,
-
-                            readOnly: isSalesRep || isDistributor,
-
-                            style: {
-
-                              backgroundColor: isSalesRep || isDistributor ? '#f5f5f5' : 'inherit',
-
-                              pointerEvents: isSalesRep || isDistributor ? 'none' : 'auto'
-
-                            }
-
-                          }}
-
                           SelectProps={{
-
                             displayEmpty: true,
-
                             renderValue: (selected) =>
-
                               selected
-
-                                ? updatedLocationGroupsData.find((d) => d.lg_id === selected)?.lg_name || ''
-
-                                : '-- Select Distributor --',
-
+                                ? dynamicRegionalOptions.find((r) => r.userid === selected)?.name ||
+                                defaultRegionalsOption.name
+                                : defaultRegionalsOption.name,
                             MenuProps: {
-
                               PaperProps: { sx: { maxHeight: 300 } },
-
                               MenuListProps: {
-
                                 onKeyDown: (e) => e.stopPropagation(),
-
                                 subheader: (
-
                                   <ListSubheader disableSticky>
-
                                     <TextField
-
-                                      placeholder="Search distributor..."
-
+                                      placeholder="Search regional..."
                                       size="small"
-
                                       fullWidth
-
-                                      value={distributorSearchTerm}
-
+                                      value={regionalSearchTerm}
                                       onChange={handleInputChange}
-
                                       onKeyDown={handleSearchKeyDown}
-
                                       inputProps={{ autoComplete: 'off' }}
-
                                       inputRef={(input) => {
-
                                         if (input) setTimeout(() => input.focus(), 0);
-
                                       }}
-
-                                      disabled={isSalesRep || isDistributor}
-
                                     />
-
                                   </ListSubheader>
-
                                 ),
-
                               },
-
                               disableAutoFocusItem: true,
-
                               onClose: handleSelectClose,
-
                             },
-
                             open: menuOpen,
-
                             onOpen: handleSelectOpen,
-
                             onClose: handleSelectClose,
-
                           }}
-                        // sx={{ mb: 6 }}
                         >
-                          {sortedFilteredDistributors.map((dist, index) => {
-                            const isInactive = dist.lg_name?.includes('- Inactive');
-                            const isHighlighted = index === highlightIndex;
-                            const displayName = isInactive
-                              ? dist.lg_name.replace(' - Inactive', '')
-                              : dist.lg_name;
-                            return (
-                              <MenuItem
-                                key={dist.lg_id}
-                                value={dist.lg_id}
-                                ref={(el) => (menuItemRefs.current[index] = el)}
-                                selected={isHighlighted}
-                                onMouseEnter={() => setHighlightIndex(index)}
-                                onClick={() => !isInactive && chooseItem(dist)}
-                                sx={{
-                                  display: 'flex',
-                                  justifyContent: 'space-between',
-                                  alignItems: 'center',
-                                  ...(isInactive && {
-                                    opacity: 0.85,
-                                  }),
-                                }}
-                              >
-                                <span>{displayName}</span>
-                                {isInactive && (
-                                  <Chip
-                                    label="Inactive"
-                                    size="small"
-                                    color="error"
-                                    sx={{
-                                      height: 20,
-                                      fontSize: '0.7rem',
-                                      fontWeight: 600,
-                                    }}
-                                  />
-                                )}
-                              </MenuItem>
-                            );
-                          })}
+                          {filteredRegionals.map((regional, index) => (
+                            <MenuItem
+                              key={regional.userid}
+                              value={regional.userid}
+                              ref={(el) => (menuItemRefs.current[index] = el)}
+                              selected={index === highlightIndex}
+                              onMouseEnter={() => setHighlightIndex(index)}
+                              onClick={() => chooseItem(regional)}
+                              sx={index === highlightIndex ? { backgroundColor: 'action.selected' } : {}}
+                            >
+                              {regional.name}
+                            </MenuItem>
+                          ))}
                         </CustomTextField>
-
                       );
-
                     }}
                   />
                 </Grid>
-              }
-
-              <Grid item {...gridConfig.salesperson}>
+              </>
+            )}
+            {
+              (hasDistributorFilter) &&
+              <Grid item {...gridConfig.distributor}>
                 <Controller
-                  name="salesPerson"
-
+                  name="distributors"
                   control={control}
-
                   render={({ field }) => {
+                    const sortedDistributors = useMemo(() => {
+                      if (!updatedLocationGroupsData?.length) return [];
+                      if (updatedLocationGroupsData.length === 1) {
+                        return updatedLocationGroupsData;
+                      }
+                      const others = updatedLocationGroupsData
+                        .filter(d => !d.isDefault)
+                        .sort((a, b) => a.lg_name.localeCompare(b.lg_name));
+                      return [defaultOption, ...others];
+                    }, [updatedLocationGroupsData]);
+                    const filteredDistributors = useMemo(
 
-                    const value = field.value?.[0] || null;
+                      () =>
 
+                        sortedDistributors.filter((d) =>
 
+                          d.lg_name.toLowerCase().includes(distributorSearchTerm.toLowerCase())
 
-                    const allSalesPersonOptions = useMemo(
+                        ),
 
-                      () => [defaultSalesPersonOption, ...dynamicSalesPersonOptions],
-
-                      [dynamicSalesPersonOptions]
+                      [sortedDistributors, distributorSearchTerm]
 
                     );
 
 
 
-                    const filteredSalesPersons = useMemo(() => {
+                    const sortedFilteredDistributors = useMemo(() => {
 
-                      return allSalesPersonOptions.filter((sp) => {
-
-                        if (sp.isDefault) return true;
+                      if (!Array.isArray(filteredDistributors)) return [];
 
 
 
-                        return sp.name
+                      const defaultItem = filteredDistributors.find(d => d.isDefault);
 
-                          .toLowerCase()
-
-                          .includes(salesPersonSearchTerm.toLowerCase());
-
-                      });
-
-                    }, [allSalesPersonOptions, salesPersonSearchTerm]);
+                      const rest = filteredDistributors.filter(d => !d.isDefault);
 
 
-
-
-
-                    const sortedFilteredSalesPersons = useMemo(() => {
-
-                      if (!Array.isArray(filteredSalesPersons)) return [];
-
-
-
-                      const defaultOption = filteredSalesPersons.find(sp => sp.isDefault);
 
                       const active = [];
 
@@ -4911,19 +4478,15 @@ const index = () => {
 
 
 
-                      filteredSalesPersons.forEach(sp => {
+                      rest.forEach(d => {
 
-                        if (sp.isDefault) return;
+                        if (d.lg_name?.includes('- Inactive')) {
 
-
-
-                        if (sp.name?.includes('- Inactive')) {
-
-                          inactive.push(sp);
+                          inactive.push(d);
 
                         } else {
 
-                          active.push(sp);
+                          active.push(d);
 
                         }
 
@@ -4933,19 +4496,15 @@ const index = () => {
 
                       const sortByName = (a, b) =>
 
-                        a.name
+                        a.lg_name
 
                           .replace(' - Inactive', '')
 
-                          .localeCompare(
+                          .localeCompare(b.lg_name.replace(' - Inactive', ''), undefined, {
 
-                            b.name.replace(' - Inactive', ''),
+                            sensitivity: 'base',
 
-                            undefined,
-
-                            { sensitivity: 'base' }
-
-                          );
+                          });
 
 
 
@@ -4955,15 +4514,13 @@ const index = () => {
 
 
 
-                      return defaultOption
+                      return defaultItem
 
-                        ? [defaultOption, ...active, ...inactive]
+                        ? [defaultItem, ...active, ...inactive]
 
                         : [...active, ...inactive];
 
-                    }, [filteredSalesPersons]);
-
-
+                    }, [filteredDistributors]);
 
 
 
@@ -4975,13 +4532,13 @@ const index = () => {
 
 
 
-                    const chooseItem = (sp) => {
+                    const chooseItem = (dist) => {
 
-                      if (!sp) return;
+                      if (!dist) return;
 
-                      field.onChange([sp]);
+                      field.onChange(dist);
 
-                      setSalesPersonSearchTerm('');
+                      setDistributorSearchTerm('');
 
                       setMenuOpen(false);
 
@@ -4993,7 +4550,7 @@ const index = () => {
 
                     const handleInputChange = (e) => {
 
-                      setSalesPersonSearchTerm(e.target.value);
+                      setDistributorSearchTerm(e.target.value);
 
                       setMenuOpen(true);
 
@@ -5005,7 +4562,7 @@ const index = () => {
 
                       e.stopPropagation();
 
-                      const max = sortedFilteredSalesPersons.length - 1;
+                      const max = sortedFilteredDistributors.length - 1;
 
                       if (e.key === 'ArrowDown') {
 
@@ -5016,99 +4573,195 @@ const index = () => {
                         setHighlightIndex((prev) => (prev < max ? prev + 1 : max));
 
                       } else if (e.key === 'ArrowUp') {
+
                         e.preventDefault();
+
                         setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
+
                       } else if (e.key === 'Enter') {
+
                         e.preventDefault();
-                        if (highlightIndex >= 0 && sortedFilteredSalesPersons[highlightIndex]) {
-                          chooseItem(sortedFilteredSalesPersons[highlightIndex]);
+
+                        if (highlightIndex >= 0 && sortedFilteredDistributors[highlightIndex]) {
+
+                          chooseItem(sortedFilteredDistributors[highlightIndex]);
+
                         }
+
                       } else if (e.key === 'Escape') {
+
                         e.preventDefault();
+
                         setMenuOpen(false);
+
                       }
+
                     };
+
+
 
                     const handleSelectOpen = () => setMenuOpen(true);
+
+
+
                     const handleSelectClose = () => {
+
                       setMenuOpen(false);
+
                       setHighlightIndex(-1);
-                      setSalesPersonSearchTerm('');
+
+                      setDistributorSearchTerm('');
+
                     };
-                    const displayOptions = dynamicSalesPersonOptions;
+
+
+
+                    useEffect(() => {
+
+                      if (updatedLocationGroupsData?.length === 1) {
+
+                        setValue("distributors", updatedLocationGroupsData[0], {
+
+                          shouldValidate: true,
+
+                        });
+
+                      }
+
+                    }, [updatedLocationGroupsData, setValue]);
+
+
 
                     return (
+
                       <CustomTextField
+
                         select
+
                         fullWidth
-                        label="Salesperson"
-                        value={value?.id || ''}
+
+                        label="Distributors"
+
+                        value={field.value?.lg_id || ''}
+
                         onChange={(e) => {
+
                           const val = e.target.value;
-                          const selectedSP = dynamicSalesPersonOptions.find((sp) => String(sp.id) === String(val));
-                          field.onChange([selectedSP]);
-                          setSalesPersonSearchTerm('');
+
+                          const selectedDist = updatedLocationGroupsData.find((d) => String(d.lg_id) === String(val));
+
+                          field.onChange(selectedDist);
+
+                          setDistributorSearchTerm('');
+
                           setMenuOpen(false);
+
+                          setDistributorChanged(true)
+
                         }}
-                        disabled={isSalesRep}
+                        disabled={isSalesRep || isDistributor}
+
                         InputProps={{
+
                           ...field.InputProps,
-                          readOnly: isSalesRep,
+
+                          readOnly: isSalesRep || isDistributor,
+
                           style: {
-                            backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
-                            pointerEvents: isSalesRep ? 'none' : 'auto'
+
+                            backgroundColor: isSalesRep || isDistributor ? '#f5f5f5' : 'inherit',
+
+                            pointerEvents: isSalesRep || isDistributor ? 'none' : 'auto'
+
                           }
+
                         }}
+
                         SelectProps={{
+
                           displayEmpty: true,
+
                           renderValue: (selected) =>
+
                             selected
-                              ? dynamicSalesPersonOptions.find((sp) => sp.id === selected)?.name || ''
-                              : '-- Select Salesperson --',
+
+                              ? updatedLocationGroupsData.find((d) => d.lg_id === selected)?.lg_name || ''
+
+                              : '-- Select Distributor --',
+
                           MenuProps: {
+
                             PaperProps: { sx: { maxHeight: 300 } },
+
                             MenuListProps: {
+
                               onKeyDown: (e) => e.stopPropagation(),
+
                               subheader: (
+
                                 <ListSubheader disableSticky>
+
                                   <TextField
-                                    placeholder="Search salesperson..."
+
+                                    placeholder="Search distributor..."
+
                                     size="small"
+
                                     fullWidth
-                                    value={salesPersonSearchTerm}
+
+                                    value={distributorSearchTerm}
+
                                     onChange={handleInputChange}
+
                                     onKeyDown={handleSearchKeyDown}
+
                                     inputProps={{ autoComplete: 'off' }}
+
                                     inputRef={(input) => {
+
                                       if (input) setTimeout(() => input.focus(), 0);
+
                                     }}
-                                    disabled={isSalesRep}
+
+                                    disabled={isSalesRep || isDistributor}
+
                                   />
+
                                 </ListSubheader>
+
                               ),
+
                             },
+
                             disableAutoFocusItem: true,
+
                             onClose: handleSelectClose,
+
                           },
+
                           open: menuOpen,
+
                           onOpen: handleSelectOpen,
+
                           onClose: handleSelectClose,
+
                         }}
+                      // sx={{ mb: 6 }}
                       >
-                        {sortedFilteredSalesPersons.map((sp, index) => {
-                          const isInactive = sp.name?.includes('- Inactive');
+                        {sortedFilteredDistributors.map((dist, index) => {
+                          const isInactive = dist.lg_name?.includes('- Inactive');
                           const isHighlighted = index === highlightIndex;
                           const displayName = isInactive
-                            ? sp.name.replace(' - Inactive', '')
-                            : sp.name;
+                            ? dist.lg_name.replace(' - Inactive', '')
+                            : dist.lg_name;
                           return (
                             <MenuItem
-                              key={sp.id}
-                              value={sp.id}
+                              key={dist.lg_id}
+                              value={dist.lg_id}
                               ref={(el) => (menuItemRefs.current[index] = el)}
                               selected={isHighlighted}
                               onMouseEnter={() => setHighlightIndex(index)}
-                              onClick={() => !isInactive && chooseItem(sp)}
+                              onClick={() => !isInactive && chooseItem(dist)}
                               sx={{
                                 display: 'flex',
                                 justifyContent: 'space-between',
@@ -5135,1297 +4788,894 @@ const index = () => {
                           );
                         })}
                       </CustomTextField>
+
                     );
+
                   }}
                 />
               </Grid>
+            }
 
-              <Grid item {...gridConfig.apply}>
-                <Button sx={{ width: '100%', minWidth: '100%' }} className="left-btn" variant='contained' disabled={isSalesRep && divisionsData?.length <= 1 || isDisabled} onClick={handleApplyFunction}>
-                  Apply
-                </Button>
-              </Grid>
-            </Grid>
-          )}
-        </Grid>
-      </Grid >
+            <Grid item {...gridConfig.salesperson}>
+              <Controller
+                name="salesPerson"
 
-      <Card sx={{ padding: 0, width: 'auto', mb: 7 }}>
-        <CardContent>
-          <Box sx={{ mb: 4 }}>
-            <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> This Year to Date</Typography>
-          </Box>
-          <Grid container spacing={1}>
-            <Grid item xs={12} sm={6} md={3} sx={{ display: 'flex', alignItems: 'center', gap: 4, mb: 4 }}>
-              <IconButton className='badge-light-primary'>
-                <Icon icon='mdi:trending-up' width={30} height={30} />
-              </IconButton>
-              <Box className="icon-content">
-                <Typography variant='div' sx={{ fontSize: 18, fontWeight: 700, letterSpacing: 0.5, display: 'block', lineHeight: 1.1, color: '#12648d' }}>  {filteredDashboard?.total_sales_order
-                  ?? filteredDashboardData?.total_sales_order
-                  ?? dashboardData?.total_sales_order} </Typography>
-                <Typography variant='body' sx={{ fontSize: 16 }}> Sales Order </Typography>
-              </Box>
-            </Grid>
-            <Grid item xs={12} sm={6} md={3} sx={{ display: 'flex', alignItems: 'center', gap: 4, mb: 4 }}>
-              <IconButton className='badge-light-yellow'>
-                <Icon icon='mdi:currency-usd' width={30} height={30} />
-              </IconButton>
-              <Box className="icon-content">
-                <Typography variant='div' sx={{ fontSize: 18, fontWeight: 700, letterSpacing: 0.5, display: 'block', lineHeight: 1.1, color: '#FDB615' }}>  ${filteredDashboard?.total_sales
-                  ?? filteredDashboardData?.total_sales
-                  ?? dashboardData?.total_sales}  </Typography>
-                <Typography variant='body' sx={{ fontSize: 16 }}> Sales </Typography>
-              </Box>
-            </Grid>
-            <Grid item xs={12} sm={6} md={3} sx={{ display: 'flex', alignItems: 'center', gap: 4, mb: 4 }}>
-              <IconButton className='badge-light-danger'>
-                <Icon icon='mdi:cube-outline' width={30} height={30} />
-              </IconButton>
-              <Box className="icon-content">
-                <Typography variant='div' sx={{ fontSize: 18, fontWeight: 700, letterSpacing: 0.5, display: 'block', lineHeight: 1.1, color: '#EA5455' }}>
-                  {filteredDashboard?.total_inventory_order
-                    ?? filteredDashboardData?.total_inventory_order
-                    ?? dashboardData?.total_inventory_order}
-                </Typography>
-                <Typography variant='body' sx={{ fontSize: 16 }}> Inventory Orders</Typography>
-              </Box>
-            </Grid>
-            <Grid item xs={12} sm={6} md={3} sx={{ display: 'flex', alignItems: 'center', gap: 4, mb: 4 }}>
-              <IconButton className=' badge-light-success'>
-                <Icon icon='mdi:cube-outline' width={30} height={30} />
-              </IconButton>
-              <Box className="icon-content">
-                <Typography variant='div' sx={{ fontSize: 18, fontWeight: 700, letterSpacing: 0.5, display: 'block', lineHeight: 1.1, color: '#28c76f' }}>
-                  {filteredDashboard?.tray_turns
-                    ?? filteredDashboardData?.tray_turns
-                    ?? dashboardData?.tray_turns}
-                </Typography>
-                <Typography variant='body' sx={{ fontSize: 16 }}> Tray Turns</Typography>
-              </Box>
-            </Grid>
-          </Grid>
-        </CardContent>
-      </Card>
+                control={control}
 
-      <Grid container spacing={7} sx={{ mb: 7 }} className="doctor-trends">
-        <Grid item xs={12} sm={12} md={6} sx={{}} >
-          <Card className='monthlySales' sx={{ padding: 0, width: 'auto' }}>
-            <CardContent sx={{ height: '100%', pb: 0, pt: 0 }}>
-              <Grid container spacing={0} sx={{ display: 'flex', alignItems: 'flex-end' }} >
-                <Grid item xs={12} sm={6} md={6} sx={{}} >
-                  <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexDirection: 'column', }}>
-                    <Box sx={{ mb: 4, mt: 5, width: '100%' }}>
-                      <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Monthly Sales Goal
-                      </Typography>
-                    </Box>
+                render={({ field }) => {
 
-                    {(filteredDashboard?.completed_goal_percentage >= 0 || dashboardData?.completed_goal_percentage >= 0) && (
-                      <ReactApexChart
-                        options={chartOptions}
-                        series={[filteredDashboard?.completed_goal_percentage ?? dashboardData?.completed_goal_percentage]}
-                        type="radialBar"
-                        height={230}
-                      />
-                    )}
-                    <Typography className="dashboardwraper" variant='body' sx={{ fontSize: 18, fontWeight: 700, mt: 3 }}>
-                      ${filteredDashboard?.target_humanize ?? dashboardData?.target_humanize}  <span><IconButton sx={{
-                        borderRadius: '100px', '&:hover': {
-                          background: '#f5f6f4'
-                        },
-                      }}><Icon icon='mdi:pencil' onClick={handleOpenSetGoalModal} color={'#FDB615'} width={15} height={15} sx={{ fontSize: 14, fontWeight: 500, lineHeight: 'normal', letterSpacing: 0.5, }} /></IconButton></span>
-                    </Typography>
-                  </Box>
-                  <Box className="borderbottom" sx={{ display: 'flex', alignItems: 'center', gap: 2, flexDirection: 'column', px: 3, py: 9, mt: 9 }}>
-                    <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}>Total Sales (MTD) </Typography>
-                    <Typography variant='div' sx={{
-                      fontWeight: 700,
-                      fontSize: 18,
-                      color: '#28C76F',
-                      width: '100%',
-                      maxWidth: 'fit-content',
-                      textAlign: 'center',
-                      padding: '1px 30px',
-                      borderRadius: '6px',
-                      minHeight: '35px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      lineHeight: 1.5,
-                      transition: 'background 0.3s ease',
-                      '&:hover': {
-                        background: '#f5f6f4',
-                      },
-                    }}>
-                      <Link href="/sales/orders-with-po" style={{ color: 'inherit', textDecoration: 'none' }} >${filteredDashboard?.total_sales_order_price_this_month ?? dashboardData?.total_sales_order_price_this_month}</Link> </Typography>
-                    <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}><Icon icon={priceIcon} color={priceColor} width={20} height={20} /> ${priceDiff} <Typography variant='div' sx={{ fontWeight: 500 }}>From last month </Typography></Typography>
-                  </Box>
-                </Grid>
-                <Grid className='borderLeft' item xs={12} sm={6} md={6} sx={{ borderLeft: '1px solid #e7eae5' }} >
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexDirection: 'column', borderBottom: '1px solid #e7eae5', px: 3, py: 9 }}>
-                    <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}>Cases Submitted (MTD) </Typography>
-                    <Typography variant='div' sx={{
-                      fontWeight: 700, fontSize: 18, color: '#FDB615',
-                      width: '100%',
-                      maxWidth: 'fit-content',
-                      textAlign: 'center',
-                      padding: '1px 30px',
-                      borderRadius: '6px',
-                      minHeight: '35px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      lineHeight: 1.5,
-                      transition: 'background 0.3s ease',
-                      '&:hover': {
-                        background: '#f5f6f4',
-                      },
-                    }}>
-                      <Link href="/sales/orders-with-po" style={{ color: 'inherit', textDecoration: 'none' }} >{filteredDashboard?.total_sales_order_this_month ?? dashboardData?.total_sales_order_this_month} </Link></Typography>
-                    <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}><Icon icon={
-                      (filteredDashboard?.sign ?? dashboardData?.sign) === 'positive'
-                        ? 'mdi:arrow-down'
-                        : 'mdi:arrow-up'
-                    } color={
-                      (filteredDashboard?.sign ?? dashboardData?.sign) === 'positive'
-                        ? '#EA5455'
-                        : '#28C76F'
-                    } width={20} height={20} /> {filteredDashboard?.diff_current_and_last_month_so ?? dashboardData?.diff_current_and_last_month_so} <Typography variant='div' sx={{ fontWeight: 500 }}>From last month </Typography>
-                    </Typography>
-                  </Box>
+                  const value = field.value?.[0] || null;
 
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexDirection: 'column', borderBottom: '1px solid #e7eae5', px: 3, py: 9 }}>
-                    <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}>Cases Saved (MTD) </Typography>
-                    <Typography variant='div' sx={{
-                      fontWeight: 700, fontSize: 18, color: '#FDB615',
-                      width: '100%',
-                      maxWidth: 'fit-content',
-                      textAlign: 'center',
-                      padding: '1px 30px',
-                      borderRadius: '6px',
-                      minHeight: '35px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      lineHeight: 1.5,
-                      transition: 'background 0.3s ease',
-                      '&:hover': {
-                        background: '#f5f6f4',
-                      },
-                    }}><Link href="/sales/orders-without-po" style={{ color: 'inherit', textDecoration: 'none' }} >{filteredDashboard?.total_saved_sales_order_mtd ?? dashboardData?.total_saved_sales_order_mtd}</Link> </Typography>
-                    <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}><Typography variant='div' sx={{ fontWeight: 500 }}>Totaling: </Typography>${filteredDashboard?.total_saved_so_sales_mtd ?? dashboardData?.total_saved_so_sales_mtd} </Typography>
-                  </Box>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexDirection: 'column', px: 3, py: 9 }}>
-                    <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}>Cases Saved (All) </Typography>
-                    <Typography variant='div' sx={{
-                      fontWeight: 700, fontSize: 18, color: '#FDB615',
-                      width: '100%',
-                      maxWidth: 'fit-content',
-                      textAlign: 'center',
-                      padding: '1px 30px',
-                      borderRadius: '6px',
-                      minHeight: '35px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      lineHeight: 1.5,
-                      transition: 'background 0.3s ease',
-                      '&:hover': {
-                        background: '#f5f6f4',
-                      },
-                    }}><Link href="/sales/orders-without-po" style={{ color: 'inherit', textDecoration: 'none' }} >{filteredDashboard?.total_saved_so_sales ?? dashboardData?.total_saved_sales_order} </Link></Typography>
-                    <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}><Typography variant='div' sx={{ fontWeight: 500 }}>Totaling: </Typography>${filteredDashboard?.total_saved_so_sales ?? dashboardData?.total_saved_so_sales} </Typography>
-                  </Box>
-                </Grid>
-              </Grid>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={12} md={6} sx={{}} >
-          <Card sx={{ padding: 0, width: 'auto' }}>
-            <CardContent>
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
-                <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Alerts
-                </Typography>
-                <Typography variant='body' sx={{ display: 'flex', gap: 2, fontSize: 16 }}>From last 30 days
-                </Typography>
-              </Box>
 
-              <Box className='cus-tabel-data alerts-data cus-fus-table'>
-                <MaterialReactTable
-                  columns={doctorAlertsColumns}
-                  data={paginatedDoctorAlertsRows}
-                  enableSorting
-                  enableMultiSort={false}
-                  initialState={{
-                    showGlobalFilter: true,
-                  }}
-                  state={{
-                    doctorAlertsPaginationModel,
-                    globalFilter,
-                    doctorAlertsSorting
-                  }}
-                  onSortingChange={(updater) => {
-                    setDoctorAlertsSorting((prev) => {
-                      const next = typeof updater === "function" ? updater(prev) : updater;
-                      if (!next || next.length === 0) return [];
-                      const last = next[next.length - 1];
-                      return last ? [last] : [];
+
+                  const allSalesPersonOptions = useMemo(
+
+                    () => [defaultSalesPersonOption, ...dynamicSalesPersonOptions],
+
+                    [dynamicSalesPersonOptions]
+
+                  );
+
+
+
+                  const filteredSalesPersons = useMemo(() => {
+
+                    return allSalesPersonOptions.filter((sp) => {
+
+                      if (sp.isDefault) return true;
+
+
+
+                      return sp.name
+
+                        .toLowerCase()
+
+                        .includes(salesPersonSearchTerm.toLowerCase());
+
                     });
-                  }}
-                  positionActionsColumn="last"
-                  enableSortingRemoval={false}
-                  sortDescFirst={false}
-                  enablePagination={false}
-                  manualPagination
-                  enableGlobalFilter
-                  enableColumnActions={false}
-                  enableDensityToggle={false}
-                  enableFullScreenToggle={false}
-                  enableColumnFilters={false}
-                  onPaginationChange={setDoctorAlertsPaginationModel}
-                  onGlobalFilterChange={setGlobalFilter}
-                  rowCount={filteredDoctorAlertsRows.length}
-                  positionGlobalFilter="left"
-                  globalFilterFn="includesString"
-                  muiSearchTextFieldProps={{
-                    size: 'small',
-                    sx: { width: '400px', minWidth: '300px' },
-                    value: globalFilter,
-                    onChange: (e) => {
-                      setGlobalFilter(e.target.value);
-                      setDoctorAlertsPaginationModel((p) => ({ ...p, pageIndex: 0 }));
-                    },
-                    InputProps: {
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          {globalFilter && (
-                            <IconButton
-                              onClick={() => {
-                                setGlobalFilter('');
-                                setDoctorAlertsPaginationModel((p) => ({ ...p, pageIndex: 0 }));
-                              }}
-                              edge="end"
-                            >
-                              <Icon icon="mdi:close" fontSize={18} />
-                            </IconButton>
-                          )}
-                        </InputAdornment>
-                      ),
-                    },
 
-                  }}
-                  renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
-                  muiTablePaperProps={{
-                    sx: { backgroundColor: 'transparent', boxShadow: 'none' },
-                  }}
-                  muiTableContainerProps={{
-                    sx: { backgroundColor: 'transparent' },
-                  }}
-                  muiPaperProps={{
-                    elevation: 0,
-                    sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 },
-                  }}
-                  muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
-                  muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
-                  muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
-                  muiTableHeadCellProps={{
-                    sx: { backgroundColor: 'transparent', borderBottom: 'none' },
-                  }}
-                  muiTableBodyProps={{
-                    sx: {
-                      backgroundColor: 'transparent',
-                      '& tr': { backgroundColor: 'transparent' },
-                      '& tr:hover': { backgroundColor: 'transparent' },
-                      '& td': {
-                        textAlign: 'left',
-                        backgroundColor: 'transparent',
-                        borderBottom: 'none',
-                      },
-                    },
-                  }}
-                  muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
-                  muiTableRowProps={{
-                    sx: { backgroundColor: 'transparent' },
-                  }}
-                  muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
-                  muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
-                  renderTopToolbarCustomActions={() => (
-                    <Box
-                      className="custom_row_page_wrrpr"
-                      sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}
-                    >
-                      <FormControl size="small" sx={{ minWidth: 120 }}>
-                        <InputLabel>Show</InputLabel>
-                        <Select
-                          value={doctorAlertsPaginationModel.pageSize}
-                          label=""
-                          onChange={(e) =>
-                            setDoctorAlertsPaginationModel((prev) => ({
-                              ...prev,
-                              pageSize: Number(e.target.value),
-                              pageIndex: 0,
-                            }))
-                          }
-                        >
-                          {[5, 25, 50, 100].map((pageSize) => (
-                            <MenuItem key={pageSize} value={pageSize}>
-                              {pageSize}
-                            </MenuItem>
-                          ))}
-                        </Select>
-                      </FormControl>
-                    </Box>
-                  )}
-                  muiTablePaginationProps={{
-                    rowsPerPageOptions: [],
-                    showFirstButton: true,
-                    showLastButton: true,
-                  }}
+                  }, [allSalesPersonOptions, salesPersonSearchTerm]);
 
-                  renderBottomToolbarCustomActions={() => {
-                    const totalRecords = filteredDoctorAlertsRows.length;
 
-                    return (
-                      <Box
-                        className="custom_row_pagination_wrrpr"
-                        sx={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          p: 1,
-                          width: '100%'
-                        }}
-                      >
-                        <Typography variant="body2">
-                          Total Records: {totalRecords}
-                        </Typography>
 
-                        <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexGrow: 1 }}>
-                          <TablePagination
-                            component="div"
-                            count={filteredDoctorAlertsRows.length}
-                            page={doctorAlertsPaginationModel.pageIndex}
-                            onPageChange={(_, newPage) =>
-                              setDoctorAlertsPaginationModel((prev) => ({ ...prev, pageIndex: newPage }))
-                            }
-                            rowsPerPage={doctorAlertsPaginationModel.pageSize}
-                            rowsPerPageOptions={[]}
-                            onRowsPerPageChange={undefined}
-                            showFirstButton
-                            showLastButton
-                          />
-                        </Box>
-                      </Box>
-                    );
-                  }}
 
-                  renderEmptyRowsFallback={() => (
-                    <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                      <Typography className="no-data-table">No data available</Typography>
-                    </Box>
-                  )}
-                />
-              </Box>
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid >
 
-      <Card sx={{ padding: 0, width: 'auto', mb: 7 }}>
-        <CardContent>
-          <Grid container spacing={0}>
-            <Grid item xs={12} sm={12} md={5} sx={{ display: 'flex', alignItems: 'center' }} >
-              <Box mb={2} >
-                <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>{dynamicTitle}</Typography>
-              </Box>
-            </Grid>
-            <Grid item xs={12} sm={12} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
-              <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
-                <Grid item xs={12} sm={3} md={3} lg={3}>
-                  <Controller
-                    name="productUsageType"
-                    control={control}
-                    defaultValue="doctor"
-                    render={({ field }) => (
-                      <CustomTextField {...field} select size="small" fullWidth>
-                        {productUsageViewByOptions.map((option) => (
-                          <MenuItem key={option.value} value={option.value}>
-                            {option.name}
-                          </MenuItem>
-                        ))}
-                      </CustomTextField>
-                    )}
-                  />
-                </Grid>
-                {/* doctor field for top 10 product usage */}
-                <Grid item xs={12} sm={3} md={3} lg={3}>
-                  <Controller
-                    name="productUsageEntity"
-                    control={control}
-                    defaultValue={ALL_OPTIONS[view].value}
-                    render={({ field }) => {
-                      const entityOptions = [
-                        { id: ALL_OPTIONS[view].value, name: ALL_OPTIONS[view].label },
-                        ...usageOptions,
-                      ];
-                      const matchedValue =
-                        entityOptions.find(opt => String(opt.id) === String(field.value)) ||
-                        entityOptions[0];
+                  const sortedFilteredSalesPersons = useMemo(() => {
 
-                      const handleChange = (_, newValue) => {
-                        field.onChange(newValue?.id ?? ALL_OPTIONS[view].value);
-                      };
+                    if (!Array.isArray(filteredSalesPersons)) return [];
 
-                      return (
-                        <CustomAutocomplete
-                          options={entityOptions}
-                          sx={{ width: '100%' }}
-                          value={matchedValue}
-                          onChange={handleChange}
-                          getOptionLabel={(option) => option?.name || ''}
-                          isOptionEqualToValue={(option, value) => String(option?.id) === String(value?.id)}
-                          slotProps={{ popper: { sx: { zIndex: 1 } } }}
-                          disableClearable
-                          renderInput={(params) => (
-                            <CustomTextField {...params} size="small" />
-                          )}
-                        />
-                      );
-                    }}
-                  />
-                </Grid>
-                <Grid item xs={12} sm={3} md={3} lg={3}>
-                  <Controller
-                    name="dateRange"
-                    control={control}
-                    defaultValue="Year-to-date"
-                    render={({ field }) => (
-                      <CustomTextField
-                        {...field}
-                        select
-                        size="small"
-                        fullWidth
-                        value={field.value}
-                        onChange={(event) => field.onChange(event.target.value)}
-                      >
-                        {DATE_OPTIONS.map((option) => (
-                          <MenuItem key={option} value={option}>
-                            {option}
-                          </MenuItem>
-                        ))}
-                      </CustomTextField>
-                    )}
-                  />
-                </Grid>
-                <Grid item xs={12} sm={3} md={3} lg={3}>
-                  <Button variant="contained" className="apply-button" fullWidth onClick={handleApply}>
-                    Apply
-                  </Button>
-                </Grid>
-              </Grid>
-            </Grid>
-            <Grid item xs={12} md={12} >
-              <Box
-                className="doctorTrendsGraph show-markers"
-                sx={{
-                  px: 2,
-                  py: 2,
-                  width: '100%',
-                  overflowX: isMobile ? 'auto' : 'hidden',
-                  overflowY: isMobile ? 'auto' : 'hidden'
-                }}
-              >
-                <Box
-                  sx={{
-                    minWidth: isMobile ? 650 : '100%',
-                    height: '100%'
-                  }}
-                >
-                  {console.log(topPerformersSeries, "topPerformersSeriestopPerformersSeries")}
-                  {/* {topDoctorsSeries.length > 0 &&
-                  <ReactApexChart options={topDoctorsOptions} series={topDoctorsSeries} type="bar" height={400} />} */}
-                  {topPerformersSeries?.some(item =>
-                    item?.data?.some(val => val > 0)
-                  ) ? (
-                    <ReactApexChart
-                      // options={topPerformersChartOptions}
-                      options={{
-                        ...topPerformersChartOptions,
-                        yaxis: {
-                          ...topPerformersChartOptions.yaxis,
-                          labels: {
-                            ...topPerformersChartOptions.yaxis?.labels,
-                            align: 'left',
-                            style: {
-                              ...topPerformersChartOptions.yaxis?.labels?.style,
-                              cssClass: 'left-yaxis-label'
-                            }
-                          }
+
+
+                    const defaultOption = filteredSalesPersons.find(sp => sp.isDefault);
+
+                    const active = [];
+
+                    const inactive = [];
+
+
+
+                    filteredSalesPersons.forEach(sp => {
+
+                      if (sp.isDefault) return;
+
+
+
+                      if (sp.name?.includes('- Inactive')) {
+
+                        inactive.push(sp);
+
+                      } else {
+
+                        active.push(sp);
+
+                      }
+
+                    });
+
+
+
+                    const sortByName = (a, b) =>
+
+                      a.name
+
+                        .replace(' - Inactive', '')
+
+                        .localeCompare(
+
+                          b.name.replace(' - Inactive', ''),
+
+                          undefined,
+
+                          { sensitivity: 'base' }
+
+                        );
+
+
+
+                    active.sort(sortByName);
+
+                    inactive.sort(sortByName);
+
+
+
+                    return defaultOption
+
+                      ? [defaultOption, ...active, ...inactive]
+
+                      : [...active, ...inactive];
+
+                  }, [filteredSalesPersons]);
+
+
+
+
+
+                  const [menuOpen, setMenuOpen] = useState(false);
+
+                  const [highlightIndex, setHighlightIndex] = useState(-1);
+
+                  const menuItemRefs = useRef([]);
+
+
+
+                  const chooseItem = (sp) => {
+
+                    if (!sp) return;
+
+                    field.onChange([sp]);
+
+                    setSalesPersonSearchTerm('');
+
+                    setMenuOpen(false);
+
+                    setHighlightIndex(-1);
+
+                  };
+
+
+
+                  const handleInputChange = (e) => {
+
+                    setSalesPersonSearchTerm(e.target.value);
+
+                    setMenuOpen(true);
+
+                  };
+
+
+
+                  const handleSearchKeyDown = (e) => {
+
+                    e.stopPropagation();
+
+                    const max = sortedFilteredSalesPersons.length - 1;
+
+                    if (e.key === 'ArrowDown') {
+
+                      e.preventDefault();
+
+                      setMenuOpen(true);
+
+                      setHighlightIndex((prev) => (prev < max ? prev + 1 : max));
+
+                    } else if (e.key === 'ArrowUp') {
+                      e.preventDefault();
+                      setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
+                    } else if (e.key === 'Enter') {
+                      e.preventDefault();
+                      if (highlightIndex >= 0 && sortedFilteredSalesPersons[highlightIndex]) {
+                        chooseItem(sortedFilteredSalesPersons[highlightIndex]);
+                      }
+                    } else if (e.key === 'Escape') {
+                      e.preventDefault();
+                      setMenuOpen(false);
+                    }
+                  };
+
+                  const handleSelectOpen = () => setMenuOpen(true);
+                  const handleSelectClose = () => {
+                    setMenuOpen(false);
+                    setHighlightIndex(-1);
+                    setSalesPersonSearchTerm('');
+                  };
+                  const displayOptions = dynamicSalesPersonOptions;
+
+                  return (
+                    <CustomTextField
+                      select
+                      fullWidth
+                      label="Salesperson"
+                      value={value?.id || ''}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        const selectedSP = dynamicSalesPersonOptions.find((sp) => String(sp.id) === String(val));
+                        field.onChange([selectedSP]);
+                        setSalesPersonSearchTerm('');
+                        setMenuOpen(false);
+                      }}
+                      disabled={isSalesRep}
+                      InputProps={{
+                        ...field.InputProps,
+                        readOnly: isSalesRep,
+                        style: {
+                          backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
+                          pointerEvents: isSalesRep ? 'none' : 'auto'
                         }
                       }}
-                      series={topPerformersSeries}
-                      type="bar"
-                      height={isMobile ? 620 : 450}
-                    />
-                  ) : (
-                    <Box
-                      sx={{
-                        height: isMobile ? 620 : 450,
+                      SelectProps={{
+                        displayEmpty: true,
+                        renderValue: (selected) =>
+                          selected
+                            ? dynamicSalesPersonOptions.find((sp) => sp.id === selected)?.name || ''
+                            : '-- Select Salesperson --',
+                        MenuProps: {
+                          PaperProps: { sx: { maxHeight: 300 } },
+                          MenuListProps: {
+                            onKeyDown: (e) => e.stopPropagation(),
+                            subheader: (
+                              <ListSubheader disableSticky>
+                                <TextField
+                                  placeholder="Search salesperson..."
+                                  size="small"
+                                  fullWidth
+                                  value={salesPersonSearchTerm}
+                                  onChange={handleInputChange}
+                                  onKeyDown={handleSearchKeyDown}
+                                  inputProps={{ autoComplete: 'off' }}
+                                  inputRef={(input) => {
+                                    if (input) setTimeout(() => input.focus(), 0);
+                                  }}
+                                  disabled={isSalesRep}
+                                />
+                              </ListSubheader>
+                            ),
+                          },
+                          disableAutoFocusItem: true,
+                          onClose: handleSelectClose,
+                        },
+                        open: menuOpen,
+                        onOpen: handleSelectOpen,
+                        onClose: handleSelectClose,
+                      }}
+                    >
+                      {sortedFilteredSalesPersons.map((sp, index) => {
+                        const isInactive = sp.name?.includes('- Inactive');
+                        const isHighlighted = index === highlightIndex;
+                        const displayName = isInactive
+                          ? sp.name.replace(' - Inactive', '')
+                          : sp.name;
+                        return (
+                          <MenuItem
+                            key={sp.id}
+                            value={sp.id}
+                            ref={(el) => (menuItemRefs.current[index] = el)}
+                            selected={isHighlighted}
+                            onMouseEnter={() => setHighlightIndex(index)}
+                            onClick={() => !isInactive && chooseItem(sp)}
+                            sx={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              ...(isInactive && {
+                                opacity: 0.85,
+                              }),
+                            }}
+                          >
+                            <span>{displayName}</span>
+                            {isInactive && (
+                              <Chip
+                                label="Inactive"
+                                size="small"
+                                color="error"
+                                sx={{
+                                  height: 20,
+                                  fontSize: '0.7rem',
+                                  fontWeight: 600,
+                                }}
+                              />
+                            )}
+                          </MenuItem>
+                        );
+                      })}
+                    </CustomTextField>
+                  );
+                }}
+              />
+            </Grid>
+
+            <Grid item {...gridConfig.apply}>
+              <Button sx={{ width: '100%', minWidth: '100%' }} className="left-btn" variant='contained' disabled={isSalesRep && divisionsData?.length <= 1 || isDisabled} onClick={handleApplyFunction}>
+                Apply
+              </Button>
+            </Grid>
+          </Grid>
+          {/* // )} */}
+        </Grid>
+      </Grid >
+
+      {isThisYearToDatePermission &&
+        <Card sx={{ padding: 0, width: 'auto', mb: 7 }}>
+          <CardContent>
+            <Box sx={{ mb: 4 }}>
+              <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> This Year to Date</Typography>
+            </Box>
+            <Grid container spacing={1}>
+              <Grid item xs={12} sm={6} md={3} sx={{ display: 'flex', alignItems: 'center', gap: 4, mb: 4 }}>
+                <IconButton className='badge-light-primary'>
+                  <Icon icon='mdi:trending-up' width={30} height={30} />
+                </IconButton>
+                <Box className="icon-content">
+                  <Typography variant='div' sx={{ fontSize: 18, fontWeight: 700, letterSpacing: 0.5, display: 'block', lineHeight: 1.1, color: '#12648d' }}>  {filteredDashboard?.total_sales_order
+                    ?? filteredDashboardData?.total_sales_order
+                    ?? dashboardData?.total_sales_order} </Typography>
+                  <Typography variant='body' sx={{ fontSize: 16 }}> Sales Order </Typography>
+                </Box>
+              </Grid>
+              <Grid item xs={12} sm={6} md={3} sx={{ display: 'flex', alignItems: 'center', gap: 4, mb: 4 }}>
+                <IconButton className='badge-light-yellow'>
+                  <Icon icon='mdi:currency-usd' width={30} height={30} />
+                </IconButton>
+                <Box className="icon-content">
+                  <Typography variant='div' sx={{ fontSize: 18, fontWeight: 700, letterSpacing: 0.5, display: 'block', lineHeight: 1.1, color: '#FDB615' }}>  ${filteredDashboard?.total_sales
+                    ?? filteredDashboardData?.total_sales
+                    ?? dashboardData?.total_sales}  </Typography>
+                  <Typography variant='body' sx={{ fontSize: 16 }}> Sales </Typography>
+                </Box>
+              </Grid>
+              <Grid item xs={12} sm={6} md={3} sx={{ display: 'flex', alignItems: 'center', gap: 4, mb: 4 }}>
+                <IconButton className='badge-light-danger'>
+                  <Icon icon='mdi:cube-outline' width={30} height={30} />
+                </IconButton>
+                <Box className="icon-content">
+                  <Typography variant='div' sx={{ fontSize: 18, fontWeight: 700, letterSpacing: 0.5, display: 'block', lineHeight: 1.1, color: '#EA5455' }}>
+                    {filteredDashboard?.total_inventory_order
+                      ?? filteredDashboardData?.total_inventory_order
+                      ?? dashboardData?.total_inventory_order}
+                  </Typography>
+                  <Typography variant='body' sx={{ fontSize: 16 }}> Inventory Orders</Typography>
+                </Box>
+              </Grid>
+              <Grid item xs={12} sm={6} md={3} sx={{ display: 'flex', alignItems: 'center', gap: 4, mb: 4 }}>
+                <IconButton className=' badge-light-success'>
+                  <Icon icon='mdi:cube-outline' width={30} height={30} />
+                </IconButton>
+                <Box className="icon-content">
+                  <Typography variant='div' sx={{ fontSize: 18, fontWeight: 700, letterSpacing: 0.5, display: 'block', lineHeight: 1.1, color: '#28c76f' }}>
+                    {filteredDashboard?.tray_turns
+                      ?? filteredDashboardData?.tray_turns
+                      ?? dashboardData?.tray_turns}
+                  </Typography>
+                  <Typography variant='body' sx={{ fontSize: 16 }}> Tray Turns</Typography>
+                </Box>
+              </Grid>
+            </Grid>
+          </CardContent>
+        </Card>
+      }
+
+      <Grid container spacing={7} sx={{ mb: 7 }} className="doctor-trends">
+
+        {isMonthlySalesGoalPermission &&
+          <Grid item xs={12} sm={12} md={6} sx={{}} >
+            <Card className='monthlySales' sx={{ padding: 0, width: 'auto' }}>
+              <CardContent sx={{ height: '100%', pb: 0, pt: 0 }}>
+                <Grid container spacing={0} sx={{ display: 'flex', alignItems: 'flex-end' }} >
+                  <Grid item xs={12} sm={6} md={6} sx={{}} >
+                    <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexDirection: 'column', }}>
+                      <Box sx={{ mb: 4, mt: 5, width: '100%' }}>
+                        <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Monthly Sales Goal
+                        </Typography>
+                      </Box>
+
+                      {(filteredDashboard?.completed_goal_percentage >= 0 || dashboardData?.completed_goal_percentage >= 0) && (
+                        <ReactApexChart
+                          options={chartOptions}
+                          series={[filteredDashboard?.completed_goal_percentage ?? dashboardData?.completed_goal_percentage]}
+                          type="radialBar"
+                          height={230}
+                        />
+                      )}
+                      <Typography className="dashboardwraper" variant='body' sx={{ fontSize: 18, fontWeight: 700, mt: 3 }}>
+                        ${filteredDashboard?.target_humanize ?? dashboardData?.target_humanize}  <span><IconButton sx={{
+                          borderRadius: '100px', '&:hover': {
+                            background: '#f5f6f4'
+                          },
+                        }}><Icon icon='mdi:pencil' onClick={handleOpenSetGoalModal} color={'#FDB615'} width={15} height={15} sx={{ fontSize: 14, fontWeight: 500, lineHeight: 'normal', letterSpacing: 0.5, }} /></IconButton></span>
+                      </Typography>
+                    </Box>
+                    <Box className="borderbottom" sx={{ display: 'flex', alignItems: 'center', gap: 2, flexDirection: 'column', px: 3, py: 9, mt: 9 }}>
+                      <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}>Total Sales (MTD) </Typography>
+                      <Typography variant='div' sx={{
+                        fontWeight: 700,
+                        fontSize: 18,
+                        color: '#28C76F',
+                        width: '100%',
+                        maxWidth: 'fit-content',
+                        textAlign: 'center',
+                        padding: '1px 30px',
+                        borderRadius: '6px',
+                        minHeight: '35px',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        flexDirection: 'column',
-                        border: '1px dashed #E0E0E0',
-                        borderRadius: 2,
-                        backgroundColor: '#fafafa'
-                      }}
-                    >
-                      <Typography variant="h6" sx={{ fontWeight: 500, mb: 1 }}>
-                        No Data Found
-                      </Typography>
-
-                      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                        No product usage available for selected filters
+                        lineHeight: 1.5,
+                        transition: 'background 0.3s ease',
+                        '&:hover': {
+                          background: '#f5f6f4',
+                        },
+                      }}>
+                        <Link href="/sales/orders-with-po" style={{ color: 'inherit', textDecoration: 'none' }} >${filteredDashboard?.total_sales_order_price_this_month ?? dashboardData?.total_sales_order_price_this_month}</Link> </Typography>
+                      <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}><Icon icon={priceIcon} color={priceColor} width={20} height={20} /> ${priceDiff} <Typography variant='div' sx={{ fontWeight: 500 }}>From last month </Typography></Typography>
+                    </Box>
+                  </Grid>
+                  <Grid className='borderLeft' item xs={12} sm={6} md={6} sx={{ borderLeft: '1px solid #e7eae5' }} >
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexDirection: 'column', borderBottom: '1px solid #e7eae5', px: 3, py: 9 }}>
+                      <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}>Cases Submitted (MTD) </Typography>
+                      <Typography variant='div' sx={{
+                        fontWeight: 700, fontSize: 18, color: '#FDB615',
+                        width: '100%',
+                        maxWidth: 'fit-content',
+                        textAlign: 'center',
+                        padding: '1px 30px',
+                        borderRadius: '6px',
+                        minHeight: '35px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        lineHeight: 1.5,
+                        transition: 'background 0.3s ease',
+                        '&:hover': {
+                          background: '#f5f6f4',
+                        },
+                      }}>
+                        <Link href="/sales/orders-with-po" style={{ color: 'inherit', textDecoration: 'none' }} >{filteredDashboard?.total_sales_order_this_month ?? dashboardData?.total_sales_order_this_month} </Link></Typography>
+                      <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}><Icon icon={
+                        (filteredDashboard?.sign ?? dashboardData?.sign) === 'positive'
+                          ? 'mdi:arrow-down'
+                          : 'mdi:arrow-up'
+                      } color={
+                        (filteredDashboard?.sign ?? dashboardData?.sign) === 'positive'
+                          ? '#EA5455'
+                          : '#28C76F'
+                      } width={20} height={20} /> {filteredDashboard?.diff_current_and_last_month_so ?? dashboardData?.diff_current_and_last_month_so} <Typography variant='div' sx={{ fontWeight: 500 }}>From last month </Typography>
                       </Typography>
                     </Box>
-                  )}
-                </Box>
-              </Box>
-            </Grid>
+
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexDirection: 'column', borderBottom: '1px solid #e7eae5', px: 3, py: 9 }}>
+                      <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}>Cases Saved (MTD) </Typography>
+                      <Typography variant='div' sx={{
+                        fontWeight: 700, fontSize: 18, color: '#FDB615',
+                        width: '100%',
+                        maxWidth: 'fit-content',
+                        textAlign: 'center',
+                        padding: '1px 30px',
+                        borderRadius: '6px',
+                        minHeight: '35px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        lineHeight: 1.5,
+                        transition: 'background 0.3s ease',
+                        '&:hover': {
+                          background: '#f5f6f4',
+                        },
+                      }}><Link href="/sales/orders-without-po" style={{ color: 'inherit', textDecoration: 'none' }} >{filteredDashboard?.total_saved_sales_order_mtd ?? dashboardData?.total_saved_sales_order_mtd}</Link> </Typography>
+                      <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}><Typography variant='div' sx={{ fontWeight: 500 }}>Totaling: </Typography>${filteredDashboard?.total_saved_so_sales_mtd ?? dashboardData?.total_saved_so_sales_mtd} </Typography>
+                    </Box>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexDirection: 'column', px: 3, py: 9 }}>
+                      <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}>Cases Saved (All) </Typography>
+                      <Typography variant='div' sx={{
+                        fontWeight: 700, fontSize: 18, color: '#FDB615',
+                        width: '100%',
+                        maxWidth: 'fit-content',
+                        textAlign: 'center',
+                        padding: '1px 30px',
+                        borderRadius: '6px',
+                        minHeight: '35px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        lineHeight: 1.5,
+                        transition: 'background 0.3s ease',
+                        '&:hover': {
+                          background: '#f5f6f4',
+                        },
+                      }}><Link href="/sales/orders-without-po" style={{ color: 'inherit', textDecoration: 'none' }} >{filteredDashboard?.total_saved_so_sales ?? dashboardData?.total_saved_sales_order} </Link></Typography>
+                      <Typography variant='div' sx={{ display: 'flex', gap: 2, fontSize: 16, fontWeight: 700 }}><Typography variant='div' sx={{ fontWeight: 500 }}>Totaling: </Typography>${filteredDashboard?.total_saved_so_sales ?? dashboardData?.total_saved_so_sales} </Typography>
+                    </Box>
+                  </Grid>
+                </Grid>
+              </CardContent>
+            </Card>
           </Grid>
-        </CardContent>
-      </Card>
-      <Grid container spacing={7} sx={{ mb: 7 }} className="doctor-trends">
-        <Grid item xs={12} sm={6} md={6} sx={{}} >
-          <Card sx={{ padding: 0, width: 'auto' }}>
-            <CardContent>
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
-                <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Doctors Trending Down YoY
-                  <Icon icon='mdi:trending-down' color={'#EA5455'} width={20} height={20} />
-                </Typography>
-                <Controller
-                  name="daysFilterDownYoy"
-                  control={control}
-                  defaultValue="30"
-                  render={({ field }) => (
-                    <CustomTextField
-                      {...field}
-                      select
-                      label=""
-                      sx={{
-                        '& .MuiInputBase-input': {
-                          width: '56px'
-                        }
-                      }}
-                      size="small"
-                      onChange={(event) => docTrendingDownYoY(event, field)}
-                    >
-                      <MenuItem value="7">7 Days</MenuItem>
-                      <MenuItem value="15">15 Days</MenuItem>
-                      <MenuItem value="30">30 Days</MenuItem>
-                      <MenuItem value="90">90 Days</MenuItem>
-                    </CustomTextField>
-                  )}
-                />
+        }
 
-              </Box>
-              <Box className='cus-tabel-data '>
-                <DataGrid
-                  autoHeight
-                  loading={tableLoading}
-                  sx={{
-                    '& .MuiTablePagination-select': {
-                      minWidth: '0rem !important',
-                      minHeight: '0rem !important'
-                    }
-                  }}
-                  columns={yoySalesTrendDownColumns}
-                  pageSizeOptions={[5, 10, 25, 50]}
-                  paginationModel={yoyTrendDownPaginationModel}
-                  slots={{
-                    toolbar: QuickSearchToolbar,
-                    footer: () => (
-                      <CustomFooter totalRecords={filteredYoyDownRows?.length} />
-                    ),
-                    noRowsOverlay: () => (
+        {isAlertsPermission &&
+          <Grid item xs={12} sm={12} md={6} sx={{}} >
+            <Card sx={{ padding: 0, width: 'auto' }}>
+              <CardContent>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
+                  <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Alerts
+                  </Typography>
+                  <Typography variant='body' sx={{ display: 'flex', gap: 2, fontSize: 16 }}>From last 30 days
+                  </Typography>
+                </Box>
+
+                <Box className='cus-tabel-data alerts-data cus-fus-table'>
+                  <MaterialReactTable
+                    columns={doctorAlertsColumns}
+                    data={paginatedDoctorAlertsRows}
+                    enableSorting
+                    enableMultiSort={false}
+                    initialState={{
+                      showGlobalFilter: true,
+                    }}
+                    state={{
+                      doctorAlertsPaginationModel,
+                      globalFilter,
+                      doctorAlertsSorting
+                    }}
+                    onSortingChange={(updater) => {
+                      setDoctorAlertsSorting((prev) => {
+                        const next = typeof updater === "function" ? updater(prev) : updater;
+                        if (!next || next.length === 0) return [];
+                        const last = next[next.length - 1];
+                        return last ? [last] : [];
+                      });
+                    }}
+                    positionActionsColumn="last"
+                    enableSortingRemoval={false}
+                    sortDescFirst={false}
+                    enablePagination={false}
+                    manualPagination
+                    enableGlobalFilter
+                    enableColumnActions={false}
+                    enableDensityToggle={false}
+                    enableFullScreenToggle={false}
+                    enableColumnFilters={false}
+                    onPaginationChange={setDoctorAlertsPaginationModel}
+                    onGlobalFilterChange={setGlobalFilter}
+                    rowCount={filteredDoctorAlertsRows.length}
+                    positionGlobalFilter="left"
+                    globalFilterFn="includesString"
+                    muiSearchTextFieldProps={{
+                      size: 'small',
+                      sx: { width: '400px', minWidth: '300px' },
+                      value: globalFilter,
+                      onChange: (e) => {
+                        setGlobalFilter(e.target.value);
+                        setDoctorAlertsPaginationModel((p) => ({ ...p, pageIndex: 0 }));
+                      },
+                      InputProps: {
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            {globalFilter && (
+                              <IconButton
+                                onClick={() => {
+                                  setGlobalFilter('');
+                                  setDoctorAlertsPaginationModel((p) => ({ ...p, pageIndex: 0 }));
+                                }}
+                                edge="end"
+                              >
+                                <Icon icon="mdi:close" fontSize={18} />
+                              </IconButton>
+                            )}
+                          </InputAdornment>
+                        ),
+                      },
+
+                    }}
+                    renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
+                    muiTablePaperProps={{
+                      sx: { backgroundColor: 'transparent', boxShadow: 'none' },
+                    }}
+                    muiTableContainerProps={{
+                      sx: { backgroundColor: 'transparent' },
+                    }}
+                    muiPaperProps={{
+                      elevation: 0,
+                      sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 },
+                    }}
+                    muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
+                    muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
+                    muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
+                    muiTableHeadCellProps={{
+                      sx: { backgroundColor: 'transparent', borderBottom: 'none' },
+                    }}
+                    muiTableBodyProps={{
+                      sx: {
+                        backgroundColor: 'transparent',
+                        '& tr': { backgroundColor: 'transparent' },
+                        '& tr:hover': { backgroundColor: 'transparent' },
+                        '& td': {
+                          textAlign: 'left',
+                          backgroundColor: 'transparent',
+                          borderBottom: 'none',
+                        },
+                      },
+                    }}
+                    muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
+                    muiTableRowProps={{
+                      sx: { backgroundColor: 'transparent' },
+                    }}
+                    muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                    muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                    renderTopToolbarCustomActions={() => (
                       <Box
-                        sx={{
-                          display: 'flex',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          height: '100%',
-                          color: 'text.secondary',
-                          p: 2
-                        }}
+                        className="custom_row_page_wrrpr"
+                        sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}
                       >
-                        <Typography className='no-data-table'>
-                          {'No data available'}
-                        </Typography>
+                        <FormControl size="small" sx={{ minWidth: 120 }}>
+                          <InputLabel>Show</InputLabel>
+                          <Select
+                            value={doctorAlertsPaginationModel.pageSize}
+                            label=""
+                            onChange={(e) =>
+                              setDoctorAlertsPaginationModel((prev) => ({
+                                ...prev,
+                                pageSize: Number(e.target.value),
+                                pageIndex: 0,
+                              }))
+                            }
+                          >
+                            {[5, 25, 50, 100].map((pageSize) => (
+                              <MenuItem key={pageSize} value={pageSize}>
+                                {pageSize}
+                              </MenuItem>
+                            ))}
+                          </Select>
+                        </FormControl>
                       </Box>
-                    )
-                  }}
-                  onPaginationModelChange={setYoyTrendDownPaginationModel}
-                  rows={filteredYoyDownRows}
+                    )}
+                    muiTablePaginationProps={{
+                      rowsPerPageOptions: [],
+                      showFirstButton: true,
+                      showLastButton: true,
+                    }}
 
-                  getRowId={row => row?.npi}
-                  slotProps={{
-                    baseButton: {
-                      variant: 'outlined'
-                    },
-                    toolbar: {
-                      value: searchTextYoyDown,
-                      clearSearch: () => handleSearchYoyDown(''),
-                      onChange: event => handleSearchYoyDown(event.target.value)
-                    }
-                  }}
-                />
+                    renderBottomToolbarCustomActions={() => {
+                      const totalRecords = filteredDoctorAlertsRows.length;
 
-              </Box>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={6} sx={{}} >
-          <Card sx={{ padding: 0, width: 'auto' }}>
-            <CardContent>
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
-                <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Doctors Trending Up YoY
-                  <Icon icon='mdi:trending-up' color={'#28C76F'} width={20} height={20} />
-                </Typography>
-                <Controller
-                  name="daysFilterUp"
-                  control={control}
-                  defaultValue="30"
-                  render={({ field }) => (
-                    <CustomTextField
-                      {...field}
-                      select
-                      sx={{
-                        '& .MuiInputBase-input': {
-                          width: '56px'
-                        }
-                      }}
-                      label=""
-                      size="small"
-                      onChange={(event) => docTrendingUpYoY(event, field)}
-                    >
-                      <MenuItem value="7">7 Days</MenuItem>
-                      <MenuItem value="15">15 Days</MenuItem>
-                      <MenuItem value="30">30 Days</MenuItem>
-                      <MenuItem value="90">90 Days</MenuItem>
-                    </CustomTextField>
-                  )}
-                />
+                      return (
+                        <Box
+                          className="custom_row_pagination_wrrpr"
+                          sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            p: 1,
+                            width: '100%'
+                          }}
+                        >
+                          <Typography variant="body2">
+                            Total Records: {totalRecords}
+                          </Typography>
 
-              </Box>
+                          <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexGrow: 1 }}>
+                            <TablePagination
+                              component="div"
+                              count={filteredDoctorAlertsRows.length}
+                              page={doctorAlertsPaginationModel.pageIndex}
+                              onPageChange={(_, newPage) =>
+                                setDoctorAlertsPaginationModel((prev) => ({ ...prev, pageIndex: newPage }))
+                              }
+                              rowsPerPage={doctorAlertsPaginationModel.pageSize}
+                              rowsPerPageOptions={[]}
+                              onRowsPerPageChange={undefined}
+                              showFirstButton
+                              showLastButton
+                            />
+                          </Box>
+                        </Box>
+                      );
+                    }}
 
-              <Box className='cus-tabel-data '>
-                <DataGrid
-                  autoHeight
-                  loading={tableLoadingUp}
-                  sx={{
-                    '& .MuiTablePagination-select': {
-                      minWidth: '0rem !important',
-                      minHeight: '0rem'
-                    }
-                  }}
-                  columns={yoySalesTrendUpColumns}
-                  pageSizeOptions={[5, 10, 25, 50]}
-                  paginationModel={yoyTrendUpPaginationModel}
-                  slots={{
-                    toolbar: QuickSearchToolbar,
-                    noRowsOverlay: () => (
-                      <Box
-                        sx={{
-                          display: 'flex',
-                          justifyContent: 'center',
-                          color: 'text.secondary',
-                          padding: '5px'
-                        }}
-                      >
-                        <Typography className='no-data-table'>
-                          {'No data available'}
-                        </Typography>
+                    renderEmptyRowsFallback={() => (
+                      <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                        <Typography className="no-data-table">No data available</Typography>
                       </Box>
-                    ),
-                    footer: () => <CustomFooter totalRecords={filteredYoyUpRows?.length} />,
-
-
-                  }}
-                  onPaginationModelChange={setYoyTrendUpPaginationModel}
-                  rows={filteredYoyUpRows}
-                  getRowId={(row) => row?.npi}
-
-                  slotProps={{
-                    baseButton: {
-                      variant: 'outlined'
-                    },
-                    toolbar: {
-                      value: searchTextYoyUp,
-                      clearSearch: () => handleSearchYoyUp(''),
-                      onChange: event => handleSearchYoyUp(event.target.value)
-                    }
-                  }}
-
-                />
-              </Box>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={6} sx={{}} >
-          <Card sx={{ padding: 0, width: 'auto' }}>
-            <CardContent>
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
-                <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Doctors Trending Down MoM
-                  <Icon icon='mdi:trending-down' color={'#EA5455'} width={20} height={20} />
-                </Typography>
-                <Controller
-                  name="daysFilterDownMom"
-                  control={control}
-                  defaultValue="30"
-                  render={({ field }) => (
-                    <CustomTextField
-                      {...field}
-                      select
-                      sx={{
-                        '& .MuiInputBase-input': {
-                          width: '56px'
-                        }
-                      }}
-                      label=""
-                      size="small"
-                      onChange={(event) => docTrendingDownMoM(event, field)}
-                    >
-                      <MenuItem value="7">7 Days</MenuItem>
-                      <MenuItem value="15">15 Days</MenuItem>
-                      <MenuItem value="30">30 Days</MenuItem>
-                      <MenuItem value="90">90 Days</MenuItem>
-                    </CustomTextField>
-                  )}
-                />
-
-              </Box>
-              <Box className='cus-tabel-data '>
-                <DataGrid
-                  autoHeight
-                  loading={tableLoadingDownMom}
-                  sx={{
-                    '& .MuiTablePagination-select': {
-                      minWidth: '0rem !important',
-                      minHeight: '0rem !important'
-                    }
-                  }}
-                  columns={momSalesTrendDownColumns}
-                  pageSizeOptions={[5, 10, 25, 50]}
-                  paginationModel={momTrendDownPaginationModel}
-                  slots={{
-                    toolbar: QuickSearchToolbar,
-                    noRowsOverlay: () => (
-                      <Box
-                        sx={{
-                          display: 'flex',
-                          justifyContent: 'center',
-                          color: 'text.secondary',
-                          padding: '5px'
-                        }}
-                      >
-                        <Typography className='no-data-table'>
-                          {'No data available'}
-                        </Typography>
-                      </Box>
-                    ),
-                    footer: () => <CustomFooter totalRecords={filteredMomDownRows?.length} />,
-
-                  }}
-                  onPaginationModelChange={setMomTrendDownPaginationModel}
-                  rows={filteredMomDownRows}
-                  getRowId={row => row?.npi}
-                  slotProps={{
-                    baseButton: {
-                      variant: 'outlined'
-                    },
-                    toolbar: {
-                      value: searchTextMomDown,
-                      clearSearch: () => handleSearchMomDown(''),
-                      onChange: event => handleSearchMomDown(event.target.value)
-                    }
-                  }}
-
-                />
-              </Box>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} sm={6} md={6} sx={{}} >
-          <Card sx={{ padding: 0, width: 'auto' }}>
-            <CardContent>
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
-                <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Doctors Trending Up MoM
-                  <Icon icon='mdi:trending-up' color={'#28C76F'} width={20} height={20} />
-                </Typography>
-                <Controller
-                  name="daysFilterUpMom"
-                  control={control}
-                  defaultValue="30"
-                  render={({ field }) => (
-                    <CustomTextField
-                      {...field}
-                      select
-                      label=""
-                      sx={{
-                        '& .MuiInputBase-input': {
-                          width: '56px'
-                        }
-                      }}
-                      size="small"
-                      onChange={(event) => docTrendingUpMoM(event, field)}
-                    >
-                      <MenuItem value="7">7 Days</MenuItem>
-                      <MenuItem value="15">15 Days</MenuItem>
-                      <MenuItem value="30">30 Days</MenuItem>
-                      <MenuItem value="90">90 Days</MenuItem>
-                    </CustomTextField>
-                  )}
-                />
-
-              </Box>
-              <Box className='cus-tabel-data '>
-                <DataGrid
-                  autoHeight
-                  loading={tableLoadingUpMom}
-                  sx={{
-                    '& .MuiTablePagination-select': {
-                      minWidth: '0rem !important',
-                      minHeight: '0rem !important'
-                    }
-                  }}
-                  columns={momSalesTrendUpColumns}
-                  pageSizeOptions={[5, 10, 25, 50]}
-                  paginationModel={momTrendUpPaginationModel}
-                  slots={{
-                    toolbar: QuickSearchToolbar,
-                    noRowsOverlay: () => (
-                      <Box
-                        sx={{
-                          display: 'flex',
-                          justifyContent: 'center',
-                          color: 'text.secondary',
-                          padding: '5px'
-                        }}
-                      >
-                        <Typography className='no-data-table'>
-                          {'No data available'}
-                        </Typography>
-                      </Box>
-                    ),
-                    footer: () => <CustomFooter totalRecords={filteredMomUpRows?.length} />,
-
-                  }}
-                  onPaginationModelChange={setMomTrendUpPaginationModel}
-                  rows={filteredMomUpRows}
-                  getRowId={row => row?.npi}
-                  slotProps={{
-                    baseButton: {
-                      variant: 'outlined'
-                    },
-                    toolbar: {
-                      value: searchTextMomUp,
-                      clearSearch: () => handleSearchMomUp(''),
-                      onChange: event => handleSearchMomUp(event.target.value)
-                    }
-                  }}
-
-                />
-              </Box>
-            </CardContent>
-          </Card>
-        </Grid>
+                    )}
+                  />
+                </Box>
+              </CardContent>
+            </Card>
+          </Grid>
+        }
       </Grid>
 
-      <Card sx={{ padding: 0, minHeight: 120, mb: 7 }}>
-        <CardContent>
-          <Grid container spacing={0}>
-            <Grid item xs={12} sm={5} md={5} sx={{ display: 'flex', alignItems: 'center' }} >
-              <Box mb={2} >
-                {!active ?
-                  <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Sales Trend Graph</Typography>
-                  :
-                  <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Percent Trend Graph</Typography>
-                }
-              </Box>
-            </Grid>
-            <Grid item xs={12} sm={7} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
-              <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
+      {isMyTop10Permission &&
+        <Card sx={{ padding: 0, width: 'auto', mb: 7 }}>
+          <CardContent>
+            <Grid container spacing={0}>
+              <Grid item xs={12} sm={12} md={5} sx={{ display: 'flex', alignItems: 'center' }} >
+                <Box mb={2} >
+                  <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>{dynamicTitle}</Typography>
+                </Box>
+              </Grid>
+              <Grid item xs={12} sm={12} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
+                <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
+                  <Grid item xs={12} sm={3} md={3} lg={3}>
+                    <Controller
+                      name="productUsageType"
+                      control={control}
+                      defaultValue="doctor"
+                      render={({ field }) => (
+                        <CustomTextField {...field} select size="small" fullWidth>
+                          {productUsageViewByOptions.map((option) => (
+                            <MenuItem key={option.value} value={option.value}>
+                              {option.name}
+                            </MenuItem>
+                          ))}
+                        </CustomTextField>
+                      )}
+                    />
+                  </Grid>
+                  {/* doctor field for top 10 product usage */}
+                  <Grid item xs={12} sm={3} md={3} lg={3}>
+                    <Controller
+                      name="productUsageEntity"
+                      control={control}
+                      defaultValue={ALL_OPTIONS[view].value}
+                      render={({ field }) => {
+                        const entityOptions = [
+                          { id: ALL_OPTIONS[view].value, name: ALL_OPTIONS[view].label },
+                          ...usageOptions,
+                        ];
+                        const matchedValue =
+                          entityOptions.find(opt => String(opt.id) === String(field.value)) ||
+                          entityOptions[0];
 
-                <Grid item xs={12} sm={3} md={3} lg={3}>
-                  <Controller
-                    name="productCategory"
-                    control={control}
-                    defaultValue={defaultProductOption}
-                    render={({ field }) => {
-                      const handleChange = (_, newValue) => {
-                        if (!newValue) {
-                          field.onChange(defaultProductOption);
-                          return;
-                        }
+                        const handleChange = (_, newValue) => {
+                          field.onChange(newValue?.id ?? ALL_OPTIONS[view].value);
+                        };
 
-                        field.onChange(newValue);
-                      };
-
-                      return (
-                        <CustomAutocomplete
-                          options={productCategoryOptions}
-                          sx={{ width: "100%", mb: 2 }}
-                          value={field.value || defaultProductOption}
-                          onChange={handleChange}
-                          getOptionLabel={(option) => option?.product_family || ""}
-                          isOptionEqualToValue={(option, value) =>
-                            option?.product_family === value?.product_family
-                          }
-                          slotProps={{
-                            popper: {
-                              sx: {
-                                zIndex: 1
-                              }
-                            }
-                          }}
-                          disableClearable
-                          renderInput={(params) => (
-                            <CustomTextField
-                              {...params}
-                              label="Product Category"
-                              error={!!errors.productCategory}
-                              helperText={errors.productCategory?.message}
-                            />
-                          )}
-                        />
-                      );
-                    }}
-                  />
-                </Grid>
-
-                <Grid item xs={12} sm={3} md={3} lg={3}>
-                  <Controller
-                    name="myDoctors"
-                    control={control}
-                    defaultValue={defaultMyDoctorsValue}
-                    render={({ field }) => {
-                      const handleChange = (_, newValue) => {
-                        if (!newValue) {
-                          field.onChange(defaultMyDoctorsValue);
-                          return;
-                        }
-
-                        if (newValue?.isDefault) {
-                          field.onChange(defaultMyDoctorsValue);
-                          return;
-                        }
-
-                        field.onChange(newValue);
-                      };
-
-                      const matchedValue =
-                        filteredDoctorsOptions.find(
-                          opt => String(opt.npi) === String(field.value?.npi)
-                        ) || defaultMyDoctorsValue
-
-                      return (
-                        <CustomAutocomplete
-                          options={filteredDoctorsOptions}
-                          filterSelectedOptions={false}
-                          sx={{ width: '100%', mb: 2 }}
-                          getOptionLabel={(option) => {
-                            if (typeof option === 'string') return option;
-                            if (!option || typeof option !== 'object') return '';
-                            return option.full_name || option.label || '';
-                          }}
-                          slotProps={{
-                            popper: {
-                              sx: {
-                                zIndex: 1
-                              }
-                            }
-                          }}
-                          value={matchedValue}
-                          onChange={handleChange}
-                          isOptionEqualToValue={(option, value) => option?.npi === value?.npi}
-                          disableClearable
-                          renderInput={(params) => (
-                            <CustomTextField
-                              {...params}
-                              label="Doctors"
-                              error={!!errors.myDoctors}
-                              helperText={errors.myDoctors?.message}
-                            />
-                          )}
-                        />
-                      );
-                    }}
-                  />
-                </Grid>
-                <Grid item xs={12} sm={3} md={3} lg={3}>
-                  <Button sx={{ display: 'block', width: '100%', minWidth: '100%', mb: 2 }} className="left-btn" variant='contained' onClick={handleApplyViewSalesBy}> Apply</Button>
+                        return (
+                          <CustomAutocomplete
+                            options={entityOptions}
+                            sx={{ width: '100%' }}
+                            value={matchedValue}
+                            onChange={handleChange}
+                            getOptionLabel={(option) => option?.name || ''}
+                            isOptionEqualToValue={(option, value) => String(option?.id) === String(value?.id)}
+                            slotProps={{ popper: { sx: { zIndex: 1 } } }}
+                            disableClearable
+                            renderInput={(params) => (
+                              <CustomTextField {...params} size="small" />
+                            )}
+                          />
+                        );
+                      }}
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={3} md={3} lg={3}>
+                    <Controller
+                      name="dateRange"
+                      control={control}
+                      defaultValue="Year-to-date"
+                      render={({ field }) => (
+                        <CustomTextField
+                          {...field}
+                          select
+                          size="small"
+                          fullWidth
+                          value={field.value}
+                          onChange={(event) => field.onChange(event.target.value)}
+                        >
+                          {DATE_OPTIONS.map((option) => (
+                            <MenuItem key={option} value={option}>
+                              {option}
+                            </MenuItem>
+                          ))}
+                        </CustomTextField>
+                      )}
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={3} md={3} lg={3}>
+                    <Button variant="contained" className="apply-button" fullWidth onClick={handleApply}>
+                      Apply
+                    </Button>
+                  </Grid>
                 </Grid>
               </Grid>
-            </Grid>
-
-            <Grid item xs={12} md={12} >
-              {!active ?
-                <Box className="trends-graph" sx={{ mt: 8, position: 'relative' }}>
-
-                  {graphLoading && (
-                    <Box
-                      sx={{
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                        width: '100%',
-                        height: '100%',
-                        zIndex: 10,
-                        background: 'rgba(255,255,255,0.6)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                      }}
-                    >
-                      <CircularProgress />
-                    </Box>
-                  )}
-                  <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5, mb: 4 }}>
-                    <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{filteredDashboard?.previous_year ?? dashboardData?.previous_year} YTD</small>  ${isFilteredGraph
-                      ? filteredSalesTrendGraph?.total_sales_price_last_year_YTD
-                      : filteredDashboard?.total_sales_price_last_year_YTD ??
-                      dashboardData?.total_sales_price_last_year_YTD}
-                    </Typography>
-
-                    <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{filteredDashboard?.current_year ?? dashboardData?.current_year} YTD</small>
-                      <span className='text-org'>  ${' '}
-                        {isFilteredGraph
-                          ? filteredSalesTrendGraph?.total_sales_price_this_year
-                          : filteredDashboard?.total_sales_price_this_year ??
-                          dashboardData?.total_sales_price_this_year}
-                      </span>
-                    </Typography>
-                  </Box>
-                  <Box className="fus-graph custom_wrrpr_mark"
+              <Grid item xs={12} md={12} >
+                <Box
+                  className="doctorTrendsGraph show-markers"
+                  sx={{
+                    px: 2,
+                    py: 2,
+                    width: '100%',
+                    overflowX: isMobile ? 'auto' : 'hidden',
+                    overflowY: isMobile ? 'auto' : 'hidden'
+                  }}
+                >
+                  <Box
                     sx={{
-                      px: 2,
-                      py: 2, mb: 4,
-                      width: '100%',
-                      overflowX: isMobile ? 'auto' : 'hidden',
-                      overflowY: isMobile ? 'auto' : 'hidden'
+                      minWidth: isMobile ? 650 : '100%',
+                      height: '100%'
                     }}
                   >
-                    <Box
-                      sx={{
-                        minWidth: isMobile ? 800 : '100%',
-                        height: '100%'
-                      }}
-                    >
-                      {/* {barChartState?.series?.length > 0 && barChartState.series.every(s => Array.isArray(s.data)) && (
+                    {console.log(topPerformersSeries, "topPerformersSeriestopPerformersSeries")}
+                    {/* {topDoctorsSeries.length > 0 &&
+                  <ReactApexChart options={topDoctorsOptions} series={topDoctorsSeries} type="bar" height={400} />} */}
+                    {topPerformersSeries?.some(item =>
+                      item?.data?.some(val => val > 0)
+                    ) ? (
                       <ReactApexChart
-                        options={barChartState.options}
-                        series={barChartState.series}
-                        type="line"
-                        height={430}
-                      />
-                    )} */}
-                      <Box
-                        id="fo-sales-trend-graph"
-                        className="fus-graph"
-                        sx={{ mb: 4 }}
-                        ref={chartRef}
-                        style={{ minHeight: 430 }}
-                      />
-                    </Box>
-                  </Box>
-                  <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5 }}>
-                    <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{Number(filteredDashboard?.previous_year ?? dashboardData?.previous_year) - 1} Total</small>${isFilteredGraph
-                      ? filteredSalesTrendGraph?.two_year_ago_total_sales
-                      : filteredDashboard?.two_year_ago_total_sales ?? dashboardData?.two_year_ago_total_sales}</Typography>
-                    <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{filteredDashboard?.previous_year ?? dashboardData?.previous_year} Total</small>$ {isFilteredGraph
-                      ? filteredSalesTrendGraph?.total_sales_price_last_year
-                      : filteredDashboard?.total_sales_price_last_year ?? dashboardData?.total_sales_price_last_year}</Typography>
-
-                  </Box>
-
-                </Box>
-
-                :
-                <Box className="trends-graph" sx={{ mt: 8, position: 'relative' }}>
-
-                  {graphLoading && (
-                    <Box
-                      sx={{
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                        width: '100%',
-                        height: '100%',
-                        zIndex: 10,
-                        background: 'rgba(255,255,255,0.6)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                      }}
-                    >
-                      <CircularProgress />
-                    </Box>
-                  )}
-                  <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5, mb: 4 }}>
-                    {(
-                      filteredSalesTrendGraph?.quaterly_sales_diff_in_percent?.length
-                        ? filteredSalesTrendGraph?.quaterly_sales_diff_in_percent
-                        : dashboardData?.quaterly_sales_diff_in_percent
-                    )
-                      ?.slice()
-                      .map((item, index, arr) => (
-                        <Typography
-                          key={index}
-                          component="div"
-                          className="fo-stg-ytd"
-                          sx={{ mb: 2 }}
-                        >
-                          <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>
-                            Q{index + 1}
-                          </small>
-
-                            <span style={{ marginRight: 6 }}>{item}%</span>
-                            {item >= 0 ? (
-                              <FaAngleUp color="green" />
-                            ) : (
-                              <FaAngleDown color="red" />
-                            )}
-                          </Typography>
-                        </Typography>
-                      ))}
-
-                  </Box>
-
-                  <Box className="fus-graph" sx={{ mb: 4 }}>
-                    {percentageSeries?.length > 0 && percentageSeries.every(s => Array.isArray(s.data)) && (
-                      <ReactApexChart
-                        options={percentageChartOptions}
-                        series={percentageSeries}
-                        type="area"
-                        height={390}
-                      />
-                    )}
-
-                  </Box>
-                  <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5 }}>
-                    <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>YTD</small>
-                      {filteredSalesTrendGraph ? filteredSalesTrendGraph?.YTD_sales_diff_in_percent : dashboardData?.YTD_sales_diff_in_percent}
-                      {(
-                        (filteredSalesTrendGraph
-                          ? filteredSalesTrendGraph?.YTD_sales_diff_in_percent
-                          : dashboardData?.YTD_sales_diff_in_percent) > 0
-                      ) ? (
-                        <FaAngleUp style={{ color: "green", marginLeft: 6 }} />
-                      ) : (
-                        <FaAngleDown style={{ color: "red", marginLeft: 6 }} />
-                      )} </Typography>
-                  </Box>
-
-                </Box>
-              }
-            </Grid>
-          </Grid>
-
-        </CardContent>
-      </Card>
-
-      <Card sx={{ padding: 0, minHeight: 120, mb: 7 }}>
-        <CardContent>
-          <Grid container spacing={0}>
-            <Grid item xs={12} sm={5} md={5} sx={{ display: 'flex', alignItems: 'center' }} >
-              <Box mb={2} >
-                <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Top Product Usage</Typography>
-              </Box>
-            </Grid>
-            <Grid item xs={12} sm={7} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
-              <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
-                <Grid item xs={12} sm={3} md={3} lg={3}>
-                  <Controller
-                    name="myTopProductDoctors"
-                    control={control}
-                    defaultValue={defaultMyDoctorsValue}
-                    render={({ field }) => {
-                      const handleChange = (_, newValue) => {
-                        if (!newValue) {
-                          field.onChange(defaultMyDoctorsValue);
-                          return;
-                        }
-
-                        if (newValue?.isDefault) {
-                          field.onChange(defaultMyDoctorsValue);
-                          return;
-                        }
-
-                        field.onChange(newValue);
-                      };
-
-                      const matchedValue =
-                        updatedMyTopDoctorsOptions.find(
-                          opt => String(opt.npi) === String(field.value?.npi)
-                        ) || defaultMyDoctorsValue
-
-                      return (
-                        <CustomAutocomplete
-                          options={updatedMyTopDoctorsOptions}
-                          filterSelectedOptions={false}
-                          sx={{ width: '100%', mb: 2 }}
-                          slotProps={{
-                            popper: {
-                              sx: {
-                                zIndex: 1
+                        // options={topPerformersChartOptions}
+                        options={{
+                          ...topPerformersChartOptions,
+                          yaxis: {
+                            ...topPerformersChartOptions.yaxis,
+                            labels: {
+                              ...topPerformersChartOptions.yaxis?.labels,
+                              align: 'left',
+                              style: {
+                                ...topPerformersChartOptions.yaxis?.labels?.style,
+                                cssClass: 'left-yaxis-label'
                               }
                             }
-                          }}
-                          getOptionLabel={(option) => {
-                            if (typeof option === 'string') return option;
-                            if (!option || typeof option !== 'object') return '';
-                            return option.full_name || option.label || '';
-                          }}
-                          value={matchedValue}
-                          onChange={handleChange}
-                          isOptionEqualToValue={(option, value) => option?.npi === value?.npi}
-                          disableClearable
-                          renderInput={(params) => (
-                            <CustomTextField
-                              {...params}
-                              label="Doctors"
-                              error={!!errors.myDoctors}
-                              helperText={errors.myDoctors?.message}
-                            />
-                          )}
-                        />
-                      );
-                    }}
-                  />
+                          }
+                        }}
+                        series={topPerformersSeries}
+                        type="bar"
+                        height={isMobile ? 620 : 450}
+                      />
+                    ) : (
+                      <Box
+                        sx={{
+                          height: isMobile ? 620 : 450,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexDirection: 'column',
+                          border: '1px dashed #E0E0E0',
+                          borderRadius: 2,
+                          backgroundColor: '#fafafa'
+                        }}
+                      >
+                        <Typography variant="h6" sx={{ fontWeight: 500, mb: 1 }}>
+                          No Data Found
+                        </Typography>
 
-                </Grid>
-                <Grid item xs={12} sm={3} md={3} lg={3}>
+                        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                          No product usage available for selected filters
+                        </Typography>
+                      </Box>
+                    )}
+                  </Box>
+                </Box>
+              </Grid>
+            </Grid>
+          </CardContent>
+        </Card>
+      }
 
+      {isDoctorsTrendingChartsPermission &&
+        <Grid container spacing={7} sx={{ mb: 7 }} className="doctor-trends">
+          <Grid item xs={12} sm={6} md={6} sx={{}} >
+            <Card sx={{ padding: 0, width: 'auto' }}>
+              <CardContent>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
+                  <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Doctors Trending Down YoY
+                    <Icon icon='mdi:trending-down' color={'#EA5455'} width={20} height={20} />
+                  </Typography>
                   <Controller
-                    name="myTopProductsDaysFilter"
+                    name="daysFilterDownYoy"
                     control={control}
-                    defaultValue="0"
+                    defaultValue="30"
                     render={({ field }) => (
                       <CustomTextField
                         {...field}
                         select
-                        label="Days"
-                        size="small"
+                        label=""
                         sx={{
-                          width: '100%', mb: 2,
                           '& .MuiInputBase-input': {
                             width: '56px'
                           }
                         }}
-                        className='natdaysfilter'
+                        size="small"
+                        onChange={(event) => docTrendingDownYoY(event, field)}
                       >
-                        <MenuItem value="0">All Days</MenuItem>
                         <MenuItem value="7">7 Days</MenuItem>
                         <MenuItem value="15">15 Days</MenuItem>
                         <MenuItem value="30">30 Days</MenuItem>
@@ -6433,77 +5683,786 @@ const index = () => {
                       </CustomTextField>
                     )}
                   />
-                </Grid>
-                <Grid item xs={12} sm={3} md={3} lg={3}>
-                  <Button sx={{ display: 'block', width: '100%', minWidth: '100%', mb: 2 }} className="left-btn" variant='contained' onClick={handleApplyFilteredDoctorTopProducts}> Apply</Button>
+
+                </Box>
+                <Box className='cus-tabel-data '>
+                  <DataGrid
+                    autoHeight
+                    loading={tableLoading}
+                    sx={{
+                      '& .MuiTablePagination-select': {
+                        minWidth: '0rem !important',
+                        minHeight: '0rem !important'
+                      }
+                    }}
+                    columns={yoySalesTrendDownColumns}
+                    pageSizeOptions={[5, 10, 25, 50]}
+                    paginationModel={yoyTrendDownPaginationModel}
+                    slots={{
+                      toolbar: QuickSearchToolbar,
+                      footer: () => (
+                        <CustomFooter totalRecords={filteredYoyDownRows?.length} />
+                      ),
+                      noRowsOverlay: () => (
+                        <Box
+                          sx={{
+                            display: 'flex',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            height: '100%',
+                            color: 'text.secondary',
+                            p: 2
+                          }}
+                        >
+                          <Typography className='no-data-table'>
+                            {'No data available'}
+                          </Typography>
+                        </Box>
+                      )
+                    }}
+                    onPaginationModelChange={setYoyTrendDownPaginationModel}
+                    rows={filteredYoyDownRows}
+
+                    getRowId={row => row?.npi}
+                    slotProps={{
+                      baseButton: {
+                        variant: 'outlined'
+                      },
+                      toolbar: {
+                        value: searchTextYoyDown,
+                        clearSearch: () => handleSearchYoyDown(''),
+                        onChange: event => handleSearchYoyDown(event.target.value)
+                      }
+                    }}
+                  />
+
+                </Box>
+              </CardContent>
+            </Card>
+          </Grid>
+          <Grid item xs={12} sm={6} md={6} sx={{}} >
+            <Card sx={{ padding: 0, width: 'auto' }}>
+              <CardContent>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
+                  <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Doctors Trending Up YoY
+                    <Icon icon='mdi:trending-up' color={'#28C76F'} width={20} height={20} />
+                  </Typography>
+                  <Controller
+                    name="daysFilterUp"
+                    control={control}
+                    defaultValue="30"
+                    render={({ field }) => (
+                      <CustomTextField
+                        {...field}
+                        select
+                        sx={{
+                          '& .MuiInputBase-input': {
+                            width: '56px'
+                          }
+                        }}
+                        label=""
+                        size="small"
+                        onChange={(event) => docTrendingUpYoY(event, field)}
+                      >
+                        <MenuItem value="7">7 Days</MenuItem>
+                        <MenuItem value="15">15 Days</MenuItem>
+                        <MenuItem value="30">30 Days</MenuItem>
+                        <MenuItem value="90">90 Days</MenuItem>
+                      </CustomTextField>
+                    )}
+                  />
+
+                </Box>
+
+                <Box className='cus-tabel-data '>
+                  <DataGrid
+                    autoHeight
+                    loading={tableLoadingUp}
+                    sx={{
+                      '& .MuiTablePagination-select': {
+                        minWidth: '0rem !important',
+                        minHeight: '0rem'
+                      }
+                    }}
+                    columns={yoySalesTrendUpColumns}
+                    pageSizeOptions={[5, 10, 25, 50]}
+                    paginationModel={yoyTrendUpPaginationModel}
+                    slots={{
+                      toolbar: QuickSearchToolbar,
+                      noRowsOverlay: () => (
+                        <Box
+                          sx={{
+                            display: 'flex',
+                            justifyContent: 'center',
+                            color: 'text.secondary',
+                            padding: '5px'
+                          }}
+                        >
+                          <Typography className='no-data-table'>
+                            {'No data available'}
+                          </Typography>
+                        </Box>
+                      ),
+                      footer: () => <CustomFooter totalRecords={filteredYoyUpRows?.length} />,
+
+
+                    }}
+                    onPaginationModelChange={setYoyTrendUpPaginationModel}
+                    rows={filteredYoyUpRows}
+                    getRowId={(row) => row?.npi}
+
+                    slotProps={{
+                      baseButton: {
+                        variant: 'outlined'
+                      },
+                      toolbar: {
+                        value: searchTextYoyUp,
+                        clearSearch: () => handleSearchYoyUp(''),
+                        onChange: event => handleSearchYoyUp(event.target.value)
+                      }
+                    }}
+
+                  />
+                </Box>
+              </CardContent>
+            </Card>
+          </Grid>
+          <Grid item xs={12} sm={6} md={6} sx={{}} >
+            <Card sx={{ padding: 0, width: 'auto' }}>
+              <CardContent>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
+                  <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Doctors Trending Down MoM
+                    <Icon icon='mdi:trending-down' color={'#EA5455'} width={20} height={20} />
+                  </Typography>
+                  <Controller
+                    name="daysFilterDownMom"
+                    control={control}
+                    defaultValue="30"
+                    render={({ field }) => (
+                      <CustomTextField
+                        {...field}
+                        select
+                        sx={{
+                          '& .MuiInputBase-input': {
+                            width: '56px'
+                          }
+                        }}
+                        label=""
+                        size="small"
+                        onChange={(event) => docTrendingDownMoM(event, field)}
+                      >
+                        <MenuItem value="7">7 Days</MenuItem>
+                        <MenuItem value="15">15 Days</MenuItem>
+                        <MenuItem value="30">30 Days</MenuItem>
+                        <MenuItem value="90">90 Days</MenuItem>
+                      </CustomTextField>
+                    )}
+                  />
+
+                </Box>
+                <Box className='cus-tabel-data '>
+                  <DataGrid
+                    autoHeight
+                    loading={tableLoadingDownMom}
+                    sx={{
+                      '& .MuiTablePagination-select': {
+                        minWidth: '0rem !important',
+                        minHeight: '0rem !important'
+                      }
+                    }}
+                    columns={momSalesTrendDownColumns}
+                    pageSizeOptions={[5, 10, 25, 50]}
+                    paginationModel={momTrendDownPaginationModel}
+                    slots={{
+                      toolbar: QuickSearchToolbar,
+                      noRowsOverlay: () => (
+                        <Box
+                          sx={{
+                            display: 'flex',
+                            justifyContent: 'center',
+                            color: 'text.secondary',
+                            padding: '5px'
+                          }}
+                        >
+                          <Typography className='no-data-table'>
+                            {'No data available'}
+                          </Typography>
+                        </Box>
+                      ),
+                      footer: () => <CustomFooter totalRecords={filteredMomDownRows?.length} />,
+
+                    }}
+                    onPaginationModelChange={setMomTrendDownPaginationModel}
+                    rows={filteredMomDownRows}
+                    getRowId={row => row?.npi}
+                    slotProps={{
+                      baseButton: {
+                        variant: 'outlined'
+                      },
+                      toolbar: {
+                        value: searchTextMomDown,
+                        clearSearch: () => handleSearchMomDown(''),
+                        onChange: event => handleSearchMomDown(event.target.value)
+                      }
+                    }}
+
+                  />
+                </Box>
+              </CardContent>
+            </Card>
+          </Grid>
+          <Grid item xs={12} sm={6} md={6} sx={{}} >
+            <Card sx={{ padding: 0, width: 'auto' }}>
+              <CardContent>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
+                  <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Doctors Trending Up MoM
+                    <Icon icon='mdi:trending-up' color={'#28C76F'} width={20} height={20} />
+                  </Typography>
+                  <Controller
+                    name="daysFilterUpMom"
+                    control={control}
+                    defaultValue="30"
+                    render={({ field }) => (
+                      <CustomTextField
+                        {...field}
+                        select
+                        label=""
+                        sx={{
+                          '& .MuiInputBase-input': {
+                            width: '56px'
+                          }
+                        }}
+                        size="small"
+                        onChange={(event) => docTrendingUpMoM(event, field)}
+                      >
+                        <MenuItem value="7">7 Days</MenuItem>
+                        <MenuItem value="15">15 Days</MenuItem>
+                        <MenuItem value="30">30 Days</MenuItem>
+                        <MenuItem value="90">90 Days</MenuItem>
+                      </CustomTextField>
+                    )}
+                  />
+
+                </Box>
+                <Box className='cus-tabel-data '>
+                  <DataGrid
+                    autoHeight
+                    loading={tableLoadingUpMom}
+                    sx={{
+                      '& .MuiTablePagination-select': {
+                        minWidth: '0rem !important',
+                        minHeight: '0rem !important'
+                      }
+                    }}
+                    columns={momSalesTrendUpColumns}
+                    pageSizeOptions={[5, 10, 25, 50]}
+                    paginationModel={momTrendUpPaginationModel}
+                    slots={{
+                      toolbar: QuickSearchToolbar,
+                      noRowsOverlay: () => (
+                        <Box
+                          sx={{
+                            display: 'flex',
+                            justifyContent: 'center',
+                            color: 'text.secondary',
+                            padding: '5px'
+                          }}
+                        >
+                          <Typography className='no-data-table'>
+                            {'No data available'}
+                          </Typography>
+                        </Box>
+                      ),
+                      footer: () => <CustomFooter totalRecords={filteredMomUpRows?.length} />,
+
+                    }}
+                    onPaginationModelChange={setMomTrendUpPaginationModel}
+                    rows={filteredMomUpRows}
+                    getRowId={row => row?.npi}
+                    slotProps={{
+                      baseButton: {
+                        variant: 'outlined'
+                      },
+                      toolbar: {
+                        value: searchTextMomUp,
+                        clearSearch: () => handleSearchMomUp(''),
+                        onChange: event => handleSearchMomUp(event.target.value)
+                      }
+                    }}
+
+                  />
+                </Box>
+              </CardContent>
+            </Card>
+          </Grid>
+        </Grid>
+      }
+
+      {isSalesTrendGraphWidgetPermission &&
+        <Card sx={{ padding: 0, minHeight: 120, mb: 7 }}>
+          <CardContent>
+            <Grid container spacing={0}>
+              <Grid item xs={12} sm={5} md={5} sx={{ display: 'flex', alignItems: 'center' }} >
+                <Box mb={2} >
+                  {!active ?
+                    <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Sales Trend Graph</Typography>
+                    :
+                    <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Percent Trend Graph</Typography>
+                  }
+                </Box>
+              </Grid>
+              <Grid item xs={12} sm={7} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
+                <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
+
+                  <Grid item xs={12} sm={3} md={3} lg={3}>
+                    <Controller
+                      name="productCategory"
+                      control={control}
+                      defaultValue={defaultProductOption}
+                      render={({ field }) => {
+                        const handleChange = (_, newValue) => {
+                          if (!newValue) {
+                            field.onChange(defaultProductOption);
+                            return;
+                          }
+
+                          field.onChange(newValue);
+                        };
+
+                        return (
+                          <CustomAutocomplete
+                            options={productCategoryOptions}
+                            sx={{ width: "100%", mb: 2 }}
+                            value={field.value || defaultProductOption}
+                            onChange={handleChange}
+                            getOptionLabel={(option) => option?.product_family || ""}
+                            isOptionEqualToValue={(option, value) =>
+                              option?.product_family === value?.product_family
+                            }
+                            slotProps={{
+                              popper: {
+                                sx: {
+                                  zIndex: 1
+                                }
+                              }
+                            }}
+                            disableClearable
+                            renderInput={(params) => (
+                              <CustomTextField
+                                {...params}
+                                label="Product Category"
+                                error={!!errors.productCategory}
+                                helperText={errors.productCategory?.message}
+                              />
+                            )}
+                          />
+                        );
+                      }}
+                    />
+                  </Grid>
+
+                  <Grid item xs={12} sm={3} md={3} lg={3}>
+                    <Controller
+                      name="myDoctors"
+                      control={control}
+                      defaultValue={defaultMyDoctorsValue}
+                      render={({ field }) => {
+                        const handleChange = (_, newValue) => {
+                          if (!newValue) {
+                            field.onChange(defaultMyDoctorsValue);
+                            return;
+                          }
+
+                          if (newValue?.isDefault) {
+                            field.onChange(defaultMyDoctorsValue);
+                            return;
+                          }
+
+                          field.onChange(newValue);
+                        };
+
+                        const matchedValue =
+                          filteredDoctorsOptions.find(
+                            opt => String(opt.npi) === String(field.value?.npi)
+                          ) || defaultMyDoctorsValue
+
+                        return (
+                          <CustomAutocomplete
+                            options={filteredDoctorsOptions}
+                            filterSelectedOptions={false}
+                            sx={{ width: '100%', mb: 2 }}
+                            getOptionLabel={(option) => {
+                              if (typeof option === 'string') return option;
+                              if (!option || typeof option !== 'object') return '';
+                              return option.full_name || option.label || '';
+                            }}
+                            slotProps={{
+                              popper: {
+                                sx: {
+                                  zIndex: 1
+                                }
+                              }
+                            }}
+                            value={matchedValue}
+                            onChange={handleChange}
+                            isOptionEqualToValue={(option, value) => option?.npi === value?.npi}
+                            disableClearable
+                            renderInput={(params) => (
+                              <CustomTextField
+                                {...params}
+                                label="Doctors"
+                                error={!!errors.myDoctors}
+                                helperText={errors.myDoctors?.message}
+                              />
+                            )}
+                          />
+                        );
+                      }}
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={3} md={3} lg={3}>
+                    <Button sx={{ display: 'block', width: '100%', minWidth: '100%', mb: 2 }} className="left-btn" variant='contained' onClick={handleApplyViewSalesBy}> Apply</Button>
+                  </Grid>
                 </Grid>
               </Grid>
-            </Grid>
-            <Grid item xs={12} md={12} >
-              <Box className="trends-graph show-markers" sx={{ mt: 8, position: 'relative' }}>
-                {topProductsLoading && (
-                  <Box
-                    sx={{
-                      position: 'absolute',
-                      inset: 0,
-                      background: 'rgba(255,255,255,0.6)',
-                      zIndex: 10,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                  >
-                    <CircularProgress />
-                  </Box>
-                )}
-                {(() => {
-                  const seriesData =
-                    filteredDashboard?.used_num_of_products ||
-                    productCategory?.filteredDoctorTopProducts?.used_num_of_products ||
-                    dashboardData?.used_num_of_products || [];
 
-                  const categoriesData =
-                    filteredDashboard?.product_categories ||
-                    productCategory?.filteredDoctorTopProducts?.product_categories ||
-                    dashboardData?.product_categories || [];
+              <Grid item xs={12} md={12} >
+                {!active ?
+                  <Box className="trends-graph" sx={{ mt: 8, position: 'relative' }}>
 
-                  const hasData =
-                    Array.isArray(seriesData) &&
-                    seriesData.length > 0 &&
-                    Array.isArray(categoriesData) &&
-                    categoriesData.length > 0;
-
-                  return hasData ? (
-                    <ReactApexChart
-                      options={topProductsChartOptions}
-                      series={seriesData}
-                      type="pie"
-                      height={390}
-                    />
-                  ) : (
-                    <Box
-                      sx={{
-                        height: 390,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexDirection: 'column',
-                        border: '1px dashed #E0E0E0',
-                        borderRadius: 2,
-                        backgroundColor: '#fafafa'
-                      }}
-                    >
-                      <Typography variant="h6" sx={{ fontWeight: 500, mb: 1 }}>
-                        No Data Found
+                    {graphLoading && (
+                      <Box
+                        sx={{
+                          position: 'absolute',
+                          top: 0,
+                          left: 0,
+                          width: '100%',
+                          height: '100%',
+                          zIndex: 10,
+                          background: 'rgba(255,255,255,0.6)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center'
+                        }}
+                      >
+                        <CircularProgress />
+                      </Box>
+                    )}
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5, mb: 4 }}>
+                      <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{filteredDashboard?.previous_year ?? dashboardData?.previous_year} YTD</small>  ${isFilteredGraph
+                        ? filteredSalesTrendGraph?.total_sales_price_last_year_YTD
+                        : filteredDashboard?.total_sales_price_last_year_YTD ??
+                        dashboardData?.total_sales_price_last_year_YTD}
                       </Typography>
 
-                      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                        No product usage available for selected doctor or days
+                      <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{filteredDashboard?.current_year ?? dashboardData?.current_year} YTD</small>
+                        <span className='text-org'>  ${' '}
+                          {isFilteredGraph
+                            ? filteredSalesTrendGraph?.total_sales_price_this_year
+                            : filteredDashboard?.total_sales_price_this_year ??
+                            dashboardData?.total_sales_price_this_year}
+                        </span>
                       </Typography>
                     </Box>
-                  );
-                })()}
-                {/* <Box className="fus-graph" sx={{ mb: 4 }}>
+                    <Box className="fus-graph custom_wrrpr_mark"
+                      sx={{
+                        px: 2,
+                        py: 2, mb: 4,
+                        width: '100%',
+                        overflowX: isMobile ? 'auto' : 'hidden',
+                        overflowY: isMobile ? 'auto' : 'hidden'
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          minWidth: isMobile ? 800 : '100%',
+                          height: '100%'
+                        }}
+                      >
+                        {/* {barChartState?.series?.length > 0 && barChartState.series.every(s => Array.isArray(s.data)) && (
+                      <ReactApexChart
+                        options={barChartState.options}
+                        series={barChartState.series}
+                        type="line"
+                        height={430}
+                      />
+                    )} */}
+                        <Box
+                          id="fo-sales-trend-graph"
+                          className="fus-graph"
+                          sx={{ mb: 4 }}
+                          ref={chartRef}
+                          style={{ minHeight: 430 }}
+                        />
+                      </Box>
+                    </Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5 }}>
+                      <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{Number(filteredDashboard?.previous_year ?? dashboardData?.previous_year) - 1} Total</small>${isFilteredGraph
+                        ? filteredSalesTrendGraph?.two_year_ago_total_sales
+                        : filteredDashboard?.two_year_ago_total_sales ?? dashboardData?.two_year_ago_total_sales}</Typography>
+                      <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>{filteredDashboard?.previous_year ?? dashboardData?.previous_year} Total</small>$ {isFilteredGraph
+                        ? filteredSalesTrendGraph?.total_sales_price_last_year
+                        : filteredDashboard?.total_sales_price_last_year ?? dashboardData?.total_sales_price_last_year}</Typography>
+
+                    </Box>
+
+                  </Box>
+
+                  :
+                  <Box className="trends-graph" sx={{ mt: 8, position: 'relative' }}>
+
+                    {graphLoading && (
+                      <Box
+                        sx={{
+                          position: 'absolute',
+                          top: 0,
+                          left: 0,
+                          width: '100%',
+                          height: '100%',
+                          zIndex: 10,
+                          background: 'rgba(255,255,255,0.6)',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center'
+                        }}
+                      >
+                        <CircularProgress />
+                      </Box>
+                    )}
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5, mb: 4 }}>
+                      {(
+                        filteredSalesTrendGraph?.quaterly_sales_diff_in_percent?.length
+                          ? filteredSalesTrendGraph?.quaterly_sales_diff_in_percent
+                          : dashboardData?.quaterly_sales_diff_in_percent
+                      )
+                        ?.slice()
+                        .map((item, index, arr) => (
+                          <Typography
+                            key={index}
+                            component="div"
+                            className="fo-stg-ytd"
+                            sx={{ mb: 2 }}
+                          >
+                            <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>
+                              Q{index + 1}
+                            </small>
+
+                              <span style={{ marginRight: 6 }}>{item}%</span>
+                              {item >= 0 ? (
+                                <FaAngleUp color="green" />
+                              ) : (
+                                <FaAngleDown color="red" />
+                              )}
+                            </Typography>
+                          </Typography>
+                        ))}
+
+                    </Box>
+
+                    <Box className="fus-graph" sx={{ mb: 4 }}>
+                      {percentageSeries?.length > 0 && percentageSeries.every(s => Array.isArray(s.data)) && (
+                        <ReactApexChart
+                          options={percentageChartOptions}
+                          series={percentageSeries}
+                          type="area"
+                          height={390}
+                        />
+                      )}
+
+                    </Box>
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 5 }}>
+                      <Typography className="weight-600" variant='h2' sx={{ display: 'block', lineHeight: 1.1 }}><small>YTD</small>
+                        {filteredSalesTrendGraph ? filteredSalesTrendGraph?.YTD_sales_diff_in_percent : dashboardData?.YTD_sales_diff_in_percent}
+                        {(
+                          (filteredSalesTrendGraph
+                            ? filteredSalesTrendGraph?.YTD_sales_diff_in_percent
+                            : dashboardData?.YTD_sales_diff_in_percent) > 0
+                        ) ? (
+                          <FaAngleUp style={{ color: "green", marginLeft: 6 }} />
+                        ) : (
+                          <FaAngleDown style={{ color: "red", marginLeft: 6 }} />
+                        )} </Typography>
+                    </Box>
+
+                  </Box>
+                }
+              </Grid>
+            </Grid>
+
+          </CardContent>
+        </Card>
+      }
+
+      {isTopProductUsagePermission &&
+        <Card sx={{ padding: 0, minHeight: 120, mb: 7 }}>
+          <CardContent>
+            <Grid container spacing={0}>
+              <Grid item xs={12} sm={5} md={5} sx={{ display: 'flex', alignItems: 'center' }} >
+                <Box mb={2} >
+                  <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Top Product Usage</Typography>
+                </Box>
+              </Grid>
+              <Grid item xs={12} sm={7} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
+                <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
+                  <Grid item xs={12} sm={3} md={3} lg={3}>
+                    <Controller
+                      name="myTopProductDoctors"
+                      control={control}
+                      defaultValue={defaultMyDoctorsValue}
+                      render={({ field }) => {
+                        const handleChange = (_, newValue) => {
+                          if (!newValue) {
+                            field.onChange(defaultMyDoctorsValue);
+                            return;
+                          }
+
+                          if (newValue?.isDefault) {
+                            field.onChange(defaultMyDoctorsValue);
+                            return;
+                          }
+
+                          field.onChange(newValue);
+                        };
+
+                        const matchedValue =
+                          updatedMyTopDoctorsOptions.find(
+                            opt => String(opt.npi) === String(field.value?.npi)
+                          ) || defaultMyDoctorsValue
+
+                        return (
+                          <CustomAutocomplete
+                            options={updatedMyTopDoctorsOptions}
+                            filterSelectedOptions={false}
+                            sx={{ width: '100%', mb: 2 }}
+                            slotProps={{
+                              popper: {
+                                sx: {
+                                  zIndex: 1
+                                }
+                              }
+                            }}
+                            getOptionLabel={(option) => {
+                              if (typeof option === 'string') return option;
+                              if (!option || typeof option !== 'object') return '';
+                              return option.full_name || option.label || '';
+                            }}
+                            value={matchedValue}
+                            onChange={handleChange}
+                            isOptionEqualToValue={(option, value) => option?.npi === value?.npi}
+                            disableClearable
+                            renderInput={(params) => (
+                              <CustomTextField
+                                {...params}
+                                label="Doctors"
+                                error={!!errors.myDoctors}
+                                helperText={errors.myDoctors?.message}
+                              />
+                            )}
+                          />
+                        );
+                      }}
+                    />
+
+                  </Grid>
+                  <Grid item xs={12} sm={3} md={3} lg={3}>
+
+                    <Controller
+                      name="myTopProductsDaysFilter"
+                      control={control}
+                      defaultValue="0"
+                      render={({ field }) => (
+                        <CustomTextField
+                          {...field}
+                          select
+                          label="Days"
+                          size="small"
+                          sx={{
+                            width: '100%', mb: 2,
+                            '& .MuiInputBase-input': {
+                              width: '56px'
+                            }
+                          }}
+                          className='natdaysfilter'
+                        >
+                          <MenuItem value="0">All Days</MenuItem>
+                          <MenuItem value="7">7 Days</MenuItem>
+                          <MenuItem value="15">15 Days</MenuItem>
+                          <MenuItem value="30">30 Days</MenuItem>
+                          <MenuItem value="90">90 Days</MenuItem>
+                        </CustomTextField>
+                      )}
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={3} md={3} lg={3}>
+                    <Button sx={{ display: 'block', width: '100%', minWidth: '100%', mb: 2 }} className="left-btn" variant='contained' onClick={handleApplyFilteredDoctorTopProducts}> Apply</Button>
+                  </Grid>
+                </Grid>
+              </Grid>
+              <Grid item xs={12} md={12} >
+                <Box className="trends-graph show-markers" sx={{ mt: 8, position: 'relative' }}>
+                  {topProductsLoading && (
+                    <Box
+                      sx={{
+                        position: 'absolute',
+                        inset: 0,
+                        background: 'rgba(255,255,255,0.6)',
+                        zIndex: 10,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                    >
+                      <CircularProgress />
+                    </Box>
+                  )}
+                  {(() => {
+                    const seriesData =
+                      filteredDashboard?.used_num_of_products ||
+                      productCategory?.filteredDoctorTopProducts?.used_num_of_products ||
+                      dashboardData?.used_num_of_products || [];
+
+                    const categoriesData =
+                      filteredDashboard?.product_categories ||
+                      productCategory?.filteredDoctorTopProducts?.product_categories ||
+                      dashboardData?.product_categories || [];
+
+                    const hasData =
+                      Array.isArray(seriesData) &&
+                      seriesData.length > 0 &&
+                      Array.isArray(categoriesData) &&
+                      categoriesData.length > 0;
+
+                    return hasData ? (
+                      <ReactApexChart
+                        options={topProductsChartOptions}
+                        series={seriesData}
+                        type="pie"
+                        height={390}
+                      />
+                    ) : (
+                      <Box
+                        sx={{
+                          height: 390,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexDirection: 'column',
+                          border: '1px dashed #E0E0E0',
+                          borderRadius: 2,
+                          backgroundColor: '#fafafa'
+                        }}
+                      >
+                        <Typography variant="h6" sx={{ fontWeight: 500, mb: 1 }}>
+                          No Data Found
+                        </Typography>
+
+                        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                          No product usage available for selected doctor or days
+                        </Typography>
+                      </Box>
+                    );
+                  })()}
+                  {/* <Box className="fus-graph" sx={{ mb: 4 }}>
                   {(
                     (
                       filteredDashboard?.used_num_of_products?.length > 0 &&
@@ -6531,773 +6490,757 @@ const index = () => {
                     )}
 
                 </Box> */}
-              </Box>
+                </Box>
 
-            </Grid>
-          </Grid>
-
-        </CardContent>
-      </Card >
-
-      {
-        (myRole === 1 || myRole === 12 || myRole === 13) && (
-          <>
-            <Grid container spacing={7} sx={{ mb: 7 }} className="doctor-trends">
-              <Grid item xs={12} sm={6} md={6} sx={{}} >
-                <Card sx={{ padding: 0, width: 'auto' }}>
-                  <CardContent>
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
-                      <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Distributor Trending Down YoY
-                        <Icon icon='mdi:trending-down' color={'#EA5455'} width={20} height={20} />
-                      </Typography>
-                      <Controller
-                        name="daysFilterDown"
-                        control={control}
-                        defaultValue="30"
-                        render={({ field }) => (
-                          <CustomTextField
-                            {...field}
-                            select
-                            sx={{
-                              '& .MuiInputBase-input': {
-                                width: '56px'
-                              }
-                            }}
-                            label=""
-                            onChange={(event) => distributorTrendingDownYoY(event, field)}
-                          >
-                            <MenuItem value="7">7 Days</MenuItem>
-                            <MenuItem value="15">15 Days</MenuItem>
-                            <MenuItem value="30">30 Days</MenuItem>
-                            <MenuItem value="90">90 Days</MenuItem>
-                          </CustomTextField>
-                        )}
-                      />
-
-                    </Box>
-
-                    <Box className='cus-tabel-data '>
-                      <DataGrid
-                        autoHeight
-                        loading={tableLoadingDistDown}
-                        sx={{
-                          '& .MuiTablePagination-select': {
-                            minWidth: '0rem !important',
-                            minHeight: '0rem !important'
-                          }
-                        }}
-                        columns={yoyDistTrendDownColumns}
-                        pageSizeOptions={[5, 10, 25, 50]}
-                        paginationModel={yoyTrendDownPaginationModel}
-                        disableColumnMenu
-                        slots={{
-                          toolbar: QuickSearchToolbar,
-                          footer: () => (
-                            <CustomFooter totalRecords={filteredYoyDistDownRows?.length} />
-                          ),
-                          noRowsOverlay: () => (
-                            <Box
-                              sx={{
-                                display: 'flex',
-                                justifyContent: 'center',
-                                alignItems: 'center',
-                                height: '100%',
-                                color: 'text.secondary',
-                                p: 2
-                              }}
-                            >
-                              <Typography className='no-data-table'>
-                                {'No data available'}
-                              </Typography>
-                            </Box>
-                          )
-                        }}
-                        onPaginationModelChange={setYoyTrendDownPaginationModel}
-                        rows={filteredYoyDistDownRows}
-                        getRowId={row => row?.distributor}
-                        slotProps={{
-                          baseButton: {
-                            variant: 'outlined'
-                          },
-                          toolbar: {
-                            value: searchTextYoyDown,
-                            clearSearch: () => handleSearchYoyDown(''),
-                            onChange: event => handleSearchYoyDown(event.target.value)
-                          }
-                        }}
-                      />
-
-                    </Box>
-                  </CardContent>
-                </Card>
-              </Grid>
-              <Grid item xs={12} sm={6} md={6} sx={{}} >
-                <Card sx={{ padding: 0, width: 'auto' }}>
-                  <CardContent>
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
-                      <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Distributor Trending Up YoY
-                        <Icon icon='mdi:trending-up' color={'#28C76F'} width={20} height={20} />
-                      </Typography>
-                      <Controller
-                        name="daysFilterUp"
-                        control={control}
-                        defaultValue="30"
-                        render={({ field }) => (
-                          <CustomTextField
-                            {...field}
-                            select
-                            label=""
-                            sx={{
-                              '& .MuiInputBase-input': {
-                                width: '56px'
-                              }
-                            }}
-                            size="small"
-                            onChange={(event) => distributorTrendingUpYoY(event, field)}
-                          >
-                            <MenuItem value="7">7 Days</MenuItem>
-                            <MenuItem value="15">15 Days</MenuItem>
-                            <MenuItem value="30">30 Days</MenuItem>
-                            <MenuItem value="90">90 Days</MenuItem>
-                          </CustomTextField>
-                        )}
-                      />
-
-                    </Box>
-
-                    <Box className='cus-tabel-data '>
-                      <DataGrid
-                        autoHeight
-                        loading={tableLoadingDistUp}
-                        sx={{
-                          '& .MuiTablePagination-select': {
-                            minWidth: '0rem !important',
-                            minHeight: '0rem !important'
-                          }
-                        }}
-                        columns={yoyDistTrendUpColumns}
-                        pageSizeOptions={[5, 10, 25, 50]}
-                        paginationModel={yoyTrendUpPaginationModel}
-                        disableColumnMenu
-                        slots={{
-                          toolbar: QuickSearchToolbar,
-                          noRowsOverlay: () => (
-                            <Box
-                              sx={{
-                                display: 'flex',
-                                justifyContent: 'center',
-                                color: 'text.secondary',
-                                padding: '5px'
-                              }}
-                            >
-                              <Typography className='no-data-table'>
-                                {'No data available'}
-                              </Typography>
-                            </Box>
-                          ),
-                          footer: () => <CustomFooter totalRecords={filteredYoyDistUpRows?.length} />,
-
-
-                        }}
-                        onPaginationModelChange={setYoyTrendUpPaginationModel}
-                        rows={filteredYoyDistUpRows}
-                        getRowId={(row) => row?.distributor}
-
-                        slotProps={{
-                          baseButton: {
-                            variant: 'outlined'
-                          },
-                          toolbar: {
-                            value: searchTextYoyUp,
-                            clearSearch: () => handleSearchYoyUp(''),
-                            onChange: event => handleSearchYoyUp(event.target.value)
-                          }
-                        }}
-                      />
-                    </Box>
-                  </CardContent>
-                </Card>
-              </Grid>
-              <Grid item xs={12} sm={6} md={6} sx={{}} >
-                <Card sx={{ padding: 0, width: 'auto' }}>
-                  <CardContent>
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
-                      <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Distributor Trending Down MoM
-                        <Icon icon='mdi:trending-down' color={'#EA5455'} width={20} height={20} />
-                      </Typography>
-                      <Controller
-                        name="daysFilterDownMom"
-                        control={control}
-                        defaultValue="30"
-                        render={({ field }) => (
-                          <CustomTextField
-                            {...field}
-                            select
-                            label=""
-                            sx={{
-                              '& .MuiInputBase-input': {
-                                width: '56px'
-                              }
-                            }}
-                            size="small"
-                            onChange={(event) => distributorTrendingDownMoM(event, field)}
-                          >
-                            <MenuItem value="7">7 Days</MenuItem>
-                            <MenuItem value="15">15 Days</MenuItem>
-                            <MenuItem value="30">30 Days</MenuItem>
-                            <MenuItem value="90">90 Days</MenuItem>
-                          </CustomTextField>
-                        )}
-                      />
-
-                    </Box>
-                    <Box className='cus-tabel-data '>
-                      <DataGrid
-                        autoHeight
-                        loading={tableLoadingDistDownMom}
-                        sx={{
-                          '& .MuiTablePagination-select': {
-                            minWidth: '0rem !important',
-                            minHeight: '0rem !important'
-                          }
-                        }}
-                        columns={momDistTrendDownColumns}
-                        pageSizeOptions={[5, 10, 25, 50]}
-                        paginationModel={momTrendDownPaginationModel}
-                        disableColumnMenu
-                        slots={{
-                          toolbar: QuickSearchToolbar,
-                          noRowsOverlay: () => (
-                            <Box
-                              sx={{
-                                display: 'flex',
-                                justifyContent: 'center',
-                                color: 'text.secondary',
-                                padding: '5px'
-                              }}
-                            >
-                              <Typography className='no-data-table'>
-                                {'No data available'}
-                              </Typography>
-                            </Box>
-                          ),
-                          footer: () => <CustomFooter totalRecords={filteredMomDistDownRows?.length} />,
-
-                        }}
-                        onPaginationModelChange={setMomTrendDownPaginationModel}
-                        rows={filteredMomDistDownRows}
-                        getRowId={row => row?.distributor}
-                        slotProps={{
-                          baseButton: {
-                            variant: 'outlined'
-                          },
-                          toolbar: {
-                            value: searchTextMomDown,
-                            clearSearch: () => handleSearchMomDown(''),
-                            onChange: event => handleSearchMomDown(event.target.value)
-                          }
-                        }}
-                      />
-                    </Box>
-                  </CardContent>
-                </Card>
-              </Grid>
-              <Grid item xs={12} sm={6} md={6} sx={{}} >
-                <Card sx={{ padding: 0, width: 'auto' }}>
-                  <CardContent>
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
-                      <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Distributor Trending Up MoM
-                        <Icon icon='mdi:trending-up' color={'#28C76F'} width={20} height={20} />
-                      </Typography>
-                      <Controller
-                        name="daysFilterUpMom"
-                        control={control}
-                        defaultValue="30"
-                        render={({ field }) => (
-                          <CustomTextField
-                            {...field}
-                            select
-                            label=""
-                            sx={{
-                              '& .MuiInputBase-input': {
-                                width: '56px'
-                              }
-                            }}
-                            size="small"
-                            onChange={(event) => distributorTrendingUpMoM(event, field)}
-                          >
-                            <MenuItem value="7">7 Days</MenuItem>
-                            <MenuItem value="15">15 Days</MenuItem>
-                            <MenuItem value="30">30 Days</MenuItem>
-                            <MenuItem value="90">90 Days</MenuItem>
-                          </CustomTextField>
-                        )}
-                      />
-
-                    </Box>
-                    <Box className='cus-tabel-data '>
-                      <DataGrid
-                        autoHeight
-                        loading={tableLoadingDistUpMom}
-                        sx={{
-                          '& .MuiTablePagination-select': {
-                            minWidth: '0rem !important',
-                            minHeight: '0rem !important'
-                          }
-                        }}
-                        columns={momDistTrendUpColumns}
-                        pageSizeOptions={[5, 10, 25, 50]}
-                        paginationModel={momTrendUpPaginationModel}
-                        disableColumnMenu
-                        slots={{
-                          toolbar: QuickSearchToolbar,
-                          noRowsOverlay: () => (
-                            <Box
-                              sx={{
-                                display: 'flex',
-                                justifyContent: 'center',
-                                color: 'text.secondary',
-                                padding: '5px'
-                              }}
-                            >
-                              <Typography className='no-data-table'>
-                                {'No data available'}
-                              </Typography>
-                            </Box>
-                          ),
-                          footer: () => <CustomFooter totalRecords={filteredMomDistUpRows?.length} />,
-
-                        }}
-                        onPaginationModelChange={setMomTrendUpPaginationModel}
-                        rows={filteredMomDistUpRows}
-                        getRowId={row => row?.distributor}
-                        slotProps={{
-                          baseButton: {
-                            variant: 'outlined'
-                          },
-                          toolbar: {
-                            value: searchTextMomUp,
-                            clearSearch: () => handleSearchMomUp(''),
-                            onChange: event => handleSearchMomUp(event.target.value)
-                          }
-                        }}
-                      />
-                    </Box>
-                  </CardContent>
-                </Card>
               </Grid>
             </Grid>
 
+          </CardContent>
+        </Card >
+      }
 
-            <Card sx={{ padding: 0, minHeight: 120, mb: 7 }}>
+      {isDistributorTrendingPermission &&
+        <Grid container spacing={7} sx={{ mb: 7 }} className="doctor-trends">
+          <Grid item xs={12} sm={6} md={6} sx={{}} >
+            <Card sx={{ padding: 0, width: 'auto' }}>
               <CardContent>
-                <Grid container spacing={0}>
-                  <Grid item xs={12} sm={5} md={5} sx={{ display: 'flex', alignItems: 'center' }} >
-                    <Box mb={2} >
-                      <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Shipping Evaluation</Typography>
-                    </Box>
-                  </Grid>
-                  <Grid item xs={12} sm={7} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
-                    <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
-                      <Grid item xs={12} sm={3} md={3} lg={3}>
-                        <Controller
-                          name="shippingEvaluationDaysFilter"
-                          control={control}
-                          defaultValue="90"
-                          render={({ field }) => (
-                            <CustomTextField
-                              {...field}
-                              select
-                              label="Days"
-                              size="small"
-                              className='natdaysfilter'
-                              sx={{ width: '100%', mb: 2 }}
-                            >
-                              <MenuItem value="30">30 Days</MenuItem>
-                              <MenuItem value="90">90 Days</MenuItem>
-                              <MenuItem value="180">180 Days</MenuItem>
-                              <MenuItem value="365">365 Days</MenuItem>
-                            </CustomTextField>
-                          )}
-                        />
-                      </Grid>
-                      <Grid item xs={12} sm={3} md={3} lg={3}>
-                        <Button sx={{ display: 'block', width: '100%', minWidth: '100%', mb: 2 }} className="left-btn" variant='contained' onClick={handleApplyShippingEvaluation}> Apply</Button>
-                      </Grid>
-                    </Grid>
-                  </Grid>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
+                  <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Distributor Trending Down YoY
+                    <Icon icon='mdi:trending-down' color={'#EA5455'} width={20} height={20} />
+                  </Typography>
+                  <Controller
+                    name="daysFilterDown"
+                    control={control}
+                    defaultValue="30"
+                    render={({ field }) => (
+                      <CustomTextField
+                        {...field}
+                        select
+                        sx={{
+                          '& .MuiInputBase-input': {
+                            width: '56px'
+                          }
+                        }}
+                        label=""
+                        onChange={(event) => distributorTrendingDownYoY(event, field)}
+                      >
+                        <MenuItem value="7">7 Days</MenuItem>
+                        <MenuItem value="15">15 Days</MenuItem>
+                        <MenuItem value="30">30 Days</MenuItem>
+                        <MenuItem value="90">90 Days</MenuItem>
+                      </CustomTextField>
+                    )}
+                  />
 
-                  <Grid item xs={12} md={12} >
-                    <Box className="trends-graph" sx={{ mt: 8, position: 'relative' }}>
+                </Box>
 
-                      {shippingLoading && (
+                <Box className='cus-tabel-data '>
+                  <DataGrid
+                    autoHeight
+                    loading={tableLoadingDistDown}
+                    sx={{
+                      '& .MuiTablePagination-select': {
+                        minWidth: '0rem !important',
+                        minHeight: '0rem !important'
+                      }
+                    }}
+                    columns={yoyDistTrendDownColumns}
+                    pageSizeOptions={[5, 10, 25, 50]}
+                    paginationModel={yoyTrendDownPaginationModel}
+                    disableColumnMenu
+                    slots={{
+                      toolbar: QuickSearchToolbar,
+                      footer: () => (
+                        <CustomFooter totalRecords={filteredYoyDistDownRows?.length} />
+                      ),
+                      noRowsOverlay: () => (
                         <Box
                           sx={{
-                            position: 'absolute',
-                            inset: 0,
-                            background: 'rgba(255,255,255,0.6)',
-                            zIndex: 10,
                             display: 'flex',
+                            justifyContent: 'center',
                             alignItems: 'center',
-                            justifyContent: 'center'
+                            height: '100%',
+                            color: 'text.secondary',
+                            p: 2
                           }}
                         >
-                          <CircularProgress />
+                          <Typography className='no-data-table'>
+                            {'No data available'}
+                          </Typography>
                         </Box>
-                      )}
-                      <Box className="fus-graph" sx={{ mb: 4 }}>
-                        <Box className="fus-graph custom_wrrpr_mark"
-                          sx={{
-                            px: 2,
-                            py: 2, mb: 4,
-                            width: '100%',
-                            overflowX: isMobile ? 'auto' : 'hidden',
-                            overflowY: isMobile ? 'auto' : 'hidden'
-                          }}
-                        >
-                          <Box
-                            sx={{
-                              minWidth: isMobile ? 650 : '100%',   // 👈 IMPORTANT (forces scroll)
-                              height: '100%'
-                            }}
-                          >
-                            {/* <ReactApexChart options={shippingEvaluationOptions} series={shippingEvaluationOptions.series} type="bar" height={390} /> */}
-                            {shippingEvaluationOptions.series.length > 0 &&
-                              <ReactApexChart
-                                options={shippingEvaluationOptions.options}
-                                series={shippingEvaluationOptions.series}
-                                type="bar"
-                                height={390}
-                              />
-                            }
-                          </Box>
-                        </Box>
+                      )
+                    }}
+                    onPaginationModelChange={setYoyTrendDownPaginationModel}
+                    rows={filteredYoyDistDownRows}
+                    getRowId={row => row?.distributor}
+                    slotProps={{
+                      baseButton: {
+                        variant: 'outlined'
+                      },
+                      toolbar: {
+                        value: searchTextYoyDown,
+                        clearSearch: () => handleSearchYoyDown(''),
+                        onChange: event => handleSearchYoyDown(event.target.value)
+                      }
+                    }}
+                  />
 
+                </Box>
+              </CardContent>
+            </Card>
+          </Grid>
+          <Grid item xs={12} sm={6} md={6} sx={{}} >
+            <Card sx={{ padding: 0, width: 'auto' }}>
+              <CardContent>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
+                  <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Distributor Trending Up YoY
+                    <Icon icon='mdi:trending-up' color={'#28C76F'} width={20} height={20} />
+                  </Typography>
+                  <Controller
+                    name="daysFilterUp"
+                    control={control}
+                    defaultValue="30"
+                    render={({ field }) => (
+                      <CustomTextField
+                        {...field}
+                        select
+                        label=""
+                        sx={{
+                          '& .MuiInputBase-input': {
+                            width: '56px'
+                          }
+                        }}
+                        size="small"
+                        onChange={(event) => distributorTrendingUpYoY(event, field)}
+                      >
+                        <MenuItem value="7">7 Days</MenuItem>
+                        <MenuItem value="15">15 Days</MenuItem>
+                        <MenuItem value="30">30 Days</MenuItem>
+                        <MenuItem value="90">90 Days</MenuItem>
+                      </CustomTextField>
+                    )}
+                  />
+
+                </Box>
+
+                <Box className='cus-tabel-data '>
+                  <DataGrid
+                    autoHeight
+                    loading={tableLoadingDistUp}
+                    sx={{
+                      '& .MuiTablePagination-select': {
+                        minWidth: '0rem !important',
+                        minHeight: '0rem !important'
+                      }
+                    }}
+                    columns={yoyDistTrendUpColumns}
+                    pageSizeOptions={[5, 10, 25, 50]}
+                    paginationModel={yoyTrendUpPaginationModel}
+                    disableColumnMenu
+                    slots={{
+                      toolbar: QuickSearchToolbar,
+                      noRowsOverlay: () => (
+                        <Box
+                          sx={{
+                            display: 'flex',
+                            justifyContent: 'center',
+                            color: 'text.secondary',
+                            padding: '5px'
+                          }}
+                        >
+                          <Typography className='no-data-table'>
+                            {'No data available'}
+                          </Typography>
+                        </Box>
+                      ),
+                      footer: () => <CustomFooter totalRecords={filteredYoyDistUpRows?.length} />,
+
+
+                    }}
+                    onPaginationModelChange={setYoyTrendUpPaginationModel}
+                    rows={filteredYoyDistUpRows}
+                    getRowId={(row) => row?.distributor}
+
+                    slotProps={{
+                      baseButton: {
+                        variant: 'outlined'
+                      },
+                      toolbar: {
+                        value: searchTextYoyUp,
+                        clearSearch: () => handleSearchYoyUp(''),
+                        onChange: event => handleSearchYoyUp(event.target.value)
+                      }
+                    }}
+                  />
+                </Box>
+              </CardContent>
+            </Card>
+          </Grid>
+          <Grid item xs={12} sm={6} md={6} sx={{}} >
+            <Card sx={{ padding: 0, width: 'auto' }}>
+              <CardContent>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
+                  <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Distributor Trending Down MoM
+                    <Icon icon='mdi:trending-down' color={'#EA5455'} width={20} height={20} />
+                  </Typography>
+                  <Controller
+                    name="daysFilterDownMom"
+                    control={control}
+                    defaultValue="30"
+                    render={({ field }) => (
+                      <CustomTextField
+                        {...field}
+                        select
+                        label=""
+                        sx={{
+                          '& .MuiInputBase-input': {
+                            width: '56px'
+                          }
+                        }}
+                        size="small"
+                        onChange={(event) => distributorTrendingDownMoM(event, field)}
+                      >
+                        <MenuItem value="7">7 Days</MenuItem>
+                        <MenuItem value="15">15 Days</MenuItem>
+                        <MenuItem value="30">30 Days</MenuItem>
+                        <MenuItem value="90">90 Days</MenuItem>
+                      </CustomTextField>
+                    )}
+                  />
+
+                </Box>
+                <Box className='cus-tabel-data '>
+                  <DataGrid
+                    autoHeight
+                    loading={tableLoadingDistDownMom}
+                    sx={{
+                      '& .MuiTablePagination-select': {
+                        minWidth: '0rem !important',
+                        minHeight: '0rem !important'
+                      }
+                    }}
+                    columns={momDistTrendDownColumns}
+                    pageSizeOptions={[5, 10, 25, 50]}
+                    paginationModel={momTrendDownPaginationModel}
+                    disableColumnMenu
+                    slots={{
+                      toolbar: QuickSearchToolbar,
+                      noRowsOverlay: () => (
+                        <Box
+                          sx={{
+                            display: 'flex',
+                            justifyContent: 'center',
+                            color: 'text.secondary',
+                            padding: '5px'
+                          }}
+                        >
+                          <Typography className='no-data-table'>
+                            {'No data available'}
+                          </Typography>
+                        </Box>
+                      ),
+                      footer: () => <CustomFooter totalRecords={filteredMomDistDownRows?.length} />,
+
+                    }}
+                    onPaginationModelChange={setMomTrendDownPaginationModel}
+                    rows={filteredMomDistDownRows}
+                    getRowId={row => row?.distributor}
+                    slotProps={{
+                      baseButton: {
+                        variant: 'outlined'
+                      },
+                      toolbar: {
+                        value: searchTextMomDown,
+                        clearSearch: () => handleSearchMomDown(''),
+                        onChange: event => handleSearchMomDown(event.target.value)
+                      }
+                    }}
+                  />
+                </Box>
+              </CardContent>
+            </Card>
+          </Grid>
+          <Grid item xs={12} sm={6} md={6} sx={{}} >
+            <Card sx={{ padding: 0, width: 'auto' }}>
+              <CardContent>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
+                  <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Distributor Trending Up MoM
+                    <Icon icon='mdi:trending-up' color={'#28C76F'} width={20} height={20} />
+                  </Typography>
+                  <Controller
+                    name="daysFilterUpMom"
+                    control={control}
+                    defaultValue="30"
+                    render={({ field }) => (
+                      <CustomTextField
+                        {...field}
+                        select
+                        label=""
+                        sx={{
+                          '& .MuiInputBase-input': {
+                            width: '56px'
+                          }
+                        }}
+                        size="small"
+                        onChange={(event) => distributorTrendingUpMoM(event, field)}
+                      >
+                        <MenuItem value="7">7 Days</MenuItem>
+                        <MenuItem value="15">15 Days</MenuItem>
+                        <MenuItem value="30">30 Days</MenuItem>
+                        <MenuItem value="90">90 Days</MenuItem>
+                      </CustomTextField>
+                    )}
+                  />
+
+                </Box>
+                <Box className='cus-tabel-data '>
+                  <DataGrid
+                    autoHeight
+                    loading={tableLoadingDistUpMom}
+                    sx={{
+                      '& .MuiTablePagination-select': {
+                        minWidth: '0rem !important',
+                        minHeight: '0rem !important'
+                      }
+                    }}
+                    columns={momDistTrendUpColumns}
+                    pageSizeOptions={[5, 10, 25, 50]}
+                    paginationModel={momTrendUpPaginationModel}
+                    disableColumnMenu
+                    slots={{
+                      toolbar: QuickSearchToolbar,
+                      noRowsOverlay: () => (
+                        <Box
+                          sx={{
+                            display: 'flex',
+                            justifyContent: 'center',
+                            color: 'text.secondary',
+                            padding: '5px'
+                          }}
+                        >
+                          <Typography className='no-data-table'>
+                            {'No data available'}
+                          </Typography>
+                        </Box>
+                      ),
+                      footer: () => <CustomFooter totalRecords={filteredMomDistUpRows?.length} />,
+
+                    }}
+                    onPaginationModelChange={setMomTrendUpPaginationModel}
+                    rows={filteredMomDistUpRows}
+                    getRowId={row => row?.distributor}
+                    slotProps={{
+                      baseButton: {
+                        variant: 'outlined'
+                      },
+                      toolbar: {
+                        value: searchTextMomUp,
+                        clearSearch: () => handleSearchMomUp(''),
+                        onChange: event => handleSearchMomUp(event.target.value)
+                      }
+                    }}
+                  />
+                </Box>
+              </CardContent>
+            </Card>
+          </Grid>
+        </Grid>
+      }
+
+      {isShippingEvaluationPermission &&
+        <Card sx={{ padding: 0, minHeight: 120, mb: 7 }}>
+          <CardContent>
+            <Grid container spacing={0}>
+              <Grid item xs={12} sm={5} md={5} sx={{ display: 'flex', alignItems: 'center' }} >
+                <Box mb={2} >
+                  <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Shipping Evaluation</Typography>
+                </Box>
+              </Grid>
+              <Grid item xs={12} sm={7} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
+                <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
+                  <Grid item xs={12} sm={3} md={3} lg={3}>
+                    <Controller
+                      name="shippingEvaluationDaysFilter"
+                      control={control}
+                      defaultValue="90"
+                      render={({ field }) => (
+                        <CustomTextField
+                          {...field}
+                          select
+                          label="Days"
+                          size="small"
+                          className='natdaysfilter'
+                          sx={{ width: '100%', mb: 2 }}
+                        >
+                          <MenuItem value="30">30 Days</MenuItem>
+                          <MenuItem value="90">90 Days</MenuItem>
+                          <MenuItem value="180">180 Days</MenuItem>
+                          <MenuItem value="365">365 Days</MenuItem>
+                        </CustomTextField>
+                      )}
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={3} md={3} lg={3}>
+                    <Button sx={{ display: 'block', width: '100%', minWidth: '100%', mb: 2 }} className="left-btn" variant='contained' onClick={handleApplyShippingEvaluation}> Apply</Button>
+                  </Grid>
+                </Grid>
+              </Grid>
+
+              <Grid item xs={12} md={12} >
+                <Box className="trends-graph" sx={{ mt: 8, position: 'relative' }}>
+
+                  {shippingLoading && (
+                    <Box
+                      sx={{
+                        position: 'absolute',
+                        inset: 0,
+                        background: 'rgba(255,255,255,0.6)',
+                        zIndex: 10,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                    >
+                      <CircularProgress />
+                    </Box>
+                  )}
+                  <Box className="fus-graph" sx={{ mb: 4 }}>
+                    <Box className="fus-graph custom_wrrpr_mark"
+                      sx={{
+                        px: 2,
+                        py: 2, mb: 4,
+                        width: '100%',
+                        overflowX: isMobile ? 'auto' : 'hidden',
+                        overflowY: isMobile ? 'auto' : 'hidden'
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          minWidth: isMobile ? 650 : '100%',   // 👈 IMPORTANT (forces scroll)
+                          height: '100%'
+                        }}
+                      >
+                        {/* <ReactApexChart options={shippingEvaluationOptions} series={shippingEvaluationOptions.series} type="bar" height={390} /> */}
+                        {shippingEvaluationOptions.series.length > 0 &&
+                          <ReactApexChart
+                            options={shippingEvaluationOptions.options}
+                            series={shippingEvaluationOptions.series}
+                            type="bar"
+                            height={390}
+                          />
+                        }
+                      </Box>
+                    </Box>
+
+                  </Box>
+                </Box>
+              </Grid>
+            </Grid>
+          </CardContent>
+        </Card>
+      }
+
+      {isExpenseReportPermission &&
+        <Card sx={{ padding: 0, minHeight: 120, mb: 5 }}>
+          <CardContent>
+            <Grid container spacing={0}>
+              <Grid item xs={12} sm={5} md={5} sx={{ display: 'flex', alignItems: 'center' }} >
+                <Box mb={2} >
+                  <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Expense Report</Typography>
+                </Box>
+              </Grid>
+              <Grid item xs={12} sm={7} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
+                <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
+                  <Grid item xs={12} sm={3} md={3} lg={3}>
+                    <Controller
+                      name="expenseReportRegionals"
+                      control={control}
+                      defaultValue={defaultRegionalValue}
+                      render={({ field }) => {
+                        const handleChange = (_, newValue) => {
+                          if (!newValue) {
+                            field.onChange(defaultRegionalValue);
+                            return;
+                          }
+
+                          if (newValue?.isDefault) {
+                            field.onChange(defaultRegionalValue);
+                            return;
+                          }
+
+                          field.onChange(newValue);
+                        };
+
+                        const matchedValue =
+                          updatedRegionlUsersOptions.find(
+                            opt => String(opt.userid) === String(field.value?.userid)
+                          ) || defaultRegionalValue
+
+                        return (
+                          <CustomAutocomplete
+                            options={updatedRegionlUsersOptions}
+                            filterSelectedOptions={false}
+                            sx={{ width: '100%', mb: 2 }}
+                            getOptionLabel={(option) => {
+                              if (typeof option === 'string') return option;
+                              if (!option || typeof option !== 'object') return '';
+                              return option.name || option.label || '';
+                            }}
+                            value={matchedValue}
+                            onChange={handleChange}
+                            isOptionEqualToValue={(option, value) => option?.userid === value?.userid}
+                            disableClearable
+                            renderInput={(params) => (
+                              <CustomTextField
+                                {...params}
+                                label="Regionals"
+                                error={!!errors.expenseReportRegionals}
+                                helperText={errors.expenseReportRegionals?.message}
+                              />
+                            )}
+                          />
+                        );
+                      }}
+                    />
+
+                  </Grid>
+                  <Grid item xs={12} sm={3} md={3} lg={3}>
+
+                    <Controller
+                      name="expensReportDaysFilter"
+                      control={control}
+                      defaultValue="360"
+                      render={({ field }) => (
+                        <CustomTextField
+                          {...field}
+                          select
+                          label="Days"
+                          size="small"
+                          className='natdaysfilter'
+                          sx={{ width: '100%', mb: 2 }}
+                        >
+                          <MenuItem value="7">7 Days</MenuItem>
+                          <MenuItem value="15">15 Days</MenuItem>
+                          <MenuItem value="30">30 Days</MenuItem>
+                          <MenuItem value="90">90 Days</MenuItem>
+                          <MenuItem value="360">360 Days</MenuItem>
+                        </CustomTextField>
+                      )}
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={3} md={3} lg={3}>
+                    <Button sx={{ display: 'block', width: '100%', minWidth: '100%', mb: 2 }} className="left-btn" variant='contained' onClick={handleApplyFilteredExpenseReport}> Apply</Button>
+                  </Grid>
+                </Grid>
+              </Grid>
+              <Grid item xs={12} md={12} >
+                <Grid container spacing={4}>
+                  <Grid item xs={12} sm={12} md={6}>
+                    <Box className='cus-tabel-data cus-fus-table'>
+                      <MaterialReactTable
+                        columns={memoizedColumns}
+                        data={paginatedData}
+                        enableSorting
+                        enableMultiSort={false}
+                        initialState={memoizedInitialState}
+                        state={{
+                          pagination,
+                          globalFilter: globalFilterExpenseReport,
+                          sorting,
+                          isLoading: expenseLoading
+                        }}
+                        onSortingChange={(updater) => {
+                          setSorting((prev) => {
+                            const next = typeof updater === "function" ? updater(prev) : updater;
+                            if (!next || next.length === 0) return [];
+                            const last = next[next.length - 1];
+                            return last ? [last] : [];
+                          });
+                        }}
+                        positionActionsColumn="last"
+                        enableSortingRemoval
+                        enablePagination={false}
+                        manualPagination
+                        enableGlobalFilter
+                        enableToolbarInternalActions
+                        enableColumnActions={false}
+                        enableDensityToggle={false}
+                        enableFullScreenToggle={false}
+                        enableColumnFilters={false}
+                        onPaginationChange={setPagination}
+                        onGlobalFilterChange={setGlobalFilterExpenseReport}
+                        rowCount={expenseReportFilteredData.length}
+                        positionGlobalFilter="left"
+                        globalFilterFn="includesString"
+                        muiSearchTextFieldProps={{
+                          size: 'small',
+                          sx: { width: '400px', minWidth: '300px' },
+                          value: globalFilterExpenseReport,
+                          onChange: (e) => {
+                            setGlobalFilterExpenseReport(e.target.value);
+                            setPagination((p) => ({ ...p, pageIndex: 0 }));
+                          },
+                          InputProps: {
+                            endAdornment: (
+                              <InputAdornment position="end">
+                                {globalFilterExpenseReport && (
+                                  <IconButton
+                                    onClick={() => {
+                                      setGlobalFilterExpenseReport('');
+                                      setPagination((p) => ({ ...p, pageIndex: 0 }));
+                                    }}
+                                    edge="end"
+                                  >
+                                    <Icon icon="mdi:close" fontSize={18} />
+                                  </IconButton>
+                                )}
+                              </InputAdornment>
+                            ),
+                          },
+
+                        }}
+                        renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
+                        muiTablePaperProps={{
+                          sx: { backgroundColor: 'transparent', boxShadow: 'none' },
+                        }}
+                        muiTableContainerProps={{
+                          sx: { backgroundColor: 'transparent' },
+                        }}
+                        muiPaperProps={{
+                          elevation: 0,
+                          sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 },
+                        }}
+                        muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
+                        muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
+                        muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
+                        muiTableHeadCellProps={{
+                          sx: { backgroundColor: 'transparent', borderBottom: 'none' },
+                        }}
+                        muiTableBodyProps={{
+                          sx: {
+                            backgroundColor: 'transparent',
+                            '& tr': { backgroundColor: 'transparent' },
+                            '& tr:hover': { backgroundColor: 'transparent' },
+                            '& td': {
+                              textAlign: 'left',
+                              backgroundColor: 'transparent',
+                              borderBottom: 'none',
+                            },
+                          },
+                        }}
+                        muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
+                        muiTableRowProps={{
+                          sx: { backgroundColor: 'transparent' },
+                        }}
+                        muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                        muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
+                        renderTopToolbarCustomActions={() => (
+                          <Box
+                            className="custom_row_page_wrrpr"
+                            sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}
+                          >
+                            <FormControl size="small" sx={{ minWidth: 120 }}>
+                              <InputLabel>Show</InputLabel>
+                              <Select
+                                value={pagination.pageSize}
+                                label=""
+                                onChange={(e) =>
+                                  setPagination((prev) => ({
+                                    ...prev,
+                                    pageSize: Number(e.target.value),
+                                    pageIndex: 0,
+                                  }))
+                                }
+                              >
+                                {[5, 25, 50, 100].map((pageSize) => (
+                                  <MenuItem key={pageSize} value={pageSize}>
+                                    {pageSize}
+                                  </MenuItem>
+                                ))}
+                              </Select>
+                            </FormControl>
+                          </Box>
+                        )}
+                        muiTablePaginationProps={{
+                          rowsPerPageOptions: [],
+                          showFirstButton: true,
+                          showLastButton: true,
+                        }}
+
+                        renderBottomToolbarCustomActions={() => {
+                          const totalRecords = expenseReportFilteredData.length;
+
+                          return (
+                            <Box
+                              className="custom_row_pagination_wrrpr"
+                              sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                p: 1,
+                                width: '100%'
+                              }}
+                            >
+                              <Typography variant="body2">
+                                Total Records: {totalRecords}
+                              </Typography>
+
+                              <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexGrow: 1 }}>
+                                <TablePagination
+                                  component="div"
+                                  count={expenseReportFilteredData.length}
+                                  page={pagination.pageIndex}
+                                  onPageChange={(_, newPage) =>
+                                    setPagination((prev) => ({ ...prev, pageIndex: newPage }))
+                                  }
+                                  rowsPerPage={pagination.pageSize}
+                                  rowsPerPageOptions={[]}
+                                  onRowsPerPageChange={undefined}
+                                  showFirstButton
+                                  showLastButton
+                                />
+                              </Box>
+                            </Box>
+                          );
+                        }}
+
+                        renderEmptyRowsFallback={() => (
+                          <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
+                            <Typography className="no-data-table">No data available</Typography>
+                          </Box>
+                        )}
+                      />
+                    </Box>
+                  </Grid>
+                  <Grid item xs={12} sm={12} md={6} >
+                    <Box className="trends-graph" sx={{ mt: 8, position: 'relative' }}>
+                      <Box className="fus-graph" sx={{ mb: 4 }}>
+                        {series.length > 0 &&
+                          <ReactApexChart
+                            options={expenseReportOptions}
+                            series={series}
+                            type="pie"
+                            height={390}
+                          />
+                        }
+                        <Typography variant='h2' sx={{ textAlign: 'end', paddingRight: '30px' }}>
+                          Total:
+                          <Typography variant='span' sx={{ fontWeight: 600 }}> ${Number(
+                            filteredDashboard?.total_expense ??
+                            filteredExpenseReportData?.total_expense ??
+                            dashboardData?.total_expense ??
+                            0
+                          ).toLocaleString()}
+                          </Typography>
+                        </Typography>
                       </Box>
                     </Box>
                   </Grid>
                 </Grid>
-              </CardContent>
-            </Card>
-
-            <Card sx={{ padding: 0, minHeight: 120, mb: 5 }}>
-              <CardContent>
-                <Grid container spacing={0}>
-                  <Grid item xs={12} sm={5} md={5} sx={{ display: 'flex', alignItems: 'center' }} >
-                    <Box mb={2} >
-                      <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>Expense Report</Typography>
-                    </Box>
-                  </Grid>
-                  <Grid item xs={12} sm={7} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
-                    <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
-                      <Grid item xs={12} sm={3} md={3} lg={3}>
-                        <Controller
-                          name="expenseReportRegionals"
-                          control={control}
-                          defaultValue={defaultRegionalValue}
-                          render={({ field }) => {
-                            const handleChange = (_, newValue) => {
-                              if (!newValue) {
-                                field.onChange(defaultRegionalValue);
-                                return;
-                              }
-
-                              if (newValue?.isDefault) {
-                                field.onChange(defaultRegionalValue);
-                                return;
-                              }
-
-                              field.onChange(newValue);
-                            };
-
-                            const matchedValue =
-                              updatedRegionlUsersOptions.find(
-                                opt => String(opt.userid) === String(field.value?.userid)
-                              ) || defaultRegionalValue
-
-                            return (
-                              <CustomAutocomplete
-                                options={updatedRegionlUsersOptions}
-                                filterSelectedOptions={false}
-                                sx={{ width: '100%', mb: 2 }}
-                                getOptionLabel={(option) => {
-                                  if (typeof option === 'string') return option;
-                                  if (!option || typeof option !== 'object') return '';
-                                  return option.name || option.label || '';
-                                }}
-                                value={matchedValue}
-                                onChange={handleChange}
-                                isOptionEqualToValue={(option, value) => option?.userid === value?.userid}
-                                disableClearable
-                                renderInput={(params) => (
-                                  <CustomTextField
-                                    {...params}
-                                    label="Regionals"
-                                    error={!!errors.expenseReportRegionals}
-                                    helperText={errors.expenseReportRegionals?.message}
-                                  />
-                                )}
-                              />
-                            );
-                          }}
-                        />
-
-                      </Grid>
-                      <Grid item xs={12} sm={3} md={3} lg={3}>
-
-                        <Controller
-                          name="expensReportDaysFilter"
-                          control={control}
-                          defaultValue="360"
-                          render={({ field }) => (
-                            <CustomTextField
-                              {...field}
-                              select
-                              label="Days"
-                              size="small"
-                              className='natdaysfilter'
-                              sx={{ width: '100%', mb: 2 }}
-                            >
-                              <MenuItem value="7">7 Days</MenuItem>
-                              <MenuItem value="15">15 Days</MenuItem>
-                              <MenuItem value="30">30 Days</MenuItem>
-                              <MenuItem value="90">90 Days</MenuItem>
-                              <MenuItem value="360">360 Days</MenuItem>
-                            </CustomTextField>
-                          )}
-                        />
-                      </Grid>
-                      <Grid item xs={12} sm={3} md={3} lg={3}>
-                        <Button sx={{ display: 'block', width: '100%', minWidth: '100%', mb: 2 }} className="left-btn" variant='contained' onClick={handleApplyFilteredExpenseReport}> Apply</Button>
-                      </Grid>
-                    </Grid>
-                  </Grid>
-                  <Grid item xs={12} md={12} >
-                    <Grid container spacing={4}>
-                      <Grid item xs={12} sm={12} md={6}>
-                        <Box className='cus-tabel-data cus-fus-table'>
-                          <MaterialReactTable
-                            columns={memoizedColumns}
-                            data={paginatedData}
-                            enableSorting
-                            enableMultiSort={false}
-                            initialState={memoizedInitialState}
-                            state={{
-                              pagination,
-                              globalFilter: globalFilterExpenseReport,
-                              sorting,
-                              isLoading: expenseLoading
-                            }}
-                            onSortingChange={(updater) => {
-                              setSorting((prev) => {
-                                const next = typeof updater === "function" ? updater(prev) : updater;
-                                if (!next || next.length === 0) return [];
-                                const last = next[next.length - 1];
-                                return last ? [last] : [];
-                              });
-                            }}
-                            positionActionsColumn="last"
-                            enableSortingRemoval
-                            enablePagination={false}
-                            manualPagination
-                            enableGlobalFilter
-                            enableToolbarInternalActions
-                            enableColumnActions={false}
-                            enableDensityToggle={false}
-                            enableFullScreenToggle={false}
-                            enableColumnFilters={false}
-                            onPaginationChange={setPagination}
-                            onGlobalFilterChange={setGlobalFilterExpenseReport}
-                            rowCount={expenseReportFilteredData.length}
-                            positionGlobalFilter="left"
-                            globalFilterFn="includesString"
-                            muiSearchTextFieldProps={{
-                              size: 'small',
-                              sx: { width: '400px', minWidth: '300px' },
-                              value: globalFilterExpenseReport,
-                              onChange: (e) => {
-                                setGlobalFilterExpenseReport(e.target.value);
-                                setPagination((p) => ({ ...p, pageIndex: 0 }));
-                              },
-                              InputProps: {
-                                endAdornment: (
-                                  <InputAdornment position="end">
-                                    {globalFilterExpenseReport && (
-                                      <IconButton
-                                        onClick={() => {
-                                          setGlobalFilterExpenseReport('');
-                                          setPagination((p) => ({ ...p, pageIndex: 0 }));
-                                        }}
-                                        edge="end"
-                                      >
-                                        <Icon icon="mdi:close" fontSize={18} />
-                                      </IconButton>
-                                    )}
-                                  </InputAdornment>
-                                ),
-                              },
-
-                            }}
-                            renderToolbarInternalActions={() => <Box sx={{ flexGrow: 1 }} />}
-                            muiTablePaperProps={{
-                              sx: { backgroundColor: 'transparent', boxShadow: 'none' },
-                            }}
-                            muiTableContainerProps={{
-                              sx: { backgroundColor: 'transparent' },
-                            }}
-                            muiPaperProps={{
-                              elevation: 0,
-                              sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 },
-                            }}
-                            muiTableProps={{ sx: { backgroundColor: 'transparent' } }}
-                            muiTableHeadProps={{ sx: { backgroundColor: 'transparent' } }}
-                            muiTableHeadRowProps={{ sx: { backgroundColor: 'transparent' } }}
-                            muiTableHeadCellProps={{
-                              sx: { backgroundColor: 'transparent', borderBottom: 'none' },
-                            }}
-                            muiTableBodyProps={{
-                              sx: {
-                                backgroundColor: 'transparent',
-                                '& tr': { backgroundColor: 'transparent' },
-                                '& tr:hover': { backgroundColor: 'transparent' },
-                                '& td': {
-                                  textAlign: 'left',
-                                  backgroundColor: 'transparent',
-                                  borderBottom: 'none',
-                                },
-                              },
-                            }}
-                            muiTableBodyCellProps={{ sx: { backgroundColor: 'transparent' } }}
-                            muiTableRowProps={{
-                              sx: { backgroundColor: 'transparent' },
-                            }}
-                            muiTopToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
-                            muiBottomToolbarProps={{ sx: { backgroundColor: 'transparent', boxShadow: 'none' } }}
-                            renderTopToolbarCustomActions={() => (
-                              <Box
-                                className="custom_row_page_wrrpr"
-                                sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}
-                              >
-                                <FormControl size="small" sx={{ minWidth: 120 }}>
-                                  <InputLabel>Show</InputLabel>
-                                  <Select
-                                    value={pagination.pageSize}
-                                    label=""
-                                    onChange={(e) =>
-                                      setPagination((prev) => ({
-                                        ...prev,
-                                        pageSize: Number(e.target.value),
-                                        pageIndex: 0,
-                                      }))
-                                    }
-                                  >
-                                    {[5, 25, 50, 100].map((pageSize) => (
-                                      <MenuItem key={pageSize} value={pageSize}>
-                                        {pageSize}
-                                      </MenuItem>
-                                    ))}
-                                  </Select>
-                                </FormControl>
-                              </Box>
-                            )}
-                            muiTablePaginationProps={{
-                              rowsPerPageOptions: [],
-                              showFirstButton: true,
-                              showLastButton: true,
-                            }}
-
-                            renderBottomToolbarCustomActions={() => {
-                              const totalRecords = expenseReportFilteredData.length;
-
-                              return (
-                                <Box
-                                  className="custom_row_pagination_wrrpr"
-                                  sx={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'space-between',
-                                    p: 1,
-                                    width: '100%'
-                                  }}
-                                >
-                                  <Typography variant="body2">
-                                    Total Records: {totalRecords}
-                                  </Typography>
-
-                                  <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexGrow: 1 }}>
-                                    <TablePagination
-                                      component="div"
-                                      count={expenseReportFilteredData.length}
-                                      page={pagination.pageIndex}
-                                      onPageChange={(_, newPage) =>
-                                        setPagination((prev) => ({ ...prev, pageIndex: newPage }))
-                                      }
-                                      rowsPerPage={pagination.pageSize}
-                                      rowsPerPageOptions={[]}
-                                      onRowsPerPageChange={undefined}
-                                      showFirstButton
-                                      showLastButton
-                                    />
-                                  </Box>
-                                </Box>
-                              );
-                            }}
-
-                            renderEmptyRowsFallback={() => (
-                              <Box sx={{ display: 'flex', justifyContent: 'center', p: 2 }}>
-                                <Typography className="no-data-table">No data available</Typography>
-                              </Box>
-                            )}
-                          />
-                        </Box>
-                      </Grid>
-                      <Grid item xs={12} sm={12} md={6} >
-                        <Box className="trends-graph" sx={{ mt: 8, position: 'relative' }}>
-
-                          {/* {expenseLoading && (
-                            <Box
-                              sx={{
-                                position: 'absolute',
-                                inset: 0,
-                                background: 'rgba(255,255,255,0.6)',
-                                zIndex: 10,
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center'
-                              }}
-                            >
-                              <CircularProgress />
-                            </Box>
-                          )} */}
-                          <Box className="fus-graph" sx={{ mb: 4 }}>
-                            {series.length > 0 &&
-                              <ReactApexChart
-                                options={expenseReportOptions}
-                                series={series}
-                                type="pie"
-                                height={390}
-                              />
-                            }
-                            <Typography variant='h2' sx={{ textAlign: 'end', paddingRight: '30px' }}>
-                              Total:
-                              <Typography variant='span' sx={{ fontWeight: 600 }}> ${Number(
-                                filteredDashboard?.total_expense ??
-                                filteredExpenseReportData?.total_expense ??
-                                dashboardData?.total_expense ??
-                                0
-                              ).toLocaleString()}
-                              </Typography>
-                            </Typography>
-                          </Box>
-                        </Box>
-                      </Grid>
-                    </Grid>
-                  </Grid>
-                </Grid>
-              </CardContent>
-            </Card>
-          </>
-        )
+              </Grid>
+            </Grid>
+          </CardContent>
+        </Card>
       }
 
       <Dialog
