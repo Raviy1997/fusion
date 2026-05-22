@@ -118,7 +118,6 @@ const createSalesOrder = () => {
     const billFacility = useBillFacility()
     const myFacilitiesObj = useMyFacilities()
     const [pageLoading, setPageLoading] = useState(false)
-
     const { removeFromCart } = useCart();
     // const { setLoading } = useSpinner()
 
@@ -143,32 +142,49 @@ const createSalesOrder = () => {
 
 
     const handleItemAdded = () => {
-        billFacility.fetchBillFacilities()
+        // setSkipPageLoader(true);
+        billFacility.fetchBillFacilities();
+
+        // setTimeout(() => {
+        //     setSkipPageLoader(false);
+        // }, 300);
     }
     const [openAddItem, setOpenAddItem] = useState(false)
     const [openEditItem, setOpenEditItem] = useState(false)
+    const [productLoading, setProductLoading] = useState(false);
 
-
-    // useEffect(() => {
-    //     const isLoading = billFacility.loading || productsArray.loading || myFacilitiesObj.loading
-    //     setLoading(isLoading)
-    // }, [billFacility.loading, productsArray.loading, myFacilitiesObj.loading, setLoading])
     useEffect(() => {
-        const isModalOpen = openAddItem || openEditItem;
+        const isModalOpen = openAddItem || openEditItem ||
+            openAddFacilityModal;
 
         const isLoading =
-            (billFacility.loading || productsArray.loading || myFacilitiesObj.loading)
+            // || productsArray.loading
+            billFacility.loading ||
+            (myFacilitiesObj.loading)
             && !isModalOpen;
         setPageLoading(isLoading);
+
         // setLoading(isLoading);
     }, [
         billFacility.loading,
-        productsArray.loading,
+        // productsArray.loading,
         myFacilitiesObj.loading,
         openAddItem,
         openEditItem
     ]);
+    // useEffect(() => {
+    //     const loadAll = async () => {
+    //         setPageLoading(true);
 
+    //         await Promise.allSettled([
+    //             billFacility.fetchBillFacilities(),
+    //         ]);
+
+    //         setPageLoading(false);
+    //     };
+
+    //     loadAll();
+    // }, []);
     // const productsList = billFacility?.billFacilities?.product_list || []
     // const searchProductList = billFacility?.billFacilities?.product_list || []
     const customers = billFacility?.myFacilities?.searched_facilities || []
@@ -505,7 +521,14 @@ const createSalesOrder = () => {
         }
         if (isLapiLock) {
             handleClickOpenEditLapiLockItem();
-            setProductDetails(updatedCartProducts)
+            const parentItem = updatedCartProducts.filter(p => p.product_number === prodNumber
+                && p.product_type === "Normal"
+                && p.item_type === "Normal"
+            );
+            const childItems = updatedCartProducts.filter(p => p.product_type === "LapiLock"
+                && ["Implant", "Add-ons"].includes(p.item_type)
+            );
+            setProductDetails([...parentItem, ...childItems]);
         } else if (isCapCode) {
             // const res = await productsArray.fetchCapCodeProductInformation(prodNumber, selectedCustomer?.name, divisionIdToSend, selectedCustomer?.fusion_facility_id)
             // if (res?.messageCode === 200 && res?.messageType === 'success') {
@@ -546,9 +569,15 @@ const createSalesOrder = () => {
             setProductDetails(sterileProductsOnly);
         } else if (isPercuFix) {
             handleClickOpenPercufixEditItem()
-            const parentProduct = product;
 
-            setProductDetails(updatedCartProducts);
+            const parentItem = updatedCartProducts.filter(p => p.product_number === prodNumber
+                && p.product_type === "Normal"
+                && p.item_type === "Normal"
+            );
+            const childItems = updatedCartProducts.filter(p => p.product_type === "PercuFix"
+                && ["Implant", "Add-ons"].includes(p.item_type)
+            );
+            setProductDetails([...parentItem, ...childItems]);
         }
         else {
             setOpenEditItem(true);
@@ -557,11 +586,15 @@ const createSalesOrder = () => {
 
     };
 
-    const handleClickCloseEditItem = () => setOpenEditItem(false)
+    const handleClickCloseEditItem = () => {
+        setOpenEditItem(false);
+    };
 
 
     const handleClickOpenAddItem = () => setOpenAddItem(true)
-    const handleClickCloseAddItem = () => setOpenAddItem(false)
+    const handleClickCloseAddItem = () => {
+        setOpenAddItem(false);
+    };
 
     const [openSterileAddItem, setOpenSterileAddItem] = useState(false)
     const handleClickOpenSterileAddItem = () => setOpenSterileAddItem(true)
@@ -596,7 +629,7 @@ const createSalesOrder = () => {
     const [openStepAdd, setOpenStepAdd] = useState(false)
     const handleClickStepAdd = () => setOpenStepAdd(true)
     const handleClickCloseStepAdd = () => setOpenStepAdd(false)
-
+    const [deletingItem, setDeletingItem] = useState(null);
     const [openCapCode, setOpenCapCode] = useState(false)
     const handleClickEditOpenCapCode = () => setOpenCapCode(true)
     const handleClickEditCloseCapCode = () => {
@@ -679,106 +712,112 @@ const createSalesOrder = () => {
     }, [customers, getValues, setValue])
 
     const handleProductDetail = async (partNumber) => {
-        const selectedCustomer = customers.find(
-            (customer) => String(customer.fusion_facility_id) === String(selectedFacility) || String(customer.number) === String(selectedFacility) ||
-                String(customer.name) === String(selectedFacility)
-        );
-
-        const cartPartNumbers = cartProducts.map(product => product.product_number);
-        if (cartPartNumbers.includes(partNumber)) {
-            toast.error(
-                <>
-                    Duplicate Item Detected
-                    <br />
-                    Item already added into the cart
-                </>
+        if (productLoading) return;
+        setProductLoading(true);
+        try {
+            const selectedCustomer = customers.find(
+                (customer) => String(customer.fusion_facility_id) === String(selectedFacility) || String(customer.number) === String(selectedFacility) ||
+                    String(customer.name) === String(selectedFacility)
             );
-            return;
-        }
 
-
-        const isPartNumberLapiLock = lapiLockProducts.includes(partNumber);
-        const cartHasItems = cartProducts.length > 0;
-        const cartHasOnlyNonLapiLock = cartProducts.some(
-            product => !lapiLockProducts.includes(product.product_number)
-        );
-        const isCapCode = capCodeProducts.includes(partNumber);
-        const cartHasOnlyCapCode = cartProducts.some(
-            product => !capCodeProducts.includes(product.product_number)
-        );
-
-
-        const isSterileKit = sterileKitProducts.includes(partNumber);
-        const cartHasOnlySterileKit = cartProducts.some(
-            product => !sterileKitProducts.includes(product.product_number)
-        );
-
-        const isPercufixProducts = percufixProducts.includes(partNumber);
-        const cartHasOnlyPercufixProducts = cartProducts.some(
-            product => !percufixProducts.includes(product.product_number)
-        );
-
-        if (isPartNumberLapiLock && cartHasItems && cartHasOnlyNonLapiLock) {
-            toast.custom((t) => (
-                <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
-                    <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
-                    <Box className="warning-content">
-                        <strong>Conflicting Items Detected</strong>
+            const cartPartNumbers = cartProducts.map(product => product.product_number);
+            if (cartPartNumbers.includes(partNumber)) {
+                toast.error(
+                    <>
+                        Duplicate Item Detected
                         <br />
-                        You cannot add a LapiLock item to your Case because it currently contains non-LapiLock items. Please clear your cart, add the LapiLock item first, and then proceed to add other parts.
+                        Item already added into the cart
+                    </>
+                );
+                return;
+            }
+
+
+            const isPartNumberLapiLock = lapiLockProducts.includes(partNumber);
+            const cartHasItems = cartProducts.length > 0;
+            const cartHasOnlyNonLapiLock = cartProducts.some(
+                product => !lapiLockProducts.includes(product.product_number)
+            );
+            const isCapCode = capCodeProducts.includes(partNumber);
+            const cartHasOnlyCapCode = cartProducts.some(
+                product => !capCodeProducts.includes(product.product_number)
+            );
+
+
+            const isSterileKit = sterileKitProducts.includes(partNumber);
+            const cartHasOnlySterileKit = cartProducts.some(
+                product => !sterileKitProducts.includes(product.product_number)
+            );
+
+            const isPercufixProducts = percufixProducts.includes(partNumber);
+            const cartHasOnlyPercufixProducts = cartProducts.some(
+                product => !percufixProducts.includes(product.product_number)
+            );
+
+            if (isPartNumberLapiLock && cartHasItems && cartHasOnlyNonLapiLock) {
+                toast.custom((t) => (
+                    <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
+                        <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
+                        <Box className="warning-content">
+                            <strong>Conflicting Items Detected</strong>
+                            <br />
+                            You cannot add a LapiLock item to your Case because it currently contains non-LapiLock items. Please clear your cart, add the LapiLock item first, and then proceed to add other parts.
+                        </Box>
                     </Box>
-                </Box>
-            ), { duration: 3000 });
-            return;
-        }
+                ), { duration: 3000 });
+                return;
+            }
 
-        if (isPercufixProducts && cartHasItems && cartHasOnlyPercufixProducts) {
-            toast.custom((t) => (
-                <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
-                    <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
-                    <Box className="warning-content">
-                        <strong>Conflicting Items Detected</strong>
-                        <br />
-                        You cannot add a Percufix item to your Case because it currently contains non-Percufix items. Please clear your cart, add the Percufix item first, and then proceed to add other parts.
+            if (isPercufixProducts && cartHasItems && cartHasOnlyPercufixProducts) {
+                toast.custom((t) => (
+                    <Box className="conflicting-warning-message" sx={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: 16 }}>
+                        <Icon className="warning-icon" icon="mdi:shield-alert-outline" width={40} height={40} color={'#E42728'} />
+                        <Box className="warning-content">
+                            <strong>Conflicting Items Detected</strong>
+                            <br />
+                            You cannot add a Percufix item to your Case because it currently contains non-Percufix items. Please clear your cart, add the Percufix item first, and then proceed to add other parts.
+                        </Box>
                     </Box>
-                </Box>
-            ), { duration: 3000 });
-            return;
-        }
+                ), { duration: 3000 });
+                return;
+            }
 
-        let res = null;
-        let divisionIdToSend = selectedDivision;
+            let res = null;
+            let divisionIdToSend = selectedDivision;
 
-        if (divisions?.length === 1) {
-            divisionIdToSend = divisions[0]?.division_id;
-        }
+            if (divisions?.length === 1) {
+                divisionIdToSend = divisions[0]?.division_id;
+            }
 
-        // if (capCodeProducts.includes(partNumber)) {
-        //     res = await productsArray.fetchCapCodeProductInformation(partNumber, selectedCustomer?.name, divisionIdToSend, selectedCustomer?.fusion_facility_id);
+            // if (capCodeProducts.includes(partNumber)) {
+            //     res = await productsArray.fetchCapCodeProductInformation(partNumber, selectedCustomer?.name, divisionIdToSend, selectedCustomer?.fusion_facility_id);
 
-        if (sterileKitProducts.includes(partNumber)) {
-            res = await productsArray.fetchSterileProductInformation(partNumber, selectedCustomer?.name, selectedCustomer?.fusion_facility_id);
-        }
-        else {
-            res = await productsArray.fetchProductInformation(partNumber, selectedCustomer?.name, selectedCustomer?.fusion_facility_id);
-        }
-
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            const productNum = res?.data?.product?.num;
-            if (lapiLockProducts.includes(productNum)) {
-                handleClickOpenAddLapiLockItem();
-            } else if (capCodeProducts.includes(partNumber)) {
-                handleClickStepAdd()
-            } else if (sterileKitProducts.includes(partNumber)) {
-                handleClickOpenSterileAddItem()
-            } else if (percufixProducts.includes(partNumber)) {
-                handleClickOpenPercufixAddItem()
+            if (sterileKitProducts.includes(partNumber)) {
+                res = await productsArray.fetchSterileProductInformation(partNumber, selectedCustomer?.name, selectedCustomer?.fusion_facility_id);
             }
             else {
-                handleClickOpenAddItem();
+                res = await productsArray.fetchProductInformation(partNumber, selectedCustomer?.name, selectedCustomer?.fusion_facility_id);
             }
 
-            setProductDetails(res?.data);
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                const productNum = res?.data?.product?.num;
+                if (lapiLockProducts.includes(productNum)) {
+                    handleClickOpenAddLapiLockItem();
+                } else if (capCodeProducts.includes(partNumber)) {
+                    handleClickStepAdd()
+                } else if (sterileKitProducts.includes(partNumber)) {
+                    handleClickOpenSterileAddItem()
+                } else if (percufixProducts.includes(partNumber)) {
+                    handleClickOpenPercufixAddItem()
+                }
+                else {
+                    handleClickOpenAddItem();
+                }
+
+                setProductDetails(res?.data);
+            }
+        } finally {
+            setProductLoading(false);
         }
     };
 
@@ -797,13 +836,20 @@ const createSalesOrder = () => {
 
 
     const handleRemoveCartItem = async (productNumber, partId, numOfItem) => {
-        const res = await productsArray.removeCartItem(productNumber, null, numOfItem, 'invoice', '')
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            billFacility.fetchBillFacilities()
-            removeFromCart(partId, numOfItem)
+        if (deletingItem) return;
+
+        setDeletingItem(productNumber);
+
+        try {
+            const res = await productsArray.removeCartItem(productNumber, null, numOfItem, 'invoice', '')
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                billFacility.fetchBillFacilities()
+                removeFromCart(partId, numOfItem)
+            }
+        } finally {
+            setDeletingItem(null);
         }
     }
-
     const handleRemoveLapiLockCartItem = async (productNumber) => {
         const res = await productsArray.removeLapiLockCartItem({
             productNumbers: productNumber,
@@ -1856,7 +1902,9 @@ const createSalesOrder = () => {
 
 
                                                     <InputAdornment position="end" sx={{ gap: 0.5 }}>
-
+                                                        {productLoading && (
+                                                            <CircularProgress size={18} sx={{ mr: 1, color: 'black' }} />
+                                                        )}
                                                         {searchTerm && (
                                                             <IconButton
                                                                 size="small"
@@ -2028,7 +2076,27 @@ const createSalesOrder = () => {
                                                 return (
                                                     <React.Fragment key={product.product_number}>
                                                         <Box className='product-info' sx={{ width: '100%', overflow: 'auto', p: 4 }}>
-                                                            <Box className='product-item-block' sx={{ width: '100%', overflow: 'auto', mb: 5, borderRadius: 2 }}>
+                                                            <Box className='product-item-block' sx={{
+                                                                width: '100%', overflow: 'auto', mb: 5, borderRadius: 2,
+                                                                position: 'relative'
+                                                            }}>
+                                                                {String(deletingItem) === String(product.product_number) && (
+                                                                    <Box
+                                                                        sx={{
+                                                                            position: 'absolute',
+                                                                            top: 8,
+                                                                            left: '50%',
+                                                                            transform: 'translateX(-50%)',
+                                                                            zIndex: 999,
+                                                                            background: '#fff',
+                                                                            borderRadius: '50%',
+                                                                            p: 0.5,
+                                                                            boxShadow: 2
+                                                                        }}
+                                                                    >
+                                                                        <CircularProgress size={20} />
+                                                                    </Box>
+                                                                )}
                                                                 <Box className="product-Item"
                                                                     sx={{ display: 'flex', alignItems: 'center', flexDirection: 'row', gap: 4, p: 4, width: '100%' }}
                                                                 >
@@ -2265,7 +2333,7 @@ const createSalesOrder = () => {
                                                                                 }}
                                                                             >
                                                                                 <IconButton sx={{ marginRight: 1 }}>
-                                                                                    <Icon icon="mdi:eye-outline" fontSize={35} />
+                                                                                    <Icon icon="mdi:eye-outline" fontSize={25} />
                                                                                 </IconButton>
                                                                             </Box>
                                                                         )
@@ -3185,29 +3253,38 @@ const createSalesOrder = () => {
                     setFacilityRefreshState={setFacilityRefreshState} facilityRefreshState={facilityRefreshState} selectedFacilityDetails={selectedFacilityDetails} />
             }
 
-            <AddItemModal open={openAddItem} handleOpen={handleClickOpenAddItem} handleClose={handleClickCloseAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} allograftProducts={allograftProducts} isPriceLocked={isPriceLocked} myRole={myRole} />
+            {openAddItem &&
+                <AddItemModal open={openAddItem} handleOpen={handleClickOpenAddItem} handleClose={handleClickCloseAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} allograftProducts={allograftProducts} isPriceLocked={isPriceLocked} myRole={myRole} />
+            }
 
+            {openEditItem &&
+                <EditItemModal open={openEditItem} handleOpen={handleClickOpenEditItem} handleClose={handleClickCloseEditItem} productDetails={productDetails} onItemAdded={handleItemAdded} allograftProducts={allograftProducts} isPriceLocked={isPriceLocked} myRole={myRole} />
+            }
 
-            <EditItemModal open={openEditItem} handleOpen={handleClickOpenEditItem} handleClose={handleClickCloseEditItem} productDetails={productDetails} onItemAdded={handleItemAdded} allograftProducts={allograftProducts} isPriceLocked={isPriceLocked} myRole={myRole} />
+            {openAddLapiLockItem &&
+                <AddLapiLockItemModal open={openAddLapiLockItem} handleClose={handleClickCloseAddLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} soNum='' />
+            }
 
-            <AddLapiLockItemModal open={openAddLapiLockItem} handleClose={handleClickCloseAddLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} soNum='' />
-
-
-            <EditLapiLockItemModal open={openEditLapiLockItem} handleClose={handleClickCloseEditLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} submission={submissionType} cartProducts={cartProducts} onItemUpdated={handleUpdateProduct} notHitApi={false} soNum='' />
-
+            {openEditLapiLockItem &&
+                <EditLapiLockItemModal open={openEditLapiLockItem} handleClose={handleClickCloseEditLapiLockItem} productDetails={productDetails} lapiLockProducts={lapiLockProducts} implantsProducts={implantsProducts} allAddOns={allAddOns} isPriceLocked={isPriceLocked} myRole={myRole} selectedFacility={selectedFacility} customers={customers} submission={submissionType} cartProducts={cartProducts} onItemUpdated={handleUpdateProduct} notHitApi={false} soNum='' />
+            }
 
             {
                 openStepAdd &&
                 // <AddCapCodesModal open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} soNum='' />
-                <AddCapCodesModalV2 open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} soNum='' searchProductList={implantsProducts} selectedFacilityDetails={selectedFacilityDetails} />
+                <AddCapCodesModalV2 open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} soNum='' searchProductList={implantsProducts} selectedFacilityDetails={selectedFacilityDetails} cartProducts={cartProducts} />
             }
             {/* <EditCapCodesModal open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} searchProductList={searchProductList} /> */}
-            <EditCapCodesModalV2 open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} searchProductList={implantsProducts} selectedFacilityDetails={selectedFacilityDetails} />
+            {openCapCode &&
+                <EditCapCodesModalV2 open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} searchProductList={implantsProducts} selectedFacilityDetails={selectedFacilityDetails} capcodeCartItems={cartProducts}/>
+            }
 
-            <AddItemSterileModal open={openSterileAddItem} handleOpen={handleClickOpenSterileAddItem} handleClose={handleClickCloseSterileAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} isPriceLocked={isPriceLocked} myRole={myRole} />
+            {openSterileAddItem &&
+                <AddItemSterileModal open={openSterileAddItem} handleOpen={handleClickOpenSterileAddItem} handleClose={handleClickCloseSterileAddItem} productDetails={productDetails} onItemAdded={handleItemAdded} isPriceLocked={isPriceLocked} myRole={myRole} lapiLockProducts={lapiLockProducts} percufixProducts={percufixProducts} cartProducts={cartProducts} submission={submissionType} capcodeProducts={capCodeProducts} />
+            }
 
             {openSterileEditItem &&
-                <EditItemSterileModal open={openSterileEditItem} handleOpen={handleClickOpenSterileEditItem} handleClose={handleClickCloseSterileEditItem} productDetails={productDetails} onItemAdded={handleItemAdded} isPriceLocked={isPriceLocked} myRole={myRole} conditionalSku={conditionalSku} />
+                <EditItemSterileModal open={openSterileEditItem} handleOpen={handleClickOpenSterileEditItem} handleClose={handleClickCloseSterileEditItem} productDetails={productDetails} onItemAdded={handleItemAdded} isPriceLocked={isPriceLocked} myRole={myRole} conditionalSku={conditionalSku} lapiLockProducts={lapiLockProducts} percufixProducts={percufixProducts} cartProducts={cartProducts} submission={submissionType} capcodeProducts={capCodeProducts} />
             }
 
             {openPercufixAddItem &&

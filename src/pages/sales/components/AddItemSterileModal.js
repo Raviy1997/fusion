@@ -40,7 +40,7 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     }
 }))
 
-const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, isPriceLocked, myRole, flag, setFlag }) => {
+const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, isPriceLocked, myRole, flag, setFlag, lapiLockProducts, percufixProducts, cartProducts, submission, capcodeProducts }) => {
     const product = featuredProducts()
     const billFacility = useBillFacility()
     const router = useRouter()
@@ -62,6 +62,23 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
 
     const allograftRequriedFieldProducts = billFacility?.billFacilities?.fb_specific_allograft_subbranches_products || []
     const soNum = router?.query?.so_num
+
+    const isCartHasLapiLockProduct = cartProducts?.some(
+        item =>
+            lapiLockProducts?.includes(item.product_number) &&
+            item?.product_type === 'Normal' &&
+            item?.item_type === 'Normal'
+    );
+
+    const isCartHasPercufixProduct = cartProducts?.some(item => percufixProducts?.includes(item.product_number) &&
+        item?.product_type === 'Normal' &&
+        item?.item_type === 'Normal'
+    );
+
+    const isCartHascapcodeProducts = cartProducts?.some(item => capcodeProducts?.includes(item.product_number) &&
+        item?.product_type === 'Normal' &&
+        item?.item_type === 'Normal'
+    );
 
     const isLotInvalid = (key) => {
         const lotValue = lots[key];
@@ -279,7 +296,9 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
             ...conditionalDataList
         ];
 
-        const res = await product.addToCartSterileProduct(updatedData, 'sterile', soNum);
+        const hasLapiLockPercufixProduct = (isCartHasLapiLockProduct || isCartHasPercufixProduct || isCartHascapcodeProducts) ? submission : 'sterile'
+
+        const res = await product.addToCartSterileProduct(updatedData, hasLapiLockPercufixProduct, soNum);
         if (res?.messageCode === 200 && res?.messageType === 'success') {
             handleCloseModal();
             setLots({});
