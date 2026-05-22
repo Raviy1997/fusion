@@ -11,7 +11,8 @@ import {
     FormControl,
     RadioGroup,
     Radio,
-    Tooltip
+    Tooltip,
+    CircularProgress
 } from '@mui/material'
 import { Icon } from '@iconify/react'
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -44,7 +45,7 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
     const product = featuredProducts()
     const billFacility = useBillFacility()
     const router = useRouter()
-
+    const [addLoading, setAddLoading] = useState(false);
     const { handleAddToCartWithTracking, updateCartCounts } = useCart();
     const products = productDetails?.products || []
     const conditionalSku = products?.filter(
@@ -295,26 +296,30 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
             ...productDataList,
             ...conditionalDataList
         ];
+        try {
+            setAddLoading(true);
+            const hasLapiLockPercufixProduct = (isCartHasLapiLockProduct || isCartHasPercufixProduct || isCartHascapcodeProducts) ? submission : 'sterile'
 
-        const hasLapiLockPercufixProduct = (isCartHasLapiLockProduct || isCartHasPercufixProduct || isCartHascapcodeProducts) ? submission : 'sterile'
+            const res = await product.addToCartSterileProduct(updatedData, hasLapiLockPercufixProduct, soNum);
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                handleCloseModal();
+                setLots({});
+                setShowValidation(false);
+                setPrices({});
+                setQuantity(1);
+                setSelectedProducts({});
 
-        const res = await product.addToCartSterileProduct(updatedData, hasLapiLockPercufixProduct, soNum);
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            handleCloseModal();
-            setLots({});
-            setShowValidation(false);
-            setPrices({});
-            setQuantity(1);
-            setSelectedProducts({});
+                if (setFlag) setFlag(true);
 
-            if (setFlag) setFlag(true);
-
-            if (soNum) {
-                billFacility.fetchEditItem(soNum);
-            } else if (typeof onItemAdded === 'function') {
-                onItemAdded();
-                billFacility.fetchBillFacilities();
+                if (soNum) {
+                    billFacility.fetchEditItem(soNum);
+                } else if (typeof onItemAdded === 'function') {
+                    onItemAdded();
+                    billFacility.fetchBillFacilities();
+                }
             }
+        } finally {
+            setAddLoading(false);
         }
     };
 
@@ -1041,7 +1046,13 @@ const AddItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, i
                         )}
                 </DialogContent >
                 <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }} >
-                    <Button variant='contained' color='warning' type='submit' onClick={() => handleAdd()} disabled={isAddDisabled}> Add </Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={() => handleAdd()} disabled={isAddDisabled}>
+                        {addLoading ? (
+                            <CircularProgress size={20} color="inherit" />
+                        ) : (
+                            "Add"
+                        )}
+                    </Button>
                 </DialogActions >
             </Dialog >
 
