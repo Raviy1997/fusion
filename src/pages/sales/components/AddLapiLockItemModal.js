@@ -13,7 +13,8 @@ import {
     Radio,
     Checkbox,
     RadioGroup,
-    FormControl
+    FormControl,
+    CircularProgress
 } from '@mui/material'
 import { Icon } from '@iconify/react'
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -614,6 +615,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
             return isNowUnlocked;
         });
     };
+    const [addLoading, setAddLoading] = useState(false);
     const handleSaveModal = async () => {
         await handleAddOrEditCartItem(); // your save logic
         setPendingAddOnCode(null);
@@ -718,6 +720,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
     };
 
     const handleAdd = async () => {
+        if (addLoading) return;
         const hasImplantItem = cartItems.some(item => item.item_type === "Implant");
         const hasAddOnItem = cartItems.some(item => item.item_type === "Add-ons");
         // if (!hasImplantItem && !hasAddOnItem) {
@@ -725,36 +728,39 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
             toast.error("No line item selected. At least one Implant or Add-ons item must be selected to continue.");
             return;
         }
+        try {
+            setAddLoading(true);
+            const productItem = {
+                product_type: "Normal",
+                item_type: "Normal",
+                partId: product?.partId,
+                product_number: product?.num,
+                product_name: product?.description,
+                upc: "",
+                qnt: quantity,
+                image: product?.image,
+                unit_price: price,
+                availability: productDetails?.total?.avl_for_sale === undefined ? 0 : productDetails?.total?.avl_for_sale,
+                uom: product?.uom,
+                lot_num: "",
+                note: "",
+                total_price: price,
+                default_unit_price: Number(product?.best_price).toFixed(2)
+            };
 
-        const productItem = {
-            product_type: "Normal",
-            item_type: "Normal",
-            partId: product?.partId,
-            product_number: product?.num,
-            product_name: product?.description,
-            upc: "",
-            qnt: quantity,
-            image: product?.image,
-            unit_price: price,
-            availability: productDetails?.total?.avl_for_sale === undefined ? 0 : productDetails?.total?.avl_for_sale,
-            uom: product?.uom,
-            lot_num: "",
-            note: "",
-            total_price: price,
-            default_unit_price: Number(product?.best_price).toFixed(2)
-        };
+            const updatedCartItems = [...cartItems, productItem];
 
-        const updatedCartItems = [...cartItems, productItem];
-
-        const res = await productsArray.addToCartLapiLockProduct(updatedCartItems, submissionType, soNum)
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            if (router?.query?.so_num) {
-                billFacility.fetchEditItem(router?.query?.so_num)
+            const res = await productsArray.addToCartLapiLockProduct(updatedCartItems, submissionType, soNum)
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                if (router?.query?.so_num) {
+                    billFacility.fetchEditItem(router?.query?.so_num)
+                }
+                billFacility.fetchBillFacilities()
+                handleCloseWithReset()
             }
-            billFacility.fetchBillFacilities()
-            handleCloseWithReset()
+        } finally {
+            setAddLoading(false);
         }
-
     };
 
 
@@ -1577,7 +1583,16 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                     </Grid>
                 </DialogContent>
                 <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }} >
-                    <Button variant='contained' color='warning' type='submit' onClick={handleAdd}>Add</Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={handleAdd} disabled={addLoading}
+                    >
+                        {addLoading ? (
+                            <>
+                                <CircularProgress size={20} sx={{ color: "#fff", mr: 1 }} />
+                                Adding...
+                            </>
+                        ) : (
+                            "Add"
+                        )}</Button>
                 </DialogActions >
             </Dialog >
 
