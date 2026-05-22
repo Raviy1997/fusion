@@ -257,15 +257,18 @@ const UsersProvider = ({ children }) => {
 
             const response = await apiRequest({
                 url: settingsConfig.getUserRolePermissions,
-                method: 'POST',
+                method: 'PUT',
                 data: payload,
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded'
                 },
                 token
             })
-            toast.success("Permissions updated successfully")
-
+            if (response?.messageCode === 200 && response?.messageType === 'success') {
+                toast.success(response?.message)
+            } else {
+                toast.error(response?.message || 'Failed to update permissions')
+            }
             return response
 
         } catch (error) {
