@@ -3377,11 +3377,11 @@ const createSalesOrder = () => {
             {
                 openStepAdd &&
                 // <AddCapCodesModal open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} soNum='' />
-                <AddCapCodesModalV2 open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} soNum='' searchProductList={implantsProducts} selectedFacilityDetails={selectedFacilityDetails} />
+                <AddCapCodesModalV2 open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} soNum='' searchProductList={implantsProducts} selectedFacilityDetails={selectedFacilityDetails} cartProducts={cartProducts} />
             }
             {/* <EditCapCodesModal open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} searchProductList={searchProductList} /> */}
             {openCapCode &&
-                <EditCapCodesModalV2 open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} searchProductList={implantsProducts} selectedFacilityDetails={selectedFacilityDetails} />
+                <EditCapCodesModalV2 open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} searchProductList={implantsProducts} selectedFacilityDetails={selectedFacilityDetails} capcodeCartItems={cartProducts} />
             }
 
             {openSterileAddItem &&

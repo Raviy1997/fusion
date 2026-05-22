@@ -99,6 +99,7 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
 
     useEffect(() => {
         const onResize = () => setIsMobile(window.innerWidth < 600)
+        onResize() 
         window.addEventListener('resize', onResize)
         return () => window.removeEventListener('resize', onResize)
     }, [])
@@ -466,15 +467,15 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
     }
 
     // styles
-    const container = { maxWidth: 1200, margin: '0 auto', fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif", padding: '0 10px' }
+    const container = { maxWidth: 1200, margin: '0 auto', fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif", padding: '0 10px', overflowX: 'hidden', boxSizing: 'border-box' }
     const headerStyle = { background: 'linear-gradient(135deg, #f5a623 0%, #f7931e 100%)', color: 'white', padding: '25px 30px', borderRadius: '10px 10px 0 0' }
-    const summaryCardsContainer = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12, padding: 16, background: 'white', borderBottom: '1px solid #eee' }
-    const summaryCard = { background: '#f9f9f9', padding: '15px 20px', borderRadius: 8, borderLeft: '4px solid #f5a623' }
+    const summaryCardsContainer = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, padding: 16, background: 'white', borderBottom: '1px solid #eee' }
+    const summaryCard = { background: '#f9f9f9', padding: isMobile ? '12px 14px' : '15px 20px', borderRadius: 8, borderLeft: '4px solid #f5a623', minWidth: 0 }
     const summaryLabel = { fontSize: 11, color: '#666', textTransform: 'uppercase', margin: 0, fontWeight: 600, letterSpacing: 0.5 }
-    const summaryValue = { fontSize: 24, fontWeight: 600, color: '#333', marginTop: 5 }
+    const summaryValue = { fontSize: isMobile ? 20 : 24, fontWeight: 600, color: '#333', marginTop: 5, lineHeight: 1.2, whiteSpace: 'nowrap' }
     const summarySubtext = { fontSize: 11, color: '#999', marginTop: 4 }
     const sectionHeader = { fontSize: 13, color: '#666', marginBottom: 12, textTransform: 'uppercase', fontWeight: 600, letterSpacing: 0.5 }
-    const analyticsGrid = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14, padding: 16, background: 'white', borderBottom: '1px solid #eee' }
+    const analyticsGrid = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, padding: 16, background: 'white', borderBottom: '1px solid #eee' }
     const analyticsCol = { padding: isMobile ? 10 : 15, background: '#fafafa', borderRadius: 8 }
     const rankRow = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 0', borderBottom: '1px solid #f0f0f0', fontSize: 13, cursor: 'pointer' }
     const rankName = { color: '#333', flex: '1 1 auto', minWidth: 0, marginRight: 8, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 12 }
@@ -550,12 +551,12 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                 </div>
                                 <div style={summaryCard}>
                                     <p style={summaryLabel}>Total Sales</p>
-                                    <div style={summaryValue}>${analytics.totalSales.toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
+                                    <div style={summaryValue}>{isMobile ? fmtCompact(analytics.totalSales) : `$${analytics.totalSales.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}</div>
                                     {renderSparkline()}
                                 </div>
                                 <div style={summaryCard}>
                                     <p style={summaryLabel}>Avg Order</p>
-                                    <div style={summaryValue}>${analytics.avgOrderSize.toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
+                                    <div style={summaryValue}>{isMobile ? fmtCompact(analytics.avgOrderSize) : `$${analytics.avgOrderSize.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}</div>
                                     <div style={summarySubtext}>Range: ${analytics.smallestOrder.toFixed(0)}–${analytics.largestOrder.toFixed(0)}</div>
                                 </div>
                                 <div style={summaryCard}>
@@ -638,7 +639,7 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                             </div>
                         )}
 
-                        //search n sort
+                        {/* search n sort */}
                         {!isDisabled && (
                             <div style={{ background: 'white', padding: '15px 20px', borderBottom: '1px solid #eee', display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
                                 <CustomTextField
@@ -662,22 +663,23 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                     </span>
                                 )}
                                 <span style={{ fontSize: 13, color: '#666', marginLeft: 'auto' }}>
-                                    Showing {filteredReports.length} of {reports.length} orders · <strong style={{ color: '#f5a623' }}>${filteredTotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}</strong>
+                                    Showing {filteredReports.length} of {reports.length} orders · <strong style={{ color: '#f5a623' }}>${filteredTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
                                 </span>
                             </div>
                         )}
 
-                        // view toggles
+                       {/* view toggle */}
                         {!isDisabled && (
                             <div style={{ background: 'white', padding: '12px 20px', borderBottom: '1px solid #eee', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
                                 <h3 style={{ ...sectionHeader, margin: 0 }}>Order Details</h3>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
                                     <button onClick={() => setViewMode('detail')} style={{
                                         display: 'flex', alignItems: 'center', gap: 5, padding: '6px 14px', borderRadius: 6,
                                         border: `1px solid ${viewMode === 'detail' ? '#f5a623' : '#e0e0e0'}`,
                                         background: viewMode === 'detail' ? '#fff8ee' : '#f5f5f5',
                                         cursor: 'pointer', fontSize: 12, fontWeight: 600,
                                         color: viewMode === 'detail' ? '#f5a623' : '#555',
+                                        whiteSpace: 'nowrap', flex: '0 0 auto',
                                     }}>
                                         <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                                             <rect x="0" y="0" width="14" height="3" rx="1" fill={viewMode === 'detail' ? '#f5a623' : '#aaa'} />
@@ -692,6 +694,7 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                         background: viewMode === 'summary' ? '#fff8ee' : '#f5f5f5',
                                         cursor: 'pointer', fontSize: 12, fontWeight: 600,
                                         color: viewMode === 'summary' ? '#f5a623' : '#555',
+                                        whiteSpace: 'nowrap', flex: '0 0 auto',
                                     }}>
                                         <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                                             <rect x="0" y="0" width="14" height="14" rx="1" stroke={viewMode === 'summary' ? '#f5a623' : '#aaa'} strokeWidth="1.2" fill="none" />
@@ -706,6 +709,7 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                             display: 'flex', alignItems: 'center', gap: 6, padding: '6px 14px', borderRadius: 6,
                                             border: '1px solid #e0e0e0', background: '#f5f5f5',
                                             cursor: 'pointer', fontSize: 12, fontWeight: 600, color: '#555',
+                                            whiteSpace: 'nowrap', flex: '0 0 auto',
                                         }}>
                                             {allCollapsed ? '▶ Expand All' : '▼ Collapse All'}
                                         </button>
@@ -714,7 +718,7 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                             </div>
                         )}
 
-                        //orders 
+                        {/* order */}
                         {isDisabled ? (
                             <div style={{ padding: 40, textAlign: 'center', background: 'white' }}>
                                 <p style={{ color: '#999', fontSize: 14 }}>No orders available.</p>
@@ -778,7 +782,7 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                                                 <td data-label="Rep" style={tdStyle}>{order.salesman || '-'}</td>
                                                                 <td data-label="Date" style={{ ...tdStyle, whiteSpace: 'nowrap' }}>{order.applied_date || '-'}</td>
                                                                 <td data-label="Items" style={{ ...tdStyle, textAlign: 'right' }}>{itemCount}</td>
-                                                                <td data-label="Total" style={{ ...tdStyle, textAlign: 'right', fontWeight: 600, color: '#333' }}>${parseFloat(order.subtotal || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+                                                                <td data-label="Total" style={{ ...tdStyle, textAlign: 'right', fontWeight: 600, color: '#333' }}>${parseFloat(order.subtotal || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                                                             </tr>
                                                         )
                                                     })}
@@ -890,7 +894,7 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                                             </div>
                                         </div>
                                         <div style={{ fontSize: 24, fontWeight: 600 }}>
-                                            ${filteredTotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                            ${filteredTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                         </div>
                                     </div>
                                 )}
@@ -899,7 +903,7 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                     </div>
                 </div>
 
-                // PDF render cont 
+                {/* PDF render cont */}
                 <div ref={hiddenContainerRef} style={{ position: 'absolute', left: '-9999px', top: 0 }}>
                     {pages.map((page, i) => (
                         <div
