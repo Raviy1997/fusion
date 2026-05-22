@@ -154,13 +154,13 @@ const SalesReportProvider = ({ children }) => {
                 appendParam('location-group', locationGroup);
             }
 
-            if (isAllSalesPersons) {
+            if (isAllFacilities) {
                 appendParam('my_facility', myFacility);
             } else {
                 appendParam('my_facility', myFacility);
             }
 
-            if (isAllFacilities) {
+            if (isAllSalesPersons) {
                 appendParam('salesperson', salesPerson);
             } else {
                 appendParam('salesperson', salesPerson);
