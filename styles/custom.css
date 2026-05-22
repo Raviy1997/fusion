@@ -345,7 +345,7 @@ small,
 .cus-radiobtn .MuiRadio-root {
   padding: 4px;
   position: relative;
-  z-index: 2;
+  z-index: 1;
 }
 
 .cus-radiobtn .MuiFormControlLabel-root {
@@ -2670,7 +2670,11 @@ body .layout-vertical-nav:hover .vertical-sidebar .MuiTypography-caption.menu-ti
 .layout-vertical-nav:hover .vertical-sidebar .MuiTypography-caption {
   text-align: left;
 }
-
+.layout-vertical-nav .fusion-logo-block .fo-logo-full {
+    display: none; 
+}
+.layout-vertical-nav:hover .fusion-logo-block .fo-logo-full ,
+.layout-vertical-nav.drawer-expanded .fusion-logo-block .fo-logo-full  {display:block;opacity:1;}
 /***************************************************************************media*****************************************************************************/
 
 @media (min-width: 0px) and (max-width: 567px) {

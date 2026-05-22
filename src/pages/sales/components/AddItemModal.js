@@ -187,10 +187,8 @@ const AddItemModal = ({ open, handleClose, productDetails, onItemAdded, allograf
                 if (soNum) {
                     billFacility.fetchEditItem(soNum)
                 } else if (typeof onItemAdded === 'function') {
-                    setTimeout(() => {
-                        onItemAdded();
-                    }, 0);
-                    // billFacility.fetchBillFacilities()
+                    onItemAdded();
+                    billFacility.fetchBillFacilities()
                 }
             }
         } finally {
