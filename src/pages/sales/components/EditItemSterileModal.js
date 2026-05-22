@@ -10,7 +10,8 @@ import {
     FormControlLabel,
     FormControl,
     RadioGroup,
-    Radio
+    Radio,
+    CircularProgress
 } from '@mui/material'
 import { Icon } from '@iconify/react'
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -39,11 +40,12 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     }
 }))
 
-const EditItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, isPriceLocked, myRole, flag, setFlag, conditionalSku }) => {
+const EditItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, isPriceLocked, myRole, flag, setFlag, conditionalSku, lapiLockProducts, percufixProducts, cartProducts, submission, capcodeProducts }) => {
+
     const product = featuredProducts()
     const billFacility = useBillFacility()
     const router = useRouter()
-
+    const [editLoading, setEditLoading] = useState(false);
     const { handleAddToCartWithTracking, updateCartCounts } = useCart();
     const products = useMemo(
         () =>
@@ -83,6 +85,22 @@ const EditItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, 
     const [editedPrices, setEditedPrices] = useState({});
     const allograftRequriedFieldProducts = billFacility?.billFacilities?.fb_specific_allograft_subbranches_products || []
     const soNum = router?.query?.so_num
+
+    const isCartHasLapiLockProduct = cartProducts?.some(
+        item =>
+            lapiLockProducts?.includes(item.product_number) &&
+            item?.product_type === 'Normal' &&
+            item?.item_type === 'Normal'
+    );
+    const isCartHasPercufixProduct = cartProducts?.some(item => percufixProducts?.includes(item.product_number) &&
+        item?.product_type === 'Normal' &&
+        item?.item_type === 'Normal'
+    );
+
+    const isCartHascapcodeProducts = cartProducts?.some(item => capcodeProducts?.includes(item.product_number) &&
+        item?.product_type === 'Normal' &&
+        item?.item_type === 'Normal'
+    );
 
     const isLotInvalid = (key) => {
         return !lots[key]?.trim();
@@ -248,125 +266,131 @@ const EditItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, 
                 : false);
 
         if (!hasSelectedProduct || hasInvalidLot) return;
-
-        const productDataList = products.map((product, index) => {
-            const productData = product?.product || product;
-            const isSelected = !!selectedProducts[index];
-
-            const dynamicType = isSelected ? 'Normal' : 'Sterile';
-            const dynamicImplantType = isSelected ? 'Normal' : 'Implant';
-
-            return {
-                product_type: dynamicType,
-                item_type: dynamicImplantType,
-
-                partId: productData?.partId,
-                product_number: productData?.product_number || productData?.num,
-                product_name: productData?.product_name || productData?.description,
-                upc: productData?.upc,
-
-                qty: quantity || 1,
-                unit_price: Number(prices[index] || 0),
-                total_price: Number(prices[index] || 0) * (quantity || 1),
-
-                availability: product?.total?.avl_for_sale || product?.availability || 0,
-                uom: productData?.uom || '',
-
-                lot_num: lots[index] || '',
-                note: '',
-
-                default_unit_price: getPriceByRule(productData, isSelected),
-
-                product_image: productData?.image || '',
-                so_num: soNum || '',
-
-                parentItemId: productData?.parentItemId || '',
-                is_included_on_facility_invoice: isSelected,
-                is_conditional_sku: productData?.is_conditional_sku || false,
-                is_parent_item: productData?.is_parent_item || false
-            };
-        });
-
-
-        const selectedConditional = filteredConditionalSku.find(
-            item => item.product?.num === selectedConditionalSku
-        );
-
-        const conditionalDataList = selectedConditional
-            ? (() => {
-                const productData = selectedConditional?.product || {};
-                const key = productData?.num;
-
-                const isSelected = !!selectedProducts[key];
+        try {
+            setEditLoading(true);
+            const productDataList = products.map((product, index) => {
+                const productData = product?.product || product;
+                const isSelected = !!selectedProducts[index];
 
                 const dynamicType = isSelected ? 'Normal' : 'Sterile';
                 const dynamicImplantType = isSelected ? 'Normal' : 'Implant';
 
-                const matchedProduct = productDetails?.find(
-                    p => p.product_number === key
-                );
-
-                const finalProduct = matchedProduct || productData;
-
-                return [{
+                return {
                     product_type: dynamicType,
                     item_type: dynamicImplantType,
 
-                    partId: finalProduct?.partId,
-                    product_number: finalProduct?.product_number || finalProduct?.num,
-                    product_name: finalProduct?.product_name || finalProduct?.description,
-                    upc: finalProduct?.upc,
+                    partId: productData?.partId,
+                    product_number: productData?.product_number || productData?.num,
+                    product_name: productData?.product_name || productData?.description,
+                    upc: productData?.upc,
 
                     qty: quantity || 1,
-                    unit_price: Number(prices[key] || 0),
-                    total_price: Number(prices[key] || 0) * (quantity || 1),
+                    unit_price: Number(prices[index] || 0),
+                    total_price: Number(prices[index] || 0) * (quantity || 1),
 
-                    availability: selectedConditional?.total?.avl_for_sale || 0,
-                    uom: finalProduct?.uom || '',
+                    availability: product?.total?.avl_for_sale || product?.availability || 0,
+                    uom: productData?.uom || '',
 
-                    lot_num: lots[key] || '',
+                    lot_num: lots[index] || '',
                     note: '',
 
-                    default_unit_price: getPriceByRule(finalProduct, isSelected),
+                    default_unit_price: getPriceByRule(productData, isSelected),
 
-                    product_image: finalProduct?.image || '',
+                    product_image: productData?.image || '',
                     so_num: soNum || '',
 
                     parentItemId: productData?.parentItemId || '',
                     is_included_on_facility_invoice: isSelected,
                     is_conditional_sku: productData?.is_conditional_sku || false,
                     is_parent_item: productData?.is_parent_item || false
-                }];
-            })()
-            : [];
+                };
+            });
 
-        const updatedData = [
-            ...productDataList,
-            ...conditionalDataList
-        ];
 
-        const res = await product.addToCartSterileProduct(
-            updatedData,
-            'sterile',
-            soNum
-        );
+            const selectedConditional = filteredConditionalSku.find(
+                item => item.product?.num === selectedConditionalSku
+            );
 
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            handleCloseModal();
-            setLots({});
-            setShowValidation(false);
-            setPrices({});
-            setQuantity(1);
-            setSelectedProducts({});
+            const conditionalDataList = selectedConditional
+                ? (() => {
+                    const productData = selectedConditional?.product || {};
+                    const key = productData?.num;
 
-            if (setFlag) setFlag(true);
+                    const isSelected = !!selectedProducts[key];
 
-            if (soNum) {
-                billFacility.fetchEditItem(soNum);
-            } else if (typeof onItemAdded === 'function') {
-                onItemAdded();
-                billFacility.fetchBillFacilities();
+                    const dynamicType = isSelected ? 'Normal' : 'Sterile';
+                    const dynamicImplantType = isSelected ? 'Normal' : 'Implant';
+
+                    const matchedProduct = productDetails?.find(
+                        p => p.product_number === key
+                    );
+
+                    const finalProduct = matchedProduct || productData;
+
+                    return [{
+                        product_type: dynamicType,
+                        item_type: dynamicImplantType,
+
+                        partId: finalProduct?.partId,
+                        product_number: finalProduct?.product_number || finalProduct?.num,
+                        product_name: finalProduct?.product_name || finalProduct?.description,
+                        upc: finalProduct?.upc,
+
+                        qty: quantity || 1,
+                        unit_price: Number(prices[key] || 0),
+                        total_price: Number(prices[key] || 0) * (quantity || 1),
+
+                        availability: selectedConditional?.total?.avl_for_sale || 0,
+                        uom: finalProduct?.uom || '',
+
+                        lot_num: lots[key] || '',
+                        note: '',
+
+                        default_unit_price: getPriceByRule(finalProduct, isSelected),
+
+                        product_image: finalProduct?.image || '',
+                        so_num: soNum || '',
+
+                        parentItemId: productData?.parentItemId || '',
+                        is_included_on_facility_invoice: isSelected,
+                        is_conditional_sku: productData?.is_conditional_sku || false,
+                        is_parent_item: productData?.is_parent_item || false
+                    }];
+                })()
+                : [];
+
+            const updatedData = [
+                ...productDataList,
+                ...conditionalDataList
+            ];
+
+            const hasLapiLockPercufixProduct = (isCartHasLapiLockProduct || isCartHasPercufixProduct || isCartHascapcodeProducts) ? submission : 'sterile'
+
+            const res = await product.addToCartSterileProduct(
+                updatedData,
+                hasLapiLockPercufixProduct,
+                soNum
+            );
+
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                handleCloseModal();
+                setLots({});
+                setShowValidation(false);
+                setPrices({});
+                setQuantity(1);
+                setSelectedProducts({});
+
+                if (setFlag) setFlag(true);
+
+                if (soNum) {
+                    billFacility.fetchEditItem(soNum);
+                } else if (typeof onItemAdded === 'function') {
+                    onItemAdded();
+                    billFacility.fetchBillFacilities();
+                }
             }
+        } finally {
+            setEditLoading(false);
         }
     };
     const hasNoSelection = !Object.values(selectedProducts).some(Boolean);
@@ -1063,7 +1087,11 @@ const EditItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, 
 
                 </DialogContent >
                 <DialogActions className="cus-secondary-greenbtn" sx={{ border: '1px solid rgba(0, 0, 0, 0.05)', pt: 5 }} >
-                    <Button variant='contained' color='warning' type='submit' onClick={() => handleAdd()} disabled={isAddDisabled}> Add </Button>
+                    <Button variant='contained' color='warning' type='submit' onClick={() => handleAdd()} disabled={isAddDisabled}>  {editLoading ? (
+                        <CircularProgress size={20} color="inherit" />
+                    ) : (
+                        "Add"
+                    )} </Button>
                 </DialogActions >
             </Dialog >
 
