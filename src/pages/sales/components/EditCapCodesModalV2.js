@@ -38,7 +38,7 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     }
 }))
 
-const EditCapCodesModalV2 = ({ open, handleClose, productDetails, cartProducts, soNum, searchProductList, selectedFacilityDetails }) => {
+const EditCapCodesModalV2 = ({ open, handleClose, productDetails, cartProducts, soNum, searchProductList, selectedFacilityDetails, capcodeCartItems }) => {
 
     const wrapperRef = useRef(null);
     const inputRef = useRef(null);
@@ -394,18 +394,32 @@ const EditCapCodesModalV2 = ({ open, handleClose, productDetails, cartProducts, 
                                         }
 
                                         onChange={async (event, newValue) => {
-
-                                            setSelectedImplants(newValue);
-
-                                            for (let implant of newValue) {
-                                                if (!cartItems.some(
-                                                    item => item.product_number === implant.product_num
-                                                )) {
-                                                    await handleProductDetail(event, implant.product_num);
-                                                }
+                                            const latestImplant = newValue[newValue.length - 1];
+                                            if (!latestImplant) return;
+                                            const isAlreadyAdded = capcodeCartItems?.some(
+                                                item => item.product_number === latestImplant.product_num
+                                            );
+                                            if (isAlreadyAdded) {
+                                                toast.error(
+                                                    <>
+                                                        Duplicate Item Detected
+                                                        <br />
+                                                        Item already added into the cart
+                                                    </>
+                                                );
+                                                return;
                                             }
+                                            setSelectedImplants(newValue);
+                                            const isAdded = await handleProductDetail(
+                                                event,
+                                                latestImplant.product_num
+                                            );
 
-                                            if (inputRef.current) inputRef.current.blur();
+                                            if (!isAdded) return;
+
+                                            if (inputRef.current) {
+                                                inputRef.current.blur();
+                                            }
                                             setIsInputFocused(false);
                                         }}
 
