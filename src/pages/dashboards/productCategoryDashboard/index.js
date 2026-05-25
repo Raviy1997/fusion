@@ -342,7 +342,7 @@ const index = () => {
                 axisTicks: { show: false }
             },
             yaxis: {
-                labels: { maxWidth: 300, style: { colors: '#666', fontSize: '13px', fontWeight: 500 } }
+                labels: { style: { colors: '#666', fontSize: '13px', fontWeight: 500 } }
             },
             legend: {
                 position: isMobile ? 'bottom' : 'right',

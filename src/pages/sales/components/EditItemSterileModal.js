@@ -40,8 +40,7 @@ const CustomCloseButton = styled(IconButton)(({ theme }) => ({
     }
 }))
 
-const EditItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, isPriceLocked, myRole, flag, setFlag, conditionalSku, lapiLockProducts, percufixProducts, cartProducts, submission, capcodeProducts }) => {
-
+const EditItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, isPriceLocked, myRole, flag, setFlag, conditionalSku }) => {
     const product = featuredProducts()
     const billFacility = useBillFacility()
     const router = useRouter()
@@ -85,22 +84,6 @@ const EditItemSterileModal = ({ open, handleClose, productDetails, onItemAdded, 
     const [editedPrices, setEditedPrices] = useState({});
     const allograftRequriedFieldProducts = billFacility?.billFacilities?.fb_specific_allograft_subbranches_products || []
     const soNum = router?.query?.so_num
-
-    const isCartHasLapiLockProduct = cartProducts?.some(
-        item =>
-            lapiLockProducts?.includes(item.product_number) &&
-            item?.product_type === 'Normal' &&
-            item?.item_type === 'Normal'
-    );
-    const isCartHasPercufixProduct = cartProducts?.some(item => percufixProducts?.includes(item.product_number) &&
-        item?.product_type === 'Normal' &&
-        item?.item_type === 'Normal'
-    );
-
-    const isCartHascapcodeProducts = cartProducts?.some(item => capcodeProducts?.includes(item.product_number) &&
-        item?.product_type === 'Normal' &&
-        item?.item_type === 'Normal'
-    );
 
     const isLotInvalid = (key) => {
         return !lots[key]?.trim();
