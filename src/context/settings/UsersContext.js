@@ -307,8 +307,12 @@ const UsersProvider = ({ children }) => {
                 },
                 token
             })
-
-            toast.success("Permissions updated successfully")
+            if (response?.messageCode === 200 && response?.messageType === "success") {
+                toast.success(response?.message)
+            }
+            else {
+                toast.error(response?.message)
+            }
             return response
 
         } catch (error) {
