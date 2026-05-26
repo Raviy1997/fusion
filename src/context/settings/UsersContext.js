@@ -235,21 +235,64 @@ const UsersProvider = ({ children }) => {
             setLoadingPermissions(prev => ({ ...prev, [key]: false }))
         }
     }
+    // const saveRolePermissions = async (userID, allPermissions) => {
+    //     setLoading(true)
+
+    //     try {
+    //         const activePermissions = Object.values(allPermissions)
+    //             .flat()
+    //             .filter(item => item.isActive === 1)
+    //             .map(item => ({
+    //                 widgetID: item.widgetID,
+    //                 widgetName: item.widgetName,
+    //                 foMainMenuID: item.foMainMenuID,
+    //                 foMainMenuItemsID: item.foMainMenuItemsID || 0,
+    //                 pageName: item.pageName,
+    //                 isActive: 1,
+    //                 actionStatus: item.isActive === 1 ? 1 : 0
+    //             }))
+
+    //         const payload = new URLSearchParams()
+    //         payload.append('userID', userID)
+    //         payload.append('widget_permissions', JSON.stringify(activePermissions))
+
+    //         const response = await apiRequest({
+    //             url: settingsConfig.getUserRolePermissions,
+    //             method: 'POST',
+    //             data: payload,
+    //             headers: {
+    //                 'Content-Type': 'application/x-www-form-urlencoded'
+    //             },
+    //             token
+    //         })
+    //         toast.success("Permissions updated successfully")
+
+    //         return response
+
+    //     } catch (error) {
+    //         console.error("Save permission error", error)
+    //         toast.error("Failed to save permissions")
+    //     } finally {
+    //         setLoading(false)
+    //     }
+    // }
     const saveRolePermissions = async (userID, allPermissions) => {
         setLoading(true)
 
         try {
-            const activePermissions = Object.values(allPermissions)
+            const activeItems = Object.values(allPermissions)
                 .flat()
                 .filter(item => item.isActive === 1)
-                .map(item => ({
-                    widgetID: item.widgetID,
-                    widgetName: item.widgetName,
-                    foMainMenuID: item.foMainMenuID,
-                    foMainMenuItemsID: item.foMainMenuItemsID || 0,
-                    pageName: item.pageName,
-                    isActive: 1
-                }))
+
+            const activePermissions = activeItems.map(item => ({
+                widgetID: item.widgetID,
+                widgetName: item.widgetName,
+                foMainMenuID: item.foMainMenuID,
+                foMainMenuItemsID: item.foMainMenuItemsID || 0,
+                pageName: item.pageName,
+                isActive: 1,
+                actionStatus: activeItems.length === 1 ? 0 : 1
+            }))
 
             const payload = new URLSearchParams()
             payload.append('userID', userID)
@@ -264,10 +307,11 @@ const UsersProvider = ({ children }) => {
                 },
                 token
             })
-            if (response?.messageCode === 200 && response?.messageType === 'success') {
+            if (response?.messageCode === 200 && response?.messageType === "success") {
                 toast.success(response?.message)
-            } else {
-                toast.error(response?.message || 'Failed to update permissions')
+            }
+            else {
+                toast.error(response?.message)
             }
             return response
 
@@ -378,6 +422,7 @@ const UsersProvider = ({ children }) => {
             setIsImpersonating(true)
             setLoading(false)
 
+            window.location.reload()
 
             return response
         } catch (error) {
