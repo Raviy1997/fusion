@@ -3350,6 +3350,7 @@ const editCreateSalesOrder = () => {
                 <AddCapCodesModalV2 open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} soNum={soNum} searchProductList={implantsProducts} cartProducts={cartProducts} />
             }
             {/* <EditCapCodesModal open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} soNum={soNum} /> */}
+
             {openCapCode &&
                 <EditCapCodesModalV2 open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} soNum={soNum} searchProductList={implantsProducts} capcodeCartItems={cartProducts} />
             }
