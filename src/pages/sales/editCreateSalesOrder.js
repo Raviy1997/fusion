@@ -3350,10 +3350,13 @@ const editCreateSalesOrder = () => {
                 <AddCapCodesModalV2 open={openStepAdd} handleClose={handleClickCloseStepAdd} productDetails={productDetails} soNum={soNum} searchProductList={implantsProducts} />
             }
             {/* <EditCapCodesModal open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} soNum={soNum} /> */}
-            <EditCapCodesModalV2 open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} soNum={soNum} searchProductList={implantsProducts} />
+            {openCapCode &&
+                <EditCapCodesModalV2 open={openCapCode} handleClose={handleClickEditCloseCapCode} productDetails={productDetails} cartProducts={selectedCapCodeProducts} soNum={soNum} searchProductList={implantsProducts} capcodeCartItems={cartProducts} />
+            }
 
-            <AddItemSterileModal open={openSterileAddItem} handleOpen={handleClickOpenSterileAddItem} handleClose={handleClickCloseSterileAddItem} productDetails={productDetails} onItemAdded={handleUpdateProduct} isPriceLocked={getIsPriceLocked || isPriceLocked} myRole={myRole} />
-
+            {openSterileAddItem &&
+                <AddItemSterileModal open={openSterileAddItem} handleOpen={handleClickOpenSterileAddItem} handleClose={handleClickCloseSterileAddItem} productDetails={productDetails} onItemAdded={handleUpdateProduct} isPriceLocked={getIsPriceLocked || isPriceLocked} myRole={myRole} lapiLockProducts={lapiLockProducts} percufixProducts={percufixProducts} cartProducts={cartProducts} submission={submissionType} capcodeProducts={capCodeProducts} />
+            }
             {openSterileEditItem &&
                 <EditItemSterileModal open={openSterileEditItem} handleOpen={handleClickOpenSterileEditItem} handleClose={handleClickCloseSterileEditItem} productDetails={productDetails} onItemAdded={handleItemAdded} isPriceLocked={getIsPriceLocked || isPriceLocked} myRole={myRole} conditionalSku={conditionalSku} />
             }
