@@ -18,6 +18,7 @@ import { useSpinner } from 'src/context/SpinnerContext'
 import { userRoles } from 'src/hooks/settings/userRole'
 import { DashboardSkeleton } from 'src/@core/layouts/DashboardSkeleton'
 import { getUrlName, logUserActivity } from 'src/@core/layouts/utils'
+import { useWidgetPermissions } from 'src/hooks/permissions/widgetPermissions'
 
 
 
@@ -172,6 +173,7 @@ const AclGuard = props => {
 
   const auth = useAuth()
   const router = useRouter()
+  const permissions = useWidgetPermissions()
 
 
   const roles = userRoles()
@@ -201,22 +203,26 @@ const AclGuard = props => {
   useEffect(() => {
     if (!auth?.user) return;
 
-    const sourceMenu =
-      auth?.user?.custom_menu_accessibility ??
-      auth?.user?.roleMenu ??
-      [];
+    const fetchPermissions = async () => {
+      const sourceMenu =
+        auth?.user?.custom_menu_accessibility ??
+        auth?.user?.roleMenu ??
+        [];
 
-    const currentPermission = getCurrentPagePermission(
-      sourceMenu,
-      router.asPath
-    );
-
-    if (currentPermission) {
-      localStorage.setItem(
-        'currentPagePermission',
-        JSON.stringify(currentPermission)
+      const currentPermission = getCurrentPagePermission(
+        sourceMenu,
+        router.asPath
       );
-    }
+
+      if (currentPermission) {
+        await permissions.fetchWidgetPermissions(
+          currentPermission?.main_menu_id,
+          currentPermission?.menu_item_id
+        );
+      }
+    };
+
+    fetchPermissions();
   }, [router.asPath, auth?.user]);
 
   useEffect(() => {

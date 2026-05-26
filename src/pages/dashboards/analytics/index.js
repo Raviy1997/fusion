@@ -88,11 +88,6 @@ const index = () => {
   const route = useRouter()
   const reports = useSalesReports()
 
-  const currentPagePermission = JSON.parse(localStorage.getItem('currentPagePermission'))
-
-  useEffect(() => {
-    permissions.fetchWidgetPermissions(currentPagePermission?.main_menu_id, currentPagePermission?.menu_item_id,)
-  }, [])
 
   useEffect(() => {
     productCategory.fetchDashboardAnalytics()
@@ -165,25 +160,6 @@ const index = () => {
   const isExpenseReportPermission = widgetPermissions?.some(
     item => item.widgetID === 15 && item.isActive === 1
   );
-
-  console.log({
-    isDivisionDropdownPermission,
-    isRegionDropdownPermission,
-    isDistributorDropdownPermission,
-    isSalespersonDropdownPermission,
-    isThisYearToDatePermission,
-    isMonthlySalesGoalPermission,
-    isAlertsPermission,
-    isMyTop10Permission,
-    isDoctorsTrendingChartsPermission,
-    isSalesTrendGraphWidgetPermission,
-    isTopProductUsagePermission,
-    isDistributorTrendingPermission,
-    isShippingEvaluationPermission,
-    isExpenseReportPermission,
-
-  }, "check permissionss");
-
 
   useEffect(() => {
     const isTableLoading =
@@ -4428,7 +4404,7 @@ const index = () => {
               </>
             )}
             {
-              (hasDistributorFilter) &&
+              (isDistributorDropdownPermission && hasDistributorFilter) &&
               <Grid item {...gridConfig.distributor}>
                 <Controller
                   name="distributors"
@@ -4445,308 +4421,142 @@ const index = () => {
                       return [defaultOption, ...others];
                     }, [updatedLocationGroupsData]);
                     const filteredDistributors = useMemo(
-
                       () =>
-
                         sortedDistributors.filter((d) =>
-
                           d.lg_name.toLowerCase().includes(distributorSearchTerm.toLowerCase())
-
                         ),
-
                       [sortedDistributors, distributorSearchTerm]
-
                     );
-
-
-
                     const sortedFilteredDistributors = useMemo(() => {
-
                       if (!Array.isArray(filteredDistributors)) return [];
-
-
-
                       const defaultItem = filteredDistributors.find(d => d.isDefault);
-
                       const rest = filteredDistributors.filter(d => !d.isDefault);
-
-
-
                       const active = [];
-
                       const inactive = [];
-
-
-
                       rest.forEach(d => {
-
                         if (d.lg_name?.includes('- Inactive')) {
-
                           inactive.push(d);
-
                         } else {
-
                           active.push(d);
-
                         }
-
                       });
-
-
-
                       const sortByName = (a, b) =>
-
                         a.lg_name
-
                           .replace(' - Inactive', '')
-
                           .localeCompare(b.lg_name.replace(' - Inactive', ''), undefined, {
-
                             sensitivity: 'base',
-
                           });
-
-
-
                       active.sort(sortByName);
-
                       inactive.sort(sortByName);
-
-
-
                       return defaultItem
-
                         ? [defaultItem, ...active, ...inactive]
-
                         : [...active, ...inactive];
-
                     }, [filteredDistributors]);
-
-
-
                     const [menuOpen, setMenuOpen] = useState(false);
-
                     const [highlightIndex, setHighlightIndex] = useState(-1);
-
                     const menuItemRefs = useRef([]);
-
-
-
                     const chooseItem = (dist) => {
-
                       if (!dist) return;
-
                       field.onChange(dist);
-
                       setDistributorSearchTerm('');
-
                       setMenuOpen(false);
-
                       setHighlightIndex(-1);
-
                     };
-
-
-
                     const handleInputChange = (e) => {
-
                       setDistributorSearchTerm(e.target.value);
-
                       setMenuOpen(true);
-
                     };
-
-
-
                     const handleSearchKeyDown = (e) => {
-
                       e.stopPropagation();
-
                       const max = sortedFilteredDistributors.length - 1;
-
                       if (e.key === 'ArrowDown') {
-
                         e.preventDefault();
-
                         setMenuOpen(true);
-
                         setHighlightIndex((prev) => (prev < max ? prev + 1 : max));
-
                       } else if (e.key === 'ArrowUp') {
-
                         e.preventDefault();
-
                         setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
-
                       } else if (e.key === 'Enter') {
-
                         e.preventDefault();
-
                         if (highlightIndex >= 0 && sortedFilteredDistributors[highlightIndex]) {
-
                           chooseItem(sortedFilteredDistributors[highlightIndex]);
-
                         }
-
                       } else if (e.key === 'Escape') {
-
                         e.preventDefault();
-
                         setMenuOpen(false);
-
                       }
-
                     };
-
-
-
                     const handleSelectOpen = () => setMenuOpen(true);
-
-
-
                     const handleSelectClose = () => {
-
                       setMenuOpen(false);
-
                       setHighlightIndex(-1);
-
                       setDistributorSearchTerm('');
-
                     };
-
-
-
                     useEffect(() => {
-
                       if (updatedLocationGroupsData?.length === 1) {
-
                         setValue("distributors", updatedLocationGroupsData[0], {
-
                           shouldValidate: true,
-
                         });
-
                       }
-
                     }, [updatedLocationGroupsData, setValue]);
-
-
-
                     return (
-
                       <CustomTextField
-
                         select
-
                         fullWidth
-
                         label="Distributors"
-
                         value={field.value?.lg_id || ''}
-
                         onChange={(e) => {
-
                           const val = e.target.value;
-
                           const selectedDist = updatedLocationGroupsData.find((d) => String(d.lg_id) === String(val));
-
                           field.onChange(selectedDist);
-
                           setDistributorSearchTerm('');
-
                           setMenuOpen(false);
-
                           setDistributorChanged(true)
-
                         }}
                         disabled={isSalesRep || isDistributor}
-
                         InputProps={{
-
                           ...field.InputProps,
-
                           readOnly: isSalesRep || isDistributor,
-
                           style: {
-
                             backgroundColor: isSalesRep || isDistributor ? '#f5f5f5' : 'inherit',
-
                             pointerEvents: isSalesRep || isDistributor ? 'none' : 'auto'
-
                           }
-
                         }}
-
                         SelectProps={{
-
                           displayEmpty: true,
-
                           renderValue: (selected) =>
-
                             selected
-
                               ? updatedLocationGroupsData.find((d) => d.lg_id === selected)?.lg_name || ''
-
                               : '-- Select Distributor --',
-
                           MenuProps: {
-
                             PaperProps: { sx: { maxHeight: 300 } },
-
                             MenuListProps: {
-
                               onKeyDown: (e) => e.stopPropagation(),
-
                               subheader: (
-
                                 <ListSubheader disableSticky>
-
                                   <TextField
-
                                     placeholder="Search distributor..."
-
                                     size="small"
-
                                     fullWidth
-
                                     value={distributorSearchTerm}
-
                                     onChange={handleInputChange}
-
                                     onKeyDown={handleSearchKeyDown}
-
                                     inputProps={{ autoComplete: 'off' }}
-
                                     inputRef={(input) => {
-
                                       if (input) setTimeout(() => input.focus(), 0);
-
                                     }}
-
                                     disabled={isSalesRep || isDistributor}
-
                                   />
-
                                 </ListSubheader>
-
                               ),
-
                             },
-
                             disableAutoFocusItem: true,
-
                             onClose: handleSelectClose,
-
                           },
-
                           open: menuOpen,
-
                           onOpen: handleSelectOpen,
-
                           onClose: handleSelectClose,
-
                         }}
-                      // sx={{ mb: 6 }}
                       >
                         {sortedFilteredDistributors.map((dist, index) => {
                           const isInactive = dist.lg_name?.includes('- Inactive');
@@ -4796,298 +4606,205 @@ const index = () => {
               </Grid>
             }
 
-            <Grid item {...gridConfig.salesperson}>
-              <Controller
-                name="salesPerson"
-
-                control={control}
-
-                render={({ field }) => {
-
-                  const value = field.value?.[0] || null;
-
-
-
-                  const allSalesPersonOptions = useMemo(
-
-                    () => [defaultSalesPersonOption, ...dynamicSalesPersonOptions],
-
-                    [dynamicSalesPersonOptions]
-
-                  );
-
-
-
-                  const filteredSalesPersons = useMemo(() => {
-
-                    return allSalesPersonOptions.filter((sp) => {
-
-                      if (sp.isDefault) return true;
-
-
-
-                      return sp.name
-
-                        .toLowerCase()
-
-                        .includes(salesPersonSearchTerm.toLowerCase());
-
-                    });
-
-                  }, [allSalesPersonOptions, salesPersonSearchTerm]);
-
-
-
-
-
-                  const sortedFilteredSalesPersons = useMemo(() => {
-
-                    if (!Array.isArray(filteredSalesPersons)) return [];
-
-
-
-                    const defaultOption = filteredSalesPersons.find(sp => sp.isDefault);
-
-                    const active = [];
-
-                    const inactive = [];
-
-
-
-                    filteredSalesPersons.forEach(sp => {
-
-                      if (sp.isDefault) return;
-
-
-
-                      if (sp.name?.includes('- Inactive')) {
-
-                        inactive.push(sp);
-
-                      } else {
-
-                        active.push(sp);
-
-                      }
-
-                    });
-
-
-
-                    const sortByName = (a, b) =>
-
-                      a.name
-
-                        .replace(' - Inactive', '')
-
-                        .localeCompare(
-
-                          b.name.replace(' - Inactive', ''),
-
-                          undefined,
-
-                          { sensitivity: 'base' }
-
-                        );
-
-
-
-                    active.sort(sortByName);
-
-                    inactive.sort(sortByName);
-
-
-
-                    return defaultOption
-
-                      ? [defaultOption, ...active, ...inactive]
-
-                      : [...active, ...inactive];
-
-                  }, [filteredSalesPersons]);
-
-
-
-
-
-                  const [menuOpen, setMenuOpen] = useState(false);
-
-                  const [highlightIndex, setHighlightIndex] = useState(-1);
-
-                  const menuItemRefs = useRef([]);
-
-
-
-                  const chooseItem = (sp) => {
-
-                    if (!sp) return;
-
-                    field.onChange([sp]);
-
-                    setSalesPersonSearchTerm('');
-
-                    setMenuOpen(false);
-
-                    setHighlightIndex(-1);
-
-                  };
-
-
-
-                  const handleInputChange = (e) => {
-
-                    setSalesPersonSearchTerm(e.target.value);
-
-                    setMenuOpen(true);
-
-                  };
-
-
-
-                  const handleSearchKeyDown = (e) => {
-
-                    e.stopPropagation();
-
-                    const max = sortedFilteredSalesPersons.length - 1;
-
-                    if (e.key === 'ArrowDown') {
-
-                      e.preventDefault();
-
-                      setMenuOpen(true);
-
-                      setHighlightIndex((prev) => (prev < max ? prev + 1 : max));
-
-                    } else if (e.key === 'ArrowUp') {
-                      e.preventDefault();
-                      setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
-                    } else if (e.key === 'Enter') {
-                      e.preventDefault();
-                      if (highlightIndex >= 0 && sortedFilteredSalesPersons[highlightIndex]) {
-                        chooseItem(sortedFilteredSalesPersons[highlightIndex]);
-                      }
-                    } else if (e.key === 'Escape') {
-                      e.preventDefault();
-                      setMenuOpen(false);
-                    }
-                  };
-
-                  const handleSelectOpen = () => setMenuOpen(true);
-                  const handleSelectClose = () => {
-                    setMenuOpen(false);
-                    setHighlightIndex(-1);
-                    setSalesPersonSearchTerm('');
-                  };
-                  const displayOptions = dynamicSalesPersonOptions;
-
-                  return (
-                    <CustomTextField
-                      select
-                      fullWidth
-                      label="Salesperson"
-                      value={value?.id || ''}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        const selectedSP = dynamicSalesPersonOptions.find((sp) => String(sp.id) === String(val));
-                        field.onChange([selectedSP]);
-                        setSalesPersonSearchTerm('');
-                        setMenuOpen(false);
-                      }}
-                      disabled={isSalesRep}
-                      InputProps={{
-                        ...field.InputProps,
-                        readOnly: isSalesRep,
-                        style: {
-                          backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
-                          pointerEvents: isSalesRep ? 'none' : 'auto'
+            {isSalespersonDropdownPermission &&
+              <Grid item {...gridConfig.salesperson}>
+                <Controller
+                  name="salesPerson"
+                  control={control}
+                  render={({ field }) => {
+                    const value = field.value?.[0] || null;
+                    const allSalesPersonOptions = useMemo(
+                      () => [defaultSalesPersonOption, ...dynamicSalesPersonOptions],
+                      [dynamicSalesPersonOptions]
+                    );
+                    const filteredSalesPersons = useMemo(() => {
+                      return allSalesPersonOptions.filter((sp) => {
+                        if (sp.isDefault) return true;
+                        return sp.name
+                          .toLowerCase()
+                          .includes(salesPersonSearchTerm.toLowerCase());
+                      });
+                    }, [allSalesPersonOptions, salesPersonSearchTerm]);
+                    const sortedFilteredSalesPersons = useMemo(() => {
+                      if (!Array.isArray(filteredSalesPersons)) return [];
+                      const defaultOption = filteredSalesPersons.find(sp => sp.isDefault);
+                      const active = [];
+                      const inactive = [];
+                      filteredSalesPersons.forEach(sp => {
+                        if (sp.isDefault) return;
+                        if (sp.name?.includes('- Inactive')) {
+                          inactive.push(sp);
+                        } else {
+                          active.push(sp);
                         }
-                      }}
-                      SelectProps={{
-                        displayEmpty: true,
-                        renderValue: (selected) =>
-                          selected
-                            ? dynamicSalesPersonOptions.find((sp) => sp.id === selected)?.name || ''
-                            : '-- Select Salesperson --',
-                        MenuProps: {
-                          PaperProps: { sx: { maxHeight: 300 } },
-                          MenuListProps: {
-                            onKeyDown: (e) => e.stopPropagation(),
-                            subheader: (
-                              <ListSubheader disableSticky>
-                                <TextField
-                                  placeholder="Search salesperson..."
-                                  size="small"
-                                  fullWidth
-                                  value={salesPersonSearchTerm}
-                                  onChange={handleInputChange}
-                                  onKeyDown={handleSearchKeyDown}
-                                  inputProps={{ autoComplete: 'off' }}
-                                  inputRef={(input) => {
-                                    if (input) setTimeout(() => input.focus(), 0);
-                                  }}
-                                  disabled={isSalesRep}
-                                />
-                              </ListSubheader>
-                            ),
-                          },
-                          disableAutoFocusItem: true,
-                          onClose: handleSelectClose,
-                        },
-                        open: menuOpen,
-                        onOpen: handleSelectOpen,
-                        onClose: handleSelectClose,
-                      }}
-                    >
-                      {sortedFilteredSalesPersons.map((sp, index) => {
-                        const isInactive = sp.name?.includes('- Inactive');
-                        const isHighlighted = index === highlightIndex;
-                        const displayName = isInactive
-                          ? sp.name.replace(' - Inactive', '')
-                          : sp.name;
-                        return (
-                          <MenuItem
-                            key={sp.id}
-                            value={sp.id}
-                            ref={(el) => (menuItemRefs.current[index] = el)}
-                            selected={isHighlighted}
-                            onMouseEnter={() => setHighlightIndex(index)}
-                            onClick={() => !isInactive && chooseItem(sp)}
-                            sx={{
-                              display: 'flex',
-                              justifyContent: 'space-between',
-                              alignItems: 'center',
-                              ...(isInactive && {
-                                opacity: 0.85,
-                              }),
-                            }}
-                          >
-                            <span>{displayName}</span>
-                            {isInactive && (
-                              <Chip
-                                label="Inactive"
-                                size="small"
-                                color="error"
-                                sx={{
-                                  height: 20,
-                                  fontSize: '0.7rem',
-                                  fontWeight: 600,
-                                }}
-                              />
-                            )}
-                          </MenuItem>
-                        );
-                      })}
-                    </CustomTextField>
-                  );
-                }}
-              />
-            </Grid>
+                      });
+                      const sortByName = (a, b) =>
+                        a.name
+                          .replace(' - Inactive', '')
+                          .localeCompare(
+                            b.name.replace(' - Inactive', ''),
+                            undefined,
+                            { sensitivity: 'base' }
+                          );
+                      active.sort(sortByName);
+                      inactive.sort(sortByName);
+                      return defaultOption
+                        ? [defaultOption, ...active, ...inactive]
+                        : [...active, ...inactive];
+                    }, [filteredSalesPersons]);
+                    const [menuOpen, setMenuOpen] = useState(false);
+                    const [highlightIndex, setHighlightIndex] = useState(-1);
+                    const menuItemRefs = useRef([]);
+                    const chooseItem = (sp) => {
+                      if (!sp) return;
+                      field.onChange([sp]);
+                      setSalesPersonSearchTerm('');
+                      setMenuOpen(false);
+                      setHighlightIndex(-1);
+                    };
+                    const handleInputChange = (e) => {
+                      setSalesPersonSearchTerm(e.target.value);
+                      setMenuOpen(true);
+                    };
+                    const handleSearchKeyDown = (e) => {
+                      e.stopPropagation();
+                      const max = sortedFilteredSalesPersons.length - 1;
+                      if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        setMenuOpen(true);
+                        setHighlightIndex((prev) => (prev < max ? prev + 1 : max));
+                      } else if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
+                      } else if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (highlightIndex >= 0 && sortedFilteredSalesPersons[highlightIndex]) {
+                          chooseItem(sortedFilteredSalesPersons[highlightIndex]);
+                        }
+                      } else if (e.key === 'Escape') {
+                        e.preventDefault();
+                        setMenuOpen(false);
+                      }
+                    };
 
-            <Grid item {...gridConfig.apply}>
-              <Button sx={{ width: '100%', minWidth: '100%' }} className="left-btn" variant='contained' disabled={isSalesRep && divisionsData?.length <= 1 || isDisabled} onClick={handleApplyFunction}>
-                Apply
-              </Button>
-            </Grid>
+                    const handleSelectOpen = () => setMenuOpen(true);
+                    const handleSelectClose = () => {
+                      setMenuOpen(false);
+                      setHighlightIndex(-1);
+                      setSalesPersonSearchTerm('');
+                    };
+                    const displayOptions = dynamicSalesPersonOptions;
+
+                    return (
+                      <CustomTextField
+                        select
+                        fullWidth
+                        label="Salesperson"
+                        value={value?.id || ''}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          const selectedSP = dynamicSalesPersonOptions.find((sp) => String(sp.id) === String(val));
+                          field.onChange([selectedSP]);
+                          setSalesPersonSearchTerm('');
+                          setMenuOpen(false);
+                        }}
+                        disabled={isSalesRep}
+                        InputProps={{
+                          ...field.InputProps,
+                          readOnly: isSalesRep,
+                          style: {
+                            backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
+                            pointerEvents: isSalesRep ? 'none' : 'auto'
+                          }
+                        }}
+                        SelectProps={{
+                          displayEmpty: true,
+                          renderValue: (selected) =>
+                            selected
+                              ? dynamicSalesPersonOptions.find((sp) => sp.id === selected)?.name || ''
+                              : '-- Select Salesperson --',
+                          MenuProps: {
+                            PaperProps: { sx: { maxHeight: 300 } },
+                            MenuListProps: {
+                              onKeyDown: (e) => e.stopPropagation(),
+                              subheader: (
+                                <ListSubheader disableSticky>
+                                  <TextField
+                                    placeholder="Search salesperson..."
+                                    size="small"
+                                    fullWidth
+                                    value={salesPersonSearchTerm}
+                                    onChange={handleInputChange}
+                                    onKeyDown={handleSearchKeyDown}
+                                    inputProps={{ autoComplete: 'off' }}
+                                    inputRef={(input) => {
+                                      if (input) setTimeout(() => input.focus(), 0);
+                                    }}
+                                    disabled={isSalesRep}
+                                  />
+                                </ListSubheader>
+                              ),
+                            },
+                            disableAutoFocusItem: true,
+                            onClose: handleSelectClose,
+                          },
+                          open: menuOpen,
+                          onOpen: handleSelectOpen,
+                          onClose: handleSelectClose,
+                        }}
+                      >
+                        {sortedFilteredSalesPersons.map((sp, index) => {
+                          const isInactive = sp.name?.includes('- Inactive');
+                          const isHighlighted = index === highlightIndex;
+                          const displayName = isInactive
+                            ? sp.name.replace(' - Inactive', '')
+                            : sp.name;
+                          return (
+                            <MenuItem
+                              key={sp.id}
+                              value={sp.id}
+                              ref={(el) => (menuItemRefs.current[index] = el)}
+                              selected={isHighlighted}
+                              onMouseEnter={() => setHighlightIndex(index)}
+                              onClick={() => !isInactive && chooseItem(sp)}
+                              sx={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                ...(isInactive && {
+                                  opacity: 0.85,
+                                }),
+                              }}
+                            >
+                              <span>{displayName}</span>
+                              {isInactive && (
+                                <Chip
+                                  label="Inactive"
+                                  size="small"
+                                  color="error"
+                                  sx={{
+                                    height: 20,
+                                    fontSize: '0.7rem',
+                                    fontWeight: 600,
+                                  }}
+                                />
+                              )}
+                            </MenuItem>
+                          );
+                        })}
+                      </CustomTextField>
+                    );
+                  }}
+                />
+              </Grid>
+            }
+            {isDivisionDropdownPermission || isRegionDropdownPermission || isDistributorDropdownPermission || isSalespersonDropdownPermission &&
+              <Grid item {...gridConfig.apply}>
+                <Button sx={{ width: '100%', minWidth: '100%' }} className="left-btn" variant='contained' disabled={isSalesRep && divisionsData?.length <= 1 || isDisabled} onClick={handleApplyFunction}>
+                  Apply
+                </Button>
+              </Grid>
+            }
           </Grid>
           {/* // )} */}
         </Grid>
@@ -5594,7 +5311,6 @@ const index = () => {
                       height: '100%'
                     }}
                   >
-                    {console.log(topPerformersSeries, "topPerformersSeriestopPerformersSeries")}
                     {/* {topDoctorsSeries.length > 0 &&
                   <ReactApexChart options={topDoctorsOptions} series={topDoctorsSeries} type="bar" height={400} />} */}
                     {topPerformersSeries?.some(item =>

@@ -20,6 +20,7 @@ import { userRoles } from 'src/hooks/settings/userRole'
 import { MaterialReactTable } from 'material-react-table'
 import toast from 'react-hot-toast'
 import CircularProgress from '@mui/material/CircularProgress'
+import { useWidgetPermissions } from 'src/hooks/permissions/widgetPermissions'
 
 const ITEM_HEIGHT = 48
 const ITEM_PADDING_TOP = 8
@@ -71,6 +72,9 @@ const Mydistributors = () => {
     const usersData = useUsers()
     const roles = userRoles()
     const route = useRouter()
+    const permissions = useWidgetPermissions()
+
+
     const [hasFocused, setHasFocused] = useState(false);
     const [anchorEl, setAnchorEl] = useState(null)
     const [inviteLoading, setInviteLoading] = useState(false)
@@ -96,7 +100,10 @@ const Mydistributors = () => {
     const [openDeleteModal, setOpenDeleteModal] = useState(false)
     const [openLogInModal, setOpenLogInModal] = useState(false)
     const [searchTerm, setSearchTerm] = useState('');
-
+    const widgetPermissions = permissions?.widgetPermissions || []
+    const isInviteNewMemberPermission = widgetPermissions?.some(
+        item => item.widgetID === 62 && item.isActive === 1
+    );
 
     const handleOpenInviteNewMemberModal = () => setOpenInviteNewMemberModal(true)
     const handleCloseInviteNewMemberModal = () => setOpenInviteNewMemberModal(false)
@@ -782,7 +789,7 @@ const Mydistributors = () => {
                                 );
                             }}
                         />
-                        {visibilityRoleData.length > 0 && (
+                        {isInviteNewMemberPermission && (
                             <Button variant="outlined" sx={{ height: 40, ml: 2 }} onClick={handleOpenInviteNewMemberModal}>
                                 <Icon icon='mdi:plus'></Icon> Invite New Member
                             </Button>

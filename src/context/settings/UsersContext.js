@@ -257,7 +257,7 @@ const UsersProvider = ({ children }) => {
 
             const response = await apiRequest({
                 url: settingsConfig.getUserRolePermissions,
-                method: 'PUT',
+                method: 'POST',
                 data: payload,
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded'

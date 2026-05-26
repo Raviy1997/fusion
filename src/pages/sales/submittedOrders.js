@@ -44,6 +44,7 @@ import CustomAutocomplete from 'src/@core/components/mui/autocomplete'
 import { MaterialReactTable } from 'material-react-table'
 import * as pdfMake from "pdfmake/build/pdfmake";
 import * as pdfFonts from "pdfmake/build/vfs_fonts";
+import { useWidgetPermissions } from 'src/hooks/permissions/widgetPermissions'
 pdfMake.vfs = pdfFonts.vfs;
 
 const dataGridStyles = {
@@ -69,10 +70,11 @@ const submittedOrders = () => {
     const [openRequestEdit, setOpenRequestEdit] = useState(false)
     const [openSalesReview, setOpenSalesReview] = useState(false)
     const [openViewDetailsModal, setOpenViewDetailsModal] = useState(false)
- 
+
     const reports = useSalesReports()
     const prevIdsRef = useRef([]);
     const didMountRef = useRef(false);
+    const permissions = useWidgetPermissions()
 
 
 
@@ -109,6 +111,27 @@ const submittedOrders = () => {
     const filteredSalesPersonData = reports?.salesPerson?.sales_persons || [];
     const salesPersonData = billFacility?.salesWithPo?.data?.sales_persons || [];
     const filteredOrders = billFacility?.filteredSalesWithPo?.orders || [];
+    const widgetPermissions = permissions?.widgetPermissions || []
+
+    const isDivisionDropdownPermission = widgetPermissions?.some(
+        item => item.widgetID === 43 && item.isActive === 1
+    );
+
+    const isRegionDropdownPermission = widgetPermissions?.some(
+        item => item.widgetID === 44 && item.isActive === 1
+    );
+
+    const isDistributorDropdownPermission = widgetPermissions?.some(
+        item => item.widgetID === 45 && item.isActive === 1
+    );
+
+    const isSalespersonDropdownPermission = widgetPermissions?.some(
+        item => item.widgetID === 46 && item.isActive === 1
+    );
+
+    const isRequestRestockActionPermission = widgetPermissions?.some(
+        item => item.widgetID === 47 && item.isActive === 1
+    );
 
     // const finalOrders = filteredOrders.length > 0
     //     ? [...filteredOrders].sort((a, b) => Number(b.so_num) - Number(a.so_num))
@@ -188,14 +211,14 @@ const submittedOrders = () => {
     });
     const [openEmailModal, setOpenEmailModal] = useState(false)
 
-const isModalOpen = openEmailModal ||   openDeleteOrder ||  openDuplicateOrder ||  openPreviewOrder ||  openRequestEdit ||  openSalesReview || openViewDetailsModal;
-const isActionLoading =
-  sendingEmail || duplicating || requestingEdit;   
-  const isLoading =
-  !(isModalOpen || isActionLoading) &&
-  (billFacility.loading || pdfLoading || csvLoading || reports.loading);
-// const isLoading =
-//         billFacility.loading || pdfLoading || csvLoading || reports.loading;
+    const isModalOpen = openEmailModal || openDeleteOrder || openDuplicateOrder || openPreviewOrder || openRequestEdit || openSalesReview || openViewDetailsModal;
+    const isActionLoading =
+        sendingEmail || duplicating || requestingEdit;
+    const isLoading =
+        !(isModalOpen || isActionLoading) &&
+        (billFacility.loading || pdfLoading || csvLoading || reports.loading);
+    // const isLoading =
+    //         billFacility.loading || pdfLoading || csvLoading || reports.loading;
     // useEffect(() => {
     //     setLoading(billFacility.loading || pdfLoading || csvLoading || reports.loading);
     // }, [billFacility.loading, pdfLoading, csvLoading, reports.loading]);
@@ -1373,457 +1396,464 @@ const isActionLoading =
                                         />
                                     </Box>
                                 </Grid>
-                                {roleReady && myRole !== 1 && (
-                                    <>
-                                        {(myRole === 17 || myRole === 22) ?
-                                            (<>
-                                                <Grid item xs={12} sm={3} md={3} lg={3}>
-                                                    <Controller
-                                                        name="state"
-                                                        control={control}
-                                                        render={({ field }) => {
-                                                            const [menuOpen, setMenuOpen] = useState(false);
-                                                            const [highlightIndex, setHighlightIndex] = useState(-1);
-                                                            const [searchTerm, setSearchTerm] = useState('');
-                                                            const menuItemRefs = useRef([]);
+                                {/* {roleReady && myRole !== 1 && (
+                                    <> */}
+                                {(myRole === 17 || myRole === 22) ?
+                                    (<>
+                                        <Grid item xs={12} sm={3} md={3} lg={3}>
+                                            <Controller
+                                                name="state"
+                                                control={control}
+                                                render={({ field }) => {
+                                                    const [menuOpen, setMenuOpen] = useState(false);
+                                                    const [highlightIndex, setHighlightIndex] = useState(-1);
+                                                    const [searchTerm, setSearchTerm] = useState('');
+                                                    const menuItemRefs = useRef([]);
 
-                                                            const sortedStates = useMemo(() => {
-                                                                const defaultOption = updatedStateData[0];
-                                                                const rest = updatedStateData.slice(1).sort((a, b) => a.name.localeCompare(b.name));
-                                                                return [defaultOption, ...rest];
-                                                            }, [updatedStateData]);
+                                                    const sortedStates = useMemo(() => {
+                                                        const defaultOption = updatedStateData[0];
+                                                        const rest = updatedStateData.slice(1).sort((a, b) => a.name.localeCompare(b.name));
+                                                        return [defaultOption, ...rest];
+                                                    }, [updatedStateData]);
 
-                                                            const filteredStates = useMemo(() => {
-                                                                return sortedStates.filter(s =>
-                                                                    s.name.toLowerCase().includes(searchTerm.toLowerCase())
-                                                                );
-                                                            }, [sortedStates, searchTerm]);
+                                                    const filteredStates = useMemo(() => {
+                                                        return sortedStates.filter(s =>
+                                                            s.name.toLowerCase().includes(searchTerm.toLowerCase())
+                                                        );
+                                                    }, [sortedStates, searchTerm]);
 
-                                                            const chooseItem = (stateObj) => {
-                                                                field.onChange(stateObj);
+                                                    const chooseItem = (stateObj) => {
+                                                        field.onChange(stateObj);
+                                                        setSearchTerm('');
+                                                        setMenuOpen(false);
+                                                        setHighlightIndex(-1);
+                                                    };
+
+                                                    const handleInputChange = (e) => {
+                                                        setSearchTerm(e.target.value);
+                                                        setMenuOpen(true);
+                                                    };
+
+                                                    const handleSearchKeyDown = (e) => {
+                                                        e.stopPropagation();
+                                                        const max = filteredStates.length - 1;
+
+                                                        if (e.key === 'ArrowDown') {
+                                                            e.preventDefault();
+                                                            setMenuOpen(true);
+                                                            setHighlightIndex(prev => (prev < max ? prev + 1 : max));
+                                                        } else if (e.key === 'ArrowUp') {
+                                                            e.preventDefault();
+                                                            setHighlightIndex(prev => (prev > 0 ? prev - 1 : 0));
+                                                        } else if (e.key === 'Enter') {
+                                                            e.preventDefault();
+                                                            if (highlightIndex >= 0 && filteredStates[highlightIndex]) {
+                                                                chooseItem(filteredStates[highlightIndex]);
+                                                            }
+                                                        } else if (e.key === 'Escape') {
+                                                            e.preventDefault();
+                                                            setMenuOpen(false);
+                                                        }
+                                                    };
+
+                                                    return (
+                                                        <CustomTextField
+                                                            select
+                                                            fullWidth
+                                                            label="State"
+                                                            value={field.value?.name || ''}
+                                                            onChange={(e) => {
+                                                                const val = e.target.value;
+                                                                const selectedObj = updatedStateData.find(s => s.name === val);
+                                                                field.onChange(selectedObj);
                                                                 setSearchTerm('');
                                                                 setMenuOpen(false);
-                                                                setHighlightIndex(-1);
-                                                            };
-
-                                                            const handleInputChange = (e) => {
-                                                                setSearchTerm(e.target.value);
-                                                                setMenuOpen(true);
-                                                            };
-
-                                                            const handleSearchKeyDown = (e) => {
-                                                                e.stopPropagation();
-                                                                const max = filteredStates.length - 1;
-
-                                                                if (e.key === 'ArrowDown') {
-                                                                    e.preventDefault();
-                                                                    setMenuOpen(true);
-                                                                    setHighlightIndex(prev => (prev < max ? prev + 1 : max));
-                                                                } else if (e.key === 'ArrowUp') {
-                                                                    e.preventDefault();
-                                                                    setHighlightIndex(prev => (prev > 0 ? prev - 1 : 0));
-                                                                } else if (e.key === 'Enter') {
-                                                                    e.preventDefault();
-                                                                    if (highlightIndex >= 0 && filteredStates[highlightIndex]) {
-                                                                        chooseItem(filteredStates[highlightIndex]);
-                                                                    }
-                                                                } else if (e.key === 'Escape') {
-                                                                    e.preventDefault();
+                                                            }}
+                                                            SelectProps={{
+                                                                open: menuOpen,
+                                                                onOpen: () => setMenuOpen(true),
+                                                                onClose: () => {
                                                                     setMenuOpen(false);
+                                                                    setHighlightIndex(-1);
+                                                                    setSearchTerm('');
+                                                                },
+                                                                renderValue: (selected) => selected || '',
+                                                                MenuProps: {
+                                                                    PaperProps: { sx: { maxHeight: 300 } },
+                                                                    MenuListProps: {
+                                                                        onKeyDown: (e) => e.stopPropagation(),
+                                                                        subheader: (
+                                                                            <ListSubheader disableSticky>
+                                                                                <TextField
+                                                                                    placeholder="Search state..."
+                                                                                    size="small"
+                                                                                    fullWidth
+                                                                                    value={searchTerm}
+                                                                                    onChange={handleInputChange}
+                                                                                    onKeyDown={handleSearchKeyDown}
+                                                                                    inputProps={{ autoComplete: 'off' }}
+                                                                                    inputRef={(input) => {
+                                                                                        if (input) setTimeout(() => input.focus(), 0);
+                                                                                    }}
+                                                                                />
+                                                                            </ListSubheader>
+                                                                        )
+                                                                    },
+                                                                    disableAutoFocusItem: true
                                                                 }
-                                                            };
-
-                                                            return (
-                                                                <CustomTextField
-                                                                    select
-                                                                    fullWidth
-                                                                    label="State"
-                                                                    value={field.value?.name || ''}
-                                                                    onChange={(e) => {
-                                                                        const val = e.target.value;
-                                                                        const selectedObj = updatedStateData.find(s => s.name === val);
-                                                                        field.onChange(selectedObj);
-                                                                        setSearchTerm('');
-                                                                        setMenuOpen(false);
-                                                                    }}
-                                                                    SelectProps={{
-                                                                        open: menuOpen,
-                                                                        onOpen: () => setMenuOpen(true),
-                                                                        onClose: () => {
-                                                                            setMenuOpen(false);
-                                                                            setHighlightIndex(-1);
-                                                                            setSearchTerm('');
-                                                                        },
-                                                                        renderValue: (selected) => selected || '',
-                                                                        MenuProps: {
-                                                                            PaperProps: { sx: { maxHeight: 300 } },
-                                                                            MenuListProps: {
-                                                                                onKeyDown: (e) => e.stopPropagation(),
-                                                                                subheader: (
-                                                                                    <ListSubheader disableSticky>
-                                                                                        <TextField
-                                                                                            placeholder="Search state..."
-                                                                                            size="small"
-                                                                                            fullWidth
-                                                                                            value={searchTerm}
-                                                                                            onChange={handleInputChange}
-                                                                                            onKeyDown={handleSearchKeyDown}
-                                                                                            inputProps={{ autoComplete: 'off' }}
-                                                                                            inputRef={(input) => {
-                                                                                                if (input) setTimeout(() => input.focus(), 0);
-                                                                                            }}
-                                                                                        />
-                                                                                    </ListSubheader>
-                                                                                )
-                                                                            },
-                                                                            disableAutoFocusItem: true
-                                                                        }
-                                                                    }}
-                                                                    sx={{ mb: 6 }}
+                                                            }}
+                                                            sx={{ mb: 6 }}
+                                                        >
+                                                            {filteredStates.map((stateObj, index) => (
+                                                                <MenuItem
+                                                                    key={stateObj.name}
+                                                                    value={stateObj.name}
+                                                                    ref={(el) => (menuItemRefs.current[index] = el)}
+                                                                    selected={index === highlightIndex}
+                                                                    onMouseEnter={() => setHighlightIndex(index)}
+                                                                    onClick={() => chooseItem(stateObj)}
+                                                                    sx={index === highlightIndex ? { backgroundColor: 'action.selected' } : {}}
                                                                 >
-                                                                    {filteredStates.map((stateObj, index) => (
-                                                                        <MenuItem
-                                                                            key={stateObj.name}
-                                                                            value={stateObj.name}
-                                                                            ref={(el) => (menuItemRefs.current[index] = el)}
-                                                                            selected={index === highlightIndex}
-                                                                            onMouseEnter={() => setHighlightIndex(index)}
-                                                                            onClick={() => chooseItem(stateObj)}
-                                                                            sx={index === highlightIndex ? { backgroundColor: 'action.selected' } : {}}
-                                                                        >
-                                                                            {stateObj.name}
-                                                                        </MenuItem>
-                                                                    ))}
-                                                                </CustomTextField>
-                                                            );
-                                                        }}
-                                                    />
-                                                </Grid>
-                                            </>) :
-                                            <>
-                                                <Grid item xs={12} sm={3} md={3} lg={3}>
-                                                    <Controller
-                                                        name="distributors"
-                                                        control={control}
-                                                        render={({ field }) => {
-                                                            const sortedDistributors = useMemo(() => {
-                                                                const others = updatedLocationGroupsData
-                                                                    .filter(d => !d.isDefault)
-                                                                    .sort((a, b) => a.lg_name.localeCompare(b.lg_name));
-                                                                return [defaultOption, ...others];
-                                                            }, [updatedLocationGroupsData]);
-
-                                                            const filteredDistributors = useMemo(
-                                                                () =>
-                                                                    sortedDistributors.filter((d) =>
-                                                                        d.lg_name.toLowerCase().includes(distributorSearchTerm.toLowerCase())
-                                                                    ),
-                                                                [sortedDistributors, distributorSearchTerm]
-                                                            );
-
-                                                            const [menuOpen, setMenuOpen] = useState(false);
-                                                            const [highlightIndex, setHighlightIndex] = useState(-1);
-                                                            const menuItemRefs = useRef([]);
-
-                                                            const chooseItem = (dist) => {
-                                                                if (!dist) return;
-                                                                field.onChange(dist); // update form
-                                                                setDistributorSearchTerm('');
-                                                                setMenuOpen(false);
-                                                                setHighlightIndex(-1);
-                                                            };
-
-                                                            const handleInputChange = (e) => {
-                                                                setDistributorSearchTerm(e.target.value);
-                                                                setMenuOpen(true);
-                                                            };
-
-                                                            const handleSearchKeyDown = (e) => {
-                                                                e.stopPropagation();
-                                                                const max = filteredDistributors.length - 1;
-                                                                if (e.key === 'ArrowDown') {
-                                                                    e.preventDefault();
-                                                                    setMenuOpen(true);
-                                                                    setHighlightIndex((prev) => (prev < max ? prev + 1 : max));
-                                                                } else if (e.key === 'ArrowUp') {
-                                                                    e.preventDefault();
-                                                                    setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
-                                                                } else if (e.key === 'Enter') {
-                                                                    e.preventDefault();
-                                                                    if (highlightIndex >= 0 && filteredDistributors[highlightIndex]) {
-                                                                        chooseItem(filteredDistributors[highlightIndex]);
-                                                                    }
-                                                                } else if (e.key === 'Escape') {
-                                                                    e.preventDefault();
-                                                                    setMenuOpen(false);
-                                                                }
-                                                            };
-
-                                                            const handleSelectOpen = () => setMenuOpen(true);
-                                                            const handleSelectClose = () => {
-                                                                setMenuOpen(false);
-                                                                setHighlightIndex(-1);
-                                                                setDistributorSearchTerm('');
-                                                            };
-
-                                                            return (
-                                                                <CustomTextField
-                                                                    select
-                                                                    fullWidth
-                                                                    label="Distributors"
-                                                                    value={field.value?.lg_id || ''}
-                                                                    onChange={(e) => {
-                                                                        const val = e.target.value;
-                                                                        const selectedDist = updatedLocationGroupsData.find((d) => String(d.lg_id) === String(val));
-                                                                        field.onChange(selectedDist);
-                                                                        setDistributorSearchTerm('');
-                                                                        setMenuOpen(false);
-                                                                    }}
-                                                                    disabled={isSalesRep}
-                                                                    InputProps={{
-                                                                        ...field.InputProps,
-                                                                        readOnly: isSalesRep,
-                                                                        style: {
-                                                                            backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
-                                                                            pointerEvents: isSalesRep ? 'none' : 'auto'
-                                                                        }
-                                                                    }}
-                                                                    SelectProps={{
-                                                                        displayEmpty: true,
-                                                                        renderValue: (selected) =>
-                                                                            selected
-                                                                                ? updatedLocationGroupsData.find((d) => d.lg_id === selected)?.lg_name || ''
-                                                                                : '',
-                                                                        MenuProps: {
-                                                                            PaperProps: { sx: { maxHeight: 300 } },
-                                                                            MenuListProps: {
-                                                                                onKeyDown: (e) => e.stopPropagation(),
-                                                                                subheader: (
-                                                                                    <ListSubheader disableSticky>
-                                                                                        <TextField
-                                                                                            placeholder="Search distributor..."
-                                                                                            size="small"
-                                                                                            fullWidth
-                                                                                            value={distributorSearchTerm}
-                                                                                            onChange={handleInputChange}
-                                                                                            onKeyDown={handleSearchKeyDown}
-                                                                                            inputProps={{ autoComplete: 'off' }}
-                                                                                            inputRef={(input) => {
-                                                                                                if (input) setTimeout(() => input.focus(), 0);
-                                                                                            }}
-                                                                                            disabled={isSalesRep}
-                                                                                        />
-                                                                                    </ListSubheader>
-                                                                                ),
-                                                                            },
-                                                                            disableAutoFocusItem: true,
-                                                                            onClose: handleSelectClose,
-                                                                        },
-                                                                        open: menuOpen,
-                                                                        onOpen: handleSelectOpen,
-                                                                        onClose: handleSelectClose,
-                                                                    }}
-                                                                    sx={{ mb: 6 }}
-                                                                >
-                                                                    {filteredDistributors.map((dist, index) => (
-                                                                        <MenuItem
-                                                                            key={dist.lg_id}
-                                                                            value={dist.lg_id}
-                                                                            ref={(el) => (menuItemRefs.current[index] = el)}
-                                                                            selected={index === highlightIndex}
-                                                                            onMouseEnter={() => setHighlightIndex(index)}
-                                                                            onClick={() => chooseItem(dist)}
-                                                                            sx={index === highlightIndex ? { backgroundColor: 'action.selected' } : {}}
-                                                                        >
-                                                                            {dist.lg_name}
-                                                                        </MenuItem>
-                                                                    ))}
-                                                                </CustomTextField>
-                                                            );
-                                                        }}
-                                                    />
-                                                </Grid>
-
-                                                <Grid item xs={12} sm={3} md={3} lg={3} >
-                                                    <Controller
-                                                        name="salesPerson"
-                                                        control={control}
-                                                        render={({ field }) => {
-                                                            const value = field.value?.[0] || null;
-
-                                                            const filteredSalesPersons = useMemo(
-                                                                () =>
-                                                                    dynamicSalesPersonOptions.filter((sp) =>
-                                                                        sp.name.toLowerCase().includes(salesPersonSearchTerm.toLowerCase())
-                                                                    ),
-                                                                [dynamicSalesPersonOptions, salesPersonSearchTerm]
-                                                            );
-                                                            const [menuOpen, setMenuOpen] = useState(false);
-                                                            const [highlightIndex, setHighlightIndex] = useState(-1);
-                                                            const menuItemRefs = useRef([]);
-                                                            const chooseItem = (sp) => {
-                                                                if (!sp) return;
-                                                                field.onChange([sp]); // store as array
-                                                                setSalesPersonSearchTerm('');
-                                                                setMenuOpen(false);
-                                                                setHighlightIndex(-1);
-                                                            };
-
-                                                            const handleInputChange = (e) => {
-                                                                setSalesPersonSearchTerm(e.target.value);
-                                                                setMenuOpen(true);
-                                                            };
-
-                                                            const handleSearchKeyDown = (e) => {
-                                                                e.stopPropagation();
-                                                                const max = filteredSalesPersons.length - 1;
-                                                                if (e.key === 'ArrowDown') {
-                                                                    e.preventDefault();
-                                                                    setMenuOpen(true);
-                                                                    setHighlightIndex((prev) => (prev < max ? prev + 1 : max));
-                                                                } else if (e.key === 'ArrowUp') {
-                                                                    e.preventDefault();
-                                                                    setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
-                                                                } else if (e.key === 'Enter') {
-                                                                    e.preventDefault();
-                                                                    if (highlightIndex >= 0 && filteredSalesPersons[highlightIndex]) {
-                                                                        chooseItem(filteredSalesPersons[highlightIndex]);
-                                                                    }
-                                                                } else if (e.key === 'Escape') {
-                                                                    e.preventDefault();
-                                                                    setMenuOpen(false);
-                                                                }
-                                                            };
-
-                                                            const handleSelectOpen = () => setMenuOpen(true);
-                                                            const handleSelectClose = () => {
-                                                                setMenuOpen(false);
-                                                                setHighlightIndex(-1);
-                                                                setSalesPersonSearchTerm('');
-                                                            };
-
-                                                            // Always show default option on top
-                                                            const displayOptions = dynamicSalesPersonOptions;
-
-                                                            return (
-                                                                <CustomTextField
-                                                                    select
-                                                                    fullWidth
-                                                                    label="Salesperson"
-                                                                    value={value?.id || ''}
-                                                                    onChange={(e) => {
-                                                                        const val = e.target.value;
-                                                                        const selectedSP = dynamicSalesPersonOptions.find((sp) => String(sp.id) === String(val));
-                                                                        field.onChange([selectedSP]);
-                                                                        setSalesPersonSearchTerm('');
-                                                                        setMenuOpen(false);
-                                                                    }}
-                                                                    disabled={isSalesRep}
-                                                                    InputProps={{
-                                                                        ...field.InputProps,
-                                                                        readOnly: isSalesRep,
-                                                                        style: {
-                                                                            backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
-                                                                            pointerEvents: isSalesRep ? 'none' : 'auto'
-                                                                        }
-                                                                    }}
-                                                                    SelectProps={{
-                                                                        displayEmpty: true,
-                                                                        renderValue: (selected) =>
-                                                                            selected
-                                                                                ? dynamicSalesPersonOptions.find((sp) => sp.id === selected)?.name || ''
-                                                                                : '-- Select Salesperson --',
-                                                                        MenuProps: {
-                                                                            PaperProps: { sx: { maxHeight: 300 } },
-                                                                            MenuListProps: {
-                                                                                onKeyDown: (e) => e.stopPropagation(),
-                                                                                subheader: (
-                                                                                    <ListSubheader disableSticky>
-                                                                                        <TextField
-                                                                                            placeholder="Search salesperson..."
-                                                                                            size="small"
-                                                                                            fullWidth
-                                                                                            value={salesPersonSearchTerm}
-                                                                                            onChange={handleInputChange}
-                                                                                            onKeyDown={handleSearchKeyDown}
-                                                                                            inputProps={{ autoComplete: 'off' }}
-                                                                                            inputRef={(input) => {
-                                                                                                if (input) setTimeout(() => input.focus(), 0);
-                                                                                            }}
-                                                                                            disabled={isSalesRep}
-
-                                                                                        />
-                                                                                    </ListSubheader>
-                                                                                ),
-                                                                            },
-                                                                            disableAutoFocusItem: true,
-                                                                            onClose: handleSelectClose,
-                                                                        },
-                                                                        open: menuOpen,
-                                                                        onOpen: handleSelectOpen,
-                                                                        onClose: handleSelectClose,
-                                                                    }}
-                                                                    sx={{ mb: 6 }}
-                                                                >
-                                                                    {filteredSalesPersons.map((sp, index) => {
-                                                                        const isInactive = sp.name?.includes('- Inactive');
-                                                                        const isHighlighted = index === highlightIndex;
-
-                                                                        const displayName = isInactive
-                                                                            ? sp.name.replace(' - Inactive', '')
-                                                                            : sp.name;
-
-                                                                        return (
-                                                                            <MenuItem
-                                                                                key={sp.id}
-                                                                                value={sp.id}
-                                                                                ref={(el) => (menuItemRefs.current[index] = el)}
-                                                                                selected={isHighlighted}
-                                                                                onMouseEnter={() => setHighlightIndex(index)}
-                                                                                onClick={() => !isInactive && chooseItem(sp)}
-                                                                                sx={{
-                                                                                    display: 'flex',
-                                                                                    justifyContent: 'space-between',
-                                                                                    alignItems: 'center',
-
-                                                                                    ...(isInactive && {
-                                                                                        opacity: 0.85,
-                                                                                    }),
-                                                                                }}
-                                                                            >
-                                                                                <span>{displayName}</span>
-
-                                                                                {isInactive && (
-                                                                                    <Chip
-                                                                                        label="Inactive"
-                                                                                        size="small"
-                                                                                        color="error"
-                                                                                        sx={{
-                                                                                            height: 20,
-                                                                                            fontSize: '0.7rem',
-                                                                                            fontWeight: 600,
-                                                                                        }}
-                                                                                    />
-                                                                                )}
-                                                                            </MenuItem>
-                                                                        );
-                                                                    })}
-                                                                </CustomTextField>
-                                                            );
-                                                        }}
-                                                    />
-                                                </Grid>
-                                            </>}
-
-                                        <Grid item xs={12} sm={3} md={3} lg={3} >
-                                            <Button sx={{ width: '100%', minWidth: '100%' }} className="left-btn" variant='contained'
-                                                // disabled={isSalesRep}
-                                                onClick={handleApplyFunction}>
-                                                Apply  </Button>
+                                                                    {stateObj.name}
+                                                                </MenuItem>
+                                                            ))}
+                                                        </CustomTextField>
+                                                    );
+                                                }}
+                                            />
                                         </Grid>
-                                    </>
-                                )
+                                    </>) :
+                                    <>
+                                        {isDistributorDropdownPermission &&
+
+                                            <Grid item xs={12} sm={3} md={3} lg={3}>
+                                                <Controller
+                                                    name="distributors"
+                                                    control={control}
+                                                    render={({ field }) => {
+                                                        const sortedDistributors = useMemo(() => {
+                                                            const others = updatedLocationGroupsData
+                                                                .filter(d => !d.isDefault)
+                                                                .sort((a, b) => a.lg_name.localeCompare(b.lg_name));
+                                                            return [defaultOption, ...others];
+                                                        }, [updatedLocationGroupsData]);
+
+                                                        const filteredDistributors = useMemo(
+                                                            () =>
+                                                                sortedDistributors.filter((d) =>
+                                                                    d.lg_name.toLowerCase().includes(distributorSearchTerm.toLowerCase())
+                                                                ),
+                                                            [sortedDistributors, distributorSearchTerm]
+                                                        );
+
+                                                        const [menuOpen, setMenuOpen] = useState(false);
+                                                        const [highlightIndex, setHighlightIndex] = useState(-1);
+                                                        const menuItemRefs = useRef([]);
+
+                                                        const chooseItem = (dist) => {
+                                                            if (!dist) return;
+                                                            field.onChange(dist); // update form
+                                                            setDistributorSearchTerm('');
+                                                            setMenuOpen(false);
+                                                            setHighlightIndex(-1);
+                                                        };
+
+                                                        const handleInputChange = (e) => {
+                                                            setDistributorSearchTerm(e.target.value);
+                                                            setMenuOpen(true);
+                                                        };
+
+                                                        const handleSearchKeyDown = (e) => {
+                                                            e.stopPropagation();
+                                                            const max = filteredDistributors.length - 1;
+                                                            if (e.key === 'ArrowDown') {
+                                                                e.preventDefault();
+                                                                setMenuOpen(true);
+                                                                setHighlightIndex((prev) => (prev < max ? prev + 1 : max));
+                                                            } else if (e.key === 'ArrowUp') {
+                                                                e.preventDefault();
+                                                                setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
+                                                            } else if (e.key === 'Enter') {
+                                                                e.preventDefault();
+                                                                if (highlightIndex >= 0 && filteredDistributors[highlightIndex]) {
+                                                                    chooseItem(filteredDistributors[highlightIndex]);
+                                                                }
+                                                            } else if (e.key === 'Escape') {
+                                                                e.preventDefault();
+                                                                setMenuOpen(false);
+                                                            }
+                                                        };
+
+                                                        const handleSelectOpen = () => setMenuOpen(true);
+                                                        const handleSelectClose = () => {
+                                                            setMenuOpen(false);
+                                                            setHighlightIndex(-1);
+                                                            setDistributorSearchTerm('');
+                                                        };
+
+                                                        return (
+                                                            <CustomTextField
+                                                                select
+                                                                fullWidth
+                                                                label="Distributors"
+                                                                value={field.value?.lg_id || ''}
+                                                                onChange={(e) => {
+                                                                    const val = e.target.value;
+                                                                    const selectedDist = updatedLocationGroupsData.find((d) => String(d.lg_id) === String(val));
+                                                                    field.onChange(selectedDist);
+                                                                    setDistributorSearchTerm('');
+                                                                    setMenuOpen(false);
+                                                                }}
+                                                                disabled={isSalesRep}
+                                                                InputProps={{
+                                                                    ...field.InputProps,
+                                                                    readOnly: isSalesRep,
+                                                                    style: {
+                                                                        backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
+                                                                        pointerEvents: isSalesRep ? 'none' : 'auto'
+                                                                    }
+                                                                }}
+                                                                SelectProps={{
+                                                                    displayEmpty: true,
+                                                                    renderValue: (selected) =>
+                                                                        selected
+                                                                            ? updatedLocationGroupsData.find((d) => d.lg_id === selected)?.lg_name || ''
+                                                                            : '',
+                                                                    MenuProps: {
+                                                                        PaperProps: { sx: { maxHeight: 300 } },
+                                                                        MenuListProps: {
+                                                                            onKeyDown: (e) => e.stopPropagation(),
+                                                                            subheader: (
+                                                                                <ListSubheader disableSticky>
+                                                                                    <TextField
+                                                                                        placeholder="Search distributor..."
+                                                                                        size="small"
+                                                                                        fullWidth
+                                                                                        value={distributorSearchTerm}
+                                                                                        onChange={handleInputChange}
+                                                                                        onKeyDown={handleSearchKeyDown}
+                                                                                        inputProps={{ autoComplete: 'off' }}
+                                                                                        inputRef={(input) => {
+                                                                                            if (input) setTimeout(() => input.focus(), 0);
+                                                                                        }}
+                                                                                        disabled={isSalesRep}
+                                                                                    />
+                                                                                </ListSubheader>
+                                                                            ),
+                                                                        },
+                                                                        disableAutoFocusItem: true,
+                                                                        onClose: handleSelectClose,
+                                                                    },
+                                                                    open: menuOpen,
+                                                                    onOpen: handleSelectOpen,
+                                                                    onClose: handleSelectClose,
+                                                                }}
+                                                                sx={{ mb: 6 }}
+                                                            >
+                                                                {filteredDistributors.map((dist, index) => (
+                                                                    <MenuItem
+                                                                        key={dist.lg_id}
+                                                                        value={dist.lg_id}
+                                                                        ref={(el) => (menuItemRefs.current[index] = el)}
+                                                                        selected={index === highlightIndex}
+                                                                        onMouseEnter={() => setHighlightIndex(index)}
+                                                                        onClick={() => chooseItem(dist)}
+                                                                        sx={index === highlightIndex ? { backgroundColor: 'action.selected' } : {}}
+                                                                    >
+                                                                        {dist.lg_name}
+                                                                    </MenuItem>
+                                                                ))}
+                                                            </CustomTextField>
+                                                        );
+                                                    }}
+                                                />
+                                            </Grid>
+                                        }
+                                        {isSalespersonDropdownPermission &&
+
+                                            <Grid item xs={12} sm={3} md={3} lg={3} >
+                                                <Controller
+                                                    name="salesPerson"
+                                                    control={control}
+                                                    render={({ field }) => {
+                                                        const value = field.value?.[0] || null;
+
+                                                        const filteredSalesPersons = useMemo(
+                                                            () =>
+                                                                dynamicSalesPersonOptions.filter((sp) =>
+                                                                    sp.name.toLowerCase().includes(salesPersonSearchTerm.toLowerCase())
+                                                                ),
+                                                            [dynamicSalesPersonOptions, salesPersonSearchTerm]
+                                                        );
+                                                        const [menuOpen, setMenuOpen] = useState(false);
+                                                        const [highlightIndex, setHighlightIndex] = useState(-1);
+                                                        const menuItemRefs = useRef([]);
+                                                        const chooseItem = (sp) => {
+                                                            if (!sp) return;
+                                                            field.onChange([sp]); // store as array
+                                                            setSalesPersonSearchTerm('');
+                                                            setMenuOpen(false);
+                                                            setHighlightIndex(-1);
+                                                        };
+
+                                                        const handleInputChange = (e) => {
+                                                            setSalesPersonSearchTerm(e.target.value);
+                                                            setMenuOpen(true);
+                                                        };
+
+                                                        const handleSearchKeyDown = (e) => {
+                                                            e.stopPropagation();
+                                                            const max = filteredSalesPersons.length - 1;
+                                                            if (e.key === 'ArrowDown') {
+                                                                e.preventDefault();
+                                                                setMenuOpen(true);
+                                                                setHighlightIndex((prev) => (prev < max ? prev + 1 : max));
+                                                            } else if (e.key === 'ArrowUp') {
+                                                                e.preventDefault();
+                                                                setHighlightIndex((prev) => (prev > 0 ? prev - 1 : 0));
+                                                            } else if (e.key === 'Enter') {
+                                                                e.preventDefault();
+                                                                if (highlightIndex >= 0 && filteredSalesPersons[highlightIndex]) {
+                                                                    chooseItem(filteredSalesPersons[highlightIndex]);
+                                                                }
+                                                            } else if (e.key === 'Escape') {
+                                                                e.preventDefault();
+                                                                setMenuOpen(false);
+                                                            }
+                                                        };
+
+                                                        const handleSelectOpen = () => setMenuOpen(true);
+                                                        const handleSelectClose = () => {
+                                                            setMenuOpen(false);
+                                                            setHighlightIndex(-1);
+                                                            setSalesPersonSearchTerm('');
+                                                        };
+
+                                                        // Always show default option on top
+                                                        const displayOptions = dynamicSalesPersonOptions;
+
+                                                        return (
+                                                            <CustomTextField
+                                                                select
+                                                                fullWidth
+                                                                label="Salesperson"
+                                                                value={value?.id || ''}
+                                                                onChange={(e) => {
+                                                                    const val = e.target.value;
+                                                                    const selectedSP = dynamicSalesPersonOptions.find((sp) => String(sp.id) === String(val));
+                                                                    field.onChange([selectedSP]);
+                                                                    setSalesPersonSearchTerm('');
+                                                                    setMenuOpen(false);
+                                                                }}
+                                                                disabled={isSalesRep}
+                                                                InputProps={{
+                                                                    ...field.InputProps,
+                                                                    readOnly: isSalesRep,
+                                                                    style: {
+                                                                        backgroundColor: isSalesRep ? '#f5f5f5' : 'inherit',
+                                                                        pointerEvents: isSalesRep ? 'none' : 'auto'
+                                                                    }
+                                                                }}
+                                                                SelectProps={{
+                                                                    displayEmpty: true,
+                                                                    renderValue: (selected) =>
+                                                                        selected
+                                                                            ? dynamicSalesPersonOptions.find((sp) => sp.id === selected)?.name || ''
+                                                                            : '-- Select Salesperson --',
+                                                                    MenuProps: {
+                                                                        PaperProps: { sx: { maxHeight: 300 } },
+                                                                        MenuListProps: {
+                                                                            onKeyDown: (e) => e.stopPropagation(),
+                                                                            subheader: (
+                                                                                <ListSubheader disableSticky>
+                                                                                    <TextField
+                                                                                        placeholder="Search salesperson..."
+                                                                                        size="small"
+                                                                                        fullWidth
+                                                                                        value={salesPersonSearchTerm}
+                                                                                        onChange={handleInputChange}
+                                                                                        onKeyDown={handleSearchKeyDown}
+                                                                                        inputProps={{ autoComplete: 'off' }}
+                                                                                        inputRef={(input) => {
+                                                                                            if (input) setTimeout(() => input.focus(), 0);
+                                                                                        }}
+                                                                                        disabled={isSalesRep}
+
+                                                                                    />
+                                                                                </ListSubheader>
+                                                                            ),
+                                                                        },
+                                                                        disableAutoFocusItem: true,
+                                                                        onClose: handleSelectClose,
+                                                                    },
+                                                                    open: menuOpen,
+                                                                    onOpen: handleSelectOpen,
+                                                                    onClose: handleSelectClose,
+                                                                }}
+                                                                sx={{ mb: 6 }}
+                                                            >
+                                                                {filteredSalesPersons.map((sp, index) => {
+                                                                    const isInactive = sp.name?.includes('- Inactive');
+                                                                    const isHighlighted = index === highlightIndex;
+
+                                                                    const displayName = isInactive
+                                                                        ? sp.name.replace(' - Inactive', '')
+                                                                        : sp.name;
+
+                                                                    return (
+                                                                        <MenuItem
+                                                                            key={sp.id}
+                                                                            value={sp.id}
+                                                                            ref={(el) => (menuItemRefs.current[index] = el)}
+                                                                            selected={isHighlighted}
+                                                                            onMouseEnter={() => setHighlightIndex(index)}
+                                                                            onClick={() => !isInactive && chooseItem(sp)}
+                                                                            sx={{
+                                                                                display: 'flex',
+                                                                                justifyContent: 'space-between',
+                                                                                alignItems: 'center',
+
+                                                                                ...(isInactive && {
+                                                                                    opacity: 0.85,
+                                                                                }),
+                                                                            }}
+                                                                        >
+                                                                            <span>{displayName}</span>
+
+                                                                            {isInactive && (
+                                                                                <Chip
+                                                                                    label="Inactive"
+                                                                                    size="small"
+                                                                                    color="error"
+                                                                                    sx={{
+                                                                                        height: 20,
+                                                                                        fontSize: '0.7rem',
+                                                                                        fontWeight: 600,
+                                                                                    }}
+                                                                                />
+                                                                            )}
+                                                                        </MenuItem>
+                                                                    );
+                                                                })}
+                                                            </CustomTextField>
+                                                        );
+                                                    }}
+                                                />
+                                            </Grid>
+                                        }
+                                    </>}
+
+                                {isDistributorDropdownPermission || isSalespersonDropdownPermission &&
+                                    <Grid item xs={12} sm={3} md={3} lg={3} >
+                                        <Button sx={{ width: '100%', minWidth: '100%' }} className="left-btn" variant='contained'
+                                            // disabled={isSalesRep}
+                                            onClick={handleApplyFunction}>
+                                            Apply  </Button>
+                                    </Grid>
                                 }
+                                {/* </>
+                                )
+                                } */}
                             </Grid>
 
                         </Grid>
@@ -1928,21 +1958,22 @@ const isActionLoading =
                                                 <ListItemText primary="Request an Edit" />
                                             </MenuItem>
 
-                                            <MenuItem
-                                                disabled={row?.original?.is_restock_needed === 0}
-                                                onClick={() => {
-                                                    if (row?.original?.is_restock_needed === 1) {
-                                                        handleRequestRestockSalesOrder(row)
-                                                        handleClose();
-                                                    }
-                                                }}
-                                            >
-                                                <ListItemIcon>
-                                                    <Icon icon="mdi:truck-cargo-container" width={20} />
-                                                </ListItemIcon>
-                                                <ListItemText primary="Request Restock" />
-                                            </MenuItem>
-
+                                            {isRequestRestockActionPermission &&
+                                                <MenuItem
+                                                    disabled={row?.original?.is_restock_needed === 0}
+                                                    onClick={() => {
+                                                        if (row?.original?.is_restock_needed === 1) {
+                                                            handleRequestRestockSalesOrder(row)
+                                                            handleClose();
+                                                        }
+                                                    }}
+                                                >
+                                                    <ListItemIcon>
+                                                        <Icon icon="mdi:truck-cargo-container" width={20} />
+                                                    </ListItemIcon>
+                                                    <ListItemText primary="Request Restock" />
+                                                </MenuItem>
+                                            }
                                             <Divider />
 
                                             {(row?.original?.submission_type === 'LapiLock_No') || (row?.original?.submission_type === 'PBCO') ? (

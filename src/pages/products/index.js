@@ -29,6 +29,7 @@ import AddItemModal from '../sales/components/AddItemModal'
 import DetailItemModal from '../sales/components/DetailItemModal'
 import { useCart } from 'src/context/CartContext'
 import toast from 'react-hot-toast';
+import { useWidgetPermissions } from 'src/hooks/permissions/widgetPermissions'
 
 
 const index = () => {
@@ -39,6 +40,7 @@ const index = () => {
     const [pageLoading, setPageLoading] = useState(false)
     const { addedProducts } = useCart();
     const isFirstRun = useRef(true);
+    const permissions = useWidgetPermissions()
 
     // useEffect(() => {
     //     setPageLoading(productsArray.loading)
@@ -65,6 +67,14 @@ const index = () => {
     const cartAddedProducts = productsArray?.products?.added_items || []
     const lapiLockProducts = productsArray?.products?.ll_products || []
 
+    const widgetPermissions = permissions?.widgetPermissions || []
+    const isToSalesOrderActionPermission = widgetPermissions?.some(
+        item => item.widgetID === 30 && item.isActive === 1
+    );
+
+    const isToInventoryOrderActionPermission = widgetPermissions?.some(
+        item => item.widgetID === 31 && item.isActive === 1
+    );
 
 
 
@@ -509,8 +519,12 @@ const index = () => {
                                                     </Box>
                                                 </CardContent>
                                                 <CardActions className="poduct-action" sx={{ px: 2, pb: 2, pt: 0, }}>
-                                                    <Button className="primary-btn" fullWidth sx={{ backgroundColor: '#fdb615', color: '#fff', fontSize: '10px' }} onClick={() => handleToSalesOrder(product?.partNum, product?.partId)}>+ TO SALES ORDER</Button>
-                                                    <Button className="secondary-btn" fullWidth sx={{ backgroundColor: '#F6F6F6', color: '#000', fontSize: '10px' }} onClick={() => handleToInventoryOrder(product?.partNum, product?.partId, product?.imageThumbnail, product?.description)}>+ TO INVENTORY ORDER</Button>
+                                                    {isToSalesOrderActionPermission &&
+                                                        <Button className="primary-btn" fullWidth sx={{ backgroundColor: '#fdb615', color: '#fff', fontSize: '10px' }} onClick={() => handleToSalesOrder(product?.partNum, product?.partId)}>+ TO SALES ORDER</Button>
+                                                    }
+                                                    {isToInventoryOrderActionPermission &&
+                                                        <Button className="secondary-btn" fullWidth sx={{ backgroundColor: '#F6F6F6', color: '#000', fontSize: '10px' }} onClick={() => handleToInventoryOrder(product?.partNum, product?.partId, product?.imageThumbnail, product?.description)}>+ TO INVENTORY ORDER</Button>
+                                                    }
                                                 </CardActions>
                                             </Card>
                                         </Grid>

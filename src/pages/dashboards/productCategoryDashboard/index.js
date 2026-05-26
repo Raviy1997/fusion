@@ -22,6 +22,7 @@ import { CustomFooter } from 'src/@core/layouts/utils';
 import dynamic from 'next/dynamic'
 import * as d3 from "d3";
 import { useDashboardLoading } from 'src/context/DashboardLoadingContext';
+import { useWidgetPermissions } from 'src/hooks/permissions/widgetPermissions';
 
 const ReactApexChart = dynamic(() => import('react-apexcharts'), { ssr: false })
 
@@ -30,6 +31,7 @@ const ReactApexChart = dynamic(() => import('react-apexcharts'), { ssr: false })
 const index = () => {
     const productCategory = useProductCategoryDashboards()
     const { setLoading } = useSpinner()
+    const permissions = useWidgetPermissions()
     const { dashboardLoading, setDashboardLoading } = useDashboardLoading();
     const [yoyDownLoading, setYoyDownLoading] = useState(false)
     const [yoyUpLoading, setYoyUpLoading] = useState(false)
@@ -58,6 +60,18 @@ const index = () => {
         momDownLoading,
         momUpLoading]);
 
+    const widgetPermissions = permissions?.widgetPermissions || []
+    const isThisYearToDatePermission = widgetPermissions?.some(
+        item => item.widgetID === 26 && item.isActive === 1
+    );
+
+    const isMyTop10Permission = widgetPermissions?.some(
+        item => item.widgetID === 27 && item.isActive === 1
+    );
+
+    const isDoctorsTrendingChartsPermission = widgetPermissions?.some(
+        item => item.widgetID === 28 && item.isActive === 1
+    );
     const dashboardData = productCategory?.productCategoryDashboards || null
     const filteredDashboardData = productCategory?.filteredProductCategoryDashboards || null
     const rawCategories = dashboardData?.product_categories || []
@@ -1093,127 +1107,131 @@ const index = () => {
                             </Grid>
                         </Grid>
                     </Grid>
-                    <Card sx={{ padding: 0, width: 'auto', mb: 7 }}>
-                        <CardContent>
-                            <Box sx={{ mb: 4 }}>
-                                <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> This Year to Date</Typography>
-                            </Box>
-                            <Grid container spacing={1}>
-                                <Grid item xs={12} sm={6} md={6} sx={{ display: 'flex', alignItems: 'center', gap: 4, mb: 4 }}>
-                                    <IconButton className='badge-light-primary'>
-                                        <Icon icon='mdi:trending-up' width={30} height={30} />
-                                    </IconButton>
-                                    <Box className="icon-content">
-                                        <Typography variant='div' sx={{ fontSize: 18, fontWeight: 700, letterSpacing: 0.5, display: 'block', lineHeight: 1.1, color: '#12648d' }}> ${filteredDashboardData ? filteredDashboardData?.total_sales_order : dashboardData?.total_sales_order} </Typography>
-                                        <Typography variant='body' sx={{ fontSize: 16 }}> Sales Order </Typography>
-                                    </Box>
-                                </Grid>
-                                <Grid item xs={12} sm={6} md={6} sx={{ display: 'flex', alignItems: 'center', gap: 4, mb: 4 }}>
-                                    <IconButton className='badge-light-yellow'>
-                                        <Icon icon='mdi:currency-usd' width={30} height={30} />
-                                    </IconButton>
-                                    <Box className="icon-content">
-                                        <Typography variant='div' sx={{ fontSize: 18, fontWeight: 700, letterSpacing: 0.5, display: 'block', lineHeight: 1.1, color: '#FDB615' }}>  ${filteredDashboardData ? filteredDashboardData?.total_sales : dashboardData?.total_sales} </Typography>
-                                        <Typography variant='body' sx={{ fontSize: 16 }}> Sales </Typography>
-                                    </Box>
-                                </Grid>
-                            </Grid>
-                        </CardContent>
-                    </Card>
-                    <Card sx={{ padding: 0, width: 'auto', mb: 7 }}>
-                        <CardContent>
-                            <Grid container spacing={0}>
-                                <Grid item xs={12} sm={5} md={5} sx={{ display: 'flex', alignItems: 'center' }} >
-                                    <Box mb={2} >
-                                        <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>{dynamicTitle}</Typography>
-                                    </Box>
-                                </Grid>
-                                <Grid item xs={12} sm={12} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
-                                    <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
-                                        <Grid item xs={12} sm={3} md={3} lg={3}>
-                                            <Controller
-                                                name="productUsageType"
-                                                control={control}
-                                                defaultValue="doctor"
-                                                render={({ field }) => (
-                                                    <CustomTextField {...field} select size="small" fullWidth>
-                                                        {productUsageViewByOptions.map((option) => (
-                                                            <MenuItem key={option.value} value={option.value}>
-                                                                {option.name}
-                                                            </MenuItem>
-                                                        ))}
-                                                    </CustomTextField>
-                                                )}
-                                            />
-                                        </Grid>
-                                        {/* doctor field for top 10 product usage */}
-                                        <Grid item xs={12} sm={3} md={3} lg={3}>
-                                            <Controller
-                                                name="productUsageEntity"
-                                                control={control}
-                                                defaultValue={ALL_OPTIONS[view].value}
-                                                render={({ field }) => {
-                                                    const entityOptions = [
-                                                        { id: ALL_OPTIONS[view].value, name: ALL_OPTIONS[view].label },
-                                                        ...usageOptions,
-                                                    ];
-                                                    const matchedValue =
-                                                        entityOptions.find(opt => String(opt.id) === String(field.value)) ||
-                                                        entityOptions[0];
-
-                                                    const handleChange = (_, newValue) => {
-                                                        field.onChange(newValue?.id ?? ALL_OPTIONS[view].value);
-                                                    };
-
-                                                    return (
-                                                        <CustomAutocomplete
-                                                            options={entityOptions}
-                                                            sx={{ width: '100%' }}
-                                                            value={matchedValue}
-                                                            onChange={handleChange}
-                                                            getOptionLabel={(option) => option?.name || ''}
-                                                            isOptionEqualToValue={(option, value) => String(option?.id) === String(value?.id)}
-                                                            slotProps={{ popper: { sx: { zIndex: 1 } } }}
-                                                            disableClearable
-                                                            renderInput={(params) => (
-                                                                <CustomTextField {...params} size="small" />
-                                                            )}
-                                                        />
-                                                    );
-                                                }}
-                                            />
-                                        </Grid>
-                                        <Grid item xs={12} sm={3} md={3} lg={3}>
-                                            <Controller
-                                                name="dateRange"
-                                                control={control}
-                                                defaultValue="Year-to-date"
-                                                render={({ field }) => (
-                                                    <CustomTextField
-                                                        {...field}
-                                                        select
-                                                        size="small"
-                                                        fullWidth
-                                                        value={field.value}
-                                                        onChange={(event) => field.onChange(event.target.value)}
-                                                    >
-                                                        {DATE_OPTIONS.map((option) => (
-                                                            <MenuItem key={option} value={option}>
-                                                                {option}
-                                                            </MenuItem>
-                                                        ))}
-                                                    </CustomTextField>
-                                                )}
-                                            />
-                                        </Grid>
-                                        <Grid item xs={12} sm={3} md={3} lg={3}>
-                                            <Button variant="contained" className="apply-button" fullWidth onClick={handleApplyTopDoc}>
-                                                Apply
-                                            </Button>
-                                        </Grid>
+                    {isThisYearToDatePermission &&
+                        <Card sx={{ padding: 0, width: 'auto', mb: 7 }}>
+                            <CardContent>
+                                <Box sx={{ mb: 4 }}>
+                                    <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> This Year to Date</Typography>
+                                </Box>
+                                <Grid container spacing={1}>
+                                    <Grid item xs={12} sm={6} md={6} sx={{ display: 'flex', alignItems: 'center', gap: 4, mb: 4 }}>
+                                        <IconButton className='badge-light-primary'>
+                                            <Icon icon='mdi:trending-up' width={30} height={30} />
+                                        </IconButton>
+                                        <Box className="icon-content">
+                                            <Typography variant='div' sx={{ fontSize: 18, fontWeight: 700, letterSpacing: 0.5, display: 'block', lineHeight: 1.1, color: '#12648d' }}> ${filteredDashboardData ? filteredDashboardData?.total_sales_order : dashboardData?.total_sales_order} </Typography>
+                                            <Typography variant='body' sx={{ fontSize: 16 }}> Sales Order </Typography>
+                                        </Box>
+                                    </Grid>
+                                    <Grid item xs={12} sm={6} md={6} sx={{ display: 'flex', alignItems: 'center', gap: 4, mb: 4 }}>
+                                        <IconButton className='badge-light-yellow'>
+                                            <Icon icon='mdi:currency-usd' width={30} height={30} />
+                                        </IconButton>
+                                        <Box className="icon-content">
+                                            <Typography variant='div' sx={{ fontSize: 18, fontWeight: 700, letterSpacing: 0.5, display: 'block', lineHeight: 1.1, color: '#FDB615' }}>  ${filteredDashboardData ? filteredDashboardData?.total_sales : dashboardData?.total_sales} </Typography>
+                                            <Typography variant='body' sx={{ fontSize: 16 }}> Sales </Typography>
+                                        </Box>
                                     </Grid>
                                 </Grid>
-                                {/* <Grid item xs={12} sm={7} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
+                            </CardContent>
+                        </Card>
+                    }
+
+                    {isMyTop10Permission &&
+                        <Card sx={{ padding: 0, width: 'auto', mb: 7 }}>
+                            <CardContent>
+                                <Grid container spacing={0}>
+                                    <Grid item xs={12} sm={5} md={5} sx={{ display: 'flex', alignItems: 'center' }} >
+                                        <Box mb={2} >
+                                            <Typography variant='h4' sx={{ fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}>{dynamicTitle}</Typography>
+                                        </Box>
+                                    </Grid>
+                                    <Grid item xs={12} sm={12} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
+                                        <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
+                                            <Grid item xs={12} sm={3} md={3} lg={3}>
+                                                <Controller
+                                                    name="productUsageType"
+                                                    control={control}
+                                                    defaultValue="doctor"
+                                                    render={({ field }) => (
+                                                        <CustomTextField {...field} select size="small" fullWidth>
+                                                            {productUsageViewByOptions.map((option) => (
+                                                                <MenuItem key={option.value} value={option.value}>
+                                                                    {option.name}
+                                                                </MenuItem>
+                                                            ))}
+                                                        </CustomTextField>
+                                                    )}
+                                                />
+                                            </Grid>
+                                            {/* doctor field for top 10 product usage */}
+                                            <Grid item xs={12} sm={3} md={3} lg={3}>
+                                                <Controller
+                                                    name="productUsageEntity"
+                                                    control={control}
+                                                    defaultValue={ALL_OPTIONS[view].value}
+                                                    render={({ field }) => {
+                                                        const entityOptions = [
+                                                            { id: ALL_OPTIONS[view].value, name: ALL_OPTIONS[view].label },
+                                                            ...usageOptions,
+                                                        ];
+                                                        const matchedValue =
+                                                            entityOptions.find(opt => String(opt.id) === String(field.value)) ||
+                                                            entityOptions[0];
+
+                                                        const handleChange = (_, newValue) => {
+                                                            field.onChange(newValue?.id ?? ALL_OPTIONS[view].value);
+                                                        };
+
+                                                        return (
+                                                            <CustomAutocomplete
+                                                                options={entityOptions}
+                                                                sx={{ width: '100%' }}
+                                                                value={matchedValue}
+                                                                onChange={handleChange}
+                                                                getOptionLabel={(option) => option?.name || ''}
+                                                                isOptionEqualToValue={(option, value) => String(option?.id) === String(value?.id)}
+                                                                slotProps={{ popper: { sx: { zIndex: 1 } } }}
+                                                                disableClearable
+                                                                renderInput={(params) => (
+                                                                    <CustomTextField {...params} size="small" />
+                                                                )}
+                                                            />
+                                                        );
+                                                    }}
+                                                />
+                                            </Grid>
+                                            <Grid item xs={12} sm={3} md={3} lg={3}>
+                                                <Controller
+                                                    name="dateRange"
+                                                    control={control}
+                                                    defaultValue="Year-to-date"
+                                                    render={({ field }) => (
+                                                        <CustomTextField
+                                                            {...field}
+                                                            select
+                                                            size="small"
+                                                            fullWidth
+                                                            value={field.value}
+                                                            onChange={(event) => field.onChange(event.target.value)}
+                                                        >
+                                                            {DATE_OPTIONS.map((option) => (
+                                                                <MenuItem key={option} value={option}>
+                                                                    {option}
+                                                                </MenuItem>
+                                                            ))}
+                                                        </CustomTextField>
+                                                    )}
+                                                />
+                                            </Grid>
+                                            <Grid item xs={12} sm={3} md={3} lg={3}>
+                                                <Button variant="contained" className="apply-button" fullWidth onClick={handleApplyTopDoc}>
+                                                    Apply
+                                                </Button>
+                                            </Grid>
+                                        </Grid>
+                                    </Grid>
+                                    {/* <Grid item xs={12} sm={7} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} className="dropdown-list">
                                     <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'flex-end' }}>
                                         <Grid item xs={12} sm={5} md={5} lg={4}>
                                             <Controller
@@ -1248,397 +1266,401 @@ const index = () => {
                                         </Grid>
                                     </Grid>
                                 </Grid> */}
-                                <Grid item xs={12} md={12} >
-                                    <Box className='doctorTrendsGraph show-markers' sx={{
-                                        px: 2, py: 2, width: '100%', overflowX: isMobile ? 'auto' : 'hidden', overflowY: isMobile ? 'hidden' : 'hidden',
-                                    }}>
-                                        {/* <ReactApexChart options={options} series={options.series} type="bar" height={400} /> */}
-                                        <Box
-                                            sx={{
-                                                minWidth: isMobile ? 700 : '100%',
-                                            }}
-                                        >
-                                            <ReactApexChart
-                                                // options={topPerformersChartOptions}
-                                                options={{
-                                                    ...topPerformersChartOptions,
-                                                    yaxis: {
-                                                        ...topPerformersChartOptions.yaxis,
-                                                        labels: {
-                                                            ...topPerformersChartOptions.yaxis?.labels,
-                                                            align: 'left',
-                                                            style: {
-                                                                ...topPerformersChartOptions.yaxis?.labels?.style,
-                                                                cssClass: 'left-yaxis-label'
+                                    <Grid item xs={12} md={12} >
+                                        <Box className='doctorTrendsGraph show-markers' sx={{
+                                            px: 2, py: 2, width: '100%', overflowX: isMobile ? 'auto' : 'hidden', overflowY: isMobile ? 'hidden' : 'hidden',
+                                        }}>
+                                            {/* <ReactApexChart options={options} series={options.series} type="bar" height={400} /> */}
+                                            <Box
+                                                sx={{
+                                                    minWidth: isMobile ? 700 : '100%',
+                                                }}
+                                            >
+                                                <ReactApexChart
+                                                    // options={topPerformersChartOptions}
+                                                    options={{
+                                                        ...topPerformersChartOptions,
+                                                        yaxis: {
+                                                            ...topPerformersChartOptions.yaxis,
+                                                            labels: {
+                                                                ...topPerformersChartOptions.yaxis?.labels,
+                                                                align: 'left',
+                                                                style: {
+                                                                    ...topPerformersChartOptions.yaxis?.labels?.style,
+                                                                    cssClass: 'left-yaxis-label'
+                                                                }
                                                             }
                                                         }
-                                                    }
-                                                }}
-                                                series={topPerformersSeries}
-                                                type="bar"
-                                                height={isMobile ? 520 : 450}
-                                            />
+                                                    }}
+                                                    series={topPerformersSeries}
+                                                    type="bar"
+                                                    height={isMobile ? 520 : 450}
+                                                />
+                                            </Box>
+
+
+
+
+                                            {/* <Typography variant='div' sx={{ fontSize: 16 }}>Doctor Sales Trends Graph Bar</Typography> */}
                                         </Box>
 
-
-
-
-                                        {/* <Typography variant='div' sx={{ fontSize: 16 }}>Doctor Sales Trends Graph Bar</Typography> */}
-                                    </Box>
-
+                                    </Grid>
                                 </Grid>
+                            </CardContent>
+                        </Card>
+                    }
+
+                    {isDoctorsTrendingChartsPermission &&
+                        <Grid container spacing={7} sx={{ mb: 7 }} className="doctor-trends">
+                            <Grid item xs={12} sm={6} md={6} sx={{}} >
+                                <Card sx={{ padding: 0, width: 'auto' }}>
+                                    <CardContent>
+                                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
+                                            <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Doctors Trending Down YoY
+                                                <Icon icon='mdi:trending-down' color={'#EA5455'} width={20} height={20} />
+                                            </Typography>
+                                            <Controller
+                                                name="daysFilterDown"
+                                                control={control}
+                                                defaultValue="30"
+                                                render={({ field }) => (
+                                                    <CustomTextField
+                                                        {...field}
+                                                        select
+                                                        label="Days"
+                                                        size="small"
+                                                        sx={{
+                                                            '& .MuiInputBase-input': {
+                                                                width: '56px'
+                                                            }
+                                                        }}
+                                                        onChange={(event) => docTrendingDownYoY(event, field)}
+                                                    >
+                                                        <MenuItem value="7">7 Days</MenuItem>
+                                                        <MenuItem value="15">15 Days</MenuItem>
+                                                        <MenuItem value="30">30 Days</MenuItem>
+                                                        <MenuItem value="90">90 Days</MenuItem>
+                                                    </CustomTextField>
+                                                )}
+                                            />
+
+                                        </Box>
+                                        <Box className='cus-tabel-data '>
+                                            <DataGrid
+                                                loading={yoyDownLoading}
+                                                autoHeight
+                                                sx={{
+                                                    '& .MuiTablePagination-select': {
+                                                        minWidth: '0rem !important',
+                                                        minHeight: '0rem !important'
+                                                    }
+                                                }}
+                                                columns={yoySalesTrendDownColumns}
+                                                pageSizeOptions={[5, 10, 25, 50]}
+                                                paginationModel={yoyTrendDownPaginationModel}
+                                                disableColumnMenu
+                                                slots={{
+                                                    toolbar: QuickSearchToolbar,
+                                                    footer: () => (
+                                                        <CustomFooter totalRecords={filteredYoyDownRows?.length} />
+                                                    ),
+                                                    noRowsOverlay: () => (
+                                                        <Box
+                                                            sx={{
+                                                                display: 'flex',
+                                                                justifyContent: 'center',
+                                                                alignItems: 'center',
+                                                                height: '100%',
+                                                                color: 'text.secondary',
+                                                                p: 2
+                                                            }}
+                                                        >
+                                                            <Typography className='no-data-table'>
+                                                                {'No data available'}
+                                                            </Typography>
+                                                        </Box>
+                                                    )
+                                                }}
+                                                onPaginationModelChange={setYoyTrendDownPaginationModel}
+                                                rows={filteredYoyDownRows}
+
+                                                getRowId={row => row?.npi}
+                                                slotProps={{
+                                                    baseButton: {
+                                                        variant: 'outlined'
+                                                    },
+                                                    toolbar: {
+                                                        value: searchTextYoyDown,
+                                                        clearSearch: () => handleSearchYoyDown(''),
+                                                        onChange: event => handleSearchYoyDown(event.target.value)
+                                                    }
+                                                }}
+                                            />
+
+                                        </Box>
+                                    </CardContent>
+                                </Card>
                             </Grid>
-                        </CardContent>
-                    </Card>
-                    <Grid container spacing={7} sx={{ mb: 7 }} className="doctor-trends">
-                        <Grid item xs={12} sm={6} md={6} sx={{}} >
-                            <Card sx={{ padding: 0, width: 'auto' }}>
-                                <CardContent>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
-                                        <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Doctors Trending Down YoY
-                                            <Icon icon='mdi:trending-down' color={'#EA5455'} width={20} height={20} />
-                                        </Typography>
-                                        <Controller
-                                            name="daysFilterDown"
-                                            control={control}
-                                            defaultValue="30"
-                                            render={({ field }) => (
-                                                <CustomTextField
-                                                    {...field}
-                                                    select
-                                                    label="Days"
-                                                    size="small"
-                                                    sx={{
-                                                        '& .MuiInputBase-input': {
-                                                            width: '56px'
-                                                        }
-                                                    }}
-                                                    onChange={(event) => docTrendingDownYoY(event, field)}
-                                                >
-                                                    <MenuItem value="7">7 Days</MenuItem>
-                                                    <MenuItem value="15">15 Days</MenuItem>
-                                                    <MenuItem value="30">30 Days</MenuItem>
-                                                    <MenuItem value="90">90 Days</MenuItem>
-                                                </CustomTextField>
-                                            )}
-                                        />
-
-                                    </Box>
-                                    <Box className='cus-tabel-data '>
-                                        <DataGrid
-                                            loading={yoyDownLoading}
-                                            autoHeight
-                                            sx={{
-                                                '& .MuiTablePagination-select': {
-                                                    minWidth: '0rem !important',
-                                                    minHeight: '0rem !important'
-                                                }
-                                            }}
-                                            columns={yoySalesTrendDownColumns}
-                                            pageSizeOptions={[5, 10, 25, 50]}
-                                            paginationModel={yoyTrendDownPaginationModel}
-                                            disableColumnMenu
-                                            slots={{
-                                                toolbar: QuickSearchToolbar,
-                                                footer: () => (
-                                                    <CustomFooter totalRecords={filteredYoyDownRows?.length} />
-                                                ),
-                                                noRowsOverlay: () => (
-                                                    <Box
+                            <Grid item xs={12} sm={6} md={6} sx={{}} >
+                                <Card sx={{ padding: 0, width: 'auto' }}>
+                                    <CardContent>
+                                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
+                                            <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Doctors Trending Up YoY
+                                                <Icon icon='mdi:trending-up' color={'#28C76F'} width={20} height={20} />
+                                            </Typography>
+                                            <Controller
+                                                name="daysFilterUp"
+                                                control={control}
+                                                defaultValue="30"
+                                                render={({ field }) => (
+                                                    <CustomTextField
+                                                        {...field}
+                                                        select
+                                                        label="Days"
                                                         sx={{
-                                                            display: 'flex',
-                                                            justifyContent: 'center',
-                                                            alignItems: 'center',
-                                                            height: '100%',
-                                                            color: 'text.secondary',
-                                                            p: 2
+                                                            '& .MuiInputBase-input': {
+                                                                width: '56px'
+                                                            }
                                                         }}
+                                                        size="small"
+                                                        onChange={(event) => docTrendingUpYoY(event, field)}
                                                     >
-                                                        <Typography className='no-data-table'>
-                                                            {'No data available'}
-                                                        </Typography>
-                                                    </Box>
-                                                )
-                                            }}
-                                            onPaginationModelChange={setYoyTrendDownPaginationModel}
-                                            rows={filteredYoyDownRows}
+                                                        <MenuItem value="7">7 Days</MenuItem>
+                                                        <MenuItem value="15">15 Days</MenuItem>
+                                                        <MenuItem value="30">30 Days</MenuItem>
+                                                        <MenuItem value="90">90 Days</MenuItem>
+                                                    </CustomTextField>
+                                                )}
+                                            />
 
-                                            getRowId={row => row?.npi}
-                                            slotProps={{
-                                                baseButton: {
-                                                    variant: 'outlined'
-                                                },
-                                                toolbar: {
-                                                    value: searchTextYoyDown,
-                                                    clearSearch: () => handleSearchYoyDown(''),
-                                                    onChange: event => handleSearchYoyDown(event.target.value)
-                                                }
-                                            }}
-                                        />
+                                        </Box>
 
-                                    </Box>
-                                </CardContent>
-                            </Card>
-                        </Grid>
-                        <Grid item xs={12} sm={6} md={6} sx={{}} >
-                            <Card sx={{ padding: 0, width: 'auto' }}>
-                                <CardContent>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
-                                        <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Doctors Trending Up YoY
-                                            <Icon icon='mdi:trending-up' color={'#28C76F'} width={20} height={20} />
-                                        </Typography>
-                                        <Controller
-                                            name="daysFilterUp"
-                                            control={control}
-                                            defaultValue="30"
-                                            render={({ field }) => (
-                                                <CustomTextField
-                                                    {...field}
-                                                    select
-                                                    label="Days"
-                                                    sx={{
-                                                        '& .MuiInputBase-input': {
-                                                            width: '56px'
-                                                        }
-                                                    }}
-                                                    size="small"
-                                                    onChange={(event) => docTrendingUpYoY(event, field)}
-                                                >
-                                                    <MenuItem value="7">7 Days</MenuItem>
-                                                    <MenuItem value="15">15 Days</MenuItem>
-                                                    <MenuItem value="30">30 Days</MenuItem>
-                                                    <MenuItem value="90">90 Days</MenuItem>
-                                                </CustomTextField>
-                                            )}
-                                        />
+                                        <Box className='cus-tabel-data '>
+                                            <DataGrid
+                                                loading={yoyUpLoading}
+                                                autoHeight
+                                                sx={{
+                                                    '& .MuiTablePagination-select': {
+                                                        minWidth: '0rem !important',
+                                                        minHeight: '0rem !important'
+                                                    }
+                                                }}
+                                                columns={yoySalesTrendUpColumns}
+                                                pageSizeOptions={[5, 10, 25, 50]}
+                                                disableColumnMenu
+                                                paginationModel={yoyTrendUpPaginationModel}
+                                                slots={{
+                                                    toolbar: QuickSearchToolbar,
+                                                    noRowsOverlay: () => (
+                                                        <Box
+                                                            sx={{
+                                                                display: 'flex',
+                                                                justifyContent: 'center',
+                                                                color: 'text.secondary',
+                                                                padding: '5px'
+                                                            }}
+                                                        >
+                                                            <Typography className='no-data-table'>
+                                                                {'No data available'}
+                                                            </Typography>
+                                                        </Box>
+                                                    ),
+                                                    footer: () => <CustomFooter totalRecords={filteredYoyUpRows?.length} />,
 
-                                    </Box>
 
-                                    <Box className='cus-tabel-data '>
-                                        <DataGrid
-                                            loading={yoyUpLoading}
-                                            autoHeight
-                                            sx={{
-                                                '& .MuiTablePagination-select': {
-                                                    minWidth: '0rem !important',
-                                                    minHeight: '0rem !important'
-                                                }
-                                            }}
-                                            columns={yoySalesTrendUpColumns}
-                                            pageSizeOptions={[5, 10, 25, 50]}
-                                            disableColumnMenu
-                                            paginationModel={yoyTrendUpPaginationModel}
-                                            slots={{
-                                                toolbar: QuickSearchToolbar,
-                                                noRowsOverlay: () => (
-                                                    <Box
+                                                }}
+                                                onPaginationModelChange={setYoyTrendUpPaginationModel}
+                                                rows={filteredYoyUpRows}
+                                                getRowId={(row) => row.npi}
+
+                                                slotProps={{
+                                                    baseButton: {
+                                                        variant: 'outlined'
+                                                    },
+                                                    toolbar: {
+                                                        value: searchTextYoyUp,
+                                                        clearSearch: () => handleSearchYoyUp(''),
+                                                        onChange: event => handleSearchYoyUp(event.target.value)
+                                                    }
+                                                }}
+
+                                            />
+                                        </Box>
+                                    </CardContent>
+                                </Card>
+                            </Grid>
+                            <Grid item xs={12} sm={6} md={6} sx={{}} >
+                                <Card sx={{ padding: 0, width: 'auto' }}>
+                                    <CardContent>
+                                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
+                                            <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Doctors Trending Down MoM
+                                                <Icon icon='mdi:trending-down' color={'#EA5455'} width={20} height={20} />
+                                            </Typography>
+                                            <Controller
+                                                name="daysFilterDownMom"
+                                                control={control}
+                                                defaultValue="30"
+                                                render={({ field }) => (
+                                                    <CustomTextField
+                                                        {...field}
+                                                        select
+                                                        label="Days"
                                                         sx={{
-                                                            display: 'flex',
-                                                            justifyContent: 'center',
-                                                            color: 'text.secondary',
-                                                            padding: '5px'
+                                                            '& .MuiInputBase-input': {
+                                                                width: '56px'
+                                                            }
                                                         }}
+                                                        size="small"
+                                                        onChange={(event) => docTrendingDownMoM(event, field)}
                                                     >
-                                                        <Typography className='no-data-table'>
-                                                            {'No data available'}
-                                                        </Typography>
-                                                    </Box>
-                                                ),
-                                                footer: () => <CustomFooter totalRecords={filteredYoyUpRows?.length} />,
+                                                        <MenuItem value="7">7 Days</MenuItem>
+                                                        <MenuItem value="15">15 Days</MenuItem>
+                                                        <MenuItem value="30">30 Days</MenuItem>
+                                                        <MenuItem value="90">90 Days</MenuItem>
+                                                    </CustomTextField>
+                                                )}
+                                            />
 
+                                        </Box>
+                                        <Box className='cus-tabel-data '>
+                                            <DataGrid
+                                                loading={momDownLoading}
+                                                autoHeight
+                                                sx={{
+                                                    '& .MuiTablePagination-select': {
+                                                        minWidth: '0rem !important',
+                                                        minHeight: '0rem !important'
+                                                    }
+                                                }}
+                                                columns={momSalesTrendDownColumns}
+                                                pageSizeOptions={[5, 10, 25, 50]}
+                                                disableColumnMenu
+                                                paginationModel={momTrendDownPaginationModel}
+                                                slots={{
+                                                    toolbar: QuickSearchToolbar,
+                                                    noRowsOverlay: () => (
+                                                        <Box
+                                                            sx={{
+                                                                display: 'flex',
+                                                                justifyContent: 'center',
+                                                                color: 'text.secondary',
+                                                                padding: '5px'
+                                                            }}
+                                                        >
+                                                            <Typography className='no-data-table'>
+                                                                {'No data available'}
+                                                            </Typography>
+                                                        </Box>
+                                                    ),
+                                                    footer: () => <CustomFooter totalRecords={filteredMomDownRows?.length} />,
 
-                                            }}
-                                            onPaginationModelChange={setYoyTrendUpPaginationModel}
-                                            rows={filteredYoyUpRows}
-                                            getRowId={(row) => row.npi}
+                                                }}
+                                                onPaginationModelChange={setMomTrendDownPaginationModel}
+                                                rows={filteredMomDownRows}
+                                                getRowId={row => row?.npi}
+                                                slotProps={{
+                                                    baseButton: {
+                                                        variant: 'outlined'
+                                                    },
+                                                    toolbar: {
+                                                        value: searchTextMomDown,
+                                                        clearSearch: () => handleSearchMomDown(''),
+                                                        onChange: event => handleSearchMomDown(event.target.value)
+                                                    }
+                                                }}
 
-                                            slotProps={{
-                                                baseButton: {
-                                                    variant: 'outlined'
-                                                },
-                                                toolbar: {
-                                                    value: searchTextYoyUp,
-                                                    clearSearch: () => handleSearchYoyUp(''),
-                                                    onChange: event => handleSearchYoyUp(event.target.value)
-                                                }
-                                            }}
-
-                                        />
-                                    </Box>
-                                </CardContent>
-                            </Card>
-                        </Grid>
-                        <Grid item xs={12} sm={6} md={6} sx={{}} >
-                            <Card sx={{ padding: 0, width: 'auto' }}>
-                                <CardContent>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
-                                        <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Doctors Trending Down MoM
-                                            <Icon icon='mdi:trending-down' color={'#EA5455'} width={20} height={20} />
-                                        </Typography>
-                                        <Controller
-                                            name="daysFilterDownMom"
-                                            control={control}
-                                            defaultValue="30"
-                                            render={({ field }) => (
-                                                <CustomTextField
-                                                    {...field}
-                                                    select
-                                                    label="Days"
-                                                    sx={{
-                                                        '& .MuiInputBase-input': {
-                                                            width: '56px'
-                                                        }
-                                                    }}
-                                                    size="small"
-                                                    onChange={(event) => docTrendingDownMoM(event, field)}
-                                                >
-                                                    <MenuItem value="7">7 Days</MenuItem>
-                                                    <MenuItem value="15">15 Days</MenuItem>
-                                                    <MenuItem value="30">30 Days</MenuItem>
-                                                    <MenuItem value="90">90 Days</MenuItem>
-                                                </CustomTextField>
-                                            )}
-                                        />
-
-                                    </Box>
-                                    <Box className='cus-tabel-data '>
-                                        <DataGrid
-                                            loading={momDownLoading}
-                                            autoHeight
-                                            sx={{
-                                                '& .MuiTablePagination-select': {
-                                                    minWidth: '0rem !important',
-                                                    minHeight: '0rem !important'
-                                                }
-                                            }}
-                                            columns={momSalesTrendDownColumns}
-                                            pageSizeOptions={[5, 10, 25, 50]}
-                                            disableColumnMenu
-                                            paginationModel={momTrendDownPaginationModel}
-                                            slots={{
-                                                toolbar: QuickSearchToolbar,
-                                                noRowsOverlay: () => (
-                                                    <Box
+                                            />
+                                        </Box>
+                                    </CardContent>
+                                </Card>
+                            </Grid>
+                            <Grid item xs={12} sm={6} md={6} sx={{}} >
+                                <Card sx={{ padding: 0, width: 'auto' }}>
+                                    <CardContent>
+                                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
+                                            <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Doctors Trending Up MoM
+                                                <Icon icon='mdi:trending-up' color={'#28C76F'} width={20} height={20} />
+                                            </Typography>
+                                            <Controller
+                                                name="daysFilterUpMom"
+                                                control={control}
+                                                defaultValue="30"
+                                                render={({ field }) => (
+                                                    <CustomTextField
+                                                        {...field}
+                                                        select
+                                                        label="Days"
+                                                        size="small"
                                                         sx={{
-                                                            display: 'flex',
-                                                            justifyContent: 'center',
-                                                            color: 'text.secondary',
-                                                            padding: '5px'
+                                                            '& .MuiInputBase-input': {
+                                                                width: '56px'
+                                                            }
                                                         }}
+                                                        onChange={(event) => docTrendingUpMoM(event, field)}
                                                     >
-                                                        <Typography className='no-data-table'>
-                                                            {'No data available'}
-                                                        </Typography>
-                                                    </Box>
-                                                ),
-                                                footer: () => <CustomFooter totalRecords={filteredMomDownRows?.length} />,
+                                                        <MenuItem value="7">7 Days</MenuItem>
+                                                        <MenuItem value="15">15 Days</MenuItem>
+                                                        <MenuItem value="30">30 Days</MenuItem>
+                                                        <MenuItem value="90">90 Days</MenuItem>
+                                                    </CustomTextField>
+                                                )}
+                                            />
 
-                                            }}
-                                            onPaginationModelChange={setMomTrendDownPaginationModel}
-                                            rows={filteredMomDownRows}
-                                            getRowId={row => row?.npi}
-                                            slotProps={{
-                                                baseButton: {
-                                                    variant: 'outlined'
-                                                },
-                                                toolbar: {
-                                                    value: searchTextMomDown,
-                                                    clearSearch: () => handleSearchMomDown(''),
-                                                    onChange: event => handleSearchMomDown(event.target.value)
-                                                }
-                                            }}
+                                        </Box>
+                                        <Box className='cus-tabel-data '>
+                                            <DataGrid
+                                                loading={momUpLoading}
+                                                autoHeight
+                                                sx={{
+                                                    '& .MuiTablePagination-select': {
+                                                        minWidth: '0rem !important',
+                                                        minHeight: '0rem !important'
+                                                    }
+                                                }}
+                                                columns={momSalesTrendUpColumns}
+                                                pageSizeOptions={[5, 10, 25, 50]}
+                                                disableColumnMenu
+                                                paginationModel={momTrendUpPaginationModel}
+                                                slots={{
+                                                    toolbar: QuickSearchToolbar,
+                                                    noRowsOverlay: () => (
+                                                        <Box
+                                                            sx={{
+                                                                display: 'flex',
+                                                                justifyContent: 'center',
+                                                                color: 'text.secondary',
+                                                                padding: '5px'
+                                                            }}
+                                                        >
+                                                            <Typography className='no-data-table'>
+                                                                {'No data available'}
+                                                            </Typography>
+                                                        </Box>
+                                                    ),
+                                                    footer: () => <CustomFooter totalRecords={filteredMomUpRows?.length} />,
 
-                                        />
-                                    </Box>
-                                </CardContent>
-                            </Card>
+                                                }}
+                                                onPaginationModelChange={setMomTrendUpPaginationModel}
+                                                rows={filteredMomUpRows}
+                                                getRowId={row => row?.npi}
+                                                slotProps={{
+                                                    baseButton: {
+                                                        variant: 'outlined'
+                                                    },
+                                                    toolbar: {
+                                                        value: searchTextMomUp,
+                                                        clearSearch: () => handleSearchMomUp(''),
+                                                        onChange: event => handleSearchMomUp(event.target.value)
+                                                    }
+                                                }}
+
+                                            />
+                                        </Box>
+                                    </CardContent>
+                                </Card>
+                            </Grid>
                         </Grid>
-                        <Grid item xs={12} sm={6} md={6} sx={{}} >
-                            <Card sx={{ padding: 0, width: 'auto' }}>
-                                <CardContent>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4, mb: 4 }}>
-                                        <Typography variant='h4' sx={{ display: 'flex', gap: 2, fontSize: 18, fontWeight: 500, letterSpacing: 0.5 }}> Doctors Trending Up MoM
-                                            <Icon icon='mdi:trending-up' color={'#28C76F'} width={20} height={20} />
-                                        </Typography>
-                                        <Controller
-                                            name="daysFilterUpMom"
-                                            control={control}
-                                            defaultValue="30"
-                                            render={({ field }) => (
-                                                <CustomTextField
-                                                    {...field}
-                                                    select
-                                                    label="Days"
-                                                    size="small"
-                                                    sx={{
-                                                        '& .MuiInputBase-input': {
-                                                            width: '56px'
-                                                        }
-                                                    }}
-                                                    onChange={(event) => docTrendingUpMoM(event, field)}
-                                                >
-                                                    <MenuItem value="7">7 Days</MenuItem>
-                                                    <MenuItem value="15">15 Days</MenuItem>
-                                                    <MenuItem value="30">30 Days</MenuItem>
-                                                    <MenuItem value="90">90 Days</MenuItem>
-                                                </CustomTextField>
-                                            )}
-                                        />
-
-                                    </Box>
-                                    <Box className='cus-tabel-data '>
-                                        <DataGrid
-                                            loading={momUpLoading}
-                                            autoHeight
-                                            sx={{
-                                                '& .MuiTablePagination-select': {
-                                                    minWidth: '0rem !important',
-                                                    minHeight: '0rem !important'
-                                                }
-                                            }}
-                                            columns={momSalesTrendUpColumns}
-                                            pageSizeOptions={[5, 10, 25, 50]}
-                                            disableColumnMenu
-                                            paginationModel={momTrendUpPaginationModel}
-                                            slots={{
-                                                toolbar: QuickSearchToolbar,
-                                                noRowsOverlay: () => (
-                                                    <Box
-                                                        sx={{
-                                                            display: 'flex',
-                                                            justifyContent: 'center',
-                                                            color: 'text.secondary',
-                                                            padding: '5px'
-                                                        }}
-                                                    >
-                                                        <Typography className='no-data-table'>
-                                                            {'No data available'}
-                                                        </Typography>
-                                                    </Box>
-                                                ),
-                                                footer: () => <CustomFooter totalRecords={filteredMomUpRows?.length} />,
-
-                                            }}
-                                            onPaginationModelChange={setMomTrendUpPaginationModel}
-                                            rows={filteredMomUpRows}
-                                            getRowId={row => row?.npi}
-                                            slotProps={{
-                                                baseButton: {
-                                                    variant: 'outlined'
-                                                },
-                                                toolbar: {
-                                                    value: searchTextMomUp,
-                                                    clearSearch: () => handleSearchMomUp(''),
-                                                    onChange: event => handleSearchMomUp(event.target.value)
-                                                }
-                                            }}
-
-                                        />
-                                    </Box>
-                                </CardContent>
-                            </Card>
-                        </Grid>
-                    </Grid>
+                    }
                 </>
             )}
         </>

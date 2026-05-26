@@ -180,11 +180,6 @@ const savedOrders = () => {
         // billFacility.fetchBillFacilities()
     }, [])
 
-    const currentPagePermission = JSON.parse(localStorage.getItem('currentPagePermission'))
-
-    useEffect(() => {
-        permissions.fetchWidgetPermissions(currentPagePermission?.main_menu_id, currentPagePermission?.menu_item_id,)
-    }, [])
 
     const defaultOrders = [...(billFacility?.salesWithoutPo?.data?.orders || [])].sort(
         (a, b) => Number(b.so_num) - Number(a.so_num)
@@ -205,9 +200,27 @@ const savedOrders = () => {
     const salesPersonData = billFacility?.salesWithoutPo?.data?.sales_persons || [];
     const filteredOrders = billFacility?.filteredSalesWithoutPo?.orders || [];
 
+    const widgetPermissions = permissions?.widgetPermissions || []
+
     // const finalOrders = filteredOrders.length > 0
     //     ? [...filteredOrders].sort((a, b) => Number(b.so_num) - Number(a.so_num))
     //     : defaultOrders;
+
+    const isDivisionDropdownPermission = widgetPermissions?.some(
+        item => item.widgetID === 38 && item.isActive === 1
+    );
+
+    const isRegionDropdownPermission = widgetPermissions?.some(
+        item => item.widgetID === 39 && item.isActive === 1
+    );
+
+    const isDistributorDropdownPermission = widgetPermissions?.some(
+        item => item.widgetID === 40 && item.isActive === 1
+    );
+
+    const isSalespersonDropdownPermission = widgetPermissions?.some(
+        item => item.widgetID === 41 && item.isActive === 1
+    );
 
     const selectedLocation = locationGroupsData.find(
         loc => String(loc?.lg_id) === String(selectedLgId)
@@ -1475,133 +1488,134 @@ const savedOrders = () => {
                         </Grid>
 
                         <Grid item xs={12} sm={12} md={7} sx={{ mx: -0, justifyContent: 'end', alignItems: 'anchor-center' }} >
-                            {roleReady && myRole !== 1 && (
-                                <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'anchor-center' }}>
-                                    {(myRole === 17 || myRole === 22) ? (<>
-                                        <Grid item xs={12} sm={4} md={4} lg={4}>
-                                            <Controller
-                                                name="state"
-                                                control={control}
-                                                render={({ field }) => {
-                                                    const [menuOpen, setMenuOpen] = useState(false);
-                                                    const [highlightIndex, setHighlightIndex] = useState(-1);
-                                                    const [searchTerm, setSearchTerm] = useState('');
-                                                    const menuItemRefs = useRef([]);
+                            {/* {roleReady && myRole !== 1 && ( */}
+                            <Grid container spacing={2} sx={{ justifyContent: 'end', alignItems: 'anchor-center' }}>
+                                {(myRole === 17 || myRole === 22) ? (<>
+                                    <Grid item xs={12} sm={4} md={4} lg={4}>
+                                        <Controller
+                                            name="state"
+                                            control={control}
+                                            render={({ field }) => {
+                                                const [menuOpen, setMenuOpen] = useState(false);
+                                                const [highlightIndex, setHighlightIndex] = useState(-1);
+                                                const [searchTerm, setSearchTerm] = useState('');
+                                                const menuItemRefs = useRef([]);
 
-                                                    const sortedStates = useMemo(() => {
-                                                        const defaultOption = updatedStateData[0];
-                                                        const rest = updatedStateData.slice(1).sort((a, b) => a.name.localeCompare(b.name));
-                                                        return [defaultOption, ...rest];
-                                                    }, [updatedStateData]);
+                                                const sortedStates = useMemo(() => {
+                                                    const defaultOption = updatedStateData[0];
+                                                    const rest = updatedStateData.slice(1).sort((a, b) => a.name.localeCompare(b.name));
+                                                    return [defaultOption, ...rest];
+                                                }, [updatedStateData]);
 
-                                                    const filteredStates = useMemo(() => {
-                                                        return sortedStates.filter(s =>
-                                                            s.name.toLowerCase().includes(searchTerm.toLowerCase())
-                                                        );
-                                                    }, [sortedStates, searchTerm]);
-
-                                                    const chooseItem = (stateObj) => {
-                                                        field.onChange(stateObj);
-                                                        setSearchTerm('');
-                                                        setMenuOpen(false);
-                                                        setHighlightIndex(-1);
-                                                    };
-
-                                                    const handleInputChange = (e) => {
-                                                        setSearchTerm(e.target.value);
-                                                        setMenuOpen(true);
-                                                    };
-
-                                                    const handleSearchKeyDown = (e) => {
-                                                        e.stopPropagation();
-                                                        const max = filteredStates.length - 1;
-
-                                                        if (e.key === 'ArrowDown') {
-                                                            e.preventDefault();
-                                                            setMenuOpen(true);
-                                                            setHighlightIndex(prev => (prev < max ? prev + 1 : max));
-                                                        } else if (e.key === 'ArrowUp') {
-                                                            e.preventDefault();
-                                                            setHighlightIndex(prev => (prev > 0 ? prev - 1 : 0));
-                                                        } else if (e.key === 'Enter') {
-                                                            e.preventDefault();
-                                                            if (highlightIndex >= 0 && filteredStates[highlightIndex]) {
-                                                                chooseItem(filteredStates[highlightIndex]);
-                                                            }
-                                                        } else if (e.key === 'Escape') {
-                                                            e.preventDefault();
-                                                            setMenuOpen(false);
-                                                        }
-                                                    };
-
-                                                    return (
-                                                        <CustomTextField
-                                                            select
-                                                            fullWidth
-                                                            label="State"
-                                                            value={field.value?.name || ''}
-                                                            onChange={(e) => {
-                                                                const val = e.target.value;
-                                                                const selectedObj = updatedStateData.find(s => s.name === val);
-                                                                field.onChange(selectedObj);
-                                                                setSearchTerm('');
-                                                                setMenuOpen(false);
-                                                            }}
-                                                            SelectProps={{
-                                                                open: menuOpen,
-                                                                onOpen: () => setMenuOpen(true),
-                                                                onClose: () => {
-                                                                    setMenuOpen(false);
-                                                                    setHighlightIndex(-1);
-                                                                    setSearchTerm('');
-                                                                },
-                                                                renderValue: (selected) => selected || '',
-                                                                MenuProps: {
-                                                                    PaperProps: { sx: { maxHeight: 300 } },
-                                                                    MenuListProps: {
-                                                                        onKeyDown: (e) => e.stopPropagation(),
-                                                                        subheader: (
-                                                                            <ListSubheader disableSticky>
-                                                                                <TextField
-                                                                                    placeholder="Search state..."
-                                                                                    size="small"
-                                                                                    fullWidth
-                                                                                    value={searchTerm}
-                                                                                    onChange={handleInputChange}
-                                                                                    onKeyDown={handleSearchKeyDown}
-                                                                                    inputProps={{ autoComplete: 'off' }}
-                                                                                    inputRef={(input) => {
-                                                                                        if (input) setTimeout(() => input.focus(), 0);
-                                                                                    }}
-                                                                                />
-                                                                            </ListSubheader>
-                                                                        )
-                                                                    },
-                                                                    disableAutoFocusItem: true
-                                                                }
-                                                            }}
-                                                            sx={{ mb: 6 }}
-                                                        >
-                                                            {filteredStates.map((stateObj, index) => (
-                                                                <MenuItem
-                                                                    key={stateObj.name}
-                                                                    value={stateObj.name}
-                                                                    ref={(el) => (menuItemRefs.current[index] = el)}
-                                                                    selected={index === highlightIndex}
-                                                                    onMouseEnter={() => setHighlightIndex(index)}
-                                                                    onClick={() => chooseItem(stateObj)}
-                                                                    sx={index === highlightIndex ? { backgroundColor: 'action.selected' } : {}}
-                                                                >
-                                                                    {stateObj.name}
-                                                                </MenuItem>
-                                                            ))}
-                                                        </CustomTextField>
+                                                const filteredStates = useMemo(() => {
+                                                    return sortedStates.filter(s =>
+                                                        s.name.toLowerCase().includes(searchTerm.toLowerCase())
                                                     );
-                                                }}
-                                            />
-                                        </Grid>
-                                    </>) :
-                                        <>
+                                                }, [sortedStates, searchTerm]);
+
+                                                const chooseItem = (stateObj) => {
+                                                    field.onChange(stateObj);
+                                                    setSearchTerm('');
+                                                    setMenuOpen(false);
+                                                    setHighlightIndex(-1);
+                                                };
+
+                                                const handleInputChange = (e) => {
+                                                    setSearchTerm(e.target.value);
+                                                    setMenuOpen(true);
+                                                };
+
+                                                const handleSearchKeyDown = (e) => {
+                                                    e.stopPropagation();
+                                                    const max = filteredStates.length - 1;
+
+                                                    if (e.key === 'ArrowDown') {
+                                                        e.preventDefault();
+                                                        setMenuOpen(true);
+                                                        setHighlightIndex(prev => (prev < max ? prev + 1 : max));
+                                                    } else if (e.key === 'ArrowUp') {
+                                                        e.preventDefault();
+                                                        setHighlightIndex(prev => (prev > 0 ? prev - 1 : 0));
+                                                    } else if (e.key === 'Enter') {
+                                                        e.preventDefault();
+                                                        if (highlightIndex >= 0 && filteredStates[highlightIndex]) {
+                                                            chooseItem(filteredStates[highlightIndex]);
+                                                        }
+                                                    } else if (e.key === 'Escape') {
+                                                        e.preventDefault();
+                                                        setMenuOpen(false);
+                                                    }
+                                                };
+
+                                                return (
+                                                    <CustomTextField
+                                                        select
+                                                        fullWidth
+                                                        label="State"
+                                                        value={field.value?.name || ''}
+                                                        onChange={(e) => {
+                                                            const val = e.target.value;
+                                                            const selectedObj = updatedStateData.find(s => s.name === val);
+                                                            field.onChange(selectedObj);
+                                                            setSearchTerm('');
+                                                            setMenuOpen(false);
+                                                        }}
+                                                        SelectProps={{
+                                                            open: menuOpen,
+                                                            onOpen: () => setMenuOpen(true),
+                                                            onClose: () => {
+                                                                setMenuOpen(false);
+                                                                setHighlightIndex(-1);
+                                                                setSearchTerm('');
+                                                            },
+                                                            renderValue: (selected) => selected || '',
+                                                            MenuProps: {
+                                                                PaperProps: { sx: { maxHeight: 300 } },
+                                                                MenuListProps: {
+                                                                    onKeyDown: (e) => e.stopPropagation(),
+                                                                    subheader: (
+                                                                        <ListSubheader disableSticky>
+                                                                            <TextField
+                                                                                placeholder="Search state..."
+                                                                                size="small"
+                                                                                fullWidth
+                                                                                value={searchTerm}
+                                                                                onChange={handleInputChange}
+                                                                                onKeyDown={handleSearchKeyDown}
+                                                                                inputProps={{ autoComplete: 'off' }}
+                                                                                inputRef={(input) => {
+                                                                                    if (input) setTimeout(() => input.focus(), 0);
+                                                                                }}
+                                                                            />
+                                                                        </ListSubheader>
+                                                                    )
+                                                                },
+                                                                disableAutoFocusItem: true
+                                                            }
+                                                        }}
+                                                        sx={{ mb: 6 }}
+                                                    >
+                                                        {filteredStates.map((stateObj, index) => (
+                                                            <MenuItem
+                                                                key={stateObj.name}
+                                                                value={stateObj.name}
+                                                                ref={(el) => (menuItemRefs.current[index] = el)}
+                                                                selected={index === highlightIndex}
+                                                                onMouseEnter={() => setHighlightIndex(index)}
+                                                                onClick={() => chooseItem(stateObj)}
+                                                                sx={index === highlightIndex ? { backgroundColor: 'action.selected' } : {}}
+                                                            >
+                                                                {stateObj.name}
+                                                            </MenuItem>
+                                                        ))}
+                                                    </CustomTextField>
+                                                );
+                                            }}
+                                        />
+                                    </Grid>
+                                </>) :
+                                    <>
+                                        {isDistributorDropdownPermission &&
                                             <Grid item xs={12} sm={4} md={4} lg={4}>
                                                 <Controller
                                                     name="distributors"
@@ -1744,7 +1758,8 @@ const savedOrders = () => {
                                                     }}
                                                 />
                                             </Grid>
-
+                                        }
+                                        {isSalespersonDropdownPermission &&
                                             <Grid item xs={12} sm={4} md={4} lg={4} className="">
                                                 <Controller
                                                     name="salesPerson"
@@ -1913,18 +1928,20 @@ const savedOrders = () => {
                                                     }}
                                                 />
                                             </Grid>
-                                        </>}
+                                        }
+                                    </>}
 
-
+                                {isDistributorDropdownPermission || isSalespersonDropdownPermission &&
                                     <Grid item xs={12} sm={4} md={4} lg={4} >
                                         <Button sx={{ width: '100%', minWidth: '100%' }} className="left-btn" variant='contained' disabled={isSalesRep} onClick={handleApplyFunction}>
                                             Apply
                                         </Button>
                                     </Grid>
-                                </Grid>
+                                }
+                            </Grid>
 
-                            )
-                            }
+                            {/* )
+                            } */}
                         </Grid>
                     </Grid>
 
