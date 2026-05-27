@@ -4111,10 +4111,19 @@ const Users = () => {
                                                                                                         isPermissionChangedRef.current = true
                                                                                                     }}
 
+                                                                                                    // onClose={() => {
+                                                                                                    //     if (!isPermissionChangedRef.current) return
+
+                                                                                                    //     saveRolePermissions(selectedUser?.userID, permissionsOptions)
+
+                                                                                                    //     isPermissionChangedRef.current = false
+                                                                                                    // }}
                                                                                                     onClose={() => {
                                                                                                         if (!isPermissionChangedRef.current) return
 
-                                                                                                        saveRolePermissions(selectedUser?.userID, permissionsOptions)
+                                                                                                        saveRolePermissions(selectedUser?.userID, {
+                                                                                                            [key]: permissionsOptions[key] || []
+                                                                                                        })
 
                                                                                                         isPermissionChangedRef.current = false
                                                                                                     }}
@@ -4214,10 +4223,19 @@ const Users = () => {
                                                                                     isPermissionChangedRef.current = true
                                                                                 }}
 
+                                                                                // onClose={() => {
+                                                                                //     if (!isPermissionChangedRef.current) return
+
+                                                                                //     saveRolePermissions(selectedUser?.userID, permissionsOptions)
+
+                                                                                //     isPermissionChangedRef.current = false
+                                                                                // }}
                                                                                 onClose={() => {
                                                                                     if (!isPermissionChangedRef.current) return
 
-                                                                                    saveRolePermissions(selectedUser?.userID, permissionsOptions)
+                                                                                    saveRolePermissions(selectedUser?.userID, {
+                                                                                        [key]: permissionsOptions[key] || []
+                                                                                    })
 
                                                                                     isPermissionChangedRef.current = false
                                                                                 }}
