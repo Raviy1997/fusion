@@ -170,10 +170,12 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
             ...Object.fromEntries(allAddOns.map(addOn => [addOn.code, false])),
             ...Object.fromEntries(
                 cartItems
-                    .filter(item => item?.product_type === 'LapiLock' && item?.item_type === 'Add-ons')
+                    .filter(item => item.product_type === 'LapiLock' && item.item_type === 'Add-ons')
                     .map(item => [item.product_number, true])
             )
         }
+
+
     })
 
     const watchedInvoiceFormat = watch('invoiceFormat')
@@ -201,23 +203,8 @@ const EditLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProd
     }, [cartItems, openEditItem]);
 
     useEffect(() => {
-
-        const lapiLockProducts = (cartProducts || []).filter(
-            p =>
-                p.product_type === "LapiLock" &&
-                ["Implant", "Add-ons"].includes(p.item_type)
-        );
-
-        const parentProduct = (cartProducts || []).find(
-            p =>
-                p.product_type === "Normal" &&
-                p.item_type === "Normal" &&
-                product?.product_number === p.product_number
-        );
-
-        const filteredProducts = [parentProduct, ...lapiLockProducts]
-        setCartItems(filteredProducts);
-    }, [open, cartProducts, product]);
+        setCartItems(cartProducts || []);
+    }, [open, cartProducts]);
 
     const handleClickOpenEditItem = async (partId, externalItem = null, mode = 'edit') => {
 

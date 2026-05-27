@@ -7,7 +7,6 @@ import AddFacility from './components/myFacilities/AddFacility'
 import Head from 'next/head'
 import Link from 'next/link'
 import { useMyFacilities } from 'src/hooks/myTeam/myFacilities'
-import { pricingRule } from 'src/hooks/settings/pricingRule'
 //import { CustomFooter } from 'src/@core/layouts/utils'
 import CustomChip from 'src/@core/components/mui/chip'
 import {
@@ -339,13 +338,6 @@ const RowActionMenu = ({ row, detailHref, myRoleId, onEdit }) => {
   const [anchorEl, setAnchorEl] = useState(null)
   const open = Boolean(anchorEl)
 
-  // Build link into the pricing rule page targeted to the clicked facility
-  const canManagePricing = [1, 22, 17].includes(myRoleId)
-  const facilityIdForPricing = row?.fusion_facility_id ?? row?.id
-  const pricingHref = facilityIdForPricing
-    ? `/settings/?tab=pricing&facilityId=${encodeURIComponent(facilityIdForPricing)}`
-    : null
-
   return (
     <>
       <IconButton
@@ -391,25 +383,6 @@ const RowActionMenu = ({ row, detailHref, myRoleId, onEdit }) => {
           >
             <Icon icon='tabler:edit' fontSize={20} />
             Edit
-          </MenuItem>
-        )}
-        {/* links to Pricing Rule for a facility */}
-        {/* same gt as admin 1, contract national 22, contract regional 17 */}
-        {canManagePricing && facilityIdForPricing && (
-          <MenuItem
-            component={Link}
-            href={{
-              pathname: '/settings/',
-              query: {
-                impersonateUserTab: 'pricingRule',
-                facilityId: String(facilityIdForPricing),
-              },
-            }}
-            sx={{ '& svg': { mr: 2 } }}
-            onClick={() => setAnchorEl(null)}
-          >
-            <Icon icon='tabler:currency-dollar' fontSize={20} />
-            Manage Pricing
           </MenuItem>
         )}
       </Menu>
@@ -507,7 +480,6 @@ const SEARCH_CHECKBOX_ALIGN_OFFSET = 26
 
 const Myfacilities = () => {
   const facilities = useMyFacilities()
-  const pricing = pricingRule()
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
   const isTablet = useMediaQuery(theme.breakpoints.down('md'))
@@ -540,13 +512,6 @@ const Myfacilities = () => {
   const tableContainerRef = useRef(null)
   const touchStartYRef = useRef(null)
   const lastLoadMoreAtRef = useRef(0)
-
-  // import a single facility current price list via xlsx.
-  const handleDownloadFacilityPricing = useCallback((row) => {
-    const facilityId = row?.fusion_facility_id ?? row?.id
-    if (!facilityId) return
-    pricing.downloadPricing(facilityId, row?.name || 'facility')
-  }, [pricing])
 
   const finalFacilitiesData = useMemo(() => {
     return facilitiesData.map(normalizeFacilityForTable)
@@ -910,65 +875,15 @@ const Myfacilities = () => {
           size: 'small',
           sx: facilityAutocompleteFilterSx,
         },
-        // Click on the pricing tier, downloads that facility current price list as xlsx. Same handler
-        Cell: ({ row }) => {
-          const tier = row.original.pricing
-          if (!tier || tier === '-') {
-            return (
-              <Typography variant="body2" sx={{ color: 'text.disabled' }}>-</Typography>
-            )
-          }
-
-          return (
-            <Typography
-              component="span"
-              variant="body2"
-              role="button"
-              tabIndex={0}
-              title={`Export ${row.original.name || 'facility'}'s ${tier} pricing as XLSX`}
-              onClick={(e) => {
-                e.stopPropagation()
-                handleDownloadFacilityPricing(row.original)
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  e.stopPropagation()
-                  handleDownloadFacilityPricing(row.original)
-                }
-              }}
-              sx={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 0.5,
-                color: 'text.primary',
-                cursor: 'pointer',
-                transition: 'color 0.15s',
-                '&:hover': {
-                  color: '#1d6f42',
-                  '& .pt-export-icon': { opacity: 1 },
-                },
-                '&:focus-visible': {
-                  outline: '2px solid #fdb615',
-                  outlineOffset: '2px',
-                  borderRadius: '4px',
-                },
-              }}
-            >
-              {tier}
-              <Icon
-                icon="mdi:download-outline"
-                fontSize={14}
-                className="pt-export-icon"
-                style={{ opacity: 0.35, transition: 'opacity 0.15s' }}
-              />
-            </Typography>
-          )
-        },
+        Cell: ({ row }) => (
+          <Typography variant="body2" sx={{ color: 'text.primary' }}>
+            {row.original.pricing || '-'}
+          </Typography>
+        ),
         size: 130,
       },
     ],
-    [getFacilityDetailHref, density, regionOptions, pricingOptions, handleDownloadFacilityPricing],
+    [getFacilityDetailHref, density, regionOptions, pricingOptions],
   );
 
   const memoizedColumns = useMemo(() => columns || [], [columns])
