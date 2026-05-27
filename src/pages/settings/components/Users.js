@@ -4600,7 +4600,7 @@ const Users = () => {
                     <CustomCloseButton className="cus-secondary-greenclose" aria-label='close' onClick={handleClickCloseAccountApproval}>
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
-                </DialogTitle>asddx
+                </DialogTitle>
                 <form onSubmit={handleSubmit(onSubmit)} noValidate>
                     <DialogContent >
                         <Typography variant='div' sx={{ fontSize: 16, pt: 3, pb: 5, display: 'block' }}>

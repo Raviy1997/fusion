@@ -473,6 +473,8 @@ const index = () => {
     const yoySalesTrendDownColumns = [
         {
             flex: 0.175,
+            align: 'left',
+            headerAlign: 'left',
             field: 'doctor_name',
             headerName: 'Doctor',
             renderCell: params => {
@@ -493,6 +495,8 @@ const index = () => {
         },
         {
             flex: 0.175,
+            align: 'left',
+            headerAlign: 'left',
             field: 'last_year_sales',
             headerName: yoyDownHeaders.ly || 'Loading...',
             type: 'number',
@@ -505,6 +509,8 @@ const index = () => {
         },
         {
             flex: 0.175,
+            align: 'left',
+            headerAlign: 'left',
             field: 'current_year_sales',
             headerName: yoyDownHeaders.cy || 'Loading...',
             type: 'number',
@@ -629,6 +635,8 @@ const index = () => {
     const momSalesTrendDownColumns = [
         {
             flex: 0.175,
+            align: 'left',
+            headerAlign: 'left',
             field: 'doctor_name',
             headerName: 'Doctor',
             renderCell: params => {
@@ -651,6 +659,8 @@ const index = () => {
         },
         {
             flex: 0.175,
+            align: 'left',
+            headerAlign: 'left',
             field: 'lm_month_sales',
             type: 'number',
             headerName: momDownHeaders.lm || 'Loading...',
@@ -662,6 +672,8 @@ const index = () => {
         },
         {
             flex: 0.175,
+            align: 'left',
+            headerAlign: 'left',
             field: 'cm_month_sales',
             type: 'number',
             headerName: momDownHeaders.cm || 'Loading...',
@@ -700,6 +712,8 @@ const index = () => {
     const momSalesTrendUpColumns = [
         {
             flex: 0.175,
+            align: 'left',
+            headerAlign: 'left',
             field: 'doctor_name',
             headerName: 'Doctor',
             renderCell: params => {
@@ -722,6 +736,8 @@ const index = () => {
         },
         {
             flex: 0.175,
+            align: 'left',
+            headerAlign: 'left',
             field: 'lm_month_sales',
             type: 'number',
             headerName: momUpHeaders.lm || 'Loading...',
@@ -733,6 +749,8 @@ const index = () => {
         },
         {
             flex: 0.175,
+            align: 'left',
+            headerAlign: 'left',
             field: 'cm_month_sales',
             type: 'number',
             headerName: momUpHeaders.cm || 'Loading...',
