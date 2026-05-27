@@ -4111,10 +4111,19 @@ const Users = () => {
                                                                                                         isPermissionChangedRef.current = true
                                                                                                     }}
 
+                                                                                                    // onClose={() => {
+                                                                                                    //     if (!isPermissionChangedRef.current) return
+
+                                                                                                    //     saveRolePermissions(selectedUser?.userID, permissionsOptions)
+
+                                                                                                    //     isPermissionChangedRef.current = false
+                                                                                                    // }}
                                                                                                     onClose={() => {
                                                                                                         if (!isPermissionChangedRef.current) return
 
-                                                                                                        saveRolePermissions(selectedUser?.userID, permissionsOptions)
+                                                                                                        saveRolePermissions(selectedUser?.userID, {
+                                                                                                            [key]: permissionsOptions[key] || []
+                                                                                                        })
 
                                                                                                         isPermissionChangedRef.current = false
                                                                                                     }}
@@ -4214,10 +4223,19 @@ const Users = () => {
                                                                                     isPermissionChangedRef.current = true
                                                                                 }}
 
+                                                                                // onClose={() => {
+                                                                                //     if (!isPermissionChangedRef.current) return
+
+                                                                                //     saveRolePermissions(selectedUser?.userID, permissionsOptions)
+
+                                                                                //     isPermissionChangedRef.current = false
+                                                                                // }}
                                                                                 onClose={() => {
                                                                                     if (!isPermissionChangedRef.current) return
 
-                                                                                    saveRolePermissions(selectedUser?.userID, permissionsOptions)
+                                                                                    saveRolePermissions(selectedUser?.userID, {
+                                                                                        [key]: permissionsOptions[key] || []
+                                                                                    })
 
                                                                                     isPermissionChangedRef.current = false
                                                                                 }}
@@ -4582,7 +4600,7 @@ const Users = () => {
                     <CustomCloseButton className="cus-secondary-greenclose" aria-label='close' onClick={handleClickCloseAccountApproval}>
                         <Icon icon='tabler:x' fontSize='1.25rem' />
                     </CustomCloseButton>
-                </DialogTitle>
+                </DialogTitle>asddx
                 <form onSubmit={handleSubmit(onSubmit)} noValidate>
                     <DialogContent >
                         <Typography variant='div' sx={{ fontSize: 16, pt: 3, pb: 5, display: 'block' }}>
