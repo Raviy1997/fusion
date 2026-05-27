@@ -9,14 +9,14 @@ export const PricingRuleContext = createContext({})
 export const PricingRuleProvider = ({ children }) => {
     const [priceTypes, setPriceTypes] = useState([])
     const [facilities, setFacilities] = useState([])
-    const [loading, setLoading]       = useState(false)
- 
+    const [loading, setLoading] = useState(false)
+
     const _token = () => localStorage.getItem('accessToken')
 
     const _triggerDownload = (blob, filename) => {
-        const url  = URL.createObjectURL(blob)
+        const url = URL.createObjectURL(blob)
         const link = document.createElement('a')
-        link.href  = url
+        link.href = url
         link.download = filename
         document.body.appendChild(link)
         link.click()
@@ -217,11 +217,11 @@ export const PricingRuleProvider = ({ children }) => {
         const formData = new FormData()
         formData.append('file', file)
         formData.append('mode', mode)
-        formData.append('id',   id)
+        formData.append('id', id)
         const res = await fetch(`${apiBase}${settingsConfig.foUploadPricing}`, {
-            method:  'POST',
+            method: 'POST',
             headers: { Authorization: `Bearer ${_token()}` },
-            body:    formData,
+            body: formData,
         })
         return res.json()
     }

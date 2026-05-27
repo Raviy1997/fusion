@@ -153,7 +153,7 @@ const encodeFacilityRouteId = value => {
         if (typeof Buffer !== 'undefined') {
             return Buffer.from(normalizedValue, 'ascii').toString('base64')
         }
-    } catch (error) {}
+    } catch (error) { }
     return normalizedValue
 }
 const getFacilityDetailHref = facility => {
@@ -203,7 +203,7 @@ const FacilityAvatarCell = ({ name, href }) => (
 )
 
 // cases style table chrome applied to all three pricing rule
-const CASES_HEAD_BG   = '#F5F6F4'
+const CASES_HEAD_BG = '#F5F6F4'
 
 // growtransition used by all pricing rule modals so they pop
 const GrowTransition = forwardRef(function GrowTransition(props, ref) {
@@ -227,7 +227,7 @@ const RowDrillChevron = () => (
 )
 
 const CASES_ROW_HOVER = '#F7F8F6'
-const CASES_DIVIDER   = '#D7DDE8'
+const CASES_DIVIDER = '#D7DDE8'
 
 // shared style for column filter input placeholders left
 const COLUMN_FILTER_INPUT_SX = {
@@ -238,12 +238,12 @@ const COLUMN_FILTER_INPUT_SX = {
 }
 
 const casesStyleTableProps = {
-    muiTablePaperProps:    { sx: { backgroundColor: 'transparent', boxShadow: 'none' } },
-    muiPaperProps:         { elevation: 0, sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 } },
-    muiTableContainerProps:{ sx: { backgroundColor: 'transparent' } },
-    muiTableProps:         { sx: { backgroundColor: 'transparent' } },
-    muiTableHeadProps:     { sx: { backgroundColor: CASES_HEAD_BG } },
-    muiTableHeadRowProps:  { sx: { backgroundColor: CASES_HEAD_BG } },
+    muiTablePaperProps: { sx: { backgroundColor: 'transparent', boxShadow: 'none' } },
+    muiPaperProps: { elevation: 0, sx: { backgroundColor: 'transparent', boxShadow: 'none', p: 0 } },
+    muiTableContainerProps: { sx: { backgroundColor: 'transparent' } },
+    muiTableProps: { sx: { backgroundColor: 'transparent' } },
+    muiTableHeadProps: { sx: { backgroundColor: CASES_HEAD_BG } },
+    muiTableHeadRowProps: { sx: { backgroundColor: CASES_HEAD_BG } },
     muiTableHeadCellProps: {
         sx: {
             backgroundColor: `${CASES_HEAD_BG} !important`,
@@ -275,16 +275,16 @@ const casesStyleTableProps = {
         },
     },
     // note muitablebodyrowprops is deliberately not defined here
-    muiTableBodyCellProps:  { sx: { backgroundColor: 'transparent' } },
-    muiTopToolbarProps:     { sx: { backgroundColor: 'transparent', boxShadow: 'none' } },
-    muiBottomToolbarProps:  { sx: { backgroundColor: 'transparent', boxShadow: 'none' } },
+    muiTableBodyCellProps: { sx: { backgroundColor: 'transparent' } },
+    muiTopToolbarProps: { sx: { backgroundColor: 'transparent', boxShadow: 'none' } },
+    muiBottomToolbarProps: { sx: { backgroundColor: 'transparent', boxShadow: 'none' } },
 }
 
 // clear two panel layout assigned facilities top are the
 const CompactFacilityPicker = ({ value, onChange, options, emptyMessage }) => {
-    const [search, setSearch]     = useState('')
+    const [search, setSearch] = useState('')
     const [dropdownOpen, setOpen] = useState(false)
-    const containerRef            = useRef(null)
+    const containerRef = useRef(null)
 
     // close dropdown on outside click
     useEffect(() => {
@@ -456,14 +456,14 @@ const CompactFacilityPicker = ({ value, onChange, options, emptyMessage }) => {
 
 // component
 const PricingRule = () => {
-    const groups  = hospitalGroup()
+    const groups = hospitalGroup()
     const pricing = pricingRule()
-    const myTeam  = useMyFacilities()
+    const myTeam = useMyFacilities()
     const { setLoading } = useSpinner()
 
     const groupFileRef = useRef(null)
-    const ptFileRef    = useRef(null)
-    const facFileRef   = useRef(null)
+    const ptFileRef = useRef(null)
+    const facFileRef = useRef(null)
 
     // forms
     const {
@@ -481,7 +481,7 @@ const PricingRule = () => {
     const [activeView, setActiveView] = useState('facilities')
 
     // deep link receiver state when my facilities sends users
-    const router              = useRouter()
+    const router = useRouter()
     const deepLinkConsumedRef = useRef(false)
     // pending deep link target when set the table shows a opening
     const [pendingDeepLink, setPendingDeepLink] = useState(null)
@@ -489,15 +489,15 @@ const PricingRule = () => {
     const [facilitiesLoaded, setFacilitiesLoaded] = useState(false)
 
     // modal state hospital groups
-    const [open, setOpen]                           = useState(false)
-    const [openAddRole, setOpenAddRole]             = useState(false)
-    const [editRow, setEditRow]                     = useState(null)
-    const [openDeleteGroup, setOpenDeleteGroup]     = useState(false)
-    const [selectedRow, setSelectedRow]             = useState(null)
-    const [editFacilities, setEditFacilities]       = useState([])
-    const [assignLoading, setAssignLoading]         = useState(false)
+    const [open, setOpen] = useState(false)
+    const [openAddRole, setOpenAddRole] = useState(false)
+    const [editRow, setEditRow] = useState(null)
+    const [openDeleteGroup, setOpenDeleteGroup] = useState(false)
+    const [selectedRow, setSelectedRow] = useState(null)
+    const [editFacilities, setEditFacilities] = useState([])
+    const [assignLoading, setAssignLoading] = useState(false)
     const [groupAssignSaving, setGroupAssignSaving] = useState(false)
-    const [groupUploadFile, setGroupUploadFile]     = useState(null)
+    const [groupUploadFile, setGroupUploadFile] = useState(null)
     const [groupUploadErrors, setGroupUploadErrors] = useState([])
     const [groupUploadLoading, setGroupUploadLoading] = useState(false)
     const [groupUploadSuccess, setGroupUploadSuccess] = useState(false)
@@ -505,49 +505,49 @@ const PricingRule = () => {
 
     // modal state price types
     const [openPriceTypeEdit, setOpenPriceTypeEdit] = useState(false)
-    const [editPriceType, setEditPriceType]         = useState(null)
-    const [ptUploadFile, setPtUploadFile]           = useState(null)
-    const [ptUploadErrors, setPtUploadErrors]       = useState([])
-    const [ptUploadLoading, setPtUploadLoading]     = useState(false)
-    const [ptUploadSuccess, setPtUploadSuccess]     = useState(false)
+    const [editPriceType, setEditPriceType] = useState(null)
+    const [ptUploadFile, setPtUploadFile] = useState(null)
+    const [ptUploadErrors, setPtUploadErrors] = useState([])
+    const [ptUploadLoading, setPtUploadLoading] = useState(false)
+    const [ptUploadSuccess, setPtUploadSuccess] = useState(false)
     const [ptAssignedFacilities, setPtAssignedFacilities] = useState([])
-    const [ptOriginalAssigned, setPtOriginalAssigned]     = useState([])
+    const [ptOriginalAssigned, setPtOriginalAssigned] = useState([])
     const [ptFacilitiesExpanded, setPtFacilitiesExpanded] = useState(false)
-    const [ptAssignSaving, setPtAssignSaving]             = useState(false)
+    const [ptAssignSaving, setPtAssignSaving] = useState(false)
 
     // modal state facility detail
-    const [openFacility, setOpenFacility]           = useState(false)
-    const [editFacility, setEditFacility]           = useState(null)
-    const [facUploadFile, setFacUploadFile]         = useState(null)
-    const [facUploadErrors, setFacUploadErrors]     = useState([])
-    const [facUploadLoading, setFacUploadLoading]   = useState(false)
-    const [facUploadSuccess, setFacUploadSuccess]   = useState(false)
-    const [facLockState, setFacLockState]           = useState(0)
-    const [facTierId, setFacTierId]                 = useState(null)
+    const [openFacility, setOpenFacility] = useState(false)
+    const [editFacility, setEditFacility] = useState(null)
+    const [facUploadFile, setFacUploadFile] = useState(null)
+    const [facUploadErrors, setFacUploadErrors] = useState([])
+    const [facUploadLoading, setFacUploadLoading] = useState(false)
+    const [facUploadSuccess, setFacUploadSuccess] = useState(false)
+    const [facLockState, setFacLockState] = useState(0)
+    const [facTierId, setFacTierId] = useState(null)
     // original values captured on open used to detect pending
-    const [facOriginalTier, setFacOriginalTier]     = useState(null)
-    const [facOriginalLock, setFacOriginalLock]     = useState(0)
-    const [facSavingAll, setFacSavingAll]           = useState(false)
+    const [facOriginalTier, setFacOriginalTier] = useState(null)
+    const [facOriginalLock, setFacOriginalLock] = useState(0)
+    const [facSavingAll, setFacSavingAll] = useState(false)
     // collapsible facility price list import export section
     const [facImportExpanded, setFacImportExpanded] = useState(false)
 
     // modal state add facility search
-    const [openFacilitySearch, setOpenFacilitySearch]   = useState(false)
-    const [facilitySearchTerm, setFacilitySearchTerm]   = useState('')
+    const [openFacilitySearch, setOpenFacilitySearch] = useState(false)
+    const [facilitySearchTerm, setFacilitySearchTerm] = useState('')
     const [facilitySearchResults, setFacilitySearchResults] = useState([])
     const [facilitySearchLoading, setFacilitySearchLoading] = useState(false)
     const [selectedNewFacility, setSelectedNewFacility] = useState(null)
-    const [openAddFacility, setOpenAddFacility]         = useState(false)
+    const [openAddFacility, setOpenAddFacility] = useState(false)
 
     // shared table state
-    const [pagination, setPagination]     = useState({ pageIndex: 0, pageSize: 10 })
+    const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 })
     const [globalFilter, setGlobalFilter] = useState('')
-    const [sorting, setSorting]           = useState([])
+    const [sorting, setSorting] = useState([])
 
     // row selection facilities table used for the multi facility
     const [facilityRowSelection, setFacilityRowSelection] = useState({})
-    const [bulkExportLoading, setBulkExportLoading]       = useState(false)
-    const [columnsAnchor, setColumnsAnchor]               = useState(null)
+    const [bulkExportLoading, setBulkExportLoading] = useState(false)
+    const [columnsAnchor, setColumnsAnchor] = useState(null)
 
     // fetch on mount
     useEffect(() => {
@@ -696,14 +696,14 @@ const PricingRule = () => {
                 sx: COLUMN_FILTER_INPUT_SX,
             },
         },
-    // eslint disable next line react hooks exhaustive deps
+        // eslint disable next line react hooks exhaustive deps
     ], [facilitiesByGroup])
 
     // facilities table uses myteam myfacilities the 1 484 real
     const facilityTableData = useMemo(() => {
-    const raw = Array.isArray(pricing?.facilities) ? pricing.facilities : []
-    return raw.filter(f => f.pricing_category)
-}, [pricing?.facilities])
+        const raw = Array.isArray(pricing?.facilities) ? pricing.facilities : []
+        return raw.filter(f => f.pricing_category)
+    }, [pricing?.facilities])
 
     const facilityColumns = useMemo(() => [
         {
@@ -765,7 +765,7 @@ const PricingRule = () => {
                 sx: COLUMN_FILTER_INPUT_SX,
             },
         },
-    // eslint disable next line react hooks exhaustive deps
+        // eslint disable next line react hooks exhaustive deps
     ], [])
 
     // price types table
@@ -781,13 +781,13 @@ const PricingRule = () => {
             }
             return null
         }
-        const list     = findBy('List')
-        const tierOne  = findBy('tier one', 'Consignment')
-        const tierTwo  = findBy('tier two', 'Contracted')
+        const list = findBy('List')
+        const tierOne = findBy('tier one', 'Consignment')
+        const tierTwo = findBy('tier two', 'Contracted')
         return [
-            list     ? { id: list.id,    label: 'List'     } : null,
-            tierOne  ? { id: tierOne.id, label: 'Tier One' } : null,
-            tierTwo  ? { id: tierTwo.id, label: 'Tier Two' } : null,
+            list ? { id: list.id, label: 'List' } : null,
+            tierOne ? { id: tierOne.id, label: 'Tier One' } : null,
+            tierTwo ? { id: tierTwo.id, label: 'Tier Two' } : null,
         ].filter(Boolean)
     }, [pricing?.priceTypes])
 
@@ -848,8 +848,8 @@ const PricingRule = () => {
         return { paged: result.slice(start, start + page.pageSize), total: result.length, filtered: result }
     }
 
-    const { paged: pagedGroups,     total: totalGroups }     = useMemo(() => applyFSP(groupTableData,     groupColumns,     globalFilter, sorting, pagination), [groupTableData,     groupColumns,     globalFilter, sorting, pagination])
-    const { paged: pagedFacilities, total: totalFacilities, filtered: filteredFacilities } = useMemo(() => applyFSP(facilityTableData,  facilityColumns,  globalFilter, sorting, pagination), [facilityTableData,  facilityColumns,  globalFilter, sorting, pagination])
+    const { paged: pagedGroups, total: totalGroups } = useMemo(() => applyFSP(groupTableData, groupColumns, globalFilter, sorting, pagination), [groupTableData, groupColumns, globalFilter, sorting, pagination])
+    const { paged: pagedFacilities, total: totalFacilities, filtered: filteredFacilities } = useMemo(() => applyFSP(facilityTableData, facilityColumns, globalFilter, sorting, pagination), [facilityTableData, facilityColumns, globalFilter, sorting, pagination])
     const { paged: pagedPriceTypes, total: totalPriceTypes } = useMemo(() => applyFSP(priceTypeTableData, priceTypeColumns, globalFilter, sorting, pagination), [priceTypeTableData, priceTypeColumns, globalFilter, sorting, pagination])
 
     const memoizedInitialState = useMemo(() => ({ showGlobalFilter: true }), [])
@@ -870,7 +870,7 @@ const PricingRule = () => {
 
     // hospital group handlers
     const handleAddRoleClickOpen = () => { reset(); setOpenAddRole(true) }
-    const handleCloseAddRole     = () => { reset(); setOpenAddRole(false) }
+    const handleCloseAddRole = () => { reset(); setOpenAddRole(false) }
 
     const handleEditGroup = async row => {
         setGroupValue('groupName', row.group_name)
@@ -901,7 +901,7 @@ const PricingRule = () => {
         setGroupFacilitiesExpanded(false)
     }
 
-    const handleClickDeleteOpen  = row => { setSelectedRow(row); setOpenDeleteGroup(true) }
+    const handleClickDeleteOpen = row => { setSelectedRow(row); setOpenDeleteGroup(true) }
     const handleClickDeleteClose = () => setOpenDeleteGroup(false)
 
     const onSubmitAdd = async data => {
@@ -1008,12 +1008,12 @@ const PricingRule = () => {
             if (BULK_EXPORT_AVAILABLE) {
                 // production path single bulk call
                 const apiBase = process.env.NEXT_PUBLIC_API_URL || ''
-                const token   = localStorage.getItem('accessToken')
+                const token = localStorage.getItem('accessToken')
                 const res = await fetch(`${apiBase}${BULK_EXPORT_ENDPOINT}`, {
                     method: 'POST',
                     headers: {
                         'Authorization': `Bearer ${token}`,
-                        'Content-Type':  'application/json',
+                        'Content-Type': 'application/json',
                     },
                     body: JSON.stringify({ facility_ids: facilityIds }),
                 })
@@ -1022,7 +1022,7 @@ const PricingRule = () => {
                     try {
                         const err = await res.json()
                         msg = err?.message || msg
-                    } catch {}
+                    } catch { }
                     toast.error('Bulk export failed: ' + msg)
                     return
                 }
@@ -1244,8 +1244,8 @@ const PricingRule = () => {
     const handleSavePriceTypeAssignments = async () => {
         if (!editPriceType?.id) return
         const originalIds = new Set(ptOriginalAssigned.map(f => f.fusion_facility_id))
-        const currentIds  = new Set(ptAssignedFacilities.map(f => f.fusion_facility_id))
-        const added   = [...currentIds].filter(id => !originalIds.has(id))
+        const currentIds = new Set(ptAssignedFacilities.map(f => f.fusion_facility_id))
+        const added = [...currentIds].filter(id => !originalIds.has(id))
         const removed = [...originalIds].filter(id => !currentIds.has(id))
 
         if (added.length === 0 && removed.length === 0) {
@@ -1369,11 +1369,11 @@ const PricingRule = () => {
         renderBottomToolbarCustomActions: () => {
             const lastPage = Math.max(0, Math.ceil(total / pagination.pageSize) - 1)
             const onFirst = () => setPagination(p => ({ ...p, pageIndex: 0 }))
-            const onPrev  = () => setPagination(p => ({ ...p, pageIndex: Math.max(0, p.pageIndex - 1) }))
-            const onNext  = () => setPagination(p => ({ ...p, pageIndex: Math.min(lastPage, p.pageIndex + 1) }))
-            const onLast  = () => setPagination(p => ({ ...p, pageIndex: lastPage }))
-            const start   = total === 0 ? 0 : pagination.pageIndex * pagination.pageSize + 1
-            const end     = Math.min((pagination.pageIndex + 1) * pagination.pageSize, total)
+            const onPrev = () => setPagination(p => ({ ...p, pageIndex: Math.max(0, p.pageIndex - 1) }))
+            const onNext = () => setPagination(p => ({ ...p, pageIndex: Math.min(lastPage, p.pageIndex + 1) }))
+            const onLast = () => setPagination(p => ({ ...p, pageIndex: lastPage }))
+            const start = total === 0 ? 0 : pagination.pageIndex * pagination.pageSize + 1
+            const end = Math.min((pagination.pageIndex + 1) * pagination.pageSize, total)
             return (
                 <Box sx={{
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -1603,9 +1603,9 @@ const PricingRule = () => {
                                                 ? `Export Filtered (${exportCount})`
                                                 : `Export All (${exportCount})`
                                         const runExport = () => {
-                                            if (exportMode === 'selected')      handleExportSelectedPricing()
+                                            if (exportMode === 'selected') handleExportSelectedPricing()
                                             else if (exportMode === 'filtered') handleExportFilteredPricing()
-                                            else                                 handleExportAllPricing()
+                                            else handleExportAllPricing()
                                         }
                                         return (
                                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, width: '100%', flexWrap: 'wrap' }}>
@@ -1740,11 +1740,11 @@ const PricingRule = () => {
                                     renderBottomToolbarCustomActions={() => {
                                         const lastPage = Math.max(0, Math.ceil(totalFacilities / pagination.pageSize) - 1)
                                         const onFirst = () => setPagination(p => ({ ...p, pageIndex: 0 }))
-                                        const onPrev  = () => setPagination(p => ({ ...p, pageIndex: Math.max(0, p.pageIndex - 1) }))
-                                        const onNext  = () => setPagination(p => ({ ...p, pageIndex: Math.min(lastPage, p.pageIndex + 1) }))
-                                        const onLast  = () => setPagination(p => ({ ...p, pageIndex: lastPage }))
-                                        const start   = pagination.pageIndex * pagination.pageSize + 1
-                                        const end     = Math.min((pagination.pageIndex + 1) * pagination.pageSize, totalFacilities)
+                                        const onPrev = () => setPagination(p => ({ ...p, pageIndex: Math.max(0, p.pageIndex - 1) }))
+                                        const onNext = () => setPagination(p => ({ ...p, pageIndex: Math.min(lastPage, p.pageIndex + 1) }))
+                                        const onLast = () => setPagination(p => ({ ...p, pageIndex: lastPage }))
+                                        const start = pagination.pageIndex * pagination.pageSize + 1
+                                        const end = Math.min((pagination.pageIndex + 1) * pagination.pageSize, totalFacilities)
                                         return (
                                             <Box sx={{
                                                 display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -1803,7 +1803,7 @@ const PricingRule = () => {
                                                         animation: 'pricing-spin 1s linear infinite',
                                                         '@keyframes pricing-spin': {
                                                             from: { transform: 'rotate(0deg)' },
-                                                            to:   { transform: 'rotate(360deg)' },
+                                                            to: { transform: 'rotate(360deg)' },
                                                         },
                                                     }}>
                                                         <Icon icon='mdi:loading' fontSize={28} color='#fdb615' />
@@ -1952,7 +1952,7 @@ const PricingRule = () => {
                                 Add New Hospital Group
                             </Typography>
                             <Typography variant='caption' sx={{ color: 'rgba(255,255,255,0.95)', fontSize: 11, fontWeight: 500 }}>
-                                
+
                             </Typography>
                         </Box>
                     </Box>
@@ -2013,7 +2013,7 @@ const PricingRule = () => {
                                 {editRow?.group_name || 'Hospital Group'}
                             </Typography>
                             <Typography variant='caption' sx={{ color: 'rgba(255,255,255,0.95)', fontSize: 11, fontWeight: 500 }}>
-                                
+
                             </Typography>
                         </Box>
                     </Box>
@@ -2208,7 +2208,7 @@ const PricingRule = () => {
                                 {editFacility?.facility_name || 'Facility'}
                             </Typography>
                             <Typography variant='caption' sx={{ color: 'rgba(255,255,255,0.95)', fontSize: 11, fontWeight: 500 }}>
-                                
+
                             </Typography>
                         </Box>
                     </Box>
@@ -2414,7 +2414,7 @@ const PricingRule = () => {
                                 {editPriceType?.name}
                             </Typography>
                             <Typography variant='caption' sx={{ color: 'rgba(255,255,255,0.95)', fontSize: 11, fontWeight: 500 }}>
-                                
+
                             </Typography>
                         </Box>
                     </Box>
@@ -2718,7 +2718,7 @@ const PricingRule = () => {
                 <NewAddFacility
                     open={openAddFacility}
                     handleClose={handleFacilityAdded}
-                    setFacilityRefreshState={() => {}}
+                    setFacilityRefreshState={() => { }}
                     selectedFacilityDetails={{
                         fusion_facility_id: selectedNewFacility.fusion_facility_id,
                         name: selectedNewFacility.facility_name,

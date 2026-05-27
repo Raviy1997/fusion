@@ -47,35 +47,35 @@ export default {
 
 
     // Pricing Rule urls
-    foPriceTypeList:             '/fo-price-types/',
-    createFoPriceType:           '/fo-price-types/',
-    getFoPriceTypeDetail:        (id) => `/fo-price-types/${id}/`,
-    renameFoPriceType:           (id) => `/fo-price-types/${id}/`,
+    foPriceTypeList: '/fo-price-types/',
+    createFoPriceType: '/fo-price-types/',
+    getFoPriceTypeDetail: (id) => `/fo-price-types/${id}/`,
+    renameFoPriceType: (id) => `/fo-price-types/${id}/`,
     assignFacilitiesToPriceType: (id) => `/fo-price-types/${id}/assign-facilities/`,
-    foFacilitiesSearch:          (search) => `/fo-facilities/?search=${search}`,
-    foFacilitiesList:            '/fo-facilities/',
-    getFoFacilityPriceType:      (id) => `/fo-facilities/${id}/price-type/`,
-    foLockFacilityPricing:       (id) => `/fo-facilities/${id}/lock-pricing/`,
-    foPricingReport:             '/fo-pricing-report/',
-    foDownloadPricing:           '/fo-download-pricing/',
-    foUploadPricing:             '/fo-upload-pricing/',
+    foFacilitiesSearch: (search) => `/fo-facilities/?search=${search}`,
+    foFacilitiesList: '/fo-facilities/',
+    getFoFacilityPriceType: (id) => `/fo-facilities/${id}/price-type/`,
+    foLockFacilityPricing: (id) => `/fo-facilities/${id}/lock-pricing/`,
+    foPricingReport: '/fo-pricing-report/',
+    foDownloadPricing: '/fo-download-pricing/',
+    foUploadPricing: '/fo-upload-pricing/',
     foSyncFacilityPricing: '/fo-sync-facility-pricing/',
 
 
 
     // Pricing Rule urls
-    foPriceTypeList:             '/fo-price-types/',
-    createFoPriceType:           '/fo-price-types/',
-    getFoPriceTypeDetail:        (id) => `/fo-price-types/${id}/`,
-    renameFoPriceType:           (id) => `/fo-price-types/${id}/`,
+    foPriceTypeList: '/fo-price-types/',
+    createFoPriceType: '/fo-price-types/',
+    getFoPriceTypeDetail: (id) => `/fo-price-types/${id}/`,
+    renameFoPriceType: (id) => `/fo-price-types/${id}/`,
     assignFacilitiesToPriceType: (id) => `/fo-price-types/${id}/assign-facilities/`,
     foFacilitiesSearch: (search) => `/fo-facilities/?search=${search}`,
-    foFacilitiesList:            '/fo-facilities/',
-    getFoFacilityPriceType:      (id) => `/fo-facilities/${id}/price-type/`,
-    foLockFacilityPricing:       (id) => `/fo-facilities/${id}/lock-pricing/`,
-    foPricingReport:             '/fo-pricing-report/',
-    foDownloadPricing:           '/fo-download-pricing/',
-    foUploadPricing:             '/fo-upload-pricing/',
+    foFacilitiesList: '/fo-facilities/',
+    getFoFacilityPriceType: (id) => `/fo-facilities/${id}/price-type/`,
+    foLockFacilityPricing: (id) => `/fo-facilities/${id}/lock-pricing/`,
+    foPricingReport: '/fo-pricing-report/',
+    foDownloadPricing: '/fo-download-pricing/',
+    foUploadPricing: '/fo-upload-pricing/',
 
 
     // Royalty Report URLs
