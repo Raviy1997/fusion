@@ -127,6 +127,7 @@ export default {
     downloadUserActivity: '/settings/user-action/edit-user/download-user-activity/',
     exportAllUsers: '/settings/users/export-all-user/',
     syncLocationGroups: '/sync-user-location-group/',
+    deleteUserCustomAccessibility: '/delete-user-custom-accessibility/',
 
     // National Map
     saveMapRegions: '/settings/national-account-region/',

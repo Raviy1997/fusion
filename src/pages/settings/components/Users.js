@@ -224,7 +224,8 @@ const Users = () => {
         saveRolePermissions,
         loadingPermissions,
         fetchRolePermissions,
-        setPermissionsOptions
+        setPermissionsOptions,
+        deleteUserCustomAccessibility
     } = useContext(UsersContext)
     const [selectedPermissions, setSelectedPermissions] = useState({})
     const getKey = (mainId, itemId = 0) => `${mainId}_${itemId}`
@@ -304,8 +305,6 @@ const Users = () => {
             ),
         },
     ], []);
-
-
 
     const formColumns = useMemo(
         () => [
@@ -2149,24 +2148,19 @@ const Users = () => {
             return desc ? -cmp : cmp;
         });
     }, [filteredUserApprovedData, userApprovedSorting, memoizedColumnsUserApproved]);
+
     const [phone, setPhone] = useState('')
     const [error, setError] = useState(false)
     const [country, setCountry] = useState('us')
     const handlePhoneChange = (value, data) => {
-        // ✅ detect country change
         if (data.countryCode !== country) {
             setCountry(data.countryCode)
 
-            // ✅ keep only new dial code
             setPhone(data.dialCode)
             return
         }
-
-        // ✅ normal typing
         setPhone(value)
     }
-
-
 
     const userApprovedPaginatedData = useMemo(() => {
         const start = paginationUserApproved.pageIndex * paginationUserApproved.pageSize;
@@ -2174,6 +2168,32 @@ const Users = () => {
     }, [sortedApprovedUsersData, paginationUserApproved]);
 
     const isPermissionChangedRef = useRef(false)
+
+    const [deleteLoading, setDeleteLoading] = useState(false);
+    const prevAccessType = useRef(accessType);
+
+    useEffect(() => {
+        const handleDeleteAccessibility = async () => {
+            if (
+                prevAccessType.current === 'custom' &&
+                accessType === 'default' &&
+                userId
+            ) {
+                setDeleteLoading(true);
+
+                try {
+                    await deleteUserCustomAccessibility(userId);
+                } finally {
+                    setDeleteLoading(false);
+                }
+            }
+
+            prevAccessType.current = accessType;
+        };
+
+        handleDeleteAccessibility();
+    }, [accessType, userId]);
+
     return (
         <>
             <Card sx={{ padding: 0, width: 'auto' }}>
@@ -3846,7 +3866,12 @@ const Users = () => {
                                                 checkedIcon={<CheckBoxIcon sx={{ color: '#fdb615' }} />}
                                             />
                                         }
-                                        label="Default"
+                                        label={
+                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                Default
+                                                {deleteLoading && <CircularProgress size={16} />}
+                                            </Box>
+                                        }
                                     />
 
                                     <FormControlLabel
@@ -4558,7 +4583,7 @@ const Users = () => {
                                 </Typography>
                             </Grid>
                             <Grid item xs={12} md={4} sx={{ textAlign: 'end' }} >
-                                <Button variant='contained' type='submit' disabled={editLoading}> {editLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Save'}</Button>
+                                <Button variant='contained' type='submit' disabled={editLoading || deleteLoading}> {editLoading ? <CircularProgress size={20} sx={{ color: '#fff' }} /> : 'Save'}</Button>
                             </Grid>
                         </Grid>
                     </DialogActions>
