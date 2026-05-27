@@ -201,8 +201,23 @@ const EditPercufixItemModal = ({ open, handleClose, productDetails, percufixProd
     }, [cartItems, openEditItem]);
 
     useEffect(() => {
-        setCartItems(cartProducts || []);
-    }, [open, cartProducts]);
+
+        const percuFixProducts = (cartProducts || []).filter(
+            p =>
+                p.product_type === "PercuFix" &&
+                ["Implant", "Add-ons"].includes(p.item_type)
+        );
+
+        const parentProduct = (cartProducts || []).find(
+            p =>
+                p.product_type === "Normal" &&
+                p.item_type === "Normal" &&
+                product?.product_number === p.product_number
+        );
+
+        const filteredProducts = [parentProduct, ...percuFixProducts]
+        setCartItems(filteredProducts);
+    }, [open, cartProducts, product]);
 
     const handleClickOpenEditItem = async (partId, externalItem = null, mode = 'edit') => {
 
