@@ -59,16 +59,25 @@ const requestInventoryConfirmation = () => {
     const inventory = useinventory()
     const route = useRouter()
     const myFacility = useMyFacilities()
-    const { setLoading } = useSpinner()
+    // const { setLoading } = useSpinner()
     const billFacility = useBillFacility()
-
+    const [pageLoading, setPageLoading] = useState(true)
+    const [cancelLoading, setCancelLoading] = useState(false)
+    const [saveProgressLoading, setSaveProgressLoading] = useState(false)
+    const [requestInventoryLoading, setRequestInventoryLoading] = useState(false)
     const listboxRef = useRef(null);
     const savedOptionIdRef = useRef(null);
     const savedOffsetRef = useRef(0);
-
     useEffect(() => {
-        setLoading(inventory.loading || myFacility.loading);
-    }, [inventory.loading, myFacility.loading]);
+
+        if (!inventory.loading && !myFacility.loading) {
+            setPageLoading(false)
+        }
+
+    }, [inventory.loading, myFacility.loading])
+    // useEffect(() => {
+    //     setLoading(inventory.loading || myFacility.loading);
+    // }, [inventory.loading, myFacility.loading]);
 
 
     const columns = [
@@ -477,8 +486,16 @@ const requestInventoryConfirmation = () => {
     }
 
 
-    const handleChangeRoute = () => {
-        route.push('/request-inventory')
+    const handleChangeRoute = async () => {
+
+        try {
+            setCancelLoading(true)
+
+            await route.push('/request-inventory')
+
+        } finally {
+            setCancelLoading(false)
+        }
     }
 
     const handleSaveProgressOrder = async (formValues) => {
@@ -807,34 +824,48 @@ const requestInventoryConfirmation = () => {
     const [openWarningModal, setOpenWarningModal] = useState(false)
     const [actionType, setActionType] = useState(null)
 
-    const handleRequestInventoryClick = () => {
-        const isFrozen = isAlloGraftProduct
-            ? isDefaultFrozenDistributor
-            : isFrozenDistributor;
+    const handleRequestInventoryClick = async () => {
 
-        if (isFrozen) {
-            setActionType('submit');
-            setOpenWarningModal(true);
-        } else {
-            if (isAlloGraftProduct) {
-                handleSubmit(handleSubmitAllograftPlaceOrder)();
+        try {
+
+            setRequestInventoryLoading(true)
+
+            const isFrozen = isAlloGraftProduct
+                ? isDefaultFrozenDistributor
+                : isFrozenDistributor;
+
+            if (isFrozen) {
+
+                setActionType('submit');
+                setOpenWarningModal(true);
+
             } else {
-                handleSubmit(handleSubmitPlaceOrder)();
+
+                if (isAlloGraftProduct) {
+                    await handleSubmit(handleSubmitAllograftPlaceOrder)();
+                } else {
+                    await handleSubmit(handleSubmitPlaceOrder)();
+                }
             }
+
+        } finally {
+
+            setRequestInventoryLoading(false)
         }
-    };
+    }
 
-    const handleSaveProgressClick = () => {
-        // const isFrozen = isAlloGraftProduct
-        //     ? isDefaultFrozenDistributor
-        //     : isFrozenDistributor;
+    const handleSaveProgressClick = async () => {
 
-        // if (isFrozen) {
-        //     setActionType('save')
-        //     setOpenWarningModal(true)
-        // } else {
-        handleSubmit(handleSaveProgressOrder)()
-        // }
+        try {
+
+            setSaveProgressLoading(true)
+
+            await handleSubmit(handleSaveProgressOrder)()
+
+        } finally {
+
+            setSaveProgressLoading(false)
+        }
     }
 
     const handleModalConfirm = () => {
@@ -853,7 +884,11 @@ const requestInventoryConfirmation = () => {
 
     return (
         <div>
-
+            {pageLoading && (
+                <Box className="ModuleloaderV2">
+                    <CircularProgress />
+                </Box>
+            )}
             <Box className="general-header-title" >
                 <Typography
                     className="content-header-title"
@@ -1617,12 +1652,69 @@ const requestInventoryConfirmation = () => {
                             <Typography variant='div' sx={{ fontSize: '16px' }}>Requests submitted after 4pm EST are processed the following business day.</Typography>
                         </Grid>
                         <Grid className="rightSide" item xs={12} sm={12} md={6} lg={6} sx={{ display: 'flex', flexWrap: 'wrap', flexDirection: 'row', justifyContent: 'end', gap: 4 }}>
-                            <Button variant="outlined" onClick={handleChangeRoute}>Cancel</Button>
-                            <Button variant="outlined" disabled={isTableEmpty} onClick={handleSaveProgressClick}>Save Progress</Button>
-                            {isAlloGraftProduct ?
-                                <Button variant="contained" onClick={handleRequestInventoryClick} disabled={isTableEmpty || !isFormAllograftValid}>Request Inventory</Button>
-                                : <Button variant="contained" onClick={handleRequestInventoryClick} disabled={isTableEmpty || !isFormValid()}>Request Inventory</Button>
-                            }
+                            <Button
+                                variant="outlined"
+                                onClick={handleChangeRoute}
+                                disabled={cancelLoading}
+                            >
+                                {cancelLoading ? (
+                                    <><CircularProgress size={20} /> Cancel</>
+                                ) : (
+                                    'Cancel'
+                                )}
+                            </Button>
+
+                            <Button
+                                variant="outlined"
+                                disabled={isTableEmpty || saveProgressLoading}
+                                onClick={handleSaveProgressClick}
+                            >
+                                {saveProgressLoading ? (
+                                    <> <CircularProgress size={20} />Saving </>
+                                ) : (
+                                    'Save Progress'
+                                )}
+                            </Button>
+
+                            {isAlloGraftProduct ? (
+                                <Button
+                                    variant="contained"
+                                    onClick={handleRequestInventoryClick}
+                                    disabled={
+                                        isTableEmpty ||
+                                        !isFormAllograftValid ||
+                                        requestInventoryLoading
+                                    }
+                                >
+                                    {requestInventoryLoading ? (
+                                        <CircularProgress
+                                            size={20}
+                                            sx={{ color: '#fff' }}
+                                        />
+                                    ) : (
+                                        'Request Inventory'
+                                    )}
+                                </Button>
+                            ) : (
+                                <Button
+                                    variant="contained"
+                                    onClick={handleRequestInventoryClick}
+                                    disabled={
+                                        isTableEmpty ||
+                                        !isFormValid() ||
+                                        requestInventoryLoading
+                                    }
+                                >
+                                    {requestInventoryLoading ? (
+                                        <CircularProgress
+                                            size={20}
+                                            sx={{ color: '#fff' }}
+                                        />
+                                    ) : (
+                                        'Request Inventory'
+                                    )}
+                                </Button>
+                            )}
                         </Grid>
                     </Grid>
 

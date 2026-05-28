@@ -3,13 +3,13 @@ import { styled } from '@mui/material/styles'
 import { Icon } from '@iconify/react'
 import {
     Button,
-    Dialog, 
-    DialogTitle,  
-    DialogContent, 
+    Dialog,
+    DialogTitle,
+    DialogContent,
     DialogActions,
-    IconButton,  
-    Typography, 
-    CircularProgress, 
+    IconButton,
+    Typography,
+    CircularProgress,
     InputAdornment
 } from '@mui/material'
 import CustomTextField from 'src/@core/components/mui/text-field'
@@ -99,7 +99,7 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
 
     useEffect(() => {
         const onResize = () => setIsMobile(window.innerWidth < 600)
-        onResize() 
+        onResize()
         window.addEventListener('resize', onResize)
         return () => window.removeEventListener('resize', onResize)
     }, [])
@@ -169,25 +169,25 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
             const date = r.applied_date || r.dateCompleted
             if (date) dailySales[date] = (dailySales[date] || 0) + subtotal
 
-            ;(r.products || []).forEach(p => {
-                const pname = p.description || p.part_number || 'Unknown'
-                const pqty = parseInt(p.qty) || 0
-                const pprice = parseFloat(String(p.unit_price).replace(/,/g, '')) || 0
-                const lineSales = pprice * pqty
-                totalQty += pqty
+                ; (r.products || []).forEach(p => {
+                    const pname = p.description || p.part_number || 'Unknown'
+                    const pqty = parseInt(p.qty) || 0
+                    const pprice = parseFloat(String(p.unit_price).replace(/,/g, '')) || 0
+                    const lineSales = pprice * pqty
+                    totalQty += pqty
 
-                if (!productMap[pname]) productMap[pname] = { qty: 0, sales: 0, orders: 0 }
-                productMap[pname].qty += pqty
-                productMap[pname].sales += lineSales
-                productMap[pname].orders += 1
+                    if (!productMap[pname]) productMap[pname] = { qty: 0, sales: 0, orders: 0 }
+                    productMap[pname].qty += pqty
+                    productMap[pname].sales += lineSales
+                    productMap[pname].orders += 1
 
-                const cat = p.product_family || p.category || extractFamily(p.description, p.part_number)
-                if (!categoryMap[cat]) categoryMap[cat] = { qty: 0, sales: 0, orders: 0 }
-                categoryMap[cat].qty += pqty
-                categoryMap[cat].sales += lineSales
-                categoryMap[cat].orders += 1
-            })
-          //
+                    const cat = p.product_family || p.category || extractFamily(p.description, p.part_number)
+                    if (!categoryMap[cat]) categoryMap[cat] = { qty: 0, sales: 0, orders: 0 }
+                    categoryMap[cat].qty += pqty
+                    categoryMap[cat].sales += lineSales
+                    categoryMap[cat].orders += 1
+                })
+            //
         })
 
         const topDoctors = Object.entries(doctorMap).map(([name, d]) => ({ name, ...d })).sort((a, b) => b.sales - a.sales).slice(0, 5)
@@ -668,7 +668,7 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                             </div>
                         )}
 
-                       {/* view toggle */}
+                        {/* view toggle */}
                         {!isDisabled && (
                             <div style={{ background: 'white', padding: '12px 20px', borderBottom: '1px solid #eee', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
                                 <h3 style={{ ...sectionHeader, margin: 0 }}>Order Details</h3>
@@ -719,13 +719,13 @@ const OrderSummary = forwardRef(({ orderPreview, fusionAddress }, ref) => {
                         )}
 
                         {/* order */}
-                        {isDisabled ? (
+                        {!reportLoading && isDisabled ? (
                             <div style={{ padding: 40, textAlign: 'center', background: 'white' }}>
                                 <p style={{ color: '#999', fontSize: 14 }}>No orders available.</p>
                             </div>
                         ) : (
                             <div style={{ background: 'white', padding: '20px' }}>
-                                {filteredReports.length === 0 ? (
+                                {!reportLoading && filteredReports.length === 0 ? (
                                     <div style={{ padding: 40, textAlign: 'center', color: '#999', fontSize: 14 }}>
                                         No orders match your filters.
                                     </div>

@@ -807,314 +807,314 @@ const CustomCommissionReport = forwardRef(({ }, ref) => {
                         )}
 
                         {activeTab === 'statement' && (
-                        <div style={{ background: 'white', padding: 20, borderRadius: '0 0 10px 10px' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-                                <h3 style={{ ...sectionHeader, margin: 0 }}>Case Details</h3>
-                                {reports.length > 0 && (
-                                    <div className="case-details-toolbar" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                        <button
-                                            onClick={() => setTableView(false)}
-                                            style={{
-                                                display: 'flex', alignItems: 'center', gap: 5,
-                                                padding: '6px 14px', borderRadius: 6,
-                                                border: `1px solid ${!tableView ? '#f5a623' : '#e0e0e0'}`,
-                                                background: !tableView ? '#fff8ee' : '#f5f5f5',
-                                                cursor: 'pointer', fontSize: 12, fontWeight: 600,
-                                                color: !tableView ? '#f5a623' : '#555',
-                                            }}
-                                        >
-                                            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style={{ flexShrink: 0 }}>
-                                                <rect x="0" y="0" width="14" height="3" rx="1" fill={!tableView ? '#f5a623' : '#aaa'} />
-                                                <rect x="0" y="5.5" width="14" height="3" rx="1" fill={!tableView ? '#f5a623' : '#aaa'} />
-                                                <rect x="0" y="11" width="14" height="3" rx="1" fill={!tableView ? '#f5a623' : '#aaa'} />
-                                            </svg>
-                                            Detail View
-                                        </button>
-                                        <button
-                                            onClick={() => setTableView(true)}
-                                            style={{
-                                                display: 'flex', alignItems: 'center', gap: 5,
-                                                padding: '6px 14px', borderRadius: 6,
-                                                border: `1px solid ${tableView ? '#f5a623' : '#e0e0e0'}`,
-                                                background: tableView ? '#fff8ee' : '#f5f5f5',
-                                                cursor: 'pointer', fontSize: 12, fontWeight: 600,
-                                                color: tableView ? '#f5a623' : '#555',
-                                            }}
-                                        >
-                                            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style={{ flexShrink: 0 }}>
-                                                <rect x="0" y="0" width="14" height="14" rx="1" stroke={tableView ? '#f5a623' : '#aaa'} strokeWidth="1.2" fill="none" />
-                                                <line x1="0" y1="4.5" x2="14" y2="4.5" stroke={tableView ? '#f5a623' : '#aaa'} strokeWidth="1.2" />
-                                                <line x1="0" y1="9" x2="14" y2="9" stroke={tableView ? '#f5a623' : '#aaa'} strokeWidth="1.2" />
-                                                <line x1="4" y1="0" x2="4" y2="14" stroke={tableView ? '#f5a623' : '#aaa'} strokeWidth="1.2" />
-                                            </svg>
-                                            Summary View
-                                        </button>
-                                        {!tableView && (
+                            <div style={{ background: 'white', padding: 20, borderRadius: '0 0 10px 10px' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+                                    <h3 style={{ ...sectionHeader, margin: 0 }}>Case Details</h3>
+                                    {reports.length > 0 && (
+                                        <div className="case-details-toolbar" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                             <button
-                                                onClick={toggleAll}
+                                                onClick={() => setTableView(false)}
                                                 style={{
-                                                    display: 'flex', alignItems: 'center', gap: 6,
+                                                    display: 'flex', alignItems: 'center', gap: 5,
                                                     padding: '6px 14px', borderRadius: 6,
-                                                    border: '1px solid #e0e0e0', background: '#f5f5f5',
-                                                    cursor: 'pointer', fontSize: 12, fontWeight: 600, color: '#555',
+                                                    border: `1px solid ${!tableView ? '#f5a623' : '#e0e0e0'}`,
+                                                    background: !tableView ? '#fff8ee' : '#f5f5f5',
+                                                    cursor: 'pointer', fontSize: 12, fontWeight: 600,
+                                                    color: !tableView ? '#f5a623' : '#555',
                                                 }}
                                             >
-                                                {allCollapsed ? '▶ Expand All' : '▼ Collapse All'}
+                                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style={{ flexShrink: 0 }}>
+                                                    <rect x="0" y="0" width="14" height="3" rx="1" fill={!tableView ? '#f5a623' : '#aaa'} />
+                                                    <rect x="0" y="5.5" width="14" height="3" rx="1" fill={!tableView ? '#f5a623' : '#aaa'} />
+                                                    <rect x="0" y="11" width="14" height="3" rx="1" fill={!tableView ? '#f5a623' : '#aaa'} />
+                                                </svg>
+                                                Detail View
                                             </button>
-                                        )}
-                                    </div>
-                                )}
-                            </div>
-
-                            {tableView && reports.length > 0 ? (
-                                <div className="table-view-wrapper" style={{ overflowX: 'auto', border: '1px solid #e0e0e0', borderRadius: 8, overflowX: 'auto' }}>
-                                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-                                        <thead>
-                                            <tr style={{ background: '#fafafa', borderBottom: '2px solid #e0e0e0' }}>
-                                                <th style={{ ...thStyle, textAlign: 'left' }}>Case #</th>
-                                                <th style={{ ...thStyle, textAlign: 'left' }}>Doctor</th>
-                                                <th style={{ ...thStyle, textAlign: 'left' }}>Customer</th>
-                                                <th style={{ ...thStyle, textAlign: 'left' }}>Distributor</th>
-                                                <th style={{ ...thStyle, textAlign: 'left' }}>Salesman</th>
-                                                <th style={{ ...thStyle, textAlign: 'left' }}>Date</th>
-                                                <th style={{ ...thStyle, textAlign: 'center' }}>Commission Rule</th>
-                                                <th style={{ ...thStyle, textAlign: 'right' }}>Total</th>
-                                                <th style={{ ...thStyle, textAlign: 'right' }}>Commission</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {[...reports]
-                                                .sort((a, b) => (b.dateCompleted || '').localeCompare(a.dateCompleted || ''))
-                                                .map((order, idx) => {
-                                                    const multiplier = (order.multiplier !== null && order.multiplier !== undefined && !isNaN(parseFloat(order.multiplier))) ? parseFloat(order.multiplier) : 1.0
-                                                    const originalRate = parseFloat(order.original_rate) || 0
-                                                    const adjParsed = order.adjusted_rate === 'mixed' ? null : parseFloat(order.adjusted_rate)
-                                                    const adjustedRate = (adjParsed !== null && !isNaN(adjParsed)) ? adjParsed : originalRate
-                                                    const orderSubtotal = parseFloat(order.subtotal || 0)
-                                                    const orderCommission = parseFloat(String(order.dist).replace(/,/g, '')) || 0
-                                                    const isAdjusted = multiplier < 1.0
-                                                    const isEven = idx % 2 === 0
-                                                    return (
-                                                        <tr key={idx} style={{ background: isEven ? '#fff' : '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
-                                                            <td data-label="Case #" className="tv-case" style={{ ...tdStyle, color: '#f5a623', fontWeight: 600, whiteSpace: 'nowrap' }}>{order.so_num}</td>
-                                                            <td data-label="Doctor" style={tdStyle}>{order.doctor}</td>
-                                                            <td data-label="Customer" style={tdStyle}>{order.customer}</td>
-                                                            <td data-label="Distributor" style={tdStyle}>{order.distributor || '-'}</td>
-                                                            <td data-label="Salesman" style={tdStyle}>{order.salesman}</td>
-                                                            <td data-label="Date" style={{ ...tdStyle, whiteSpace: 'nowrap' }}>{order.dateCompleted}</td>
-                                                            <td data-label="Commission Rule" className="tv-rule" style={{ ...tdStyle, textAlign: 'center' }}>
-                                                                {isAdjusted ? (
-                                                                    <span style={{ ...ruleBadge, background: '#fff3e0', color: '#e65100' }}>
-                                                                        {adjustedRate.toFixed(2)}%
-                                                                    </span>
-                                                                ) : (
-                                                                    <span style={ruleBadge}>{extractRulePercent(order.rule_applied)}</span>
-                                                                )}
-                                                            </td>
-                                                            <td data-label="Total" className="tv-total" style={{ ...tdStyle, textAlign: 'right', fontWeight: 500 }}>
-                                                                ${orderSubtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                                                            </td>
-                                                            <td data-label="Commission" className="tv-commission" style={{ ...tdStyle, textAlign: 'right', fontWeight: 600, color: '#2ecc71' }}>
-                                                                ${orderCommission.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                                                            </td>
-                                                        </tr>
-                                                    )
-                                                })}
-                                        </tbody>
-                                    </table>
+                                            <button
+                                                onClick={() => setTableView(true)}
+                                                style={{
+                                                    display: 'flex', alignItems: 'center', gap: 5,
+                                                    padding: '6px 14px', borderRadius: 6,
+                                                    border: `1px solid ${tableView ? '#f5a623' : '#e0e0e0'}`,
+                                                    background: tableView ? '#fff8ee' : '#f5f5f5',
+                                                    cursor: 'pointer', fontSize: 12, fontWeight: 600,
+                                                    color: tableView ? '#f5a623' : '#555',
+                                                }}
+                                            >
+                                                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style={{ flexShrink: 0 }}>
+                                                    <rect x="0" y="0" width="14" height="14" rx="1" stroke={tableView ? '#f5a623' : '#aaa'} strokeWidth="1.2" fill="none" />
+                                                    <line x1="0" y1="4.5" x2="14" y2="4.5" stroke={tableView ? '#f5a623' : '#aaa'} strokeWidth="1.2" />
+                                                    <line x1="0" y1="9" x2="14" y2="9" stroke={tableView ? '#f5a623' : '#aaa'} strokeWidth="1.2" />
+                                                    <line x1="4" y1="0" x2="4" y2="14" stroke={tableView ? '#f5a623' : '#aaa'} strokeWidth="1.2" />
+                                                </svg>
+                                                Summary View
+                                            </button>
+                                            {!tableView && (
+                                                <button
+                                                    onClick={toggleAll}
+                                                    style={{
+                                                        display: 'flex', alignItems: 'center', gap: 6,
+                                                        padding: '6px 14px', borderRadius: 6,
+                                                        border: '1px solid #e0e0e0', background: '#f5f5f5',
+                                                        cursor: 'pointer', fontSize: 12, fontWeight: 600, color: '#555',
+                                                    }}
+                                                >
+                                                    {allCollapsed ? '▶ Expand All' : '▼ Collapse All'}
+                                                </button>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
-                            ) : tableView && (
-                                <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: 200 }}>
-                                    <h4>No order available.</h4>
-                                </Box>
-                            )}
 
-                            {!tableView && (
-                            <>{reports.length > 0 ? (
-                                [...reports]
-                                    .sort((a, b) => (b.dateCompleted || '').localeCompare(a.dateCompleted || ''))
-                                    .map((order, idx) => {
-                                        const multiplier = (order.multiplier !== null && order.multiplier !== undefined && !isNaN(parseFloat(order.multiplier))) ? parseFloat(order.multiplier) : 1.0
-                                        const originalRate = parseFloat(order.original_rate) || 0
-                                        const adjParsed2 = order.adjusted_rate === 'mixed' ? null : parseFloat(order.adjusted_rate)
-                                        const adjustedRate = (adjParsed2 !== null && !isNaN(adjParsed2)) ? adjParsed2 : originalRate
-                                        const orderSubtotal = parseFloat(order.subtotal || 0)
-                                        const orderCommission = parseFloat(String(order.dist).replace(/,/g, '')) || 0
-                                        const isAdjusted = multiplier < 1.0
-
-                                        const isCollapsed = !!collapsedCases[idx]
-
-                                        return (
-                                            <div key={idx} className="commission-case-card" style={orderCardStyle}>
-                                                <div className="order-header" style={{ ...orderHeaderStyle, gridTemplateColumns: 'repeat(6, minmax(100px, 1fr)) minmax(80px, auto) minmax(90px, auto)' }}>
-                                                    <div>
-                                                        <label style={fieldLabel}>Case #</label>
-                                                        <div style={orderNumValue}>{order.so_num}</div>
-                                                    </div>
-                                                    <div>
-                                                        <label style={fieldLabel}>Doctor</label>
-                                                        <div style={fieldValue}>{order.doctor}</div>
-                                                    </div>
-                                                    <div>
-                                                        <label style={fieldLabel}>Customer</label>
-                                                        <div style={fieldValue}>{order.customer}</div>
-                                                    </div>
-                                                    <div>
-                                                        <label style={fieldLabel}>Distributor</label>
-                                                        <div style={fieldValue}>{order.distributor || '-'}</div>
-                                                    </div>
-                                                    <div>
-                                                        <label style={fieldLabel}>Salesman</label>
-                                                        <div style={fieldValue}>{order.salesman}</div>
-                                                    </div>
-                                                    <div>
-                                                        <label style={fieldLabel}>Date</label>
-                                                        <div style={fieldValue}>{order.dateCompleted}</div>
-                                                    </div>
-                                                    <div className="commission-rule-cell">
-                                                        <label style={fieldLabel}>Commission Rule</label>
-                                                        <div><span style={ruleBadge}>{extractRulePercent(order.rule_applied)}</span></div>
-                                                    </div>
-                                                    <div className="collapse-btn-cell" style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'flex-end' }}>
-                                                        <button
-                                                            onClick={() => toggleCase(idx)}
-                                                            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11, color: '#aaa', fontWeight: 600, padding: '3px 8px', display: 'flex', alignItems: 'center', gap: 3, whiteSpace: 'nowrap' }}
-                                                        >
-                                                            {isCollapsed ? '▶ Expand' : '▼ Collapse'}
-                                                        </button>
-                                                    </div>
-                                                </div>
-
-                                                {!isCollapsed && (<>
-                                                <div style={{ overflowX: 'auto' }}>
-                                                    <table className="line-items-table" style={tableStyleCSS}>
-                                                        <thead>
-                                                            <tr>
-                                                                <th style={thStyle}>Part Number</th>
-                                                                <th style={thStyle}>Description</th>
-                                                                <th style={thRight}>Qty</th>
-                                                                <th style={thRight}>Unit Price</th>
-                                                                <th style={thRight}>Total</th>
+                                {tableView && reports.length > 0 ? (
+                                    <div className="table-view-wrapper" style={{ overflowX: 'auto', border: '1px solid #e0e0e0', borderRadius: 8, overflowX: 'auto' }}>
+                                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+                                            <thead>
+                                                <tr style={{ background: '#fafafa', borderBottom: '2px solid #e0e0e0' }}>
+                                                    <th style={{ ...thStyle, textAlign: 'left' }}>Case #</th>
+                                                    <th style={{ ...thStyle, textAlign: 'left' }}>Doctor</th>
+                                                    <th style={{ ...thStyle, textAlign: 'left' }}>Customer</th>
+                                                    <th style={{ ...thStyle, textAlign: 'left' }}>Distributor</th>
+                                                    <th style={{ ...thStyle, textAlign: 'left' }}>Salesman</th>
+                                                    <th style={{ ...thStyle, textAlign: 'left' }}>Date</th>
+                                                    <th style={{ ...thStyle, textAlign: 'center' }}>Commission Rule</th>
+                                                    <th style={{ ...thStyle, textAlign: 'right' }}>Total</th>
+                                                    <th style={{ ...thStyle, textAlign: 'right' }}>Commission</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {[...reports]
+                                                    .sort((a, b) => (b.dateCompleted || '').localeCompare(a.dateCompleted || ''))
+                                                    .map((order, idx) => {
+                                                        const multiplier = (order.multiplier !== null && order.multiplier !== undefined && !isNaN(parseFloat(order.multiplier))) ? parseFloat(order.multiplier) : 1.0
+                                                        const originalRate = parseFloat(order.original_rate) || 0
+                                                        const adjParsed = order.adjusted_rate === 'mixed' ? null : parseFloat(order.adjusted_rate)
+                                                        const adjustedRate = (adjParsed !== null && !isNaN(adjParsed)) ? adjParsed : originalRate
+                                                        const orderSubtotal = parseFloat(order.subtotal || 0)
+                                                        const orderCommission = parseFloat(String(order.dist).replace(/,/g, '')) || 0
+                                                        const isAdjusted = multiplier < 1.0
+                                                        const isEven = idx % 2 === 0
+                                                        return (
+                                                            <tr key={idx} style={{ background: isEven ? '#fff' : '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
+                                                                <td data-label="Case #" className="tv-case" style={{ ...tdStyle, color: '#f5a623', fontWeight: 600, whiteSpace: 'nowrap' }}>{order.so_num}</td>
+                                                                <td data-label="Doctor" style={tdStyle}>{order.doctor}</td>
+                                                                <td data-label="Customer" style={tdStyle}>{order.customer}</td>
+                                                                <td data-label="Distributor" style={tdStyle}>{order.distributor || '-'}</td>
+                                                                <td data-label="Salesman" style={tdStyle}>{order.salesman}</td>
+                                                                <td data-label="Date" style={{ ...tdStyle, whiteSpace: 'nowrap' }}>{order.dateCompleted}</td>
+                                                                <td data-label="Commission Rule" className="tv-rule" style={{ ...tdStyle, textAlign: 'center' }}>
+                                                                    {isAdjusted ? (
+                                                                        <span style={{ ...ruleBadge, background: '#fff3e0', color: '#e65100' }}>
+                                                                            {adjustedRate.toFixed(2)}%
+                                                                        </span>
+                                                                    ) : (
+                                                                        <span style={ruleBadge}>{extractRulePercent(order.rule_applied)}</span>
+                                                                    )}
+                                                                </td>
+                                                                <td data-label="Total" className="tv-total" style={{ ...tdStyle, textAlign: 'right', fontWeight: 500 }}>
+                                                                    ${orderSubtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                                </td>
+                                                                <td data-label="Commission" className="tv-commission" style={{ ...tdStyle, textAlign: 'right', fontWeight: 600, color: '#2ecc71' }}>
+                                                                    ${orderCommission.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                                </td>
                                                             </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            {(() => {
-                                                                const products = order.products || []
-                                                                const lineRates = products.map(p => p.line_rate).filter(r => r !== undefined)
-                                                                const hasMixedRates = lineRates.length > 0 && new Set(lineRates).size > 1
-                                                                return products.map((p, pIdx) => {
-                                                                    const desc = p.description || ''
-                                                                    const parts = desc.split(' - ')
-                                                                    const partNum = parts[0] || ''
-                                                                    const description = parts.slice(1).join(' - ') || ''
-                                                                    const unitPrice = parseFloat(String(p.unit_price).replace(/,/g, '')) || 0
-                                                                    const lineTotal = (parseFloat(String(p.unit_price).replace(/,/g, '')) || 0) * (parseInt(p.qty) || 0)
-                                                                    const lineRate = p.line_rate
+                                                        )
+                                                    })}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                ) : tableView && !reportLoading ? (
+                                    <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: 200 }}>
+                                        <h4>No order available.</h4>
+                                    </Box>
+                                ) : null}
 
-                                                                    return (
-                                                                        <tr key={pIdx}>
-                                                                            <td style={{ ...tdStyle, fontWeight: 500, color: '#333' }}>
-                                                                                {partNum}
-                                                                                {hasMixedRates && lineRate !== undefined && (
-                                                                                    <span style={{ marginLeft: 6, fontSize: 10, fontWeight: 600, color: lineRate !== originalRate ? '#e65100' : '#888', background: lineRate !== originalRate ? '#fff3e0' : '#f5f5f5', padding: '1px 5px', borderRadius: 3, verticalAlign: 'middle' }}>{lineRate}%</span>
-                                                                                )}
-                                                                            </td>
-                                                                            <td style={{ ...tdStyle, color: '#666', fontSize: 12 }}>{description}</td>
-                                                                            <td style={tdRight}>{p.qty}</td>
-                                                                            <td style={tdRight}>${unitPrice.toFixed(2)}</td>
-                                                                            <td style={tdRight}>${lineTotal.toFixed(2)}</td>
+                                {!tableView && (
+                                    <>{reports.length > 0 ? (
+                                        [...reports]
+                                            .sort((a, b) => (b.dateCompleted || '').localeCompare(a.dateCompleted || ''))
+                                            .map((order, idx) => {
+                                                const multiplier = (order.multiplier !== null && order.multiplier !== undefined && !isNaN(parseFloat(order.multiplier))) ? parseFloat(order.multiplier) : 1.0
+                                                const originalRate = parseFloat(order.original_rate) || 0
+                                                const adjParsed2 = order.adjusted_rate === 'mixed' ? null : parseFloat(order.adjusted_rate)
+                                                const adjustedRate = (adjParsed2 !== null && !isNaN(adjParsed2)) ? adjParsed2 : originalRate
+                                                const orderSubtotal = parseFloat(order.subtotal || 0)
+                                                const orderCommission = parseFloat(String(order.dist).replace(/,/g, '')) || 0
+                                                const isAdjusted = multiplier < 1.0
+
+                                                const isCollapsed = !!collapsedCases[idx]
+
+                                                return (
+                                                    <div key={idx} className="commission-case-card" style={orderCardStyle}>
+                                                        <div className="order-header" style={{ ...orderHeaderStyle, gridTemplateColumns: 'repeat(6, minmax(100px, 1fr)) minmax(80px, auto) minmax(90px, auto)' }}>
+                                                            <div>
+                                                                <label style={fieldLabel}>Case #</label>
+                                                                <div style={orderNumValue}>{order.so_num}</div>
+                                                            </div>
+                                                            <div>
+                                                                <label style={fieldLabel}>Doctor</label>
+                                                                <div style={fieldValue}>{order.doctor}</div>
+                                                            </div>
+                                                            <div>
+                                                                <label style={fieldLabel}>Customer</label>
+                                                                <div style={fieldValue}>{order.customer}</div>
+                                                            </div>
+                                                            <div>
+                                                                <label style={fieldLabel}>Distributor</label>
+                                                                <div style={fieldValue}>{order.distributor || '-'}</div>
+                                                            </div>
+                                                            <div>
+                                                                <label style={fieldLabel}>Salesman</label>
+                                                                <div style={fieldValue}>{order.salesman}</div>
+                                                            </div>
+                                                            <div>
+                                                                <label style={fieldLabel}>Date</label>
+                                                                <div style={fieldValue}>{order.dateCompleted}</div>
+                                                            </div>
+                                                            <div className="commission-rule-cell">
+                                                                <label style={fieldLabel}>Commission Rule</label>
+                                                                <div><span style={ruleBadge}>{extractRulePercent(order.rule_applied)}</span></div>
+                                                            </div>
+                                                            <div className="collapse-btn-cell" style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'flex-end' }}>
+                                                                <button
+                                                                    onClick={() => toggleCase(idx)}
+                                                                    style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 11, color: '#aaa', fontWeight: 600, padding: '3px 8px', display: 'flex', alignItems: 'center', gap: 3, whiteSpace: 'nowrap' }}
+                                                                >
+                                                                    {isCollapsed ? '▶ Expand' : '▼ Collapse'}
+                                                                </button>
+                                                            </div>
+                                                        </div>
+
+                                                        {!isCollapsed && (<>
+                                                            <div style={{ overflowX: 'auto' }}>
+                                                                <table className="line-items-table" style={tableStyleCSS}>
+                                                                    <thead>
+                                                                        <tr>
+                                                                            <th style={thStyle}>Part Number</th>
+                                                                            <th style={thStyle}>Description</th>
+                                                                            <th style={thRight}>Qty</th>
+                                                                            <th style={thRight}>Unit Price</th>
+                                                                            <th style={thRight}>Total</th>
                                                                         </tr>
-                                                                    )
-                                                                })
-                                                            })()}
-                                                        </tbody>
-                                                    </table>
-                                                </div>
+                                                                    </thead>
+                                                                    <tbody>
+                                                                        {(() => {
+                                                                            const products = order.products || []
+                                                                            const lineRates = products.map(p => p.line_rate).filter(r => r !== undefined)
+                                                                            const hasMixedRates = lineRates.length > 0 && new Set(lineRates).size > 1
+                                                                            return products.map((p, pIdx) => {
+                                                                                const desc = p.description || ''
+                                                                                const parts = desc.split(' - ')
+                                                                                const partNum = parts[0] || ''
+                                                                                const description = parts.slice(1).join(' - ') || ''
+                                                                                const unitPrice = parseFloat(String(p.unit_price).replace(/,/g, '')) || 0
+                                                                                const lineTotal = (parseFloat(String(p.unit_price).replace(/,/g, '')) || 0) * (parseInt(p.qty) || 0)
+                                                                                const lineRate = p.line_rate
 
-                                                {isAdjusted ? (
-                                                    <div className="order-footer-expanded" style={orderFooterExpanded}>
-                                                        <div style={{ textAlign: 'left' }}>
-                                                            <label style={footerLabel}>Case Subtotal</label>
-                                                            <div style={footerValue}>
-                                                                ${orderSubtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                                                return (
+                                                                                    <tr key={pIdx}>
+                                                                                        <td style={{ ...tdStyle, fontWeight: 500, color: '#333' }}>
+                                                                                            {partNum}
+                                                                                            {hasMixedRates && lineRate !== undefined && (
+                                                                                                <span style={{ marginLeft: 6, fontSize: 10, fontWeight: 600, color: lineRate !== originalRate ? '#e65100' : '#888', background: lineRate !== originalRate ? '#fff3e0' : '#f5f5f5', padding: '1px 5px', borderRadius: 3, verticalAlign: 'middle' }}>{lineRate}%</span>
+                                                                                            )}
+                                                                                        </td>
+                                                                                        <td style={{ ...tdStyle, color: '#666', fontSize: 12 }}>{description}</td>
+                                                                                        <td style={tdRight}>{p.qty}</td>
+                                                                                        <td style={tdRight}>${unitPrice.toFixed(2)}</td>
+                                                                                        <td style={tdRight}>${lineTotal.toFixed(2)}</td>
+                                                                                    </tr>
+                                                                                )
+                                                                            })
+                                                                        })()}
+                                                                    </tbody>
+                                                                </table>
                                                             </div>
-                                                        </div>
-                                                        <div className="footer-arrow" style={footerArrow}>→</div>
-                                                        <div style={{ textAlign: 'center' }}>
-                                                            <label style={footerLabel}>Original Commission</label>
-                                                            <div style={{ ...footerValue, color: '#999' }}>{originalRate}%</div>
-                                                        </div>
-                                                        <div className="footer-arrow" style={footerArrow}>−</div>
-                                                        <div style={{ textAlign: 'center' }}>
-                                                            <label style={footerLabel}>
-                                                                Reduction{' '}
-                                                                <MultiplierTooltip>
-                                                                    <span style={infoIcon}>?</span>
-                                                                </MultiplierTooltip>
-                                                            </label>
-                                                            <div style={{ ...footerValue, color: '#e65100' }}>{(originalRate - adjustedRate).toFixed(2)}%</div>
-                                                        </div>
-                                                        <div className="footer-arrow" style={footerArrow}>=</div>
-                                                        <div style={{ textAlign: 'center' }}>
-                                                            <label style={footerLabel}>Adjusted Commission</label>
-                                                            <div style={{ ...footerValue, color: '#e65100' }}>{adjustedRate.toFixed(2)}%</div>
-                                                        </div>
-                                                        <div className="footer-arrow" style={footerArrow}>→</div>
-                                                        <div style={{ textAlign: 'right' }}>
-                                                            <label style={footerLabel}>Case Commission</label>
-                                                            <div style={{ ...footerValue, ...commissionColor }}>
-                                                                ${orderCommission.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                ) : (
-                                                    <div style={orderFooterSimple}>
-                                                        <div style={{ textAlign: 'right' }}>
-                                                            <label style={footerLabel}>Case Subtotal</label>
-                                                            <div style={footerValue}>
-                                                                ${orderSubtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                                                            </div>
-                                                        </div>
-                                                        <div style={{ textAlign: 'right' }}>
-                                                            <label style={footerLabel}>Case Commission</label>
-                                                            <div style={{ ...footerValue, ...commissionColor }}>
-                                                                ${orderCommission.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                )}
-                                                </>)}
-                                                {isCollapsed && (
-                                                    <div style={{ ...orderFooterSimple }}>
-                                                        <span style={{ fontSize: 12, color: '#bbb', alignSelf: 'center' }}>{(order.products || []).length} line item{(order.products || []).length !== 1 ? 's' : ''} hidden</span>
-                                                        <div style={{ display: 'flex', gap: 40 }}>
-                                                            <div style={{ textAlign: 'right' }}>
-                                                                <label style={footerLabel}>Case Subtotal</label>
-                                                                <div style={footerValue}>${orderSubtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
-                                                            </div>
-                                                            {isAdjusted && (
-                                                                <div style={{ textAlign: 'right' }}>
-                                                                    <label style={footerLabel}>Reduction</label>
-                                                                    <div style={{ ...footerValue, color: '#e65100' }}>-{(originalRate - adjustedRate).toFixed(2)}%</div>
+
+                                                            {isAdjusted ? (
+                                                                <div className="order-footer-expanded" style={orderFooterExpanded}>
+                                                                    <div style={{ textAlign: 'left' }}>
+                                                                        <label style={footerLabel}>Case Subtotal</label>
+                                                                        <div style={footerValue}>
+                                                                            ${orderSubtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                                        </div>
+                                                                    </div>
+                                                                    <div className="footer-arrow" style={footerArrow}>→</div>
+                                                                    <div style={{ textAlign: 'center' }}>
+                                                                        <label style={footerLabel}>Original Commission</label>
+                                                                        <div style={{ ...footerValue, color: '#999' }}>{originalRate}%</div>
+                                                                    </div>
+                                                                    <div className="footer-arrow" style={footerArrow}>−</div>
+                                                                    <div style={{ textAlign: 'center' }}>
+                                                                        <label style={footerLabel}>
+                                                                            Reduction{' '}
+                                                                            <MultiplierTooltip>
+                                                                                <span style={infoIcon}>?</span>
+                                                                            </MultiplierTooltip>
+                                                                        </label>
+                                                                        <div style={{ ...footerValue, color: '#e65100' }}>{(originalRate - adjustedRate).toFixed(2)}%</div>
+                                                                    </div>
+                                                                    <div className="footer-arrow" style={footerArrow}>=</div>
+                                                                    <div style={{ textAlign: 'center' }}>
+                                                                        <label style={footerLabel}>Adjusted Commission</label>
+                                                                        <div style={{ ...footerValue, color: '#e65100' }}>{adjustedRate.toFixed(2)}%</div>
+                                                                    </div>
+                                                                    <div className="footer-arrow" style={footerArrow}>→</div>
+                                                                    <div style={{ textAlign: 'right' }}>
+                                                                        <label style={footerLabel}>Case Commission</label>
+                                                                        <div style={{ ...footerValue, ...commissionColor }}>
+                                                                            ${orderCommission.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            ) : (
+                                                                <div style={orderFooterSimple}>
+                                                                    <div style={{ textAlign: 'right' }}>
+                                                                        <label style={footerLabel}>Case Subtotal</label>
+                                                                        <div style={footerValue}>
+                                                                            ${orderSubtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                                        </div>
+                                                                    </div>
+                                                                    <div style={{ textAlign: 'right' }}>
+                                                                        <label style={footerLabel}>Case Commission</label>
+                                                                        <div style={{ ...footerValue, ...commissionColor }}>
+                                                                            ${orderCommission.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                                        </div>
+                                                                    </div>
                                                                 </div>
                                                             )}
-                                                            <div style={{ textAlign: 'right' }}>
-                                                                <label style={footerLabel}>Case Commission</label>
-                                                                <div style={{ ...footerValue, ...commissionColor }}>${orderCommission.toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
+                                                        </>)}
+                                                        {isCollapsed && (
+                                                            <div style={{ ...orderFooterSimple }}>
+                                                                <span style={{ fontSize: 12, color: '#bbb', alignSelf: 'center' }}>{(order.products || []).length} line item{(order.products || []).length !== 1 ? 's' : ''} hidden</span>
+                                                                <div style={{ display: 'flex', gap: 40 }}>
+                                                                    <div style={{ textAlign: 'right' }}>
+                                                                        <label style={footerLabel}>Case Subtotal</label>
+                                                                        <div style={footerValue}>${orderSubtotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
+                                                                    </div>
+                                                                    {isAdjusted && (
+                                                                        <div style={{ textAlign: 'right' }}>
+                                                                            <label style={footerLabel}>Reduction</label>
+                                                                            <div style={{ ...footerValue, color: '#e65100' }}>-{(originalRate - adjustedRate).toFixed(2)}%</div>
+                                                                        </div>
+                                                                    )}
+                                                                    <div style={{ textAlign: 'right' }}>
+                                                                        <label style={footerLabel}>Case Commission</label>
+                                                                        <div style={{ ...footerValue, ...commissionColor }}>${orderCommission.toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
+                                                                    </div>
+                                                                </div>
                                                             </div>
-                                                        </div>
+                                                        )}
                                                     </div>
-                                                )}
-                                            </div>
-                                        )
-                                    })
-                            ) : (
-                                <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: 200 }}>
-                                    <h4>No order available.</h4>
-                                </Box>
-                            )}</>
-                            )}
-                        </div>
+                                                )
+                                            })
+                                    ) : !reportLoading ? (
+                                        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: 200 }}>
+                                            <h4>No order available.</h4>
+                                        </Box>
+                                    ) : null}</>
+                                )}
+                            </div>
                         )}
                     </div>{/* end reportRef */}
                 </div>
