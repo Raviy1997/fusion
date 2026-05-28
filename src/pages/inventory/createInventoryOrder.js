@@ -68,11 +68,14 @@ const createInventoryOrder = () => {
         setPendingQuantity(null);
         setOpenMetalogix(false);
     };
-
-
+    const [removeItemLoading, setRemoveItemLoading] = useState(null)
+    const [clearCartLoading, setClearCartLoading] = useState(false)
+    const [saveProgressLoading, setSaveProgressLoading] = useState(false)
+    const [checkoutLoading, setCheckoutLoading] = useState(false)
     const [orderId, setOrderId] = useState(null)
     const [encryptedOrderId, setEncryptedOrderId] = useState(null)
-
+    const [initialPageLoad, setInitialPageLoad] = useState(true)
+    const [addItemLoading, setAddItemLoading] = useState(false)
     useEffect(() => {
         if (router.isReady) {
             const queryOrderId = router.query.orderId
@@ -101,9 +104,18 @@ const createInventoryOrder = () => {
 
 
     useEffect(() => {
-        setPageLoading(inventory.loading);
-        // setLoading(inventory.loading);
-    }, [inventory.loading]);
+
+        if (initialPageLoad) {
+
+            setPageLoading(inventory.loading)
+
+            if (!inventory.loading) {
+                setInitialPageLoad(false)
+                setPageLoading(false)
+            }
+        }
+
+    }, [inventory.loading, initialPageLoad])
 
     const initialLoadRef = useRef(false);
     const initialOrderRef = useRef(null);
@@ -197,11 +209,23 @@ const createInventoryOrder = () => {
     };
 
     const handleClickSaveProgress = async () => {
-        const res = await inventory.saveProgress(cartProducts, orderId ?? undefined)
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            router.push('/inventory/saved-orders/')
-        }
 
+        try {
+
+            setSaveProgressLoading(true)
+
+            const res = await inventory.saveProgress(
+                cartProducts,
+                orderId ?? undefined
+            )
+
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+                router.push('/inventory/saved-orders/')
+            }
+
+        } finally {
+            setSaveProgressLoading(false)
+        }
     }
 
     const handleCartValidation = (partNumber) => {
@@ -273,33 +297,70 @@ const createInventoryOrder = () => {
             order_id: router?.query?.orderId || ''
         }
 
-        // const canProceedCartTracking = handleAddToCartWithTracking(updatedData);
+        try {
+            setAddItemLoading(true)
 
-        // if (!canProceedCartTracking) return;
-        const res = await productsArray.addToCartProduct(updatedData)
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            if (encryptedOrderId) {
-                inventory.fetchRequestInventory(encryptedOrderId)
-            } else {
-                inventory.fetchRequestInventory()
+            const res = await productsArray.addToCartProduct(updatedData)
+
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+
+                if (encryptedOrderId) {
+                    await inventory.fetchRequestInventory(encryptedOrderId)
+                } else {
+                    await inventory.fetchRequestInventory()
+                }
+
+                setSearchTerm('');
             }
-            setSearchTerm('');
+        } finally {
+            setAddItemLoading(false)
         }
     }
 
     const disableButtons = cartProducts?.length < 1
 
-    const handleRemoveCartItem = async (productNumber, partId, numOfItem) => {
-        const res = await productsArray.removeCartItem(productNumber, partId, numOfItem, 'cart', encryptedOrderId)
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            if (encryptedOrderId) {
-                const res = await inventory.fetchRequestInventory(encryptedOrderId);
-            } else {
-                await inventory.fetchRequestInventory()
-            }
-            setCartProducts(prev => prev.filter(p => p.part_number !== productNumber));
-        }
+    const handleRemoveCartItem = async (
+        productNumber,
+        partId,
+        numOfItem
+    ) => {
 
+        try {
+
+            if (numOfItem === 'all') {
+                setClearCartLoading(true)
+            } else {
+                setRemoveItemLoading(productNumber)
+            }
+
+            const res = await productsArray.removeCartItem(
+                productNumber,
+                partId,
+                numOfItem,
+                'cart',
+                encryptedOrderId
+            )
+
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+
+                if (encryptedOrderId) {
+                    await inventory.fetchRequestInventory(encryptedOrderId);
+                } else {
+                    await inventory.fetchRequestInventory()
+                }
+
+                setCartProducts(prev =>
+                    numOfItem === 'one'
+                        ? prev.filter(p => p.part_number !== productNumber)
+                        : []
+                );
+            }
+
+        } finally {
+
+            setClearCartLoading(false)
+            setRemoveItemLoading(null)
+        }
     }
 
     // const handleIncrement = (partId) => {
@@ -391,10 +452,28 @@ const createInventoryOrder = () => {
 
 
     const proceedCheckout = async (cart = cartProducts) => {
-        const res = await inventory.requestInventoryConfirmation(cart, orderId ?? undefined);
-        if (res?.messageCode === 200 && res?.messageType === 'success') {
-            sessionStorage.setItem('requestInventory', JSON.stringify(res?.data));
-            router.push('/inventory/requestInventoryConfirmation/');
+
+        try {
+
+            setCheckoutLoading(true)
+
+            const res = await inventory.requestInventoryConfirmation(
+                cart,
+                orderId ?? undefined
+            );
+
+            if (res?.messageCode === 200 && res?.messageType === 'success') {
+
+                sessionStorage.setItem(
+                    'requestInventory',
+                    JSON.stringify(res?.data)
+                );
+
+                router.push('/inventory/requestInventoryConfirmation/');
+            }
+
+        } finally {
+            setCheckoutLoading(false)
         }
     };
 
@@ -433,9 +512,18 @@ const createInventoryOrder = () => {
                                         InputProps={{
                                             endAdornment: (
                                                 <InputAdornment position="end">
-                                                    <IconButton color="inherit">
-                                                        <Icon icon="mdi:search" />
-                                                    </IconButton>
+                                                    {addItemLoading ? (
+                                                        <CircularProgress
+                                                            size={20}
+                                                            sx={{
+                                                                color: '#fcbf49'
+                                                            }}
+                                                        />
+                                                    ) : (
+                                                        <IconButton color="inherit">
+                                                            <Icon icon="mdi:search" />
+                                                        </IconButton>
+                                                    )}
                                                 </InputAdornment>
                                             ),
                                         }}
@@ -495,19 +583,56 @@ const createInventoryOrder = () => {
 
                                 <Grid container spacing={5} className=" InventoryRequest" sx={{ mb: 7 }}>
                                     <Grid item xs={12} sm={6} md={4}>
-                                        <Button sx={{ width: '100%' }} variant="outlined" startIcon={<Icon icon="mdi:backspace-outline"></Icon>} disabled={disableButtons} onClick={() => handleRemoveCartItem(null, null, 'all')}>
-                                            Clear Cart
+                                        <Button
+                                            sx={{ width: '100%' }}
+                                            variant="outlined"
+                                            disabled={disableButtons || clearCartLoading}
+                                            onClick={() => handleRemoveCartItem(null, null, 'all')}
+                                        >
+                                            {clearCartLoading ? (
+                                                <>  <CircularProgress size={20} color="warning" />clearing </>
+                                            ) : (
+                                                <>
+                                                    <Icon icon="mdi:backspace-outline" />
+                                                    &nbsp; Clear Cart
+                                                </>
+                                            )}
                                         </Button>
                                     </Grid>
                                     <Grid item xs={12} sm={6} md={4} className="hidden-btn">
-                                        <Button sx={{ width: '100%' }} className="hidden-btn" variant="outlined" onClick={handleClickSaveProgress} startIcon={
-                                            <Icon icon="mdi:content-save-outline"></Icon>} disabled={disableButtons}>
-                                            Save Progress
+                                        <Button
+                                            sx={{ width: '100%' }}
+                                            className="hidden-btn"
+                                            variant="outlined"
+                                            onClick={handleClickSaveProgress}
+                                            disabled={disableButtons || saveProgressLoading}
+                                        >
+                                            {saveProgressLoading ? (
+                                                <> <CircularProgress size={20} color="warning" /> saving</>
+                                            ) : (
+                                                <>
+                                                    <Icon icon="mdi:content-save-outline" />
+                                                    &nbsp; Save Progress
+                                                </>
+                                            )}
                                         </Button>
                                     </Grid>
                                     <Grid item xs={12} sm={6} md={4}>
-                                        <Button sx={{ width: '100%' }} variant="contained" color="warning" disabled={disableButtons} onClick={handleClickCheckout} startIcon={<Icon icon="mdi:cart-outline"></Icon>}>
-                                            Checkout
+                                        <Button
+                                            sx={{ width: '100%' }}
+                                            variant="contained"
+                                            color="warning"
+                                            disabled={disableButtons || checkoutLoading}
+                                            onClick={handleClickCheckout}
+                                        >
+                                            {checkoutLoading ? (
+                                                <CircularProgress size={20} sx={{ color: '#fff' }} />
+                                            ) : (
+                                                <>
+                                                    <Icon icon="mdi:cart-outline" />
+                                                    &nbsp; Checkout
+                                                </>
+                                            )}
                                         </Button>
 
                                     </Grid>
@@ -570,9 +695,32 @@ const createInventoryOrder = () => {
 
                                         {/* Remove Button */}
                                         <Box className="product-action" sx={{ padding: 5 }}>
-                                            <Button variant="outlined" color="error" onClick={() => handleRemoveCartItem(product?.part_number, product?.partId, 'one')} startIcon={
-                                                <Icon icon="mdi:close"></Icon>} sx={{ mt: 3, }}>
-                                                Remove
+                                            <Button
+                                                variant="outlined"
+                                                color="error"
+                                                disabled={removeItemLoading === product?.part_number}
+                                                onClick={() =>
+                                                    handleRemoveCartItem(
+                                                        product?.part_number,
+                                                        product?.partId,
+                                                        'one'
+                                                    )
+                                                }
+                                                startIcon={
+                                                    removeItemLoading === product?.part_number ? (
+                                                        <CircularProgress
+                                                            size={16}
+                                                            sx={{ color: 'error.main' }}
+                                                        />
+                                                    ) : (
+                                                        <Icon icon="mdi:close" />
+                                                    )
+                                                }
+                                                sx={{ mt: 3 }}
+                                            >
+                                                {removeItemLoading === product?.part_number
+                                                    ? 'Removing'
+                                                    : 'Remove'}
                                             </Button>
                                         </Box>
                                     </Card>
