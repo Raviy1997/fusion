@@ -242,7 +242,7 @@ const index = () => {
             }
 
             const res = await productsArray.fetchProductInformation(partNumber)
-            if (res.messageCode === 200) {
+            if (res.messageCode === 200 && res?.messageType === 'success') {
                 // const newProduct = res?.data?.product;
                 setProductDetails(res?.data)
                 setFlag(false)
