@@ -799,7 +799,29 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
 
     const previousAddOnRef = useRef({});
     const [pendingAddOnCode, setPendingAddOnCode] = useState(null);
+    const [addOnLoading, setAddOnLoading] = useState(null);
+    // const handleAddOnToggle = async (code, checked, event) => {
+    //     previousAddOnRef.current = { ...addOnState };
 
+    //     setAddOnState(prev => ({ ...prev, [code]: checked }));
+    //     setValue(code, checked, { shouldDirty: true, shouldValidate: true });
+
+    //     if (checked) {
+    //         if (noneSelected) {
+    //             setNoneSelected(false);
+    //             setValue('none', false, { shouldDirty: true, shouldValidate: true });
+    //         }
+
+    //         setPendingAddOnCode(code);
+
+    //         await handleProductDetail(event, code);
+
+    //         setOpenEditItem(true);
+    //     } else {
+    //         const item = cartItems.find(i => i.product_number === code);
+    //         if (item) handleRemoveCartItem(item.partId);
+    //     }
+    // };
     const handleAddOnToggle = async (code, checked, event) => {
         previousAddOnRef.current = { ...addOnState };
 
@@ -807,22 +829,29 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
         setValue(code, checked, { shouldDirty: true, shouldValidate: true });
 
         if (checked) {
-            if (noneSelected) {
-                setNoneSelected(false);
-                setValue('none', false, { shouldDirty: true, shouldValidate: true });
+            try {
+                setAddOnLoading(code);
+
+                if (noneSelected) {
+                    setNoneSelected(false);
+                    setValue('none', false, {
+                        shouldDirty: true,
+                        shouldValidate: true
+                    });
+                }
+
+                setPendingAddOnCode(code);
+
+                await handleProductDetail(event, code);
+
+            } finally {
+                setAddOnLoading(null);
             }
-
-            setPendingAddOnCode(code);
-
-            await handleProductDetail(event, code);
-
-            setOpenEditItem(true);
         } else {
             const item = cartItems.find(i => i.product_number === code);
             if (item) handleRemoveCartItem(item.partId);
         }
     };
-
 
     const [llProductResponse, setLlProductResponse] = useState(null)
 
@@ -1521,7 +1550,7 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                                                     {addOn.code} - {addOn.description}
                                                                 </Typography>
 
-                                                                {(addOnState[addOn.code]) && matchingCartItem && (
+                                                                {/* {(addOnState[addOn.code]) && matchingCartItem && (
                                                                     <IconButton onClick={() => handleClickOpenEditItem(matchingCartItem.partId)} sx={{
                                                                         background: '#FF8510', color: '#fff', ml: 2, '&:hover': {
                                                                             background: '#FF8510'
@@ -1529,6 +1558,29 @@ const AddLapiLockItemModal = ({ open, handleClose, productDetails, lapiLockProdu
                                                                     }} size="small">
                                                                         <Icon icon="mdi:square-edit-outline" fontSize={18} />
                                                                     </IconButton>
+                                                                )} */}
+                                                                {addOnLoading === addOn.code ? (
+                                                                    <CircularProgress size={18} />
+                                                                ) : (
+                                                                    (addOnState[addOn.code]) &&
+                                                                    matchingCartItem && (
+                                                                        <IconButton
+                                                                            onClick={() =>
+                                                                                handleClickOpenEditItem(matchingCartItem.partId)
+                                                                            }
+                                                                            sx={{
+                                                                                background: '#FF8510',
+                                                                                color: '#fff',
+                                                                                ml: 2,
+                                                                                '&:hover': {
+                                                                                    background: '#FF8510'
+                                                                                }
+                                                                            }}
+                                                                            size="small"
+                                                                        >
+                                                                            <Icon icon="mdi:square-edit-outline" fontSize={18} />
+                                                                        </IconButton>
+                                                                    )
                                                                 )}
                                                             </Box>
                                                         }

@@ -626,7 +626,7 @@ const createInventoryOrder = () => {
                                             onClick={handleClickCheckout}
                                         >
                                             {checkoutLoading ? (
-                                                <CircularProgress size={20} sx={{ color: '#fff' }} />
+                                                <>  <CircularProgress size={20} sx={{ color: '#fff' }} /> Checkout </>
                                             ) : (
                                                 <>
                                                     <Icon icon="mdi:cart-outline" />
