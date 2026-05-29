@@ -38,7 +38,7 @@ const LeafletMap = ({ isStateView, setIsStateView, isBoxDrawing, setIsBoxDrawing
     const zipOverlayLayerRef = useRef(null);
     const currentLegendRegionRef = useRef(null);
 
-    // const { setLoading } = useSpinner()
+    const { setLoading } = useSpinner()
 
     const [regionsData, setRegionsData] = useState([])
     const getRegionsData = mapRegions?.regions || []

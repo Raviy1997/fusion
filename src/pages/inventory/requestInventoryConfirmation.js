@@ -1687,10 +1687,10 @@ const requestInventoryConfirmation = () => {
                                     }
                                 >
                                     {requestInventoryLoading ? (
-                                        <CircularProgress
+                                        <>   <CircularProgress
                                             size={20}
                                             sx={{ color: '#fff' }}
-                                        />
+                                        /> Request Inventory</>
                                     ) : (
                                         'Request Inventory'
                                     )}
@@ -1706,10 +1706,12 @@ const requestInventoryConfirmation = () => {
                                     }
                                 >
                                     {requestInventoryLoading ? (
-                                        <CircularProgress
+                                        <> <CircularProgress
                                             size={20}
                                             sx={{ color: '#fff' }}
                                         />
+                                            Request Inventory
+                                        </>
                                     ) : (
                                         'Request Inventory'
                                     )}
