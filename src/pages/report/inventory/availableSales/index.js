@@ -526,7 +526,18 @@ const AvailableForSale = forwardRef(({ orderPreview, fusionAddress }, ref) => {
 
                                 </tbody>
                             </table> */}
-                        {products?.length > 0 ? (
+                        {reportLoading ? (
+                            <Box
+                                sx={{
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    alignItems: 'center',
+                                    minHeight: 200
+                                }}
+                            >
+                                <CircularProgress color="warning" />
+                            </Box>
+                        ) : products?.length > 0 ? (
 
                             <table style={tableContent} className="tableContent">
                                 <tbody>
